@@ -29,33 +29,38 @@ cols = [:red, :blue, :green, :magenta, :turqoise] # one color per alg
 allmatrices_md = listnames("*/*")
 
 @info "Total number of matrices: $(allmatrices_md.content[1].rows)"
+
 times = fill(NaN, length(allmatrices_md.content[1].rows), length(algs))
 percentage_sparsity = fill(NaN, length(allmatrices_md.content[1].rows))
+spaced_out_sparsity = fill(NaN, length(allmatrices_md.content[1].rows))
 matrix_size = fill(NaN, length(allmatrices_md.content[1].rows))
+bandedness_five = fill(NaN, length(allmatrices_md.content[1].rows))
+bandedness_ten = fill(NaN, length(allmatrices_md.content[1].rows))
+bandedness_twenty = fill(NaN, length(allmatrices_md.content[1].rows))
+
+function compute_bandedness(A, bandwidth)
+    n = size(A, 1)
+    total_band_positions = 0
+    non_zero_in_band = 0
+    bandwidth = bandwidth
+    for r in 1:n
+        for c in 1:n
+            if abs(r - c) <= bandwidth
+                total_band_positions += 1  # This position belongs to the band
+                if A[r, c] != 0
+                    non_zero_in_band += 1  # This element is non-zero in the band
+                end
+            end
+        end
+    end
+
+    percentage_filled = non_zero_in_band / total_band_positions * 100
+    return percentage_filled
+end
 ```
 
 ```
-2905-element Vector{Float64}:
- NaN
- NaN
- NaN
- NaN
- NaN
- NaN
- NaN
- NaN
- NaN
- NaN
-   ⋮
- NaN
- NaN
- NaN
- NaN
- NaN
- NaN
- NaN
- NaN
- NaN
+compute_bandedness (generic function with 1 method)
 ```
 
 
@@ -72,12 +77,34 @@ for z in 1:length(allmatrices_md.content[1].rows)
         A = mdopen(currMTX).A
         A = convert(SparseMatrixCSC, A)
         n = size(A, 1)
-        matrix_size[z] = n
-        percentage_sparsity[z] = length(nonzeros(A)) / n^2
+        
+        mtx_copy = copy(A)
+
         @info "$n × $n"
-
         n > 100 && error("Skipping too large matrices")
+        
+        ## COMPUTING SPACED OUT SPARSITY
+        rows, cols = size(mtx_copy)
+        new_rows = div(rows, 2)
+        new_cols = div(cols, 2)
+        condensed = zeros(Int, new_rows, new_cols) 
+        while size(mtx_copy, 1) > 32 || size(mtx_copy, 2) > 32
+           
+            rows, cols = size(mtx_copy)
+            new_rows = div(rows, 2)
+            new_cols = div(cols, 2)
+            condensed = sparse(zeros(Int, new_rows, new_cols))
 
+            for r in 1:2:rows-1
+                for c in 1:2:cols-1
+                    block = mtx_copy[r:min(r+1, rows), c:min(c+1, cols)]
+                    condensed[div(r-1, 2) + 1, div(c-1, 2) + 1] = (length(nonzeros(block)) >= 2) ? 1 : 0
+                end
+            end        
+            mtx_copy = condensed 
+        end
+       
+        ## COMPUTING FACTORIZATION TIME
         b = rand(rng, n)
         u0 = rand(rng, n)
 
@@ -89,6 +116,13 @@ for z in 1:length(allmatrices_md.content[1].rows)
                 alias_b = true))
             times[z,j] = bt
         end
+
+        bandedness_five[z] = compute_bandedness(A, 5)
+        bandedness_ten[z] = compute_bandedness(A, 10)
+        bandedness_twenty[z] = compute_bandedness(A, 20)
+        percentage_sparsity[z] = length(nonzeros(A)) / n^2
+        spaced_out_sparsity[z] = length(nonzeros(mtx_copy)) * percentage_sparsity[z]
+        matrix_size[z] = n
 
         #=
         p = bar(algnames, times[z, :];
@@ -111,6 +145,19 @@ for z in 1:length(allmatrices_md.content[1].rows)
         println(e)
     end
 end
+
+percentage_sparsity = percentage_sparsity[.!isnan.(percentage_sparsity)]
+spaced_out_sparsity = spaced_out_sparsity[.!isnan.(spaced_out_sparsity)]
+spaced_out_sparsity = replace(spaced_out_sparsity, 0 => 1e-10)
+bandedness_five = bandedness_five[.!isnan.(bandedness_five)]
+bandedness_five = replace(bandedness_five, 0 => 1e-10)
+bandedness_ten = bandedness_ten[.!isnan.(bandedness_ten)]
+bandedness_ten = replace(bandedness_ten, 0 => 1e-10)
+bandedness_twenty = bandedness_twenty[.!isnan.(bandedness_twenty)]
+bandedness_twenty = replace(bandedness_twenty, 0 => 1e-10)
+matrix_size = matrix_size[.!isnan.(matrix_size)]
+nanrows = any(isnan, times; dims=2)
+times = times[.!vec(nanrows), :]
 ```
 
 ```
@@ -737,7 +784,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([7, 8, 11, 12, 13, 22,
 , 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
 , 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
 , 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 39, 39),), 0x00
-00000000007bf0)
+00000000007c13)
 DIMACS10/citationCiteseer failed to factorize.
 ErrorException("Skipping too large matrices")
 DIMACS10/co2010 failed to factorize.
@@ -1790,7 +1837,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 2, 6, 7, 8, 1, 2, 3
 , 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
 , 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
 , 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
-, 1, 1], 85, 85),), 0x0000000000007c1a)
+, 1, 1], 85, 85),), 0x0000000000007c3d)
 HB/ash958 failed to factorize.
 ErrorException("Skipping too large matrices")
 HB/bcspwr01 failed to factorize.
@@ -1813,7 +1860,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 2, 39, 1, 2, 3, 25,
 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 
 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 
 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 
-1, 1, 1], 39, 39),), 0x0000000000007c1c)
+1, 1, 1], 39, 39),), 0x0000000000007c3f)
 HB/bcspwr02 failed to factorize.
 MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 2, 1, 2, 3, 4, 2, 3
 , 30, 37, 2, 4, 5, 28, 32, 6, 15, 33, 7, 17, 20, 34, 8, 17, 37, 9, 14, 10, 
@@ -1839,7 +1886,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 2, 1, 2, 3, 4, 2, 3
 , 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
 , 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
 , 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
-, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 49, 49),), 0x0000000000007c1e)
+, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 49, 49),), 0x0000000000007c41)
 HB/bcspwr03 failed to factorize.
 ErrorException("Skipping too large matrices")
 HB/bcspwr04 failed to factorize.
@@ -1929,7 +1976,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 2, 3, 4, 5, 6, 7, 8
 , 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48], [100, 100, 100, 0, 0, 0, 100
 , 100, 100, 0, 0, 0, 100, 100, 100, 0, 0, 0, 100, 100, 100, 0, 0, 0, 200, 2
 00, 200, 0, 0, 0, 200, 200, 200, 0, 0, 0, 200, 200, 200, 0, 0, 0, 200, 200,
- 200, 0, 0, 0], 48, 48),), 0x0000000000007c30)
+ 200, 0, 0, 0], 48, 48),), 0x0000000000007c53)
 successfully factorized HB/bcsstm02
 HB/bcsstm03 failed to factorize.
 ErrorException("Skipping too large matrices")
@@ -2033,7 +2080,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 6, 7, 13, 14, 18, 1
  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 24, 24),), 0x000000000000
-7c3a)
+7c5d)
 HB/can_256 failed to factorize.
 ErrorException("Skipping too large matrices")
 HB/can_268 failed to factorize.
@@ -2122,7 +2169,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 14, 16, 20, 24, 25,
 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 
 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 
 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 
-1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 61, 61),), 0x0000000000007c3c)
+1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 61, 61),), 0x0000000000007c5f)
 HB/can_62 failed to factorize.
 MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 3, 2, 3, 5, 1, 2, 3
 , 4, 3, 4, 5, 6, 2, 4, 5, 9, 10, 4, 6, 7, 8, 6, 7, 8, 20, 6, 7, 8, 9, 5, 8,
@@ -2156,7 +2203,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 3, 2, 3, 5, 1, 2, 3
  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 62, 62),),
- 0x0000000000007c3e)
+ 0x0000000000007c61)
 HB/can_634 failed to factorize.
 ErrorException("Skipping too large matrices")
 HB/can_715 failed to factorize.
@@ -2217,7 +2264,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 2, 16, 17, 28, 40,
 , 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
 , 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
 , 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 
-73, 73),), 0x0000000000007c40)
+73, 73),), 0x0000000000007c63)
 HB/can_838 failed to factorize.
 ErrorException("Skipping too large matrices")
 HB/can_96 failed to factorize.
@@ -2333,7 +2380,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 2, 16, 17, 18, 32,
  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
-, 96, 96),), 0x0000000000007c42)
+, 96, 96),), 0x0000000000007c65)
 HB/cegb2802 failed to factorize.
 ErrorException("Skipping too large matrices")
 HB/cegb2919 failed to factorize.
@@ -2385,7 +2432,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 2, 3, 1, 2, 3, 1, 2
 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 
 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 
 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 
-1], 54, 54),), 0x0000000000007c44)
+1], 54, 54),), 0x0000000000007c67)
 HB/dwt_1005 failed to factorize.
 ErrorException("Skipping too large matrices")
 HB/dwt_1007 failed to factorize.
@@ -2464,7 +2511,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 2, 7, 9, 1, 2, 3, 7
  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 59, 
-59),), 0x0000000000007c46)
+59),), 0x0000000000007c69)
 HB/dwt_592 failed to factorize.
 ErrorException("Skipping too large matrices")
 HB/dwt_607 failed to factorize.
@@ -2517,7 +2564,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 2, 1, 2, 3, 11, 12,
 , 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
 , 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
 , 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 66, 66),), 0x0000000000007c
-48)
+6b)
 HB/dwt_72 failed to factorize.
 MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 2, 1, 2, 3, 2, 3, 4
 , 3, 4, 5, 4, 5, 6, 5, 6, 7, 13, 6, 7, 8, 7, 8, 9, 8, 9, 10, 9, 10, 11, 10,
@@ -2552,7 +2599,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 2, 1, 2, 3, 2, 3, 4
  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 72, 72),), 0x000000000000
-7c4a)
+7c6d)
 HB/dwt_758 failed to factorize.
 ErrorException("Skipping too large matrices")
 HB/dwt_869 failed to factorize.
@@ -2636,7 +2683,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 2, 3, 4, 32, 34, 60
 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 
 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 
 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 
-1, 1], 87, 87),), 0x0000000000007c4c)
+1, 1], 87, 87),), 0x0000000000007c6f)
 HB/dwt_878 failed to factorize.
 ErrorException("Skipping too large matrices")
 HB/dwt_918 failed to factorize.
@@ -2718,7 +2765,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 2, 3, 4, 7, 26, 1,
 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 
 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 
 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 
-1, 1, 1], 32, 32),), 0x0000000000007c4e)
+1, 1, 1], 32, 32),), 0x0000000000007c71)
 HB/illc1033 failed to factorize.
 ErrorException("Skipping too large matrices")
 HB/illc1850 failed to factorize.
@@ -2758,7 +2805,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 2, 4, 5, 6, 7, 8, 9
  6, 6, 6, 6, 6, 6, 7, 7, 7, 7, 7, 8, 8, 9, 9, 9, 9, 9], Bool[1, 1, 1, 1, 1,
  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 9, 9),), 0x00
-00000000007c58)
+00000000007c7b)
 HB/jgl011 failed to factorize.
 MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 9, 10, 11, 2, 3, 4,
  5, 6, 7, 8, 9, 10, 11, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 2, 3, 4, 5, 6, 7, 8
@@ -2770,7 +2817,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 9, 10, 11, 2, 3, 4,
 11, 11, 11, 11, 11, 11], Bool[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 
 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 
 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 
-1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 11, 11),), 0x0000000000007c5a)
+1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 11, 11),), 0x0000000000007c7d)
 HB/jpwh_991 failed to factorize.
 ErrorException("Skipping too large matrices")
 HB/lap_25 failed to factorize.
@@ -2798,7 +2845,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 2, 6, 7, 1, 2, 3, 6
 , 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
 , 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
 , 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
-], 25, 25),), 0x0000000000007c5c)
+], 25, 25),), 0x0000000000007c7f)
 HB/lns_131 failed to factorize.
 ErrorException("Skipping too large matrices")
 HB/lns_3937 failed to factorize.
@@ -2918,7 +2965,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 2, 3, 4, 5, 6, 7, 8
 , 10], Bool[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 
 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 
 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 
-1, 1, 1, 1, 1], 10, 10),), 0x0000000000007c6e)
+1, 1, 1, 1, 1], 10, 10),), 0x0000000000007c91)
 HB/saylr1 failed to factorize.
 ErrorException("Skipping too large matrices")
 HB/saylr3 failed to factorize.
@@ -3029,7 +3076,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 2, 8, 9, 11, 12, 14
 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 
 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 
 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
- 57, 57),), 0x0000000000007c80)
+ 57, 57),), 0x0000000000007ca3)
 HB/wm1 failed to factorize.
 ErrorException("Skipping too large matrices")
 HB/wm2 failed to factorize.
@@ -3933,7 +3980,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 2, 3, 4, 11, 12, 13
  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
- 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 55, 462),), 0x0000000000007c8a)
+ 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 55, 462),), 0x0000000000007cad)
 JGD_BIBD/bibd_12_4 failed to factorize.
 MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 2, 3, 12, 13, 22, 1
 , 2, 4, 12, 14, 23, 1, 2, 5, 12, 15, 24, 1, 2, 6, 12, 16, 25, 1, 2, 7, 12, 
@@ -4397,7 +4444,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 2, 3, 12, 13, 22, 1
  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 6
-6, 495),), 0x0000000000007c8c)
+6, 495),), 0x0000000000007caf)
 JGD_BIBD/bibd_12_5 failed to factorize.
 MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 2, 3, 4, 12, 13, 14
 , 22, 23, 31, 1, 2, 3, 5, 12, 13, 15, 22, 24, 32, 1, 2, 3, 6, 12, 13, 16, 2
@@ -5638,7 +5685,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 2, 3, 4, 12, 13, 14
  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
- 1, 1, 1, 1, 1], 66, 792),), 0x0000000000007c8e)
+ 1, 1, 1, 1, 1], 66, 792),), 0x0000000000007cb1)
 JGD_BIBD/bibd_13_6 failed to factorize.
 MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 2, 3, 4, 5, 13, 14,
  15, 16, 24, 25, 26, 34, 35, 43, 1, 2, 3, 4, 6, 13, 14, 15, 17, 24, 25, 27,
@@ -9841,7 +9888,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 2, 3, 4, 5, 13, 14,
  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
- 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 78, 1716),), 0x0000000000007c90)
+ 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 78, 1716),), 0x0000000000007cb3)
 JGD_BIBD/bibd_14_7 failed to factorize.
 MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 2, 3, 4, 5, 6, 14, 
 15, 16, 17, 18, 26, 27, 28, 29, 37, 38, 39, 47, 48, 56, 1, 2, 3, 4, 5, 7, 1
@@ -21931,7 +21978,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 2, 3, 4, 5, 6, 14,
  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
- 1, 1, 1, 1, 1, 1, 1], 91, 3432),), 0x0000000000007c92)
+ 1, 1, 1, 1, 1, 1, 1], 91, 3432),), 0x0000000000007cb5)
 JGD_BIBD/bibd_15_3 failed to factorize.
 ErrorException("Skipping too large matrices")
 JGD_BIBD/bibd_15_7 failed to factorize.
@@ -21997,7 +22044,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 2, 9, 1, 3, 10, 1,
  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
- 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 36, 84),), 0x0000000000007c94)
+ 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 36, 84),), 0x0000000000007cb7)
 JGD_BIBD/bibd_9_5 failed to factorize.
 MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 2, 3, 4, 9, 10, 11,
  16, 17, 22, 1, 2, 3, 5, 9, 10, 12, 16, 18, 23, 1, 2, 3, 6, 9, 10, 13, 16, 
@@ -22183,7 +22230,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 2, 3, 4, 9, 10, 11,
  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 36, 126),), 0
-x0000000000007c96)
+x0000000000007cb9)
 JGD_CAG/CAG_mat1916 failed to factorize.
 ErrorException("Skipping too large matrices")
 JGD_CAG/CAG_mat364 failed to factorize.
@@ -22336,7 +22383,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 2, 1, 2, 3, 4, 6, 7
 1, 1, 1, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 
 1, 1, 3, 3, 3, 1, 1, 1, 1, 1, 1, 1, 1, 1, 3, 1, 3, 3, 3, 6, 4, 2, 4, 3, 3, 
 3, 2, 2, 2, 2, 2, 3, 3, 6, 4, 3, 1, 1, 1, 1, 3, 3, 3, 2, 2, 2, 2, 2, 2, 2, 
-2, 2, 2, 2, 2, 3, 3, 2, 2, 3], 72, 72),), 0x0000000000007c98)
+2, 2, 2, 2, 2, 3, 3, 2, 2, 3], 72, 72),), 0x0000000000007cbb)
 JGD_Forest/TF10 failed to factorize.
 MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 1, 2, 3, 2, 3, 4, 5
 , 3, 4, 6, 4, 5, 7, 8, 6, 7, 9, 7, 8, 10, 11, 9, 10, 3, 12, 13, 5, 6, 12, 1
@@ -22430,7 +22477,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 1, 2, 3, 2, 3, 4, 5
 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 
 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 1, 1, 
 1, 2, 4, 1, 4, 2, 1, 1, 1, 1, 1, 2, 2, 1, 1, 2, 1, 1, 1, 2, 2, 1, 2, 2], 99
-, 107),), 0x0000000000007c9a)
+, 107),), 0x0000000000007cbd)
 JGD_Forest/TF11 failed to factorize.
 ErrorException("Skipping too large matrices")
 JGD_Forest/TF12 failed to factorize.
@@ -22526,7 +22573,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 2, 2, 3, 4, 2, 4, 5
 1, 2, 2, 2, 1, 2, 2, 1, 1, 2, 2, 1, 2, 2, 1, 1, 2, 2, 2, 1, 12, 4, 12, 6, 3
 , 4, 2, 2, 3, 1, 4, 1, 2, 2, 1, 2, 2, 2, 2, 1, 3, 1, 1, 1, 2, 4, 4, 2, 4, 1
 , 2, 2, 2, 1, 1, 2, 4, 2, 4, 8, 4, 2, 2, 4, 1, 4, 2, 1, 2, 2, 4, 1, 4, 3, 4
-, 1, 2, 1, 2, 2, 3, 1, 6, 12, 3, 6, 6, 6], 30, 77),), 0x0000000000007c9c)
+, 1, 2, 1, 2, 2, 3, 1, 6, 12, 3, 6, 6, 6], 30, 77),), 0x0000000000007cbf)
 JGD_G5/IG5-7 failed to factorize.
 MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 2, 3, 4, 4, 5, 6, 4
 , 6, 7, 2, 8, 3, 9, 9, 10, 11, 12, 2, 11, 13, 11, 12, 14, 15, 16, 2, 17, 16
@@ -22614,8 +22661,8 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 2, 3, 4, 4, 5, 6, 4
 , 2, 1, 2, 1, 2, 2, 1, 4, 1, 2, 1, 2, 2, 2, 2, 1, 2, 1, 2, 1, 3, 6, 3, 1, 6
 , 3, 3, 3, 1, 6, 6, 3, 1, 3, 3, 3, 3, 3, 12, 6, 3, 6, 6, 6, 6, 6, 1, 2, 4, 
 2, 3, 4, 2, 1, 2, 1, 4, 2, 2, 4, 4, 1, 3, 2, 2, 1, 2, 2, 1, 2, 2, 1, 4, 4, 
-2, 2, 2, 2, 8, 6, 6, 1, 8, 2, 4, 4, 2, 1, 2], 62, 150),), 0x0000000000007c9
-e)
+2, 2, 2, 2, 8, 6, 6, 1, 8, 2, 4, 4, 2, 1, 2], 62, 150),), 0x0000000000007cc
+1)
 JGD_G5/IG5-8 failed to factorize.
 ErrorException("Skipping too large matrices")
 JGD_G5/IG5-9 failed to factorize.
@@ -22633,7 +22680,7 @@ ErrorException("Skipping too large matrices")
 JGD_GL7d/GL7d10 failed to factorize.
 MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 1, 1, 1, 1, 1, 1, 1
 ], [12, 35, 43, 45, 48, 52, 58, 60], [1, -1, -1, -1, 1, -1, -1, 6], 1, 60),
-), 0x0000000000007ca0)
+), 0x0000000000007cc3)
 JGD_GL7d/GL7d11 failed to factorize.
 ErrorException("Skipping too large matrices")
 JGD_GL7d/GL7d12 failed to factorize.
@@ -22690,12 +22737,12 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([7, 14, 17, 18, 6, 12,
 , 9, 1, 5, 6, 7, 1, 2, 3, 4], [1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4,
  4, 5, 5, 5, 5, 6, 6, 6, 6, 7, 7, 7, 7, 8, 8, 8, 8, 9, 9, 9, 9], [1, 1, 1, 
 1, 1, 1, 1, -1, 1, 1, 1, -1, 1, 1, -1, -1, 1, 1, -1, -1, 1, -1, -1, -1, 1, 
-1, -1, -1, 1, -1, -1, -1, -1, -1, -1, -1], 18, 9),), 0x0000000000007ca2)
+1, -1, -1, 1, -1, -1, -1, -1, -1, -1, -1], 18, 9),), 0x0000000000007cc5)
 JGD_Homology/ch3-3-b2 failed to factorize.
 MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([3, 6, 5, 4, 6, 6, 5, 5
 , 2, 4, 4, 3, 3, 1, 2, 2, 1, 1], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13
 , 14, 15, 16, 17, 18], [-1, -1, -1, -1, 1, -1, 1, -1, -1, 1, -1, 1, -1, -1,
- 1, -1, 1, -1], 6, 18),), 0x0000000000007ca4)
+ 1, -1, 1, -1], 6, 18),), 0x0000000000007cc7)
 JGD_Homology/ch4-4-b1 failed to factorize.
 MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([17, 24, 43, 49, 54, 59
 , 68, 70, 72, 16, 30, 37, 53, 58, 63, 67, 69, 71, 15, 23, 36, 48, 52, 62, 6
@@ -22718,7 +22765,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([17, 24, 43, 49, 54, 59
 1, 1, -1, -1, -1, -1, -1, 1, 1, 1, -1, -1, -1, -1, -1, -1, 1, 1, 1, -1, -1,
  -1, -1, -1, -1, 1, 1, -1, -1, -1, -1, -1, -1, -1, 1, 1, 1, -1, -1, -1, -1,
  -1, -1, 1, 1, -1, -1, -1, -1, -1, -1, -1, 1, -1, -1, -1, -1, -1, -1, -1, -
-1, -1, -1, -1, -1, -1, -1, -1, -1, -1], 72, 16),), 0x0000000000007ca6)
+1, -1, -1, -1, -1, -1, -1, -1, -1, -1], 72, 16),), 0x0000000000007cc9)
 JGD_Homology/ch4-4-b2 failed to factorize.
 MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([32, 43, 80, 86, 31, 63
 , 85, 96, 30, 72, 79, 92, 29, 52, 91, 95, 42, 71, 84, 90, 51, 62, 83, 89, 4
@@ -22765,7 +22812,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([32, 43, 80, 86, 31, 63
 , 1, 1, -1, -1, -1, 1, -1, -1, -1, -1, -1, -1, -1, 1, -1, -1, -1, -1, -1, -
 1, 1, 1, 1, 1, 1, 1, 1, -1, 1, 1, 1, -1, 1, 1, -1, -1, 1, 1, -1, -1, 1, -1,
  -1, -1, 1, 1, -1, -1, 1, -1, -1, -1, -1, -1, -1, -1], 96, 72),), 0x0000000
-000007ca8)
+000007ccb)
 JGD_Homology/ch4-4-b3 failed to factorize.
 MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([23, 24, 13, 20, 22, 24
 , 12, 18, 24, 24, 21, 23, 19, 15, 23, 23, 21, 22, 17, 14, 22, 22, 21, 21, 1
@@ -22782,7 +22829,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([23, 24, 13, 20, 22, 24
 , -1, 1, -1, 1, -1, 1, 1, -1, 1, -1, -1, 1, 1, -1, 1, -1, 1, 1, -1, -1, -1,
  1, -1, 1, -1, 1, 1, -1, -1, -1, -1, -1, 1, -1, 1, -1, 1, 1, -1, 1, -1, 1, 
 -1, -1, -1, -1, 1, -1, 1, -1, -1, 1, -1, 1, -1, -1, 1, -1, 1, -1], 24, 96),
-), 0x0000000000007caa)
+), 0x0000000000007ccd)
 JGD_Homology/ch5-5-b1 failed to factorize.
 ErrorException("Skipping too large matrices")
 JGD_Homology/ch5-5-b2 failed to factorize.
@@ -23011,7 +23058,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([52, 59, 60, 60, 58, 51
  -1, 1, -1, 1, -1, 1, 1, -1, -1, -1, -1, 1, 1, -1, -1, 1, -1, 1, -1, -1, -1
 , -1, 1, -1, 1, -1, 1, -1, 1, 1, 1, 1, -1, -1, 1, 1, -1, -1, 1, -1, 1, -1, 
 1, 1, 1, -1, -1, 1, 1, -1, -1, 1, -1, 1, -1, -1, -1, -1, 1, 1, 1, -1, -1, -
-1, 1, 1, 1, -1, -1, -1], 60, 920),), 0x0000000000007cac)
+1, 1, 1, 1, -1, -1, -1], 60, 920),), 0x0000000000007ccf)
 JGD_Homology/cis-n4c6-b2 failed to factorize.
 ErrorException("Skipping too large matrices")
 JGD_Homology/cis-n4c6-b3 failed to factorize.
@@ -23028,7 +23075,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([8, 12, 20, 22, 25, 27,
 0, 10, 10, 10], [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, -1, 1, 1, 1, 1, -1, -1, 1
 , 1, 1, 1, -1, -1, 1, 1, 1, -1, -1, -1, 1, 1, 1, -1, -1, 1, 1, -1, -1, 1, 1
 , -1, -1, -1, -1, -1, -1, 1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1
-], 30, 10),), 0x0000000000007cae)
+], 30, 10),), 0x0000000000007cd1)
 JGD_Homology/klein-b2 failed to factorize.
 MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([19, 20, 11, 20, 16, 20
 , 17, 18, 8, 15, 18, 19, 14, 19, 7, 18, 6, 10, 5, 13, 4, 17, 12, 17, 14, 16
@@ -23039,7 +23086,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([19, 20, 11, 20, 16, 20
 26, 26, 27, 27, 28, 28, 29, 29, 30, 30], [-1, -1, -1, 1, -1, -1, -1, -1, -1
 , -1, 1, 1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 1, -1, -1, 1, 1, 1, -1, 1, 
 -1, 1, -1, -1, -1, -1, -1, 1, 1, -1, -1, 1, -1, -1, -1, 1, 1, 1, 1, 1, -1, 
-1, -1, -1, -1, 1, -1, 1, -1, -1, -1], 20, 30),), 0x0000000000007cb0)
+1, -1, -1, -1, 1, -1, 1, -1, -1, -1], 20, 30),), 0x0000000000007cd3)
 JGD_Homology/lutz30-23-b6 failed to factorize.
 ErrorException("Skipping too large matrices")
 JGD_Homology/m133-b3 failed to factorize.
@@ -23136,7 +23183,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([22, 27, 28, 29, 30, 30
 -1, 1, -1, -1, -1, -1, -1, -1, 1, 1, 1, -1, 1, -1, -1, -1, 1, -1, 1, -1, -1
 , 1, 1, -1, -1, 1, -1, -1, 1, -1, 1, -1, 1, -1, -1, 1, -1, 1, -1, 1, -1, 1,
  1, -1, 1, 1, -1, 1, -1, 1, -1, -1, 1, -1, 1, -1, -1, 1, -1, 1, -1, 1, -1, 
-1, -1], 30, 306),), 0x0000000000007cb2)
+1, -1], 30, 306),), 0x0000000000007cd5)
 JGD_Homology/n2c6-b2 failed to factorize.
 ErrorException("Skipping too large matrices")
 JGD_Homology/n2c6-b3 failed to factorize.
@@ -23159,7 +23206,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([5, 9, 12, 14, 15, 4, 8
 , 5], [1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 5, 5, 5,
  5, 5, 6, 6, 6, 6, 6], [1, 1, 1, 1, 1, 1, 1, 1, 1, -1, 1, 1, 1, -1, -1, 1, 
 1, -1, -1, -1, 1, -1, -1, -1, -1, -1, -1, -1, -1, -1], 15, 6),), 0x00000000
-00007cb4)
+00007cd7)
 JGD_Homology/n3c4-b2 failed to factorize.
 MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([10, 16, 19, 20, 9, 15,
  18, 20, 8, 14, 17, 20, 7, 13, 18, 19, 6, 12, 17, 19, 5, 11, 17, 18, 4, 13,
@@ -23170,7 +23217,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([10, 16, 19, 20, 9, 15,
 , 14, 15, 15, 15, 15], [-1, -1, -1, -1, -1, -1, -1, 1, -1, -1, -1, -1, -1, 
 -1, 1, 1, -1, -1, 1, -1, -1, -1, -1, -1, -1, 1, 1, 1, -1, 1, 1, -1, -1, 1, 
 -1, -1, -1, -1, -1, -1, 1, 1, 1, 1, 1, 1, 1, -1, 1, 1, -1, -1, 1, -1, -1, -
-1, -1, -1, -1, -1], 20, 15),), 0x0000000000007cb6)
+1, -1, -1, -1, -1], 20, 15),), 0x0000000000007cd9)
 JGD_Homology/n3c4-b3 failed to factorize.
 MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([10, 14, 15, 9, 13, 15,
  8, 12, 15, 7, 11, 15, 6, 13, 14, 5, 12, 14, 4, 11, 14, 3, 12, 13, 2, 11, 1
@@ -23181,14 +23228,14 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([10, 14, 15, 9, 13, 15,
 , 19, 19, 20, 20, 20], [1, 1, 1, 1, 1, -1, 1, 1, 1, 1, 1, -1, 1, -1, -1, 1,
  -1, 1, 1, -1, -1, 1, 1, 1, 1, 1, -1, 1, -1, -1, -1, -1, -1, -1, -1, 1, -1,
  -1, -1, -1, 1, 1, -1, 1, -1, -1, -1, -1, 1, 1, 1, 1, 1, -1, 1, -1, -1, -1,
- -1, -1], 15, 20),), 0x0000000000007cb8)
+ -1, -1], 15, 20),), 0x0000000000007cdb)
 JGD_Homology/n3c4-b4 failed to factorize.
 MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([5, 6, 4, 6, 3, 6, 2, 6
 , 1, 6, 4, 5, 3, 5, 2, 5, 1, 5, 3, 4, 2, 4, 1, 4, 2, 3, 1, 3, 1, 2], [1, 1,
  2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13
 , 13, 14, 14, 15, 15], [-1, -1, -1, 1, -1, -1, -1, 1, -1, -1, 1, 1, 1, -1, 
 1, 1, 1, -1, -1, -1, -1, 1, -1, -1, 1, 1, 1, -1, -1, -1], 6, 15),), 0x00000
-00000007cba)
+00000007cdd)
 JGD_Homology/n3c5-b1 failed to factorize.
 MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([9, 17, 24, 30, 35, 39,
  42, 44, 45, 8, 16, 23, 29, 34, 38, 41, 43, 45, 7, 15, 22, 28, 33, 37, 40, 
@@ -23203,7 +23250,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([9, 17, 24, 30, 35, 39,
  1, -1, -1, 1, 1, 1, 1, 1, 1, -1, -1, -1, 1, 1, 1, 1, 1, -1, -1, -1, -1, 1,
  1, 1, 1, -1, -1, -1, -1, -1, 1, 1, 1, -1, -1, -1, -1, -1, -1, 1, 1, -1, -1
 , -1, -1, -1, -1, -1, 1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1
-, -1, -1, -1, -1], 45, 10),), 0x0000000000007cbc)
+, -1, -1, -1, -1], 45, 10),), 0x0000000000007cdf)
 JGD_Homology/n3c5-b2 failed to factorize.
 ErrorException("Skipping too large matrices")
 JGD_Homology/n3c5-b3 failed to factorize.
@@ -23252,7 +23299,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([24, 29, 30, 23, 28, 30
 -1, 1, -1, 1, 1, -1, -1, -1, -1, -1, -1, -1, 1, 1, -1, -1, -1, -1, 1, 1, 1,
  1, 1, 1, 1, -1, -1, -1, 1, 1, -1, 1, 1, 1, 1, -1, 1, -1, -1, -1, -1, 1, -1
 , -1, -1, -1, 1, -1, 1, -1, -1, -1, 1, 1, 1, 1, -1, 1, -1, -1, -1, -1], 30,
- 120),), 0x0000000000007cbe)
+ 120),), 0x0000000000007ce1)
 JGD_Homology/n3c6-b1 failed to factorize.
 ErrorException("Skipping too large matrices")
 JGD_Homology/n3c6-b10 failed to factorize.
@@ -23376,7 +23423,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([60, 57, 59, 56, 58, 55
 -1, -1, 1, -1, -1, 1, -1, -1, -1, -1, 1, -1, 1, -1, 1, -1, 1, -1, 1, -1, -1
 , -1, -1, 1, -1, 1, -1, -1, 1, 1, 1, 1, 1, -1, 1, 1, -1, -1, -1, 1, -1, 1, 
 -1, 1, -1, -1, -1, 1, -1, 1, -1, -1, 1, -1, 1, -1], 60, 675),), 0x000000000
-0007cc0)
+0007ce3)
 JGD_Homology/n3c6-b2 failed to factorize.
 ErrorException("Skipping too large matrices")
 JGD_Homology/n3c6-b3 failed to factorize.
@@ -23416,7 +23463,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([10, 9, 10, 8, 10, 7, 1
 1, -1, -1, -1, 1, -1, -1, -1, 1, -1, 1, -1, -1, 1, 1, 1, -1, 1, 1, -1, 1, 1
 , -1, 1, -1, 1, -1, -1, -1, 1, -1, -1, 1, -1, 1, -1, -1, 1, 1, -1, 1, 1, -1
 , 1, -1, 1, -1, -1, 1, -1, 1, -1, -1, 1, -1, 1, -1, 1, -1, 1, -1], 10, 120)
-,), 0x0000000000007cc2)
+,), 0x0000000000007ce5)
 JGD_Homology/n4c5-b2 failed to factorize.
 ErrorException("Skipping too large matrices")
 JGD_Homology/n4c5-b3 failed to factorize.
@@ -23603,7 +23650,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([52, 59, 60, 60, 58, 51
  -1, 1, -1, 1, -1, 1, 1, -1, -1, -1, -1, 1, 1, -1, -1, 1, -1, 1, -1, -1, -1
 , -1, 1, -1, 1, -1, 1, -1, 1, 1, 1, 1, -1, -1, 1, 1, -1, -1, 1, -1, 1, -1, 
 1, 1, 1, -1, -1, 1, 1, -1, -1, 1, -1, 1, -1, -1, -1, -1, 1, 1, 1, -1, -1, -
-1, 1, 1, 1, -1, -1, -1], 60, 920),), 0x0000000000007cc4)
+1, 1, 1, 1, -1, -1, -1], 60, 920),), 0x0000000000007ce7)
 JGD_Homology/n4c6-b2 failed to factorize.
 ErrorException("Skipping too large matrices")
 JGD_Homology/n4c6-b3 failed to factorize.
@@ -23638,14 +23685,14 @@ JGD_Kocay/Trec14 failed to factorize.
 ErrorException("Skipping too large matrices")
 JGD_Kocay/Trec3 failed to factorize.
 MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1], [2], Bool[1], 1, 2
-),), 0x0000000000007cc6)
+),), 0x0000000000007ce9)
 JGD_Kocay/Trec4 failed to factorize.
 MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 2, 2], [2, 2, 3], [
-3, 2, 1], 2, 3),), 0x0000000000007cc8)
+3, 2, 1], 2, 3),), 0x0000000000007ceb)
 JGD_Kocay/Trec5 failed to factorize.
 MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 2, 1, 2, 3, 2, 3, 2
 , 3, 2, 3, 3], [2, 2, 3, 3, 3, 4, 4, 5, 5, 6, 6, 7], [4, 1, 3, 1, 1, 1, 2, 
-2, 2, 2, 1, 1], 3, 7),), 0x0000000000007cca)
+2, 2, 2, 1, 1], 3, 7),), 0x0000000000007ced)
 JGD_Kocay/Trec6 failed to factorize.
 MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 2, 1, 2, 3, 4, 2, 3
 , 2, 3, 4, 5, 2, 5, 2, 3, 4, 5, 6, 2, 3, 5, 6, 3, 4, 6, 3, 5, 6, 3, 5, 6, 3
@@ -23653,7 +23700,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 2, 1, 2, 3, 4, 2, 3
  7, 7, 8, 8, 8, 8, 9, 9, 9, 10, 10, 10, 11, 11, 11, 12, 12, 12, 12, 13, 13,
  14, 15], [5, 1, 10, 1, 1, 2, 1, 1, 3, 1, 4, 2, 3, 1, 3, 3, 4, 2, 2, 3, 1, 
 2, 2, 1, 1, 1, 2, 1, 2, 3, 2, 4, 2, 4, 2, 1, 2, 2, 1, 1], 6, 15),), 0x00000
-00000007ccc)
+00000007cef)
 JGD_Kocay/Trec7 failed to factorize.
 MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 2, 1, 2, 3, 4, 1, 4
 , 5, 2, 3, 2, 3, 4, 6, 2, 6, 2, 3, 4, 5, 7, 9, 2, 4, 5, 6, 7, 8, 9, 2, 3, 7
@@ -23675,7 +23722,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 2, 1, 2, 3, 4, 1, 4
 , 1, 3, 1, 1, 1, 3, 2, 3, 6, 4, 2, 3, 2, 3, 6, 2, 3, 5, 2, 4, 3, 3, 4, 3, 1
 , 4, 3, 1, 1, 2, 4, 2, 2, 2, 1, 2, 1, 1, 1, 2, 1, 2, 3, 1, 1, 1, 3, 4, 2, 2
 , 2, 2, 2, 1, 2, 1, 1, 1, 1, 1, 2, 2, 1, 2, 1, 1, 3, 2, 3, 2, 6, 4, 2, 2, 3
-, 2, 1, 3, 2, 1, 2, 1], 11, 36),), 0x0000000000007cce)
+, 2, 1, 3, 2, 1, 2, 1], 11, 36),), 0x0000000000007cf1)
 JGD_Kocay/Trec8 failed to factorize.
 MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 2, 1, 2, 3, 4, 1, 4
 , 5, 6, 2, 3, 2, 3, 4, 7, 2, 7, 2, 3, 4, 5, 8, 9, 2, 5, 6, 7, 8, 9, 10, 11,
@@ -23756,7 +23803,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 2, 1, 2, 3, 4, 1, 4
 2, 1, 2, 1, 4, 3, 2, 1, 2, 1, 1, 1, 2, 2, 4, 2, 2, 5, 4, 4, 2, 1, 2, 4, 2, 
 1, 1, 2, 1, 1, 1, 2, 2, 1, 1, 2, 3, 3, 2, 2, 6, 2, 4, 4, 2, 2, 4, 4, 2, 3, 
 2, 1, 1, 1, 1, 2, 3, 2, 1, 1, 1, 1, 1, 1, 1, 2, 2, 3, 1, 1, 2, 2, 1, 1, 1],
- 23, 84),), 0x0000000000007cd0)
+ 23, 84),), 0x0000000000007cf3)
 JGD_Kocay/Trec9 failed to factorize.
 MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 2, 1, 2, 3, 4, 1, 4
 , 5, 6, 1, 6, 7, 2, 3, 2, 3, 4, 8, 2, 8, 2, 3, 4, 5, 9, 10, 2, 5, 6, 8, 9, 
@@ -24086,7 +24133,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 2, 1, 2, 3, 4, 1, 4
 , 4, 2, 2, 4, 4, 2, 2, 2, 1, 2, 2, 2, 1, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 2, 1
 , 1, 1, 1, 2, 1, 2, 2, 1, 1, 2, 1, 1, 1, 1, 4, 2, 3, 2, 3, 2, 4, 2, 2, 6, 6
 , 2, 2, 2, 2, 3, 3, 1, 1, 1, 1, 1, 2, 1, 2, 1, 2, 2, 2, 2, 1, 1, 2, 2, 4, 1
-, 1, 1], 47, 201),), 0x0000000000007cd2)
+, 1, 1], 47, 201),), 0x0000000000007cf5)
 JGD_Margulies/cat_ears_2_1 failed to factorize.
 MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 2, 1, 3, 4, 3, 4, 2
 1, 5, 7, 22, 8, 24, 50, 11, 27, 61, 70, 71, 72, 20, 36, 79, 4, 5, 6, 21, 22
@@ -24125,7 +24172,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 2, 1, 3, 4, 3, 4, 2
 , 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
 , 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
 , 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
-, 1, 1, 1, 1, 1, 1, 1], 85, 85),), 0x0000000000007cd4)
+, 1, 1, 1, 1, 1, 1, 1], 85, 85),), 0x0000000000007cf7)
 JGD_Margulies/cat_ears_2_4 failed to factorize.
 ErrorException("Skipping too large matrices")
 JGD_Margulies/cat_ears_3_1 failed to factorize.
@@ -24170,7 +24217,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 2, 1, 3, 4, 3, 4, 1
  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 21, 25)
-,), 0x0000000000007cd6)
+,), 0x0000000000007cf9)
 JGD_Margulies/wheel_4_1 failed to factorize.
 MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 2, 1, 3, 4, 3, 4, 1
 5, 5, 16, 25, 9, 20, 32, 10, 12, 22, 4, 5, 6, 15, 16, 17, 16, 17, 26, 18, 2
@@ -24190,7 +24237,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 2, 1, 3, 4, 3, 4, 1
 , 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
 , 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
 , 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 
-36, 41),), 0x0000000000007cd8)
+36, 41),), 0x0000000000007cfb)
 JGD_Margulies/wheel_5_1 failed to factorize.
 MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 2, 1, 3, 4, 3, 4, 1
 8, 5, 19, 31, 42, 43, 44, 11, 25, 51, 12, 14, 27, 4, 5, 6, 18, 19, 20, 19, 
@@ -24219,7 +24266,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 2, 1, 3, 4, 3, 4, 1
 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 
 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 
 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 57, 61),), 
-0x0000000000007cda)
+0x0000000000007cfd)
 JGD_Margulies/wheel_601 failed to factorize.
 ErrorException("Skipping too large matrices")
 JGD_Margulies/wheel_6_1 failed to factorize.
@@ -24260,14 +24307,14 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 2, 1, 3, 4, 3, 4, 2
  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
- 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 83, 85),), 0x0000000000007cdc)
+ 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 83, 85),), 0x0000000000007cff)
 JGD_Margulies/wheel_7_1 failed to factorize.
 ErrorException("Skipping too large matrices")
 JGD_Relat/rel3 failed to factorize.
 MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 2, 3, 4, 5, 6, 1, 2
 , 3, 4, 5, 6, 1, 2, 3, 4, 5, 6], [2, 2, 2, 2, 2, 2, 4, 4, 4, 4, 4, 4, 5, 5,
  5, 5, 5, 5], [1, 1, 1, 1, 1, 1, -2, -2, -2, -2, -2, -2, 1, 1, 1, 1, 1, 1],
- 12, 5),), 0x0000000000007cde)
+ 12, 5),), 0x0000000000007d01)
 JGD_Relat/rel4 failed to factorize.
 MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 2, 3, 4, 5, 6, 1, 2
 , 3, 4, 5, 6, 7, 8, 13, 16, 7, 8, 13, 16, 9, 10, 7, 8, 9, 10, 11, 12, 14, 1
@@ -24284,7 +24331,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 2, 3, 4, 5, 6, 1, 2
 , 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, -1, -1, -1, -
 1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 1, 1, 1, 1, 1, 1, -1, -1
 , -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 1, 1, 1, 
-1, 1, 1, 1, 1, 1, 1, 1, 1], 66, 12),), 0x0000000000007ce0)
+1, 1, 1, 1, 1, 1, 1, 1, 1], 66, 12),), 0x0000000000007d03)
 JGD_Relat/rel5 failed to factorize.
 ErrorException("Skipping too large matrices")
 JGD_Relat/rel6 failed to factorize.
@@ -24300,7 +24347,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 2, 3, 4, 5, 6, 7, 8
 , 1, 2, 3, 4, 5, 6, 7, 8, 1, 2, 3, 4, 5, 6, 7, 8], [2, 2, 2, 2, 2, 2, 2, 2,
  4, 4, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5], [-1, -1, 1, 1, 1, 1, 1, 1
 , 2, 2, -2, -2, -2, -2, -2, -2, -1, -1, 1, 1, 1, 1, 1, 1], 12, 5),), 0x0000
-000000007ce2)
+000000007d05)
 JGD_Relat/relat4 failed to factorize.
 MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 2, 10, 11, 12, 13, 
 14, 15, 1, 2, 3, 4, 5, 6, 7, 10, 11, 12, 13, 14, 15, 17, 18, 31, 34, 1, 2, 
@@ -24327,7 +24374,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 2, 10, 11, 12, 13,
 -1, -1, 1, 1, 1, 1, 2, 2, -1, -1, -2, -2, -1, -1, -1, -1, -1, -1, -1, -1, 1
 , 1, 1, 1, -1, -1, -1, -1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, -1, -1, -
 1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 1, 1, 1, 1, 1, 1
-, 1, 1, 1, 1, 1, 1], 66, 12),), 0x0000000000007ce4)
+, 1, 1, 1, 1, 1, 1], 66, 12),), 0x0000000000007d07)
 JGD_Relat/relat5 failed to factorize.
 ErrorException("Skipping too large matrices")
 JGD_Relat/relat6 failed to factorize.
@@ -24397,7 +24444,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 2, 3, 5, 9, 17, 1,
 , 1, 1, 1, 31, 1, 1, 1, 1, 1, 1, 1, 1, 37, 1, 1, 1, 1, 1, 1, 1, 1, 41, 1, 1
 , 1, 1, 1, 1, 1, 43, 1, 1, 1, 1, 1, 1, 1, 47, 1, 1, 1, 1, 1, 1, 1, 53, 1, 1
 , 1, 1, 1, 1, 1, 1, 59, 1, 1, 1, 1, 1, 1, 1, 61, 1, 1, 1, 1, 1, 1, 1, 67, 1
-, 1, 1, 1, 1, 1, 71], 20, 20),), 0x0000000000007ce6)
+, 1, 1, 1, 1, 1, 71], 20, 20),), 0x0000000000007d09)
 JGD_Trefethen/Trefethen_200 failed to factorize.
 ErrorException("Skipping too large matrices")
 JGD_Trefethen/Trefethen_2000 failed to factorize.
@@ -24430,7 +24477,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 2, 3, 5, 9, 17, 1,
 , 1, 1, 1, 1, 1, 1, 1, 1, 41, 1, 1, 1, 1, 1, 1, 1, 43, 1, 1, 1, 1, 1, 1, 1,
  47, 1, 1, 1, 1, 1, 1, 1, 53, 1, 1, 1, 1, 1, 1, 1, 59, 1, 1, 1, 1, 1, 1, 1,
  61, 1, 1, 1, 1, 1, 1, 1, 67, 1, 1, 1, 1, 1, 1, 71], 19, 19),), 0x000000000
-0007ce8)
+0007d0b)
 JGD_Trefethen/Trefethen_300 failed to factorize.
 ErrorException("Skipping too large matrices")
 JGD_Trefethen/Trefethen_500 failed to factorize.
@@ -24753,7 +24800,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([3, 4, 5, 6, 7, 8, 1, 1
 , 1, 1, 1, 1, 1, 1, 1, -1, 1, -1, 1, -1, 1, -1, -1, -1, -1, -1, 1, -1, 1, -
 1, 1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1, -1, 1, 1, -1, 1, 900, 6, -1, 1, 90,
  -1, 900, 6, -1, 1, 90, -1, 600, 6, -1, 1, 60, -1, 600, 6, -1, 1, 60, -1], 
-20, 40),), 0x0000000000007d00)
+20, 40),), 0x0000000000007d23)
 LPnetlib/lpi_box1 failed to factorize.
 ErrorException("Skipping too large matrices")
 LPnetlib/lpi_ceria3d failed to factorize.
@@ -24774,8 +24821,8 @@ LPnetlib/lpi_galenet failed to factorize.
 MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 2, 3, 6, 7, 8, 1, 4
 , 2, 4, 2, 5, 3, 5, 4, 6, 4, 7, 5, 7, 5, 8], [1, 2, 3, 4, 5, 6, 7, 7, 8, 8,
  9, 9, 10, 10, 11, 11, 12, 12, 13, 13, 14, 14], [1, 1, 1, -1, -1, -1, 1, 1,
- 1, 1, 1, 1, 1, 1, -1, 1, -1, 1, -1, 1, -1, 1], 8, 14),), 0x0000000000007d0
-4)
+ 1, 1, 1, 1, 1, 1, -1, 1, -1, 1, -1, 1, -1, 1], 8, 14),), 0x0000000000007d2
+7)
 LPnetlib/lpi_gosh failed to factorize.
 ErrorException("Skipping too large matrices")
 LPnetlib/lpi_gran failed to factorize.
@@ -24907,7 +24954,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 2, 3, 4, 5, 6, 7, 8
 1, -9, 1, 9, -1, 5, 5, 12, 6, -3, 3, 5, 9, -1, -4, 3, -1, -3, 1, 3, 2, -1, 
 -4, -2, 1, -1, 1, -1, 2, 4, -3, 1, 6, -1, -6, -198, 1, -5, -3, -6, -3, -396
 , -6, 1, 2, -3, 3, 3, -3, -1, -4, 1, 3, -3, -2, -4, -2, 3, -3, 1, -2, -1, 2
-, 1, -1, 2, -1, 2, 2, 2, -1, 2], 54, 108),), 0x0000000000007d0a)
+, 1, -1, 2, -1, 2, 2, 2, -1, 2], 54, 108),), 0x0000000000007d2d)
 LPnetlib/lpi_klein2 failed to factorize.
 ErrorException("Skipping too large matrices")
 LPnetlib/lpi_klein3 failed to factorize.
@@ -24948,7 +24995,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 3, 5, 7, 9, 1, 3, 5
 , 1, -1, 1, -1, 1, -1, 1, 1, -1, 1, -1, 1, -1, 1, -1, 1, -1, 1, -1, 1, -1, 
 1, -1, -1, 1, -1, 1, -1, 1, -1, 1, 1, -1, 1, -1, 1, -1, 1, -1, 1, -1, 1, -1
 , 1, -1, 1, -1, 1, -1, 1, -1, 1, -1, 1, -1, 1, -1, 1, -1, 1, -1, 1, -1, 1, 
--1, 1, -1, 1, -1, 1, -1, 1, -1, 1, -1], 35, 89),), 0x0000000000007d0c)
+-1, 1, -1, 1, -1, 1, -1, 1, -1, 1, -1], 35, 89),), 0x0000000000007d2f)
 Langemyr/comsol failed to factorize.
 ErrorException("Skipping too large matrices")
 LeGresley/LeGresley_2508 failed to factorize.
@@ -35670,7 +35717,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 2, 26, 27, 38, 43,
 , 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
 , 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
 , 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
-, 1], 50, 6774),), 0x0000000000007d0e)
+, 1], 50, 6774),), 0x0000000000007d31)
 Meszaros/air03 failed to factorize.
 ErrorException("Skipping too large matrices")
 Meszaros/air04 failed to factorize.
@@ -35756,7 +35803,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 2, 3, 6, 7, 1, 2, 3
  9, 10, 10, 10, 11, 11, 11, 12, 12, 12, 12, 13, 13, 13, 13, 14, 14, 14, 14,
  15, 15, 15, 15, 16, 17], [1, 1, 1, 1, 1, 4, 1, 20, 4, 1, 15, 40, 2, 1, 2, 
 1, 35, 1, 1, 1, 1, 1, 50, 250, 2, 30, 1, 250, 2, 15, 1, 125, 1, 20, 1, 125,
- 1, 10, 1, 1, 1], 7, 17),), 0x0000000000007d10)
+ 1, 10, 1, 1, 1], 7, 17),), 0x0000000000007d33)
 Meszaros/fxm2-16 failed to factorize.
 ErrorException("Skipping too large matrices")
 Meszaros/fxm2-6 failed to factorize.
@@ -74190,7 +74237,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 16, 1, 43, 57, 58,
  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 71, 
-36699),), 0x0000000000007d12)
+36699),), 0x0000000000007d35)
 Meszaros/kleemin failed to factorize.
 MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 2, 3, 4, 5, 6, 7, 8
 , 1, 2, 3, 4, 5, 6, 7, 8, 2, 3, 4, 5, 6, 7, 8, 3, 4, 5, 6, 7, 8, 4, 5, 6, 7
@@ -74199,7 +74246,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 2, 3, 4, 5, 6, 7, 8
 2, 12, 13, 13, 13, 13, 14, 14, 14, 15, 15, 16], [1, 1, 1, 1, 1, 1, 1, 1, 1,
  20, 200, 2000, 20000, 200000, 2000000, 20000000, 1, 20, 200, 2000, 20000, 
 200000, 2000000, 1, 20, 200, 2000, 20000, 200000, 1, 20, 200, 2000, 20000, 
-1, 20, 200, 2000, 1, 20, 200, 1, 20, 1], 8, 16),), 0x0000000000007d14)
+1, 20, 200, 2000, 1, 20, 200, 1, 20, 1], 8, 16),), 0x0000000000007d37)
 Meszaros/l30 failed to factorize.
 ErrorException("Skipping too large matrices")
 Meszaros/l9 failed to factorize.
@@ -244571,7 +244618,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 16, 32, 1, 16, 33,
  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 7
-3, 123409),), 0x0000000000007d16)
+3, 123409),), 0x0000000000007d39)
 Meszaros/p0033 failed to factorize.
 MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 2, 3, 4, 5, 6, 7, 8
 , 9, 10, 11, 12, 13, 14, 15, 1, 9, 10, 1, 13, 14, 1, 6, 7, 10, 1, 6, 7, 8, 
@@ -244592,7 +244639,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 2, 3, 4, 5, 6, 7, 8
 0, -400, -200, -200, -400, -400, -200, -400, 200, -200, -200, -200, 400, -4
 00, -400, -400, 200, -200, -200, 400, -400, -400, 200, -200, -200, -200, 40
 0, -400, -400, -400, 200, -200, -200, 400, -400, -400, 200, -200, -200, 400
-, -400, -400, -200, -400], 15, 48),), 0x0000000000007d18)
+, -400, -400, -200, -400], 15, 48),), 0x0000000000007d3b)
 Meszaros/p0040 failed to factorize.
 MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 2, 3, 4, 5, 6, 7, 8
 , 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 1, 2, 21, 1, 2
@@ -244616,7 +244663,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 2, 3, 4, 5, 6, 7, 8
 , 1, -1, 1, -2220, -1, 1, -2220, -1, 1, -2220, -1, 1, -1, 1, -1634, -1, 1, 
 -1634, -1, 1, -1634, -1, 1, -1, 1, -2211, -1, 1, -2211, -1, 1, -2211, -1, 1
 , -1, 1, -2142, -1, 1, -2142, -1, 1, -2142, -1, 1], 23, 63),), 0x0000000000
-007d1a)
+007d3d)
 Meszaros/p010 failed to factorize.
 ErrorException("Skipping too large matrices")
 Meszaros/p0201 failed to factorize.
@@ -244661,7 +244708,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 3, 1, 3, 2, 4, 2, 4
  -1, 1, 1, -1, -1, 1, 1, -1, -1, 1, -1, 1, 1, -1, 1, -1, -1, 1, 1, -1, -1, 
 1, 1, -1, -1, 1, -1, 1, 1, -1, 1, -1, -1, 1, 1, -1, -1, 1, 1, -1, -1, 1, -1
 , 1, 1, -1, 1, -1, -1, 1, 1, -1, -1, 1, -1, -1, 1, 1, -1, 1, 1, -1], 12, 46
-),), 0x0000000000007d1c)
+),), 0x0000000000007d3f)
 Meszaros/progas failed to factorize.
 ErrorException("Skipping too large matrices")
 Meszaros/qiulp failed to factorize.
@@ -244863,13 +244910,13 @@ Mycielski/mycielskian19 failed to factorize.
 ErrorException("Skipping too large matrices")
 Mycielski/mycielskian2 failed to factorize.
 MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([2, 1], [1, 2], Bool[1,
- 1], 2, 2),), 0x0000000000007d28)
+ 1], 2, 2),), 0x0000000000007d4b)
 Mycielski/mycielskian20 failed to factorize.
 ErrorException("Skipping too large matrices")
 Mycielski/mycielskian3 failed to factorize.
 MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([2, 4, 1, 3, 2, 5, 1, 5
 , 3, 4], [1, 1, 2, 2, 3, 3, 4, 4, 5, 5], Bool[1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
-, 5, 5),), 0x0000000000007d2a)
+, 5, 5),), 0x0000000000007d4d)
 Mycielski/mycielskian4 failed to factorize.
 MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([2, 4, 7, 9, 1, 3, 6, 8
 , 2, 5, 7, 10, 1, 5, 6, 10, 3, 4, 8, 9, 2, 4, 11, 1, 3, 11, 2, 5, 11, 1, 5,
@@ -244877,7 +244924,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([2, 4, 7, 9, 1, 3, 6, 8
 4, 4, 5, 5, 5, 5, 6, 6, 6, 7, 7, 7, 8, 8, 8, 9, 9, 9, 10, 10, 10, 11, 11, 1
 1, 11, 11], Bool[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
 , 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 11, 11),), 0
-x0000000000007d2c)
+x0000000000007d4f)
 Mycielski/mycielskian5 failed to factorize.
 MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([2, 4, 7, 9, 13, 15, 18
 , 20, 1, 3, 6, 8, 12, 14, 17, 19, 2, 5, 7, 10, 13, 16, 18, 21, 1, 5, 6, 10,
@@ -244899,7 +244946,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([2, 4, 7, 9, 13, 15, 18
  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 23, 
-23),), 0x0000000000007d2e)
+23),), 0x0000000000007d51)
 Mycielski/mycielskian6 failed to factorize.
 MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([2, 4, 7, 9, 13, 15, 18
 , 20, 25, 27, 30, 32, 36, 38, 41, 43, 1, 3, 6, 8, 12, 14, 17, 19, 24, 26, 2
@@ -244968,7 +245015,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([2, 4, 7, 9, 13, 15, 18
 , 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
 , 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
 , 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 47, 47),), 0x0000000000007d
-30)
+53)
 Mycielski/mycielskian7 failed to factorize.
 MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([2, 4, 7, 9, 13, 15, 18
 , 20, 25, 27, 30, 32, 36, 38, 41, 43, 49, 51, 54, 56, 60, 62, 65, 67, 72, 7
@@ -245185,7 +245232,7 @@ ool[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
- 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 95, 95),), 0x0000000000007d32)
+ 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 95, 95),), 0x0000000000007d55)
 Mycielski/mycielskian8 failed to factorize.
 ErrorException("Skipping too large matrices")
 Mycielski/mycielskian9 failed to factorize.
@@ -245351,7 +245398,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([11, 15, 16, 41, 43, 48
 , 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
 , 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
 , 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
-, 1, 1, 1, 1, 1, 1, 1], 62, 62),), 0x0000000000007d36)
+, 1, 1, 1, 1, 1, 1, 1], 62, 62),), 0x0000000000007d59)
 Newman/football failed to factorize.
 ErrorException("Skipping too large matrices")
 Newman/hep-th failed to factorize.
@@ -245379,7 +245426,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([2, 3, 4, 5, 6, 7, 8, 9
 , 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
 , 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
 , 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
-, 1], 34, 34),), 0x0000000000007d38)
+, 1], 34, 34),), 0x0000000000007d5b)
 Newman/lesmis failed to factorize.
 MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([2, 3, 4, 5, 6, 7, 8, 9
 , 10, 12, 1, 1, 4, 12, 1, 3, 12, 1, 1, 1, 1, 1, 1, 12, 1, 3, 4, 11, 13, 14,
@@ -245456,7 +245503,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([2, 3, 4, 5, 6, 7, 8, 9
 , 5, 7, 2, 1, 1, 3, 1, 1, 1, 2, 1, 3, 2, 1, 3, 1, 1, 5, 1, 1, 1, 6, 4, 2, 3
 , 1, 1, 6, 2, 1, 1, 6, 4, 2, 3, 1, 1, 4, 1, 1, 1, 4, 4, 2, 1, 1, 1, 1, 1, 1
 , 2, 2, 2, 1, 1, 2, 1, 2, 3, 2, 3, 3, 1, 1, 3, 3, 1, 1, 1, 1, 1, 1, 1, 1, 1
-], 77, 77),), 0x0000000000007d3a)
+], 77, 77),), 0x0000000000007d5d)
 Newman/netscience failed to factorize.
 ErrorException("Skipping too large matrices")
 Newman/polblogs failed to factorize.
@@ -245807,7 +245854,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 2, 3, 4, 5, 6, 7, 8
  2, 3, 3, 3, 1, 1, 2, 3, 3, 3, 2, 1, 3, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 3, 2,
  2, 1, 1, 3, 2, 3, 3, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
- 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 55, 46),), 0x0000000000007d4c)
+ 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 55, 46),), 0x0000000000007d6f)
 Pajek/EAT_RS failed to factorize.
 ErrorException("Skipping too large matrices")
 Pajek/EAT_SR failed to factorize.
@@ -245847,7 +245894,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 7, 1, 8, 2, 6, 9, 3
 , 8, 8, 9, 9, 10, 10, 11, 12, 12, 12, 13, 13, 14, 14, 14, 15, 16, 16, 16, 1
 7, 17, 18, 18], Bool[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 
 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 18, 18),), 0x0000
-000000007d4e)
+000000007d71)
 Pajek/GD01_c failed to factorize.
 MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 2, 3, 3, 4, 4, 5, 3
 , 4, 6, 3, 4, 5, 6, 3, 4, 5, 6, 7, 8, 9, 10, 3, 4, 5, 6, 7, 8, 11, 4, 5, 7,
@@ -245869,7 +245916,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 2, 3, 3, 4, 4, 5, 3
 1, 1, 1, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 2, 2, 1, 1, 1, 1, 
 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 
 1, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 33, 33),), 0x0000000000007
-d50)
+d73)
 Pajek/GD02_a failed to factorize.
 MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([3, 4, 5, 6, 9, 14, 15,
  20, 22, 23, 2, 5, 8, 15, 16, 23, 2, 12, 15, 20, 2, 3, 9, 22, 23, 2, 15, 2,
@@ -245883,7 +245930,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([3, 4, 5, 6, 9, 14, 15,
 ], Bool[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
 , 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
 , 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
-, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 23, 23),), 0x0000000000007d52)
+, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 23, 23),), 0x0000000000007d75)
 Pajek/GD02_b failed to factorize.
 MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([3, 4, 27, 49, 50, 1, 4
 , 26, 27, 28, 2, 4, 6, 14, 26, 67, 4, 26, 50, 5, 7, 11, 16, 12, 16, 61, 7, 
@@ -245919,7 +245966,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([3, 4, 27, 49, 50, 1, 4
 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 
 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 
 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 
-1, 1, 1, 1], 80, 80),), 0x0000000000007d54)
+1, 1, 1, 1], 80, 80),), 0x0000000000007d77)
 Pajek/GD06_Java failed to factorize.
 ErrorException("Skipping too large matrices")
 Pajek/GD06_theory failed to factorize.
@@ -245934,7 +245981,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([2, 5, 3, 4, 35, 21, 8,
 29, 29, 30, 31, 32, 33, 34, 35, 36], Bool[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 
 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 
 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 36, 36),), 
-0x0000000000007d56)
+0x0000000000007d79)
 Pajek/GD95_b failed to factorize.
 MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 1, 1, 1, 1, 36, 1, 
 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 9, 11, 23, 23, 13, 17, 20, 34, 63, 1
@@ -245950,7 +245997,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 1, 1, 1, 1, 36, 1,
 , 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
 , 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
 , 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
-, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 73, 73),), 0x0000000000007d58)
+, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 73, 73),), 0x0000000000007d7b)
 Pajek/GD95_c failed to factorize.
 MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([2, 3, 4, 5, 6, 11, 14,
  15, 16, 17, 18, 19, 28, 41, 1, 3, 5, 6, 12, 13, 19, 20, 30, 1, 2, 6, 11, 2
@@ -245993,7 +246040,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([2, 3, 4, 5, 6, 11, 14,
 , 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
 , 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
 , 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 62, 62
-),), 0x0000000000007d5a)
+),), 0x0000000000007d7d)
 Pajek/GD96_a failed to factorize.
 ErrorException("Skipping too large matrices")
 Pajek/GD96_b failed to factorize.
@@ -246035,7 +246082,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([36, 39, 49, 64, 10, 25
 , 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
 , 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
 , 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
-, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 65, 65),), 0x0000000000007d5c)
+, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 65, 65),), 0x0000000000007d7f)
 Pajek/GD96_d failed to factorize.
 ErrorException("Skipping too large matrices")
 Pajek/GD97_a failed to factorize.
@@ -246087,7 +246134,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([22, 38, 78, 13, 14, 60
  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
- 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 84, 84),), 0x0000000000007d5e)
+ 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 84, 84),), 0x0000000000007d81)
 Pajek/GD97_b failed to factorize.
 LinearAlgebra.SingularException(0)
 Pajek/GD97_c failed to factorize.
@@ -246101,7 +246148,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([2, 3, 11, 15, 22, 23,
 6, 27, 28, 28, 29, 30, 31, 32, 34, 36, 38], Bool[1, 1, 1, 1, 1, 1, 1, 1, 1,
  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 38, 38),), 0x000000000000
-7d62)
+7d85)
 Pajek/GD98_b failed to factorize.
 ErrorException("Skipping too large matrices")
 Pajek/GD98_c failed to factorize.
@@ -246144,7 +246191,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([3, 32, 63, 64, 3, 31,
 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 
 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 
 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 64, 64),), 0x0000
-000000007d64)
+000000007d87)
 Pajek/GD99_c failed to factorize.
 ErrorException("Skipping too large matrices")
 Pajek/GlossGT failed to factorize.
@@ -246166,7 +246213,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([3, 15, 16, 2, 7, 26, 2
 , 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
 , 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
 , 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
-, 1, 1, 1, 1, 1, 1, 1, 1], 72, 72),), 0x0000000000007d66)
+, 1, 1, 1, 1, 1, 1, 1, 1], 72, 72),), 0x0000000000007d89)
 Pajek/HEP-th failed to factorize.
 ErrorException("Skipping too large matrices")
 Pajek/HEP-th-new failed to factorize.
@@ -246194,7 +246241,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([14, 5, 11, 22, 11, 22,
  4, 1, 2, 1, 1, 3, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 4,
  1, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 2, 1, 3, 1, 1, 1, 1,
  1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 5, 1, 4, 6, 1, 1, 1, 1], 24, 24),), 0x
-0000000000007d68)
+0000000000007d8b)
 Pajek/Ragusa18 failed to factorize.
 MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([11, 4, 7, 8, 9, 10, 11
 , 15, 17, 21, 23, 8, 11, 16, 17, 21, 7, 13, 2, 6, 8, 9, 13, 19, 23, 9, 2, 1
@@ -246205,7 +246252,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([11, 4, 7, 8, 9, 10, 11
 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 22, 23, 23, 23, 23, 23], [1, 1, 1, 
 1, 1, 1, 2, 1, 1, 2, 1, 2, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 2, 2, 
 1, 1, 1, 1, 2, 1, 2, 1, 1, 1, 1, 1, 4, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 2, 3, 
-1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 23, 23),), 0x0000000000007d6a)
+1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 23, 23),), 0x0000000000007d8d)
 Pajek/Reuters911 failed to factorize.
 ErrorException("Skipping too large matrices")
 Pajek/Roget failed to factorize.
@@ -246247,7 +246294,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([35, 37, 18, 26, 32, 33
 , 1, 6, 1, 2, 1, 2, 1, 1, 1, 1, 2, 2, 2, 1, 1, 1, 2, 2, 1, 1, 2, 2, 1, 1, 3
 , 2, 1, 2, 1, 1, 2, 2, 1, 1, 1, 1, 3, 1, 1, 1, 1, 1, 1, 1, 2, 2, 1, 4, 1, 1
 , 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 2, 2, 1, 1, 1, 1, 1, 1, 1, 2
-, 1, 2, 1, 1, 1, 2, 1, 1, 2], 86, 86),), 0x0000000000007d6c)
+, 1, 2, 1, 1, 1, 2, 1, 1, 2], 86, 86),), 0x0000000000007d8f)
 Pajek/Sandi_sandi failed to factorize.
 ErrorException("Skipping too large matrices")
 Pajek/SciMet failed to factorize.
@@ -246271,20 +246318,20 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([2, 3, 4, 5, 6, 7, 8, 9
 -188, 170, -120, -160, -9, 94, -150, 138, -142, -188, -97, 140, 116, -106, 
 -170, 57, -109, 173, 170, -97, -184, -191, -6, 176, -253, 177, -241, -120, 
 140, -184, 235, -132, 117, -230, 180, -254, -160, 116, -191, 235, -164, -21
-0, 49, -174, 23, -9, -106, -6, -132, -164], 10, 10),), 0x0000000000007d6e)
+0, 49, -174, 23, -9, -106, -6, -132, -164], 10, 10),), 0x0000000000007d91)
 Pajek/Tina_AskCal failed to factorize.
 MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([3, 10, 1, 3, 4, 5, 6, 
 8, 10, 10, 11, 2, 3, 7, 8, 10, 1, 3, 5, 11, 9, 2, 3, 7, 9, 11, 7, 8, 9], [1
 , 1, 2, 2, 2, 2, 2, 2, 2, 3, 3, 4, 4, 4, 4, 5, 6, 6, 6, 6, 7, 8, 8, 8, 8, 8
 , 9, 11, 11], Bool[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
- 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 11, 11),), 0x0000000000007d70)
+ 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 11, 11),), 0x0000000000007d93)
 Pajek/Tina_AskCog failed to factorize.
 MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([3, 6, 10, 1, 3, 5, 6, 
 8, 9, 10, 1, 6, 10, 2, 6, 7, 8, 11, 6, 10, 5, 11, 4, 6, 9, 2, 4, 5, 6, 7, 9
 , 11, 7, 3, 5, 8], [1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 4, 4, 4, 4, 4, 5
 , 5, 6, 6, 7, 7, 7, 8, 8, 8, 8, 8, 8, 8, 9, 10, 10, 11], Bool[1, 1, 1, 1, 1
 , 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
-, 1, 1, 1, 1, 1, 1], 11, 11),), 0x0000000000007d72)
+, 1, 1, 1, 1, 1, 1], 11, 11),), 0x0000000000007d95)
 Pajek/Tina_DisCal failed to factorize.
 MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([3, 10, 1, 3, 5, 6, 8, 
 1, 10, 3, 5, 6, 7, 8, 9, 10, 6, 10, 1, 3, 5, 11, 3, 4, 5, 6, 8, 9, 2, 3, 4,
@@ -246292,7 +246339,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([3, 10, 1, 3, 5, 6, 8,
 , 4, 4, 5, 5, 6, 6, 6, 6, 7, 7, 7, 7, 7, 7, 8, 8, 8, 8, 8, 8, 8, 8, 9, 9, 1
 1, 11, 11], Bool[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
 , 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 11, 11),)
-, 0x0000000000007d74)
+, 0x0000000000007d97)
 Pajek/Tina_DisCog failed to factorize.
 MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([3, 10, 1, 3, 5, 6, 8, 
 9, 10, 1, 9, 10, 2, 3, 5, 6, 7, 8, 11, 3, 6, 10, 1, 2, 3, 5, 11, 3, 4, 5, 6
@@ -246301,7 +246348,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([3, 10, 1, 3, 5, 6, 8,
 , 7, 8, 8, 8, 8, 8, 8, 8, 8, 9, 10, 10, 10, 11, 11, 11], Bool[1, 1, 1, 1, 1
 , 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
 , 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 11, 11),), 0x00000
-00000007d76)
+00000007d99)
 Pajek/USAir97 failed to factorize.
 ErrorException("Skipping too large matrices")
 Pajek/USpowerGrid failed to factorize.
@@ -246345,7 +246392,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 2, 3, 5, 6, 7, 8, 9
 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 
 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 
 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 
-1, 1, 1, 1, 1, 1, 1], 50, 9),), 0x0000000000007d78)
+1, 1, 1, 1, 1, 1, 1], 50, 9),), 0x0000000000007d9b)
 Pajek/foldoc failed to factorize.
 ErrorException("Skipping too large matrices")
 Pajek/football failed to factorize.
@@ -246366,7 +246413,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([7, 9, 8, 16, 35, 24, 2
 1, 1, 1, 4, 2, 4, 4, 5, 1, 2, 6, 9, 2, 1, 2, 1, 7, 1, 1, 1, 1, 3, 1, 3, 1, 
 1, 1, 6, 2, 2, 7, 4, 12, 2, 7, 2, 1, 4, 1, 2, 2, 9, 1, 2, 5, 1, 2, 1, 2, 1,
  4, 1, 2, 2, 1, 7, 1, 1, 2, 4, 2, 1, 2, 1, 3, 1, 1, 2, 1, 1, 2, 3, 3, 3, 1,
- 4, 2, 1, 1, 3, 4, 3, 1, 2, 1, 1], 35, 35),), 0x0000000000007d7a)
+ 4, 2, 1, 1, 3, 4, 3, 1, 2, 1, 1], 35, 35),), 0x0000000000007d9d)
 Pajek/geom failed to factorize.
 ErrorException("Skipping too large matrices")
 Pajek/internet failed to factorize.
@@ -246478,7 +246525,7 @@ MethodError(SparseArrays.UMFPACK.UmfpackLU, (sparse([1, 2, 3, 4, 5, 1, 2, 3
 , 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
 , 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
 , 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
-, 1, 1, 1, 1], 66, 66),), 0x0000000000007d94)
+, 1, 1, 1, 1], 66, 66),), 0x0000000000007db7)
 Pothen/sphere3 failed to factorize.
 ErrorException("Skipping too large matrices")
 Pothen/tandem_dual failed to factorize.
@@ -247931,6 +247978,27 @@ vanHeukelum/cage8 failed to factorize.
 ErrorException("Skipping too large matrices")
 vanHeukelum/cage9 failed to factorize.
 ErrorException("Skipping too large matrices")
+31×4 Matrix{Float64}:
+ 0.00010364   3.8209e-5    0.000258197  0.000121789
+ 7.9979e-5    3.6e-5       0.000175938  0.00010346
+ 7.8069e-5    3.81e-5      0.000184389  0.000182978
+ 6.2239e-5    4.285e-5     0.000511595  0.000425656
+ 8.1149e-5    3.999e-5     0.000175068  0.000164768
+ 3.696e-5     2.13e-5      0.000100099  3.158e-5
+ 1.263e-5     1.41548e-5   6.407e-5     2.007e-5
+ 8.5079e-5    3.615e-5     0.000383998  0.000244739
+ 8.456e-5     3.688e-5     0.000388978  0.000247088
+ 5.651e-5     2.723e-5     0.000311598  0.000117009
+ ⋮                                      
+ 7.649e-5     4.188e-5     0.000224379  8.5879e-5
+ 7.8059e-5    3.815e-5     0.000222979  8.5299e-5
+ 7.501e-5     3.9e-5       0.000224819  8.457e-5
+ 0.000137369  6.9359e-5    0.000624486  0.000235578
+ 0.000306467  0.000180959  0.000509446  0.000251598
+ 1.196e-5     1.139e-5     6.676e-5     1.2829e-5
+ 1.782e-5     1.3239e-5    7.24e-5      1.722e-5
+ 4.98e-5      2.582e-5     0.000148029  6.1189e-5
+ 0.000235408  0.000107909  0.000389577  0.000242668
 ```
 
 
@@ -247975,6 +248043,61 @@ p = scatter(matrix_size, times;
 
 ![](figures/MatrixDepot_5_1.png)
 
+```julia
+p = scatter(spaced_out_sparsity, times;
+    ylabel = "Time/s",
+    yscale = :log10,
+    xlabel = "Spaced Out Sparsity",
+    xscale = :log10,
+    label = algnames_transpose,
+    title = "Factorization Time vs Spaced Out Sparsity",
+    fmt = :png,
+    legend = :outertopright)
+```
+
+![](figures/MatrixDepot_6_1.png)
+
+```julia
+p = scatter(bandedness_five, times;
+    ylabel = "Time/s",
+    yscale = :log10,
+    xlabel = "Bandedness",
+    xscale = :log10,
+    label = algnames_transpose,
+    title = "Factorization Time vs Bandedness, Bandwidth=5",
+    fmt = :png,
+    legend = :outertopright)
+```
+
+![](figures/MatrixDepot_7_1.png)
+
+```julia
+p = scatter(bandedness_ten, times;
+    ylabel = "Time/s",
+    yscale = :log10,
+    xlabel = "Bandedness",
+    xscale = :log10,
+    label = algnames_transpose,
+    title = "Factorization Time vs Bandedness, Bandwidth=10",
+    fmt = :png,
+    legend = :outertopright)
+```
+
+![](figures/MatrixDepot_8_1.png)
+
+```julia
+p = scatter(bandedness_twenty, times;
+    ylabel = "Time/s",
+    yscale = :log10,
+    xlabel = "Bandedness",
+    xscale = :log10,
+    label = algnames_transpose,
+    title = "Factorization Time vs Bandedness, Bandwidth=20",
+    fmt = :png,
+    legend = :outertopright)
+```
+
+![](figures/MatrixDepot_9_1.png)
 
 
 
@@ -247995,8 +248118,8 @@ SciMLBenchmarks.weave_file("benchmarks/LinearSolve","MatrixDepot.jmd")
 Computer Information:
 
 ```
-Julia Version 1.10.4
-Commit 48d4fd48430 (2024-06-04 10:41 UTC)
+Julia Version 1.10.7
+Commit 4976d05258e (2024-11-26 15:57 UTC)
 Build Info:
   Official https://julialang.org/ release
 Platform Info:
@@ -248015,7 +248138,7 @@ Environment:
 Package Information:
 
 ```
-Status `/cache/build/exclusive-amdci3-0/julialang/scimlbenchmarks-dot-jl/benchmarks/LinearSolve/Project.toml`
+Status `/cache/build/exclusive-amdci1-0/julialang/scimlbenchmarks-dot-jl/benchmarks/LinearSolve/Project.toml`
 ⌃ [6e4b80f9] BenchmarkTools v1.3.2
 ⌃ [7ed4a6bd] LinearSolve v2.5.0
 ⌃ [b51810bb] MatrixDepot v1.0.11
@@ -248037,7 +248160,7 @@ Warning The project dependencies or compat requirements have changed since the m
 And the full manifest:
 
 ```
-Status `/cache/build/exclusive-amdci3-0/julialang/scimlbenchmarks-dot-jl/benchmarks/LinearSolve/Manifest.toml`
+Status `/cache/build/exclusive-amdci1-0/julialang/scimlbenchmarks-dot-jl/benchmarks/LinearSolve/Manifest.toml`
 ⌅ [47edcb42] ADTypes v0.1.6
 ⌅ [79e6a3ab] Adapt v3.6.2
 ⌃ [4fba245c] ArrayInterface v7.4.11
@@ -248047,13 +248170,13 @@ Status `/cache/build/exclusive-amdci3-0/julialang/scimlbenchmarks-dot-jl/benchma
 ⌃ [62783981] BitTwiddlingConvenienceFunctions v0.1.5
 ⌃ [e1450e63] BufferedStreams v1.2.1
 ⌃ [2a0fbf3d] CPUSummary v0.2.3
-  [79a69506] ChannelBuffers v0.4.1
+⌃ [79a69506] ChannelBuffers v0.4.1
 ⌃ [fb6a15b2] CloseOpenIntervals v0.1.12
 ⌃ [944b1d66] CodecZlib v0.7.2
 ⌃ [35d6a980] ColorSchemes v3.23.0
-⌃ [3da002f7] ColorTypes v0.11.4
-  [c3611d14] ColorVectorSpace v0.10.0
-⌃ [5ae59095] Colors v0.12.10
+⌅ [3da002f7] ColorTypes v0.11.4
+⌅ [c3611d14] ColorVectorSpace v0.10.0
+⌅ [5ae59095] Colors v0.12.10
   [38540f10] CommonSolve v0.2.4
 ⌃ [34da2185] Compat v4.9.0
 ⌃ [f0e56b4a] ConcurrentUtilities v2.2.1
@@ -248063,7 +248186,7 @@ Status `/cache/build/exclusive-amdci3-0/julialang/scimlbenchmarks-dot-jl/benchma
   [adafc99b] CpuId v0.3.1
   [a8cc5b0e] Crayons v4.1.1
 ⌃ [9a962f9c] DataAPI v1.15.0
-  [a93c6f00] DataFrames v1.6.1
+⌃ [a93c6f00] DataFrames v1.6.1
 ⌃ [864edb3b] DataStructures v0.18.15
   [e2d170a0] DataValueInterfaces v1.0.0
   [8bb1440f] DelimitedFiles v1.9.1
@@ -248071,13 +248194,13 @@ Status `/cache/build/exclusive-amdci3-0/julialang/scimlbenchmarks-dot-jl/benchma
   [4e289a0a] EnumX v1.0.4
 ⌃ [460bff9d] ExceptionUnwrapping v0.1.9
   [e2ba6199] ExprTools v0.1.10
-  [c87230d0] FFMPEG v0.4.1
+⌃ [c87230d0] FFMPEG v0.4.1
 ⌃ [29a986be] FastLapackInterface v2.0.0
 ⌃ [53c48c17] FixedPointNumbers v0.8.4
 ⌃ [59287772] Formatting v0.4.2
   [069b7b12] FunctionWrappers v1.1.3
   [77dc65aa] FunctionWrappersWrappers v0.1.3
-⌃ [46192b85] GPUArraysCore v0.1.5
+⌅ [46192b85] GPUArraysCore v0.1.5
 ⌅ [28b8d3ca] GR v0.72.9
 ⌃ [d7ba0133] Git v1.3.0
   [42e2da0e] Grisu v1.0.2
@@ -248092,7 +248215,7 @@ Status `/cache/build/exclusive-amdci3-0/julialang/scimlbenchmarks-dot-jl/benchma
   [92d709cd] IrrationalConstants v0.2.2
   [82899510] IteratorInterfaceExtensions v1.0.0
 ⌃ [1019f520] JLFzf v0.1.5
-  [692b3bcd] JLLWrappers v1.5.0
+⌃ [692b3bcd] JLLWrappers v1.5.0
   [682c06a0] JSON v0.21.4
 ⌅ [ef3ab10e] KLU v0.4.0
 ⌃ [ba0b0d4f] Krylov v0.9.3
@@ -248146,7 +248269,7 @@ Status `/cache/build/exclusive-amdci3-0/julialang/scimlbenchmarks-dot-jl/benchma
 ⌃ [91c51154] SentinelArrays v1.4.1
   [efcf1570] Setfield v1.1.1
   [992d4aef] Showoff v1.0.3
-  [777ac1f9] SimpleBufferStream v1.1.0
+⌃ [777ac1f9] SimpleBufferStream v1.1.0
   [66db9d55] SnoopPrecompile v1.0.3
   [b85f4697] SoftGlobalScope v1.1.0
 ⌃ [a2af1166] SortingAlgorithms v1.1.1
@@ -248158,7 +248281,7 @@ Status `/cache/build/exclusive-amdci3-0/julialang/scimlbenchmarks-dot-jl/benchma
 ⌃ [2913bbd2] StatsBase v0.34.0
 ⌅ [7792a7ef] StrideArraysCore v0.4.17
   [69024149] StringEncodings v0.3.7
-  [892a3eda] StringManipulation v0.3.4
+⌅ [892a3eda] StringManipulation v0.3.4
 ⌅ [2efcf032] SymbolicIndexingInterface v0.2.2
   [3783bdb8] TableTraits v1.0.1
 ⌃ [bd369af6] Tables v1.10.1
@@ -248192,9 +248315,9 @@ Status `/cache/build/exclusive-amdci3-0/julialang/scimlbenchmarks-dot-jl/benchma
   [78b55507] Gettext_jll v0.21.0+0
 ⌃ [f8c6e375] Git_jll v2.36.1+2
 ⌃ [7746bdde] Glib_jll v2.74.0+2
-  [3b182d85] Graphite2_jll v1.3.14+0
+⌃ [3b182d85] Graphite2_jll v1.3.14+0
 ⌃ [0234f1f7] HDF5_jll v1.12.2+2
-  [2e76f6c2] HarfBuzz_jll v2.8.1+1
+⌅ [2e76f6c2] HarfBuzz_jll v2.8.1+1
 ⌅ [1d5cc7b8] IntelOpenMP_jll v2023.2.0+0
 ⌃ [aacddb02] JpegTurbo_jll v2.1.91+0
 ⌃ [c1c5ebd0] LAME_jll v3.100.1+0
@@ -248212,7 +248335,7 @@ Status `/cache/build/exclusive-amdci3-0/julialang/scimlbenchmarks-dot-jl/benchma
 ⌅ [856f044c] MKL_jll v2022.2.0+0
   [e7412a2a] Ogg_jll v1.3.5+1
 ⌅ [458c3c95] OpenSSL_jll v1.1.22+0
-  [91d4177d] Opus_jll v1.3.2+0
+⌃ [91d4177d] Opus_jll v1.3.2+0
 ⌃ [30392449] Pixman_jll v0.42.2+0
 ⌅ [c0090381] Qt6Base_jll v6.4.2+3
 ⌃ [a2964d1f] Wayland_jll v1.21.0+0
@@ -248221,16 +248344,16 @@ Status `/cache/build/exclusive-amdci3-0/julialang/scimlbenchmarks-dot-jl/benchma
 ⌃ [aed1982a] XSLT_jll v1.1.34+0
 ⌃ [ffd25f8a] XZ_jll v5.4.4+0
   [4f6342f7] Xorg_libX11_jll v1.8.6+0
-  [0c0b7dd1] Xorg_libXau_jll v1.0.11+0
+⌃ [0c0b7dd1] Xorg_libXau_jll v1.0.11+0
   [935fb764] Xorg_libXcursor_jll v1.2.0+4
-  [a3789734] Xorg_libXdmcp_jll v1.1.4+0
+⌃ [a3789734] Xorg_libXdmcp_jll v1.1.4+0
 ⌃ [1082639a] Xorg_libXext_jll v1.3.4+4
   [d091e8ba] Xorg_libXfixes_jll v5.0.3+4
   [a51aa0fd] Xorg_libXi_jll v1.7.10+4
   [d1454406] Xorg_libXinerama_jll v1.1.4+4
   [ec84b674] Xorg_libXrandr_jll v1.5.2+4
 ⌃ [ea2f1a96] Xorg_libXrender_jll v0.9.10+4
-  [14d82f49] Xorg_libpthread_stubs_jll v0.1.1+0
+⌃ [14d82f49] Xorg_libpthread_stubs_jll v0.1.1+0
 ⌃ [c7cfdc94] Xorg_libxcb_jll v1.15.0+0
   [cc61e674] Xorg_libxkbfile_jll v1.1.2+0
   [12413925] Xorg_xcb_util_image_jll v0.4.0+1
@@ -248240,18 +248363,18 @@ Status `/cache/build/exclusive-amdci3-0/julialang/scimlbenchmarks-dot-jl/benchma
   [c22f9ab0] Xorg_xcb_util_wm_jll v0.4.1+1
   [35661453] Xorg_xkbcomp_jll v1.4.6+0
   [33bec58e] Xorg_xkeyboard_config_jll v2.39.0+0
-  [c5fb5394] Xorg_xtrans_jll v1.5.0+0
+⌃ [c5fb5394] Xorg_xtrans_jll v1.5.0+0
 ⌃ [8f1865be] ZeroMQ_jll v4.3.4+0
 ⌃ [3161d3a3] Zstd_jll v1.5.5+0
 ⌅ [214eeab7] fzf_jll v0.29.0+0
 ⌃ [a4ae2306] libaom_jll v3.4.0+0
-  [0ac62f75] libass_jll v0.15.1+0
-  [f638f0a6] libfdk_aac_jll v2.0.2+0
+⌃ [0ac62f75] libass_jll v0.15.1+0
+⌃ [f638f0a6] libfdk_aac_jll v2.0.2+0
 ⌃ [b53b4c65] libpng_jll v1.6.38+0
-  [a9144af2] libsodium_jll v1.0.20+0
+⌃ [a9144af2] libsodium_jll v1.0.20+0
 ⌃ [f27f6e37] libvorbis_jll v1.3.7+1
-  [1270edf5] x264_jll v2021.5.5+0
-  [dfaa095f] x265_jll v3.5.0+0
+⌅ [1270edf5] x264_jll v2021.5.5+0
+⌅ [dfaa095f] x265_jll v3.5.0+0
 ⌃ [d8fb68d0] xkbcommon_jll v1.4.1+0
   [0dad84c5] ArgTools v1.1.1
   [56f22d72] Artifacts
