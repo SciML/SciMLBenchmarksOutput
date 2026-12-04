@@ -164,7 +164,7 @@ all_algorithms = [
 
 # Benchmark function for testing all algorithms on a given function
 function benchmark_function(test_func, N_samples = 10000)
-    println("\\n=== Testing: $(test_func.name) ===")
+    println("\n=== Testing: $(test_func.name) ===")
     println("Interval: $(test_func.interval)")
     println("Parameter: $(test_func.p)")
 
@@ -246,7 +246,7 @@ end
 using Printf
 
 function print_summary_table(all_results)
-    println("\\n" * "="^80)
+    println("\n" * "="^80)
     println("COMPREHENSIVE BENCHMARK SUMMARY")
     println("="^80)
 
@@ -283,7 +283,7 @@ function print_summary_table(all_results)
         println()
     end
 
-    println("\\n" * "="^80)
+    println("\n" * "="^80)
     println("Notes:")
     println("- Times shown in milliseconds for 10000 function evaluations")
     println("- BNS = BracketingNonlinearSolve.jl, SNS = SimpleNonlinearSolve.jl")
@@ -296,7 +296,7 @@ print_summary_table(all_results)
 
 
 function print_accuracy_table(all_results)
-    println("\\n" * "="^80)
+    println("\n" * "="^80)
     println("ACCURACY ANALYSIS (Absolute Error)")
     println("="^80)
 
@@ -337,70 +337,65 @@ end
 print_accuracy_table(all_results)
 
 
-function rank_algorithms(all_results)
-    println("\\n" * "="^60)
-    println("ALGORITHM RANKINGS")
-    println("="^60)
+accuracy_digits(err) = isfinite(err) ?
+                       clamp(log10(max(err, eps())) / log10(eps()), 0.0, 1.0) : 0.0
 
-    # Calculate scores for each algorithm
-    alg_scores = Dict()
+function rank_algorithms(all_results)
+    println("\n" * "="^78)
+    println("ALGORITHM RANKINGS")
+    println("="^78)
+
+    alg_names = unique([r.name for func_results in all_results
+                        for r in func_results.results])
+    nfuncs = length(all_results)
+    scores = Dict(alg => Dict(:success => 0.0, :speed => 0.0, :accuracy => 0.0)
+    for alg in alg_names)
 
     for func_result in all_results
-        for result in func_result.results
-            if !haskey(alg_scores, result.name)
-                alg_scores[result.name] = Dict(:time_score => 0.0, :accuracy_score => 0.0, :success_count => 0)
-            end
-
-            if result.success
-                alg_scores[result.name][:success_count] += 1
-                # Lower time is better (inverse score)
-                alg_scores[result.name][:time_score] += result.time < 1.0 ?
-                                                        1.0 / result.time : 0.0
-                # Lower error is better (inverse score) 
-                alg_scores[result.name][:accuracy_score] += result.error < 1e10 ?
-                                                            1.0 / (result.error + 1e-15) :
-                                                            0.0
-            end
+        successful = filter(r -> r.success, func_result.results)
+        isempty(successful) && continue
+        t_best = minimum(r.time for r in successful)
+        for r in successful
+            scores[r.name][:success] += 1 / nfuncs
+            scores[r.name][:speed] += (t_best / r.time) / nfuncs
+            scores[r.name][:accuracy] += accuracy_digits(r.error) / nfuncs
         end
     end
 
-    # Normalize and combine scores
-    total_functions = length(all_results)
-    algorithm_rankings = []
+    algorithm_rankings = [(name = alg, success = s[:success], speed = s[:speed],
+                              accuracy = s[:accuracy],
+                              combined = 0.4 * s[:success] + 0.3 * s[:speed] +
+                                         0.3 * s[:accuracy])
+                          for (alg, s) in scores]
+    sort!(algorithm_rankings, by = x -> x.combined, rev = true)
 
-    for (alg, scores) in alg_scores
-        success_rate = scores[:success_count] / total_functions
-        avg_speed_score = scores[:time_score] / total_functions
-        avg_accuracy_score = scores[:accuracy_score] / total_functions
-
-        # Combined score (weighted: 40% success rate, 30% speed, 30% accuracy)
-        combined_score = 0.4 * success_rate + 0.3 * (avg_speed_score / 1000) +
-                         0.3 * (avg_accuracy_score / 1e12)
-
-        push!(algorithm_rankings,
-            (
-                name = alg,
-                success_rate = success_rate,
-                speed_score = avg_speed_score,
-                accuracy_score = avg_accuracy_score,
-                combined_score = combined_score
-            ))
-    end
-
-    # Sort by combined score
-    sort!(algorithm_rankings, by = x -> x.combined_score, rev = true)
-
-    println("Rank | Algorithm          | Success Rate | Combined Score")
-    println("-"^60)
+    println("Rank | Algorithm          | Success | Speed | Accuracy | Combined")
+    println("-"^78)
     for (i, alg) in enumerate(algorithm_rankings)
-        @printf "%-4d | %-18s | %-11.1f%% | %-12.3f\\n" i alg.name[1:min(18, length(alg.name))] (alg.success_rate*100) alg.combined_score
+        @printf "%-4d | %-18s | %6.1f%% | %5.3f | %8.3f | %8.3f\n" i alg.name[1:min(18, length(alg.name))] (alg.success*100) alg.speed alg.accuracy alg.combined
     end
 
-    println("="^60)
-    println("Note: Combined score weights success rate (40%), speed (30%), and accuracy (30%)")
+    println("="^78)
+    println("Combined = 0.4 × success + 0.3 × speed + 0.3 × accuracy (each term in [0, 1])")
+    return algorithm_rankings
 end
 
-rank_algorithms(all_results)
+algorithm_rankings = rank_algorithms(all_results)
+nothing
+
+
+failures = [(r.name, f.func_name) for f in all_results for r in f.results if !r.success]
+if isempty(failures)
+    println("All methods returned without throwing on all eight cases. ",
+        "See the accuracy table for residuals.")
+else
+    for (alg, func) in failures
+        println("$alg threw on $func")
+    end
+end
+ranked = [r.name for r in algorithm_rankings]
+println("Top three: ", join(ranked[1:3], ", "))
+println("Bottom three: ", join(ranked[(end - 2):end], ", "))
 
 
 using SciMLBenchmarks
