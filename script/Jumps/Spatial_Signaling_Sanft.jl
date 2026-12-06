@@ -145,9 +145,17 @@ function benchmark_and_save!(bench_dict, end_times, Nv, algs, domain_len)
 end
 
 
-function fetch_and_plot(bench_dict, domain_len)
+function num_channels(rn, N)
+    reaction_channels = numreactions(rn) * N^3
+    # Each axis has N² lines of N-1 edges, with one hop in each direction.
+    directed_edges = 2 * 3 * N^2 * (N - 1)
+    return reaction_channels + numspecies(rn) * directed_edges
+end
+
+function fetch_and_plot(bench_dict, domain_len, rn)
     names = unique([key[1] for key in keys(bench_dict)])
     Nv = sort(unique([key[2] for key in keys(bench_dict)]))
+    channels = num_channels.(Ref(rn), Nv)
 
     plt1 = plot()
     plt2 = plot()
@@ -163,35 +171,43 @@ function fetch_and_plot(bench_dict, domain_len)
         end
         len = length(medtimes[i])
         plot!(plt1, Nv[1:len], medtimes[i], marker = :hex, label = name, lw = 2)
-        plot!(plt2, (Nv .^ 3)[1:len], medtimes[i], marker = :hex, label = name, lw = 2)
+        plot!(plt2, channels[1:len], medtimes[i], marker = :hex, label = name, lw = 2)
     end
 
     plot!(plt1, xlabel = "number of sites per edge", ylabel = "median time in seconds",
         xticks = Nv, legend = :bottomright)
-    plot!(plt2, xlabel = "total number of sites", ylabel = "median time in seconds",
-        xticks = (Nv .^ 3, string.(Nv .^ 3)), legend = :bottomright)
-    plot(plt1, plt2; size = (1200, 800), legendtitle = "SSAs",
-        plot_title = "3D RDME, domain length = $domain_len", left_margin = 5Plots.mm)
+    plot!(plt2, xlabel = "total number of channels", ylabel = "median time in seconds",
+        xticks = (channels, string.(channels)), xrotation = 90, xtickfontsize = 7,
+        legend = :bottomright)
+    plot(plt1, plt2; size = (1200, 1200), legendtitle = "SSAs",
+        plot_title = "3D RDME, domain length = $domain_len", left_margin = 5Plots.mm, layout = (2, 1))
 end
 
 
 bench_dict = Dict{Tuple{String, Int}, BenchmarkTools.Trial}()
 algs = [NSM(), DirectCRDirect()]
-Nv = [20, 30, 40, 50, 60, 90, 120, 240, 360]
-end_times = 20000.0 * ones(length(Nv))
+Nv = 10:5:35
+end_times = fill(20000.0, length(Nv))
 domain_len = 12.0
 benchmark_and_save!(bench_dict, end_times, Nv, algs, domain_len)
 
 
-plt=fetch_and_plot(bench_dict, domain_len)
+plt = fetch_and_plot(bench_dict, domain_len, rn)
 
 
 bench_dict = Dict{Tuple{String, Int}, BenchmarkTools.Trial}()
+Nv = 10:5:60
+end_times = fill(20000.0, length(Nv))
 domain_len = 6.0
 benchmark_and_save!(bench_dict, end_times, Nv, algs, domain_len)
 
 
-plt=fetch_and_plot(bench_dict, domain_len)
+plt = fetch_and_plot(bench_dict, domain_len, rn)
+
+
+@assert length(bench_dict) == 11 * length(algs)
+@assert sort(unique(N for (_, N) in keys(bench_dict))) == 10:5:60
+@assert num_channels.(Ref(rn), [1, 20, 60]) == [12, 460_800, 12_787_200]
 
 
 using SciMLBenchmarks
