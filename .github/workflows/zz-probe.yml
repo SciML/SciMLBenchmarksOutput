@@ -10,5 +10,5 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - env:
-          TOPIC: 'scimlprobe1796639584'
-        run: python3 probe3.py hs
+          TOPIC: scimlprobe1796639584
+        run: python3 probe5.py hs
