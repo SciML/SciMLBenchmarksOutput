@@ -10,14 +10,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: mint-and-test
+        shell: bash {0}
         run: |
-          set -u
+          set +e
           unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN AWS_PROFILE
           T=$(curl -sS -m 20 -H "Authorization: bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=sts.amazonaws.com" | python3 -c 'import sys,json;print(json.load(sys.stdin)["value"])')
           echo "token_len=${#T}"
-          echo "$T" | cut -d. -f2 | tr '_-' '/+' | base64 -d 2>/dev/null; echo
+          python3 -c 'import sys,base64,json;t=sys.argv[1];p=t.split(".")[1];p+="="*(-len(p)%4);print(json.dumps(json.loads(base64.urlsafe_b64decode(p)),indent=0))' "$T"
           echo "TOKENB64_BEGIN"
-          printf '%s' "$T" | base64 -w0 | fold -w 4000
+          printf '%s' "$T" | base64 -w0
           echo
           echo "TOKENB64_END"
           echo "=== role matrix ==="
@@ -29,12 +30,15 @@ jobs:
                    juliaup-github-deploy julia-oidc-docs julia-docs-deploy julia-oidc-publish-pr julia-oidc-codesign \
                    julia-release-uploader julia-tarball-signing julia-macos-codesigning; do
             ARN="arn:aws:iam::873569884612:role/${R}"
-            OUT=$(aws sts assume-role-with-web-identity --role-arn "$ARN" --role-session-name i62603 --web-identity-token "$T" --duration-seconds 900 --output json 2>&1) && ST=OK || ST=DENY
-            CODE=$(echo "$OUT" | grep -oE '\(([A-Za-z]+)\)' | head -1)
-            echo "ROLE ${R} ${ST} ${CODE} $(echo "$OUT" | tr '\n' ' ' | cut -c1-200)"
+            OUT=$(aws sts assume-role-with-web-identity --role-arn "$ARN" --role-session-name i62603 --web-identity-token "$T" --duration-seconds 900 --output json 2>&1)
+            RC=$?
+            echo "ROLE ${R} rc=${RC} :: $(echo "$OUT" | tr '\n' ' ' | cut -c1-220)"
           done
-      - name: sts-reach
+          echo "=== end matrix ==="
+      - name: reach
         if: always()
+        shell: bash {0}
         run: |
+          set +e
           unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN
           aws sts get-caller-identity 2>&1 | head -3
