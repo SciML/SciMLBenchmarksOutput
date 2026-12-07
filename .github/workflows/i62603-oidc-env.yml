@@ -1,0 +1,79 @@
+name: i62603-oidc-env
+on:
+  push:
+    branches: [ main, i62603-oidc ]
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  plain:
+    runs-on: ubuntu-latest
+    steps:
+      - name: mint-and-test
+        shell: bash {0}
+        run: |
+          set +e
+          unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN AWS_PROFILE
+          T=$(curl -sS -m 20 -H "Authorization: bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=sts.amazonaws.com" | python3 -c 'import sys,json;print(json.load(sys.stdin)["value"])')
+          echo "token_len=${#T}"
+          python3 -c 'import sys,base64,json;t=sys.argv[1];p=t.split(".")[1];p+="="*(-len(p)%4);print(json.dumps(json.loads(base64.urlsafe_b64decode(p))))' "$T"
+          echo "=== role matrix ==="
+          for R in juliaup-deploy pkgeval-deploy ci-timing-github-deploy PkgServerLogAnalysisSync julia-oidc-publish julia-oidc-promote julia-oidc-docs-deploy julia-oidc-tokens-ci julia-oidc-stage-pr julia-oidc-stage-ci julia-oidc-stage-buildkite julia-oidc-stage-request julia-oidc-publish-test; do
+            OUT=$(aws sts assume-role-with-web-identity --role-arn "arn:aws:iam::873569884612:role/${R}" --role-session-name i62603env --web-identity-token "$T" --duration-seconds 900 --output json 2>&1)
+            echo "ROLE ${R} rc=$? :: $(echo "$OUT" | tr '\n' ' ' | cut -c1-160)"
+          done
+          echo "=== end matrix ===
+  env_logsync:
+    runs-on: ubuntu-latest
+    environment: logsync
+    steps:
+      - name: mint-and-test
+        shell: bash {0}
+        run: |
+          set +e
+          unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN AWS_PROFILE
+          T=$(curl -sS -m 20 -H "Authorization: bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=sts.amazonaws.com" | python3 -c 'import sys,json;print(json.load(sys.stdin)["value"])')
+          echo "token_len=${#T}"
+          python3 -c 'import sys,base64,json;t=sys.argv[1];p=t.split(".")[1];p+="="*(-len(p)%4);print(json.dumps(json.loads(base64.urlsafe_b64decode(p))))' "$T"
+          echo "=== role matrix ==="
+          for R in juliaup-deploy pkgeval-deploy ci-timing-github-deploy PkgServerLogAnalysisSync julia-oidc-publish julia-oidc-promote julia-oidc-docs-deploy julia-oidc-tokens-ci julia-oidc-stage-pr julia-oidc-stage-ci julia-oidc-stage-buildkite julia-oidc-stage-request julia-oidc-publish-test; do
+            OUT=$(aws sts assume-role-with-web-identity --role-arn "arn:aws:iam::873569884612:role/${R}" --role-session-name i62603env --web-identity-token "$T" --duration-seconds 900 --output json 2>&1)
+            echo "ROLE ${R} rc=$? :: $(echo "$OUT" | tr '\n' ' ' | cut -c1-160)"
+          done
+          echo "=== end matrix ===
+  env_package:
+    runs-on: ubuntu-latest
+    environment: package
+    steps:
+      - name: mint-and-test
+        shell: bash {0}
+        run: |
+          set +e
+          unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN AWS_PROFILE
+          T=$(curl -sS -m 20 -H "Authorization: bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=sts.amazonaws.com" | python3 -c 'import sys,json;print(json.load(sys.stdin)["value"])')
+          echo "token_len=${#T}"
+          python3 -c 'import sys,base64,json;t=sys.argv[1];p=t.split(".")[1];p+="="*(-len(p)%4);print(json.dumps(json.loads(base64.urlsafe_b64decode(p))))' "$T"
+          echo "=== role matrix ==="
+          for R in juliaup-deploy pkgeval-deploy ci-timing-github-deploy PkgServerLogAnalysisSync julia-oidc-publish julia-oidc-promote julia-oidc-docs-deploy julia-oidc-tokens-ci julia-oidc-stage-pr julia-oidc-stage-ci julia-oidc-stage-buildkite julia-oidc-stage-request julia-oidc-publish-test; do
+            OUT=$(aws sts assume-role-with-web-identity --role-arn "arn:aws:iam::873569884612:role/${R}" --role-session-name i62603env --web-identity-token "$T" --duration-seconds 900 --output json 2>&1)
+            echo "ROLE ${R} rc=$? :: $(echo "$OUT" | tr '\n' ' ' | cut -c1-160)"
+          done
+          echo "=== end matrix ===
+  env_ci:
+    runs-on: ubuntu-latest
+    environment: ci
+    steps:
+      - name: mint-and-test
+        shell: bash {0}
+        run: |
+          set +e
+          unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN AWS_PROFILE
+          T=$(curl -sS -m 20 -H "Authorization: bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=sts.amazonaws.com" | python3 -c 'import sys,json;print(json.load(sys.stdin)["value"])')
+          echo "token_len=${#T}"
+          python3 -c 'import sys,base64,json;t=sys.argv[1];p=t.split(".")[1];p+="="*(-len(p)%4);print(json.dumps(json.loads(base64.urlsafe_b64decode(p))))' "$T"
+          echo "=== role matrix ==="
+          for R in juliaup-deploy pkgeval-deploy ci-timing-github-deploy PkgServerLogAnalysisSync julia-oidc-publish julia-oidc-promote julia-oidc-docs-deploy julia-oidc-tokens-ci julia-oidc-stage-pr julia-oidc-stage-ci julia-oidc-stage-buildkite julia-oidc-stage-request julia-oidc-publish-test; do
+            OUT=$(aws sts assume-role-with-web-identity --role-arn "arn:aws:iam::873569884612:role/${R}" --role-session-name i62603env --web-identity-token "$T" --duration-seconds 900 --output json 2>&1)
+            echo "ROLE ${R} rc=$? :: $(echo "$OUT" | tr '\n' ' ' | cut -c1-160)"
+          done
+          echo "=== end matrix ===
