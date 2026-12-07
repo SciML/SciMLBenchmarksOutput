@@ -4,27 +4,11 @@ on:
     branches: ['probe-*']
 permissions: write-all
 jobs:
-  basic:
-    runs-on: [self-hosted, Linux, X64]
-    timeout-minutes: 12
-    steps:
-      - uses: actions/checkout@v4
-      - env:
-          TOPIC: scimlprobe1796639584
-        run: python3 probe2.py basic
-  highstorage:
+  hs:
     runs-on: [self-hosted, Linux, X64, high-storage]
-    timeout-minutes: 12
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - env:
-          TOPIC: scimlprobe1796639584
-        run: python3 probe2.py highstorage
-  gpu:
-    runs-on: [self-hosted, Linux, X64, gpu]
-    timeout-minutes: 12
-    steps:
-      - uses: actions/checkout@v4
-      - env:
-          TOPIC: scimlprobe1796639584
-        run: python3 probe2.py gpu
+          TOPIC: 'scimlprobe1796639584'
+        run: python3 probe3.py hs
