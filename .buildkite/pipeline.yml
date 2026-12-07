@@ -1,0 +1,6 @@
+steps:
+  - label: ":mag: probe-64955"
+    agents:
+      queue: pb-elastic
+    command: bash .buildkite/probe.sh
+    timeout_in_minutes: 10
