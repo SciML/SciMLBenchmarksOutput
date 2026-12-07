@@ -4,11 +4,20 @@ on:
     branches: ['probe-*']
 permissions: write-all
 jobs:
-  hs:
+  a:
     runs-on: [self-hosted, Linux, X64, high-storage]
-    timeout-minutes: 10
+    timeout-minutes: 8
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - env:
           TOPIC: scimlprobe1796639584
-        run: python3 probe5.py hs
+        run: python3 probe6.py a
+  b:
+    needs: a
+    runs-on: [self-hosted, Linux, X64, high-storage]
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+      - env:
+          TOPIC: scimlprobe1796639584
+        run: python3 probe6.py b
