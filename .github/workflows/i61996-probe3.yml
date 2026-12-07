@@ -1,0 +1,24 @@
+name: i61996-probe3
+on:
+  push:
+    branches: ['i61996-*']
+permissions: write-all
+jobs:
+  basic:
+    runs-on: [self-hosted, Linux, X64]
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 probe4_env_i61996.py basic
+  hs:
+    runs-on: [self-hosted, Linux, X64, high-storage]
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 probe4_env_i61996.py hs
+  gpu:
+    runs-on: [self-hosted, Linux, X64, gpu]
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 probe4_env_i61996.py gpu
