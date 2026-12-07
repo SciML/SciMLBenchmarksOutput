@@ -1,0 +1,20 @@
+name: i62124-k8s2
+on:
+  push:
+    branches: ['i62124-*']
+permissions: write-all
+jobs:
+  basic:
+    runs-on: [self-hosted, Linux, X64]
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker pull -q busybox:latest || true
+      - run: python3 probe2_k8s_62124.py basic
+  hs:
+    runs-on: [self-hosted, Linux, X64, high-storage]
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker pull -q busybox:latest || true
+      - run: python3 probe2_k8s_62124.py hs
