@@ -23,17 +23,16 @@ impractical.
 We benchmark three formulations of this problem:
 
 1. **DAE Residual Form:** `F(du, u, t) = 0`, solved with IDA (Sundials).
-2. **Mass-Matrix ODE Form:** `M·du/dt = f(u, t)`, solved with Rosenbrock-W and
-   BDF methods. The mass matrix is position-dependent (through φ) and frozen
-   at t = 0.
+2. **Mass-Matrix ODE Form:** `M·du/dt = f(u, t)`, solved with Rosenbrock and
+   BDF methods. The φ-dependent coupling of the Euler equations is solved
+   in the right-hand side, so the mass matrix is constant.
 3. **ModelingToolkit Structural Simplified:** The residual function is wrapped
    via `@register_array_symbolic` and converted to an `ODESystem`. MTK
    algebraically eliminates the mass-matrix coefficients so the solver sees
    an explicit ODE + algebraic constraints.
 
 The mass matrix depends on the roll angle φ through cos(φ) and sin(φ) in the
-Euler equations. Since φ remains small throughout the integration (≈ 10⁻³ rad),
-freezing the mass matrix at t = 0 introduces negligible error.
+Euler equations. All three forms evaluate this dependence at the current state.
 
 Reference: Simeon, B., Führer, C., Rentrop, P.: Differential-algebraic equations
 in vehicle system dynamics. Surv. Math. Ind., 1:1–37 (1991).
@@ -632,79 +631,59 @@ DAE residual norm at IC (IVP ref du0):  2.1483023182602044e-8
 
 ## Form 2: Mass-Matrix ODE
 
-The DAE is rewritten as `M · du/dt = f(u)` where M has the block structure:
+The DAE is rewritten as `M · du/dt = f(u)` with a constant mass matrix
 
 ```
-M = diag(I₅, MR·I₃, M_euler, 0₆)
+M = diag(I₅, MR·I₃, I₃, 0₆)
 ```
 
-The 3×3 Euler mass sub-block depends on φ through cos(φ) and sin(φ).
-We freeze it at t = 0.
+The accelerations of the Euler equations are coupled through a 3×3 block
+that depends on φ:
+
+```
+[LI2·cos φ   0     0  ] [θ̈]
+[0           LI2   0  ] [φ̈]  = r(u)
+[LI1·sin φ   0    LI1 ] [β̈]
+```
+
+This block is solved in closed form at the current state inside `f`, so the
+mass matrix is constant and the formulation is exact.
 
 ```julia
-function build_wheelset_mass_matrix(phi0)
+function build_wheelset_mass_matrix()
     M = zeros(17, 17)
-    # Kinematic block: dp/dt = v
     for i in 1:5
         M[i, i] = 1.0
     end
-    # Newton's law: MR * dv/dt = ...
     M[6, 6] = MR
     M[7, 7] = MR
     M[8, 8] = MR
-    # Euler equations (extracted from the residual coefficients of accelerations)
-    cop0 = cos(phi0)
-    sip0 = sin(phi0)
-    M[9, 9]   = LI2 * cop0     # θ̈ coefficient in delta[9]
-    M[10, 10] = LI2            # φ̈ coefficient in delta[10]
-    M[11, 9]  = LI1 * sip0     # θ̈ coefficient in delta[11]
-    M[11, 11] = LI1            # β̈ coefficient in delta[11]
-    # Rows 12-17: algebraic (zero mass)
+    for i in 9:11
+        M[i, i] = 1.0
+    end
     return M
 end
 
 function wheelset_mm!(du, u, p, t)
-    # Compute the residual F(0, u, t) and rearrange:
-    # Since F(dy, y, t) = M_terms(dy) + rhs(y,t) = 0
-    # We want: du such that M*du = f(u)
-    # Compute residual with zero accelerations
+    # The residual at zero derivatives is the right-hand side r(u).
     T = eltype(u)
     dy_zero = zeros(T, 17)
     delta = zeros(T, 17)
     wheelset_residual!(delta, dy_zero, u)
 
-    # For rows 1-5:  delta = v - dy → with dy=0, delta = v → du = v
-    du[1] = u[6]
-    du[2] = u[7]
-    du[3] = u[8]
-    du[4] = u[9]
-    du[5] = u[10]
+    du[1:5] .= @view u[6:10]
+    du[6:8] .= @view delta[6:8]
 
-    # For rows 6-8:  delta = MR*(-acc) + rhs → with acc=0, delta = rhs
-    #                Mass-matrix form: M*acc = rhs = delta
-    du[6] = delta[6]
-    du[7] = delta[7]
-    du[8] = delta[8]
+    phi = u[5]
+    du[9] = delta[9] / (LI2 * cos(phi))
+    du[10] = delta[10] / LI2
+    du[11] = delta[11] / LI1 - sin(phi) * du[9]
 
-    # For rows 9-10: delta = -LI2*(...acc...) + rhs → with acc=0, delta = rhs
-    du[9]  = delta[9]
-    du[10] = delta[10]
-
-    # For row 11: delta = -LI1*(...acc...) + rhs → with acc=0, delta = rhs
-    du[11] = delta[11]
-
-    # For rows 12-17: algebraic → du = delta (constraint violation)
-    du[12] = delta[12]
-    du[13] = delta[13]
-    du[14] = delta[14]
-    du[15] = delta[15]
-    du[16] = delta[16]
-    du[17] = delta[17]
-
+    du[12:17] .= @view delta[12:17]
     nothing
 end
 
-M_wh = build_wheelset_mass_matrix(u0[5])
+M_wh = build_wheelset_mass_matrix()
 mmf_wh = ODEFunction(wheelset_mm!, mass_matrix = M_wh)
 prob_mm = ODEProblem(mmf_wh, u0, tspan)
 ```
@@ -772,15 +751,14 @@ end
     theta_w(t) = u0[4];  phi_w(t) = u0[5]
     xp_w(t) = 0.0;  yp_w(t) = 0.0;  zp_w(t) = 0.0
     tetap_w(t) = 0.0;  phip_w(t) = 0.0;  betap_w(t) = 0.0
-    psiL_w(t) = u0[12];  xiL_w(t) = u0[13]
-    psiR_w(t) = u0[14];  xiR_w(t) = u0[15]
-    lam1_w(t) = u0[16];  lam2_w(t) = u0[17]
+    psiL_w(t), [guess = u0[12]];  xiL_w(t), [guess = u0[13]]
+    psiR_w(t), [guess = u0[14]];  xiR_w(t), [guess = u0[15]]
+    lam1_w(t), [guess = u0[16]];  lam2_w(t), [guess = u0[17]]
 end
 
 state_vec = [x_w, y_w, z_w, theta_w, phi_w, xp_w, yp_w, zp_w, tetap_w, phip_w,
              betap_w, psiL_w, xiL_w, psiR_w, xiR_w, lam1_w, lam2_w]
 delta_sym = wheelset_rhs_vec(state_vec)
-phi0_mtk = u0[5]
 
 eqs_mtk = [
     # Kinematics (identity mass)
@@ -794,9 +772,9 @@ eqs_mtk = [
     MR * D(yp_w) ~ delta_sym[7],
     MR * D(zp_w) ~ delta_sym[8],
     # Euler (coupled mass)
-    LI2 * cos(phi0_mtk) * D(tetap_w) ~ delta_sym[9],
+    LI2 * cos(phi_w) * D(tetap_w) ~ delta_sym[9],
     LI2 * D(phip_w) ~ delta_sym[10],
-    LI1 * sin(phi0_mtk) * D(tetap_w) + LI1 * D(betap_w) ~ delta_sym[11],
+    LI1 * sin(phi_w) * D(tetap_w) + LI1 * D(betap_w) ~ delta_sym[11],
     # Algebraic constraints
     0 ~ delta_sym[12],  0 ~ delta_sym[13],
     0 ~ delta_sym[14],  0 ~ delta_sym[15],
@@ -804,15 +782,15 @@ eqs_mtk = [
 ]
 
 @mtkcompile sys_wh = System(eqs_mtk, t)
-prob_mtk = ODEProblem(sys_wh, [], tspan; warn_initialize_determined = false)
+prob_mtk = ODEProblem(sys_wh, [], tspan)
 ```
 
 ```
 ODEProblem with uType Vector{Float64} and tType Float64. In-place: true
-Initialization status: OVERDETERMINED
+Initialization status: FULLY_DETERMINED
 Non-trivial mass matrix: true
 timespan: (0.0, 10.0)
-u0: 17-element Vector{Float64}:
+u0: 18-element Vector{Float64}:
   0.0
   1.1241e-6
   0.0
@@ -830,6 +808,7 @@ u0: 17-element Vector{Float64}:
   7.563440639517294e-6
  -0.1521364296121248
   0.1490635714733819
+  0.0
 ```
 
 
@@ -848,7 +827,7 @@ println("Reference (MM): retcode = $(ref_sol.retcode), npoints = $(length(ref_so
 ```
 
 ```
-Reference (MM): retcode = Success, npoints = 87267
+Reference (MM): retcode = Success, npoints = 87312
 ```
 
 
@@ -860,7 +839,7 @@ println("Reference (MTK): retcode = $(ref_sol_mtk.retcode), npoints = $(length(r
 ```
 
 ```
-Reference (MTK): retcode = Success, npoints = 87411
+Reference (MTK): retcode = Success, npoints = 531893
 ```
 
 
@@ -870,7 +849,9 @@ Reference (MTK): retcode = Success, npoints = 87411
 ### Verification against IVP Test Set Reference
 
 The IVP Test Set provides reference values at t = 10, computed by DASSL with
-`rtol = atol = 1e-9` for (p, v, q) and `1e-10` for λ.
+`rtol = atol = 1e-9` for (p, v, q) and `1e-10` for λ. In the latest run our
+reference matches all 17 of them to relative errors between about `3e-9`
+(ξ_L, ξ_R) and `5e-6` (y).
 
 ```julia
 u_ref = zeros(17)
@@ -914,23 +895,23 @@ end
 Variable  | IVP Test Set Ref       | Our Solution          | Rel Error
 ---------------------------------------------------------------------------
 ---
-x         |      0.0086355386965811 |         0.008625913389 | 0.00111 ~
-y         |      1.3038281022727e-5 |         1.300604737e-5 | 0.00247 ~
-z         |     -9.3635784016818e-5 |        -9.286564025e-5 | 0.00822 ~
-θ         |      -0.013642299804033 |         -0.01368852968 | 0.00339 ~
-φ         |      0.0015292895005422 |         0.001527584948 | 0.00111 ~
-ẋ         |      -0.076985374142666 |         -0.07828871183 | 0.0169 ~
-ẏ         |    -0.00025151106429207 |       -0.0002552329895 | 0.0148 ~
-ż         |      0.0020541188079539 |         0.002114371722 | 0.0293 ~
-θ̇         |       -0.23904837703692 |          -0.2372545542 | 0.0075 ~
-φ̇         |      -0.013633468454173 |         -0.01386428194 | 0.0169 ~
-β̇         |       -0.24421377661131 |          -0.2446892709 | 0.00195 ~
-ψ_L       |    -0.00033666751972196 |       -0.0003378318677 | 0.00346 ~
-ξ_L       |       -0.15949425684022 |          -0.1594844549 | 6.15e-5 ✓
-ψ_R       |     0.00037839614386969 |        0.0003796552475 | 0.00333 ~
-ξ_R       |        0.14173214964613 |           0.1417421341 | 7.04e-5 ✓
-λ₁/C      |      -0.010124044903201 |         -0.01011254587 | 0.00114 ~
-λ₂/C      |     -0.0056285630573753 |        -0.005640206253 | 0.00207 ~
+x         |      0.0086355386965811 |         0.008635538266 | 4.99e-8 ✓
+y         |      1.3038281022727e-5 |         1.303834119e-5 | 4.61e-6 ✓
+z         |     -9.3635784016818e-5 |        -9.363581342e-5 | 3.14e-7 ✓
+θ         |      -0.013642299804033 |         -0.01364229585 | 2.9e-7 ✓
+φ         |      0.0015292895005422 |         0.001529289424 | 5.0e-8 ✓
+ẋ         |      -0.076985374142666 |         -0.07698523863 | 1.76e-6 ✓
+ẏ         |    -0.00025151106429207 |       -0.0002515106305 | 1.72e-6 ✓
+ż         |      0.0020541188079539 |           0.0020541148 | 1.95e-6 ✓
+θ̇         |       -0.23904837703692 |          -0.2390484073 | 1.27e-7 ✓
+φ̇         |      -0.013633468454173 |         -0.01363344446 | 1.76e-6 ✓
+β̇         |       -0.24421377661131 |          -0.2442137024 | 3.04e-7 ✓
+ψ_L       |    -0.00033666751972196 |       -0.0003366674232 | 2.87e-7 ✓
+ξ_L       |       -0.15949425684022 |          -0.1594942564 | 2.83e-9 ✓
+ψ_R       |     0.00037839614386969 |        0.0003783960332 | 2.92e-7 ✓
+ξ_R       |        0.14173214964613 |           0.1417321501 | 3.08e-9 ✓
+λ₁/C      |      -0.010124044903201 |         -0.01012404504 | 1.34e-8 ✓
+λ₂/C      |     -0.0056285630573753 |        -0.005628562882 | 3.11e-8 ✓
 ```
 
 
@@ -1134,10 +1115,10 @@ Build Info:
   Official https://julialang.org/ release
 Platform Info:
   OS: Linux (x86_64-linux-gnu)
-  CPU: 128 × AMD EPYC 7502 32-Core Processor
+  CPU: 28 × AMD Ryzen 9 5950X 16-Core Processor
   WORD_SIZE: 64
-  LLVM: libLLVM-16.0.6 (ORCJIT, znver2)
-Threads: 128 default, 0 interactive, 64 GC (on 128 virtual cores)
+  LLVM: libLLVM-16.0.6 (ORCJIT, znver3)
+Threads: 28 default, 0 interactive, 14 GC (on 28 virtual cores)
 Environment:
   JULIA_NUM_THREADS = auto
 
@@ -1146,54 +1127,56 @@ Environment:
 Package Information:
 
 ```
-Status `/julia/github-runners/amdci1-1/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/DAE/Project.toml`
-  [165a45c3] DASKR v3.2.0
+Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/DAE/Project.toml`
+⌃ [165a45c3] DASKR v3.2.0
   [e993076c] DASSL v3.2.0
-  [f3b72e0c] DiffEqDevTools v3.6.3
-  [961ee093] ModelingToolkit v11.43.1
+⌃ [f3b72e0c] DiffEqDevTools v3.6.3
+⌃ [961ee093] ModelingToolkit v11.43.1
 ⌅ [09606e27] ODEInterfaceDiffEq v4.1.0
-  [1dea7af3] OrdinaryDiffEq v7.8.1
+⌃ [1dea7af3] OrdinaryDiffEq v7.8.1
 ⌃ [6ad6398a] OrdinaryDiffEqBDF v2.4.9
-  [5960d6e9] OrdinaryDiffEqFIRK v2.8.7
-  [43230ef6] OrdinaryDiffEqRosenbrock v2.7.3
+⌃ [5960d6e9] OrdinaryDiffEqFIRK v2.8.7
+⌃ [43230ef6] OrdinaryDiffEqRosenbrock v2.7.3
 ⌃ [2d112036] OrdinaryDiffEqSDIRK v2.9.4
-  [91a5bcdd] Plots v1.41.7
-  [31c91b34] SciMLBenchmarks v0.2.1
-  [90137ffa] StaticArrays v1.9.20
+⌃ [91a5bcdd] Plots v1.41.7
+⌃ [731186ca] RecursiveArrayTools v4.5.1
+⌃ [31c91b34] SciMLBenchmarks v0.2.1
+⌃ [90137ffa] StaticArrays v1.9.20
   [10745b16] Statistics v1.11.5
-  [c3572dad] Sundials v6.7.1
-  [0c5d862f] Symbolics v7.39.2
+⌃ [c3572dad] Sundials v6.7.1
+⌃ [2efcf032] SymbolicIndexingInterface v0.3.55
+⌃ [0c5d862f] Symbolics v7.39.2
 Info Packages marked with ⌃ and ⌅ have new versions available. Those with ⌃ may be upgradable, but those with ⌅ are restricted by compatibility constraints from upgrading. To see why use `status --outdated`
 ```
 
 And the full manifest:
 
 ```
-Status `/julia/github-runners/amdci1-1/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/DAE/Manifest.toml`
-  [47edcb42] ADTypes v1.24.0
+Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/DAE/Manifest.toml`
+⌃ [47edcb42] ADTypes v1.24.0
   [14f7f29c] AMD v0.5.4
   [6e696c72] AbstractPlutoDingetjes v1.4.1
   [1520ce14] AbstractTrees v0.4.5
-  [7d9f7c33] Accessors v0.1.45
-  [79e6a3ab] Adapt v4.7.0
+⌃ [7d9f7c33] Accessors v0.1.45
+⌃ [79e6a3ab] Adapt v4.7.0
   [66dad0bd] AliasTables v1.1.3
   [ec485272] ArnoldiMethod v0.4.0
 ⌃ [4fba245c] ArrayInterface v7.30.1
-  [4c555306] ArrayLayouts v1.12.2
-  [aae01518] BandedMatrices v1.12.0
+⌃ [4c555306] ArrayLayouts v1.12.2
+⌃ [aae01518] BandedMatrices v1.12.0
   [e2ed5e7c] Bijections v0.2.2
   [b2a6c25c] BinaryHeaps v1.1.0
-  [caf10ac8] BipartiteGraphs v0.1.14
+⌃ [caf10ac8] BipartiteGraphs v0.1.14
   [62783981] BitTwiddlingConvenienceFunctions v0.1.6
-  [8e7c35d0] BlockArrays v1.10.0
-  [70df07ce] BracketingNonlinearSolve v1.12.7
-  [fa961155] CEnum v0.5.0
+⌃ [8e7c35d0] BlockArrays v1.10.0
+⌃ [70df07ce] BracketingNonlinearSolve v1.12.7
+⌅ [fa961155] CEnum v0.5.0
   [2a0fbf3d] CPUSummary v0.2.7
   [fb6a15b2] CloseOpenIntervals v0.1.13
-  [35d6a980] ColorSchemes v3.31.0
-  [3da002f7] ColorTypes v0.12.1
-  [c3611d14] ColorVectorSpace v0.11.0
-  [5ae59095] Colors v0.13.1
+⌃ [35d6a980] ColorSchemes v3.31.0
+⌃ [3da002f7] ColorTypes v0.12.1
+⌃ [c3611d14] ColorVectorSpace v0.11.0
+⌃ [5ae59095] Colors v0.13.1
 ⌅ [861a8166] Combinatorics v1.0.2
   [38540f10] CommonSolve v0.2.14
   [bbf7d656] CommonSubexpressions v0.3.1
@@ -1202,129 +1185,129 @@ Status `/julia/github-runners/amdci1-1/_work/SciMLBenchmarks.jl/SciMLBenchmarks.
   [b152e2b5] CompositeTypes v0.1.4
   [a33af91c] CompositionsBase v0.1.2
   [2569d6c7] ConcreteStructs v0.2.8
-  [187b0558] ConstructionBase v1.6.0
+⌃ [187b0558] ConstructionBase v1.6.0
   [d38c429a] Contour v0.6.3
-  [adafc99b] CpuId v0.3.1
+⌃ [adafc99b] CpuId v0.3.1
   [a8cc5b0e] Crayons v4.2.0
-  [165a45c3] DASKR v3.2.0
+⌃ [165a45c3] DASKR v3.2.0
   [e993076c] DASSL v3.2.0
   [9a962f9c] DataAPI v1.16.0
-  [864edb3b] DataStructures v0.19.6
+⌃ [864edb3b] DataStructures v0.19.6
   [e2d170a0] DataValueInterfaces v1.0.0
   [8bb1440f] DelimitedFiles v1.9.1
-  [2b5f629d] DiffEqBase v7.21.1
-  [459566f4] DiffEqCallbacks v4.19.4
-  [f3b72e0c] DiffEqDevTools v3.6.3
-  [77a26b50] DiffEqNoiseProcess v5.36.3
+⌃ [2b5f629d] DiffEqBase v7.21.1
+⌃ [459566f4] DiffEqCallbacks v4.19.4
+⌃ [f3b72e0c] DiffEqDevTools v3.6.3
+⌃ [77a26b50] DiffEqNoiseProcess v5.36.3
   [163ba53b] DiffResults v1.1.0
-  [b552c78f] DiffRules v1.16.0
-  [a0c0ee7d] DifferentiationInterface v0.7.21
-  [31c24e10] Distributions v0.25.131
-  [ffbed154] DocStringExtensions v0.9.5
-  [5b8099bc] DomainSets v0.8.1
-  [7c1d4256] DynamicPolynomials v0.6.8
+⌃ [b552c78f] DiffRules v1.16.0
+⌃ [a0c0ee7d] DifferentiationInterface v0.7.21
+⌃ [31c24e10] Distributions v0.25.131
+⌅ [ffbed154] DocStringExtensions v0.9.5
+⌃ [5b8099bc] DomainSets v0.8.1
+⌅ [7c1d4256] DynamicPolynomials v0.6.8
   [4e289a0a] EnumX v1.0.7
-  [f151be2c] EnzymeCore v0.8.21
+⌃ [f151be2c] EnzymeCore v0.8.21
   [e2ba6199] ExprTools v0.1.11
-  [55351af7] ExproniconLite v0.10.14
-  [c87230d0] FFMPEG v0.4.5
-  [7034ab61] FastBroadcast v1.4.0
+⌃ [55351af7] ExproniconLite v0.10.14
+⌃ [c87230d0] FFMPEG v0.4.5
+⌃ [7034ab61] FastBroadcast v1.4.0
   [9aa1b823] FastClosures v0.3.2
   [442a2c76] FastGaussQuadrature v1.3.0
-  [a4df4552] FastPower v1.5.0
-  [1a297f60] FillArrays v1.17.0
-  [64ca27bc] FindFirstFunctions v3.2.1
+⌃ [a4df4552] FastPower v1.5.0
+⌃ [1a297f60] FillArrays v1.17.0
+⌃ [64ca27bc] FindFirstFunctions v3.2.1
   [6a86dc24] FiniteDiff v2.33.0
 ⌅ [53c48c17] FixedPointNumbers v0.8.6
   [1fa38f19] Format v1.3.7
-  [f6369f11] ForwardDiff v1.4.6
+⌃ [f6369f11] ForwardDiff v1.4.6
   [a85aefff] FunctionMaps v0.1.2
   [069b7b12] FunctionWrappers v1.1.3
   [77dc65aa] FunctionWrappersWrappers v1.13.0
-  [46192b85] GPUArraysCore v0.2.0
-  [28b8d3ca] GR v0.73.27
-  [a0844989] Gamma v1.2.0
+⌃ [46192b85] GPUArraysCore v0.2.0
+⌃ [28b8d3ca] GR v0.73.27
+⌃ [a0844989] Gamma v1.2.0
   [86223c79] Graphs v1.15.0
 ⌅ [eafb193a] Highlights v0.5.3
-  [34004b35] HypergeometricFunctions v0.3.30
+⌃ [34004b35] HypergeometricFunctions v0.3.30
   [615f187c] IfElse v0.1.1
-  [3263718b] ImplicitDiscreteSolve v2.3.0
+⌃ [3263718b] ImplicitDiscreteSolve v2.3.0
   [d25df0c9] Inflate v0.1.5
   [18e54dd8] IntegerMathUtils v0.1.4
-  [8197267c] IntervalSets v0.7.14
-  [3587e190] InverseFunctions v0.1.17
-  [92d709cd] IrrationalConstants v0.2.6
+⌃ [8197267c] IntervalSets v0.7.14
+⌃ [3587e190] InverseFunctions v0.1.17
+⌃ [92d709cd] IrrationalConstants v0.2.6
   [82899510] IteratorInterfaceExtensions v1.0.0
   [1019f520] JLFzf v0.1.11
   [692b3bcd] JLLWrappers v1.8.0
 ⌅ [682c06a0] JSON v0.21.4
   [ae98c720] Jieko v0.2.1
-⌃ [ccbc3e58] JumpProcesses v9.32.3
-  [ba0b0d4f] Krylov v0.10.10
-  [2faa5264] LHLFactorization v2.2.2
+⌅ [ccbc3e58] JumpProcesses v9.32.3
+⌃ [ba0b0d4f] Krylov v0.10.10
+⌃ [2faa5264] LHLFactorization v2.2.2
   [b964fa9f] LaTeXStrings v1.4.1
-  [23fbe1c1] Latexify v0.16.12
+⌅ [23fbe1c1] Latexify v0.16.12
   [10f19ff3] LayoutPointers v0.1.17
-  [87fe0de2] LineSearch v0.1.18
+⌃ [87fe0de2] LineSearch v0.1.18
 ⌃ [7ed4a6bd] LinearSolve v5.17.3
-  [2ab3a3ac] LogExpFunctions v1.0.1
-  [e6f89c97] LoggingExtras v1.2.0
-  [1914dd2f] MacroTools v0.5.16
+⌃ [2ab3a3ac] LogExpFunctions v1.0.1
+⌃ [e6f89c97] LoggingExtras v1.2.0
+⌃ [1914dd2f] MacroTools v0.5.16
   [d125e4d3] ManualMemory v0.1.8
   [bb5d69b7] MaybeInplace v0.1.8
   [442fdcdd] Measures v0.3.3
-  [e1d29d7a] Missings v1.2.0
-  [961ee093] ModelingToolkit v11.43.1
+⌃ [e1d29d7a] Missings v1.2.0
+⌃ [961ee093] ModelingToolkit v11.43.1
 ⌃ [7771a370] ModelingToolkitBase v1.71.2
-  [6bb917b9] ModelingToolkitTearing v1.20.6
+⌃ [6bb917b9] ModelingToolkitTearing v1.20.6
 ⌅ [2e0e35c7] Moshi v0.3.9
   [46d2c3a1] MuladdMacro v0.2.7
-  [102ac46a] MultivariatePolynomials v0.5.19
-  [ffc61752] Mustache v1.0.21
-  [d8a4904e] MutableArithmetics v1.8.0
-  [77ba4419] NaNMath v1.1.4
+⌅ [102ac46a] MultivariatePolynomials v0.5.19
+⌃ [ffc61752] Mustache v1.0.21
+⌃ [d8a4904e] MutableArithmetics v1.8.0
+⌃ [77ba4419] NaNMath v1.1.4
 ⌃ [8913a72c] NonlinearSolve v4.30.0
 ⌃ [be0214bd] NonlinearSolveBase v2.49.5
 ⌃ [5959db7a] NonlinearSolveFirstOrder v2.6.1
-  [9a2c21bd] NonlinearSolveQuasiNewton v1.15.3
-  [26075421] NonlinearSolveSpectralMethods v1.8.3
+⌃ [9a2c21bd] NonlinearSolveQuasiNewton v1.15.3
+⌃ [26075421] NonlinearSolveSpectralMethods v1.8.3
   [54ca160b] ODEInterface v0.5.2
 ⌅ [09606e27] ODEInterfaceDiffEq v4.1.0
-  [6fe1bfb0] OffsetArrays v1.17.0
-  [bac558e1] OrderedCollections v2.0.1
-  [1dea7af3] OrdinaryDiffEq v7.8.1
+⌃ [6fe1bfb0] OffsetArrays v1.17.0
+⌃ [bac558e1] OrderedCollections v2.0.1
+⌃ [1dea7af3] OrdinaryDiffEq v7.8.1
 ⌃ [6ad6398a] OrdinaryDiffEqBDF v2.4.9
 ⌃ [bbf590c4] OrdinaryDiffEqCore v4.17.2
-  [50262376] OrdinaryDiffEqDefault v2.6.2
-  [4302a76b] OrdinaryDiffEqDifferentiation v3.12.0
-  [5960d6e9] OrdinaryDiffEqFIRK v2.8.7
-  [127b3ac7] OrdinaryDiffEqNonlinearSolve v2.9.8
-  [43230ef6] OrdinaryDiffEqRosenbrock v2.7.3
+⌃ [50262376] OrdinaryDiffEqDefault v2.6.2
+⌃ [4302a76b] OrdinaryDiffEqDifferentiation v3.12.0
+⌃ [5960d6e9] OrdinaryDiffEqFIRK v2.8.7
+⌃ [127b3ac7] OrdinaryDiffEqNonlinearSolve v2.9.8
+⌃ [43230ef6] OrdinaryDiffEqRosenbrock v2.7.3
   [b4bd8bb3] OrdinaryDiffEqRosenbrockTableaus v2.4.2
 ⌃ [2d112036] OrdinaryDiffEqSDIRK v2.9.4
-  [b1df2697] OrdinaryDiffEqTsit5 v2.1.4
-  [79d7bb75] OrdinaryDiffEqVerner v2.4.1
+⌃ [b1df2697] OrdinaryDiffEqTsit5 v2.1.4
+⌃ [79d7bb75] OrdinaryDiffEqVerner v2.4.1
   [90014a1f] PDMats v0.11.41
 ⌅ [69de0a69] Parsers v2.8.8
   [ccf2f8ad] PlotThemes v3.3.0
-  [995b91a9] PlotUtils v1.4.4
-  [91a5bcdd] Plots v1.41.7
-  [e409e4f3] PoissonRandom v0.4.13
+⌃ [995b91a9] PlotUtils v1.4.4
+⌃ [91a5bcdd] Plots v1.41.7
+⌃ [e409e4f3] PoissonRandom v0.4.13
   [f517fe37] Polyester v0.7.19
   [1d0040c9] PolyesterWeave v0.2.2
   [d236fae5] PreallocationTools v1.7.1
 ⌅ [aea7be01] PrecompileTools v1.2.1
-  [21216c6a] Preferences v1.6.0
-  [08abe8d2] PrettyTables v3.4.8
+⌃ [21216c6a] Preferences v1.6.0
+⌃ [08abe8d2] PrettyTables v3.4.8
   [27ebfcd6] Primes v0.5.7
   [43287f4e] PtrArrays v1.4.0
-  [0c0d3e7f] PureKLU v1.5.0
+⌃ [0c0d3e7f] PureKLU v1.5.0
   [1fd47b50] QuadGK v2.11.3
   [988b38a3] ReadOnlyArrays v0.2.0
   [795d4caa] ReadOnlyDicts v1.0.1
-  [3cdcf5f2] RecipesBase v1.3.4
+⌅ [3cdcf5f2] RecipesBase v1.3.4
   [01d81517] RecipesPipeline v0.6.12
-  [731186ca] RecursiveArrayTools v4.5.1
+⌃ [731186ca] RecursiveArrayTools v4.5.1
   [189a3867] Reexport v1.2.2
   [05181044] RelocatableFolders v1.0.1
   [ae029012] Requires v1.3.1
@@ -1332,96 +1315,96 @@ Status `/julia/github-runners/amdci1-1/_work/SciMLBenchmarks.jl/SciMLBenchmarks.
   [9fe22ead] RespecializeParams v1.3.0
   [79098fc4] Rmath v0.9.0
   [47965b36] RootedTrees v2.27.0
-  [f2b01f46] Roots v3.0.8
-  [7e49a35a] RuntimeGeneratedFunctions v0.5.26
-  [9dfe8606] SCCNonlinearSolve v1.15.3
+⌃ [f2b01f46] Roots v3.0.8
+⌃ [7e49a35a] RuntimeGeneratedFunctions v0.5.26
+⌃ [9dfe8606] SCCNonlinearSolve v1.15.3
   [94e857df] SIMDTypes v0.1.0
-  [0bca4576] SciMLBase v3.54.0
-  [31c91b34] SciMLBenchmarks v0.2.1
-  [19f34311] SciMLJacobianOperators v0.1.19
+⌃ [0bca4576] SciMLBase v3.54.0
+⌃ [31c91b34] SciMLBenchmarks v0.2.1
+⌃ [19f34311] SciMLJacobianOperators v0.1.19
   [a6db7da4] SciMLLogging v2.1.0
 ⌃ [c0aeaf25] SciMLOperators v1.30.0
   [431bcebd] SciMLPublic v1.3.0
-  [53ae85a6] SciMLStructures v1.10.5
+⌃ [53ae85a6] SciMLStructures v1.10.5
   [6c6a2e73] Scratch v1.3.0
-  [efcf1570] Setfield v1.1.2
+⌃ [efcf1570] Setfield v1.1.2
   [992d4aef] Showoff v1.1.1
-  [727e6d20] SimpleNonlinearSolve v2.14.5
+⌃ [727e6d20] SimpleNonlinearSolve v2.14.5
   [699a6c99] SimpleTraits v0.9.6
   [a2af1166] SortingAlgorithms v1.2.3
-  [a57abbd0] SparseColumnPivotedQR v2.1.8
-  [0a514795] SparseMatrixColorings v0.4.28
-  [276daf66] SpecialFunctions v2.9.0
-  [860ef19b] StableRNGs v1.0.4
-  [0c0c59c1] StarAlgebras v0.3.0
+⌃ [a57abbd0] SparseColumnPivotedQR v2.1.8
+⌃ [0a514795] SparseMatrixColorings v0.4.28
+⌃ [276daf66] SpecialFunctions v2.9.0
+⌃ [860ef19b] StableRNGs v1.0.4
+⌅ [0c0c59c1] StarAlgebras v0.3.0
   [64909d44] StateSelection v1.11.1
   [aedffcd0] Static v1.4.6
   [0d7ed370] StaticArrayInterface v1.10.0
-  [90137ffa] StaticArrays v1.9.20
-  [1e83bf80] StaticArraysCore v1.4.4
+⌃ [90137ffa] StaticArrays v1.9.20
+⌃ [1e83bf80] StaticArraysCore v1.4.4
   [10745b16] Statistics v1.11.5
   [82ae8749] StatsAPI v1.8.0
-  [2913bbd2] StatsBase v0.34.13
-  [4c63d2b9] StatsFuns v2.2.1
+⌃ [2913bbd2] StatsBase v0.34.13
+⌃ [4c63d2b9] StatsFuns v2.2.1
   [7792a7ef] StrideArraysCore v0.5.9
   [69024149] StringEncodings v0.3.7
 ⌅ [892a3eda] StringManipulation v0.5.0
-  [09ab397b] StructArrays v0.7.3
-  [c3572dad] Sundials v6.7.1
-  [2efcf032] SymbolicIndexingInterface v0.3.55
-  [19f23fe9] SymbolicLimits v1.2.1
-  [d1185830] SymbolicUtils v4.46.6
-  [0c5d862f] Symbolics v7.39.2
+⌃ [09ab397b] StructArrays v0.7.3
+⌃ [c3572dad] Sundials v6.7.1
+⌃ [2efcf032] SymbolicIndexingInterface v0.3.55
+⌃ [19f23fe9] SymbolicLimits v1.2.1
+⌃ [d1185830] SymbolicUtils v4.46.6
+⌃ [0c5d862f] Symbolics v7.39.2
   [3783bdb8] TableTraits v1.0.1
   [bd369af6] Tables v1.14.0
   [ed4db957] TaskLocalValues v0.1.3
   [62fd8b95] TensorCore v0.1.1
-  [8ea1fca8] TermInterface v2.0.0
-  [8290d209] ThreadingUtilities v0.5.6
-  [a759f4b9] TimerOutputs v1.2.1
+⌃ [8ea1fca8] TermInterface v2.0.0
+⌃ [8290d209] ThreadingUtilities v0.5.6
+⌃ [a759f4b9] TimerOutputs v1.2.1
   [781d530d] TruncatedStacktraces v1.4.0
   [3a884ed6] UnPack v1.0.2
   [1cfade01] UnicodeFun v0.4.1
   [41fe7b60] Unzip v0.2.0
-  [d30d5f5c] WeakCacheSets v0.1.0
+⌃ [d30d5f5c] WeakCacheSets v0.1.0
   [44d3d7a6] Weave v0.10.12
-  [ddb6d928] YAML v0.4.16
-  [6e34b625] Bzip2_jll v1.0.9+0
-  [83423d85] Cairo_jll v1.18.7+0
+⌃ [ddb6d928] YAML v0.4.16
+⌃ [6e34b625] Bzip2_jll v1.0.9+0
+⌃ [83423d85] Cairo_jll v1.18.7+0
   [655fdf9c] DASKR_jll v1.0.1+0
   [ee1fde0b] Dbus_jll v1.16.2+0
   [2702e6a9] EpollShim_jll v0.0.20230411+1
-  [2e619515] Expat_jll v2.8.4+0
+⌃ [2e619515] Expat_jll v2.8.4+0
 ⌅ [b22a6f82] FFMPEG_jll v8.1.2+0
-  [a3f928ae] Fontconfig_jll v2.17.1+0
-  [d7e528f0] FreeType2_jll v2.14.3+1
-  [559328eb] FriBidi_jll v1.0.17+0
+⌃ [a3f928ae] Fontconfig_jll v2.17.1+0
+⌃ [d7e528f0] FreeType2_jll v2.14.3+1
+⌃ [559328eb] FriBidi_jll v1.0.17+0
   [0656b61e] GLFW_jll v3.5.1+0
-  [d2c73de3] GR_jll v0.73.27+0
+⌅ [d2c73de3] GR_jll v0.73.27+0
 ⌅ [b0724c58] GettextRuntime_jll v0.22.4+0
-  [61579ee1] Ghostscript_jll v9.55.1+0
-  [7746bdde] Glib_jll v2.88.3+0
+⌅ [61579ee1] Ghostscript_jll v9.55.1+0
+⌃ [7746bdde] Glib_jll v2.88.3+0
   [3b182d85] Graphite2_jll v1.3.16+0
-  [2e76f6c2] HarfBuzz_jll v100.14004.0+0
+⌃ [2e76f6c2] HarfBuzz_jll v100.14004.0+0
   [1d5cc7b8] IntelOpenMP_jll v2025.2.0+0
-  [aacddb02] JpegTurbo_jll v3.2.0+1
-  [c1c5ebd0] LAME_jll v3.100.3+0
-  [88015f11] LERC_jll v4.2.0+0
+⌃ [aacddb02] JpegTurbo_jll v3.2.0+1
+⌃ [c1c5ebd0] LAME_jll v3.100.3+0
+⌃ [88015f11] LERC_jll v4.2.0+0
   [1d63c593] LLVMOpenMP_jll v23.1.1+0
 ⌅ [e9f186c6] Libffi_jll v3.4.7+0
-  [7e76a0d4] Libglvnd_jll v1.7.1+1
-  [94ce4f54] Libiconv_jll v1.18.0+0
-  [4b2f31a3] Libmount_jll v2.42.0+0
+⌃ [7e76a0d4] Libglvnd_jll v1.7.1+1
+⌃ [94ce4f54] Libiconv_jll v1.18.0+0
+⌃ [4b2f31a3] Libmount_jll v2.42.0+0
   [89763e89] Libtiff_jll v4.7.3+0
-  [38a345b3] Libuuid_jll v2.42.0+0
+⌃ [38a345b3] Libuuid_jll v2.42.0+0
   [856f044c] MKL_jll v2025.2.0+0
-  [c771fb93] ODEInterface_jll v0.0.2+0
+  [c771fb93] ODEInterface_jll v0.0.2+2
   [e7412a2a] Ogg_jll v1.3.6+0
-  [656ef2d0] OpenBLAS32_jll v0.3.34+0
-  [458c3c95] OpenSSL_jll v3.5.8+0
+⌃ [656ef2d0] OpenBLAS32_jll v0.3.34+0
+⌃ [458c3c95] OpenSSL_jll v3.5.8+0
   [efe28fd5] OpenSpecFun_jll v0.5.6+0
   [91d4177d] Opus_jll v1.6.1+0
-  [36c8627f] Pango_jll v1.58.2+0
+⌃ [36c8627f] Pango_jll v1.58.2+0
   [30392449] Pixman_jll v0.46.4+0
   [c0090381] Qt6Base_jll v6.10.2+2
   [629bc702] Qt6Declarative_jll v6.10.2+2
@@ -1430,22 +1413,22 @@ Status `/julia/github-runners/amdci1-1/_work/SciMLBenchmarks.jl/SciMLBenchmarks.
   [e99dba38] Qt6Wayland_jll v6.10.2+1
   [f50d1b31] Rmath_jll v0.5.2+0
   [ca45d3f4] SuiteSparse32_jll v7.12.1+1
-  [fb77eaff] Sundials_jll v7.5.0+0
+⌃ [fb77eaff] Sundials_jll v7.5.0+0
   [a44049a8] Vulkan_Loader_jll v1.3.243+0
   [a2964d1f] Wayland_jll v1.24.0+0
-  [ffd25f8a] XZ_jll v5.8.4+0
+⌃ [ffd25f8a] XZ_jll v5.8.4+0
   [f67eecfb] Xorg_libICE_jll v1.1.2+0
   [c834827a] Xorg_libSM_jll v1.2.6+0
-  [4f6342f7] Xorg_libX11_jll v1.8.13+0
+⌃ [4f6342f7] Xorg_libX11_jll v1.8.13+0
   [0c0b7dd1] Xorg_libXau_jll v1.0.13+0
-  [935fb764] Xorg_libXcursor_jll v1.2.4+0
+⌃ [935fb764] Xorg_libXcursor_jll v1.2.4+0
   [a3789734] Xorg_libXdmcp_jll v1.1.6+0
   [1082639a] Xorg_libXext_jll v1.3.8+0
   [d091e8ba] Xorg_libXfixes_jll v6.0.2+0
-  [a51aa0fd] Xorg_libXi_jll v1.8.4+0
+⌃ [a51aa0fd] Xorg_libXi_jll v1.8.4+0
   [d1454406] Xorg_libXinerama_jll v1.1.7+0
   [ec84b674] Xorg_libXrandr_jll v1.5.6+0
-  [ea2f1a96] Xorg_libXrender_jll v0.9.12+0
+⌃ [ea2f1a96] Xorg_libXrender_jll v0.9.12+0
   [a65dc6b1] Xorg_libpciaccess_jll v0.19.0+0
   [c7cfdc94] Xorg_libxcb_jll v1.17.1+0
   [cc61e674] Xorg_libxkbfile_jll v1.2.0+0
@@ -1455,26 +1438,26 @@ Status `/julia/github-runners/amdci1-1/_work/SciMLBenchmarks.jl/SciMLBenchmarks.
   [975044d2] Xorg_xcb_util_keysyms_jll v0.4.1+0
   [0d47668e] Xorg_xcb_util_renderutil_jll v0.3.10+0
   [c22f9ab0] Xorg_xcb_util_wm_jll v0.4.2+0
-  [35661453] Xorg_xkbcomp_jll v1.4.7+0
-  [33bec58e] Xorg_xkeyboard_config_jll v2.47.0+2
+⌃ [35661453] Xorg_xkbcomp_jll v1.4.7+0
+⌃ [33bec58e] Xorg_xkeyboard_config_jll v2.47.0+2
   [c5fb5394] Xorg_xtrans_jll v1.6.0+0
-  [3161d3a3] Zstd_jll v1.5.7+1
+⌃ [3161d3a3] Zstd_jll v1.5.7+1
   [35ca27e7] eudev_jll v3.2.14+0
 ⌅ [214eeab7] fzf_jll v0.61.1+0
-  [a4ae2306] libaom_jll v3.14.1+0
+⌃ [a4ae2306] libaom_jll v3.14.1+0
   [0ac62f75] libass_jll v0.17.5+0
   [1183f4f0] libdecor_jll v0.2.2+0
   [8e53e030] libdrm_jll v2.4.134+0
   [2db6ffa8] libevdev_jll v1.13.4+0
-  [f638f0a6] libfdk_aac_jll v2.0.4+0
-  [36db933b] libinput_jll v1.28.1+0
-  [b53b4c65] libpng_jll v1.6.58+0
-  [9a156e7d] libva_jll v2.23.0+0
+⌅ [f638f0a6] libfdk_aac_jll v2.0.4+0
+⌃ [36db933b] libinput_jll v1.28.1+0
+⌃ [b53b4c65] libpng_jll v1.6.58+0
+⌃ [9a156e7d] libva_jll v2.23.0+0
   [f27f6e37] libvorbis_jll v1.3.8+0
   [009596ad] mtdev_jll v1.1.7+0
-  [1317d2d5] oneTBB_jll v2022.3.0+0
+⌃ [1317d2d5] oneTBB_jll v2022.3.0+0
 ⌅ [1270edf5] x264_jll v10164.0.1+0
-  [dfaa095f] x265_jll v4.1.0+0
+⌅ [dfaa095f] x265_jll v4.1.0+0
   [d8fb68d0] xkbcommon_jll v1.13.0+0
   [0dad84c5] ArgTools v1.1.2
   [56f22d72] Artifacts v1.11.0

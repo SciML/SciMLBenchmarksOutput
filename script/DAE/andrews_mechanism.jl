@@ -192,26 +192,26 @@ println("DAE residual norm at IC: ", norm(K_mat * du0 - f_check))
 
 
 @variables begin
-    p1(t) = y0[1]     # β
-    p2(t) = y0[2]     # Θ
-    p3(t) = y0[3]     # γ
-    p4(t) = y0[4]     # Φ
-    p5(t) = y0[5]     # δ
-    p6(t) = y0[6]     # Ω
-    p7(t) = y0[7]     # ε
-    w1(t) = 0.0       # dβ/dt
-    w2(t) = 0.0       # dΘ/dt
-    w3(t) = 0.0       # dγ/dt
-    w4(t) = 0.0       # dΦ/dt
-    w5(t) = 0.0       # dδ/dt
-    w6(t) = 0.0       # dΩ/dt
-    w7(t) = 0.0       # dε/dt
-    lm1(t) = y0[22]
-    lm2(t) = y0[23]
-    lm3(t) = 0.0
-    lm4(t) = 0.0
-    lm5(t) = 0.0
-    lm6(t) = 0.0
+    p1(t), [guess = y0[1], state_priority = 10]  # β
+    p2(t), [guess = y0[2]]  # Θ
+    p3(t), [guess = y0[3]]  # γ
+    p4(t), [guess = y0[4]]  # Φ
+    p5(t), [guess = y0[5]]  # δ
+    p6(t), [guess = y0[6]]  # Ω
+    p7(t), [guess = y0[7]]  # ε
+    w1(t), [guess = 0.0, state_priority = 10]  # dβ/dt
+    w2(t), [guess = 0.0]  # dΘ/dt
+    w3(t), [guess = 0.0]  # dγ/dt
+    w4(t), [guess = 0.0]  # dΦ/dt
+    w5(t), [guess = 0.0]  # dδ/dt
+    w6(t), [guess = 0.0]  # dΩ/dt
+    w7(t), [guess = 0.0]  # dε/dt
+    lm1(t), [guess = y0[22]]
+    lm2(t), [guess = y0[23]]
+    lm3(t), [guess = 0.0]
+    lm4(t), [guess = 0.0]
+    lm5(t), [guess = 0.0]
+    lm6(t), [guess = 0.0]
 end
 
 # Symbolic compound angles
@@ -306,9 +306,21 @@ eqs = vcat(
 )
 
 @mtkbuild sys = ODESystem(eqs, t)
-prob_mtk = ODEProblem(sys, [], tspan; warn_initialize_determined = false)
+prob_mtk = ODEProblem(sys, [p1 => y0[1], w1 => 0.0], tspan)
 println("MTK index-reduced: $(length(ModelingToolkit.unknowns(sys))) states ",
         "(from 20 original)")
+println("Unknowns: ", ModelingToolkit.unknowns(sys))
+println("Differential states: ",
+        [eq.lhs for eq in equations(sys) if ModelingToolkit.isdiffeq(eq)])
+
+
+G_sym = Symbolics.jacobian(g_cons, pvec)
+G_fun = Symbolics.build_function(G_sym, pvec; expression = Val(false))[1]
+G0 = G_fun(y0[1:7])
+for j in 1:7
+    println("q$j as the free angle: cond(∂g/∂q of the other six) at t = 0 = ",
+            cond(G0[:, setdiff(1:7, j)]))
+end
 
 
 const radau5_alg = radau5(DIMOFIND1VAR=14, DIMOFIND2VAR=7, DIMOFIND3VAR=6)
@@ -319,8 +331,12 @@ println("Reference retcode: ", ref_sol.retcode)
 println("NaN in reference? ", any(isnan, ref_sol.u[end]))
 
 
+mtk_ref = solve(prob_mtk, Rodas5P(); abstol = 1e-11, reltol = 1e-11)
+println("MTK reference retcode: ", mtk_ref.retcode, ", t_final = ", mtk_ref.t[end])
+
+
 probs = [prob_mm, prob_dae, prob_mtk]
-refs  = [ref_sol, ref_sol, ref_sol];
+refs  = [ref_sol, ref_sol, mtk_ref];
 
 
 plot(ref_sol; idxs=[1,2,3,4,5,6,7],
@@ -425,14 +441,26 @@ catch e
 end
 
 
+conds = [cond(G_fun(u[1:7])[:, 2:7]) for u in ref_sol.u]
+println("cond(∂g/∂(q₂..q₇)) along the reference: min = $(minimum(conds)), max = $(maximum(conds))")
+
+
 println("\n=== MTK Index-Reduced Form ===")
+qvars = [p1, p2, p3, p4, p5, p6, p7]
+lvars = [lm1, lm2, lm3, lm4, lm5, lm6]
 for (name, alg) in [("Rodas5P", Rodas5P()),
                      ("FBDF",    FBDF()), ("NordsieckBDF",    NordsieckBDF()),
                      ("Rodas4P", Rodas4P())]
     print("  $name: ")
     try
         sol_mtk = solve(prob_mtk, alg, reltol = 1e-6, abstol = 1e-6, maxiters = 100000)
-        println("retcode = $(sol_mtk.retcode), t_final = $(sol_mtk.t[end])")
+        print("retcode = $(sol_mtk.retcode), t_final = $(sol_mtk.t[end])")
+        if sol_mtk.retcode == ReturnCode.Success
+            q_err = maximum(abs.((sol_mtk[qvars][end] .- y_ref[1:7]) ./ y_ref[1:7]))
+            λ_err = maximum(abs.((sol_mtk[lvars][end] .- y_ref[22:27]) ./ y_ref[22:27]))
+            print(", max rel. error: positions $(round(q_err, sigdigits = 3)), multipliers $(round(λ_err, sigdigits = 3))")
+        end
+        println()
     catch e
         println("failed ($(typeof(e)))")
     end
@@ -442,11 +470,17 @@ end
 abstols = [3e-5, 1e-5, 3e-6, 3e-7, 1e-7]
 reltols = [3e-5, 1e-5, 3e-6, 3e-7, 1e-7]
 
-setups = [Dict(:prob_choice => 1, :alg => radau5_alg)]
+setups = [Dict(:prob_choice => 1, :alg => radau5_alg),
+          Dict(:prob_choice => 3, :alg => Rodas5P()),
+          Dict(:prob_choice => 3, :alg => Rodas4P()),
+          Dict(:prob_choice => 3, :alg => FBDF()),
+          Dict(:prob_choice => 3, :alg => NordsieckBDF())]
+labels = ["RADAU5 (mass matrix)", "Rodas5P (MTK)", "Rodas4P (MTK)",
+          "FBDF (MTK)", "NordsieckBDF (MTK)"]
 
 wp = WorkPrecisionSet(probs, abstols, reltols, setups;
-    save_everystep = false, appxsol = refs, maxiters = Int(1e5), numruns = 3,
-    dt = 1e-6)
+    names = labels, save_everystep = false, appxsol = refs,
+    maxiters = Int(1e5), numruns = 3, dt = 1e-6)
 plot(wp; title = "Andrews' Mechanism WPD")
 
 
