@@ -2,7 +2,7 @@
 using OrdinaryDiffEq, DiffEqDevTools, Sundials, Plots, ODEInterfaceDiffEq, LSODA
 using OrdinaryDiffEqBDF, OrdinaryDiffEqExtrapolation, OrdinaryDiffEqFIRK, OrdinaryDiffEqRosenbrock, OrdinaryDiffEqSDIRK, OrdinaryDiffEqStabilizedRK
 using SciMLLogging
-using LinearAlgebra, RecursiveFactorization, Polyester, PreallocationTools, OrdinaryDiffEqCore
+using LinearAlgebra, RecursiveFactorization, Polyester, StaticArrays, OrdinaryDiffEqCore
 gr()
 
 # Beam problem from the IVP Test Set
@@ -17,26 +17,20 @@ const NSQ_beam = N_beam * N_beam
 const NQUATR_beam = NSQ_beam * NSQ_beam
 const DELTAS_beam = 1.0 / N_beam
 
-# Pre-allocate work buffers using DiffCache for ForwardDiff compatibility
-const _beam_sth   = DiffCache(zeros(N_beam))
-const _beam_cth   = DiffCache(zeros(N_beam))
-const _beam_v     = DiffCache(zeros(N_beam))
-const _beam_w     = DiffCache(zeros(N_beam))
-const _beam_alpha = DiffCache(zeros(N_beam))
-const _beam_beta  = DiffCache(zeros(N_beam))
-const _beam_u     = DiffCache(zeros(N_beam))
-
 function beam!(df, th, p, t)
     N = N_beam
     NN = NN_beam
 
-    sth   = get_tmp(_beam_sth, df)
-    cth   = get_tmp(_beam_cth, df)
-    v     = get_tmp(_beam_v, df)
-    w     = get_tmp(_beam_w, df)
-    alpha = get_tmp(_beam_alpha, df)
-    beta  = get_tmp(_beam_beta, df)
-    u     = get_tmp(_beam_u, df)
+    # Per-call stack buffers: the threaded extrapolation methods evaluate beam! concurrently,
+    # so shared global work arrays would be a data race.
+    T = eltype(df)
+    sth   = MVector{N_beam, T}(undef)
+    cth   = MVector{N_beam, T}(undef)
+    v     = MVector{N_beam, T}(undef)
+    w     = MVector{N_beam, T}(undef)
+    alpha = MVector{N_beam, T}(undef)
+    beta  = MVector{N_beam, T}(undef)
+    u     = MVector{N_beam, T}(undef)
 
     # Precompute sin and cos of differences (indices 2:N only)
     for i in 2:N
@@ -118,6 +112,23 @@ end
 
 u0 = zeros(NN_beam)
 tspan = (0.0, 5.0)
+
+
+let inputs = [u0 .+ 0.01 * i .* sin.(eachindex(u0)) for i in 1:512],
+        times = [5.0 * i / 512 for i in 1:512]
+    serial = [similar(u0) for _ in inputs]
+    threaded = [similar(u0) for _ in inputs]
+    for i in eachindex(inputs)
+        beam!(serial[i], inputs[i], nothing, times[i])
+    end
+    Threads.@threads for i in eachindex(inputs)
+        beam!(threaded[i], inputs[i], nothing, times[i])
+    end
+    mismatches = count(i -> threaded[i] != serial[i], eachindex(inputs))
+    @assert mismatches == 0 "Beam concurrent RHS mismatches: $mismatches/512"
+    println("Beam: concurrent RHS matches serial on 512 calls")
+end
+
 
 prob = ODEProblem{true, SciMLBase.FullSpecialize}(beam!, u0, tspan)
 
