@@ -102,12 +102,13 @@ function build_AM(p1, p2, q)
     cosp12 = cos(p1 - p2); sinp12 = sin(p1 - p2)
     c1Tq = dot(c1, q); c2Tq = dot(c2, q)
     c12Tq = dot(c12, q); qtmqq = dot(q, MQ * q)
-    QtBQ = zeros(NQ)
+    T = promote_type(typeof(p1), typeof(p2), eltype(q))
+    QtBQ = zeros(T, NQ)
     for i in 1:NQ
         QtBQ[i] = dot(q, @view BQ[:, i])
     end
 
-    AM = zeros(NP, NP)
+    AM = zeros(T, NP, NP)
     AM[1,1] = J1 + M2 * L1^2
     AM[1,2] = 0.5 * L1 * L2 * M2 * cosp12 +
               RHO * L1 * (sinp12 * c2Tq + cosp12 * c1Tq)
@@ -176,11 +177,12 @@ function get_consistent_ic()
     AM0 = build_AM(p1, p2, q)
     F0 = compute_force_vector(p1, p2, q, v_fixed[1], v_fixed[2], v_fixed[4:7])
 
-    # dGP/dt * v via finite differences
-    eps_fd = 1e-8
-    pos_p = pos .+ eps_fd .* v_fixed
-    GP_p = build_GP(pos_p[1], pos_p[2], pos_p[4:7])
-    dGPdt_v = (GP_p - GP0) / eps_fd * v_fixed
+    # dGP/dt * v (KU = 4, KV = 0)
+    v1, v2, vq4 = v_fixed[1], v_fixed[2], v_fixed[7]
+    lq = L2 + q[KU]
+    dGPdt_v = [-L1 * sin(p1) * v1^2 - lq * sin(p2) * v2^2 + 2.0 * cos(p2) * v2 * vq4,
+                L1 * cos(p1) * v1^2 + lq * cos(p2) * v2^2 + 2.0 * sin(p2) * v2 * vq4,
+                0.0]
 
     # Augmented saddle-point system: [AM GP'; GP 0] [w; λ] = [F; -dGP/dt*v]
     n = NP + NL
@@ -208,7 +210,7 @@ println("Position constraints: ", [g1, g2, g3])
 println("Velocity constraint norm: ", norm(GP0 * vel0 - [0, 0, OMEGA]))
 
 
-function slider_crank_mm!(du, u, p, t)
+function slider_crank_f!(du, u, p, t)
     T = eltype(u)
     p1, p2, x3 = u[1], u[2], u[3]
     q  = @view u[4:7]
@@ -229,14 +231,8 @@ function slider_crank_mm!(du, u, p, t)
     MQq  = MQ * q;   KQq  = KQ * q
     DQqd = DQ * vq;  BQqd = BQ * vq
 
-    qtmqq   = dot(q, MQq)
     qdtmqq  = dot(vq, MQq)
     qdtbqqd = dot(vq, BQqd)
-
-    QtBQ = zeros(T, NQ)
-    for i in 1:NQ
-        QtBQ[i] = dot(q, @view BQ[:, i])
-    end
 
     # Constraint Jacobian GP (3×7) — evaluated at current state
     GP = zeros(T, 3, NP)
@@ -278,7 +274,7 @@ function slider_crank_mm!(du, u, p, t)
         du[i] = u[7+i]
     end
 
-    # Block 2 (rows 8:14): AM * dv/dt = F - Gᵀλ
+    # Block 2 (rows 8:14): F - Gᵀλ
     for i in 1:NP
         du[7+i] = F[i] - GP[1,i] * lam1 - GP[2,i] * lam2 - GP[3,i] * lam3
     end
@@ -297,27 +293,26 @@ function slider_crank_mm!(du, u, p, t)
     nothing
 end
 
-function build_mass_matrix(AM)
-    Mfull = zeros(17, 17)
-    for i in 1:7
-        Mfull[i, i] = 1.0        # identity block for dp/dt = v
-    end
-    Mfull[8:14, 8:14] .= AM      # AM block for dv/dt equations
-    # rows 15:17 are zero → algebraic (velocity constraints)
-    return Mfull
+function slider_crank_mm!(du, u, p, t)
+    slider_crank_f!(du, u, p, t)
+    AM = build_AM(u[1], u[2], @view u[4:7])
+    du[8:14] .= lu(AM; check = false) \ du[8:14]
+    nothing
 end
 
 u0_mm = vcat(pos0, vel0, lam0)
-M_mm = build_mass_matrix(AM0)
+M_mm = Matrix(Diagonal([ones(14); zeros(3)]))
 mmf = ODEFunction(slider_crank_mm!, mass_matrix = M_mm)
 tspan = (0.0, 0.1)
 prob_mm = ODEProblem(mmf, u0_mm, tspan)
 
 
 function slider_crank_dae!(res, du, u, p, t)
-    f = similar(u)
-    slider_crank_mm!(f, u, p, t)
-    res .= M_mm * du - f
+    slider_crank_f!(res, u, p, t)
+    AM = build_AM(u[1], u[2], @view u[4:7])
+    res[1:7] .= @view(du[1:7]) .- @view(res[1:7])
+    res[8:14] .= AM * @view(du[8:14]) .- @view(res[8:14])
+    res[15:17] .= .-@view(res[15:17])
     nothing
 end
 
@@ -327,29 +322,29 @@ prob_dae = DAEProblem(slider_crank_dae!, du0_dae, u0_mm, tspan,
                       differential_vars = differential_vars)
 
 # Verify DAE consistency at initial conditions
-f_check = similar(u0_mm)
-slider_crank_mm!(f_check, u0_mm, nothing, 0.0)
-println("DAE residual norm at IC: ", norm(M_mm * du0_dae - f_check))
+res_check = similar(u0_mm)
+slider_crank_dae!(res_check, du0_dae, u0_mm, nothing, 0.0)
+println("DAE residual norm at IC: ", norm(res_check))
 
 
 @variables begin
-    φ1(t) = pos0[1]
-    φ2(t) = pos0[2]
-    x₃(t) = pos0[3]
-    q₁(t) = pos0[4]
-    q₂(t) = pos0[5]
-    q₃(t) = pos0[6]
-    q₄(t) = pos0[7]
-    vφ1(t) = vel0[1]
-    vφ2(t) = vel0[2]
-    vx₃(t) = vel0[3]
-    vq₁(t) = vel0[4]
-    vq₂(t) = vel0[5]
-    vq₃(t) = vel0[6]
-    vq₄(t) = vel0[7]
-    λ₁(t) = lam0[1]
-    λ₂(t) = lam0[2]
-    λ₃(t) = lam0[3]
+    φ1(t), [guess = pos0[1]]
+    φ2(t), [guess = pos0[2], state_priority = -10]
+    x₃(t), [guess = pos0[3]]
+    q₁(t), [guess = pos0[4]]
+    q₂(t), [guess = pos0[5]]
+    q₃(t), [guess = pos0[6]]
+    q₄(t), [guess = pos0[7], state_priority = 10]
+    vφ1(t), [guess = vel0[1]]
+    vφ2(t), [guess = vel0[2], state_priority = -10]
+    vx₃(t), [guess = vel0[3]]
+    vq₁(t), [guess = vel0[4]]
+    vq₂(t), [guess = vel0[5]]
+    vq₃(t), [guess = vel0[6]]
+    vq₄(t), [guess = vel0[7], state_priority = 10]
+    λ₁(t), [guess = lam0[1]]
+    λ₂(t), [guess = lam0[2]]
+    λ₃(t), [guess = lam0[3]]
 end
 
 pvec = [φ1, φ2, x₃, q₁, q₂, q₃, q₄]
@@ -426,7 +421,8 @@ eqs = vcat(
 )
 
 @mtkcompile sys = System(eqs, t)
-prob_mtk = ODEProblem(sys, [], tspan; warn_initialize_determined = false)
+prob_mtk = ODEProblem(sys, vcat([qvec[i] => pos0[3 + i] for i in 1:NQ],
+                               [vqvec[i] => vel0[3 + i] for i in 1:NQ]), tspan)
 println("MTK index-reduced: $(length(ModelingToolkit.unknowns(sys))) states ",
         "(from 17 original)")
 
@@ -436,7 +432,7 @@ ref_sol = solve(prob_mm, Rodas5P(), reltol = 1e-6, abstol = 1e-6,
 println("Reference solution: retcode = $(ref_sol.retcode), ",
         "npoints = $(length(ref_sol.t)), t_final = $(ref_sol.t[end])")
 
-mtk_ref = solve(prob_mtk, Rodas5P(), reltol = 1e-5, abstol = 1e-5,
+mtk_ref = solve(prob_mtk, Rodas5P(), reltol = 1e-10, abstol = 1e-10,
                 maxiters = 10_000_000);
 println("MTK reference: retcode = $(mtk_ref.retcode), ",
         "npoints = $(length(mtk_ref.t)), t_final = $(mtk_ref.t[end])")
@@ -488,8 +484,8 @@ setups = [
     Dict(:prob_choice => 2, :alg => Rodas4P()),
     Dict(:prob_choice => 3, :alg => Rodas5P()),
     Dict(:prob_choice => 3, :alg => Rodas4P()),
-    Dict(:prob_choice => 3, :alg => FBDF()),
-    Dict(:prob_choice => 3, :alg => NordsieckBDF()),
+    Dict(:prob_choice => 3, :alg => FBDF(), :dtmin => 1e-14),
+    Dict(:prob_choice => 3, :alg => NordsieckBDF(), :dtmin => 1e-14),
 ]
 labels = ["IDA (DAE)" "Rodas5P (MTK)" "Rodas4P (MTK)" "Rodas5P (MM)" "Rodas4P (MM)" "FBDF (MM)" "NordsieckBDF (MM)"]
 
@@ -545,24 +541,27 @@ archimede_refs = Dict(
 )
 
 # Mass-matrix form indices: [p(1:7), v(8:14), λ(15:17)]
-idxmap = [("φ₂", 2), ("x₃", 3), ("q₁", 4), ("q₂", 5), ("q₃", 6), ("q₄", 7),
-          ("λ₁", 15), ("λ₂", 16), ("λ₃", 17)]
+idxmap = [("φ₂", 2, φ2), ("x₃", 3, x₃), ("q₁", 4, q₁), ("q₂", 5, q₂), ("q₃", 6, q₃),
+          ("q₄", 7, q₄), ("λ₁", 15, λ₁), ("λ₂", 16, λ₂), ("λ₃", 17, λ₃)]
 
-sol_final = ref_sol.u[end]
+relerr(val, ref) = abs((val - ref) / ref)
 println("=== Verification at t = 0.1 ===")
-println("Variable    | ARCHIMEDE Reference  | Our Solution         | Rel Error")
-println("-"^75)
-for (name, idx) in idxmap
+println("Variable | ARCHIMEDE Reference   | Mass-matrix ref | Rel Error | MTK ref         | Rel Error")
+println("-"^95)
+for (name, idx, var) in idxmap
     ref_val = archimede_refs[name]
-    our_val = sol_final[idx]
-    relerr = abs(ref_val) > 0 ? abs((our_val - ref_val) / ref_val) : abs(our_val)
-    status = relerr < 1e-3 ? "✓" : (relerr < 1e-1 ? "~" : "✗")
-    println("$(rpad(name, 12))| $(lpad(string(ref_val), 21)) | $(lpad(string(round(our_val, sigdigits=10)), 21)) | $(relerr) $status")
+    mm_val = ref_sol.u[end][idx]
+    mtk_val = mtk_ref[var][end]
+    println("$(rpad(name, 9))| $(lpad(string(ref_val), 21)) | ",
+            "$(lpad(string(round(mm_val, sigdigits=8)), 15)) | $(lpad(string(round(relerr(mm_val, ref_val), sigdigits=3)), 9)) | ",
+            "$(lpad(string(round(mtk_val, sigdigits=8)), 15)) | $(round(relerr(mtk_val, ref_val), sigdigits=3))")
 end
+
 
 # Overlay ARCHIMEDE reference point on q₁ timeseries
 p_verify = plot(ref_sol, idxs = [4], title = "Verification: Elastic Mode q₁",
-    xlabel = "Time (s)", ylabel = "Amplitude", lw = 2, label = "SciML Rodas5P")
+    xlabel = "Time (s)", ylabel = "Amplitude", lw = 2, label = "Mass-matrix reference")
+plot!(p_verify, mtk_ref, idxs = [q₁], lw = 2, ls = :dash, label = "MTK reference")
 scatter!(p_verify, [0.1], [0.1893192899613509e-3],
     label = "ARCHIMEDE Reference", color = :red, markersize = 8)
 plot(p_verify)

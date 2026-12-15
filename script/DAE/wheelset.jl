@@ -446,69 +446,40 @@ wheelset_residual!(res0_ref, du0_ref, u0)
 println("DAE residual norm at IC (IVP ref du0):  ", norm(res0_ref))
 
 
-function build_wheelset_mass_matrix(phi0)
+function build_wheelset_mass_matrix()
     M = zeros(17, 17)
-    # Kinematic block: dp/dt = v
     for i in 1:5
         M[i, i] = 1.0
     end
-    # Newton's law: MR * dv/dt = ...
     M[6, 6] = MR
     M[7, 7] = MR
     M[8, 8] = MR
-    # Euler equations (extracted from the residual coefficients of accelerations)
-    cop0 = cos(phi0)
-    sip0 = sin(phi0)
-    M[9, 9]   = LI2 * cop0     # θ̈ coefficient in delta[9]
-    M[10, 10] = LI2            # φ̈ coefficient in delta[10]
-    M[11, 9]  = LI1 * sip0     # θ̈ coefficient in delta[11]
-    M[11, 11] = LI1            # β̈ coefficient in delta[11]
-    # Rows 12-17: algebraic (zero mass)
+    for i in 9:11
+        M[i, i] = 1.0
+    end
     return M
 end
 
 function wheelset_mm!(du, u, p, t)
-    # Compute the residual F(0, u, t) and rearrange:
-    # Since F(dy, y, t) = M_terms(dy) + rhs(y,t) = 0
-    # We want: du such that M*du = f(u)
-    # Compute residual with zero accelerations
+    # The residual at zero derivatives is the right-hand side r(u).
     T = eltype(u)
     dy_zero = zeros(T, 17)
     delta = zeros(T, 17)
     wheelset_residual!(delta, dy_zero, u)
 
-    # For rows 1-5:  delta = v - dy → with dy=0, delta = v → du = v
-    du[1] = u[6]
-    du[2] = u[7]
-    du[3] = u[8]
-    du[4] = u[9]
-    du[5] = u[10]
+    du[1:5] .= @view u[6:10]
+    du[6:8] .= @view delta[6:8]
 
-    # For rows 6-8:  delta = MR*(-acc) + rhs → with acc=0, delta = rhs
-    #                Mass-matrix form: M*acc = rhs = delta
-    du[6] = delta[6]
-    du[7] = delta[7]
-    du[8] = delta[8]
+    phi = u[5]
+    du[9] = delta[9] / (LI2 * cos(phi))
+    du[10] = delta[10] / LI2
+    du[11] = delta[11] / LI1 - sin(phi) * du[9]
 
-    # For rows 9-10: delta = -LI2*(...acc...) + rhs → with acc=0, delta = rhs
-    du[9]  = delta[9]
-    du[10] = delta[10]
-
-    # For row 11: delta = -LI1*(...acc...) + rhs → with acc=0, delta = rhs
-    du[11] = delta[11]
-
-    # For rows 12-17: algebraic → du = delta (constraint violation)
-    du[12] = delta[12]
-    du[13] = delta[13]
-    du[14] = delta[14]
-    du[15] = delta[15]
-    du[16] = delta[16]
-    du[17] = delta[17]
-
+    du[12:17] .= @view delta[12:17]
     nothing
 end
 
-M_wh = build_wheelset_mass_matrix(u0[5])
+M_wh = build_wheelset_mass_matrix()
 mmf_wh = ODEFunction(wheelset_mm!, mass_matrix = M_wh)
 prob_mm = ODEProblem(mmf_wh, u0, tspan)
 
@@ -533,15 +504,14 @@ end
     theta_w(t) = u0[4];  phi_w(t) = u0[5]
     xp_w(t) = 0.0;  yp_w(t) = 0.0;  zp_w(t) = 0.0
     tetap_w(t) = 0.0;  phip_w(t) = 0.0;  betap_w(t) = 0.0
-    psiL_w(t) = u0[12];  xiL_w(t) = u0[13]
-    psiR_w(t) = u0[14];  xiR_w(t) = u0[15]
-    lam1_w(t) = u0[16];  lam2_w(t) = u0[17]
+    psiL_w(t), [guess = u0[12]];  xiL_w(t), [guess = u0[13]]
+    psiR_w(t), [guess = u0[14]];  xiR_w(t), [guess = u0[15]]
+    lam1_w(t), [guess = u0[16]];  lam2_w(t), [guess = u0[17]]
 end
 
 state_vec = [x_w, y_w, z_w, theta_w, phi_w, xp_w, yp_w, zp_w, tetap_w, phip_w,
              betap_w, psiL_w, xiL_w, psiR_w, xiR_w, lam1_w, lam2_w]
 delta_sym = wheelset_rhs_vec(state_vec)
-phi0_mtk = u0[5]
 
 eqs_mtk = [
     # Kinematics (identity mass)
@@ -555,9 +525,9 @@ eqs_mtk = [
     MR * D(yp_w) ~ delta_sym[7],
     MR * D(zp_w) ~ delta_sym[8],
     # Euler (coupled mass)
-    LI2 * cos(phi0_mtk) * D(tetap_w) ~ delta_sym[9],
+    LI2 * cos(phi_w) * D(tetap_w) ~ delta_sym[9],
     LI2 * D(phip_w) ~ delta_sym[10],
-    LI1 * sin(phi0_mtk) * D(tetap_w) + LI1 * D(betap_w) ~ delta_sym[11],
+    LI1 * sin(phi_w) * D(tetap_w) + LI1 * D(betap_w) ~ delta_sym[11],
     # Algebraic constraints
     0 ~ delta_sym[12],  0 ~ delta_sym[13],
     0 ~ delta_sym[14],  0 ~ delta_sym[15],
@@ -565,7 +535,7 @@ eqs_mtk = [
 ]
 
 @mtkcompile sys_wh = System(eqs_mtk, t)
-prob_mtk = ODEProblem(sys_wh, [], tspan; warn_initialize_determined = false)
+prob_mtk = ODEProblem(sys_wh, [], tspan)
 
 
 ref_sol = solve(prob_mm, Rodas5P(), reltol = 1e-10, abstol = 1e-10,

@@ -82,6 +82,15 @@ wp = WorkPrecisionSet(probs, abstols, reltols, setups;
 plot(wp)
 
 
+for (name, alg) in (("radau", radau()), ("radau5", radau5()),
+                    ("RadauIIA5", RadauIIA5()))
+    sol = solve(mmprob, alg; abstol = 1e-5, reltol = 1e-1)
+    println(rpad(name, 10), " retcode = ", rpad(string(sol.retcode), 9),
+            " t_final = ", round(sol.t[end], sigdigits = 4),
+            ", steps = ", length(sol.t) - 1)
+end
+
+
 abstols = 1.0 ./ 10.0 .^ (6:8)
 reltols = 1.0 ./ 10.0 .^ (2:4);
 setups = [Dict(:alg => Rodas4()),

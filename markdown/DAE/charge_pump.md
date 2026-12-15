@@ -15,7 +15,9 @@ charge distribution effects.* Preprint 1745, May 1995, Technische Hochschule Dar
 
 The system is:
 
-$$M \frac{dy}{dt} = f(t, y), \quad y(0) = y_0, \quad 0 \le t \le 1.2 \times 10^{-6}$$
+```math
+M \frac{dy}{dt} = f(t, y), \quad y(0) = y_0, \quad 0 \le t \le 1.2 \times 10^{-6}
+```
 
 where $y \in \mathbb{R}^9$ and the mass matrix $M$ is singular (rows 4–9 are zero).
 
@@ -31,17 +33,17 @@ Fortran solvers (RADAU, RADAU5, MEBDFDAE, MEBDFI) fail at all tolerances. Only B
 and PSIDE-1 succeed, and even those only at loose tolerances.
 
 **ModelingToolkit Index Reduction:** This is an index-2 DAE. ModelingToolkit's Pantelides
-algorithm successfully reduces it to index-1, collapsing 9 unknowns to 4 (node potentials
-$U_2$, $U_3$ and their dummy derivatives). However, the index-reduced system introduces
+algorithm successfully reduces it to index-1, collapsing 9 unknowns to 6 (the transistor
+charges $Y_{T2}$, $Y_{T3}$, the node potentials $U_2$, $U_3$ and their dummy derivatives). However, the index-reduced system introduces
 explicit derivatives of the piecewise charge functions $Q_G$, $Q_S$, $Q_D$, which have
 discontinuous first-order partial derivatives at the MOS operating-region boundaries.
-Standard implicit ODE solvers (Rodas5P, FBDF, etc.) fail on the reduced system because
-they cannot resolve the resulting non-smooth algebraic constraints. The MTK formulation is
+Rodas5P, the implicit ODE solver tested below, fails on the reduced system, which we
+attribute to the resulting non-smooth algebraic constraints. The MTK formulation is
 included below to demonstrate the structural analysis; the WPD benchmarks use the direct
 DAE residual form with IDA and DASKR.
 
 ```julia
-using OrdinaryDiffEq, DiffEqDevTools, Sundials,
+using OrdinaryDiffEq, DiffEqDevTools, Sundials, RecursiveArrayTools,
       Plots, DASSL, DASKR
 using ModelingToolkit
 using ModelingToolkit: t_nounits as t, D_nounits as D
@@ -326,9 +328,9 @@ Observed (9): see observed(sys)
 
 
 
-Pantelides reduces the 9-variable index-2 system to a 4-variable index-1 system with
-unknowns $(U_3, U_2, \dot{U}_2, \dot{U}_3)$. The remaining 5 variables become observed
-(algebraic) functions.
+Pantelides reduces the 9-variable index-2 system to a 6-variable index-1 system with
+unknowns $(Y_{T3}, Y_{T2}, U_2, U_3, \dot{U}_2, \dot{U}_3)$. The remaining original
+variables become observed (algebraic) functions.
 
 ```julia
 println("MTK index reduction: $(9) original → $(length(unknowns(sys))) unknowns")
@@ -345,12 +347,11 @@ olicUtils.SymReal}[YT3(t), YT2(t), U2(t), U3(t), U2ˍt(t), U3ˍt(t)]
 
 
 
-The index-reduced ODEProblem is an index-1 DAE in mass-matrix form (2 differential + 2
-algebraic equations). However, all tested ODE solvers fail on this reduced system
-because the RHS involves the partial derivatives `dqgate_i`, `dqsrc_i`, `dqdrain_i`,
-which are discontinuous at the MOS operating-region boundaries ($V_{gb} = V_{fb}$,
-$V_{gs} = V_{te}$). The solvers' step size collapses to zero at the transistor threshold
-crossing points (e.g., when $V_{in}(t)$ crosses $V_{T0} = 0.2\,$V).
+The index-reduced ODEProblem is an index-1 DAE in mass-matrix form. Its RHS involves the
+partial derivatives `dqgate_i`, `dqsrc_i`, `dqdrain_i`, which are discontinuous at the MOS
+operating-region boundaries ($V_{gb} = V_{fb}$, $V_{gs} = V_{te}$), and Rodas5P fails on it:
+in the latest run it returns `Unstable` after 8 steps at $t = 6 \times 10^{-8}$ (60 ns, the
+end of the first input ramp).
 
 ```julia
 mtkprob = ODEProblem(sys, [], tspan)
@@ -374,7 +375,8 @@ e-8
 The mass matrix has the banded structure from the Fortran `meval` subroutine (stored in banded
 format with `mlmas=0, mumas=2`). In full $9 \times 9$ form:
 
-$$M = \begin{pmatrix}
+```math
+M = \begin{pmatrix}
 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
 0 & 1 & 1 & 0 & 0 & 0 & 0 & 0 & 0 \\
 0 & 0 & 0 & 1 & 1 & 0 & 0 & 0 & 0 \\
@@ -384,7 +386,8 @@ $$M = \begin{pmatrix}
 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0
-\end{pmatrix}$$
+\end{pmatrix}
+```
 
 **Note:** Standard mass-matrix ODE solvers (Rodas4, Rodas5P, FBDF, QNDF, RadauIIA5)
 return `Unstable` on this index-2 problem. The mass-matrix form is included for documentation
@@ -508,42 +511,64 @@ du0: 9-element Vector{Float64}:
 
 ## Reference Solution
 
-We use IDA (Sundials) as the canonical reference solver for both problem forms.
-IDA requires `tstops` at each derivative discontinuity and a small initial step `dt`
-to handle the dormant initial phase (nothing happens until $V_{in}$ starts rising at $t = 50\,\text{ns}$).
+Rows 2 and 3 of the system integrate to the charge-conservation laws
+$Y_S + Y_{T2} = \text{const}$ and $Y_D + Y_{T3} = \text{const}$, and both constants are zero at
+$t = 0$. With $U_1 = V_{in}(t)$ and $Q_S \equiv Q_D$ (the two charge functions of the test set are
+identical), this gives $C_S U_2 = C_D U_3$, so $U_3 = 4 U_2$, and $U_2$ is the unique root of the
+scalar, monotone equation
 
-The IVP Test Set provides a quadruple-precision GAMD reference at $t = 1.2 \times 10^{-6}$:
+```math
+C_S U_2 + Q_S\left(V_{in}(t),\; V_{in}(t) - U_2,\; V_{in}(t) - 4 U_2\right) = 0 .
+```
 
-$$y_1^{\mathrm{ref}} = 0.126280 \times 10^{-12},\quad y_2 \!=\! \cdots \!=\! y_8 = 0,\quad y_9^{\mathrm{ref}} = 0.152256 \times 10^{-3}$$
-
-**Note:** IDA fails at tolerances tighter than $5 \times 10^{-4}$ on this index-2 problem
-(see Omissions below). The reference uses the tightest stable tolerance.
+Every component is therefore a function of $t$ alone: the charges follow from the charge
+functions, and the index-2 current is $I = -\frac{d}{dt} Q_G(U_1, U_1 - U_2, U_1 - U_3)$,
+evaluated with the chain rule and the implicit-function derivative of $U_2$. The current jumps
+wherever $V'_{in}$ jumps. A solver that steps onto a breakpoint computes the left-hand limit, so
+`exact_u` evaluates $V'_{in}$ just to the left of $t$. This exact solution is the reference for
+the work-precision diagrams.
 
 ```julia
-ref_sol = solve(daeprob, IDA(), abstol = 5e-4, reltol = 5e-4,
-                dt = 1e-15, tstops = disc_times, maxiters = Int(1e7), dense = true)
-@assert ref_sol.retcode == ReturnCode.Success "Reference solve failed: $(ref_sol.retcode)"
+dvin_left(t) = t <= 0 ? 0.0 : dvin(prevfloat(t, 4096))
+g_src(U2, v) = CAPS * U2 + qsrc(v, v - U2, v - 4U2)
+
+function solve_U2(v)
+    v <= 0 && return 0.0
+    lo, hi = 0.0, v
+    while true
+        mid = (lo + hi) / 2
+        (mid == lo || mid == hi) && return mid
+        g_src(mid, v) > 0 ? (hi = mid) : (lo = mid)
+    end
+end
+
+function exact_u(t)
+    v = vin(t)
+    vd = dvin_left(t)
+    U2 = solve_U2(v)
+    U3 = 4U2
+    gU, gv = ForwardDiff.gradient(x -> g_src(x[1], x[2]), [U2, v])
+    U2d = gU == 0 ? 0.0 : -gv * vd / gU
+    U3d = 4U2d
+    dq = ForwardDiff.gradient(x -> qgate(x...), [v, v - U2, v - U3])
+    I = -(dq[1] * vd + dq[2] * (vd - U2d) + dq[3] * (vd - U3d))
+    [qgate(v, v - U2, v - U3), CAPS * U2, qsrc(v, v - U2, v - U3),
+     CAPD * U3, qdrain(v, v - U2, v - U3), v, U2, U3, I]
+end
+
+exact_interp(ts::AbstractVector) = DiffEqArray([exact_u(ti) for ti in ts], ts)
+exact_interp(ti::Number) = exact_u(ti)
+
+t_grid = sort(unique([collect(range(tspan..., length = 24001)); disc_times]))
+exact_ref = TestSolution(t_grid, [exact_u(ti) for ti in t_grid], exact_interp)
 
 probs = [daeprob]
-refs  = [ref_sol]
+refs  = [exact_ref]
+println("Exact reference sampled at $(length(t_grid)) points on [0, $(tspan[2])]")
 ```
 
 ```
-1-element Vector{SciMLBase.DAESolution{Float64, 2, Vector{Vector{Float64}},
- Vector{Vector{Float64}}, Nothing, Nothing, Vector{Float64}, SciMLBase.DAEP
-roblem{Vector{Float64}, Vector{Float64}, Tuple{Float64, Float64}, true, Sci
-MLBase.NullParameters, SciMLBase.DAEFunction{true, SciMLBase.AutoSpecialize
-, typeof(Main.var"##WeaveSandBox#232".charge_pump_dae!), Nothing, Nothing, 
-Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Not
-hing, Nothing, typeof(SciMLBase.DEFAULT_OBSERVED), Nothing, Nothing, Nothin
-g, Nothing}, Base.Pairs{Symbol, Union{}, Tuple{}, @NamedTuple{}}, Vector{Bo
-ol}, SciMLBase.StandardDAEProblem}, Sundials.IDA{:Dense, Nothing, Nothing},
- SciMLBase.BasicInterpolation{Vector{Float64}, Vector{Vector{Float64}}, Vec
-tor{Vector{Float64}}}, SciMLBase.DEStats, Nothing, Nothing}}:
- [1.2628004298767594e-13 1.2628004298767594e-13 … 1.2628004298770012e-13 1.
-2628004298766816e-13; 0.0 0.0 … 1.1709654061874394e-31 1.1709654061874394e-
-31; … ; 0.0 0.0 … 2.9274135154685985e-19 2.9274135154685985e-19; 0.0 0.0 … 
-0.0001508651079222072 0.00015086510792226585]
+Exact reference sampled at 24021 points on [0, 1.2e-6]
 ```
 
 
@@ -552,51 +577,118 @@ tor{Vector{Float64}}}, SciMLBase.DEStats, Nothing, Nothing}}:
 
 ## Reference Solution Verification
 
+The IVP Test Set provides a GAMD reference at $t = 1.2 \times 10^{-6}$:
+
+```math
+y_1^{\mathrm{ref}} = 0.126280 \times 10^{-12},\quad y_2 \!=\! \cdots \!=\! y_8 = 0,\quad y_9^{\mathrm{ref}} = 0.152256 \times 10^{-3}
+```
+
+At $t_{end}$ the transistor is in depletion with $U_2 = U_3 = 0$, so the exact current has the
+closed form $I = C_{ox}\gamma\,|V'_{in}| / \left(2\sqrt{\gamma^2/4 - V_{fb}}\right)$. The
+finite-difference check confirms that the current in `exact_u` is $-dY_{T1}/dt$. IDA at
+$5 \times 10^{-4}$, the tightest tolerance at which it completes the interval (see Omissions
+below), is compared against the exact solution along its whole trajectory.
+
 ```julia
 y_ref = zeros(9)
 y_ref[1] = 0.126280042987675933170893e-12
 y_ref[9] = 0.152255686815577679043511e-3
 
-println("=== Reference Solution Verification (IDA, tol = 5e-4) ===")
-for i in [1, 9]
-    computed = ref_sol.u[end][i]
-    ref_val  = y_ref[i]
-    rel_err  = abs(ref_val) > 0 ? abs(computed - ref_val) / abs(ref_val) : abs(computed)
-    println("  y[$i]: computed = $computed,  GAMD ref = $ref_val,  rel_error = $rel_err")
+u_end = exact_u(tspan[2])
+println("=== Exact solution vs IVP Test Set (GAMD) at t = 1.2e-6 ===")
+for i in 1:9
+    rel_err = abs(y_ref[i]) > 0 ? abs(u_end[i] - y_ref[i]) / abs(y_ref[i]) : abs(u_end[i])
+    println("  y[$i]: exact = $(u_end[i]),  GAMD = $(y_ref[i]),  ",
+            abs(y_ref[i]) > 0 ? "rel_error" : "abs_error", " = $rel_err")
 end
+
+println("=== Current vs finite difference of -Y_T1 (h = 1e-15) ===")
+for ti in [55e-9, 115e-9, 1.2e-6]
+    fd = -(exact_u(ti)[1] - exact_u(ti - 1e-15)[1]) / 1e-15
+    println("  t = $ti: I = $(exact_u(ti)[9]),  finite difference = $fd")
+end
+
+ida_sol = solve(daeprob, IDA(), abstol = 5e-4, reltol = 5e-4,
+                dt = 1e-15, tstops = disc_times, maxiters = Int(1e7))
+println("=== IDA (tol = 5e-4): retcode = $(ida_sol.retcode), steps = $(length(ida_sol.t)) ===")
+ida_err = [abs.(ida_sol.u[k] .- exact_u(ida_sol.t[k])) for k in eachindex(ida_sol.t)]
+for i in 1:9
+    println("  y[$i]: max abs error = $(maximum(e[i] for e in ida_err)),  error at t_end = $(ida_err[end][i])")
+end
+k9 = argmax([e[9] for e in ida_err])
+println("  largest y[9] error at t = $(ida_sol.t[k9]) (phase $(mod(ida_sol.t[k9], DELTAT_PULSE) * 1e9) ns)")
 ```
 
 ```
-=== Reference Solution Verification (IDA, tol = 5e-4) ===
-  y[1]: computed = 1.2628004298766816e-13,  GAMD ref = 1.2628004298767594e-
-13,  rel_error = 6.156961066775279e-14
-  y[9]: computed = 0.00015086510792226585,  GAMD ref = 0.000152255686815577
-68,  rel_error = 0.009133181967752627
+=== Exact solution vs IVP Test Set (GAMD) at t = 1.2e-6 ===
+  y[1]: exact = 1.2628004298767594e-13,  GAMD = 1.2628004298767594e-13,  re
+l_error = 0.0
+  y[2]: exact = 0.0,  GAMD = 0.0,  abs_error = 0.0
+  y[3]: exact = 0.0,  GAMD = 0.0,  abs_error = 0.0
+  y[4]: exact = 0.0,  GAMD = 0.0,  abs_error = 0.0
+  y[5]: exact = 0.0,  GAMD = 0.0,  abs_error = 0.0
+  y[6]: exact = 0.0,  GAMD = 0.0,  abs_error = 0.0
+  y[7]: exact = 0.0,  GAMD = 0.0,  abs_error = 0.0
+  y[8]: exact = 0.0,  GAMD = 0.0,  abs_error = 0.0
+  y[9]: exact = 0.0001522566103848534,  GAMD = 0.00015225568681557768,  rel
+_error = 6.06590988510058e-6
+=== Current vs finite difference of -Y_T1 (h = 1e-15) ===
+  t = 5.5e-8: I = -0.0029263889439808486,  finite difference = -0.002926388
+9372955856
+  t = 1.15e-7: I = 0.0029263889439808486,  finite difference = 0.0029263889
+53451457
+  t = 1.2e-6: I = 0.0001522566103848534,  finite difference = 0.00015225649
+672019292
+=== IDA (tol = 5e-4): retcode = Success, steps = 825 ===
+  y[1]: max abs error = 1.4420410893232598e-15,  error at t_end = 7.7750130
+81858292e-27
+  y[2]: max abs error = 7.400701919099273e-16,  error at t_end = 1.17096540
+61874394e-31
+  y[3]: max abs error = 7.400701919099273e-16,  error at t_end = 0.0
+  y[4]: max abs error = 7.400701919099273e-16,  error at t_end = 1.17096540
+61874394e-31
+  y[5]: max abs error = 7.400701919099273e-16,  error at t_end = 0.0
+  y[6]: max abs error = 1.0588166628189324e-13,  error at t_end = 1.0588166
+628189324e-13
+  y[7]: max abs error = 0.0004625438699437045,  error at t_end = 7.31853378
+8671496e-20
+  y[8]: max abs error = 0.0018501754797748174,  error at t_end = 2.92741351
+54685985e-19
+  y[9]: max abs error = 0.0027785584490768655,  error at t_end = 1.39150246
+25875427e-6
+  largest y[9] error at t = 1.199900050683731e-6 (phase 119.90005068373114 
+ns)
 ```
 
 
 
 
+
+The exact solution reproduces $y_1, \dots, y_8$ of the GAMD reference exactly and $y_9$ to a
+relative error of $6.1 \times 10^{-6}$. IDA at $5 \times 10^{-4}$ follows the charges and
+$U_1$ closely, but its current has a maximum error of $2.8 \times 10^{-3}$ A, as large as the
+current itself. The error peaks at 119.9 ns into a period, where the transistor switches off
+during the falling ramp and the current jumps.
 
 ## Solution Plots
 
 ```julia
-p1 = plot(ref_sol, idxs = [6], title = "U₁ (node 1 potential)",
+p1 = plot(t_grid, [u[6] for u in exact_ref.u], title = "U₁ (node 1 potential)",
           xlabel = "t [s]", ylabel = "V", legend = false)
-p2 = plot(ref_sol, idxs = [7], title = "U₂ (node 2 potential)",
+p2 = plot(t_grid, [u[7] for u in exact_ref.u], title = "U₂ (node 2 potential)",
           xlabel = "t [s]", ylabel = "V", legend = false)
-p3 = plot(ref_sol, idxs = [8], title = "U₃ (node 3 potential)",
+p3 = plot(t_grid, [u[8] for u in exact_ref.u], title = "U₃ (node 3 potential)",
           xlabel = "t [s]", ylabel = "V", legend = false)
-p4 = plot(ref_sol, idxs = [9], title = "I (current)",
+p4 = plot(t_grid, [u[9] for u in exact_ref.u], title = "I (current)",
           xlabel = "t [s]", ylabel = "A", legend = false)
 plot(p1, p2, p3, p4, layout = (2, 2), size = (800, 600),
-     plot_title = "Charge Pump — DAE Reference Solution")
+     plot_title = "Charge Pump — Exact Solution")
 ```
 
 ![](figures/charge_pump_13_1.png)
 
 ```julia
-plot(ref_sol, idxs = [1],
+plot(t_grid, [u[1] for u in exact_ref.u],
      title = "Y_T1 (gate charge)",
      xlabel = "t [s]", ylabel = "C", legend = false)
 ```
@@ -615,12 +707,89 @@ are **not** included in the WPD because they fail on this index-2 system:
 - **DFBDF**: returns `Unstable`
 - **IDA without `tstops`**: returns `MaxIters` (cannot pass the first discontinuity at $t = 50\,\text{ns}$)
 - **DASKR at tolerances below $10^{-3}$**: `ConvergenceFailure`
-- **IDA at tolerances below $10^{-4}$**: `ConvergenceFailure` or `Unstable`
+- **IDA at tolerances of $10^{-4}$ and below**: `Unstable` at $t \approx 1.2 \times 10^{-7}$
+  ($10^{-4}$) or `ConvergenceFailure` at $t \approx 5.01 \times 10^{-8}$ ($10^{-5}$ to
+  $10^{-8}$), both at points where the transistor switches operating region
 
 ## Work-Precision Benchmarks
 
-Only the DAE residual form is benchmarked. The usable tolerance range is approximately
-$10^{-1}$ to $10^{-3}$ for DASKR, and $2 \times 10^{-3}$ to $2 \times 10^{-4}$ for IDA.
+Only the DAE residual form is benchmarked, with IDA and DASKR both run at tolerances
+$10^{-1}$ to $10^{-3}$. Errors are measured against the exact solution. A run that does not
+reach $t_{end}$ has no error value and is left out of the diagrams, so the return codes at
+each tolerance are printed first.
+
+```julia
+for tol in 1.0 ./ 10.0 .^ (1:3),
+    (name, alg, save_everystep) in [("IDA", IDA(), false), ("DASKR", DASKR.daskr(), false),
+                                    ("DASKR, save_everystep = true", DASKR.daskr(), true)]
+    sol = solve(daeprob, alg; abstol = tol, reltol = tol, save_everystep,
+                maxiters = Int(1e5), dt = 1e-15, tstops = disc_times)
+    println(rpad(name, 29), " tol = $tol: retcode = $(sol.retcode), t_final = $(sol.t[end]), ",
+            "saved points = $(length(sol.t)), final error in y[9] = $(abs(sol.u[end][9] - u_end[9]))")
+end
+```
+
+```
+IDA                           tol = 0.1: retcode = Success, t_final = 1.2e-
+6, saved points = 2, final error in y[9] = 0.002706072723387349
+ DASKR--  AT T (=R1) AND STEPSIZE H (=R2) THE                              
+      
+      In above,  R1 =  0.1010147443211D-05   R2 =  0.5239114223067D-16
+ DASKR--  NONLINEAR SOLVER FAILED TO CONVERGE                              
+      
+ DASKR--  REPEATEDLY OR WITH ABS(H)=HMIN                                   
+      
+DASKR                         tol = 0.1: retcode = ConvergenceFailure, t_fi
+nal = 0.0, saved points = 1, final error in y[9] = 0.0001522566103848534
+ DASKR--  AT T (=R1) AND STEPSIZE H (=R2) THE                              
+      
+      In above,  R1 =  0.1010147443211D-05   R2 =  0.5239114223067D-16
+ DASKR--  NONLINEAR SOLVER FAILED TO CONVERGE                              
+      
+ DASKR--  REPEATEDLY OR WITH ABS(H)=HMIN                                   
+      
+DASKR, save_everystep = true  tol = 0.1: retcode = ConvergenceFailure, t_fi
+nal = 1.010147443210919e-6, saved points = 314, final error in y[9] = 0.005
+607992494075101
+IDA                           tol = 0.01: retcode = Success, t_final = 1.2e
+-6, saved points = 2, final error in y[9] = 0.002743393759535067
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.9606348979076D-06
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+DASKR                         tol = 0.01: retcode = MaxIters, t_final = 0.0
+, saved points = 1, final error in y[9] = 0.0001522566103848534
+DASKR, save_everystep = true  tol = 0.01: retcode = Success, t_final = 1.2e
+-6, saved points = 622, final error in y[9] = 0.00025747459620389956
+IDA                           tol = 0.001: retcode = Success, t_final = 1.2
+e-6, saved points = 2, final error in y[9] = 2.55367255878056e-6
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.6000050643872D-06
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+DASKR                         tol = 0.001: retcode = MaxIters, t_final = 0.
+0, saved points = 1, final error in y[9] = 0.0001522566103848534
+DASKR, save_everystep = true  tol = 0.001: retcode = Success, t_final = 1.2
+e-6, saved points = 986, final error in y[9] = 6.3979692515409524e-6
+```
+
+
+
+
+
+IDA completes every tolerance. DASKR does not produce a single point in the final-value
+diagram:
+
+- At $10^{-1}$, DASKR stops with `ConvergenceFailure` at $t \approx 1.01 \times 10^{-6}$
+  (`ABS(H)=HMIN`). It fails there with `save_everystep = true` as well, so this is a genuine
+  solver failure at that tolerance.
+- At $10^{-2}$ and $10^{-3}$, DASKR returns `MaxIters` with only the initial point saved. With
+  `save_everystep = false`, each DDASKR call integrates to $t_{end}$, and DDASKR returns after 500
+  internal steps expecting to be called again. The DASKR.jl wrapper (v3.2.0) treats that return
+  as final. With `save_everystep = true`, the same solves reach $t_{end}$. The timeseries diagram
+  below saves every step, so it contains these two DASKR points.
 
 ### Loose Tolerances (Final-Value Error)
 
@@ -659,11 +828,14 @@ DASKR--  AT T (=R1) AND STEPSIZE H (=R2) THE
 ```
 
 
-![](figures/charge_pump_15_1.png)
+![](figures/charge_pump_16_1.png)
 
 
 
 ### Loose Tolerances (L₂ Timeseries Error)
+
+The timeseries error is computed at every step the solver saves, so this diagram saves every
+step.
 
 ```julia
 abstols = 1.0 ./ 10.0 .^ (1:3)
@@ -675,7 +847,7 @@ setups = [
 ]
 
 wp = WorkPrecisionSet(probs, abstols, reltols, setups; error_estimate = :l2,
-    save_everystep = false, appxsol = refs, maxiters = Int(1e5), numruns = 1,
+    appxsol = refs, maxiters = Int(1e5), numruns = 1,
     names = ["IDA", "DASKR"], dt = 1e-15, tstops = disc_times)
 plot(wp, title = "Charge Pump DAE — Loose Tolerances (L₂ Timeseries)")
 ```
@@ -686,25 +858,22 @@ DASKR--  AT T (=R1) AND STEPSIZE H (=R2) THE
       In above,  R1 =  0.1010147443211D-05   R2 =  0.5239114223067D-16
  DASKR--  NONLINEAR SOLVER FAILED TO CONVERGE                              
       
- DASKR--  REPEATEDLY OR WITH ABS(H)=HMIN                                   
-      
- DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
-      
-      In above message,  R1 =  0.9606348979076D-06
- DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
-      
- DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
-      
-      In above message,  R1 =  0.6000050643872D-06
- DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT
+ DASKR--  REPEATEDLY OR WITH ABS(H)=HMIN
 ```
 
 
-![](figures/charge_pump_16_1.png)
+![](figures/charge_pump_17_1.png)
 
 
 
 ### Conclusion
+
+Against the exact solution, IDA's final-value error drops from about $2 \times 10^{-2}$ at
+tolerances $10^{-1}$ and $10^{-2}$ to below $10^{-6}$ at $10^{-3}$. DASKR fails at $10^{-1}$
+and, with `save_everystep = false`, stops at the first 500-step return at $10^{-2}$ and
+$10^{-3}$. In the timeseries diagram, where every step is saved, DASKR reaches $t_{end}$ at
+$10^{-2}$ and $10^{-3}$, with smaller errors than IDA at the same tolerances and longer run
+times.
 
 
 ## Appendix
@@ -726,10 +895,10 @@ Build Info:
   Official https://julialang.org/ release
 Platform Info:
   OS: Linux (x86_64-linux-gnu)
-  CPU: 128 × AMD EPYC 7502 32-Core Processor
+  CPU: 28 × AMD Ryzen 9 5950X 16-Core Processor
   WORD_SIZE: 64
-  LLVM: libLLVM-16.0.6 (ORCJIT, znver2)
-Threads: 128 default, 0 interactive, 64 GC (on 128 virtual cores)
+  LLVM: libLLVM-16.0.6 (ORCJIT, znver3)
+Threads: 28 default, 0 interactive, 14 GC (on 28 virtual cores)
 Environment:
   JULIA_NUM_THREADS = auto
 
@@ -738,54 +907,56 @@ Environment:
 Package Information:
 
 ```
-Status `/julia/github-runners/amdci1-1/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/DAE/Project.toml`
-  [165a45c3] DASKR v3.2.0
+Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/DAE/Project.toml`
+⌃ [165a45c3] DASKR v3.2.0
   [e993076c] DASSL v3.2.0
-  [f3b72e0c] DiffEqDevTools v3.6.3
-  [961ee093] ModelingToolkit v11.43.1
+⌃ [f3b72e0c] DiffEqDevTools v3.6.3
+⌃ [961ee093] ModelingToolkit v11.43.1
 ⌅ [09606e27] ODEInterfaceDiffEq v4.1.0
-  [1dea7af3] OrdinaryDiffEq v7.8.1
+⌃ [1dea7af3] OrdinaryDiffEq v7.8.1
 ⌃ [6ad6398a] OrdinaryDiffEqBDF v2.4.9
-  [5960d6e9] OrdinaryDiffEqFIRK v2.8.7
-  [43230ef6] OrdinaryDiffEqRosenbrock v2.7.3
+⌃ [5960d6e9] OrdinaryDiffEqFIRK v2.8.7
+⌃ [43230ef6] OrdinaryDiffEqRosenbrock v2.7.3
 ⌃ [2d112036] OrdinaryDiffEqSDIRK v2.9.4
-  [91a5bcdd] Plots v1.41.7
-  [31c91b34] SciMLBenchmarks v0.2.1
-  [90137ffa] StaticArrays v1.9.20
+⌃ [91a5bcdd] Plots v1.41.7
+⌃ [731186ca] RecursiveArrayTools v4.5.1
+⌃ [31c91b34] SciMLBenchmarks v0.2.1
+⌃ [90137ffa] StaticArrays v1.9.20
   [10745b16] Statistics v1.11.5
-  [c3572dad] Sundials v6.7.1
-  [0c5d862f] Symbolics v7.39.2
+⌃ [c3572dad] Sundials v6.7.1
+⌃ [2efcf032] SymbolicIndexingInterface v0.3.55
+⌃ [0c5d862f] Symbolics v7.39.2
 Info Packages marked with ⌃ and ⌅ have new versions available. Those with ⌃ may be upgradable, but those with ⌅ are restricted by compatibility constraints from upgrading. To see why use `status --outdated`
 ```
 
 And the full manifest:
 
 ```
-Status `/julia/github-runners/amdci1-1/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/DAE/Manifest.toml`
-  [47edcb42] ADTypes v1.24.0
+Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/DAE/Manifest.toml`
+⌃ [47edcb42] ADTypes v1.24.0
   [14f7f29c] AMD v0.5.4
   [6e696c72] AbstractPlutoDingetjes v1.4.1
   [1520ce14] AbstractTrees v0.4.5
-  [7d9f7c33] Accessors v0.1.45
-  [79e6a3ab] Adapt v4.7.0
+⌃ [7d9f7c33] Accessors v0.1.45
+⌃ [79e6a3ab] Adapt v4.7.0
   [66dad0bd] AliasTables v1.1.3
   [ec485272] ArnoldiMethod v0.4.0
 ⌃ [4fba245c] ArrayInterface v7.30.1
-  [4c555306] ArrayLayouts v1.12.2
-  [aae01518] BandedMatrices v1.12.0
+⌃ [4c555306] ArrayLayouts v1.12.2
+⌃ [aae01518] BandedMatrices v1.12.0
   [e2ed5e7c] Bijections v0.2.2
   [b2a6c25c] BinaryHeaps v1.1.0
-  [caf10ac8] BipartiteGraphs v0.1.14
+⌃ [caf10ac8] BipartiteGraphs v0.1.14
   [62783981] BitTwiddlingConvenienceFunctions v0.1.6
-  [8e7c35d0] BlockArrays v1.10.0
-  [70df07ce] BracketingNonlinearSolve v1.12.7
-  [fa961155] CEnum v0.5.0
+⌃ [8e7c35d0] BlockArrays v1.10.0
+⌃ [70df07ce] BracketingNonlinearSolve v1.12.7
+⌅ [fa961155] CEnum v0.5.0
   [2a0fbf3d] CPUSummary v0.2.7
   [fb6a15b2] CloseOpenIntervals v0.1.13
-  [35d6a980] ColorSchemes v3.31.0
-  [3da002f7] ColorTypes v0.12.1
-  [c3611d14] ColorVectorSpace v0.11.0
-  [5ae59095] Colors v0.13.1
+⌃ [35d6a980] ColorSchemes v3.31.0
+⌃ [3da002f7] ColorTypes v0.12.1
+⌃ [c3611d14] ColorVectorSpace v0.11.0
+⌃ [5ae59095] Colors v0.13.1
 ⌅ [861a8166] Combinatorics v1.0.2
   [38540f10] CommonSolve v0.2.14
   [bbf7d656] CommonSubexpressions v0.3.1
@@ -794,129 +965,129 @@ Status `/julia/github-runners/amdci1-1/_work/SciMLBenchmarks.jl/SciMLBenchmarks.
   [b152e2b5] CompositeTypes v0.1.4
   [a33af91c] CompositionsBase v0.1.2
   [2569d6c7] ConcreteStructs v0.2.8
-  [187b0558] ConstructionBase v1.6.0
+⌃ [187b0558] ConstructionBase v1.6.0
   [d38c429a] Contour v0.6.3
-  [adafc99b] CpuId v0.3.1
+⌃ [adafc99b] CpuId v0.3.1
   [a8cc5b0e] Crayons v4.2.0
-  [165a45c3] DASKR v3.2.0
+⌃ [165a45c3] DASKR v3.2.0
   [e993076c] DASSL v3.2.0
   [9a962f9c] DataAPI v1.16.0
-  [864edb3b] DataStructures v0.19.6
+⌃ [864edb3b] DataStructures v0.19.6
   [e2d170a0] DataValueInterfaces v1.0.0
   [8bb1440f] DelimitedFiles v1.9.1
-  [2b5f629d] DiffEqBase v7.21.1
-  [459566f4] DiffEqCallbacks v4.19.4
-  [f3b72e0c] DiffEqDevTools v3.6.3
-  [77a26b50] DiffEqNoiseProcess v5.36.3
+⌃ [2b5f629d] DiffEqBase v7.21.1
+⌃ [459566f4] DiffEqCallbacks v4.19.4
+⌃ [f3b72e0c] DiffEqDevTools v3.6.3
+⌃ [77a26b50] DiffEqNoiseProcess v5.36.3
   [163ba53b] DiffResults v1.1.0
-  [b552c78f] DiffRules v1.16.0
-  [a0c0ee7d] DifferentiationInterface v0.7.21
-  [31c24e10] Distributions v0.25.131
-  [ffbed154] DocStringExtensions v0.9.5
-  [5b8099bc] DomainSets v0.8.1
-  [7c1d4256] DynamicPolynomials v0.6.8
+⌃ [b552c78f] DiffRules v1.16.0
+⌃ [a0c0ee7d] DifferentiationInterface v0.7.21
+⌃ [31c24e10] Distributions v0.25.131
+⌅ [ffbed154] DocStringExtensions v0.9.5
+⌃ [5b8099bc] DomainSets v0.8.1
+⌅ [7c1d4256] DynamicPolynomials v0.6.8
   [4e289a0a] EnumX v1.0.7
-  [f151be2c] EnzymeCore v0.8.21
+⌃ [f151be2c] EnzymeCore v0.8.21
   [e2ba6199] ExprTools v0.1.11
-  [55351af7] ExproniconLite v0.10.14
-  [c87230d0] FFMPEG v0.4.5
-  [7034ab61] FastBroadcast v1.4.0
+⌃ [55351af7] ExproniconLite v0.10.14
+⌃ [c87230d0] FFMPEG v0.4.5
+⌃ [7034ab61] FastBroadcast v1.4.0
   [9aa1b823] FastClosures v0.3.2
   [442a2c76] FastGaussQuadrature v1.3.0
-  [a4df4552] FastPower v1.5.0
-  [1a297f60] FillArrays v1.17.0
-  [64ca27bc] FindFirstFunctions v3.2.1
+⌃ [a4df4552] FastPower v1.5.0
+⌃ [1a297f60] FillArrays v1.17.0
+⌃ [64ca27bc] FindFirstFunctions v3.2.1
   [6a86dc24] FiniteDiff v2.33.0
 ⌅ [53c48c17] FixedPointNumbers v0.8.6
   [1fa38f19] Format v1.3.7
-  [f6369f11] ForwardDiff v1.4.6
+⌃ [f6369f11] ForwardDiff v1.4.6
   [a85aefff] FunctionMaps v0.1.2
   [069b7b12] FunctionWrappers v1.1.3
   [77dc65aa] FunctionWrappersWrappers v1.13.0
-  [46192b85] GPUArraysCore v0.2.0
-  [28b8d3ca] GR v0.73.27
-  [a0844989] Gamma v1.2.0
+⌃ [46192b85] GPUArraysCore v0.2.0
+⌃ [28b8d3ca] GR v0.73.27
+⌃ [a0844989] Gamma v1.2.0
   [86223c79] Graphs v1.15.0
 ⌅ [eafb193a] Highlights v0.5.3
-  [34004b35] HypergeometricFunctions v0.3.30
+⌃ [34004b35] HypergeometricFunctions v0.3.30
   [615f187c] IfElse v0.1.1
-  [3263718b] ImplicitDiscreteSolve v2.3.0
+⌃ [3263718b] ImplicitDiscreteSolve v2.3.0
   [d25df0c9] Inflate v0.1.5
   [18e54dd8] IntegerMathUtils v0.1.4
-  [8197267c] IntervalSets v0.7.14
-  [3587e190] InverseFunctions v0.1.17
-  [92d709cd] IrrationalConstants v0.2.6
+⌃ [8197267c] IntervalSets v0.7.14
+⌃ [3587e190] InverseFunctions v0.1.17
+⌃ [92d709cd] IrrationalConstants v0.2.6
   [82899510] IteratorInterfaceExtensions v1.0.0
   [1019f520] JLFzf v0.1.11
   [692b3bcd] JLLWrappers v1.8.0
 ⌅ [682c06a0] JSON v0.21.4
   [ae98c720] Jieko v0.2.1
-⌃ [ccbc3e58] JumpProcesses v9.32.3
-  [ba0b0d4f] Krylov v0.10.10
-  [2faa5264] LHLFactorization v2.2.2
+⌅ [ccbc3e58] JumpProcesses v9.32.3
+⌃ [ba0b0d4f] Krylov v0.10.10
+⌃ [2faa5264] LHLFactorization v2.2.2
   [b964fa9f] LaTeXStrings v1.4.1
-  [23fbe1c1] Latexify v0.16.12
+⌅ [23fbe1c1] Latexify v0.16.12
   [10f19ff3] LayoutPointers v0.1.17
-  [87fe0de2] LineSearch v0.1.18
+⌃ [87fe0de2] LineSearch v0.1.18
 ⌃ [7ed4a6bd] LinearSolve v5.17.3
-  [2ab3a3ac] LogExpFunctions v1.0.1
-  [e6f89c97] LoggingExtras v1.2.0
-  [1914dd2f] MacroTools v0.5.16
+⌃ [2ab3a3ac] LogExpFunctions v1.0.1
+⌃ [e6f89c97] LoggingExtras v1.2.0
+⌃ [1914dd2f] MacroTools v0.5.16
   [d125e4d3] ManualMemory v0.1.8
   [bb5d69b7] MaybeInplace v0.1.8
   [442fdcdd] Measures v0.3.3
-  [e1d29d7a] Missings v1.2.0
-  [961ee093] ModelingToolkit v11.43.1
+⌃ [e1d29d7a] Missings v1.2.0
+⌃ [961ee093] ModelingToolkit v11.43.1
 ⌃ [7771a370] ModelingToolkitBase v1.71.2
-  [6bb917b9] ModelingToolkitTearing v1.20.6
+⌃ [6bb917b9] ModelingToolkitTearing v1.20.6
 ⌅ [2e0e35c7] Moshi v0.3.9
   [46d2c3a1] MuladdMacro v0.2.7
-  [102ac46a] MultivariatePolynomials v0.5.19
-  [ffc61752] Mustache v1.0.21
-  [d8a4904e] MutableArithmetics v1.8.0
-  [77ba4419] NaNMath v1.1.4
+⌅ [102ac46a] MultivariatePolynomials v0.5.19
+⌃ [ffc61752] Mustache v1.0.21
+⌃ [d8a4904e] MutableArithmetics v1.8.0
+⌃ [77ba4419] NaNMath v1.1.4
 ⌃ [8913a72c] NonlinearSolve v4.30.0
 ⌃ [be0214bd] NonlinearSolveBase v2.49.5
 ⌃ [5959db7a] NonlinearSolveFirstOrder v2.6.1
-  [9a2c21bd] NonlinearSolveQuasiNewton v1.15.3
-  [26075421] NonlinearSolveSpectralMethods v1.8.3
+⌃ [9a2c21bd] NonlinearSolveQuasiNewton v1.15.3
+⌃ [26075421] NonlinearSolveSpectralMethods v1.8.3
   [54ca160b] ODEInterface v0.5.2
 ⌅ [09606e27] ODEInterfaceDiffEq v4.1.0
-  [6fe1bfb0] OffsetArrays v1.17.0
-  [bac558e1] OrderedCollections v2.0.1
-  [1dea7af3] OrdinaryDiffEq v7.8.1
+⌃ [6fe1bfb0] OffsetArrays v1.17.0
+⌃ [bac558e1] OrderedCollections v2.0.1
+⌃ [1dea7af3] OrdinaryDiffEq v7.8.1
 ⌃ [6ad6398a] OrdinaryDiffEqBDF v2.4.9
 ⌃ [bbf590c4] OrdinaryDiffEqCore v4.17.2
-  [50262376] OrdinaryDiffEqDefault v2.6.2
-  [4302a76b] OrdinaryDiffEqDifferentiation v3.12.0
-  [5960d6e9] OrdinaryDiffEqFIRK v2.8.7
-  [127b3ac7] OrdinaryDiffEqNonlinearSolve v2.9.8
-  [43230ef6] OrdinaryDiffEqRosenbrock v2.7.3
+⌃ [50262376] OrdinaryDiffEqDefault v2.6.2
+⌃ [4302a76b] OrdinaryDiffEqDifferentiation v3.12.0
+⌃ [5960d6e9] OrdinaryDiffEqFIRK v2.8.7
+⌃ [127b3ac7] OrdinaryDiffEqNonlinearSolve v2.9.8
+⌃ [43230ef6] OrdinaryDiffEqRosenbrock v2.7.3
   [b4bd8bb3] OrdinaryDiffEqRosenbrockTableaus v2.4.2
 ⌃ [2d112036] OrdinaryDiffEqSDIRK v2.9.4
-  [b1df2697] OrdinaryDiffEqTsit5 v2.1.4
-  [79d7bb75] OrdinaryDiffEqVerner v2.4.1
+⌃ [b1df2697] OrdinaryDiffEqTsit5 v2.1.4
+⌃ [79d7bb75] OrdinaryDiffEqVerner v2.4.1
   [90014a1f] PDMats v0.11.41
 ⌅ [69de0a69] Parsers v2.8.8
   [ccf2f8ad] PlotThemes v3.3.0
-  [995b91a9] PlotUtils v1.4.4
-  [91a5bcdd] Plots v1.41.7
-  [e409e4f3] PoissonRandom v0.4.13
+⌃ [995b91a9] PlotUtils v1.4.4
+⌃ [91a5bcdd] Plots v1.41.7
+⌃ [e409e4f3] PoissonRandom v0.4.13
   [f517fe37] Polyester v0.7.19
   [1d0040c9] PolyesterWeave v0.2.2
   [d236fae5] PreallocationTools v1.7.1
 ⌅ [aea7be01] PrecompileTools v1.2.1
-  [21216c6a] Preferences v1.6.0
-  [08abe8d2] PrettyTables v3.4.8
+⌃ [21216c6a] Preferences v1.6.0
+⌃ [08abe8d2] PrettyTables v3.4.8
   [27ebfcd6] Primes v0.5.7
   [43287f4e] PtrArrays v1.4.0
-  [0c0d3e7f] PureKLU v1.5.0
+⌃ [0c0d3e7f] PureKLU v1.5.0
   [1fd47b50] QuadGK v2.11.3
   [988b38a3] ReadOnlyArrays v0.2.0
   [795d4caa] ReadOnlyDicts v1.0.1
-  [3cdcf5f2] RecipesBase v1.3.4
+⌅ [3cdcf5f2] RecipesBase v1.3.4
   [01d81517] RecipesPipeline v0.6.12
-  [731186ca] RecursiveArrayTools v4.5.1
+⌃ [731186ca] RecursiveArrayTools v4.5.1
   [189a3867] Reexport v1.2.2
   [05181044] RelocatableFolders v1.0.1
   [ae029012] Requires v1.3.1
@@ -924,96 +1095,96 @@ Status `/julia/github-runners/amdci1-1/_work/SciMLBenchmarks.jl/SciMLBenchmarks.
   [9fe22ead] RespecializeParams v1.3.0
   [79098fc4] Rmath v0.9.0
   [47965b36] RootedTrees v2.27.0
-  [f2b01f46] Roots v3.0.8
-  [7e49a35a] RuntimeGeneratedFunctions v0.5.26
-  [9dfe8606] SCCNonlinearSolve v1.15.3
+⌃ [f2b01f46] Roots v3.0.8
+⌃ [7e49a35a] RuntimeGeneratedFunctions v0.5.26
+⌃ [9dfe8606] SCCNonlinearSolve v1.15.3
   [94e857df] SIMDTypes v0.1.0
-  [0bca4576] SciMLBase v3.54.0
-  [31c91b34] SciMLBenchmarks v0.2.1
-  [19f34311] SciMLJacobianOperators v0.1.19
+⌃ [0bca4576] SciMLBase v3.54.0
+⌃ [31c91b34] SciMLBenchmarks v0.2.1
+⌃ [19f34311] SciMLJacobianOperators v0.1.19
   [a6db7da4] SciMLLogging v2.1.0
 ⌃ [c0aeaf25] SciMLOperators v1.30.0
   [431bcebd] SciMLPublic v1.3.0
-  [53ae85a6] SciMLStructures v1.10.5
+⌃ [53ae85a6] SciMLStructures v1.10.5
   [6c6a2e73] Scratch v1.3.0
-  [efcf1570] Setfield v1.1.2
+⌃ [efcf1570] Setfield v1.1.2
   [992d4aef] Showoff v1.1.1
-  [727e6d20] SimpleNonlinearSolve v2.14.5
+⌃ [727e6d20] SimpleNonlinearSolve v2.14.5
   [699a6c99] SimpleTraits v0.9.6
   [a2af1166] SortingAlgorithms v1.2.3
-  [a57abbd0] SparseColumnPivotedQR v2.1.8
-  [0a514795] SparseMatrixColorings v0.4.28
-  [276daf66] SpecialFunctions v2.9.0
-  [860ef19b] StableRNGs v1.0.4
-  [0c0c59c1] StarAlgebras v0.3.0
+⌃ [a57abbd0] SparseColumnPivotedQR v2.1.8
+⌃ [0a514795] SparseMatrixColorings v0.4.28
+⌃ [276daf66] SpecialFunctions v2.9.0
+⌃ [860ef19b] StableRNGs v1.0.4
+⌅ [0c0c59c1] StarAlgebras v0.3.0
   [64909d44] StateSelection v1.11.1
   [aedffcd0] Static v1.4.6
   [0d7ed370] StaticArrayInterface v1.10.0
-  [90137ffa] StaticArrays v1.9.20
-  [1e83bf80] StaticArraysCore v1.4.4
+⌃ [90137ffa] StaticArrays v1.9.20
+⌃ [1e83bf80] StaticArraysCore v1.4.4
   [10745b16] Statistics v1.11.5
   [82ae8749] StatsAPI v1.8.0
-  [2913bbd2] StatsBase v0.34.13
-  [4c63d2b9] StatsFuns v2.2.1
+⌃ [2913bbd2] StatsBase v0.34.13
+⌃ [4c63d2b9] StatsFuns v2.2.1
   [7792a7ef] StrideArraysCore v0.5.9
   [69024149] StringEncodings v0.3.7
 ⌅ [892a3eda] StringManipulation v0.5.0
-  [09ab397b] StructArrays v0.7.3
-  [c3572dad] Sundials v6.7.1
-  [2efcf032] SymbolicIndexingInterface v0.3.55
-  [19f23fe9] SymbolicLimits v1.2.1
-  [d1185830] SymbolicUtils v4.46.6
-  [0c5d862f] Symbolics v7.39.2
+⌃ [09ab397b] StructArrays v0.7.3
+⌃ [c3572dad] Sundials v6.7.1
+⌃ [2efcf032] SymbolicIndexingInterface v0.3.55
+⌃ [19f23fe9] SymbolicLimits v1.2.1
+⌃ [d1185830] SymbolicUtils v4.46.6
+⌃ [0c5d862f] Symbolics v7.39.2
   [3783bdb8] TableTraits v1.0.1
   [bd369af6] Tables v1.14.0
   [ed4db957] TaskLocalValues v0.1.3
   [62fd8b95] TensorCore v0.1.1
-  [8ea1fca8] TermInterface v2.0.0
-  [8290d209] ThreadingUtilities v0.5.6
-  [a759f4b9] TimerOutputs v1.2.1
+⌃ [8ea1fca8] TermInterface v2.0.0
+⌃ [8290d209] ThreadingUtilities v0.5.6
+⌃ [a759f4b9] TimerOutputs v1.2.1
   [781d530d] TruncatedStacktraces v1.4.0
   [3a884ed6] UnPack v1.0.2
   [1cfade01] UnicodeFun v0.4.1
   [41fe7b60] Unzip v0.2.0
-  [d30d5f5c] WeakCacheSets v0.1.0
+⌃ [d30d5f5c] WeakCacheSets v0.1.0
   [44d3d7a6] Weave v0.10.12
-  [ddb6d928] YAML v0.4.16
-  [6e34b625] Bzip2_jll v1.0.9+0
-  [83423d85] Cairo_jll v1.18.7+0
+⌃ [ddb6d928] YAML v0.4.16
+⌃ [6e34b625] Bzip2_jll v1.0.9+0
+⌃ [83423d85] Cairo_jll v1.18.7+0
   [655fdf9c] DASKR_jll v1.0.1+0
   [ee1fde0b] Dbus_jll v1.16.2+0
   [2702e6a9] EpollShim_jll v0.0.20230411+1
-  [2e619515] Expat_jll v2.8.4+0
+⌃ [2e619515] Expat_jll v2.8.4+0
 ⌅ [b22a6f82] FFMPEG_jll v8.1.2+0
-  [a3f928ae] Fontconfig_jll v2.17.1+0
-  [d7e528f0] FreeType2_jll v2.14.3+1
-  [559328eb] FriBidi_jll v1.0.17+0
+⌃ [a3f928ae] Fontconfig_jll v2.17.1+0
+⌃ [d7e528f0] FreeType2_jll v2.14.3+1
+⌃ [559328eb] FriBidi_jll v1.0.17+0
   [0656b61e] GLFW_jll v3.5.1+0
-  [d2c73de3] GR_jll v0.73.27+0
+⌅ [d2c73de3] GR_jll v0.73.27+0
 ⌅ [b0724c58] GettextRuntime_jll v0.22.4+0
-  [61579ee1] Ghostscript_jll v9.55.1+0
-  [7746bdde] Glib_jll v2.88.3+0
+⌅ [61579ee1] Ghostscript_jll v9.55.1+0
+⌃ [7746bdde] Glib_jll v2.88.3+0
   [3b182d85] Graphite2_jll v1.3.16+0
-  [2e76f6c2] HarfBuzz_jll v100.14004.0+0
+⌃ [2e76f6c2] HarfBuzz_jll v100.14004.0+0
   [1d5cc7b8] IntelOpenMP_jll v2025.2.0+0
-  [aacddb02] JpegTurbo_jll v3.2.0+1
-  [c1c5ebd0] LAME_jll v3.100.3+0
-  [88015f11] LERC_jll v4.2.0+0
+⌃ [aacddb02] JpegTurbo_jll v3.2.0+1
+⌃ [c1c5ebd0] LAME_jll v3.100.3+0
+⌃ [88015f11] LERC_jll v4.2.0+0
   [1d63c593] LLVMOpenMP_jll v23.1.1+0
 ⌅ [e9f186c6] Libffi_jll v3.4.7+0
-  [7e76a0d4] Libglvnd_jll v1.7.1+1
-  [94ce4f54] Libiconv_jll v1.18.0+0
-  [4b2f31a3] Libmount_jll v2.42.0+0
+⌃ [7e76a0d4] Libglvnd_jll v1.7.1+1
+⌃ [94ce4f54] Libiconv_jll v1.18.0+0
+⌃ [4b2f31a3] Libmount_jll v2.42.0+0
   [89763e89] Libtiff_jll v4.7.3+0
-  [38a345b3] Libuuid_jll v2.42.0+0
+⌃ [38a345b3] Libuuid_jll v2.42.0+0
   [856f044c] MKL_jll v2025.2.0+0
-  [c771fb93] ODEInterface_jll v0.0.2+0
+  [c771fb93] ODEInterface_jll v0.0.2+2
   [e7412a2a] Ogg_jll v1.3.6+0
-  [656ef2d0] OpenBLAS32_jll v0.3.34+0
-  [458c3c95] OpenSSL_jll v3.5.8+0
+⌃ [656ef2d0] OpenBLAS32_jll v0.3.34+0
+⌃ [458c3c95] OpenSSL_jll v3.5.8+0
   [efe28fd5] OpenSpecFun_jll v0.5.6+0
   [91d4177d] Opus_jll v1.6.1+0
-  [36c8627f] Pango_jll v1.58.2+0
+⌃ [36c8627f] Pango_jll v1.58.2+0
   [30392449] Pixman_jll v0.46.4+0
   [c0090381] Qt6Base_jll v6.10.2+2
   [629bc702] Qt6Declarative_jll v6.10.2+2
@@ -1022,22 +1193,22 @@ Status `/julia/github-runners/amdci1-1/_work/SciMLBenchmarks.jl/SciMLBenchmarks.
   [e99dba38] Qt6Wayland_jll v6.10.2+1
   [f50d1b31] Rmath_jll v0.5.2+0
   [ca45d3f4] SuiteSparse32_jll v7.12.1+1
-  [fb77eaff] Sundials_jll v7.5.0+0
+⌃ [fb77eaff] Sundials_jll v7.5.0+0
   [a44049a8] Vulkan_Loader_jll v1.3.243+0
   [a2964d1f] Wayland_jll v1.24.0+0
-  [ffd25f8a] XZ_jll v5.8.4+0
+⌃ [ffd25f8a] XZ_jll v5.8.4+0
   [f67eecfb] Xorg_libICE_jll v1.1.2+0
   [c834827a] Xorg_libSM_jll v1.2.6+0
-  [4f6342f7] Xorg_libX11_jll v1.8.13+0
+⌃ [4f6342f7] Xorg_libX11_jll v1.8.13+0
   [0c0b7dd1] Xorg_libXau_jll v1.0.13+0
-  [935fb764] Xorg_libXcursor_jll v1.2.4+0
+⌃ [935fb764] Xorg_libXcursor_jll v1.2.4+0
   [a3789734] Xorg_libXdmcp_jll v1.1.6+0
   [1082639a] Xorg_libXext_jll v1.3.8+0
   [d091e8ba] Xorg_libXfixes_jll v6.0.2+0
-  [a51aa0fd] Xorg_libXi_jll v1.8.4+0
+⌃ [a51aa0fd] Xorg_libXi_jll v1.8.4+0
   [d1454406] Xorg_libXinerama_jll v1.1.7+0
   [ec84b674] Xorg_libXrandr_jll v1.5.6+0
-  [ea2f1a96] Xorg_libXrender_jll v0.9.12+0
+⌃ [ea2f1a96] Xorg_libXrender_jll v0.9.12+0
   [a65dc6b1] Xorg_libpciaccess_jll v0.19.0+0
   [c7cfdc94] Xorg_libxcb_jll v1.17.1+0
   [cc61e674] Xorg_libxkbfile_jll v1.2.0+0
@@ -1047,26 +1218,26 @@ Status `/julia/github-runners/amdci1-1/_work/SciMLBenchmarks.jl/SciMLBenchmarks.
   [975044d2] Xorg_xcb_util_keysyms_jll v0.4.1+0
   [0d47668e] Xorg_xcb_util_renderutil_jll v0.3.10+0
   [c22f9ab0] Xorg_xcb_util_wm_jll v0.4.2+0
-  [35661453] Xorg_xkbcomp_jll v1.4.7+0
-  [33bec58e] Xorg_xkeyboard_config_jll v2.47.0+2
+⌃ [35661453] Xorg_xkbcomp_jll v1.4.7+0
+⌃ [33bec58e] Xorg_xkeyboard_config_jll v2.47.0+2
   [c5fb5394] Xorg_xtrans_jll v1.6.0+0
-  [3161d3a3] Zstd_jll v1.5.7+1
+⌃ [3161d3a3] Zstd_jll v1.5.7+1
   [35ca27e7] eudev_jll v3.2.14+0
 ⌅ [214eeab7] fzf_jll v0.61.1+0
-  [a4ae2306] libaom_jll v3.14.1+0
+⌃ [a4ae2306] libaom_jll v3.14.1+0
   [0ac62f75] libass_jll v0.17.5+0
   [1183f4f0] libdecor_jll v0.2.2+0
   [8e53e030] libdrm_jll v2.4.134+0
   [2db6ffa8] libevdev_jll v1.13.4+0
-  [f638f0a6] libfdk_aac_jll v2.0.4+0
-  [36db933b] libinput_jll v1.28.1+0
-  [b53b4c65] libpng_jll v1.6.58+0
-  [9a156e7d] libva_jll v2.23.0+0
+⌅ [f638f0a6] libfdk_aac_jll v2.0.4+0
+⌃ [36db933b] libinput_jll v1.28.1+0
+⌃ [b53b4c65] libpng_jll v1.6.58+0
+⌃ [9a156e7d] libva_jll v2.23.0+0
   [f27f6e37] libvorbis_jll v1.3.8+0
   [009596ad] mtdev_jll v1.1.7+0
-  [1317d2d5] oneTBB_jll v2022.3.0+0
+⌃ [1317d2d5] oneTBB_jll v2022.3.0+0
 ⌅ [1270edf5] x264_jll v10164.0.1+0
-  [dfaa095f] x265_jll v4.1.0+0
+⌅ [dfaa095f] x265_jll v4.1.0+0
   [d8fb68d0] xkbcommon_jll v1.13.0+0
   [0dad84c5] ArgTools v1.1.2
   [56f22d72] Artifacts v1.11.0

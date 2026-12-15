@@ -1,5 +1,5 @@
 
-using OrdinaryDiffEq, DiffEqDevTools, Sundials,
+using OrdinaryDiffEq, DiffEqDevTools, Sundials, RecursiveArrayTools,
       Plots, DASSL, DASKR
 using ModelingToolkit
 using ModelingToolkit: t_nounits as t, D_nounits as D
@@ -249,42 +249,98 @@ daeprob = DAEProblem(charge_pump_dae!, du0, y0, tspan,
                      differential_vars = differential_vars)
 
 
-ref_sol = solve(daeprob, IDA(), abstol = 5e-4, reltol = 5e-4,
-                dt = 1e-15, tstops = disc_times, maxiters = Int(1e7), dense = true)
-@assert ref_sol.retcode == ReturnCode.Success "Reference solve failed: $(ref_sol.retcode)"
+dvin_left(t) = t <= 0 ? 0.0 : dvin(prevfloat(t, 4096))
+g_src(U2, v) = CAPS * U2 + qsrc(v, v - U2, v - 4U2)
+
+function solve_U2(v)
+    v <= 0 && return 0.0
+    lo, hi = 0.0, v
+    while true
+        mid = (lo + hi) / 2
+        (mid == lo || mid == hi) && return mid
+        g_src(mid, v) > 0 ? (hi = mid) : (lo = mid)
+    end
+end
+
+function exact_u(t)
+    v = vin(t)
+    vd = dvin_left(t)
+    U2 = solve_U2(v)
+    U3 = 4U2
+    gU, gv = ForwardDiff.gradient(x -> g_src(x[1], x[2]), [U2, v])
+    U2d = gU == 0 ? 0.0 : -gv * vd / gU
+    U3d = 4U2d
+    dq = ForwardDiff.gradient(x -> qgate(x...), [v, v - U2, v - U3])
+    I = -(dq[1] * vd + dq[2] * (vd - U2d) + dq[3] * (vd - U3d))
+    [qgate(v, v - U2, v - U3), CAPS * U2, qsrc(v, v - U2, v - U3),
+     CAPD * U3, qdrain(v, v - U2, v - U3), v, U2, U3, I]
+end
+
+exact_interp(ts::AbstractVector) = DiffEqArray([exact_u(ti) for ti in ts], ts)
+exact_interp(ti::Number) = exact_u(ti)
+
+t_grid = sort(unique([collect(range(tspan..., length = 24001)); disc_times]))
+exact_ref = TestSolution(t_grid, [exact_u(ti) for ti in t_grid], exact_interp)
 
 probs = [daeprob]
-refs  = [ref_sol]
+refs  = [exact_ref]
+println("Exact reference sampled at $(length(t_grid)) points on [0, $(tspan[2])]")
 
 
 y_ref = zeros(9)
 y_ref[1] = 0.126280042987675933170893e-12
 y_ref[9] = 0.152255686815577679043511e-3
 
-println("=== Reference Solution Verification (IDA, tol = 5e-4) ===")
-for i in [1, 9]
-    computed = ref_sol.u[end][i]
-    ref_val  = y_ref[i]
-    rel_err  = abs(ref_val) > 0 ? abs(computed - ref_val) / abs(ref_val) : abs(computed)
-    println("  y[$i]: computed = $computed,  GAMD ref = $ref_val,  rel_error = $rel_err")
+u_end = exact_u(tspan[2])
+println("=== Exact solution vs IVP Test Set (GAMD) at t = 1.2e-6 ===")
+for i in 1:9
+    rel_err = abs(y_ref[i]) > 0 ? abs(u_end[i] - y_ref[i]) / abs(y_ref[i]) : abs(u_end[i])
+    println("  y[$i]: exact = $(u_end[i]),  GAMD = $(y_ref[i]),  ",
+            abs(y_ref[i]) > 0 ? "rel_error" : "abs_error", " = $rel_err")
 end
 
+println("=== Current vs finite difference of -Y_T1 (h = 1e-15) ===")
+for ti in [55e-9, 115e-9, 1.2e-6]
+    fd = -(exact_u(ti)[1] - exact_u(ti - 1e-15)[1]) / 1e-15
+    println("  t = $ti: I = $(exact_u(ti)[9]),  finite difference = $fd")
+end
 
-p1 = plot(ref_sol, idxs = [6], title = "U₁ (node 1 potential)",
+ida_sol = solve(daeprob, IDA(), abstol = 5e-4, reltol = 5e-4,
+                dt = 1e-15, tstops = disc_times, maxiters = Int(1e7))
+println("=== IDA (tol = 5e-4): retcode = $(ida_sol.retcode), steps = $(length(ida_sol.t)) ===")
+ida_err = [abs.(ida_sol.u[k] .- exact_u(ida_sol.t[k])) for k in eachindex(ida_sol.t)]
+for i in 1:9
+    println("  y[$i]: max abs error = $(maximum(e[i] for e in ida_err)),  error at t_end = $(ida_err[end][i])")
+end
+k9 = argmax([e[9] for e in ida_err])
+println("  largest y[9] error at t = $(ida_sol.t[k9]) (phase $(mod(ida_sol.t[k9], DELTAT_PULSE) * 1e9) ns)")
+
+
+p1 = plot(t_grid, [u[6] for u in exact_ref.u], title = "U₁ (node 1 potential)",
           xlabel = "t [s]", ylabel = "V", legend = false)
-p2 = plot(ref_sol, idxs = [7], title = "U₂ (node 2 potential)",
+p2 = plot(t_grid, [u[7] for u in exact_ref.u], title = "U₂ (node 2 potential)",
           xlabel = "t [s]", ylabel = "V", legend = false)
-p3 = plot(ref_sol, idxs = [8], title = "U₃ (node 3 potential)",
+p3 = plot(t_grid, [u[8] for u in exact_ref.u], title = "U₃ (node 3 potential)",
           xlabel = "t [s]", ylabel = "V", legend = false)
-p4 = plot(ref_sol, idxs = [9], title = "I (current)",
+p4 = plot(t_grid, [u[9] for u in exact_ref.u], title = "I (current)",
           xlabel = "t [s]", ylabel = "A", legend = false)
 plot(p1, p2, p3, p4, layout = (2, 2), size = (800, 600),
-     plot_title = "Charge Pump — DAE Reference Solution")
+     plot_title = "Charge Pump — Exact Solution")
 
 
-plot(ref_sol, idxs = [1],
+plot(t_grid, [u[1] for u in exact_ref.u],
      title = "Y_T1 (gate charge)",
      xlabel = "t [s]", ylabel = "C", legend = false)
+
+
+for tol in 1.0 ./ 10.0 .^ (1:3),
+    (name, alg, save_everystep) in [("IDA", IDA(), false), ("DASKR", DASKR.daskr(), false),
+                                    ("DASKR, save_everystep = true", DASKR.daskr(), true)]
+    sol = solve(daeprob, alg; abstol = tol, reltol = tol, save_everystep,
+                maxiters = Int(1e5), dt = 1e-15, tstops = disc_times)
+    println(rpad(name, 29), " tol = $tol: retcode = $(sol.retcode), t_final = $(sol.t[end]), ",
+            "saved points = $(length(sol.t)), final error in y[9] = $(abs(sol.u[end][9] - u_end[9]))")
+end
 
 
 abstols = 1.0 ./ 10.0 .^ (1:3)
@@ -310,7 +366,7 @@ setups = [
 ]
 
 wp = WorkPrecisionSet(probs, abstols, reltols, setups; error_estimate = :l2,
-    save_everystep = false, appxsol = refs, maxiters = Int(1e5), numruns = 1,
+    appxsol = refs, maxiters = Int(1e5), numruns = 1,
     names = ["IDA", "DASKR"], dt = 1e-15, tstops = disc_times)
 plot(wp, title = "Charge Pump DAE — Loose Tolerances (L₂ Timeseries)")
 

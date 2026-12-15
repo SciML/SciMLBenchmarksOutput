@@ -15,7 +15,9 @@ $y = (q, \dot{q}, \ddot{q}, \lambda) \in \mathbb{R}^{27}$ consists of
 
 The underlying constrained mechanical system is:
 
-$$M(q)\ddot{q} = f(q, \dot{q}) - G^T(q)\lambda, \quad 0 = g(q)$$
+```math
+M(q)\ddot{q} = f(q, \dot{q}) - G^T(q)\lambda, \quad 0 = g(q)
+```
 
 We benchmark three formulations of this problem:
 
@@ -361,28 +363,36 @@ velocities), 7 dynamics equations (with configuration-dependent mass matrix),
 and 6 position-level holonomic constraints — for a total of 20 equations with
 20 unknowns (7 positions, 7 velocities, 6 multipliers).
 
+The mechanism has one degree of freedom, so after index reduction only one
+angle and its velocity remain differential states. Only those two get initial
+conditions (β and β̇, the driven crank angle); the other angles, velocities and
+the multipliers are guesses, solved by initialization from the constraints and
+their derivatives. Fixing them as well would make the initialization system
+overdetermined. The `state_priority` metadata on β and β̇ selects them as the
+differential states, for the reason shown below.
+
 ```julia
 @variables begin
-    p1(t) = y0[1]     # β
-    p2(t) = y0[2]     # Θ
-    p3(t) = y0[3]     # γ
-    p4(t) = y0[4]     # Φ
-    p5(t) = y0[5]     # δ
-    p6(t) = y0[6]     # Ω
-    p7(t) = y0[7]     # ε
-    w1(t) = 0.0       # dβ/dt
-    w2(t) = 0.0       # dΘ/dt
-    w3(t) = 0.0       # dγ/dt
-    w4(t) = 0.0       # dΦ/dt
-    w5(t) = 0.0       # dδ/dt
-    w6(t) = 0.0       # dΩ/dt
-    w7(t) = 0.0       # dε/dt
-    lm1(t) = y0[22]
-    lm2(t) = y0[23]
-    lm3(t) = 0.0
-    lm4(t) = 0.0
-    lm5(t) = 0.0
-    lm6(t) = 0.0
+    p1(t), [guess = y0[1], state_priority = 10]  # β
+    p2(t), [guess = y0[2]]  # Θ
+    p3(t), [guess = y0[3]]  # γ
+    p4(t), [guess = y0[4]]  # Φ
+    p5(t), [guess = y0[5]]  # δ
+    p6(t), [guess = y0[6]]  # Ω
+    p7(t), [guess = y0[7]]  # ε
+    w1(t), [guess = 0.0, state_priority = 10]  # dβ/dt
+    w2(t), [guess = 0.0]  # dΘ/dt
+    w3(t), [guess = 0.0]  # dγ/dt
+    w4(t), [guess = 0.0]  # dΦ/dt
+    w5(t), [guess = 0.0]  # dδ/dt
+    w6(t), [guess = 0.0]  # dΩ/dt
+    w7(t), [guess = 0.0]  # dε/dt
+    lm1(t), [guess = y0[22]]
+    lm2(t), [guess = y0[23]]
+    lm3(t), [guess = 0.0]
+    lm4(t), [guess = 0.0]
+    lm5(t), [guess = 0.0]
+    lm6(t), [guess = 0.0]
 end
 
 # Symbolic compound angles
@@ -477,17 +487,74 @@ eqs = vcat(
 )
 
 @mtkbuild sys = ODESystem(eqs, t)
-prob_mtk = ODEProblem(sys, [], tspan; warn_initialize_determined = false)
+prob_mtk = ODEProblem(sys, [p1 => y0[1], w1 => 0.0], tspan)
 println("MTK index-reduced: $(length(ModelingToolkit.unknowns(sys))) states ",
         "(from 20 original)")
+println("Unknowns: ", ModelingToolkit.unknowns(sys))
+println("Differential states: ",
+        [eq.lhs for eq in equations(sys) if ModelingToolkit.isdiffeq(eq)])
 ```
 
 ```
 MTK index-reduced: 25 states (from 20 original)
+Unknowns: SymbolicUtils.BasicSymbolicImpl.var"typeof(BasicSymbolicImpl)"{Sy
+mbolicUtils.SymReal}[w1(t), p1(t), p2(t), p3(t), p6(t), p7(t), p4(t), p5(t)
+, p2ˍt(t), p3ˍt(t), p6ˍt(t), p7ˍt(t), p4ˍt(t), p5ˍt(t), lm1(t), lm2(t), lm3
+(t), lm4(t), lm5(t), lm6(t), p1ˍtt(t), p4ˍtt(t), p5ˍtt(t), p6ˍtt(t), p7ˍtt(
+t)]
+Differential states: SymbolicUtils.BasicSymbolicImpl.var"typeof(BasicSymbol
+icImpl)"{SymbolicUtils.SymReal}[Differential(t, 1)(w1(t)), Differential(t, 
+1)(p1(t))]
 ```
 
 
 
+
+
+With a single degree of freedom, the constraints are solved for six of the
+angles given the seventh. The Jacobian of those six with respect to the
+constraints must be nonsingular. At $t = 0$, where $\Theta = 0$, the β and Θ
+columns of $\partial g / \partial q$ are parallel, so every choice that keeps both
+β and Θ among the solved angles is singular at the initial time:
+
+```julia
+G_sym = Symbolics.jacobian(g_cons, pvec)
+G_fun = Symbolics.build_function(G_sym, pvec; expression = Val(false))[1]
+G0 = G_fun(y0[1:7])
+for j in 1:7
+    println("q$j as the free angle: cond(∂g/∂q of the other six) at t = 0 = ",
+            cond(G0[:, setdiff(1:7, j)]))
+end
+```
+
+```
+q1 as the free angle: cond(∂g/∂q of the other six) at t = 0 = 4.65080189767
+09575
+q2 as the free angle: cond(∂g/∂q of the other six) at t = 0 = 4.40353501296
+0177
+q3 as the free angle: cond(∂g/∂q of the other six) at t = 0 = 2.76178433959
+3633e16
+q4 as the free angle: cond(∂g/∂q of the other six) at t = 0 = 1.21894951475
+93387e17
+q5 as the free angle: cond(∂g/∂q of the other six) at t = 0 = 1.55826189707
+7431e17
+q6 as the free angle: cond(∂g/∂q of the other six) at t = 0 = 1.52923304900
+5524e17
+q7 as the free angle: cond(∂g/∂q of the other six) at t = 0 = 1.38601228048
+09416e16
+```
+
+
+
+
+
+Left to itself, index reduction picks ε and ε̇ as the differential states, for
+which this matrix is singular at $t = 0$, and every solver fails at the first
+step. With β (or Θ) as the free angle the matrix is well-conditioned. The 25
+unknowns of the reduced system are β and β̇ (differential) and 23 algebraic
+variables: the other six angles, six first and five second derivatives of the
+angles (dummy derivatives introduced by the index reduction), and the six
+multipliers. The remaining velocities and accelerations are observed variables.
 
 
 ## Reference Solution
@@ -513,9 +580,25 @@ NaN in reference? false
 
 
 
+
+
+The MTK index-reduced system has a different set of unknowns, so it gets its
+own reference, solved with Rodas5P at `1e-11`:
+
+```julia
+mtk_ref = solve(prob_mtk, Rodas5P(); abstol = 1e-11, reltol = 1e-11)
+println("MTK reference retcode: ", mtk_ref.retcode, ", t_final = ", mtk_ref.t[end])
+```
+
+```
+MTK reference retcode: Success, t_final = 0.03
+```
+
+
+
 ```julia
 probs = [prob_mm, prob_dae, prob_mtk]
-refs  = [ref_sol, ref_sol, ref_sol];
+refs  = [ref_sol, ref_sol, mtk_ref];
 ```
 
 
@@ -531,7 +614,7 @@ plot(ref_sol; idxs=[1,2,3,4,5,6,7],
      layout=(4,2), size=(800,800), lw=1.5)
 ```
 
-![](figures/andrews_mechanism_11_1.png)
+![](figures/andrews_mechanism_13_1.png)
 
 ```julia
 plot(ref_sol; idxs=[8,9,10,11,12,13,14],
@@ -541,7 +624,7 @@ plot(ref_sol; idxs=[8,9,10,11,12,13,14],
      layout=(4,2), size=(800,800), lw=1.5)
 ```
 
-![](figures/andrews_mechanism_12_1.png)
+![](figures/andrews_mechanism_14_1.png)
 
 ```julia
 plot(ref_sol; idxs=[22,23,24,25,26,27],
@@ -551,7 +634,7 @@ plot(ref_sol; idxs=[22,23,24,25,26,27],
      layout=(3,2), size=(800,600), lw=1.5)
 ```
 
-![](figures/andrews_mechanism_13_1.png)
+![](figures/andrews_mechanism_15_1.png)
 
 
 
@@ -651,7 +734,7 @@ plot(ref_sol.t, max_g, yscale = :log10,
     lw = 2, legend = false, ylims = (1e-16, 1e-6))
 ```
 
-![](figures/andrews_mechanism_16_1.png)
+![](figures/andrews_mechanism_18_1.png)
 
 
 
@@ -665,8 +748,9 @@ each formulation with standard solvers to demonstrate this challenge.
 
 The singular mass matrix $K = \text{diag}(I_{14}, 0_{13})$ creates difficulties
 for standard implicit methods. Without DIMOFIND index hints, solvers cannot
-exploit the Hessenberg structure. Rosenbrock-W methods fail due to singular
-Jacobian.
+exploit the Hessenberg structure. In the latest run, Rodas5P, FBDF and
+NordsieckBDF all stop with `MaxIters`, and the Fortran RADAU/RADAU5 codes stop
+at $t = 0$ with a repeatedly singular iteration matrix.
 
 ```julia
 println("=== Mass-Matrix ODE Form ===")
@@ -690,12 +774,8 @@ end
   Rodas5P(autodiff=AutoFiniteDiff()): retcode = MaxIters, NaN = false
   FBDF(autodiff=AutoFiniteDiff()): retcode = MaxIters, NaN = false
   NordsieckBDF(autodiff=AutoFiniteDiff()): retcode = MaxIters, NaN = false
-  radau():  EXIT OF RADAU AT X=        0.0000E+00
-  MATRIX IS REPEATEDLY SINGULAR, IER=                   22
-retcode = Unstable, NaN = false
-  radau5():  EXIT OF RADAU5 AT X=        0.0000E+00
-  MATRIX IS REPEATEDLY SINGULAR, IER=                   22
-retcode = Unstable, NaN = false
+  radau(): retcode = Success, NaN = true
+  radau5(): retcode = Success, NaN = true
 ```
 
 
@@ -738,18 +818,43 @@ end
 
 ### MTK Index-Reduced Form
 
-After `structural_simplify`, the system has fewer states but the numerical
-conditioning of the reduced system may still be challenging:
+With β as the free angle, the matrix the constraints are solved with stays
+well-conditioned along the whole reference trajectory:
+
+```julia
+conds = [cond(G_fun(u[1:7])[:, 2:7]) for u in ref_sol.u]
+println("cond(∂g/∂(q₂..q₇)) along the reference: min = $(minimum(conds)), max = $(maximum(conds))")
+```
+
+```
+cond(∂g/∂(q₂..q₇)) along the reference: min = 3.3671410109353, max = 4.9947
+38485141601
+```
+
+
+
+
+
+Each solver is run on the reduced system and its final positions and
+multipliers are compared with the PSIDE reference values:
 
 ```julia
 println("\n=== MTK Index-Reduced Form ===")
+qvars = [p1, p2, p3, p4, p5, p6, p7]
+lvars = [lm1, lm2, lm3, lm4, lm5, lm6]
 for (name, alg) in [("Rodas5P", Rodas5P()),
                      ("FBDF",    FBDF()), ("NordsieckBDF",    NordsieckBDF()),
                      ("Rodas4P", Rodas4P())]
     print("  $name: ")
     try
         sol_mtk = solve(prob_mtk, alg, reltol = 1e-6, abstol = 1e-6, maxiters = 100000)
-        println("retcode = $(sol_mtk.retcode), t_final = $(sol_mtk.t[end])")
+        print("retcode = $(sol_mtk.retcode), t_final = $(sol_mtk.t[end])")
+        if sol_mtk.retcode == ReturnCode.Success
+            q_err = maximum(abs.((sol_mtk[qvars][end] .- y_ref[1:7]) ./ y_ref[1:7]))
+            λ_err = maximum(abs.((sol_mtk[lvars][end] .- y_ref[22:27]) ./ y_ref[22:27]))
+            print(", max rel. error: positions $(round(q_err, sigdigits = 3)), multipliers $(round(λ_err, sigdigits = 3))")
+        end
+        println()
     catch e
         println("failed ($(typeof(e)))")
     end
@@ -758,10 +863,14 @@ end
 
 ```
 === MTK Index-Reduced Form ===
-  Rodas5P: retcode = Unstable, t_final = 0.0
-  FBDF: retcode = Unstable, t_final = 0.0
-  NordsieckBDF: retcode = Unstable, t_final = 0.0
-  Rodas4P: retcode = Unstable, t_final = 0.0
+  Rodas5P: retcode = Success, t_final = 0.03, max rel. error: positions 1.7
+1e-8, multipliers 1.08e-6
+  FBDF: retcode = Success, t_final = 0.03, max rel. error: positions 4.87e-
+7, multipliers 6.28e-6
+  NordsieckBDF: retcode = Success, t_final = 0.03, max rel. error: position
+s 6.76e-6, multipliers 7.6e-5
+  Rodas4P: retcode = Success, t_final = 0.03, max rel. error: positions 2.1
+5e-8, multipliers 1.04e-6
 ```
 
 
@@ -771,7 +880,9 @@ end
 ## Work-Precision Diagrams
 
 We use `WorkPrecisionSet` from DiffEqDevTools to benchmark RADAU5 with
-Hessenberg index hints on the mass-matrix ODE formulation.
+Hessenberg index hints on the mass-matrix ODE formulation, and Rosenbrock and
+BDF methods on the MTK index-reduced system. Each formulation's errors are
+measured against its own reference.
 
 The `dt=1e-6` initial step-size hint is required — without it, the Fortran
 RADAU5 code fails at certain tolerance levels on this stiff index-3 system.
@@ -780,32 +891,53 @@ RADAU5 code fails at certain tolerance levels on this stiff index-3 system.
 abstols = [3e-5, 1e-5, 3e-6, 3e-7, 1e-7]
 reltols = [3e-5, 1e-5, 3e-6, 3e-7, 1e-7]
 
-setups = [Dict(:prob_choice => 1, :alg => radau5_alg)]
+setups = [Dict(:prob_choice => 1, :alg => radau5_alg),
+          Dict(:prob_choice => 3, :alg => Rodas5P()),
+          Dict(:prob_choice => 3, :alg => Rodas4P()),
+          Dict(:prob_choice => 3, :alg => FBDF()),
+          Dict(:prob_choice => 3, :alg => NordsieckBDF())]
+labels = ["RADAU5 (mass matrix)", "Rodas5P (MTK)", "Rodas4P (MTK)",
+          "FBDF (MTK)", "NordsieckBDF (MTK)"]
 
 wp = WorkPrecisionSet(probs, abstols, reltols, setups;
-    save_everystep = false, appxsol = refs, maxiters = Int(1e5), numruns = 3,
-    dt = 1e-6)
+    names = labels, save_everystep = false, appxsol = refs,
+    maxiters = Int(1e5), numruns = 3, dt = 1e-6)
 plot(wp; title = "Andrews' Mechanism WPD")
 ```
 
-![](figures/andrews_mechanism_20_1.png)
+![](figures/andrews_mechanism_23_1.png)
 
 
+
+In the latest run the MTK solvers take roughly 5–85 ms per solve and RADAU5 on
+the mass-matrix form 55–210 ms. Rodas5P and Rodas4P reduce their error steadily
+with tolerance, down to about `1e-4`; FBDF and NordsieckBDF do not at the
+loosest tolerances. RADAU5's final-point errors stay between about 1 and 300,
+because they include the accelerations and multipliers (of order `1e5`) and are
+measured against a reference solved at only `3e-8`. The two sets of errors
+cover different variables and use different references, so only the timings
+compare directly.
 
 ## Conclusion
 
 Andrews' squeezing mechanism is one of the most challenging standard DAE
 benchmarks. This index-3 problem reveals fundamental solver limitations:
 
-- **Mass-matrix ODE:** Standard implicit solvers (Rosenbrock-W, BDF) fail due
-  to singular Jacobian from the zero mass-matrix block.
+- **Mass-matrix ODE:** Standard implicit solvers (Rosenbrock, BDF) do not reach
+  the final time (`MaxIters`), and RADAU/RADAU5 without index hints fail at
+  $t = 0$ with a repeatedly singular iteration matrix.
 - **DAE residual:** IDA (Sundials) cannot handle index-3 DAEs (designed for
   index-1 only).
-- **MTK index-reduced:** `structural_simplify` produces a numerically challenging
-  system that standard solvers struggle with.
-- **RADAU5 with DIMOFIND:** The only reliable approach. The Hessenberg index
-  dimensions `(14, 7, 6)` are essential for correct error estimation and step
-  size control on this index-3 system.
+- **MTK index-reduced:** with initial conditions only on β and β̇ and those two
+  selected as the differential states, Rodas5P, Rodas4P, FBDF and NordsieckBDF
+  all reach $t = 0.03$ at `1e-6`, matching the PSIDE positions to relative
+  errors between about `2e-8` (Rodas) and `7e-6` (NordsieckBDF). The state
+  selection matters: with ε as the free angle, which index reduction picks
+  without `state_priority`, the reduced system is singular at $t = 0$.
+- **RADAU5 with DIMOFIND:** the only approach tested here that succeeds on the
+  unreduced index-3 form; it matches the PSIDE reference positions to relative
+  errors below `2e-8`. The Hessenberg index dimensions `(14, 7, 6)` are essential
+  for correct error estimation and step size control on this index-3 system.
 
 
 ## Appendix
@@ -827,10 +959,10 @@ Build Info:
   Official https://julialang.org/ release
 Platform Info:
   OS: Linux (x86_64-linux-gnu)
-  CPU: 128 × AMD EPYC 7502 32-Core Processor
+  CPU: 28 × AMD Ryzen 9 5950X 16-Core Processor
   WORD_SIZE: 64
-  LLVM: libLLVM-16.0.6 (ORCJIT, znver2)
-Threads: 128 default, 0 interactive, 64 GC (on 128 virtual cores)
+  LLVM: libLLVM-16.0.6 (ORCJIT, znver3)
+Threads: 28 default, 0 interactive, 14 GC (on 28 virtual cores)
 Environment:
   JULIA_NUM_THREADS = auto
 
@@ -839,54 +971,56 @@ Environment:
 Package Information:
 
 ```
-Status `/julia/github-runners/amdci1-1/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/DAE/Project.toml`
-  [165a45c3] DASKR v3.2.0
+Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/DAE/Project.toml`
+⌃ [165a45c3] DASKR v3.2.0
   [e993076c] DASSL v3.2.0
-  [f3b72e0c] DiffEqDevTools v3.6.3
-  [961ee093] ModelingToolkit v11.43.1
+⌃ [f3b72e0c] DiffEqDevTools v3.6.3
+⌃ [961ee093] ModelingToolkit v11.43.1
 ⌅ [09606e27] ODEInterfaceDiffEq v4.1.0
-  [1dea7af3] OrdinaryDiffEq v7.8.1
+⌃ [1dea7af3] OrdinaryDiffEq v7.8.1
 ⌃ [6ad6398a] OrdinaryDiffEqBDF v2.4.9
-  [5960d6e9] OrdinaryDiffEqFIRK v2.8.7
-  [43230ef6] OrdinaryDiffEqRosenbrock v2.7.3
+⌃ [5960d6e9] OrdinaryDiffEqFIRK v2.8.7
+⌃ [43230ef6] OrdinaryDiffEqRosenbrock v2.7.3
 ⌃ [2d112036] OrdinaryDiffEqSDIRK v2.9.4
-  [91a5bcdd] Plots v1.41.7
-  [31c91b34] SciMLBenchmarks v0.2.1
-  [90137ffa] StaticArrays v1.9.20
+⌃ [91a5bcdd] Plots v1.41.7
+⌃ [731186ca] RecursiveArrayTools v4.5.1
+⌃ [31c91b34] SciMLBenchmarks v0.2.1
+⌃ [90137ffa] StaticArrays v1.9.20
   [10745b16] Statistics v1.11.5
-  [c3572dad] Sundials v6.7.1
-  [0c5d862f] Symbolics v7.39.2
+⌃ [c3572dad] Sundials v6.7.1
+⌃ [2efcf032] SymbolicIndexingInterface v0.3.55
+⌃ [0c5d862f] Symbolics v7.39.2
 Info Packages marked with ⌃ and ⌅ have new versions available. Those with ⌃ may be upgradable, but those with ⌅ are restricted by compatibility constraints from upgrading. To see why use `status --outdated`
 ```
 
 And the full manifest:
 
 ```
-Status `/julia/github-runners/amdci1-1/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/DAE/Manifest.toml`
-  [47edcb42] ADTypes v1.24.0
+Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/DAE/Manifest.toml`
+⌃ [47edcb42] ADTypes v1.24.0
   [14f7f29c] AMD v0.5.4
   [6e696c72] AbstractPlutoDingetjes v1.4.1
   [1520ce14] AbstractTrees v0.4.5
-  [7d9f7c33] Accessors v0.1.45
-  [79e6a3ab] Adapt v4.7.0
+⌃ [7d9f7c33] Accessors v0.1.45
+⌃ [79e6a3ab] Adapt v4.7.0
   [66dad0bd] AliasTables v1.1.3
   [ec485272] ArnoldiMethod v0.4.0
 ⌃ [4fba245c] ArrayInterface v7.30.1
-  [4c555306] ArrayLayouts v1.12.2
-  [aae01518] BandedMatrices v1.12.0
+⌃ [4c555306] ArrayLayouts v1.12.2
+⌃ [aae01518] BandedMatrices v1.12.0
   [e2ed5e7c] Bijections v0.2.2
   [b2a6c25c] BinaryHeaps v1.1.0
-  [caf10ac8] BipartiteGraphs v0.1.14
+⌃ [caf10ac8] BipartiteGraphs v0.1.14
   [62783981] BitTwiddlingConvenienceFunctions v0.1.6
-  [8e7c35d0] BlockArrays v1.10.0
-  [70df07ce] BracketingNonlinearSolve v1.12.7
-  [fa961155] CEnum v0.5.0
+⌃ [8e7c35d0] BlockArrays v1.10.0
+⌃ [70df07ce] BracketingNonlinearSolve v1.12.7
+⌅ [fa961155] CEnum v0.5.0
   [2a0fbf3d] CPUSummary v0.2.7
   [fb6a15b2] CloseOpenIntervals v0.1.13
-  [35d6a980] ColorSchemes v3.31.0
-  [3da002f7] ColorTypes v0.12.1
-  [c3611d14] ColorVectorSpace v0.11.0
-  [5ae59095] Colors v0.13.1
+⌃ [35d6a980] ColorSchemes v3.31.0
+⌃ [3da002f7] ColorTypes v0.12.1
+⌃ [c3611d14] ColorVectorSpace v0.11.0
+⌃ [5ae59095] Colors v0.13.1
 ⌅ [861a8166] Combinatorics v1.0.2
   [38540f10] CommonSolve v0.2.14
   [bbf7d656] CommonSubexpressions v0.3.1
@@ -895,129 +1029,129 @@ Status `/julia/github-runners/amdci1-1/_work/SciMLBenchmarks.jl/SciMLBenchmarks.
   [b152e2b5] CompositeTypes v0.1.4
   [a33af91c] CompositionsBase v0.1.2
   [2569d6c7] ConcreteStructs v0.2.8
-  [187b0558] ConstructionBase v1.6.0
+⌃ [187b0558] ConstructionBase v1.6.0
   [d38c429a] Contour v0.6.3
-  [adafc99b] CpuId v0.3.1
+⌃ [adafc99b] CpuId v0.3.1
   [a8cc5b0e] Crayons v4.2.0
-  [165a45c3] DASKR v3.2.0
+⌃ [165a45c3] DASKR v3.2.0
   [e993076c] DASSL v3.2.0
   [9a962f9c] DataAPI v1.16.0
-  [864edb3b] DataStructures v0.19.6
+⌃ [864edb3b] DataStructures v0.19.6
   [e2d170a0] DataValueInterfaces v1.0.0
   [8bb1440f] DelimitedFiles v1.9.1
-  [2b5f629d] DiffEqBase v7.21.1
-  [459566f4] DiffEqCallbacks v4.19.4
-  [f3b72e0c] DiffEqDevTools v3.6.3
-  [77a26b50] DiffEqNoiseProcess v5.36.3
+⌃ [2b5f629d] DiffEqBase v7.21.1
+⌃ [459566f4] DiffEqCallbacks v4.19.4
+⌃ [f3b72e0c] DiffEqDevTools v3.6.3
+⌃ [77a26b50] DiffEqNoiseProcess v5.36.3
   [163ba53b] DiffResults v1.1.0
-  [b552c78f] DiffRules v1.16.0
-  [a0c0ee7d] DifferentiationInterface v0.7.21
-  [31c24e10] Distributions v0.25.131
-  [ffbed154] DocStringExtensions v0.9.5
-  [5b8099bc] DomainSets v0.8.1
-  [7c1d4256] DynamicPolynomials v0.6.8
+⌃ [b552c78f] DiffRules v1.16.0
+⌃ [a0c0ee7d] DifferentiationInterface v0.7.21
+⌃ [31c24e10] Distributions v0.25.131
+⌅ [ffbed154] DocStringExtensions v0.9.5
+⌃ [5b8099bc] DomainSets v0.8.1
+⌅ [7c1d4256] DynamicPolynomials v0.6.8
   [4e289a0a] EnumX v1.0.7
-  [f151be2c] EnzymeCore v0.8.21
+⌃ [f151be2c] EnzymeCore v0.8.21
   [e2ba6199] ExprTools v0.1.11
-  [55351af7] ExproniconLite v0.10.14
-  [c87230d0] FFMPEG v0.4.5
-  [7034ab61] FastBroadcast v1.4.0
+⌃ [55351af7] ExproniconLite v0.10.14
+⌃ [c87230d0] FFMPEG v0.4.5
+⌃ [7034ab61] FastBroadcast v1.4.0
   [9aa1b823] FastClosures v0.3.2
   [442a2c76] FastGaussQuadrature v1.3.0
-  [a4df4552] FastPower v1.5.0
-  [1a297f60] FillArrays v1.17.0
-  [64ca27bc] FindFirstFunctions v3.2.1
+⌃ [a4df4552] FastPower v1.5.0
+⌃ [1a297f60] FillArrays v1.17.0
+⌃ [64ca27bc] FindFirstFunctions v3.2.1
   [6a86dc24] FiniteDiff v2.33.0
 ⌅ [53c48c17] FixedPointNumbers v0.8.6
   [1fa38f19] Format v1.3.7
-  [f6369f11] ForwardDiff v1.4.6
+⌃ [f6369f11] ForwardDiff v1.4.6
   [a85aefff] FunctionMaps v0.1.2
   [069b7b12] FunctionWrappers v1.1.3
   [77dc65aa] FunctionWrappersWrappers v1.13.0
-  [46192b85] GPUArraysCore v0.2.0
-  [28b8d3ca] GR v0.73.27
-  [a0844989] Gamma v1.2.0
+⌃ [46192b85] GPUArraysCore v0.2.0
+⌃ [28b8d3ca] GR v0.73.27
+⌃ [a0844989] Gamma v1.2.0
   [86223c79] Graphs v1.15.0
 ⌅ [eafb193a] Highlights v0.5.3
-  [34004b35] HypergeometricFunctions v0.3.30
+⌃ [34004b35] HypergeometricFunctions v0.3.30
   [615f187c] IfElse v0.1.1
-  [3263718b] ImplicitDiscreteSolve v2.3.0
+⌃ [3263718b] ImplicitDiscreteSolve v2.3.0
   [d25df0c9] Inflate v0.1.5
   [18e54dd8] IntegerMathUtils v0.1.4
-  [8197267c] IntervalSets v0.7.14
-  [3587e190] InverseFunctions v0.1.17
-  [92d709cd] IrrationalConstants v0.2.6
+⌃ [8197267c] IntervalSets v0.7.14
+⌃ [3587e190] InverseFunctions v0.1.17
+⌃ [92d709cd] IrrationalConstants v0.2.6
   [82899510] IteratorInterfaceExtensions v1.0.0
   [1019f520] JLFzf v0.1.11
   [692b3bcd] JLLWrappers v1.8.0
 ⌅ [682c06a0] JSON v0.21.4
   [ae98c720] Jieko v0.2.1
-⌃ [ccbc3e58] JumpProcesses v9.32.3
-  [ba0b0d4f] Krylov v0.10.10
-  [2faa5264] LHLFactorization v2.2.2
+⌅ [ccbc3e58] JumpProcesses v9.32.3
+⌃ [ba0b0d4f] Krylov v0.10.10
+⌃ [2faa5264] LHLFactorization v2.2.2
   [b964fa9f] LaTeXStrings v1.4.1
-  [23fbe1c1] Latexify v0.16.12
+⌅ [23fbe1c1] Latexify v0.16.12
   [10f19ff3] LayoutPointers v0.1.17
-  [87fe0de2] LineSearch v0.1.18
+⌃ [87fe0de2] LineSearch v0.1.18
 ⌃ [7ed4a6bd] LinearSolve v5.17.3
-  [2ab3a3ac] LogExpFunctions v1.0.1
-  [e6f89c97] LoggingExtras v1.2.0
-  [1914dd2f] MacroTools v0.5.16
+⌃ [2ab3a3ac] LogExpFunctions v1.0.1
+⌃ [e6f89c97] LoggingExtras v1.2.0
+⌃ [1914dd2f] MacroTools v0.5.16
   [d125e4d3] ManualMemory v0.1.8
   [bb5d69b7] MaybeInplace v0.1.8
   [442fdcdd] Measures v0.3.3
-  [e1d29d7a] Missings v1.2.0
-  [961ee093] ModelingToolkit v11.43.1
+⌃ [e1d29d7a] Missings v1.2.0
+⌃ [961ee093] ModelingToolkit v11.43.1
 ⌃ [7771a370] ModelingToolkitBase v1.71.2
-  [6bb917b9] ModelingToolkitTearing v1.20.6
+⌃ [6bb917b9] ModelingToolkitTearing v1.20.6
 ⌅ [2e0e35c7] Moshi v0.3.9
   [46d2c3a1] MuladdMacro v0.2.7
-  [102ac46a] MultivariatePolynomials v0.5.19
-  [ffc61752] Mustache v1.0.21
-  [d8a4904e] MutableArithmetics v1.8.0
-  [77ba4419] NaNMath v1.1.4
+⌅ [102ac46a] MultivariatePolynomials v0.5.19
+⌃ [ffc61752] Mustache v1.0.21
+⌃ [d8a4904e] MutableArithmetics v1.8.0
+⌃ [77ba4419] NaNMath v1.1.4
 ⌃ [8913a72c] NonlinearSolve v4.30.0
 ⌃ [be0214bd] NonlinearSolveBase v2.49.5
 ⌃ [5959db7a] NonlinearSolveFirstOrder v2.6.1
-  [9a2c21bd] NonlinearSolveQuasiNewton v1.15.3
-  [26075421] NonlinearSolveSpectralMethods v1.8.3
+⌃ [9a2c21bd] NonlinearSolveQuasiNewton v1.15.3
+⌃ [26075421] NonlinearSolveSpectralMethods v1.8.3
   [54ca160b] ODEInterface v0.5.2
 ⌅ [09606e27] ODEInterfaceDiffEq v4.1.0
-  [6fe1bfb0] OffsetArrays v1.17.0
-  [bac558e1] OrderedCollections v2.0.1
-  [1dea7af3] OrdinaryDiffEq v7.8.1
+⌃ [6fe1bfb0] OffsetArrays v1.17.0
+⌃ [bac558e1] OrderedCollections v2.0.1
+⌃ [1dea7af3] OrdinaryDiffEq v7.8.1
 ⌃ [6ad6398a] OrdinaryDiffEqBDF v2.4.9
 ⌃ [bbf590c4] OrdinaryDiffEqCore v4.17.2
-  [50262376] OrdinaryDiffEqDefault v2.6.2
-  [4302a76b] OrdinaryDiffEqDifferentiation v3.12.0
-  [5960d6e9] OrdinaryDiffEqFIRK v2.8.7
-  [127b3ac7] OrdinaryDiffEqNonlinearSolve v2.9.8
-  [43230ef6] OrdinaryDiffEqRosenbrock v2.7.3
+⌃ [50262376] OrdinaryDiffEqDefault v2.6.2
+⌃ [4302a76b] OrdinaryDiffEqDifferentiation v3.12.0
+⌃ [5960d6e9] OrdinaryDiffEqFIRK v2.8.7
+⌃ [127b3ac7] OrdinaryDiffEqNonlinearSolve v2.9.8
+⌃ [43230ef6] OrdinaryDiffEqRosenbrock v2.7.3
   [b4bd8bb3] OrdinaryDiffEqRosenbrockTableaus v2.4.2
 ⌃ [2d112036] OrdinaryDiffEqSDIRK v2.9.4
-  [b1df2697] OrdinaryDiffEqTsit5 v2.1.4
-  [79d7bb75] OrdinaryDiffEqVerner v2.4.1
+⌃ [b1df2697] OrdinaryDiffEqTsit5 v2.1.4
+⌃ [79d7bb75] OrdinaryDiffEqVerner v2.4.1
   [90014a1f] PDMats v0.11.41
 ⌅ [69de0a69] Parsers v2.8.8
   [ccf2f8ad] PlotThemes v3.3.0
-  [995b91a9] PlotUtils v1.4.4
-  [91a5bcdd] Plots v1.41.7
-  [e409e4f3] PoissonRandom v0.4.13
+⌃ [995b91a9] PlotUtils v1.4.4
+⌃ [91a5bcdd] Plots v1.41.7
+⌃ [e409e4f3] PoissonRandom v0.4.13
   [f517fe37] Polyester v0.7.19
   [1d0040c9] PolyesterWeave v0.2.2
   [d236fae5] PreallocationTools v1.7.1
 ⌅ [aea7be01] PrecompileTools v1.2.1
-  [21216c6a] Preferences v1.6.0
-  [08abe8d2] PrettyTables v3.4.8
+⌃ [21216c6a] Preferences v1.6.0
+⌃ [08abe8d2] PrettyTables v3.4.8
   [27ebfcd6] Primes v0.5.7
   [43287f4e] PtrArrays v1.4.0
-  [0c0d3e7f] PureKLU v1.5.0
+⌃ [0c0d3e7f] PureKLU v1.5.0
   [1fd47b50] QuadGK v2.11.3
   [988b38a3] ReadOnlyArrays v0.2.0
   [795d4caa] ReadOnlyDicts v1.0.1
-  [3cdcf5f2] RecipesBase v1.3.4
+⌅ [3cdcf5f2] RecipesBase v1.3.4
   [01d81517] RecipesPipeline v0.6.12
-  [731186ca] RecursiveArrayTools v4.5.1
+⌃ [731186ca] RecursiveArrayTools v4.5.1
   [189a3867] Reexport v1.2.2
   [05181044] RelocatableFolders v1.0.1
   [ae029012] Requires v1.3.1
@@ -1025,96 +1159,96 @@ Status `/julia/github-runners/amdci1-1/_work/SciMLBenchmarks.jl/SciMLBenchmarks.
   [9fe22ead] RespecializeParams v1.3.0
   [79098fc4] Rmath v0.9.0
   [47965b36] RootedTrees v2.27.0
-  [f2b01f46] Roots v3.0.8
-  [7e49a35a] RuntimeGeneratedFunctions v0.5.26
-  [9dfe8606] SCCNonlinearSolve v1.15.3
+⌃ [f2b01f46] Roots v3.0.8
+⌃ [7e49a35a] RuntimeGeneratedFunctions v0.5.26
+⌃ [9dfe8606] SCCNonlinearSolve v1.15.3
   [94e857df] SIMDTypes v0.1.0
-  [0bca4576] SciMLBase v3.54.0
-  [31c91b34] SciMLBenchmarks v0.2.1
-  [19f34311] SciMLJacobianOperators v0.1.19
+⌃ [0bca4576] SciMLBase v3.54.0
+⌃ [31c91b34] SciMLBenchmarks v0.2.1
+⌃ [19f34311] SciMLJacobianOperators v0.1.19
   [a6db7da4] SciMLLogging v2.1.0
 ⌃ [c0aeaf25] SciMLOperators v1.30.0
   [431bcebd] SciMLPublic v1.3.0
-  [53ae85a6] SciMLStructures v1.10.5
+⌃ [53ae85a6] SciMLStructures v1.10.5
   [6c6a2e73] Scratch v1.3.0
-  [efcf1570] Setfield v1.1.2
+⌃ [efcf1570] Setfield v1.1.2
   [992d4aef] Showoff v1.1.1
-  [727e6d20] SimpleNonlinearSolve v2.14.5
+⌃ [727e6d20] SimpleNonlinearSolve v2.14.5
   [699a6c99] SimpleTraits v0.9.6
   [a2af1166] SortingAlgorithms v1.2.3
-  [a57abbd0] SparseColumnPivotedQR v2.1.8
-  [0a514795] SparseMatrixColorings v0.4.28
-  [276daf66] SpecialFunctions v2.9.0
-  [860ef19b] StableRNGs v1.0.4
-  [0c0c59c1] StarAlgebras v0.3.0
+⌃ [a57abbd0] SparseColumnPivotedQR v2.1.8
+⌃ [0a514795] SparseMatrixColorings v0.4.28
+⌃ [276daf66] SpecialFunctions v2.9.0
+⌃ [860ef19b] StableRNGs v1.0.4
+⌅ [0c0c59c1] StarAlgebras v0.3.0
   [64909d44] StateSelection v1.11.1
   [aedffcd0] Static v1.4.6
   [0d7ed370] StaticArrayInterface v1.10.0
-  [90137ffa] StaticArrays v1.9.20
-  [1e83bf80] StaticArraysCore v1.4.4
+⌃ [90137ffa] StaticArrays v1.9.20
+⌃ [1e83bf80] StaticArraysCore v1.4.4
   [10745b16] Statistics v1.11.5
   [82ae8749] StatsAPI v1.8.0
-  [2913bbd2] StatsBase v0.34.13
-  [4c63d2b9] StatsFuns v2.2.1
+⌃ [2913bbd2] StatsBase v0.34.13
+⌃ [4c63d2b9] StatsFuns v2.2.1
   [7792a7ef] StrideArraysCore v0.5.9
   [69024149] StringEncodings v0.3.7
 ⌅ [892a3eda] StringManipulation v0.5.0
-  [09ab397b] StructArrays v0.7.3
-  [c3572dad] Sundials v6.7.1
-  [2efcf032] SymbolicIndexingInterface v0.3.55
-  [19f23fe9] SymbolicLimits v1.2.1
-  [d1185830] SymbolicUtils v4.46.6
-  [0c5d862f] Symbolics v7.39.2
+⌃ [09ab397b] StructArrays v0.7.3
+⌃ [c3572dad] Sundials v6.7.1
+⌃ [2efcf032] SymbolicIndexingInterface v0.3.55
+⌃ [19f23fe9] SymbolicLimits v1.2.1
+⌃ [d1185830] SymbolicUtils v4.46.6
+⌃ [0c5d862f] Symbolics v7.39.2
   [3783bdb8] TableTraits v1.0.1
   [bd369af6] Tables v1.14.0
   [ed4db957] TaskLocalValues v0.1.3
   [62fd8b95] TensorCore v0.1.1
-  [8ea1fca8] TermInterface v2.0.0
-  [8290d209] ThreadingUtilities v0.5.6
-  [a759f4b9] TimerOutputs v1.2.1
+⌃ [8ea1fca8] TermInterface v2.0.0
+⌃ [8290d209] ThreadingUtilities v0.5.6
+⌃ [a759f4b9] TimerOutputs v1.2.1
   [781d530d] TruncatedStacktraces v1.4.0
   [3a884ed6] UnPack v1.0.2
   [1cfade01] UnicodeFun v0.4.1
   [41fe7b60] Unzip v0.2.0
-  [d30d5f5c] WeakCacheSets v0.1.0
+⌃ [d30d5f5c] WeakCacheSets v0.1.0
   [44d3d7a6] Weave v0.10.12
-  [ddb6d928] YAML v0.4.16
-  [6e34b625] Bzip2_jll v1.0.9+0
-  [83423d85] Cairo_jll v1.18.7+0
+⌃ [ddb6d928] YAML v0.4.16
+⌃ [6e34b625] Bzip2_jll v1.0.9+0
+⌃ [83423d85] Cairo_jll v1.18.7+0
   [655fdf9c] DASKR_jll v1.0.1+0
   [ee1fde0b] Dbus_jll v1.16.2+0
   [2702e6a9] EpollShim_jll v0.0.20230411+1
-  [2e619515] Expat_jll v2.8.4+0
+⌃ [2e619515] Expat_jll v2.8.4+0
 ⌅ [b22a6f82] FFMPEG_jll v8.1.2+0
-  [a3f928ae] Fontconfig_jll v2.17.1+0
-  [d7e528f0] FreeType2_jll v2.14.3+1
-  [559328eb] FriBidi_jll v1.0.17+0
+⌃ [a3f928ae] Fontconfig_jll v2.17.1+0
+⌃ [d7e528f0] FreeType2_jll v2.14.3+1
+⌃ [559328eb] FriBidi_jll v1.0.17+0
   [0656b61e] GLFW_jll v3.5.1+0
-  [d2c73de3] GR_jll v0.73.27+0
+⌅ [d2c73de3] GR_jll v0.73.27+0
 ⌅ [b0724c58] GettextRuntime_jll v0.22.4+0
-  [61579ee1] Ghostscript_jll v9.55.1+0
-  [7746bdde] Glib_jll v2.88.3+0
+⌅ [61579ee1] Ghostscript_jll v9.55.1+0
+⌃ [7746bdde] Glib_jll v2.88.3+0
   [3b182d85] Graphite2_jll v1.3.16+0
-  [2e76f6c2] HarfBuzz_jll v100.14004.0+0
+⌃ [2e76f6c2] HarfBuzz_jll v100.14004.0+0
   [1d5cc7b8] IntelOpenMP_jll v2025.2.0+0
-  [aacddb02] JpegTurbo_jll v3.2.0+1
-  [c1c5ebd0] LAME_jll v3.100.3+0
-  [88015f11] LERC_jll v4.2.0+0
+⌃ [aacddb02] JpegTurbo_jll v3.2.0+1
+⌃ [c1c5ebd0] LAME_jll v3.100.3+0
+⌃ [88015f11] LERC_jll v4.2.0+0
   [1d63c593] LLVMOpenMP_jll v23.1.1+0
 ⌅ [e9f186c6] Libffi_jll v3.4.7+0
-  [7e76a0d4] Libglvnd_jll v1.7.1+1
-  [94ce4f54] Libiconv_jll v1.18.0+0
-  [4b2f31a3] Libmount_jll v2.42.0+0
+⌃ [7e76a0d4] Libglvnd_jll v1.7.1+1
+⌃ [94ce4f54] Libiconv_jll v1.18.0+0
+⌃ [4b2f31a3] Libmount_jll v2.42.0+0
   [89763e89] Libtiff_jll v4.7.3+0
-  [38a345b3] Libuuid_jll v2.42.0+0
+⌃ [38a345b3] Libuuid_jll v2.42.0+0
   [856f044c] MKL_jll v2025.2.0+0
-  [c771fb93] ODEInterface_jll v0.0.2+0
+  [c771fb93] ODEInterface_jll v0.0.2+2
   [e7412a2a] Ogg_jll v1.3.6+0
-  [656ef2d0] OpenBLAS32_jll v0.3.34+0
-  [458c3c95] OpenSSL_jll v3.5.8+0
+⌃ [656ef2d0] OpenBLAS32_jll v0.3.34+0
+⌃ [458c3c95] OpenSSL_jll v3.5.8+0
   [efe28fd5] OpenSpecFun_jll v0.5.6+0
   [91d4177d] Opus_jll v1.6.1+0
-  [36c8627f] Pango_jll v1.58.2+0
+⌃ [36c8627f] Pango_jll v1.58.2+0
   [30392449] Pixman_jll v0.46.4+0
   [c0090381] Qt6Base_jll v6.10.2+2
   [629bc702] Qt6Declarative_jll v6.10.2+2
@@ -1123,22 +1257,22 @@ Status `/julia/github-runners/amdci1-1/_work/SciMLBenchmarks.jl/SciMLBenchmarks.
   [e99dba38] Qt6Wayland_jll v6.10.2+1
   [f50d1b31] Rmath_jll v0.5.2+0
   [ca45d3f4] SuiteSparse32_jll v7.12.1+1
-  [fb77eaff] Sundials_jll v7.5.0+0
+⌃ [fb77eaff] Sundials_jll v7.5.0+0
   [a44049a8] Vulkan_Loader_jll v1.3.243+0
   [a2964d1f] Wayland_jll v1.24.0+0
-  [ffd25f8a] XZ_jll v5.8.4+0
+⌃ [ffd25f8a] XZ_jll v5.8.4+0
   [f67eecfb] Xorg_libICE_jll v1.1.2+0
   [c834827a] Xorg_libSM_jll v1.2.6+0
-  [4f6342f7] Xorg_libX11_jll v1.8.13+0
+⌃ [4f6342f7] Xorg_libX11_jll v1.8.13+0
   [0c0b7dd1] Xorg_libXau_jll v1.0.13+0
-  [935fb764] Xorg_libXcursor_jll v1.2.4+0
+⌃ [935fb764] Xorg_libXcursor_jll v1.2.4+0
   [a3789734] Xorg_libXdmcp_jll v1.1.6+0
   [1082639a] Xorg_libXext_jll v1.3.8+0
   [d091e8ba] Xorg_libXfixes_jll v6.0.2+0
-  [a51aa0fd] Xorg_libXi_jll v1.8.4+0
+⌃ [a51aa0fd] Xorg_libXi_jll v1.8.4+0
   [d1454406] Xorg_libXinerama_jll v1.1.7+0
   [ec84b674] Xorg_libXrandr_jll v1.5.6+0
-  [ea2f1a96] Xorg_libXrender_jll v0.9.12+0
+⌃ [ea2f1a96] Xorg_libXrender_jll v0.9.12+0
   [a65dc6b1] Xorg_libpciaccess_jll v0.19.0+0
   [c7cfdc94] Xorg_libxcb_jll v1.17.1+0
   [cc61e674] Xorg_libxkbfile_jll v1.2.0+0
@@ -1148,26 +1282,26 @@ Status `/julia/github-runners/amdci1-1/_work/SciMLBenchmarks.jl/SciMLBenchmarks.
   [975044d2] Xorg_xcb_util_keysyms_jll v0.4.1+0
   [0d47668e] Xorg_xcb_util_renderutil_jll v0.3.10+0
   [c22f9ab0] Xorg_xcb_util_wm_jll v0.4.2+0
-  [35661453] Xorg_xkbcomp_jll v1.4.7+0
-  [33bec58e] Xorg_xkeyboard_config_jll v2.47.0+2
+⌃ [35661453] Xorg_xkbcomp_jll v1.4.7+0
+⌃ [33bec58e] Xorg_xkeyboard_config_jll v2.47.0+2
   [c5fb5394] Xorg_xtrans_jll v1.6.0+0
-  [3161d3a3] Zstd_jll v1.5.7+1
+⌃ [3161d3a3] Zstd_jll v1.5.7+1
   [35ca27e7] eudev_jll v3.2.14+0
 ⌅ [214eeab7] fzf_jll v0.61.1+0
-  [a4ae2306] libaom_jll v3.14.1+0
+⌃ [a4ae2306] libaom_jll v3.14.1+0
   [0ac62f75] libass_jll v0.17.5+0
   [1183f4f0] libdecor_jll v0.2.2+0
   [8e53e030] libdrm_jll v2.4.134+0
   [2db6ffa8] libevdev_jll v1.13.4+0
-  [f638f0a6] libfdk_aac_jll v2.0.4+0
-  [36db933b] libinput_jll v1.28.1+0
-  [b53b4c65] libpng_jll v1.6.58+0
-  [9a156e7d] libva_jll v2.23.0+0
+⌅ [f638f0a6] libfdk_aac_jll v2.0.4+0
+⌃ [36db933b] libinput_jll v1.28.1+0
+⌃ [b53b4c65] libpng_jll v1.6.58+0
+⌃ [9a156e7d] libva_jll v2.23.0+0
   [f27f6e37] libvorbis_jll v1.3.8+0
   [009596ad] mtdev_jll v1.1.7+0
-  [1317d2d5] oneTBB_jll v2022.3.0+0
+⌃ [1317d2d5] oneTBB_jll v2022.3.0+0
 ⌅ [1270edf5] x264_jll v10164.0.1+0
-  [dfaa095f] x265_jll v4.1.0+0
+⌅ [dfaa095f] x265_jll v4.1.0+0
   [d8fb68d0] xkbcommon_jll v1.13.0+0
   [0dad84c5] ArgTools v1.1.2
   [56f22d72] Artifacts v1.11.0

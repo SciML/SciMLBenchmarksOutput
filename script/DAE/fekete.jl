@@ -577,6 +577,26 @@ for (solver_name, alg_) in (("Rodas5P", Rodas5P()), ("FBDF", FBDF()),
 end
 
 
+tol_pairs = [(1e-5, 1e-4), (1e-6, 1e-5), (1e-7, 1e-6), (1e-8, 1e-7),
+             (1e-7, 1e-4), (1e-8, 1e-5), (1e-9, 1e-6), (1e-10, 1e-7)]
+for (atol_, rtol_) in tol_pairs
+    s_daskr = solve(daeprob, DASKR.daskr(); abstol = atol_, reltol = rtol_,
+                    save_everystep = false, maxiters = Int(1e7), verbose = false)
+    s_radau = solve(mmprob, radau(); abstol = atol_, reltol = rtol_,
+                    save_everystep = false, maxiters = Int(1e7))
+    println("abstol = ", rpad(atol_, 6), " reltol = ", rpad(rtol_, 6),
+            " | DASKR: ", rpad(string(s_daskr.retcode), 18), " t_final = ",
+            rpad(round(s_daskr.t[end], sigdigits = 4), 7),
+            " | radau: ", rpad(string(s_radau.retcode), 13), " t_final = ",
+            round(s_radau.t[end], sigdigits = 4))
+end
+s_idx = solve(mmprob, radau(DIMOFIND1VAR = 6 * N_ART, DIMOFIND2VAR = 2 * N_ART);
+              abstol = 1e-10, reltol = 1e-7, save_everystep = false,
+              maxiters = Int(1e7))
+println("radau with index-2 variable counts, abstol = 1e-10, reltol = 1e-7: ",
+        s_idx.retcode, ", t_final = ", round(s_idx.t[end], sigdigits = 4))
+
+
 # Tightened reltols so that IDA/DASKR are not asked for the loose
 # (abstol=1e-5, reltol=1e-1) pairing — Sundials grinds with repeated
 # error-test failures for hours on that pairing. `verbose=false` silences the
