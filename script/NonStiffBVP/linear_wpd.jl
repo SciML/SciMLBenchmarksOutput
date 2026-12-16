@@ -119,9 +119,71 @@ function plot_wpd(wp_set)
 end
 
 
+function wp_verdict(wp; estimate = wp.error_estimate, margin = 1.2)
+    fmt(x) = string(round(x; sigdigits = 3))
+    println("Summary computed from the $estimate errors and times above:")
+    if !all(w -> hasproperty(w.errors, estimate), wp.wps)
+        println("  No $estimate errors were recorded, so nothing is compared.")
+        return nothing
+    end
+    runs = map(wp.wps) do w
+        errors = getproperty(w.errors, estimate)
+        bad = [i for i in eachindex(w.times) if !(isfinite(errors[i]) && isfinite(w.times[i]))]
+        good = setdiff(eachindex(w.times), bad)
+        steps = w.dts === nothing ? ("abstol", w.abstols) : ("dt", w.dts)
+        (; name = w.name, errors = errors[good], times = w.times[good], bad = steps[2][bad], label = steps[1])
+    end
+    allunique(r.name for r in runs) ||
+        println("  Note: several setups share a legend name, so their lines below cannot be told apart.")
+    failed = [r for r in runs if !isempty(r.bad)]
+    println(
+        "  Runs without a finite error and time (failed, timed out or diverged): ",
+        isempty(failed) ? "none" :
+            join(("$(r.name) at $(r.label) $(join(fmt.(r.bad), ", "))" for r in failed), "; ")
+    )
+    ok = [r for r in runs if !isempty(r.errors)]
+    if length(ok) < 2
+        who = isempty(ok) ? "No method" : "Only $(only(ok).name)"
+        println("  $who produced a usable run, so nothing is compared.")
+        return nothing
+    end
+    best = sort!([(r.name, minimum(r.errors)) for r in ok]; by = last)
+    parts = String[]
+    for (i, (name, e)) in enumerate(best)
+        i > 1 && push!(parts, e <= margin * best[i - 1][2] ? "≈" : "<")
+        push!(parts, "$name ($(fmt(e)))")
+    end
+    println("  Smallest error reached, most accurate first: ", join(parts, " "))
+    points = [(e, t) for r in ok for (e, t) in zip(r.errors, r.times)]
+    shown(x) = round(x; sigdigits = 3)
+    beaten(e, t) = any(p -> shown(p[1]) <= shown(e) && margin * p[2] < t, points)
+    front = map(ok) do r
+        kept = sort!([(e, t) for (e, t) in zip(r.errors, r.times) if !beaten(e, t)]; by = first)
+        (; r.name, kept, n = length(r.errors))
+    end
+    sort!(front; by = f -> isempty(f.kept) ? Inf : first(f.kept[1]))
+    println(
+        "  Unbeaten runs by method, as error (time); a run is beaten when another run",
+        " is at least as accurate (as printed) and more than $(margin)x faster:"
+    )
+    for f in front
+        runs_of = "of $(f.n) usable $(f.n == 1 ? "run" : "runs")"
+        println(
+            "    $(f.name): ",
+            isempty(f.kept) ? "none $runs_of (every run is beaten)" :
+                "$(length(f.kept)) $runs_of: " * join(("$(fmt(e)) ($(fmt(t)) s)" for (e, t) in f.kept), ", ")
+        )
+    end
+    return nothing
+end
+
+
 prob_1 = BVProblemLibrary.prob_bvp_linear_1
 wps = benchmark(prob_1)
 plot_wpd(wps)
+
+
+wp_verdict(wps; estimate = :l∞)
 
 
 prob_2 = BVProblemLibrary.prob_bvp_linear_2
@@ -129,9 +191,15 @@ wps = benchmark(prob_2)
 plot_wpd(wps)
 
 
+wp_verdict(wps; estimate = :l∞)
+
+
 prob_3 = BVProblemLibrary.prob_bvp_linear_3
 wps = benchmark(prob_3)
 plot_wpd(wps)
+
+
+wp_verdict(wps; estimate = :l∞)
 
 
 prob_4 = BVProblemLibrary.prob_bvp_linear_4
@@ -139,9 +207,15 @@ wps = benchmark(prob_4)
 plot_wpd(wps)
 
 
+wp_verdict(wps; estimate = :l∞)
+
+
 prob_5 = BVProblemLibrary.prob_bvp_linear_5
 wps = benchmark(prob_5)
 plot_wpd(wps)
+
+
+wp_verdict(wps; estimate = :l∞)
 
 
 prob_6 = BVProblemLibrary.prob_bvp_linear_6
@@ -149,9 +223,15 @@ wps = benchmark(prob_6)
 plot_wpd(wps)
 
 
+wp_verdict(wps; estimate = :l∞)
+
+
 prob_7 = BVProblemLibrary.prob_bvp_linear_7
 wps = benchmark(prob_7)
 plot_wpd(wps)
+
+
+wp_verdict(wps; estimate = :l∞)
 
 
 prob_8 = BVProblemLibrary.prob_bvp_linear_8
@@ -159,9 +239,15 @@ wps = benchmark(prob_8)
 plot_wpd(wps)
 
 
+wp_verdict(wps; estimate = :l∞)
+
+
 prob_9 = BVProblemLibrary.prob_bvp_linear_9
 wps = benchmark(prob_9)
 plot_wpd(wps)
+
+
+wp_verdict(wps; estimate = :l∞)
 
 
 prob_10 = BVProblemLibrary.prob_bvp_linear_10
@@ -169,9 +255,15 @@ wps = benchmark(prob_10)
 plot_wpd(wps)
 
 
+wp_verdict(wps; estimate = :l∞)
+
+
 prob_11 = BVProblemLibrary.prob_bvp_linear_11
 wps = benchmark(prob_11)
 plot_wpd(wps)
+
+
+wp_verdict(wps; estimate = :l∞)
 
 
 prob_12 = BVProblemLibrary.prob_bvp_linear_12
@@ -179,9 +271,15 @@ wps = benchmark(prob_12)
 plot_wpd(wps)
 
 
+wp_verdict(wps; estimate = :l∞)
+
+
 prob_13 = BVProblemLibrary.prob_bvp_linear_13
 wps = benchmark(prob_13)
 plot_wpd(wps)
+
+
+wp_verdict(wps; estimate = :l∞)
 
 
 prob_14 = BVProblemLibrary.prob_bvp_linear_14
@@ -189,9 +287,15 @@ wps = benchmark(prob_14)
 plot_wpd(wps)
 
 
+wp_verdict(wps; estimate = :l∞)
+
+
 prob_15 = BVProblemLibrary.prob_bvp_linear_15
 wps = benchmark(prob_15)
 plot_wpd(wps)
+
+
+wp_verdict(wps; estimate = :l∞)
 
 
 prob_16 = BVProblemLibrary.prob_bvp_linear_16
@@ -199,14 +303,23 @@ wps = benchmark(prob_16)
 plot_wpd(wps)
 
 
+wp_verdict(wps; estimate = :l∞)
+
+
 prob_17 = BVProblemLibrary.prob_bvp_linear_17
 wps = benchmark(prob_17)
 plot_wpd(wps)
 
 
+wp_verdict(wps; estimate = :l∞)
+
+
 prob_18 = BVProblemLibrary.prob_bvp_linear_18
 wps = benchmark(prob_18)
 plot_wpd(wps)
+
+
+wp_verdict(wps; estimate = :l∞)
 
 
 fig = begin
