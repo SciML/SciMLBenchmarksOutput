@@ -59,9 +59,18 @@ function validate_solution(sol, tolerance)
     return sol
 end
 
+timings = NamedTuple[]
+function record!(name, bench)
+    sol = bench.value
+    push!(timings, (; name, time = bench.time, bytes = bench.bytes, points = length(sol.t)))
+    mib = round(bench.bytes / 2^20; sigdigits = 3)
+    println("$name: $(round(bench.time; sigdigits = 3)) s, $mib MiB, $(length(sol.t)) time points")
+    return sol
+end
+
 
 tolerance = 1.0e-6
-sol = @btime solve(
+bench = @btimed solve(
     bvp,
     Shooting(DP5());
     force_dtmin = true,
@@ -75,38 +84,59 @@ sol = @btime solve(
         dt = 10000,
     ),
 )
+sol = record!("Shooting(DP5())", bench)
 validate_solution(sol, tolerance)
 
 
 dt = (t1 - t0) / 100
-sol = @btime solve(
+bench = @btimed solve(
     bvp, MIRK2(); dt = $dt, abstol = $tolerance, reltol = $tolerance, verbose = false
 )
+sol = record!("MIRK2", bench)
 validate_solution(sol, tolerance)
 
 
-sol = @btime solve(
+bench = @btimed solve(
     bvp, MIRK3(); dt = $dt, abstol = $tolerance, reltol = $tolerance, verbose = false
 )
+sol = record!("MIRK3", bench)
 validate_solution(sol, tolerance)
 
 
-sol = @btime solve(
+bench = @btimed solve(
     bvp, MIRK4(); dt = $dt, abstol = $tolerance, reltol = $tolerance, verbose = false
 )
+sol = record!("MIRK4", bench)
 validate_solution(sol, tolerance)
 
 
-sol = @btime solve(
+bench = @btimed solve(
     bvp, MIRK5(); dt = $dt, abstol = $tolerance, reltol = $tolerance, verbose = false
 )
+sol = record!("MIRK5", bench)
 validate_solution(sol, tolerance)
 
 
-sol = @btime solve(
+bench = @btimed solve(
     bvp, MIRK6(); dt = $dt, abstol = $tolerance, reltol = $tolerance, verbose = false
 )
+sol = record!("MIRK6", bench)
 validate_solution(sol, tolerance)
+
+
+sorted = sort(timings; by = r -> r.time)
+parts = String[]
+for (i, r) in enumerate(sorted)
+    i > 1 && push!(parts, r.time <= 1.2 * sorted[i - 1].time ? "≈" : "<")
+    push!(parts, "$(r.name) ($(round(r.time; sigdigits = 3)) s)")
+end
+println("Summary computed from the timings above, fastest first:")
+println("  ", join(parts, " "))
+for r in sorted
+    ratio = round(r.time / sorted[1].time; sigdigits = 3)
+    mib = round(r.bytes / 2^20; sigdigits = 3)
+    println("  $(r.name): $(ratio)x the fastest, $mib MiB, $(r.points) time points")
+end
 
 
 using SciMLBenchmarks
