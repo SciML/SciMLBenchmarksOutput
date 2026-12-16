@@ -1,12 +1,73 @@
 
-using DiffEqBase, OrdinaryDiffEq, Catalyst, ReactionNetworkImporters,
+using DiffEqBase, OrdinaryDiffEq, OrdinaryDiffEqCore, Catalyst, ReactionNetworkImporters,
       Sundials, Plots, DiffEqDevTools, ODEInterface, ODEInterfaceDiffEq,
       LSODA, TimerOutputs, LinearAlgebra, ModelingToolkit, BenchmarkTools, JLD2,
       RecursiveFactorization
+using OrdinaryDiffEqBDF, OrdinaryDiffEqExtrapolation, OrdinaryDiffEqRosenbrock, OrdinaryDiffEqSDIRK, OrdinaryDiffEqStabilizedRK
+using ADTypes: AutoFiniteDiff
 
 gr()
 
 par = load(joinpath(@__DIR__, "params_Bidkhori2012.jld2"))
+
+
+function wp_verdict(wp; estimate = wp.error_estimate, margin = 1.2)
+    fmt(x) = string(round(x; sigdigits = 3))
+    println("Summary computed from the $estimate errors and times above:")
+    if !all(w -> hasproperty(w.errors, estimate), wp.wps)
+        println("  No $estimate errors were recorded, so nothing is compared.")
+        return nothing
+    end
+    runs = map(wp.wps) do w
+        errors = getproperty(w.errors, estimate)
+        bad = [i for i in eachindex(w.times) if !(isfinite(errors[i]) && isfinite(w.times[i]))]
+        good = setdiff(eachindex(w.times), bad)
+        steps = w.dts === nothing ? ("abstol", w.abstols) : ("dt", w.dts)
+        (; name = w.name, errors = errors[good], times = w.times[good], bad = steps[2][bad], label = steps[1])
+    end
+    allunique(r.name for r in runs) ||
+        println("  Note: several setups share a legend name, so their lines below cannot be told apart.")
+    failed = [r for r in runs if !isempty(r.bad)]
+    println(
+        "  Runs without a finite error and time (failed, timed out or diverged): ",
+        isempty(failed) ? "none" :
+            join(("$(r.name) at $(r.label) $(join(fmt.(r.bad), ", "))" for r in failed), "; ")
+    )
+    ok = [r for r in runs if !isempty(r.errors)]
+    if length(ok) < 2
+        who = isempty(ok) ? "No method" : "Only $(only(ok).name)"
+        println("  $who produced a usable run, so nothing is compared.")
+        return nothing
+    end
+    best = sort!([(r.name, minimum(r.errors)) for r in ok]; by = last)
+    parts = String[]
+    for (i, (name, e)) in enumerate(best)
+        i > 1 && push!(parts, e <= margin * best[i - 1][2] ? "≈" : "<")
+        push!(parts, "$name ($(fmt(e)))")
+    end
+    println("  Smallest error reached, most accurate first: ", join(parts, " "))
+    points = [(e, t) for r in ok for (e, t) in zip(r.errors, r.times)]
+    shown(x) = round(x; sigdigits = 3)
+    beaten(e, t) = any(p -> shown(p[1]) <= shown(e) && margin * p[2] < t, points)
+    front = map(ok) do r
+        kept = sort!([(e, t) for (e, t) in zip(r.errors, r.times) if !beaten(e, t)]; by = first)
+        (; r.name, kept, n = length(r.errors))
+    end
+    sort!(front; by = f -> isempty(f.kept) ? Inf : first(f.kept[1]))
+    println(
+        "  Unbeaten runs by method, as error (time); a run is beaten when another run",
+        " is at least as accurate (as printed) and more than $(margin)x faster:"
+    )
+    for f in front
+        runs_of = "of $(f.n) usable $(f.n == 1 ? "run" : "runs")"
+        println(
+            "    $(f.name): ",
+            isempty(f.kept) ? "none $runs_of (every run is beaten)" :
+                "$(length(f.kept)) $runs_of: " * join(("$(fmt(e)) ($(fmt(t)) s)" for (e, t) in f.kept), ", ")
+        )
+    end
+    return nothing
+end
 
 
 function sbml_model!(du, u, p, t)
@@ -1326,34 +1387,39 @@ setups = [
     Dict(:alg=>KenCarp4()),
     Dict(:alg=>Rodas4()),
     Dict(:alg=>QNDF()),
+    Dict(:alg=>NordsieckBDF()),
     Dict(:alg=>lsoda()),
     Dict(:alg=>radau()),
     Dict(:alg=>seulex()),
     Dict(:alg=>ImplicitEulerExtrapolation(
-        min_order = 8, init_order = 9, threading = OrdinaryDiffEq.PolyesterThreads())),
+        min_order = 8, init_order = 9, threading = OrdinaryDiffEqCore.PolyesterThreads())),
     Dict(:alg=>ImplicitEulerExtrapolation(min_order = 8, init_order = 9, threading = false)),
     Dict(:alg=>ImplicitEulerBarycentricExtrapolation(
-        min_order = 7, init_order = 8, threading = OrdinaryDiffEq.PolyesterThreads())),
+        min_order = 7, init_order = 8, threading = OrdinaryDiffEqCore.PolyesterThreads())),
     Dict(:alg=>ImplicitEulerBarycentricExtrapolation(min_order = 7, init_order = 8, threading = false)),
     Dict(:alg=>ImplicitHairerWannerExtrapolation(
-        init_order = 5, threading = OrdinaryDiffEq.PolyesterThreads())),
+        init_order = 5, threading = OrdinaryDiffEqCore.PolyesterThreads())),
     Dict(:alg=>ImplicitHairerWannerExtrapolation(init_order = 5, threading = false))
 ]
 
-solnames = ["CVODE_BDF", "KenCarp4", "Rodas4", "QNDF", "lsoda", "radau", "seulex",
+solnames = ["CVODE_BDF", "KenCarp4", "Rodas4", "QNDF", "NordsieckBDF", "lsoda", "radau", "seulex",
     "ImplEulerExtpl (threaded)", "ImplEulerExtpl (non-threaded)",
     "ImplEulerBaryExtpl (threaded)", "ImplEulerBaryExtpl (non-threaded)",
     "ImplHWExtpl (threaded)", "ImplHWExtpl (non-threaded)"]
 
 
 wp = WorkPrecisionSet(oprob, abstols, reltols, setups;
-    names = solnames, appxsol = test_sol, save_everystep = false, maxiters = Int(1e5), numruns = 10)
+    names = solnames, appxsol = test_sol, save_everystep = false, saveat = tspan[2]/1000,
+    error_estimate = :l2, maxiters = Int(1e5), numruns = 10)
 
 plot(
     wp, title = "Implicit Methods: SBML Model", legend = :outertopleft, size = (1000, 500),
     xticks = 10.0 .^ (-15:1:1),
     yticks = 10.0 .^ (-6:0.3:5),
     bottom_margin = 5Plots.mm)
+
+
+wp_verdict(wp)
 
 
 setups = [
@@ -1361,61 +1427,95 @@ setups = [
     Dict(:alg=>KenCarp4()),
     Dict(:alg=>Rodas4()),
     Dict(:alg=>QNDF()),
+    Dict(:alg=>NordsieckBDF()),
     #Dict(:alg=>lsoda()),
     #Dict(:alg=>radau()),
     #Dict(:alg=>seulex()),
     Dict(:alg=>ImplicitEulerExtrapolation(
-        min_order = 8, init_order = 9, threading = OrdinaryDiffEq.PolyesterThreads())),
+        min_order = 8, init_order = 9, threading = OrdinaryDiffEqCore.PolyesterThreads())),
     Dict(:alg=>ImplicitEulerExtrapolation(min_order = 8, init_order = 9, threading = false)),
     Dict(:alg=>ImplicitEulerBarycentricExtrapolation(
-        min_order = 7, init_order = 8, threading = OrdinaryDiffEq.PolyesterThreads())),
+        min_order = 7, init_order = 8, threading = OrdinaryDiffEqCore.PolyesterThreads())),
     Dict(:alg=>ImplicitEulerBarycentricExtrapolation(min_order = 7, init_order = 8, threading = false)),
     Dict(:alg=>ImplicitHairerWannerExtrapolation(
-        init_order = 5, threading = OrdinaryDiffEq.PolyesterThreads())),
+        init_order = 5, threading = OrdinaryDiffEqCore.PolyesterThreads())),
     Dict(:alg=>ImplicitHairerWannerExtrapolation(init_order = 5, threading = false))
 ]
 
-solnames = ["CVODE_BDF", "KenCarp4", "Rodas4", "QNDF",
+solnames = ["CVODE_BDF", "KenCarp4", "Rodas4", "QNDF","NordsieckBDF",
     "ImplEulerExtpl (threaded)", "ImplEulerExtpl (non-threaded)",
     "ImplEulerBaryExtpl (threaded)", "ImplEulerBaryExtpl (non-threaded)",
     "ImplHWExtpl (threaded)", "ImplHWExtpl (non-threaded)"]
 
 wp = WorkPrecisionSet(densejacprob, abstols, reltols, setups;
-    names = solnames, appxsol = test_sol, save_everystep = false, maxiters = Int(1e5), numruns = 10)
+    names = solnames, appxsol = test_sol, save_everystep = false, saveat = tspan[2]/1000,
+    error_estimate = :l2, maxiters = Int(1e5), numruns = 10)
 
 plot(
     wp, title = "Implicit Methods: SBML Model", legend = :outertopleft, size = (1000, 500),
     xticks = 10.0 .^ (-15:1:1),
     yticks = 10.0 .^ (-6:0.3:5),
     bottom_margin = 5Plots.mm)
+
+
+wp_verdict(wp)
 
 
 setups = [
-    #Dict(:alg=>CVODE_BDF()), #Fails!
-    Dict(:alg=>KenCarp4(autodiff = false)),
-    Dict(:alg=>Rodas4(autodiff = false)),
-    Dict(:alg=>QNDF(autodiff = false))    #Dict(:alg=>lsoda()),
+    #Dict(:alg=>CVODE_BDF()),
+    Dict(:alg=>KenCarp4(autodiff = AutoFiniteDiff())),
+    Dict(:alg=>Rodas4(autodiff = AutoFiniteDiff())),
+    Dict(:alg=>QNDF(autodiff = AutoFiniteDiff())),
+    Dict(:alg=>NordsieckBDF(autodiff = AutoFiniteDiff())),
+    #Dict(:alg=>lsoda()),
     #Dict(:alg=>radau()),
     #Dict(:alg=>seulex()),
-    #Dict(:alg=>ImplicitEulerExtrapolation(autodiff = false,min_order = 8, init_order = 9,threading = OrdinaryDiffEq.PolyesterThreads())),
-    #Dict(:alg=>ImplicitEulerExtrapolation(autodiff = false,min_order = 8, init_order = 9,threading = false)),
-    #Dict(:alg=>ImplicitEulerBarycentricExtrapolation(autodiff = false,min_order = 7, init_order = 8,threading = OrdinaryDiffEq.PolyesterThreads())),
-    #Dict(:alg=>ImplicitEulerBarycentricExtrapolation(autodiff = false,min_order = 7, init_order = 8,threading = false)),
-    #Dict(:alg=>ImplicitHairerWannerExtrapolation(autodiff = false,init_order = 5,threading = OrdinaryDiffEq.PolyesterThreads())),
-    #Dict(:alg=>ImplicitHairerWannerExtrapolation(autodiff = false,init_order = 5, threading = false)),
+    #Dict(:alg=>ImplicitEulerExtrapolation(autodiff = AutoFiniteDiff(),min_order = 8, init_order = 9,threading = OrdinaryDiffEqCore.PolyesterThreads())),
+    #Dict(:alg=>ImplicitEulerExtrapolation(autodiff = AutoFiniteDiff(),min_order = 8, init_order = 9,threading = false)),
+    #Dict(:alg=>ImplicitEulerBarycentricExtrapolation(autodiff = AutoFiniteDiff(),min_order = 7, init_order = 8,threading = OrdinaryDiffEqCore.PolyesterThreads())),
+    #Dict(:alg=>ImplicitEulerBarycentricExtrapolation(autodiff = AutoFiniteDiff(),min_order = 7, init_order = 8,threading = false)),
+    #Dict(:alg=>ImplicitHairerWannerExtrapolation(autodiff = AutoFiniteDiff(),init_order = 5,threading = OrdinaryDiffEqCore.PolyesterThreads())),
+    #Dict(:alg=>ImplicitHairerWannerExtrapolation(autodiff = AutoFiniteDiff(),init_order = 5, threading = false)),
 ]
 
-solnames = ["KenCarp4", "Rodas4", "QNDF"#"ImplEulerExtpl (threaded)", "ImplEulerExtpl (non-threaded)",    #"ImplEulerBaryExtpl (threaded)","ImplEulerBaryExtpl (non-threaded)","ImplHWExtpl (threaded)","ImplHWExtpl (non-threaded)"
-]
+solnames = ["KenCarp4", "Rodas4", "QNDF", "NordsieckBDF"]
 
 wp = WorkPrecisionSet(sparsejacprob, abstols, reltols, setups;
-    names = solnames, appxsol = test_sol, save_everystep = false, maxiters = Int(1e5), numruns = 10)
+    names = solnames, appxsol = test_sol, save_everystep = false, saveat = tspan[2]/1000,
+    error_estimate = :l2, maxiters = Int(1e5), numruns = 10)
 
 plot(
     wp, title = "Implicit Methods: SBML Model", legend = :outertopleft, size = (1000, 500),
     xticks = 10.0 .^ (-15:1:1),
     yticks = 10.0 .^ (-6:0.3:5),
     bottom_margin = 5Plots.mm)
+
+
+wp_verdict(wp)
+
+
+setups = [
+    Dict(:alg=>RKC()),
+    Dict(:alg=>ROCK2()),
+    Dict(:alg=>ROCK4()),
+    Dict(:alg=>TSRKC3()),
+]
+
+solnames = ["RKC", "ROCK2", "ROCK4", "TSRKC3"
+]
+
+wp = WorkPrecisionSet(oprob, abstols, reltols, setups;
+    names = solnames, appxsol = test_sol, save_everystep = false, saveat = tspan[2]/1000,
+    error_estimate = :l2, maxiters = Int(1e5), numruns = 10)
+
+plot(
+    wp, title = "Explicit Stabilized Methods: SBML Model", legend = :outertopleft, size = (1000, 500),
+    xticks = 10.0 .^ (-15:1:1),
+    yticks = 10.0 .^ (-6:0.3:5),
+    bottom_margin = 5Plots.mm)
+
+
+wp_verdict(wp)
 
 
 using SciMLBenchmarks
