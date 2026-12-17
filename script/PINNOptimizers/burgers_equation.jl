@@ -1,7 +1,25 @@
 
-using NeuralPDE, ModelingToolkit, Optimization, OptimizationOptimJL
+using NeuralPDE, Integrals, ModelingToolkit, Optimization, OptimizationOptimJL
 using Lux, Plots, OptimizationOptimisers
-import ModelingToolkit: Interval, infimum, supremum
+import DomainSets: Interval, infimum, supremum
+import Zygote
+using ADTypes: AutoZygote
+using SymbolicIndexingInterface: getp
+using CUDA, LuxCUDA
+
+@assert CUDA.functional() "This benchmark requires a functional CUDA GPU"
+println("GPU: ", CUDA.name(CUDA.device()))
+# Plain `gpu_device()` converts to Float32, which ruins the finite-difference derivatives
+const gpud = gpu_device(Float64)
+
+# Move the network parameters, collocation points and quadrature weights to the GPU
+function to_gpu(prob)
+    data = Pair[]
+    for block in pinn_metadata(prob).blocks, key in (block.xs, block.w)
+        key === nothing || push!(data, key => gpud(getp(prob, key)(prob)))
+    end
+    return remake(prob; u0 = gpud(prob.u0), p = data)
+end
 
 
 # Physical and numerical parameters (fixed)
@@ -44,25 +62,13 @@ function burgers(strategy, minimizer)
     discretization = PhysicsInformedNN(chain, strategy)
 
     indvars = [x, t]   # physically independent variables
-    depvars = [u]      # dependent (target) variable
+    depvars = [u(x, t)]      # dependent (target) variable
 
     dim = length(domains)
 
     losses = []
     error = []
     times = []
-
-    dx_err = 0.00005
-
-    error_strategy = GridTraining(dx_err)
-
-    discretization_ = PhysicsInformedNN(chain, error_strategy)
-    @named pde_system_ = PDESystem(eq, bcs, domains, indvars, depvars)
-    prob_ = discretize(pde_system_, discretization_)
-
-    function loss_function__(θ)
-        return prob_.f.f(θ, nothing)
-    end
 
     cb = function (p, l)
         timeCounter = 0.0
@@ -79,21 +85,19 @@ function burgers(strategy, minimizer)
     end
 
     @named pde_system = PDESystem(eq, bcs, domains, indvars, depvars)
-    prob = discretize(pde_system, discretization)
+    prob = to_gpu(discretize(pde_system, discretization; adtype = AutoZygote()))
 
     startTime = time_ns() # Fix initial time (t=0) before starting the training
 
     if minimizer == "both"
         res = Optimization.solve(prob, ADAM(); callback = cb, maxiters = 5)
-        prob = remake(prob, u0 = res.minimizer)
+        prob = remake(prob, u0 = res.original_sol.u)
         res = Optimization.solve(prob, BFGS(); callback = cb, maxiters = 15)
     else
         res = Optimization.solve(prob, minimizer; callback = cb, maxiters = 500)
     end
 
-    phi = discretization.phi
-
-    params = res.minimizer
+    params = Array(res.original_sol.u)
 
     return [error, params, times, losses]
 end
@@ -102,7 +106,7 @@ end
 # Settings:
 #maxIters = [(0,0,0,0,0,0,20000),(300,300,300,300,300,300,300)] #iters
 
-strategies = [NeuralPDE.QuadratureTraining()]
+strategies = [NeuralPDE.QuadratureTraining(quadrature_alg = GaussLegendre(n = 20))]
 
 strategies_short_name = ["QuadratureTraining"]
 
@@ -145,7 +149,7 @@ for min in 1:length(minimizers) # minimizer
 end
 
 
-#PLOT ERROR VS ITER: to compare to compare between minimizers, keeping the same strategy (easily adjustable to compare between strategies)
+#PLOT ERROR VS ITER: to compare between minimizers, keeping the same strategy (easily adjustable to compare between strategies)
 error_iter = Plots.plot(1:length(error_res["11"]), error_res["11"], yaxis = :log10,
     title = string("Burger error vs iter"), ylabel = "Error",
     label = string(minimizers_short_name[1]), ylims = (0.0001, 1))
@@ -177,7 +181,7 @@ Plots.plot(error_iter)
 #plot!(error_iter, 1:length(error_res["71"]), error_res["71"], yaxis=:log10, label = string(strategies_short_name[7]))
 
 
-#PLOT ERROR VS TIME: to compare to compare between minimizers, keeping the same strategy
+#PLOT ERROR VS TIME: to compare between minimizers, keeping the same strategy
 error_time = plot(
     times["11"], error_res["11"], yaxis = :log10, label = string(minimizers_short_name[1]),
     title = string("Burger error vs time"), ylabel = "Error", size = (1500, 500))
