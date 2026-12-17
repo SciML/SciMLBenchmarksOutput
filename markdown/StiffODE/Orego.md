@@ -502,7 +502,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [65888b18] ParameterizedFunctions v5.27.0
 ⌃ [91a5bcdd] Plots v1.41.7
   [f517fe37] Polyester v0.7.19
-  [d236fae5] PreallocationTools v1.7.1
+⌃ [d236fae5] PreallocationTools v1.7.1
   [132c30aa] ProfileSVG v0.2.3
   [f2c3362d] RecursiveFactorization v0.2.30
 ⌃ [31c91b34] SciMLBenchmarks v0.2.1
@@ -511,6 +511,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [c3572dad] Sundials v6.7.1
 ⌃ [0c5d862f] Symbolics v7.39.2
 ⌅ [a759f4b9] TimerOutputs v0.5.29
+  [aae0fff6] LSODA_jll v0.1.3+0
   [37e2e46d] LinearAlgebra v1.11.0
   [2f01184e] SparseArrays v1.11.0
 Info Packages marked with ⌃ and ⌅ have new versions available. Those with ⌃ may be upgradable, but those with ⌅ are restricted by compatibility constraints from upgrading. To see why use `status --outdated`
@@ -712,7 +713,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [f517fe37] Polyester v0.7.19
   [1d0040c9] PolyesterWeave v0.2.2
 ⌃ [f27b6e38] Polynomials v4.1.3
-  [d236fae5] PreallocationTools v1.7.1
+⌃ [d236fae5] PreallocationTools v1.7.1
 ⌅ [aea7be01] PrecompileTools v1.2.1
 ⌃ [21216c6a] Preferences v1.6.0
 ⌃ [08abe8d2] PrettyTables v3.4.8
@@ -831,7 +832,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [c1c5ebd0] LAME_jll v3.100.3+0
 ⌃ [88015f11] LERC_jll v4.2.0+0
   [1d63c593] LLVMOpenMP_jll v23.1.1+0
-⌃ [aae0fff6] LSODA_jll v0.1.2+0
+  [aae0fff6] LSODA_jll v0.1.3+0
 ⌅ [e9f186c6] Libffi_jll v3.4.7+0
 ⌃ [7e76a0d4] Libglvnd_jll v1.7.1+1
 ⌃ [94ce4f54] Libiconv_jll v1.18.0+0
@@ -871,7 +872,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [d1454406] Xorg_libXinerama_jll v1.1.7+0
   [ec84b674] Xorg_libXrandr_jll v1.5.6+0
 ⌃ [ea2f1a96] Xorg_libXrender_jll v0.9.12+0
-  [a65dc6b1] Xorg_libpciaccess_jll v0.19.0+0
+⌃ [a65dc6b1] Xorg_libpciaccess_jll v0.19.0+0
   [c7cfdc94] Xorg_libxcb_jll v1.17.1+0
   [cc61e674] Xorg_libxkbfile_jll v1.2.0+0
   [e920d4aa] Xorg_xcb_util_cursor_jll v0.1.6+0
