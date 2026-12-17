@@ -1,6 +1,6 @@
 
 using OrdinaryDiffEq, ODEInterfaceDiffEq, LSODA, Sundials, DiffEqDevTools, IRKGaussLegendre
-using OrdinaryDiffEqAdamsBashforthMoulton, OrdinaryDiffEqExtrapolation, OrdinaryDiffEqHighOrderRK, OrdinaryDiffEqLowOrderRK
+using OrdinaryDiffEqAdamsBashforthMoulton, OrdinaryDiffEqExtrapolation, OrdinaryDiffEqHighOrderRK, OrdinaryDiffEqLowOrderRK, OrdinaryDiffEqSDC
 using SciMLLogging
 
 f = (du, u, p, t) -> begin
@@ -162,6 +162,31 @@ solnames = ["1", "2", "3", "4", "5"]
 wp = WorkPrecisionSet(prob, abstols, reltols, setups; appxsol = test_sol, names = solnames,
     save_everystep = false, verbose = SciMLLogging.None(), numruns = 100)
 plot(wp)
+
+
+setups = [Dict(:alg=>Tsit5())
+          Dict(:alg=>Vern9())
+          Dict(:alg=>SDC(sweeper = SDCSweeper.FE, num_nodes = 4, num_sweeps = 4))
+          Dict(:alg=>SDC(sweeper = SDCSweeper.FE, num_nodes = 4, num_sweeps = 7))]
+solnames = ["Tsit5", "Vern9", "SDC-FE (4 nodes, 4 sweeps)", "SDC-FE (4 nodes, 7 sweeps)"]
+wp = WorkPrecisionSet(prob, abstols, reltols, setups; appxsol = test_sol, names = solnames,
+    save_everystep = false, verbose = SciMLLogging.None(), numruns = 100)
+plot(wp)
+
+
+using Statistics
+tighter_ref = solve(prob, Vern9(), abstol = 1 / 10^14, reltol = 1 / 10^12,
+    maxiters = 1000000)
+ref_floor = mean(abs.(sol.u[end] - tighter_ref.u[end]))
+println("Final-point gap between the reference and a tighter solve: ", ref_floor)
+for (name, setup) in zip(solnames[3:4], setups[3:4])
+    for (abstol, reltol) in zip(abstols, reltols)
+        s = solve(prob, setup[:alg]; abstol = abstol, reltol = reltol)
+        err = mean(abs.(s.u[end] - test_sol(s.t[end])))
+        flag = err <= 10 * ref_floor ? " (reference-limited)" : ""
+        println("$name abstol=$abstol reltol=$reltol: nf=$(s.stats.nf), final error=$err$flag")
+    end
+end
 
 
 using SciMLBenchmarks
