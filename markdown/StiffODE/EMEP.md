@@ -3,7 +3,7 @@ author: "Chris Rackauckas"
 title: "EMEP Work-Precision Diagrams"
 ---
 ```julia
-using OrdinaryDiffEq, DiffEqDevTools, Sundials, Plots, ODEInterfaceDiffEq
+using OrdinaryDiffEq, DiffEqDevTools, Sundials, Plots, ODEInterfaceDiffEq, LSODA
 using OrdinaryDiffEqBDF, OrdinaryDiffEqExtrapolation, OrdinaryDiffEqFIRK, OrdinaryDiffEqRosenbrock, OrdinaryDiffEqSDIRK, OrdinaryDiffEqStabilizedRK
 using SciMLLogging
 using LinearAlgebra, RecursiveFactorization, Polyester, StaticArrays, OrdinaryDiffEqCore
@@ -461,11 +461,12 @@ EMEP: repeated solves reset daylight and match across dusk
 
 
 ```julia
-# The ODEInterfaceDiffEq version in this environment (4.x) errors on any callback
-# (SciML/ODEInterfaceDiffEq.jl#8 tracks callback support upstream), so rodas, radau and
-# seulex use `:prob_choice => 2`: the same ODE with the switch evaluated from t.
-# ODEInterfaceDiffEq ignores `tstops` (it warns on each solve), so they also run
-# unguarded at the discontinuities.
+# lsoda does not accept callbacks, and the ODEInterfaceDiffEq version in this
+# environment (4.x) errors on any callback (SciML/ODEInterfaceDiffEq.jl#8 tracks
+# callback support upstream), so rodas, radau, seulex and lsoda use
+# `:prob_choice => 2`: the same ODE with the switch evaluated from t. ODEInterfaceDiffEq
+# ignores `tstops` (it warns on each solve), so rodas, radau and seulex also run
+# unguarded at the discontinuities; lsoda honors them.
 prob_tstops = ODEProblem{true, SciMLBase.FullSpecialize}(emep!, u0, tspan, nothing)
 probs = [prob, prob_tstops]
 
@@ -507,11 +508,10 @@ depend on time through the solar zenith angle and day/night cycling, creating
 discontinuities at dawn (4:00) and dusk (20:00) transitions. The OrdinaryDiffEq and
 Sundials solvers get `tstops` at the 8 discontinuity times and also switch the day/night
 regime and restart at those times through `daylight_cb`, like the test set driver.
-`rodas`, `radau` and `seulex` cannot take the callback in this environment, so they
-integrate the right-hand side that switches on `t`, and ODEInterfaceDiffEq ignores the
-`tstops`, so they step through the discontinuities unguarded. `lsoda` is not included:
-it fails its error test at the discontinuities, and liblsoda's message for that failure
-has a format-string bug that crashes the Julia process on Windows.
+`rodas`, `radau`, `seulex` and `lsoda` cannot take the callback in this environment, so
+they integrate the right-hand side that switches on `t`. `lsoda` still honors the
+`tstops`, but ODEInterfaceDiffEq ignores them, so `rodas`, `radau` and `seulex` step
+through the discontinuities unguarded.
 
 O(¹D) (y(38)) has a lifetime of about 1e-9 s. Resolving its initial transient at
 t = 14400 needs steps near `eps(14400) ≈ 1.8e-12` at the tightest tolerances. This is
@@ -557,6 +557,7 @@ setups = [Dict(:alg=>Rosenbrock23()),
           Dict(:alg=>CVODE_BDF()),
           Dict(:alg=>rodas(), :prob_choice=>2),
           Dict(:alg=>radau(), :prob_choice=>2),
+          Dict(:alg=>lsoda(), :prob_choice=>2),
           Dict(:alg=>RadauIIA5()),
           ]
 wp = WorkPrecisionSet(probs,abstols,reltols,setups;verbose=SciMLLogging.None(),
@@ -575,6 +576,7 @@ setups = [Dict(:alg=>Rosenbrock23()),
           Dict(:alg=>TRBDF2()),
           Dict(:alg=>KenCarp3()),
           Dict(:alg=>Rodas4()),
+          Dict(:alg=>lsoda(), :prob_choice=>2),
           Dict(:alg=>radau(), :prob_choice=>2)]
 wp = WorkPrecisionSet(probs,abstols,reltols,setups; verbose=SciMLLogging.None(),
                       save_everystep=false,appxsol=[test_sol, test_sol],maxiters=Int(1e5),numruns=10,
@@ -628,6 +630,7 @@ setups = [Dict(:alg=>FBDF()),
           Dict(:alg=>Rodas5P()),
           Dict(:alg=>rodas(), :prob_choice=>2),
           Dict(:alg=>radau(), :prob_choice=>2),
+          Dict(:alg=>lsoda(), :prob_choice=>2),
 ]
 wp = WorkPrecisionSet(probs,abstols,reltols,setups;verbose=SciMLLogging.None(),
                       save_everystep=false,appxsol=[test_sol, test_sol],maxiters=Int(1e5),numruns=10,
@@ -1934,6 +1937,7 @@ setups = [
             Dict(:alg=>Rodas5P()),
             Dict(:alg=>QNDF()),
             Dict(:alg=>NordsieckBDF()),
+            Dict(:alg=>lsoda(), :prob_choice=>2),
             Dict(:alg=>radau(), :prob_choice=>2),
             Dict(:alg=>seulex(), :prob_choice=>2),
             Dict(:alg=>ImplicitEulerExtrapolation(min_order = 5, init_order = 3,threading = OrdinaryDiffEqCore.PolyesterThreads())),
@@ -1944,7 +1948,7 @@ setups = [
             Dict(:alg=>ImplicitHairerWannerExtrapolation(threading = false)),
             ]
 
-solnames = ["CVODE_BDF","KenCarp4","Rodas4","Rodas5P","QNDF","NordsieckBDF","radau","seulex","ImplEulerExtpl (threaded)", "ImplEulerExtpl (non-threaded)",
+solnames = ["CVODE_BDF","KenCarp4","Rodas4","Rodas5P","QNDF","NordsieckBDF","lsoda","radau","seulex","ImplEulerExtpl (threaded)", "ImplEulerExtpl (non-threaded)",
             "ImplEulerBaryExtpl (threaded)","ImplEulerBaryExtpl (non-threaded)","ImplHWExtpl (threaded)","ImplHWExtpl (non-threaded)"]
 
 wp = WorkPrecisionSet(probs,abstols,reltols,setups; verbose=SciMLLogging.None(),
@@ -2585,7 +2589,7 @@ ain for this problem.
 
 ### Conclusion
 
-The EMEP problem is a 66-dimensional atmospheric chemistry model with time-varying photolysis and reaction rate coefficients and day/night discontinuities. At high tolerances, `NordsieckBDF` is the fastest, followed by `TRBDF2`, `QNDF` and `FBDF`, and `CVODE_BDF` is slower than these. At low tolerances, `Rodas5P` and `Rodas4` complete every tolerance, `CVODE_BDF` and `NordsieckBDF` complete most of them, and `Rodas5P` and `Rodas4` reach the smallest errors, down to the reference limit described below. `FBDF` and `QNDF` complete only the loosest low tolerance. Tighter than that, they abort at t = 14400 because their first step falls below `eps(t)` ([OrdinaryDiffEq.jl#4606](https://github.com/SciML/OrdinaryDiffEq.jl/issues/4606)). `rodas`, `radau` and `seulex` integrate without the restart callback and without `tstops`, because ODEInterfaceDiffEq ignores them. At low tolerances `rodas` and `radau` give at most two points: they exit with `step size too small` at an unguarded discontinuity (mostly t = 100800). The reference bounds how small a plotted error is meaningful: the independent `RadauIIA5` check above differs from the reference endpoint by about 4e-2 in the same mean-absolute measure the plots use, so displayed errors at or below about 5e-2 cannot separate methods against this reference. In the multithreading comparison, each threaded extrapolation method reaches the same errors as its non-threaded version.
+The EMEP problem is a 66-dimensional atmospheric chemistry model with time-varying photolysis and reaction rate coefficients and day/night discontinuities. At high tolerances, `NordsieckBDF` is the fastest, followed by `TRBDF2`, `QNDF` and `FBDF`, and `CVODE_BDF` is slower than these. At low tolerances, `Rodas5P` and `Rodas4` complete every tolerance, `CVODE_BDF` and `NordsieckBDF` complete most of them, and `Rodas5P` and `Rodas4` reach the smallest errors, down to the reference limit described below. `FBDF` and `QNDF` complete only the loosest low tolerance. Tighter than that, they abort at t = 14400 because their first step falls below `eps(t)` ([OrdinaryDiffEq.jl#4606](https://github.com/SciML/OrdinaryDiffEq.jl/issues/4606)). `rodas`, `radau`, `seulex` and `lsoda` integrate without the restart callback, and the ODEInterface solvers also run without `tstops` because ODEInterfaceDiffEq ignores them. At low tolerances `rodas`, `radau` and `lsoda` give two points, one point or none: `rodas` and `radau` exit with `step size too small` at an unguarded discontinuity (mostly t = 100800), while `lsoda` fails its error test at and after the discontinuities, and also hits `maxiters`. The reference bounds how small a plotted error is meaningful: the independent `RadauIIA5` check above differs from the reference endpoint by about 4e-2 in the same mean-absolute measure the plots use, so displayed errors at or below about 5e-2 cannot separate methods against this reference. In the multithreading comparison, each threaded extrapolation method reaches the same errors as its non-threaded version.
 
 
 ## Appendix
@@ -2644,7 +2648,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [65888b18] ParameterizedFunctions v5.27.0
 ⌃ [91a5bcdd] Plots v1.41.7
   [f517fe37] Polyester v0.7.19
-  [d236fae5] PreallocationTools v1.7.1
+⌃ [d236fae5] PreallocationTools v1.7.1
   [132c30aa] ProfileSVG v0.2.3
   [f2c3362d] RecursiveFactorization v0.2.30
 ⌃ [31c91b34] SciMLBenchmarks v0.2.1
@@ -2653,6 +2657,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [c3572dad] Sundials v6.7.1
 ⌃ [0c5d862f] Symbolics v7.39.2
 ⌅ [a759f4b9] TimerOutputs v0.5.29
+  [aae0fff6] LSODA_jll v0.1.3+0
   [37e2e46d] LinearAlgebra v1.11.0
   [2f01184e] SparseArrays v1.11.0
 Info Packages marked with ⌃ and ⌅ have new versions available. Those with ⌃ may be upgradable, but those with ⌅ are restricted by compatibility constraints from upgrading. To see why use `status --outdated`
@@ -2854,7 +2859,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [f517fe37] Polyester v0.7.19
   [1d0040c9] PolyesterWeave v0.2.2
 ⌃ [f27b6e38] Polynomials v4.1.3
-  [d236fae5] PreallocationTools v1.7.1
+⌃ [d236fae5] PreallocationTools v1.7.1
 ⌅ [aea7be01] PrecompileTools v1.2.1
 ⌃ [21216c6a] Preferences v1.6.0
 ⌃ [08abe8d2] PrettyTables v3.4.8
@@ -2973,7 +2978,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [c1c5ebd0] LAME_jll v3.100.3+0
 ⌃ [88015f11] LERC_jll v4.2.0+0
   [1d63c593] LLVMOpenMP_jll v23.1.1+0
-⌃ [aae0fff6] LSODA_jll v0.1.2+0
+  [aae0fff6] LSODA_jll v0.1.3+0
 ⌅ [e9f186c6] Libffi_jll v3.4.7+0
 ⌃ [7e76a0d4] Libglvnd_jll v1.7.1+1
 ⌃ [94ce4f54] Libiconv_jll v1.18.0+0
@@ -3013,7 +3018,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [d1454406] Xorg_libXinerama_jll v1.1.7+0
   [ec84b674] Xorg_libXrandr_jll v1.5.6+0
 ⌃ [ea2f1a96] Xorg_libXrender_jll v0.9.12+0
-  [a65dc6b1] Xorg_libpciaccess_jll v0.19.0+0
+⌃ [a65dc6b1] Xorg_libpciaccess_jll v0.19.0+0
   [c7cfdc94] Xorg_libxcb_jll v1.17.1+0
   [cc61e674] Xorg_libxkbfile_jll v1.2.0+0
   [e920d4aa] Xorg_xcb_util_cursor_jll v0.1.6+0

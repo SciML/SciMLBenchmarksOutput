@@ -1,5 +1,5 @@
 
-using OrdinaryDiffEq, DiffEqDevTools, Sundials, Plots, ODEInterfaceDiffEq
+using OrdinaryDiffEq, DiffEqDevTools, Sundials, Plots, ODEInterfaceDiffEq, LSODA
 using OrdinaryDiffEqBDF, OrdinaryDiffEqExtrapolation, OrdinaryDiffEqFIRK, OrdinaryDiffEqRosenbrock, OrdinaryDiffEqSDIRK, OrdinaryDiffEqStabilizedRK
 using SciMLLogging
 using LinearAlgebra, RecursiveFactorization, Polyester, StaticArrays, OrdinaryDiffEqCore
@@ -398,11 +398,12 @@ let restart_prob = remake(
 end
 
 
-# The ODEInterfaceDiffEq version in this environment (4.x) errors on any callback
-# (SciML/ODEInterfaceDiffEq.jl#8 tracks callback support upstream), so rodas, radau and
-# seulex use `:prob_choice => 2`: the same ODE with the switch evaluated from t.
-# ODEInterfaceDiffEq ignores `tstops` (it warns on each solve), so they also run
-# unguarded at the discontinuities.
+# lsoda does not accept callbacks, and the ODEInterfaceDiffEq version in this
+# environment (4.x) errors on any callback (SciML/ODEInterfaceDiffEq.jl#8 tracks
+# callback support upstream), so rodas, radau, seulex and lsoda use
+# `:prob_choice => 2`: the same ODE with the switch evaluated from t. ODEInterfaceDiffEq
+# ignores `tstops` (it warns on each solve), so rodas, radau and seulex also run
+# unguarded at the discontinuities; lsoda honors them.
 prob_tstops = ODEProblem{true, SciMLBase.FullSpecialize}(emep!, u0, tspan, nothing)
 probs = [prob, prob_tstops]
 
@@ -451,6 +452,7 @@ setups = [Dict(:alg=>Rosenbrock23()),
           Dict(:alg=>CVODE_BDF()),
           Dict(:alg=>rodas(), :prob_choice=>2),
           Dict(:alg=>radau(), :prob_choice=>2),
+          Dict(:alg=>lsoda(), :prob_choice=>2),
           Dict(:alg=>RadauIIA5()),
           ]
 wp = WorkPrecisionSet(probs,abstols,reltols,setups;verbose=SciMLLogging.None(),
@@ -466,6 +468,7 @@ setups = [Dict(:alg=>Rosenbrock23()),
           Dict(:alg=>TRBDF2()),
           Dict(:alg=>KenCarp3()),
           Dict(:alg=>Rodas4()),
+          Dict(:alg=>lsoda(), :prob_choice=>2),
           Dict(:alg=>radau(), :prob_choice=>2)]
 wp = WorkPrecisionSet(probs,abstols,reltols,setups; verbose=SciMLLogging.None(),
                       save_everystep=false,appxsol=[test_sol, test_sol],maxiters=Int(1e5),numruns=10,
@@ -507,6 +510,7 @@ setups = [Dict(:alg=>FBDF()),
           Dict(:alg=>Rodas5P()),
           Dict(:alg=>rodas(), :prob_choice=>2),
           Dict(:alg=>radau(), :prob_choice=>2),
+          Dict(:alg=>lsoda(), :prob_choice=>2),
 ]
 wp = WorkPrecisionSet(probs,abstols,reltols,setups;verbose=SciMLLogging.None(),
                       save_everystep=false,appxsol=[test_sol, test_sol],maxiters=Int(1e5),numruns=10,
@@ -545,6 +549,7 @@ setups = [
             Dict(:alg=>Rodas5P()),
             Dict(:alg=>QNDF()),
             Dict(:alg=>NordsieckBDF()),
+            Dict(:alg=>lsoda(), :prob_choice=>2),
             Dict(:alg=>radau(), :prob_choice=>2),
             Dict(:alg=>seulex(), :prob_choice=>2),
             Dict(:alg=>ImplicitEulerExtrapolation(min_order = 5, init_order = 3,threading = OrdinaryDiffEqCore.PolyesterThreads())),
@@ -555,7 +560,7 @@ setups = [
             Dict(:alg=>ImplicitHairerWannerExtrapolation(threading = false)),
             ]
 
-solnames = ["CVODE_BDF","KenCarp4","Rodas4","Rodas5P","QNDF","NordsieckBDF","radau","seulex","ImplEulerExtpl (threaded)", "ImplEulerExtpl (non-threaded)",
+solnames = ["CVODE_BDF","KenCarp4","Rodas4","Rodas5P","QNDF","NordsieckBDF","lsoda","radau","seulex","ImplEulerExtpl (threaded)", "ImplEulerExtpl (non-threaded)",
             "ImplEulerBaryExtpl (threaded)","ImplEulerBaryExtpl (non-threaded)","ImplHWExtpl (threaded)","ImplHWExtpl (non-threaded)"]
 
 wp = WorkPrecisionSet(probs,abstols,reltols,setups; verbose=SciMLLogging.None(),
