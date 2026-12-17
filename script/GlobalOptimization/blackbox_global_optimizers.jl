@@ -1,5 +1,6 @@
 
 using BlackBoxOptimizationBenchmarking, Plots, Optimization, Memoize, Statistics
+import ForwardDiff
 import BlackBoxOptimizationBenchmarking: Chain, BenchmarkSetup, BenchmarkResults,
     BBOBFunction, FunctionCallsCounter, solve_problem, pinit, compute_CI
 const BBOB = BlackBoxOptimizationBenchmarking
