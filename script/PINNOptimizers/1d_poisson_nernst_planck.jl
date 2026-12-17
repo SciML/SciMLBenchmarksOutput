@@ -1,7 +1,25 @@
 
-using NeuralPDE, ModelingToolkit, Optimization, OptimizationOptimJL
+using NeuralPDE, Integrals, ModelingToolkit, Optimization, OptimizationOptimJL
 using Lux, Plots, OptimizationOptimisers
-import ModelingToolkit: Interval, infimum, supremum
+import DomainSets: Interval, infimum, supremum
+import Zygote
+using ADTypes: AutoZygote
+using SymbolicIndexingInterface: getp
+using CUDA, LuxCUDA
+
+@assert CUDA.functional() "This benchmark requires a functional CUDA GPU"
+println("GPU: ", CUDA.name(CUDA.device()))
+# Plain `gpu_device()` converts to Float32, which ruins the finite-difference derivatives
+const gpud = gpu_device(Float64)
+
+# Move the network parameters, collocation points and quadrature weights to the GPU
+function to_gpu(prob)
+    data = Pair[]
+    for block in pinn_metadata(prob).blocks, key in (block.xs, block.w)
+        key === nothing || push!(data, key => gpud(getp(prob, key)(prob)))
+    end
+    return remake(prob; u0 = gpud(prob.u0), p = data)
+end
 
 
 t_ref = 1.0       # s
@@ -46,7 +64,7 @@ dx = 0.01 # non-dim
 
 
 function solve(opt)
-    strategy = QuadratureTraining()
+    strategy = QuadratureTraining(quadrature_alg = GaussLegendre(n = 20))
 
     @parameters t, x
     @variables Phi(..), Na(..), Cl(..)
@@ -110,7 +128,7 @@ function solve(opt)
     discretization = PhysicsInformedNN([chain1, chain2, chain3], strategy)
 
     indvars = [t, x]   #physically independent variables
-    depvars = [Phi, Na, Cl]       #dependent (target) variable
+    depvars = [Phi(t, x), Na(t, x), Cl(t, x)]       #dependent (target) variable
 
     loss = []
     initial_time = 0
@@ -128,11 +146,11 @@ function solve(opt)
     end
 
     @named pde_system = PDESystem(eqs, bcs, domains, indvars, depvars)
-    prob = discretize(pde_system, discretization)
+    prob = to_gpu(discretize(pde_system, discretization; adtype = AutoZygote()))
 
     if opt == "both"
         res = Optimization.solve(prob, ADAM(); callback = cb, maxiters = 50)
-        prob = remake(prob, u0 = res.minimizer)
+        prob = remake(prob, u0 = res.original_sol.u)
         res = Optimization.solve(prob, BFGS(); callback = cb, maxiters = 150)
     else
         res = Optimization.solve(prob, opt; callback = cb, maxiters = 200)
