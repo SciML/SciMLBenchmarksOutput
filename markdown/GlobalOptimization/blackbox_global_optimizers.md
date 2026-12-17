@@ -4,7 +4,7 @@ title: "Black-Box Global Optimizer Benchmarks"
 ---
 
 
-In this benchmark we will run the [BlackboxGlobalOptimization.jl](https://github.com/jonathanBieler/BlackBoxOptimizationBenchmarking.jl)
+In this benchmark we will run the [BlackBoxOptimizationBenchmarking.jl](https://github.com/jonathanBieler/BlackBoxOptimizationBenchmarking.jl)
 benchmarks, a set of global optimization benchmarks on the [Optimization.jl](https://github.com/SciML/Optimization.jl)
 interface that test a wide variety of behaviors. This tests both iterations and wall-clock
 time vs accuracy, i.e. for a given budget (in iterations or time), what percentage of
@@ -15,6 +15,7 @@ are the most efficient at finding difficult global optima.
 
 ```julia
 using BlackBoxOptimizationBenchmarking, Plots, Optimization, Memoize, Statistics
+import ForwardDiff
 import BlackBoxOptimizationBenchmarking: Chain, BenchmarkSetup, BenchmarkResults,
     BBOBFunction, FunctionCallsCounter, solve_problem, pinit, compute_CI
 const BBOB = BlackBoxOptimizationBenchmarking
@@ -222,8 +223,8 @@ plot(b)
 ```
 
 ```
-38.489459 seconds (135.07 M allocations: 6.477 GiB, 4.88% gc time, 83.32% 
-compilation time: 3% of which was recompilation)
+19.635527 seconds (181.41 M allocations: 8.829 GiB, 5.14% gc time, 79.82% 
+compilation time: 4% of which was recompilation)
 ```
 
 
@@ -283,39 +284,39 @@ results
  BenchmarkResults :
 Run length : [10, 14, 19, 26, 36, 49, 67, 92, 127, 174  …  5736, 7880, 1082
 6, 14874, 20434, 28072, 38566, 52983, 72790, 100000]
-Success rate : [0.00375, 0.0075, 0.00875, 0.005, 0.01, 0.01, 0.02625, 0.035
-, 0.045, 0.0475  …  0.54375, 0.53, 0.55625, 0.53875, 0.5475, 0.545, 0.55125
-, 0.5575, 0.5475, 0.5475]
+Success rate : [0.0075, 0.01, 0.01375, 0.00875, 0.01375, 0.0175, 0.02625, 0
+.025, 0.0425, 0.04625  …  0.53375, 0.545, 0.55, 0.54625, 0.54875, 0.54625, 
+0.55125, 0.54, 0.5475, 0.54375]
  BenchmarkResults :
 Run length : [10, 14, 19, 26, 36, 49, 67, 92, 127, 174  …  5736, 7880, 1082
 6, 14874, 20434, 28072, 38566, 52983, 72790, 100000]
-Success rate : [0.0175, 0.03, 0.0375, 0.04625, 0.0475, 0.05, 0.0725, 0.1237
-5, 0.20125, 0.26375  …  0.5875, 0.60875, 0.60875, 0.59125, 0.5825, 0.6025, 
-0.6125, 0.605, 0.60625, 0.59875]
+Success rate : [0.01875, 0.0275, 0.04, 0.04875, 0.0475, 0.05, 0.07, 0.13, 0
+.20625, 0.26625  …  0.57875, 0.58875, 0.6, 0.6175, 0.60625, 0.6025, 0.60375
+, 0.5975, 0.595, 0.62]
  BenchmarkResults :
 Run length : [10, 14, 19, 26, 36, 49, 67, 92, 127, 174  …  5736, 7880, 1082
 6, 14874, 20434, 28072, 38566, 52983, 72790, 100000]
-Success rate : [0.02, 0.0325, 0.0325, 0.045, 0.05125, 0.0575, 0.10375, 0.15
-5, 0.23625, 0.38  …  0.5375, 0.55125, 0.5425, 0.54875, 0.53625, 0.545, 0.54
-125, 0.53875, 0.54, 0.54375]
+Success rate : [0.0125, 0.0275, 0.04, 0.03875, 0.0525, 0.06, 0.095, 0.14375
+, 0.24375, 0.3675  …  0.55, 0.54125, 0.5525, 0.54125, 0.55625, 0.54875, 0.5
+5, 0.54125, 0.5475, 0.53875]
  BenchmarkResults :
 Run length : [10, 14, 19, 26, 36, 49, 67, 92, 127, 174  …  5736, 7880, 1082
 6, 14874, 20434, 28072, 38566, 52983, 72790, 100000]
-Success rate : [0.00375, 0.0075, 0.0025, 0.01, 0.01125, 0.01625, 0.025, 0.0
-4, 0.04875, 0.0525  …  0.735, 0.81625, 0.84875, 0.91875, 0.94625, 0.9775, 0
-.99, 0.99875, 1.0, 0.99875]
+Success rate : [0.00375, 0.00125, 0.01, 0.01, 0.0125, 0.02625, 0.02875, 0.0
+3625, 0.04625, 0.04875  …  0.735, 0.8025, 0.87125, 0.91375, 0.95125, 0.9837
+5, 0.995, 0.9975, 0.9975, 0.99875]
  BenchmarkResults :
 Run length : [10, 14, 19, 26, 36, 49, 67, 92, 127, 174  …  5736, 7880, 1082
 6, 14874, 20434, 28072, 38566, 52983, 72790, 100000]
-Success rate : [0.0025, 0.00375, 0.00375, 0.0125, 0.01375, 0.015, 0.03, 0.0
-4, 0.04375, 0.04875  …  0.76375, 0.83125, 0.91375, 0.9575, 0.9725, 0.97125,
- 0.97, 0.97, 0.96625, 0.9575]
+Success rate : [0.00375, 0.005, 0.00625, 0.0075, 0.0125, 0.02625, 0.03625, 
+0.03375, 0.045, 0.0525  …  0.7575, 0.8275, 0.905, 0.96375, 0.97875, 0.965, 
+0.97375, 0.97125, 0.96, 0.97125]
  BenchmarkResults :
 Run length : [10, 14, 19, 26, 36, 49, 67, 92, 127, 174  …  5736, 7880, 1082
 6, 14874, 20434, 28072, 38566, 52983, 72790, 100000]
-Success rate : [0.00625, 0.0025, 0.0075, 0.0025, 0.01375, 0.0225, 0.03375, 
-0.03875, 0.0475, 0.0475  …  0.68625, 0.775, 0.79375, 0.84125, 0.9, 0.9475, 
-0.94125, 0.9525, 0.95625, 0.96625]
+Success rate : [0.0025, 0.00375, 0.01125, 0.0025, 0.005, 0.0175, 0.03125, 0
+.0375, 0.04125, 0.0475  …  0.67125, 0.745, 0.78375, 0.84875, 0.89875, 0.931
+25, 0.94125, 0.9525, 0.96375, 0.96375]
  BenchmarkResults :
 Run length : [10, 14, 19, 26, 36, 49, 67, 92, 127, 174  …  5736, 7880, 1082
 6, 14874, 20434, 28072, 38566, 52983, 72790, 100000]
@@ -324,14 +325,14 @@ Success rate : [0.0, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05
  BenchmarkResults :
 Run length : [10, 14, 19, 26, 36, 49, 67, 92, 127, 174  …  5736, 7880, 1082
 6, 14874, 20434, 28072, 38566, 52983, 72790, 100000]
-Success rate : [0.0025, 0.0025, 0.00625, 0.01, 0.00875, 0.015, 0.01875, 0.0
-275, 0.04, 0.05  …  0.55125, 0.58875, 0.59875, 0.62, 0.61625, 0.63, 0.635, 
-0.6425, 0.66125, 0.6425]
+Success rate : [0.00125, 0.0025, 0.00125, 0.0025, 0.005, 0.005, 0.015, 0.02
+125, 0.0375, 0.04875  …  0.5725, 0.585, 0.61, 0.62625, 0.62625, 0.63875, 0.
+63625, 0.64375, 0.64625, 0.66]
  BenchmarkResults :
 Run length : [10, 14, 19, 26, 36, 49, 67, 92, 127, 174  …  5736, 7880, 1082
 6, 14874, 20434, 28072, 38566, 52983, 72790, 100000]
-Success rate : [0.04125, 0.05, 0.05, 0.05, 0.05, 0.05, 0.1, 0.1, 0.1, 0.1  
-…  0.5, 0.55, 0.55, 0.55, 0.55, 0.55, 0.55, 0.55, 0.55, 0.55]
+Success rate : [0.0425, 0.05, 0.05, 0.05, 0.05, 0.05, 0.1, 0.1, 0.1, 0.1  …
+  0.5, 0.55, 0.55, 0.55, 0.55, 0.55, 0.55, 0.55, 0.55, 0.55]
  BenchmarkResults :
 Run length : [10, 14, 19, 26, 36, 49, 67, 92, 127, 174  …  5736, 7880, 1082
 6, 14874, 20434, 28072, 38566, 52983, 72790, 100000]
@@ -340,15 +341,15 @@ Success rate : [0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25
  BenchmarkResults :
 Run length : [10, 14, 19, 26, 36, 49, 67, 92, 127, 174  …  5736, 7880, 1082
 6, 14874, 20434, 28072, 38566, 52983, 72790, 100000]
-Success rate : [0.00125, 0.00125, 0.0, 0.0, 0.00125, 0.0025, 0.00625, 0.013
-75, 0.025, 0.03875  …  0.53375, 0.5375, 0.53375, 0.55, 0.54875, 0.5475, 0.5
-4125, 0.5325, 0.53375, 0.55]
+Success rate : [0.0, 0.0, 0.0, 0.0, 0.00625, 0.00375, 0.00625, 0.0175, 0.02
+75, 0.0375  …  0.5275, 0.54, 0.54125, 0.54875, 0.54, 0.54625, 0.54, 0.54125
+, 0.545, 0.54125]
  BenchmarkResults :
 Run length : [10, 14, 19, 26, 36, 49, 67, 92, 127, 174  …  5736, 7880, 1082
 6, 14874, 20434, 28072, 38566, 52983, 72790, 100000]
-Success rate : [0.00125, 0.0, 0.0, 0.00125, 0.005, 0.00375, 0.01125, 0.02, 
-0.02875, 0.03625  …  0.54125, 0.5475, 0.54875, 0.54625, 0.54875, 0.545, 0.5
-525, 0.53, 0.54375, 0.56125]
+Success rate : [0.0, 0.0, 0.0, 0.0, 0.00125, 0.00625, 0.01, 0.01125, 0.0175
+, 0.035  …  0.53125, 0.53625, 0.54375, 0.55, 0.545, 0.55375, 0.54375, 0.535
+, 0.5425, 0.5525]
  BenchmarkResults :
 Run length : [10, 14, 19, 26, 36, 49, 67, 92, 127, 174  …  5736, 7880, 1082
 6, 14874, 20434, 28072, 38566, 52983, 72790, 100000]
@@ -357,9 +358,9 @@ Success rate : [0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05
  BenchmarkResults :
 Run length : [10, 14, 19, 26, 36, 49, 67, 92, 127, 174  …  5736, 7880, 1082
 6, 14874, 20434, 28072, 38566, 52983, 72790, 100000]
-Success rate : [0.39125, 0.395, 0.4275, 0.41125, 0.45875, 0.4725, 0.46125, 
-0.45875, 0.49125, 0.48875  …  0.7025, 0.71125, 0.725, 0.7075, 0.71, 0.6875,
- 0.6925, 0.68375, 0.6975, 0.71125]
+Success rate : [0.39875, 0.3925, 0.41125, 0.42, 0.44625, 0.45, 0.45875, 0.4
+65, 0.47125, 0.48125  …  0.71125, 0.71625, 0.7125, 0.68875, 0.71375, 0.7025
+, 0.7, 0.70375, 0.69, 0.69375]
  BenchmarkResults :
 Run length : [10, 14, 19, 26, 36, 49, 67, 92, 127, 174  …  5736, 7880, 1082
 6, 14874, 20434, 28072, 38566, 52983, 72790, 100000]
@@ -368,32 +369,32 @@ Success rate : [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5  …  0.55,
  BenchmarkResults :
 Run length : [10, 14, 19, 26, 36, 49, 67, 92, 127, 174  …  5736, 7880, 1082
 6, 14874, 20434, 28072, 38566, 52983, 72790, 100000]
-Success rate : [0.05, 0.05, 0.05, 0.05, 0.0525, 0.05625, 0.12875, 0.25875, 
-0.34125, 0.3875  …  0.6775, 0.68875, 0.69375, 0.695, 0.695, 0.69125, 0.6762
-5, 0.69375, 0.69125, 0.7025]
+Success rate : [0.05, 0.05, 0.05, 0.05, 0.05, 0.07125, 0.13625, 0.2575, 0.3
+4625, 0.37625  …  0.695, 0.6925, 0.69625, 0.69875, 0.7275, 0.695, 0.695, 0.
+6875, 0.70375, 0.6975]
  BenchmarkResults :
 Run length : [10, 14, 19, 26, 36, 49, 67, 92, 127, 174  …  5736, 7880, 1082
 6, 14874, 20434, 28072, 38566, 52983, 72790, 100000]
-Success rate : [0.0, 0.0, 0.00125, 0.0, 0.00375, 0.0075, 0.00875, 0.01375, 
-0.0225, 0.02625  …  0.53, 0.545, 0.5475, 0.53625, 0.55875, 0.54875, 0.54875
-, 0.54125, 0.545, 0.55]
+Success rate : [0.0, 0.0, 0.0, 0.0, 0.0025, 0.00375, 0.0075, 0.01, 0.02875,
+ 0.03875  …  0.54625, 0.54875, 0.5475, 0.54875, 0.54625, 0.5475, 0.54625, 0
+.54875, 0.54375, 0.55375]
  BenchmarkResults :
 Run length : [10, 14, 19, 26, 36, 49, 67, 92, 127, 174  …  5736, 7880, 1082
 6, 14874, 20434, 28072, 38566, 52983, 72790, 100000]
 Success rate : [0.045, 0.05, 0.05, 0.05, 0.05, 0.05, 0.1, 0.1, 0.1, 0.1  … 
- 0.45, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5]
+ 0.5, 0.55, 0.55, 0.55, 0.55, 0.55, 0.55, 0.55, 0.55, 0.55]
  BenchmarkResults :
 Run length : [10, 14, 19, 26, 36, 49, 67, 92, 127, 174  …  5736, 7880, 1082
 6, 14874, 20434, 28072, 38566, 52983, 72790, 100000]
-Success rate : [0.00375, 0.00125, 0.0025, 0.0075, 0.0125, 0.03875, 0.0475, 
-0.0475, 0.05, 0.05125  …  0.77625, 0.7775, 0.78125, 0.7825, 0.7875, 0.7975,
- 0.77, 0.7825, 0.79875, 0.77]
+Success rate : [0.0, 0.00125, 0.0, 0.005, 0.00875, 0.03625, 0.04375, 0.0475
+, 0.05, 0.05  …  0.7725, 0.765, 0.7725, 0.7975, 0.78375, 0.77625, 0.7975, 0
+.785, 0.79375, 0.78125]
  BenchmarkResults :
 Run length : [10, 14, 19, 26, 36, 49, 67, 92, 127, 174  …  5736, 7880, 1082
 6, 14874, 20434, 28072, 38566, 52983, 72790, 100000]
-Success rate : [0.00375, 0.00625, 0.01625, 0.01875, 0.0275, 0.0425, 0.0475,
- 0.04875, 0.05, 0.05125  …  0.63375, 0.70875, 0.72875, 0.7425, 0.79625, 0.7
-75, 0.77125, 0.78, 0.77625, 0.78]
+Success rate : [0.005, 0.00625, 0.01875, 0.0175, 0.03, 0.04, 0.0475, 0.05, 
+0.05, 0.05375  …  0.63625, 0.67, 0.7375, 0.735, 0.7875, 0.7925, 0.77125, 0.
+80375, 0.775, 0.78625]
 ```
 
 
@@ -566,15 +567,15 @@ Build Info:
   Official https://julialang.org release
 Platform Info:
   OS: Linux (x86_64-linux-gnu)
-  CPU: 128 × AMD EPYC 7502 32-Core Processor
+  CPU: 28 × AMD Ryzen 9 5950X 16-Core Processor
   WORD_SIZE: 64
-  LLVM: libLLVM-18.1.7 (ORCJIT, znver2)
+  LLVM: libLLVM-18.1.7 (ORCJIT, znver3)
   GC: Built with stock GC
-Threads: 128 default, 1 interactive, 128 GC (on 128 virtual cores)
+Threads: 28 default, 1 interactive, 28 GC (on 28 virtual cores)
 Environment:
   JULIA_CONDAPKG_BACKEND = Null
   JULIA_LOAD_PATH = @:@stdlib
-  JULIA_PYTHONCALL_EXE = /home/crackauc/.cache/sciml-benchmarks/globalopt-python/bin/python
+  JULIA_PYTHONCALL_EXE = /home/fleet/.cache/sciml-benchmarks/globalopt-python/bin/python
   JULIA_NUM_THREADS = auto
 
 ```
@@ -582,46 +583,48 @@ Environment:
 Package Information:
 
 ```
-Status `~/github-runners/amdci3-1/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/GlobalOptimization/Project.toml`
-  [4552ee2b] BlackBoxOptimizationBenchmarking v2.0.1
+Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/GlobalOptimization/Project.toml`
+  [4552ee2b] BlackBoxOptimizationBenchmarking v2.1.0
+⌃ [f6369f11] ForwardDiff v1.5.0
   [c03570c3] Memoize v0.4.4
-⌃ [7f7a1694] Optimization v5.4.0
-⌃ [3e6eede4] OptimizationBBO v0.4.5
-⌃ [cb963754] OptimizationEvolutionary v0.4.6
-⌃ [3aafef2f] OptimizationMetaheuristics v0.3.4
-⌃ [4e6fcdb7] OptimizationNLopt v0.3.8
-⌃ [2cab0595] OptimizationNOMAD v0.3.4
-⌃ [36348300] OptimizationOptimJL v0.4.8
-⌃ [42dfb2eb] OptimizationOptimisers v0.3.15
-⌃ [72f8369c] OptimizationPRIMA v0.3.4
-⌃ [fb0822aa] OptimizationPyCMA v1.2.0
-⌃ [cce07bd8] OptimizationSciPy v0.4.5
-  [91a5bcdd] Plots v1.41.7
-  [31c91b34] SciMLBenchmarks v0.2.1 [loaded: `/home/crackauc/github-runners/amdci3-1/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/src/SciMLBenchmarks.jl` (v0.2.1) expected `/home/crackauc/.julia/packages/SciMLBenchmarks/ceJyd/src/SciMLBenchmarks.jl` (v0.2.1)]
+  [7f7a1694] Optimization v5.9.1
+⌃ [3e6eede4] OptimizationBBO v0.4.13
+⌃ [cb963754] OptimizationEvolutionary v0.4.16
+⌃ [3aafef2f] OptimizationMetaheuristics v0.3.14
+⌃ [4e6fcdb7] OptimizationNLopt v0.3.20
+⌃ [2cab0595] OptimizationNOMAD v0.3.12
+⌃ [36348300] OptimizationOptimJL v0.4.23
+⌃ [42dfb2eb] OptimizationOptimisers v0.3.26
+⌃ [72f8369c] OptimizationPRIMA v0.3.13
+⌃ [fb0822aa] OptimizationPyCMA v1.4.1
+⌃ [cce07bd8] OptimizationSciPy v0.4.12
+⌃ [91a5bcdd] Plots v1.41.8
+⌃ [0bca4576] SciMLBase v3.58.0
+⌃ [31c91b34] SciMLBenchmarks v0.2.1
 Info Packages marked with ⌃ have new versions available and may be upgradable.
 ```
 
 And the full manifest:
 
 ```
-Status `~/github-runners/amdci3-1/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/GlobalOptimization/Manifest.toml`
-  [47edcb42] ADTypes v1.24.0
+Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/GlobalOptimization/Manifest.toml`
+⌃ [47edcb42] ADTypes v1.24.0
   [14f7f29c] AMD v0.5.4
   [1520ce14] AbstractTrees v0.4.5
-  [7d9f7c33] Accessors v0.1.45
-  [79e6a3ab] Adapt v4.7.1
+  [7d9f7c33] Accessors v0.1.46
+⌃ [79e6a3ab] Adapt v4.8.0
   [66dad0bd] AliasTables v1.1.3
-  [4fba245c] ArrayInterface v7.30.2
-  [a134a8b2] BlackBoxOptim v0.6.12
-  [4552ee2b] BlackBoxOptimizationBenchmarking v2.0.1
-  [fa961155] CEnum v0.5.0
-  [d360d2e6] ChainRulesCore v1.26.1
+⌃ [4fba245c] ArrayInterface v7.30.2
+⌃ [a134a8b2] BlackBoxOptim v0.6.12
+  [4552ee2b] BlackBoxOptimizationBenchmarking v2.1.0
+⌅ [fa961155] CEnum v0.5.0
+⌃ [d360d2e6] ChainRulesCore v1.26.8
   [523fee87] CodecBzip2 v0.8.5
   [944b1d66] CodecZlib v0.7.9
-  [35d6a980] ColorSchemes v3.31.0
-  [3da002f7] ColorTypes v0.12.1
-  [c3611d14] ColorVectorSpace v0.11.0
-  [5ae59095] Colors v0.13.1
+  [35d6a980] ColorSchemes v3.32.0
+  [3da002f7] ColorTypes v0.12.5
+  [c3611d14] ColorVectorSpace v0.11.3
+  [5ae59095] Colors v0.13.4
   [861a8166] Combinatorics v1.1.0
   [38540f10] CommonSolve v0.2.14
   [bbf7d656] CommonSubexpressions v0.3.1
@@ -629,183 +632,181 @@ Status `~/github-runners/amdci3-1/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/be
   [a33af91c] CompositionsBase v0.1.2
 ⌃ [992eb4ea] CondaPkg v0.2.33
   [88cd18e8] ConsoleProgressMonitor v0.1.2
-  [187b0558] ConstructionBase v1.6.0
+  [187b0558] ConstructionBase v1.6.1
   [d38c429a] Contour v0.6.3
   [9a962f9c] DataAPI v1.16.0
-  [864edb3b] DataStructures v0.19.6
+  [864edb3b] DataStructures v0.19.7
   [e2d170a0] DataValueInterfaces v1.0.0
   [8bb1440f] DelimitedFiles v1.9.1
   [163ba53b] DiffResults v1.1.0
-  [b552c78f] DiffRules v1.16.0
-  [a0c0ee7d] DifferentiationInterface v0.7.21
+⌃ [b552c78f] DiffRules v1.18.0
+  [a0c0ee7d] DifferentiationInterface v0.7.22
   [b4f34e82] Distances v0.10.12
-  [31c24e10] Distributions v0.25.131
-  [ffbed154] DocStringExtensions v0.9.5
+⌃ [31c24e10] Distributions v0.25.135
+⌅ [ffbed154] DocStringExtensions v0.9.5
   [4e289a0a] EnumX v1.0.7
-⌅ [86b6b26d] Evolutionary v0.11.1
+  [86b6b26d] Evolutionary v0.12.3
   [e2ba6199] ExprTools v0.1.11
-  [55351af7] ExproniconLite v0.10.14
-  [c87230d0] FFMPEG v0.4.5
+  [c87230d0] FFMPEG v0.4.6
   [9aa1b823] FastClosures v0.3.2
-  [1a297f60] FillArrays v1.17.0
+  [1a297f60] FillArrays v1.19.0
+  [64ca27bc] FindFirstFunctions v3.4.1
   [6a86dc24] FiniteDiff v2.33.0
-⌅ [53c48c17] FixedPointNumbers v0.8.6
+⌃ [53c48c17] FixedPointNumbers v0.8.6
   [1fa38f19] Format v1.3.7
-  [f6369f11] ForwardDiff v1.4.6
+⌃ [f6369f11] ForwardDiff v1.5.0
   [069b7b12] FunctionWrappers v1.1.3
   [77dc65aa] FunctionWrappersWrappers v1.13.0
-  [d9f16b24] Functors v0.5.3
-  [46192b85] GPUArraysCore v0.2.0
-  [28b8d3ca] GR v0.73.27
-  [a0844989] Gamma v1.2.0
+  [d9f16b24] Functors v0.5.5
+  [46192b85] GPUArraysCore v0.2.2
+⌃ [28b8d3ca] GR v0.73.27
+⌃ [a0844989] Gamma v1.2.1
 ⌅ [eafb193a] Highlights v0.5.3
-  [34004b35] HypergeometricFunctions v0.3.30
-  [3587e190] InverseFunctions v0.1.17
-  [92d709cd] IrrationalConstants v0.2.6
+  [34004b35] HypergeometricFunctions v0.3.31
+  [3587e190] InverseFunctions v0.1.18
+  [92d709cd] IrrationalConstants v0.2.7
   [82899510] IteratorInterfaceExtensions v1.0.0
   [1019f520] JLFzf v0.1.11
   [692b3bcd] JLLWrappers v1.8.0
 ⌅ [358108f5] JMcDM v0.7.24
 ⌅ [682c06a0] JSON v0.21.4
-  [0f8b85d8] JSON3 v1.14.3
-  [ae98c720] Jieko v0.2.1
-  [ba0b0d4f] Krylov v0.10.10
+  [0f8b85d8] JSON3 v1.14.4
+⌃ [ba0b0d4f] Krylov v0.10.12
   [40e66cde] LDLFactorizations v0.10.2
   [b964fa9f] LaTeXStrings v1.4.1
-  [23fbe1c1] Latexify v0.16.12
+⌅ [23fbe1c1] Latexify v0.16.12
   [1d6d02ad] LeftChildRightSiblingTrees v0.3.0
-⌃ [d3d80556] LineSearches v7.5.1
-  [5c8ed15e] LinearOperators v2.14.3
-  [2ab3a3ac] LogExpFunctions v1.0.1
-  [e6f89c97] LoggingExtras v1.2.0
-  [1914dd2f] MacroTools v0.5.16
-  [b8f27783] MathOptInterface v1.53.0
+  [d3d80556] LineSearches v7.8.2
+⌃ [5c8ed15e] LinearOperators v2.14.3
+  [2ab3a3ac] LogExpFunctions v1.0.6
+⌃ [e6f89c97] LoggingExtras v1.2.0
+⌃ [1914dd2f] MacroTools v0.5.16
+⌃ [b8f27783] MathOptInterface v1.54.0
   [442fdcdd] Measures v0.3.3
   [c03570c3] Memoize v0.4.4
-  [bcdb8e00] Metaheuristics v3.5.0
+  [bcdb8e00] Metaheuristics v3.6.1
   [0b3b1443] MicroMamba v0.1.15
-  [e1d29d7a] Missings v1.2.0
-  [2e0e35c7] Moshi v0.3.12
-  [ffc61752] Mustache v1.0.21
-  [d8a4904e] MutableArithmetics v1.8.0
-⌅ [d41bc354] NLSolversBase v7.10.0
-  [76087f3c] NLopt v1.2.1
+  [e1d29d7a] Missings v1.2.1
+⌃ [ffc61752] Mustache v1.0.21
+  [d8a4904e] MutableArithmetics v1.9.5
+  [d41bc354] NLSolversBase v8.0.1
+⌃ [76087f3c] NLopt v1.2.1
 ⌅ [02130f1c] NOMAD v2.4.2
-  [77ba4419] NaNMath v1.1.4
-  [6fe1bfb0] OffsetArrays v1.17.0
-⌅ [429524aa] Optim v1.13.3
-  [3bd65402] Optimisers v0.4.9
-⌃ [7f7a1694] Optimization v5.4.0
-⌃ [3e6eede4] OptimizationBBO v0.4.5
-⌅ [bca83a33] OptimizationBase v4.2.0
-⌃ [cb963754] OptimizationEvolutionary v0.4.6
-⌃ [3aafef2f] OptimizationMetaheuristics v0.3.4
-⌃ [4e6fcdb7] OptimizationNLopt v0.3.8
-⌃ [2cab0595] OptimizationNOMAD v0.3.4
-⌃ [36348300] OptimizationOptimJL v0.4.8
-⌃ [42dfb2eb] OptimizationOptimisers v0.3.15
-⌃ [72f8369c] OptimizationPRIMA v0.3.4
-⌃ [fb0822aa] OptimizationPyCMA v1.2.0
-⌃ [cce07bd8] OptimizationSciPy v0.4.5
-  [bac558e1] OrderedCollections v2.0.1
+⌃ [77ba4419] NaNMath v1.1.5
+  [6fe1bfb0] OffsetArrays v1.18.0
+  [429524aa] Optim v2.3.2
+⌃ [3bd65402] Optimisers v0.4.11
+  [7f7a1694] Optimization v5.9.1
+⌃ [3e6eede4] OptimizationBBO v0.4.13
+⌃ [bca83a33] OptimizationBase v5.10.1
+⌃ [cb963754] OptimizationEvolutionary v0.4.16
+⌃ [3aafef2f] OptimizationMetaheuristics v0.3.14
+⌃ [4e6fcdb7] OptimizationNLopt v0.3.20
+⌃ [2cab0595] OptimizationNOMAD v0.3.12
+⌃ [36348300] OptimizationOptimJL v0.4.23
+⌃ [42dfb2eb] OptimizationOptimisers v0.3.26
+⌃ [72f8369c] OptimizationPRIMA v0.3.13
+⌃ [fb0822aa] OptimizationPyCMA v1.4.1
+⌃ [cce07bd8] OptimizationSciPy v0.4.12
+  [bac558e1] OrderedCollections v2.0.3
   [90014a1f] PDMats v0.11.41
   [0a7d04aa] PRIMA v0.2.4
-⌅ [69de0a69] Parsers v2.8.8
+⌅ [69de0a69] Parsers v2.8.11
   [fa939f87] Pidfile v1.3.0
   [ccf2f8ad] PlotThemes v3.3.0
-  [995b91a9] PlotUtils v1.5.0
-  [91a5bcdd] Plots v1.41.7
+  [995b91a9] PlotUtils v1.5.1
+⌃ [91a5bcdd] Plots v1.41.8
   [85a6dd25] PositiveFactorizations v0.2.4
-  [d236fae5] PreallocationTools v1.7.1
-  [aea7be01] PrecompileTools v1.3.4
-  [21216c6a] Preferences v1.6.0
+⌃ [d236fae5] PreallocationTools v1.7.1
+  [aea7be01] PrecompileTools v1.4.0
+  [21216c6a] Preferences v1.6.1
   [33c8b6b6] ProgressLogging v0.1.6
-  [92933f4c] ProgressMeter v1.11.0
+  [92933f4c] ProgressMeter v1.13.0
   [43287f4e] PtrArrays v1.4.0
-  [6099a3de] PythonCall v0.9.36
+⌃ [6099a3de] PythonCall v0.9.36
   [10f199a5] QPSReader v0.2.1
   [1fd47b50] QuadGK v2.11.3
-  [3cdcf5f2] RecipesBase v1.3.4
+  [3cdcf5f2] RecipesBase v1.4.0
   [01d81517] RecipesPipeline v0.6.12
-⌅ [731186ca] RecursiveArrayTools v3.54.0
+⌃ [731186ca] RecursiveArrayTools v4.5.6
   [189a3867] Reexport v1.2.2
   [05181044] RelocatableFolders v1.0.1
   [ae029012] Requires v1.3.1
   [79098fc4] Rmath v0.9.0
-  [f2b01f46] Roots v3.0.8
-  [7e49a35a] RuntimeGeneratedFunctions v0.5.26
-⌅ [0bca4576] SciMLBase v2.155.2
-  [31c91b34] SciMLBenchmarks v0.2.1 [loaded: `/home/crackauc/github-runners/amdci3-1/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/src/SciMLBenchmarks.jl` (v0.2.1) expected `/home/crackauc/.julia/packages/SciMLBenchmarks/ceJyd/src/SciMLBenchmarks.jl` (v0.2.1)]
-⌅ [a6db7da4] SciMLLogging v1.10.1
-  [c0aeaf25] SciMLOperators v1.30.1
+⌃ [f2b01f46] Roots v3.0.14
+  [7e49a35a] RuntimeGeneratedFunctions v0.5.27
+⌃ [0bca4576] SciMLBase v3.58.0
+⌃ [31c91b34] SciMLBenchmarks v0.2.1
+  [a6db7da4] SciMLLogging v2.1.0
+⌃ [c0aeaf25] SciMLOperators v1.30.4
   [431bcebd] SciMLPublic v1.3.0
-  [53ae85a6] SciMLStructures v1.10.5
+  [53ae85a6] SciMLStructures v1.10.6
   [6c6a2e73] Scratch v1.3.0
-  [eb7571c6] SearchSpaces v0.2.0
-  [efcf1570] Setfield v1.1.2
+  [eb7571c6] SearchSpaces v0.2.1
+  [efcf1570] Setfield v1.2.0
   [992d4aef] Showoff v1.1.1
   [66db9d55] SnoopPrecompile v1.0.3
   [a2af1166] SortingAlgorithms v1.2.3
-  [9f842d2f] SparseConnectivityTracer v1.2.3
-  [0a514795] SparseMatrixColorings v0.4.28
-  [276daf66] SpecialFunctions v2.9.0
+  [9f842d2f] SparseConnectivityTracer v1.2.5
+⌃ [0a514795] SparseMatrixColorings v0.4.29
+  [276daf66] SpecialFunctions v2.9.2
   [cae243ae] StackViews v0.1.2
-  [90137ffa] StaticArrays v1.9.22
-  [1e83bf80] StaticArraysCore v1.4.4
+⌃ [90137ffa] StaticArrays v1.9.25
+  [1e83bf80] StaticArraysCore v1.4.5
   [10745b16] Statistics v1.11.5
   [82ae8749] StatsAPI v1.8.0
-  [2913bbd2] StatsBase v0.34.13
-  [4c63d2b9] StatsFuns v2.2.1
+  [2913bbd2] StatsBase v0.34.14
+  [4c63d2b9] StatsFuns v2.3.1
   [69024149] StringEncodings v0.3.7
-  [856f2bd8] StructTypes v1.11.0
-  [2efcf032] SymbolicIndexingInterface v0.3.55
+  [856f2bd8] StructTypes v1.11.1
+⌃ [2efcf032] SymbolicIndexingInterface v0.3.56
   [3783bdb8] TableTraits v1.0.1
   [bd369af6] Tables v1.14.0
   [62fd8b95] TensorCore v0.1.1
   [5d786b92] TerminalLoggers v0.1.8
-⌅ [a759f4b9] TimerOutputs v0.5.29
+⌃ [a759f4b9] TimerOutputs v0.5.29
   [3bb67fe8] TranscodingStreams v0.11.3
-  [6dd1b50a] Tulip v0.9.8
+  [6dd1b50a] Tulip v0.9.9
 ⌅ [c3b1956e] TypeUtils v1.14.0
   [3a884ed6] UnPack v1.0.2
   [1cfade01] UnicodeFun v0.4.1
   [e17b2a0c] UnsafePointers v1.0.0
   [41fe7b60] Unzip v0.2.0
   [44d3d7a6] Weave v0.10.12
-  [ddb6d928] YAML v0.4.17
-  [6e34b625] Bzip2_jll v1.0.9+0
-  [83423d85] Cairo_jll v1.18.7+0
+⌃ [ddb6d928] YAML v0.4.17
+⌃ [6e34b625] Bzip2_jll v1.0.9+0
+  [83423d85] Cairo_jll v1.18.8+1
   [ee1fde0b] Dbus_jll v1.16.2+0
   [2702e6a9] EpollShim_jll v0.0.20230411+1
-  [2e619515] Expat_jll v2.8.4+0
-⌅ [b22a6f82] FFMPEG_jll v8.1.2+0
-  [a3f928ae] Fontconfig_jll v2.17.1+0
-  [d7e528f0] FreeType2_jll v2.14.3+1
-  [559328eb] FriBidi_jll v1.0.17+0
+⌃ [2e619515] Expat_jll v2.10.0+0
+⌃ [b22a6f82] FFMPEG_jll v9.0.2+0
+  [a3f928ae] Fontconfig_jll v2.18.4+0
+  [d7e528f0] FreeType2_jll v2.15.0+0
+  [559328eb] FriBidi_jll v1.0.19+0
   [0656b61e] GLFW_jll v3.5.1+0
-  [d2c73de3] GR_jll v0.73.27+0
+⌅ [d2c73de3] GR_jll v0.73.27+0
 ⌅ [b0724c58] GettextRuntime_jll v0.22.4+0
-  [61579ee1] Ghostscript_jll v9.55.1+0
-  [7746bdde] Glib_jll v2.88.3+0
+⌅ [61579ee1] Ghostscript_jll v9.55.1+0
+⌃ [7746bdde] Glib_jll v2.90.1+0
   [3b182d85] Graphite2_jll v1.3.16+0
-  [2e76f6c2] HarfBuzz_jll v100.14004.0+0
-  [aacddb02] JpegTurbo_jll v3.2.0+1
-  [c1c5ebd0] LAME_jll v3.100.3+0
-  [88015f11] LERC_jll v4.2.0+0
+⌃ [2e76f6c2] HarfBuzz_jll v100.15001.0+0
+  [aacddb02] JpegTurbo_jll v3.2.1+0
+⌃ [c1c5ebd0] LAME_jll v3.100.3+0
+⌃ [88015f11] LERC_jll v4.3.0+0
   [1d63c593] LLVMOpenMP_jll v23.1.1+0
 ⌅ [e9f186c6] Libffi_jll v3.4.7+0
-  [7e76a0d4] Libglvnd_jll v1.7.1+1
-  [94ce4f54] Libiconv_jll v1.18.0+0
-  [4b2f31a3] Libmount_jll v2.42.0+0
+⌃ [7e76a0d4] Libglvnd_jll v1.7.1+1
+⌃ [94ce4f54] Libiconv_jll v1.18.0+0
+  [4b2f31a3] Libmount_jll v2.42.4+0
   [89763e89] Libtiff_jll v4.7.3+0
-  [38a345b3] Libuuid_jll v2.42.0+0
+  [38a345b3] Libuuid_jll v2.42.4+0
   [079eb43e] NLopt_jll v2.11.0+0
 ⌅ [2fc7fd02] NOMAD_jll v4.3.1+0
   [e7412a2a] Ogg_jll v1.3.6+0
   [efe28fd5] OpenSpecFun_jll v0.5.6+0
   [91d4177d] Opus_jll v1.6.1+0
-  [eead6e0c] PRIMA_jll v0.7.1+0
-  [36c8627f] Pango_jll v1.58.2+0
+  [eead6e0c] PRIMA_jll v0.7.2+0
+⌃ [36c8627f] Pango_jll v1.58.2+0
   [30392449] Pixman_jll v0.46.4+0
   [c0090381] Qt6Base_jll v6.10.2+2
   [629bc702] Qt6Declarative_jll v6.10.2+2
@@ -815,20 +816,20 @@ Status `~/github-runners/amdci3-1/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/be
   [f50d1b31] Rmath_jll v0.5.2+0
   [a44049a8] Vulkan_Loader_jll v1.3.243+0
   [a2964d1f] Wayland_jll v1.24.0+0
-  [ffd25f8a] XZ_jll v5.8.4+0
+⌃ [ffd25f8a] XZ_jll v5.8.4+0
   [f67eecfb] Xorg_libICE_jll v1.1.2+0
   [c834827a] Xorg_libSM_jll v1.2.6+0
-  [4f6342f7] Xorg_libX11_jll v1.8.13+0
+⌃ [4f6342f7] Xorg_libX11_jll v1.8.14+0
   [0c0b7dd1] Xorg_libXau_jll v1.0.13+0
-  [935fb764] Xorg_libXcursor_jll v1.2.4+0
+⌃ [935fb764] Xorg_libXcursor_jll v1.2.4+0
   [a3789734] Xorg_libXdmcp_jll v1.1.6+0
   [1082639a] Xorg_libXext_jll v1.3.8+0
   [d091e8ba] Xorg_libXfixes_jll v6.0.2+0
-  [a51aa0fd] Xorg_libXi_jll v1.8.4+0
+  [a51aa0fd] Xorg_libXi_jll v1.8.5+0
   [d1454406] Xorg_libXinerama_jll v1.1.7+0
   [ec84b674] Xorg_libXrandr_jll v1.5.6+0
-  [ea2f1a96] Xorg_libXrender_jll v0.9.12+0
-  [a65dc6b1] Xorg_libpciaccess_jll v0.19.0+0
+  [ea2f1a96] Xorg_libXrender_jll v0.9.13+0
+⌃ [a65dc6b1] Xorg_libpciaccess_jll v0.19.0+0
   [c7cfdc94] Xorg_libxcb_jll v1.17.1+0
   [cc61e674] Xorg_libxkbfile_jll v1.2.0+0
   [e920d4aa] Xorg_xcb_util_cursor_jll v0.1.6+0
@@ -837,27 +838,27 @@ Status `~/github-runners/amdci3-1/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/be
   [975044d2] Xorg_xcb_util_keysyms_jll v0.4.1+0
   [0d47668e] Xorg_xcb_util_renderutil_jll v0.3.10+0
   [c22f9ab0] Xorg_xcb_util_wm_jll v0.4.2+0
-  [35661453] Xorg_xkbcomp_jll v1.4.7+0
-  [33bec58e] Xorg_xkeyboard_config_jll v2.47.0+2
+  [35661453] Xorg_xkbcomp_jll v1.5.0+0
+  [33bec58e] Xorg_xkeyboard_config_jll v2.48.0+0
   [c5fb5394] Xorg_xtrans_jll v1.6.0+0
-  [3161d3a3] Zstd_jll v1.5.7+1
+⌃ [3161d3a3] Zstd_jll v1.5.7+2
   [35ca27e7] eudev_jll v3.2.14+0
 ⌅ [214eeab7] fzf_jll v0.61.1+0
-  [a4ae2306] libaom_jll v3.14.1+0
+  [a4ae2306] libaom_jll v3.15.3+0
   [0ac62f75] libass_jll v0.17.5+0
   [1183f4f0] libdecor_jll v0.2.2+0
   [8e53e030] libdrm_jll v2.4.134+0
   [2db6ffa8] libevdev_jll v1.13.4+0
-  [f638f0a6] libfdk_aac_jll v2.0.4+0
-  [36db933b] libinput_jll v1.28.1+0
-  [b53b4c65] libpng_jll v1.6.58+0
-  [9a156e7d] libva_jll v2.23.0+0
+⌅ [f638f0a6] libfdk_aac_jll v2.0.4+0
+⌃ [36db933b] libinput_jll v1.28.1+0
+  [b53b4c65] libpng_jll v1.6.59+1
+  [9a156e7d] libva_jll v2.24.1+0
   [f27f6e37] libvorbis_jll v1.3.8+0
   [f8abcde7] micromamba_jll v2.3.1+0
   [009596ad] mtdev_jll v1.1.7+0
-  [4d7b5844] pixi_jll v0.76.2+0
+⌃ [4d7b5844] pixi_jll v0.76.2+0
 ⌅ [1270edf5] x264_jll v10164.0.1+0
-  [dfaa095f] x265_jll v4.1.0+0
+⌅ [dfaa095f] x265_jll v4.1.0+0
   [d8fb68d0] xkbcommon_jll v1.13.0+0
   [0dad84c5] ArgTools v1.1.2
   [56f22d72] Artifacts v1.11.0
