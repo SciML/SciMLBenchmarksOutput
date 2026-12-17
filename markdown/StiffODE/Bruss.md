@@ -802,10 +802,10 @@ Build Info:
   Official https://julialang.org/ release
 Platform Info:
   OS: Linux (x86_64-linux-gnu)
-  CPU: 28 × AMD Ryzen 9 5950X 16-Core Processor
+  CPU: 10 × AMD Ryzen 5 9600X 6-Core Processor
   WORD_SIZE: 64
-  LLVM: libLLVM-16.0.6 (ORCJIT, znver3)
-Threads: 28 default, 0 interactive, 14 GC (on 28 virtual cores)
+  LLVM: libLLVM-16.0.6 (ORCJIT, generic)
+Threads: 10 default, 0 interactive, 5 GC (on 10 virtual cores)
 Environment:
   JULIA_NUM_THREADS = auto
 
