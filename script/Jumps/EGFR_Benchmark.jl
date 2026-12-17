@@ -4,7 +4,6 @@ using JumpProcesses, Plots, StableRNGs, BenchmarkTools, ReactionNetworkImporters
 
 
 tf = 12.0
-rng = StableRNG(53124)
 algs = [NRM(), CCNRM(), DirectCR(), RSSACR()]
 egfr_net = complete(loadrxnetwork(BNGNetwork(), joinpath(@__DIR__, "Data/egfr_net.net")))
 egfr_u0 = Catalyst.get_u0_map(egfr_net)
@@ -22,7 +21,7 @@ end
 plot!(plt)
 
 
-function benchmark_and_bar_plot(model, end_time, algs)
+function benchmark_and_bar_plot(model, end_time, algs, rng)
     times = Vector{Float64}()
     alg_names = ["$s"[15:(end - 2)] for s in algs]
     u0 = Catalyst.get_u0_map(model)
@@ -34,15 +33,16 @@ function benchmark_and_bar_plot(model, end_time, algs)
         println("Benchmarking $alg_name")
         jprob = JumpProblem(
             model, u0, (0.0, end_time), parameters;
-            aggregator = alg, rng, save_positions = (false, false), u0_eltype = Int64
+            aggregator = alg, save_positions = (false, false), u0_eltype = Int64
         )
 
-        b = @benchmarkable solve($jprob; saveat = $end_time) samples=5 seconds=7200
+        alg_rng = copy(rng)
+        b = @benchmarkable solve($jprob; rng = $alg_rng, saveat = $end_time) samples=5 seconds=7200
         bm = run(b)
         push!(times, median(bm).time/1e9)
     end
 
-    bar(alg_names, times, xlabel = "Algorithm", ylabel = "Average Time (s)",
+    bar(alg_names, times, xlabel = "Algorithm", ylabel = "Median Time (s)",
         title = "SSA Runtime for EGFR network", legend = false)
 end
 
@@ -51,7 +51,7 @@ tf = 12.0
 rng = StableRNG(53124)
 algs = [NRM(), CCNRM(), DirectCR(), RSSACR()]
 
-plt = benchmark_and_bar_plot(egfr_net, tf, algs)
+plt = benchmark_and_bar_plot(egfr_net, tf, algs, rng)
 plt
 
 
