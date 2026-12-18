@@ -68,10 +68,11 @@ function g(resid, u, p)
 end
 
 function g_jacobian(J, u, p)
-    J[1, 1] = u[1]
-    J[1, 2] = u[2]
-    J[1, 3] = u[3]
-    J[1, 4] = u[4]
+    J[1, 1] = A * u[1]
+    J[1, 2] = A * u[2]
+    J[1, 3] = A * u[3] + 3 * B / sqrt(2) * (u[4]^2 - u[3]^2) +
+              D * u[3] * (u[3]^2 + u[4]^2)
+    J[1, 4] = u[4] * (A + 3 * sqrt(2) * B * u[3] + D * (u[3]^2 + u[4]^2))
     J[2:4, :] .= 0
 end
 
@@ -107,25 +108,27 @@ function compare(mode = :inplace, all = true, plt = nothing; tmax = 1e2)
     saveat = range(0.0, tmax; length = nsave)
     common = (; dense = false, saveat)
 
-    GC.gc()
+    # Energy is read from an untimed rerun whose saved points are accepted steps.
+    function timed_solve(p, alg; kw...)
+        GC.gc()
+        @time sol = solve(p, alg; common..., kw...)
+        @assert SciMLBase.successful_retcode(sol) && sol.t[end] == tmax
+        sol = solve(p, alg; common..., tstops = saveat, kw...)
+        @assert SciMLBase.successful_retcode(sol) && sol.t[end] == tmax
+        return sol
+    end
+
     (mode == :inplace && all) &&
-        @time sol1 = solve(prob, Vern9(), callback = cb, abstol = 1e-14, reltol = 1e-14;
-            common...)
-    GC.gc()
-    @time sol2 = solve(prob, KahanLi8(), dt = 1e-2, maxiters = 1e7; common...)
-    GC.gc()
-    @time sol3 = solve(prob, SofSpa10(), dt = 1e-2, maxiters = 1e7; common...)
-    GC.gc()
-    @time sol4 = solve(prob, Vern9(), abstol = 1e-14, reltol = 1e-14; common...)
-    GC.gc()
-    @time sol5 = solve(prob, DPRKN12(), abstol = 1e-14, reltol = 1e-14; common...)
-    GC.gc()
+        (sol1 = timed_solve(prob, Vern9(), callback = cb, abstol = 1e-14, reltol = 1e-14))
+    sol2 = timed_solve(prob, KahanLi8(), dt = 1e-2, maxiters = 1e7)
+    sol3 = timed_solve(prob, SofSpa10(), dt = 1e-2, maxiters = 1e7)
+    sol4 = timed_solve(prob, Vern9(), abstol = 1e-14, reltol = 1e-14)
+    sol5 = timed_solve(prob, DPRKN12(), abstol = 1e-14, reltol = 1e-14)
     (mode == :inplace && all) &&
-        @time sol6 = solve(prob_linear, TaylorMethod(50), abstol = 1e-20; common...)
-    GC.gc()
+        (sol6 = timed_solve(prob_linear, TaylorMethod(50), abstol = 1e-20))
     (mode == :inplace && all) &&
-        @time sol7 = solve(prob_taylor, ExplicitTaylor(order = Val(8)),
-            abstol = 1e-14, reltol = 1e-14; common...)
+        (sol7 = timed_solve(prob_taylor, ExplicitTaylor(order = Val(8)),
+            abstol = 1e-14, reltol = 1e-14))
 
     (mode == :inplace && all) && println("Vern9 + ManifoldProjection max energy error:\t" *
             "$(maximum(abs_energy_err(sol1)))\tin\t$(length(sol1.u))\tsteps.")
