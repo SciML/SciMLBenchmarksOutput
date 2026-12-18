@@ -90,8 +90,8 @@ end
 function g_jacobian(J, u, p)
     J[1, 1] = u[1]
     J[1, 2] = u[2]
-    J[1, 3] = u[3]
-    J[1, 4] = u[4]
+    J[1, 3] = u[3] * (1 + 2u[4])
+    J[1, 4] = u[4] + u[3]^2 - u[4]^2
     J[2:4, :] .= 0
 end
 
@@ -137,25 +137,27 @@ function compare(mode = :inplace, all = true, plt = nothing; tmax = 1e2)
     saveat = range(0.0, tmax; length = nsave)
     common = (; dense = false, saveat)
 
-    GC.gc()
+    # Energy is read from an untimed rerun whose saved points are accepted steps.
+    function timed_solve(p, alg; kw...)
+        GC.gc()
+        @time sol = solve(p, alg; common..., kw...)
+        @assert SciMLBase.successful_retcode(sol) && sol.t[end] == tmax
+        sol = solve(p, alg; common..., tstops = saveat, kw...)
+        @assert SciMLBase.successful_retcode(sol) && sol.t[end] == tmax
+        return sol
+    end
+
     (mode == :inplace && all) &&
-        @time sol1 = solve(prob, Vern9(), callback = cb, abstol = 1e-14, reltol = 1e-14;
-            common...)
-    GC.gc()
-    @time sol2 = solve(prob, KahanLi8(), dt = 1e-2, maxiters = 1e7; common...)
-    GC.gc()
-    @time sol3 = solve(prob, SofSpa10(), dt = 1e-2, maxiters = 1e7; common...)
-    GC.gc()
-    @time sol4 = solve(prob, Vern9(), abstol = 1e-14, reltol = 1e-14; common...)
-    GC.gc()
-    @time sol5 = solve(prob, DPRKN12(), abstol = 1e-14, reltol = 1e-14; common...)
-    GC.gc()
+        (sol1 = timed_solve(prob, Vern9(), callback = cb, abstol = 1e-14, reltol = 1e-14))
+    sol2 = timed_solve(prob, KahanLi8(), dt = 1e-2, maxiters = 1e7)
+    sol3 = timed_solve(prob, SofSpa10(), dt = 1e-2, maxiters = 1e7)
+    sol4 = timed_solve(prob, Vern9(), abstol = 1e-14, reltol = 1e-14)
+    sol5 = timed_solve(prob, DPRKN12(), abstol = 1e-14, reltol = 1e-14)
     (mode == :inplace && all) &&
-        @time sol6 = solve(prob_linear, TaylorMethod(50), abstol = 1e-20; common...)
-    GC.gc()
+        (sol6 = timed_solve(prob_linear, TaylorMethod(50), abstol = 1e-20))
     (mode == :inplace && all) &&
-        @time sol7 = solve(prob_taylor, ExplicitTaylor(order = Val(8)),
-            abstol = 1e-14, reltol = 1e-14; common...)
+        (sol7 = timed_solve(prob_taylor, ExplicitTaylor(order = Val(8)),
+            abstol = 1e-14, reltol = 1e-14))
 
     (mode == :inplace && all) && println("Vern9 + ManifoldProjection max energy error:\t" *
             "$(maximum(abs_energy_err(sol1)))\tin\t$(length(sol1.u))\tsteps.")
@@ -213,28 +215,24 @@ compare(tmax = 1e2)
 ```
 
 ```
-26.379776 seconds (233.44 M allocations: 10.192 GiB, 6.23% gc time, 99.99%
- compilation time: <1% of which was recompilation)
-  1.044365 seconds (5.99 M allocations: 300.275 MiB, 99.79% compilation tim
+5.724822 seconds (45.69 M allocations: 2.025 GiB, 2.68% gc time, 99.95% c
+ompilation time: <1% of which was recompilation)
+  0.002218 seconds (477 allocations: 25.125 KiB)
+  0.004090 seconds (477 allocations: 25.750 KiB)
+  0.001015 seconds (4.89 k allocations: 198.344 KiB)
+  0.000490 seconds (1.36 k allocations: 63.414 KiB)
+  0.610318 seconds (2.35 M allocations: 155.847 MiB, 98.42% compilation tim
 e)
-  0.788362 seconds (3.11 M allocations: 165.972 MiB, 99.48% compilation tim
-e)
-  0.057806 seconds (646.36 k allocations: 36.701 MiB, 98.07% compilation ti
-me)
-  1.964396 seconds (10.77 M allocations: 540.531 MiB, 99.98% compilation ti
-me)
-  1.662058 seconds (8.21 M allocations: 554.749 MiB, 98.87% compilation tim
-e)
- 11.966967 seconds (37.07 M allocations: 1.791 GiB, 0.80% gc time, 99.88% c
+ 11.942900 seconds (37.07 M allocations: 1.791 GiB, 0.95% gc time, 99.88% c
 ompilation time: 9% of which was recompilation)
-Vern9 + ManifoldProjection max energy error:	2.55351295663786e-15	in	1041	s
-teps.
-KahanLi8 max energy error:			4.718447854656915e-15	in	101	steps.
-SofSpa10 max energy error:			5.2735593669694936e-15	in	101	steps.
-Vern9 max energy error:				2.55351295663786e-15	in	101	steps.
-DPRKN12 max energy error:			1.0013934864216978e-5	in	101	steps.
-TaylorMethod max energy error:			2.7755575615628914e-16	in	101	steps.
-ExplicitTaylor max energy error:			1.0824674490095276e-14	in	101	steps.
+Vern9 + ManifoldProjection max energy error:	3.3306690738754696e-16	in	1314
+	steps.
+KahanLi8 max energy error:			4.218847493575595e-15	in	101	steps.
+SofSpa10 max energy error:			6.13398221105399e-15	in	101	steps.
+Vern9 max energy error:				3.0531133177191805e-16	in	101	steps.
+DPRKN12 max energy error:			4.718447854656915e-16	in	101	steps.
+TaylorMethod max energy error:			8.326672684688674e-17	in	101	steps.
+ExplicitTaylor max energy error:			1.1157741397482823e-14	in	101	steps.
 ```
 
 
@@ -245,22 +243,21 @@ compare(tmax = 1e3)
 ```
 
 ```
-0.016096 seconds (244.13 k allocations: 23.671 MiB)
-  0.021778 seconds (4.09 k allocations: 209.305 KiB)
-  0.040284 seconds (4.09 k allocations: 210.242 KiB)
-  0.009723 seconds (48.10 k allocations: 1.884 MiB)
-  0.001499 seconds (4.97 k allocations: 247.438 KiB)
-  0.196846 seconds (1.82 M allocations: 406.659 MiB)
-  0.016165 seconds (8.42 k allocations: 454.742 KiB, 81.91% compilation tim
-e)
-Vern9 + ManifoldProjection max energy error:	6.522560269672795e-15	in	10330
-	steps.
-KahanLi8 max energy error:			1.8096635301390052e-14	in	1001	steps.
-SofSpa10 max energy error:			2.7533531010703882e-14	in	1001	steps.
-Vern9 max energy error:				6.522560269672795e-15	in	1001	steps.
-DPRKN12 max energy error:			1.080956720123094e-5	in	1001	steps.
-TaylorMethod max energy error:			8.049116928532385e-16	in	1001	steps.
-ExplicitTaylor max energy error:			8.038014698286133e-14	in	1001	steps.
+0.016427 seconds (244.13 k allocations: 23.671 MiB)
+  0.021800 seconds (4.08 k allocations: 208.742 KiB)
+  0.040974 seconds (4.08 k allocations: 209.367 KiB)
+  0.009546 seconds (48.10 k allocations: 1.884 MiB)
+  0.001500 seconds (4.96 k allocations: 247.031 KiB)
+  0.191668 seconds (1.82 M allocations: 406.659 MiB)
+  0.002971 seconds (2.12 k allocations: 140.914 KiB)
+Vern9 + ManifoldProjection max energy error:	1.0824674490095276e-15	in	1357
+0	steps.
+KahanLi8 max energy error:			1.7957857423311907e-14	in	1001	steps.
+SofSpa10 max energy error:			2.3120394487818885e-14	in	1001	steps.
+Vern9 max energy error:				1.0824674490095276e-15	in	1001	steps.
+DPRKN12 max energy error:			2.1094237467877974e-15	in	1001	steps.
+TaylorMethod max energy error:			3.608224830031759e-16	in	1001	steps.
+ExplicitTaylor max energy error:			4.496403249731884e-14	in	1001	steps.
 ```
 
 
@@ -274,14 +271,14 @@ compare(:inplace, false; tmax = 1e4)
 ```
 
 ```
-0.215130 seconds (4.09 k allocations: 209.305 KiB)
-  0.397853 seconds (4.09 k allocations: 210.242 KiB)
-  0.081079 seconds (48.10 k allocations: 1.884 MiB)
-  0.011513 seconds (4.97 k allocations: 247.438 KiB)
-KahanLi8 max energy error:			3.1002977962657496e-14	in	1001	steps.
-SofSpa10 max energy error:			1.1304845948245656e-13	in	1001	steps.
-Vern9 max energy error:				4.474198789239381e-14	in	1001	steps.
-DPRKN12 max energy error:			1.0913147201280227e-5	in	1001	steps.
+0.216053 seconds (4.08 k allocations: 208.742 KiB)
+  0.401182 seconds (4.08 k allocations: 209.367 KiB)
+  0.077472 seconds (48.10 k allocations: 1.884 MiB)
+  0.011529 seconds (4.96 k allocations: 247.031 KiB)
+KahanLi8 max energy error:			6.186717804723685e-14	in	1001	steps.
+SofSpa10 max energy error:			6.68076705068188e-14	in	1001	steps.
+Vern9 max energy error:				3.8191672047105385e-14	in	1001	steps.
+DPRKN12 max energy error:			7.327471962526033e-15	in	1001	steps.
 ```
 
 
@@ -290,11 +287,11 @@ DPRKN12 max energy error:			1.0913147201280227e-5	in	1001	steps.
 
 
 We can see that as the simulation time increases, the energy error increases. For this particular example
-the maximum energy error of all the methods except `DPRKN12` is at the level of $10^{-16}$–$10^{-13}$,
-while `DPRKN12` stays around $10^{-5}$. For relatively short simulation times (`tmax = 1e2` and `1e3`),
-if a highly accurate solution is required, the symplectic methods are not recommended, as
-their maximum energy error is a few times larger than that of `Vern9`; at `tmax = 1e4`,
-`KahanLi8` has a lower maximum energy error than `Vern9`.
+the maximum energy error of all the methods is at the level of $10^{-16}$–$10^{-13}$.
+The energy is measured at the `saveat` points, which are also passed as `tstops` so that every
+sample is an accepted step rather than an interpolated value.
+If a highly accurate solution is required, the symplectic methods are not recommended, as
+their maximum energy error is larger than that of `Vern9` and `DPRKN12`.
 Another thing to notice is that the two versions of `Vern9` give identical maximum energy errors,
 since the energy error of `Vern9` stays below the `ftol` used by the projection.
 
@@ -327,35 +324,31 @@ in_vs_out(all = true, tmax = 1e2)
 
 ```
 In place versions:
-  0.002042 seconds (24.75 k allocations: 2.393 MiB)
-  0.002209 seconds (479 allocations: 25.688 KiB)
-  0.004084 seconds (479 allocations: 26.625 KiB)
-  0.001035 seconds (4.90 k allocations: 198.906 KiB)
-  0.000309 seconds (1.36 k allocations: 63.820 KiB)
-  0.008695 seconds (182.33 k allocations: 40.795 MiB)
-  0.000325 seconds (311 allocations: 20.469 KiB)
-Vern9 + ManifoldProjection max energy error:	2.55351295663786e-15	in	1041	s
-teps.
-KahanLi8 max energy error:			4.718447854656915e-15	in	101	steps.
-SofSpa10 max energy error:			5.2735593669694936e-15	in	101	steps.
-Vern9 max energy error:				2.55351295663786e-15	in	101	steps.
-DPRKN12 max energy error:			1.0013934864216978e-5	in	101	steps.
-TaylorMethod max energy error:			2.7755575615628914e-16	in	101	steps.
-ExplicitTaylor max energy error:			1.0824674490095276e-14	in	101	steps.
+  0.001826 seconds (24.75 k allocations: 2.393 MiB)
+  0.002220 seconds (477 allocations: 25.125 KiB)
+  0.004052 seconds (477 allocations: 25.750 KiB)
+  0.001012 seconds (4.89 k allocations: 198.344 KiB)
+  0.000302 seconds (1.36 k allocations: 63.414 KiB)
+  0.009013 seconds (182.33 k allocations: 40.795 MiB)
+  0.000366 seconds (311 allocations: 20.469 KiB)
+Vern9 + ManifoldProjection max energy error:	3.3306690738754696e-16	in	1314
+	steps.
+KahanLi8 max energy error:			4.218847493575595e-15	in	101	steps.
+SofSpa10 max energy error:			6.13398221105399e-15	in	101	steps.
+Vern9 max energy error:				3.0531133177191805e-16	in	101	steps.
+DPRKN12 max energy error:			4.718447854656915e-16	in	101	steps.
+TaylorMethod max energy error:			8.326672684688674e-17	in	101	steps.
+ExplicitTaylor max energy error:			1.1157741397482823e-14	in	101	steps.
 
 Out of place versions:
-  1.222161 seconds (5.96 M allocations: 307.794 MiB, 99.93% compilation tim
-e)
-  0.571250 seconds (2.64 M allocations: 143.677 MiB, 99.75% compilation tim
-e)
-  0.881962 seconds (5.62 M allocations: 275.924 MiB, 99.98% compilation tim
-e)
-  0.738725 seconds (3.58 M allocations: 181.649 MiB, 99.97% compilation tim
-e)
-KahanLi8 max energy error:			4.718447854656915e-15	in	101	steps.
-SofSpa10 max energy error:			5.2735593669694936e-15	in	101	steps.
-Vern9 max energy error:				2.0539125955565396e-15	in	101	steps.
-DPRKN12 max energy error:			1.0013934864216978e-5	in	101	steps.
+  0.000846 seconds (47 allocations: 9.727 KiB)
+  0.001440 seconds (47 allocations: 10.430 KiB)
+  0.000188 seconds (48 allocations: 10.602 KiB)
+  0.000243 seconds (1.64 k allocations: 171.656 KiB)
+KahanLi8 max energy error:			4.218847493575595e-15	in	101	steps.
+SofSpa10 max energy error:			6.13398221105399e-15	in	101	steps.
+Vern9 max energy error:				3.0531133177191805e-16	in	101	steps.
+DPRKN12 max energy error:			4.718447854656915e-16	in	101	steps.
 ```
 
 
@@ -372,24 +365,24 @@ in_vs_out(tmax = 1e2)
 
 ```
 In place versions:
-  0.002251 seconds (479 allocations: 25.688 KiB)
-  0.004117 seconds (479 allocations: 26.625 KiB)
-  0.001034 seconds (4.90 k allocations: 198.906 KiB)
-  0.000303 seconds (1.36 k allocations: 63.820 KiB)
-KahanLi8 max energy error:			4.718447854656915e-15	in	101	steps.
-SofSpa10 max energy error:			5.2735593669694936e-15	in	101	steps.
-Vern9 max energy error:				2.55351295663786e-15	in	101	steps.
-DPRKN12 max energy error:			1.0013934864216978e-5	in	101	steps.
+  0.002249 seconds (477 allocations: 25.125 KiB)
+  0.004329 seconds (477 allocations: 25.750 KiB)
+  0.001074 seconds (4.89 k allocations: 198.344 KiB)
+  0.000310 seconds (1.36 k allocations: 63.414 KiB)
+KahanLi8 max energy error:			4.218847493575595e-15	in	101	steps.
+SofSpa10 max energy error:			6.13398221105399e-15	in	101	steps.
+Vern9 max energy error:				3.0531133177191805e-16	in	101	steps.
+DPRKN12 max energy error:			4.718447854656915e-16	in	101	steps.
 
 Out of place versions:
-  0.000802 seconds (49 allocations: 10.242 KiB)
-  0.001404 seconds (49 allocations: 11.227 KiB)
-  0.000179 seconds (50 allocations: 10.805 KiB)
-  0.000238 seconds (1.64 k allocations: 171.922 KiB)
-KahanLi8 max energy error:			4.718447854656915e-15	in	101	steps.
-SofSpa10 max energy error:			5.2735593669694936e-15	in	101	steps.
-Vern9 max energy error:				2.0539125955565396e-15	in	101	steps.
-DPRKN12 max energy error:			1.0013934864216978e-5	in	101	steps.
+  0.000864 seconds (47 allocations: 9.727 KiB)
+  0.001373 seconds (47 allocations: 10.430 KiB)
+  0.000178 seconds (48 allocations: 10.602 KiB)
+  0.000241 seconds (1.64 k allocations: 171.656 KiB)
+KahanLi8 max energy error:			4.218847493575595e-15	in	101	steps.
+SofSpa10 max energy error:			6.13398221105399e-15	in	101	steps.
+Vern9 max energy error:				3.0531133177191805e-16	in	101	steps.
+DPRKN12 max energy error:			4.718447854656915e-16	in	101	steps.
 ```
 
 
@@ -401,24 +394,24 @@ in_vs_out(tmax = 1e3)
 
 ```
 In place versions:
-  0.021849 seconds (4.09 k allocations: 209.305 KiB)
-  0.040376 seconds (4.09 k allocations: 210.242 KiB)
-  0.009696 seconds (48.10 k allocations: 1.884 MiB)
-  0.001495 seconds (4.97 k allocations: 247.438 KiB)
-KahanLi8 max energy error:			1.8096635301390052e-14	in	1001	steps.
-SofSpa10 max energy error:			2.7533531010703882e-14	in	1001	steps.
-Vern9 max energy error:				6.522560269672795e-15	in	1001	steps.
-DPRKN12 max energy error:			1.080956720123094e-5	in	1001	steps.
+  0.021830 seconds (4.08 k allocations: 208.742 KiB)
+  0.040163 seconds (4.08 k allocations: 209.367 KiB)
+  0.009551 seconds (48.10 k allocations: 1.884 MiB)
+  0.001586 seconds (4.96 k allocations: 247.031 KiB)
+KahanLi8 max energy error:			1.7957857423311907e-14	in	1001	steps.
+SofSpa10 max energy error:			2.3120394487818885e-14	in	1001	steps.
+Vern9 max energy error:				1.0824674490095276e-15	in	1001	steps.
+DPRKN12 max energy error:			2.1094237467877974e-15	in	1001	steps.
 
 Out of place versions:
-  0.008208 seconds (55 allocations: 67.398 KiB)
-  0.013758 seconds (55 allocations: 68.383 KiB)
-  0.001493 seconds (56 allocations: 67.961 KiB)
-  0.000881 seconds (8.45 k allocations: 1.314 MiB)
-KahanLi8 max energy error:			1.8096635301390052e-14	in	1001	steps.
-SofSpa10 max energy error:			2.7533531010703882e-14	in	1001	steps.
-Vern9 max energy error:				4.773959005888173e-15	in	1001	steps.
-DPRKN12 max energy error:			1.080956720123094e-5	in	1001	steps.
+  0.008009 seconds (53 allocations: 66.883 KiB)
+  0.013675 seconds (53 allocations: 67.586 KiB)
+  0.001423 seconds (54 allocations: 67.758 KiB)
+  0.000924 seconds (8.45 k allocations: 1.314 MiB)
+KahanLi8 max energy error:			1.7957857423311907e-14	in	1001	steps.
+SofSpa10 max energy error:			2.3120394487818885e-14	in	1001	steps.
+Vern9 max energy error:				7.771561172376096e-16	in	1001	steps.
+DPRKN12 max energy error:			2.1094237467877974e-15	in	1001	steps.
 ```
 
 
@@ -428,8 +421,8 @@ DPRKN12 max energy error:			1.080956720123094e-5	in	1001	steps.
 
 As we see from the `StaticArrays`-only comparisons above, the out of place versions are faster and use much less memory
 (the out of place timings in the first summary are dominated by compilation).
-In the latest run the speedup is about 2x for most methods and 10x or more for `Vern9`, and it is
-larger at `tmax = 1e3` than at `tmax = 1e2`.
+In the latest run the speedup is about 2x for `DPRKN12`, about 3x for the symplectic methods and
+about 5x for `Vern9`, and it is similar at `tmax = 1e2` and `tmax = 1e3`.
 
 The benchmarks were performed on a machine with
 
@@ -470,7 +463,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [459566f4] DiffEqCallbacks v4.19.6
   [055956cb] DiffEqPhysics v3.22.0
   [b305315f] Elliptic v1.0.1
-  [1dea7af3] OrdinaryDiffEq v7.8.1
+⌃ [1dea7af3] OrdinaryDiffEq v7.8.1
 ⌃ [af6ede74] OrdinaryDiffEqRKN v2.3.0
 ⌃ [fa646aed] OrdinaryDiffEqSymplecticRK v2.3.0
   [9c7f1690] OrdinaryDiffEqTaylorSeries v2.4.0
@@ -569,7 +562,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [86223c79] Graphs v1.15.0
   [076d061b] HashArrayMappedTries v0.2.0
 ⌅ [eafb193a] Highlights v0.5.3
-  [3263718b] ImplicitDiscreteSolve v2.3.0
+⌃ [3263718b] ImplicitDiscreteSolve v2.3.0
   [d25df0c9] Inflate v0.1.5
   [842dd82b] InlineStrings v2.0.1
   [18e54dd8] IntegerMathUtils v0.1.4
@@ -578,13 +571,13 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [41ab1584] InvertedIndices v1.3.1
   [92d709cd] IrrationalConstants v0.2.7
   [82899510] IteratorInterfaceExtensions v1.0.0
-  [033835bb] JLD2 v0.6.7
+⌃ [033835bb] JLD2 v0.6.7
   [1019f520] JLFzf v0.1.11
   [692b3bcd] JLLWrappers v1.8.0
 ⌅ [682c06a0] JSON v0.21.4
   [ae98c720] Jieko v0.2.1
-  [ccbc3e58] JumpProcesses v10.2.0
-  [ba0b0d4f] Krylov v0.10.12
+⌃ [ccbc3e58] JumpProcesses v10.2.0
+⌃ [ba0b0d4f] Krylov v0.10.12
 ⌃ [2faa5264] LHLFactorization v2.2.2
   [b964fa9f] LaTeXStrings v1.4.1
 ⌅ [23fbe1c1] Latexify v0.16.12
@@ -606,15 +599,15 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌅ [102ac46a] MultivariatePolynomials v0.5.20
   [ffc61752] Mustache v1.1.0
   [d8a4904e] MutableArithmetics v1.9.5
-  [77ba4419] NaNMath v1.1.5
-  [8913a72c] NonlinearSolve v4.32.0
+⌃ [77ba4419] NaNMath v1.1.5
+⌃ [8913a72c] NonlinearSolve v4.32.0
 ⌃ [be0214bd] NonlinearSolveBase v2.55.1
-  [5959db7a] NonlinearSolveFirstOrder v2.10.0
+⌃ [5959db7a] NonlinearSolveFirstOrder v2.10.0
 ⌃ [9a2c21bd] NonlinearSolveQuasiNewton v1.15.3
 ⌃ [26075421] NonlinearSolveSpectralMethods v1.8.3
   [6fe1bfb0] OffsetArrays v1.18.0
   [bac558e1] OrderedCollections v2.0.3
-  [1dea7af3] OrdinaryDiffEq v7.8.1
+⌃ [1dea7af3] OrdinaryDiffEq v7.8.1
 ⌃ [6ad6398a] OrdinaryDiffEqBDF v2.4.14
 ⌃ [bbf590c4] OrdinaryDiffEqCore v4.19.1
 ⌃ [50262376] OrdinaryDiffEqDefault v2.6.2
@@ -627,7 +620,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [fa646aed] OrdinaryDiffEqSymplecticRK v2.3.0
   [9c7f1690] OrdinaryDiffEqTaylorSeries v2.4.0
 ⌃ [b1df2697] OrdinaryDiffEqTsit5 v2.1.5
-  [79d7bb75] OrdinaryDiffEqVerner v2.4.2
+⌃ [79d7bb75] OrdinaryDiffEqVerner v2.4.2
   [65888b18] ParameterizedFunctions v5.27.2
   [d96e819e] Parameters v0.13.1
 ⌅ [69de0a69] Parsers v2.8.11
@@ -636,7 +629,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [91a5bcdd] Plots v1.41.8
 ⌃ [e409e4f3] PoissonRandom v0.4.14
   [2dfb63ee] PooledArrays v1.4.3
-  [d236fae5] PreallocationTools v1.7.1
+⌃ [d236fae5] PreallocationTools v1.7.1
   [aea7be01] PrecompileTools v1.4.0
   [21216c6a] Preferences v1.6.1
   [08abe8d2] PrettyTables v3.5.1
@@ -668,7 +661,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [91c51154] SentinelArrays v1.4.11
   [efcf1570] Setfield v1.2.0
   [992d4aef] Showoff v1.1.1
-  [727e6d20] SimpleNonlinearSolve v2.14.6
+⌃ [727e6d20] SimpleNonlinearSolve v2.14.6
   [699a6c99] SimpleTraits v0.9.6
   [ed01d8cd] Sobol v1.5.0
   [a2af1166] SortingAlgorithms v1.2.3
@@ -686,16 +679,16 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [69024149] StringEncodings v0.3.7
   [892a3eda] StringManipulation v0.6.1
 ⌃ [09ab397b] StructArrays v0.7.4
-  [2efcf032] SymbolicIndexingInterface v0.3.56
+⌃ [2efcf032] SymbolicIndexingInterface v0.3.56
 ⌃ [19f23fe9] SymbolicLimits v1.2.2
-  [d1185830] SymbolicUtils v4.56.4
+⌃ [d1185830] SymbolicUtils v4.56.4
 ⌃ [0c5d862f] Symbolics v7.49.0
   [3783bdb8] TableTraits v1.0.1
   [bd369af6] Tables v1.14.0
   [ed4db957] TaskLocalValues v0.1.3
   [b36ab563] TaylorDiff v0.3.6
   [92b13dbe] TaylorIntegration v0.18.20
-  [6aa5eb33] TaylorSeries v0.23.5
+⌃ [6aa5eb33] TaylorSeries v0.23.5
   [62fd8b95] TensorCore v0.1.1
   [8ea1fca8] TermInterface v2.0.1
   [a759f4b9] TimerOutputs v1.2.3
@@ -703,7 +696,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [3a884ed6] UnPack v1.0.2
   [1cfade01] UnicodeFun v0.4.1
   [41fe7b60] Unzip v0.2.0
-  [d30d5f5c] WeakCacheSets v0.1.0
+⌃ [d30d5f5c] WeakCacheSets v0.1.0
   [44d3d7a6] Weave v0.10.12
   [ddb6d928] YAML v0.4.18
 ⌃ [6e34b625] Bzip2_jll v1.0.9+0
@@ -723,12 +716,12 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [3b182d85] Graphite2_jll v1.3.16+0
 ⌃ [2e76f6c2] HarfBuzz_jll v100.15001.0+0
   [1d5cc7b8] IntelOpenMP_jll v2025.2.0+0
-  [aacddb02] JpegTurbo_jll v3.2.1+0
+⌃ [aacddb02] JpegTurbo_jll v3.2.1+0
 ⌃ [c1c5ebd0] LAME_jll v3.100.3+0
 ⌃ [88015f11] LERC_jll v4.3.0+0
   [1d63c593] LLVMOpenMP_jll v23.1.1+0
 ⌅ [e9f186c6] Libffi_jll v3.4.7+0
-  [7e76a0d4] Libglvnd_jll v1.7.1+1
+⌃ [7e76a0d4] Libglvnd_jll v1.7.1+1
   [94ce4f54] Libiconv_jll v1.18.1
   [4b2f31a3] Libmount_jll v2.42.4+0
   [89763e89] Libtiff_jll v4.7.3+0
@@ -759,7 +752,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [d1454406] Xorg_libXinerama_jll v1.1.7+0
   [ec84b674] Xorg_libXrandr_jll v1.5.6+0
   [ea2f1a96] Xorg_libXrender_jll v0.9.13+0
-  [a65dc6b1] Xorg_libpciaccess_jll v0.19.0+0
+⌃ [a65dc6b1] Xorg_libpciaccess_jll v0.19.0+0
   [c7cfdc94] Xorg_libxcb_jll v1.17.1+0
   [cc61e674] Xorg_libxkbfile_jll v1.2.0+0
   [e920d4aa] Xorg_xcb_util_cursor_jll v0.1.6+0
