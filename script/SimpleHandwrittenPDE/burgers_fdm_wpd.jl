@@ -25,8 +25,8 @@ function burgers(N, L)
                              derivative_order = 2, accuracy_order = 2, 
                              xmin = -L, xmax = L, N = N)
     
-    x = LinRange(0, L, N) # Domain discretization
-    u0 = @. exp(-(x - 0.5)^2 / (2 * 0.05^2)) # Initial condition
+    x = SBP.grid(D1) # Domain discretization
+    u0 = @. exp(-x^2 / (2 * 0.1^2)) # Initial condition
     nu = 1e-2 # Diffusion coefficient
     alpha = 1.0 # Convection coefficient
     p = (; D1, alpha)
