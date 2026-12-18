@@ -1,0 +1,283 @@
+
+using StochasticDiffEqRODE, DiffEqNoiseProcess, OrdinaryDiffEqLowOrderRK, OrdinaryDiffEqTsit5,
+      OrdinaryDiffEqVerner, BenchmarkTools, Plots, Random, Statistics, Printf
+gr()
+
+const SEED = 20261004
+const FINE = 2^17
+const NSAVE = 2^14
+const STEPS = [32, 64, 128, 256, 512, 1024, 2048]
+const WP_STEPS = [64, 256, 1024, 4096, 16384]
+const PATHS = 256
+
+
+function ou_path(rng, tend; th1 = 0.0, th2 = 4.0, th3 = 0.1)
+    decay = exp(-th2 * tend / FINE); sd = th3 * sqrt((1 - decay^2) / (2 * th2))
+    Y = zeros(FINE + 1); Y[1] = th1 / th2 + th3 / sqrt(2 * th2) * randn(rng)
+    for k in 1:FINE
+        Y[k + 1] = th1 / th2 + decay * (Y[k] - th1 / th2) + sd * randn(rng)
+    end
+    return Y
+end
+
+function wiener_path(rng, tend)
+    W = zeros(FINE + 1)
+    W[2:end] .= cumsum(sqrt(tend / FINE) .* randn(rng, FINE))
+    return W
+end
+
+function poisson_path(rng, tend; rate = 5.0, jump = 0.5)
+    P = zeros(FINE + 1); t = randexp(rng) / rate
+    while t < tend
+        P[(ceil(Int, t * FINE / tend) + 1):end] .+= jump * rand(rng)
+        t += randexp(rng) / rate
+    end
+    return P
+end
+poisson_pair(rng, tend) = collect.(zip(poisson_path(rng, tend), poisson_path(rng, tend)))
+
+lerp(a::Number, b::Number, theta) = (1 - theta) * a + theta * b
+lerp(a, b, theta) = (lerp(a[1], b[1], theta), lerp(a[2], b[2], theta))
+
+function make_W(path, tend)
+    return function (t)
+        s = t * FINE / tend
+        i = clamp(floor(Int, s), 0, FINE - 1)
+        return lerp(path[i + 1], path[i + 2], s - i)
+    end
+end
+
+
+function reference(m, path, sub = 1)
+    n = FINE * sub; h = m.tend / n; every = n ÷ NSAVE
+    u = copy(m.u0); k1, k2, k3, k4, tmp = ntuple(_ -> similar(u), 5)
+    out = [copy(u)]
+    for j in 1:n
+        c = (j - 1) ÷ sub; s = (j - 1) % sub
+        wa = lerp(path[c + 1], path[c + 2], s / sub)
+        wb = lerp(path[c + 1], path[c + 2], (s + 1) / sub); wm = lerp(wa, wb, 0.5)
+        t = (j - 1) * h
+        m.f!(k1, u, m.p, t, wa)
+        @. tmp = u + h / 2 * k1
+        m.f!(k2, tmp, m.p, t + h / 2, wm)
+        @. tmp = u + h / 2 * k2
+        m.f!(k3, tmp, m.p, t + h / 2, wm)
+        @. tmp = u + h * k3
+        m.f!(k4, tmp, m.p, t + h, wb)
+        @. u += h / 6 * (k1 + 2 * k2 + 2 * k3 + k4)
+        j % every == 0 && push!(out, copy(u))
+    end
+    return out
+end
+
+gap(a, b) = maximum(i -> maximum(abs, a[i] .- b[i]), eachindex(a, b))
+
+function fitted_slope(ns, errs)
+    x = log2.(1 ./ ns); y = log2.(errs); n = length(x)
+    return (n * sum(x .* y) - sum(x) * sum(y)) / (n * sum(x .^ 2) - sum(x)^2)
+end
+
+model(name, f!, p, u0, tend, noise, taylor) = (; name, f!, p, u0, tend, noise, taylor,
+    grid = collect(range(0.0, tend; length = FINE + 1)))
+
+const ODE_ALGS = ["Euler" => Euler(), "Tsit5" => Tsit5(), "Vern9" => Vern9()]
+rode_algs(m) = vcat(["RandomEM" => RandomEM(), "RandomHeun" => RandomHeun()],
+    m.taylor ? ["RandomTaylor15" => RandomTaylor15()] : [])
+method_names(m) = vcat(first.(rode_algs(m)), first.(ODE_ALGS))
+
+function setups(m, path)
+    rode = RODEProblem{true}(m.f!, copy(m.u0), (0.0, m.tend), m.p,
+        noise = NoiseGrid(m.grid, path))
+    Wf = make_W(path, m.tend)
+    ode = ODEProblem{true}((du, u, p, t) -> m.f!(du, u, p, t, Wf(t)), copy(m.u0),
+        (0.0, m.tend), m.p)
+    return vcat([name => (rode, alg) for (name, alg) in rode_algs(m)],
+        [name => (ode, alg) for (name, alg) in ODE_ALGS])
+end
+
+run_fixed(prob, alg, dt) = solve(prob, alg, dt = dt, adaptive = false, save_everystep = true).u
+
+function strong_study(m)
+    rng = MersenneTwister(SEED)
+    E = Dict(name => zeros(PATHS, length(STEPS)) for name in method_names(m))
+    changes = zeros(PATHS); lo = Inf; hi = -Inf
+    for i in 1:PATHS
+        path = m.noise(rng, m.tend)
+        lo, hi = min(lo, minimum(minimum, path)), max(hi, maximum(maximum, path))
+        ref = reference(m, path)
+        changes[i] = gap(ref, reference(m, path, 2))
+        for (name, (prob, alg)) in setups(m, path), (j, n) in enumerate(STEPS)
+            E[name][i, j] = gap(run_fixed(prob, alg, m.tend / n), ref[1:(NSAVE ÷ n):end])
+        end
+    end
+    change = maximum(changes); limit = 20 * change
+    errs = Dict(name => sqrt.(vec(mean(E[name] .^ 2, dims = 1))) for name in method_names(m))
+    slopes = Dict(name => fitted_slope(STEPS[e .> limit], e[e .> limit])
+    for (name, e) in errs)
+    return (; errs, slopes, change, limit, lo, hi)
+end
+
+row(m, head, cells) = println(rpad(head, 7),
+    join(rpad.(cells, max.(10, length.(method_names(m)) .+ 1))))
+shown(e, limit) = e > limit ? @sprintf("%.3g", e) : "-"
+
+function print_strong(m, res)
+    names = method_names(m)
+    @printf("%s: %d paths, T = %g, initial state %s\n", m.name, PATHS, m.tend,
+        round.(m.u0, digits = 1))
+    @printf("noise between %.3g and %.3g\n", res.lo, res.hi)
+    @printf("two steps per cell change the reference by at most %.3g\n", res.change)
+    @printf("errors below %.3g are not reported\n\n", res.limit)
+    row(m, "n", names)
+    for (j, n) in enumerate(STEPS)
+        row(m, n, [shown(res.errs[name][j], res.limit) for name in names])
+    end
+    row(m, "slope", [@sprintf("%.2f", res.slopes[name]) for name in names])
+end
+
+function series!(plt, name, x, y)
+    ode = name in first.(ODE_ALGS)
+    return plot!(plt, x, y, label = name, linestyle = ode ? :dash : :solid,
+        marker = ode ? :square : name == "RandomTaylor15" ? :diamond : :circle)
+end
+
+function convergence_plot(m, res)
+    dts = m.tend ./ STEPS
+    plt = plot(xscale = :log10, yscale = :log10, xlabel = "dt", ylabel = "strong error",
+        title = m.name, legend = :outerright, size = (760, 420))
+    for name in method_names(m)
+        ok = res.errs[name] .> res.limit
+        series!(plt, name, dts[ok], res.errs[name][ok])
+    end
+    plot!(plt, dts, dts .* (res.errs["RandomEM"][end] / dts[end]),
+        linestyle = :dot, color = :black, label = "slope 1")
+    if m.taylor
+        ok = res.errs["RandomTaylor15"] .> res.limit; j = findlast(ok)
+        plot!(plt, dts[ok], res.errs["RandomTaylor15"][j] .* (dts[ok] ./ dts[j]) .^ 1.5,
+            linestyle = :dashdot, color = :black, label = "slope 1.5")
+    end
+    return plt
+end
+
+
+function population!(du, u, p, t, Y)
+    du[1] = p.r * u[1] * (p.k - u[1]) * cos(Y)
+    return nothing
+end
+
+population = model("Population dynamics", population!, (r = 5.0, k = 3.0), [0.5], 1.0,
+    ou_path, true)
+population_res = strong_study(population)
+print_strong(population, population_res)
+
+
+convergence_plot(population, population_res)
+
+
+function toggle!(du, u, p, t, alpha)
+    x4 = u[1]^4; y4 = u[2]^4
+    du[1] = (alpha[1] + x4 / (p.a^4 + x4)) * p.b^4 / (p.b^4 + y4) - p.lx * u[1]
+    du[2] = (alpha[2] + y4 / (p.c^4 + y4)) * p.d^4 / (p.d^4 + x4) - p.ly * u[2]
+    return nothing
+end
+
+toggle = model("Toggle switch", toggle!,
+    (a = 0.25, b = 0.4, c = 0.25, d = 0.4, lx = 1.25, ly = 1.25), [10.0, 10.0], 4.0,
+    poisson_pair, false)
+toggle_res = strong_study(toggle)
+print_strong(toggle, toggle_res)
+
+
+convergence_plot(toggle, toggle_res)
+
+
+function tumor!(du, u, p, t, W)
+    C, P, I = u
+    du[1] = p.r * C / (p.eps * C + 1) * P / (I + 1) - p.mu * C
+    du[2] = p.aP * C - p.bP * P
+    du[3] = p.zeta0 * (1 - 2 * p.nu * W / (1 + W^2)) + p.aI * C - p.bI * I
+    return nothing
+end
+
+tp = (r = 1.0, mu = 0.1, aP = 4.5, bP = 0.11, aI = 0.2, bI = 0.01, eps = 0.34, zeta0 = 4.0,
+    nu = 1.0)
+tumor = model("Tumor inhibition", tumor!, tp,
+    [35.0, tp.aP / tp.bP * 35.0, (tp.zeta0 + tp.aI * 35.0) / tp.bI], 20.0, wiener_path, true)
+tumor_res = strong_study(tumor)
+print_strong(tumor, tumor_res)
+
+
+convergence_plot(tumor, tumor_res)
+
+
+function timed_study(m)
+    path = m.noise(MersenneTwister(SEED), m.tend)
+    ref = reference(m, path)
+    change = gap(ref, reference(m, path, 2))
+    errs = Dict(name => zeros(length(WP_STEPS)) for name in method_names(m))
+    times = Dict(name => zeros(length(WP_STEPS)) for name in method_names(m))
+    for (name, (prob, alg)) in setups(m, path), (j, n) in enumerate(WP_STEPS)
+        dt = m.tend / n
+        errs[name][j] = gap(run_fixed(prob, alg, dt), ref[1:(NSAVE ÷ n):end])
+        times[name][j] = @belapsed run_fixed($prob, $alg, $dt) seconds = 0.5 evals = 1
+    end
+    return (; errs, times, change, limit = 20 * change)
+end
+
+function print_timed(m, wp)
+    names = method_names(m)
+    @printf("%s, one path\n", m.name)
+    @printf("two steps per cell change the reference by %.3g\n", wp.change)
+    @printf("errors below %.3g are not reported\n\ntime in seconds\n", wp.limit)
+    row(m, "n", names)
+    for (j, n) in enumerate(WP_STEPS)
+        row(m, n, [@sprintf("%.3g", wp.times[name][j]) for name in names])
+    end
+    println("\nerror")
+    row(m, "n", names)
+    for (j, n) in enumerate(WP_STEPS)
+        row(m, n, [shown(wp.errs[name][j], wp.limit) for name in names])
+    end
+    if m.taylor
+        base = wp.times["RandomTaylor15"][1]; j = findfirst(>(base), wp.times["RandomEM"])
+        @printf("\nRandomTaylor15 at n=%d takes %.0f times as long as RandomEM at n=%d\n",
+            WP_STEPS[1], base / wp.times["RandomEM"][1], WP_STEPS[1])
+        println("RandomEM takes longer than that ",
+            j === nothing ? "at no step count run here" : "from n=$(WP_STEPS[j])")
+    end
+end
+
+function wp_plot(m, wp)
+    plt = plot(xscale = :log10, yscale = :log10, xlabel = "time (s)", ylabel = "error",
+        title = m.name * ", single path", legend = :outerright, size = (760, 420))
+    for name in method_names(m)
+        ok = wp.errs[name] .> wp.limit
+        series!(plt, name, wp.times[name][ok], wp.errs[name][ok])
+    end
+    return plt
+end
+
+population_wp = timed_study(population)
+print_timed(population, population_wp)
+
+
+wp_plot(population, population_wp)
+
+
+toggle_wp = timed_study(toggle)
+print_timed(toggle, toggle_wp)
+
+
+wp_plot(toggle, toggle_wp)
+
+
+tumor_wp = timed_study(tumor)
+print_timed(tumor, tumor_wp)
+
+
+wp_plot(tumor, tumor_wp)
+
+
+using SciMLBenchmarks
+SciMLBenchmarks.bench_footer(WEAVE_ARGS[:folder], WEAVE_ARGS[:file])
+
