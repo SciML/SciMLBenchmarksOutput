@@ -23,41 +23,41 @@ for package in (&quot;gradsolve&quot;, &quot;jax&quot;, &quot;jaxlib&quot;, &quo
     println(package, &quot; &quot;, metadata.version(package))
 end
 gr()</code></pre><pre><code class="nohighlight hljs">CUDA toolchain: 
-- runtime 12.9.0, artifact installation
-- driver 580.178.4 for 13.0
-- compiler 12.9.41, artifact installation
+- runtime 13.3.0, artifact installation
+- driver 610.88.0 for 13.3
+- compiler 13.3.33, artifact installation
 
 CUDA libraries: 
-- cuBLAS: 12.9.1
-- cuSPARSE: 12.5.10
-- cuSOLVER: 11.7.5
-- cuFFT: 11.4.1
-- cuRAND: 10.3.10
-- CUPTI: 2025.2.1 (API 12.9.1)
-- NVML: 13.0.0+580.178.4
+- cuBLAS: 13.6.0
+- cuSPARSE: 12.8.2
+- cuSOLVER: 12.2.6
+- cuFFT: 12.3.0
+- cuRAND: 10.4.3
+- CUPTI: 2026.2.1 (API 13.3.1)
+- NVML: 13.0.0+610.57.1
 
 Julia packages: 
 - CUDACore: 6.2.2
-- GPUArrays: 11.5.15
+- GPUArrays: 11.5.16
 - GPUCompiler: 1.23.0
-- KernelAbstractions: 0.9.43
+- KernelAbstractions: 0.9.45
 - CUDA_Driver_jll: 13.3.1+0
 - CUDA_Compiler_jll: 0.4.4+1
 - CUDA_Runtime_jll: 0.23.0+1
 - NVPTX_LLVM_Backend_jll: 22.1.7+1
 
 Toolchain:
-- Julia: 1.11.9
-- LLVM: 16.0.6
+- Julia: 1.13.5
+- LLVM: 20.1.8
 
 1 device:
-  0: Tesla V100-PCIE-32GB (sm_70, 31.729 GiB / 32.000 GiB available)
-     compiles to sm_70 / PTX 8.8
-Julia 1.11.9; DiffEqGPU 3.21.6
+  0: NVIDIA GeForce RTX 5080 (sm_120, 15.526 GiB / 15.921 GiB available)
+     compiles to sm_120a / PTX 9.3 (LLVM: sm_120a / PTX 9.0)
+Julia 1.13.5; DiffEqGPU 3.21.6
 JAX devices: [CudaDevice(id=0)]
 gradsolve 0.2.1
-jax 0.12.0
-jaxlib 0.12.0
+jax 0.12.1
+jaxlib 0.12.1
 diffrax 0.7.2
 Plots.GRBackend()</code></pre><pre><code class="language-julia hljs">@muladd function lorenz_wp(u, p, t)
     T = eltype(u)
@@ -182,84 +182,84 @@ for T in (Float32, Float64)
         push!(wp, row)
         @printf(&quot;%s %s rtol=%.1e error=%.3e time=%.3f ms\n&quot;, row.precision, method, tol, row.error, 1000row.seconds)
     end
-end</code></pre><pre><code class="nohighlight hljs">Float32 GPUTsit5 (PI) rtol=1.0e-03 error=1.789e-03 time=3.013 ms
-Float32 GPUTsit5 (PI) rtol=1.0e-04 error=2.174e-04 time=1.578 ms
-Float32 GPUTsit5 (PI) rtol=1.0e-05 error=1.415e-05 time=2.192 ms
-Float32 GPUTsit5 (PI) rtol=1.0e-06 error=1.953e-06 time=2.203 ms
-Float32 GPUTsit5 (PI) rtol=1.0e-07 error=1.161e-06 time=2.111 ms
-Float32 GPUTsit5 (I) rtol=1.0e-03 error=9.700e-03 time=1.574 ms
-Float32 GPUTsit5 (I) rtol=1.0e-04 error=6.356e-04 time=2.140 ms
-Float32 GPUTsit5 (I) rtol=1.0e-05 error=3.466e-05 time=2.044 ms
-Float32 GPUTsit5 (I) rtol=1.0e-06 error=2.261e-06 time=2.016 ms
-Float32 GPUTsit5 (I) rtol=1.0e-07 error=1.243e-06 time=2.129 ms
+end</code></pre><pre><code class="nohighlight hljs">Float32 GPUTsit5 (PI) rtol=1.0e-03 error=1.789e-03 time=2.647 ms
+Float32 GPUTsit5 (PI) rtol=1.0e-04 error=2.174e-04 time=2.239 ms
+Float32 GPUTsit5 (PI) rtol=1.0e-05 error=1.415e-05 time=2.251 ms
+Float32 GPUTsit5 (PI) rtol=1.0e-06 error=1.953e-06 time=2.836 ms
+Float32 GPUTsit5 (PI) rtol=1.0e-07 error=1.161e-06 time=2.259 ms
+Float32 GPUTsit5 (I) rtol=1.0e-03 error=9.700e-03 time=2.541 ms
+Float32 GPUTsit5 (I) rtol=1.0e-04 error=6.356e-04 time=2.139 ms
+Float32 GPUTsit5 (I) rtol=1.0e-05 error=3.466e-05 time=2.131 ms
+Float32 GPUTsit5 (I) rtol=1.0e-06 error=2.261e-06 time=2.317 ms
+Float32 GPUTsit5 (I) rtol=1.0e-07 error=1.243e-06 time=2.247 ms
 Float32 GPUTsit5 (PI, vectorized_asolve) rtol=1.0e-03 error=1.789e-03 time=
-0.214 ms
+0.477 ms
 Float32 GPUTsit5 (PI, vectorized_asolve) rtol=1.0e-04 error=2.174e-04 time=
-0.222 ms
+0.480 ms
 Float32 GPUTsit5 (PI, vectorized_asolve) rtol=1.0e-05 error=1.415e-05 time=
-0.237 ms
+0.481 ms
 Float32 GPUTsit5 (PI, vectorized_asolve) rtol=1.0e-06 error=1.953e-06 time=
-0.267 ms
+0.489 ms
 Float32 GPUTsit5 (PI, vectorized_asolve) rtol=1.0e-07 error=1.161e-06 time=
-0.536 ms
-Float32 GRADSOLVE rtol=1.0e-03 error=8.468e-03 time=1.501 ms
-Float32 GRADSOLVE rtol=1.0e-04 error=6.356e-04 time=0.993 ms
-Float32 GRADSOLVE rtol=1.0e-05 error=3.842e-05 time=1.127 ms
-Float32 GRADSOLVE rtol=1.0e-06 error=3.796e-06 time=1.170 ms
-Float32 GRADSOLVE rtol=1.0e-07 error=1.431e-06 time=1.230 ms
-Float32 Diffrax rtol=1.0e-03 error=5.775e-03 time=4.700 ms
-Float32 Diffrax rtol=1.0e-04 error=6.358e-04 time=6.173 ms
-Float32 Diffrax rtol=1.0e-05 error=5.226e-05 time=8.981 ms
-Float32 Diffrax rtol=1.0e-06 error=2.914e-06 time=13.882 ms
-Float32 Diffrax rtol=1.0e-07 error=1.620e-06 time=37.798 ms
-Float64 GPUTsit5 (PI) rtol=1.0e-03 error=1.768e-03 time=2.627 ms
-Float64 GPUTsit5 (PI) rtol=1.0e-04 error=2.167e-04 time=3.786 ms
-Float64 GPUTsit5 (PI) rtol=1.0e-05 error=1.308e-05 time=2.056 ms
-Float64 GPUTsit5 (PI) rtol=1.0e-06 error=6.060e-07 time=1.995 ms
-Float64 GPUTsit5 (PI) rtol=1.0e-07 error=2.120e-08 time=2.400 ms
-Float64 GPUTsit5 (PI) rtol=1.0e-08 error=4.383e-10 time=2.670 ms
-Float64 GPUTsit5 (PI) rtol=1.0e-09 error=6.895e-11 time=2.735 ms
-Float64 GPUTsit5 (PI) rtol=1.0e-10 error=9.936e-12 time=2.943 ms
-Float64 GPUTsit5 (I) rtol=1.0e-03 error=9.781e-03 time=3.092 ms
-Float64 GPUTsit5 (I) rtol=1.0e-04 error=6.330e-04 time=2.376 ms
-Float64 GPUTsit5 (I) rtol=1.0e-05 error=3.601e-05 time=2.256 ms
-Float64 GPUTsit5 (I) rtol=1.0e-06 error=1.419e-06 time=2.623 ms
-Float64 GPUTsit5 (I) rtol=1.0e-07 error=7.502e-08 time=2.331 ms
-Float64 GPUTsit5 (I) rtol=1.0e-08 error=2.039e-09 time=2.303 ms
-Float64 GPUTsit5 (I) rtol=1.0e-09 error=1.918e-10 time=2.555 ms
-Float64 GPUTsit5 (I) rtol=1.0e-10 error=2.988e-11 time=2.722 ms
+0.922 ms
+Float32 GRADSOLVE rtol=1.0e-03 error=8.468e-03 time=3.628 ms
+Float32 GRADSOLVE rtol=1.0e-04 error=6.356e-04 time=4.217 ms
+Float32 GRADSOLVE rtol=1.0e-05 error=3.842e-05 time=4.114 ms
+Float32 GRADSOLVE rtol=1.0e-06 error=3.796e-06 time=4.071 ms
+Float32 GRADSOLVE rtol=1.0e-07 error=1.431e-06 time=4.071 ms
+Float32 Diffrax rtol=1.0e-03 error=5.775e-03 time=15.138 ms
+Float32 Diffrax rtol=1.0e-04 error=6.358e-04 time=18.695 ms
+Float32 Diffrax rtol=1.0e-05 error=5.226e-05 time=29.321 ms
+Float32 Diffrax rtol=1.0e-06 error=2.914e-06 time=45.973 ms
+Float32 Diffrax rtol=1.0e-07 error=1.620e-06 time=124.433 ms
+Float64 GPUTsit5 (PI) rtol=1.0e-03 error=1.768e-03 time=4.441 ms
+Float64 GPUTsit5 (PI) rtol=1.0e-04 error=2.167e-04 time=2.678 ms
+Float64 GPUTsit5 (PI) rtol=1.0e-05 error=1.308e-05 time=2.629 ms
+Float64 GPUTsit5 (PI) rtol=1.0e-06 error=6.060e-07 time=3.100 ms
+Float64 GPUTsit5 (PI) rtol=1.0e-07 error=2.120e-08 time=3.140 ms
+Float64 GPUTsit5 (PI) rtol=1.0e-08 error=4.383e-10 time=3.544 ms
+Float64 GPUTsit5 (PI) rtol=1.0e-09 error=6.895e-11 time=4.290 ms
+Float64 GPUTsit5 (PI) rtol=1.0e-10 error=9.937e-12 time=5.276 ms
+Float64 GPUTsit5 (I) rtol=1.0e-03 error=9.781e-03 time=2.575 ms
+Float64 GPUTsit5 (I) rtol=1.0e-04 error=6.330e-04 time=2.695 ms
+Float64 GPUTsit5 (I) rtol=1.0e-05 error=3.601e-05 time=2.581 ms
+Float64 GPUTsit5 (I) rtol=1.0e-06 error=1.419e-06 time=2.817 ms
+Float64 GPUTsit5 (I) rtol=1.0e-07 error=7.502e-08 time=2.990 ms
+Float64 GPUTsit5 (I) rtol=1.0e-08 error=2.039e-09 time=3.606 ms
+Float64 GPUTsit5 (I) rtol=1.0e-09 error=1.918e-10 time=3.894 ms
+Float64 GPUTsit5 (I) rtol=1.0e-10 error=2.988e-11 time=4.399 ms
 Float64 GPUTsit5 (PI, vectorized_asolve) rtol=1.0e-03 error=1.768e-03 time=
-0.297 ms
+0.834 ms
 Float64 GPUTsit5 (PI, vectorized_asolve) rtol=1.0e-04 error=2.167e-04 time=
-0.320 ms
+1.005 ms
 Float64 GPUTsit5 (PI, vectorized_asolve) rtol=1.0e-05 error=1.308e-05 time=
-0.344 ms
+1.250 ms
 Float64 GPUTsit5 (PI, vectorized_asolve) rtol=1.0e-06 error=6.060e-07 time=
-0.940 ms
+1.169 ms
 Float64 GPUTsit5 (PI, vectorized_asolve) rtol=1.0e-07 error=2.120e-08 time=
-0.461 ms
+1.415 ms
 Float64 GPUTsit5 (PI, vectorized_asolve) rtol=1.0e-08 error=4.383e-10 time=
-0.593 ms
+1.887 ms
 Float64 GPUTsit5 (PI, vectorized_asolve) rtol=1.0e-09 error=6.895e-11 time=
-0.761 ms
-Float64 GPUTsit5 (PI, vectorized_asolve) rtol=1.0e-10 error=9.936e-12 time=
-1.041 ms
-Float64 GRADSOLVE rtol=1.0e-03 error=9.780e-03 time=1.692 ms
-Float64 GRADSOLVE rtol=1.0e-04 error=6.330e-04 time=1.077 ms
-Float64 GRADSOLVE rtol=1.0e-05 error=3.601e-05 time=1.087 ms
-Float64 GRADSOLVE rtol=1.0e-06 error=1.419e-06 time=1.116 ms
-Float64 GRADSOLVE rtol=1.0e-07 error=7.501e-08 time=1.135 ms
-Float64 GRADSOLVE rtol=1.0e-08 error=2.038e-09 time=1.220 ms
-Float64 GRADSOLVE rtol=1.0e-09 error=1.918e-10 time=1.344 ms
-Float64 GRADSOLVE rtol=1.0e-10 error=2.988e-11 time=1.510 ms
-Float64 Diffrax rtol=1.0e-03 error=5.713e-03 time=4.869 ms
-Float64 Diffrax rtol=1.0e-04 error=6.330e-04 time=6.356 ms
-Float64 Diffrax rtol=1.0e-05 error=4.249e-05 time=9.371 ms
-Float64 Diffrax rtol=1.0e-06 error=1.889e-06 time=13.510 ms
-Float64 Diffrax rtol=1.0e-07 error=6.394e-08 time=19.746 ms
-Float64 Diffrax rtol=1.0e-08 error=2.189e-09 time=28.600 ms
-Float64 Diffrax rtol=1.0e-09 error=2.840e-10 time=44.581 ms
-Float64 Diffrax rtol=1.0e-10 error=4.100e-11 time=67.391 ms</code></pre><pre><code class="language-julia hljs">panels = map((&quot;Float32&quot;, &quot;Float64&quot;)) do precision
+2.532 ms
+Float64 GPUTsit5 (PI, vectorized_asolve) rtol=1.0e-10 error=9.937e-12 time=
+3.636 ms
+Float64 GRADSOLVE rtol=1.0e-03 error=9.780e-03 time=4.140 ms
+Float64 GRADSOLVE rtol=1.0e-04 error=6.330e-04 time=4.132 ms
+Float64 GRADSOLVE rtol=1.0e-05 error=3.601e-05 time=4.074 ms
+Float64 GRADSOLVE rtol=1.0e-06 error=1.419e-06 time=4.106 ms
+Float64 GRADSOLVE rtol=1.0e-07 error=7.501e-08 time=5.243 ms
+Float64 GRADSOLVE rtol=1.0e-08 error=2.038e-09 time=5.261 ms
+Float64 GRADSOLVE rtol=1.0e-09 error=1.918e-10 time=5.256 ms
+Float64 GRADSOLVE rtol=1.0e-10 error=2.988e-11 time=6.298 ms
+Float64 Diffrax rtol=1.0e-03 error=5.713e-03 time=19.736 ms
+Float64 Diffrax rtol=1.0e-04 error=6.330e-04 time=20.551 ms
+Float64 Diffrax rtol=1.0e-05 error=4.249e-05 time=29.630 ms
+Float64 Diffrax rtol=1.0e-06 error=1.889e-06 time=48.406 ms
+Float64 Diffrax rtol=1.0e-07 error=6.394e-08 time=75.834 ms
+Float64 Diffrax rtol=1.0e-08 error=2.189e-09 time=113.433 ms
+Float64 Diffrax rtol=1.0e-09 error=2.840e-10 time=160.770 ms
+Float64 Diffrax rtol=1.0e-10 error=4.100e-11 time=256.362 ms</code></pre><pre><code class="language-julia hljs">panels = map((&quot;Float32&quot;, &quot;Float64&quot;)) do precision
     p = plot(;
         xscale = :log10, yscale = :log10, xlabel = &quot;achieved endpoint error&quot;,
         ylabel = &quot;host-to-host time (ms)&quot;, title = precision, legend = :topleft
@@ -292,42 +292,42 @@ for T in (&quot;Float32&quot;, &quot;Float64&quot;)
     at_paper = filter(r -&gt; r.precision == T &amp;&amp; r.tol == 1.0e-6, kernel_wp)
     pi_row, gs = (only(filter(r -&gt; r.method == m, at_paper)) for m in (&quot;GPUTsit5 (PI)&quot;, &quot;GRADSOLVE&quot;))
     @printf(&quot;%s at reltol=1e-6: GRADSOLVE/GPUTsit5 (PI) time ratio %.2f, error ratio %.2f\n&quot;, T, gs.seconds / pi_row.seconds, gs.error / pi_row.error)
-end</code></pre><pre><code class="nohighlight hljs">Float32 GPUTsit5 (PI) rtol=1.0e-03 error=1.779e-03 kernel time=0.940 ms
-Float32 GPUTsit5 (PI) rtol=1.0e-04 error=2.181e-04 kernel time=1.114 ms
-Float32 GPUTsit5 (PI) rtol=1.0e-05 error=1.532e-05 kernel time=1.503 ms
-Float32 GPUTsit5 (PI) rtol=1.0e-06 error=1.429e-06 kernel time=2.236 ms
-Float32 GPUTsit5 (PI) rtol=1.0e-07 error=9.872e-07 kernel time=3.729 ms
-Float32 GPUTsit5 (I) rtol=1.0e-03 error=9.876e-03 kernel time=0.576 ms
-Float32 GPUTsit5 (I) rtol=1.0e-04 error=6.360e-04 kernel time=0.751 ms
-Float32 GPUTsit5 (I) rtol=1.0e-05 error=3.687e-05 kernel time=1.061 ms
-Float32 GPUTsit5 (I) rtol=1.0e-06 error=2.467e-06 kernel time=1.596 ms
-Float32 GPUTsit5 (I) rtol=1.0e-07 error=1.162e-06 kernel time=2.810 ms
-Float32 GRADSOLVE rtol=1.0e-03 error=9.879e-03 kernel time=0.650 ms
-Float32 GRADSOLVE rtol=1.0e-04 error=6.368e-04 kernel time=0.827 ms
-Float32 GRADSOLVE rtol=1.0e-05 error=3.531e-05 kernel time=1.158 ms
-Float32 GRADSOLVE rtol=1.0e-06 error=2.190e-06 kernel time=1.656 ms
-Float32 GRADSOLVE rtol=1.0e-07 error=9.175e-07 kernel time=2.588 ms
-Float64 GPUTsit5 (PI) rtol=1.0e-04 error=2.167e-04 kernel time=2.443 ms
-Float64 GPUTsit5 (PI) rtol=1.0e-05 error=1.308e-05 kernel time=3.329 ms
-Float64 GPUTsit5 (PI) rtol=1.0e-06 error=6.060e-07 kernel time=4.809 ms
-Float64 GPUTsit5 (PI) rtol=1.0e-07 error=2.120e-08 kernel time=7.321 ms
-Float64 GPUTsit5 (PI) rtol=1.0e-08 error=4.383e-10 kernel time=11.186 ms
-Float64 GPUTsit5 (PI) rtol=1.0e-09 error=6.895e-11 kernel time=17.277 ms
-Float64 GPUTsit5 (I) rtol=1.0e-04 error=6.330e-04 kernel time=1.593 ms
-Float64 GPUTsit5 (I) rtol=1.0e-05 error=3.601e-05 kernel time=2.312 ms
-Float64 GPUTsit5 (I) rtol=1.0e-06 error=1.419e-06 kernel time=3.407 ms
-Float64 GPUTsit5 (I) rtol=1.0e-07 error=7.502e-08 kernel time=5.096 ms
-Float64 GPUTsit5 (I) rtol=1.0e-08 error=2.039e-09 kernel time=7.761 ms
-Float64 GPUTsit5 (I) rtol=1.0e-09 error=1.918e-10 kernel time=11.931 ms
-Float64 GRADSOLVE rtol=1.0e-04 error=6.330e-04 kernel time=1.921 ms
-Float64 GRADSOLVE rtol=1.0e-05 error=3.601e-05 kernel time=2.685 ms
-Float64 GRADSOLVE rtol=1.0e-06 error=1.419e-06 kernel time=3.972 ms
-Float64 GRADSOLVE rtol=1.0e-07 error=7.501e-08 kernel time=5.827 ms
-Float64 GRADSOLVE rtol=1.0e-08 error=2.038e-09 kernel time=8.748 ms
-Float64 GRADSOLVE rtol=1.0e-09 error=1.918e-10 kernel time=13.327 ms
-Float32 at reltol=1e-6: GRADSOLVE/GPUTsit5 (PI) time ratio 0.74, error rati
+end</code></pre><pre><code class="nohighlight hljs">Float32 GPUTsit5 (PI) rtol=1.0e-03 error=1.779e-03 kernel time=6.303 ms
+Float32 GPUTsit5 (PI) rtol=1.0e-04 error=2.181e-04 kernel time=3.163 ms
+Float32 GPUTsit5 (PI) rtol=1.0e-05 error=1.532e-05 kernel time=3.150 ms
+Float32 GPUTsit5 (PI) rtol=1.0e-06 error=1.429e-06 kernel time=1.437 ms
+Float32 GPUTsit5 (PI) rtol=1.0e-07 error=9.872e-07 kernel time=1.710 ms
+Float32 GPUTsit5 (I) rtol=1.0e-03 error=9.876e-03 kernel time=3.054 ms
+Float32 GPUTsit5 (I) rtol=1.0e-04 error=6.360e-04 kernel time=3.053 ms
+Float32 GPUTsit5 (I) rtol=1.0e-05 error=3.687e-05 kernel time=2.312 ms
+Float32 GPUTsit5 (I) rtol=1.0e-06 error=2.467e-06 kernel time=3.115 ms
+Float32 GPUTsit5 (I) rtol=1.0e-07 error=1.162e-06 kernel time=3.038 ms
+Float32 GRADSOLVE rtol=1.0e-03 error=9.879e-03 kernel time=1.331 ms
+Float32 GRADSOLVE rtol=1.0e-04 error=6.368e-04 kernel time=1.326 ms
+Float32 GRADSOLVE rtol=1.0e-05 error=3.531e-05 kernel time=1.350 ms
+Float32 GRADSOLVE rtol=1.0e-06 error=2.190e-06 kernel time=1.317 ms
+Float32 GRADSOLVE rtol=1.0e-07 error=9.175e-07 kernel time=1.321 ms
+Float64 GPUTsit5 (PI) rtol=1.0e-04 error=2.167e-04 kernel time=17.655 ms
+Float64 GPUTsit5 (PI) rtol=1.0e-05 error=1.308e-05 kernel time=23.430 ms
+Float64 GPUTsit5 (PI) rtol=1.0e-06 error=6.060e-07 kernel time=34.452 ms
+Float64 GPUTsit5 (PI) rtol=1.0e-07 error=2.120e-08 kernel time=52.840 ms
+Float64 GPUTsit5 (PI) rtol=1.0e-08 error=4.383e-10 kernel time=81.180 ms
+Float64 GPUTsit5 (PI) rtol=1.0e-09 error=6.895e-11 kernel time=125.928 ms
+Float64 GPUTsit5 (I) rtol=1.0e-04 error=6.330e-04 kernel time=11.601 ms
+Float64 GPUTsit5 (I) rtol=1.0e-05 error=3.601e-05 kernel time=16.810 ms
+Float64 GPUTsit5 (I) rtol=1.0e-06 error=1.419e-06 kernel time=25.359 ms
+Float64 GPUTsit5 (I) rtol=1.0e-07 error=7.502e-08 kernel time=38.536 ms
+Float64 GPUTsit5 (I) rtol=1.0e-08 error=2.039e-09 kernel time=59.012 ms
+Float64 GPUTsit5 (I) rtol=1.0e-09 error=1.918e-10 kernel time=91.663 ms
+Float64 GRADSOLVE rtol=1.0e-04 error=6.330e-04 kernel time=13.159 ms
+Float64 GRADSOLVE rtol=1.0e-05 error=3.601e-05 kernel time=19.586 ms
+Float64 GRADSOLVE rtol=1.0e-06 error=1.419e-06 kernel time=29.262 ms
+Float64 GRADSOLVE rtol=1.0e-07 error=7.501e-08 kernel time=43.155 ms
+Float64 GRADSOLVE rtol=1.0e-08 error=2.038e-09 kernel time=65.538 ms
+Float64 GRADSOLVE rtol=1.0e-09 error=1.918e-10 kernel time=100.800 ms
+Float32 at reltol=1e-6: GRADSOLVE/GPUTsit5 (PI) time ratio 0.92, error rati
 o 1.53
-Float64 at reltol=1e-6: GRADSOLVE/GPUTsit5 (PI) time ratio 0.83, error rati
+Float64 at reltol=1e-6: GRADSOLVE/GPUTsit5 (PI) time ratio 0.85, error rati
 o 2.34</code></pre><pre><code class="language-julia hljs">panels = map((&quot;Float32&quot;, &quot;Float64&quot;)) do precision
     p = plot(;
         xscale = :log10, yscale = :log10, xlabel = &quot;achieved endpoint error&quot;,
@@ -361,82 +361,81 @@ for T in (Float32, Float64)
             @printf(&quot;%s %s N=%d rtol=%.1e error=%.3e time=%.3f ms\n&quot;, best.precision, method, n, best.tol, best.error, 1000best.seconds)
         end
     end
-end</code></pre><pre><code class="nohighlight hljs">Float32 GPUTsit5 (PI) N=2048 rtol=1.0e-06 error=1.640e-06 time=0.577 ms
-Float32 GPUTsit5 (I) N=2048 rtol=1.0e-05 error=3.584e-05 time=0.706 ms
+end</code></pre><pre><code class="nohighlight hljs">Float32 GPUTsit5 (PI) N=2048 rtol=1.0e-05 error=1.452e-05 time=0.663 ms
+Float32 GPUTsit5 (I) N=2048 rtol=1.0e-05 error=3.584e-05 time=0.575 ms
 Float32 GPUTsit5 (PI, vectorized_asolve) N=2048 rtol=1.0e-05 error=1.452e-0
-5 time=0.132 ms
-Float32 GRADSOLVE N=2048 rtol=1.0e-05 error=3.746e-05 time=0.865 ms
-Float32 Diffrax N=2048 rtol=1.0e-05 error=5.610e-05 time=6.553 ms
-Float32 GPUTsit5 (PI) N=8192 rtol=1.0e-06 error=1.953e-06 time=1.595 ms
-Float32 GPUTsit5 (I) N=8192 rtol=1.0e-05 error=3.466e-05 time=1.550 ms
+5 time=0.182 ms
+Float32 GRADSOLVE N=2048 rtol=1.0e-06 error=3.264e-06 time=2.538 ms
+Float32 Diffrax N=2048 rtol=1.0e-05 error=5.610e-05 time=34.755 ms
+Float32 GPUTsit5 (PI) N=8192 rtol=1.0e-05 error=1.415e-05 time=1.714 ms
+Float32 GPUTsit5 (I) N=8192 rtol=1.0e-05 error=3.466e-05 time=1.672 ms
 Float32 GPUTsit5 (PI, vectorized_asolve) N=8192 rtol=1.0e-05 error=1.415e-0
-5 time=0.234 ms
-Float32 GRADSOLVE N=8192 rtol=1.0e-05 error=3.842e-05 time=1.012 ms
-Float32 Diffrax N=8192 rtol=1.0e-05 error=5.226e-05 time=8.583 ms
-Float32 GPUTsit5 (PI) N=32768 rtol=1.0e-07 error=1.134e-06 time=6.442 ms
-Float32 GPUTsit5 (I) N=32768 rtol=1.0e-06 error=2.572e-06 time=6.576 ms
+5 time=0.307 ms
+Float32 GRADSOLVE N=8192 rtol=1.0e-05 error=3.842e-05 time=3.438 ms
+Float32 Diffrax N=8192 rtol=1.0e-05 error=5.226e-05 time=33.419 ms
+Float32 GPUTsit5 (PI) N=32768 rtol=1.0e-06 error=1.668e-06 time=6.096 ms
+Float32 GPUTsit5 (I) N=32768 rtol=1.0e-05 error=3.620e-05 time=6.289 ms
 Float32 GPUTsit5 (PI, vectorized_asolve) N=32768 rtol=1.0e-05 error=1.441e-
-05 time=0.689 ms
-Float32 GRADSOLVE N=32768 rtol=1.0e-05 error=3.642e-05 time=1.681 ms
-Float32 Diffrax N=32768 rtol=1.0e-05 error=4.669e-05 time=9.295 ms
-Float32 GPUTsit5 (PI) N=131072 rtol=1.0e-07 error=1.212e-06 time=44.748 ms
-Float32 GPUTsit5 (I) N=131072 rtol=1.0e-07 error=1.033e-06 time=30.432 ms
+05 time=0.752 ms
+Float32 GRADSOLVE N=32768 rtol=1.0e-05 error=3.642e-05 time=3.634 ms
+Float32 Diffrax N=32768 rtol=1.0e-05 error=4.669e-05 time=28.275 ms
+Float32 GPUTsit5 (PI) N=131072 rtol=1.0e-06 error=1.316e-06 time=34.493 ms
+Float32 GPUTsit5 (I) N=131072 rtol=1.0e-05 error=3.689e-05 time=36.740 ms
 Float32 GPUTsit5 (PI, vectorized_asolve) N=131072 rtol=1.0e-05 error=1.434e
--05 time=2.361 ms
-Float32 GRADSOLVE N=131072 rtol=1.0e-05 error=3.837e-05 time=3.927 ms
-Float32 Diffrax N=131072 rtol=1.0e-05 error=5.345e-05 time=22.918 ms
-Float32 GPUTsit5 (PI) N=524288 rtol=1.0e-06 error=1.758e-06 time=194.776 ms
-Float32 GPUTsit5 (I) N=524288 rtol=1.0e-06 error=2.639e-06 time=204.109 ms
-Float32 GPUTsit5 (PI, vectorized_asolve) N=524288 rtol=1.0e-06 error=1.758e
--06 time=9.247 ms
-Float32 GRADSOLVE N=524288 rtol=1.0e-05 error=3.531e-05 time=12.816 ms
-Float32 Diffrax N=524288 rtol=1.0e-05 error=5.658e-05 time=75.840 ms
-Float32 GPUTsit5 (PI) N=2097152 rtol=1.0e-08 error=3.567e-06 time=1050.885 
-ms
-Float32 GPUTsit5 (I) N=2097152 rtol=1.0e-07 error=1.162e-06 time=1061.483 m
+-05 time=2.368 ms
+Float32 GRADSOLVE N=131072 rtol=1.0e-07 error=1.335e-06 time=4.850 ms
+Float32 Diffrax N=131072 rtol=1.0e-05 error=5.345e-05 time=27.313 ms
+Float32 GPUTsit5 (PI) N=524288 rtol=1.0e-06 error=1.758e-06 time=160.550 ms
+Float32 GPUTsit5 (I) N=524288 rtol=1.0e-05 error=3.488e-05 time=172.614 ms
+Float32 GPUTsit5 (PI, vectorized_asolve) N=524288 rtol=1.0e-05 error=1.400e
+-05 time=13.622 ms
+Float32 GRADSOLVE N=524288 rtol=1.0e-06 error=3.205e-06 time=12.216 ms
+Float32 Diffrax N=524288 rtol=1.0e-05 error=5.600e-05 time=39.932 ms
+Float32 GPUTsit5 (PI) N=2097152 rtol=1.0e-06 error=1.556e-06 time=890.667 m
 s
+Float32 GPUTsit5 (I) N=2097152 rtol=1.0e-05 error=3.687e-05 time=921.379 ms
 Float32 GPUTsit5 (PI, vectorized_asolve) N=2097152 rtol=1.0e-06 error=1.556
-e-06 time=67.861 ms
-Float32 GRADSOLVE N=2097152 rtol=1.0e-05 error=3.531e-05 time=38.550 ms
-Float32 Diffrax N=2097152 rtol=1.0e-05 error=5.233e-05 time=260.512 ms
-Float64 GPUTsit5 (PI) N=2048 rtol=1.0e-07 error=2.120e-08 time=0.665 ms
-Float64 GPUTsit5 (I) N=2048 rtol=1.0e-07 error=7.502e-08 time=0.863 ms
+e-06 time=89.780 ms
+Float32 GRADSOLVE N=2097152 rtol=1.0e-05 error=3.531e-05 time=49.445 ms
+Float32 Diffrax N=2097152 rtol=1.0e-05 error=5.233e-05 time=251.589 ms
+Float64 GPUTsit5 (PI) N=2048 rtol=1.0e-07 error=2.120e-08 time=1.621 ms
+Float64 GPUTsit5 (I) N=2048 rtol=1.0e-07 error=7.502e-08 time=1.244 ms
 Float64 GPUTsit5 (PI, vectorized_asolve) N=2048 rtol=1.0e-07 error=2.120e-0
-8 time=0.395 ms
-Float64 GRADSOLVE N=2048 rtol=1.0e-07 error=7.501e-08 time=0.943 ms
-Float64 Diffrax N=2048 rtol=1.0e-07 error=6.394e-08 time=16.016 ms
-Float64 GPUTsit5 (PI) N=8192 rtol=1.0e-07 error=2.120e-08 time=2.731 ms
-Float64 GPUTsit5 (I) N=8192 rtol=1.0e-07 error=7.502e-08 time=2.647 ms
+8 time=1.005 ms
+Float64 GRADSOLVE N=2048 rtol=1.0e-08 error=2.038e-09 time=3.614 ms
+Float64 Diffrax N=2048 rtol=1.0e-07 error=6.394e-08 time=61.394 ms
+Float64 GPUTsit5 (PI) N=8192 rtol=1.0e-07 error=2.120e-08 time=4.274 ms
+Float64 GPUTsit5 (I) N=8192 rtol=1.0e-07 error=7.502e-08 time=2.307 ms
 Float64 GPUTsit5 (PI, vectorized_asolve) N=8192 rtol=1.0e-07 error=2.120e-0
-8 time=0.433 ms
-Float64 GRADSOLVE N=8192 rtol=1.0e-07 error=7.501e-08 time=1.218 ms
-Float64 Diffrax N=8192 rtol=1.0e-07 error=6.394e-08 time=19.073 ms
-Float64 GPUTsit5 (PI) N=32768 rtol=1.0e-08 error=4.383e-10 time=6.731 ms
-Float64 GPUTsit5 (I) N=32768 rtol=1.0e-07 error=7.502e-08 time=22.543 ms
+8 time=1.113 ms
+Float64 GRADSOLVE N=8192 rtol=1.0e-07 error=7.501e-08 time=4.605 ms
+Float64 Diffrax N=8192 rtol=1.0e-07 error=6.394e-08 time=59.666 ms
+Float64 GPUTsit5 (PI) N=32768 rtol=1.0e-07 error=2.120e-08 time=9.417 ms
+Float64 GPUTsit5 (I) N=32768 rtol=1.0e-07 error=7.502e-08 time=8.697 ms
 Float64 GPUTsit5 (PI, vectorized_asolve) N=32768 rtol=1.0e-07 error=2.120e-
-08 time=1.167 ms
-Float64 GRADSOLVE N=32768 rtol=1.0e-07 error=7.501e-08 time=2.192 ms
-Float64 Diffrax N=32768 rtol=1.0e-07 error=6.394e-08 time=27.678 ms
-Float64 GPUTsit5 (PI) N=131072 rtol=1.0e-07 error=2.120e-08 time=46.127 ms
-Float64 GPUTsit5 (I) N=131072 rtol=1.0e-08 error=2.039e-09 time=27.625 ms
+08 time=3.385 ms
+Float64 GRADSOLVE N=32768 rtol=1.0e-07 error=7.501e-08 time=5.710 ms
+Float64 Diffrax N=32768 rtol=1.0e-07 error=6.394e-08 time=58.185 ms
+Float64 GPUTsit5 (PI) N=131072 rtol=1.0e-07 error=2.120e-08 time=39.800 ms
+Float64 GPUTsit5 (I) N=131072 rtol=1.0e-07 error=7.502e-08 time=38.078 ms
 Float64 GPUTsit5 (PI, vectorized_asolve) N=131072 rtol=1.0e-07 error=2.120e
--08 time=3.995 ms
-Float64 GRADSOLVE N=131072 rtol=1.0e-07 error=7.501e-08 time=5.848 ms
-Float64 Diffrax N=131072 rtol=1.0e-07 error=6.394e-08 time=117.031 ms
-Float64 GPUTsit5 (PI) N=524288 rtol=1.0e-08 error=4.383e-10 time=197.604 ms
-Float64 GPUTsit5 (I) N=524288 rtol=1.0e-07 error=7.502e-08 time=182.359 ms
+-08 time=11.918 ms
+Float64 GRADSOLVE N=131072 rtol=1.0e-07 error=7.501e-08 time=10.666 ms
+Float64 Diffrax N=131072 rtol=1.0e-07 error=6.394e-08 time=72.791 ms
+Float64 GPUTsit5 (PI) N=524288 rtol=1.0e-07 error=2.120e-08 time=241.638 ms
+Float64 GPUTsit5 (I) N=524288 rtol=1.0e-07 error=7.502e-08 time=236.439 ms
 Float64 GPUTsit5 (PI, vectorized_asolve) N=524288 rtol=1.0e-07 error=2.120e
--08 time=16.418 ms
-Float64 GRADSOLVE N=524288 rtol=1.0e-07 error=7.501e-08 time=18.118 ms
-Float64 Diffrax N=524288 rtol=1.0e-07 error=6.394e-08 time=455.869 ms
-Float64 GPUTsit5 (PI) N=2097152 rtol=1.0e-08 error=4.383e-10 time=1253.836 
+-08 time=40.869 ms
+Float64 GRADSOLVE N=524288 rtol=1.0e-07 error=7.501e-08 time=34.831 ms
+Float64 Diffrax N=524288 rtol=1.0e-07 error=6.394e-08 time=233.439 ms
+Float64 GPUTsit5 (PI) N=2097152 rtol=1.0e-07 error=2.120e-08 time=1275.800 
 ms
-Float64 GPUTsit5 (I) N=2097152 rtol=1.0e-08 error=2.039e-09 time=1304.960 m
+Float64 GPUTsit5 (I) N=2097152 rtol=1.0e-07 error=7.502e-08 time=1238.940 m
 s
 Float64 GPUTsit5 (PI, vectorized_asolve) N=2097152 rtol=1.0e-07 error=2.120
-e-08 time=166.126 ms
-Float64 GRADSOLVE N=2097152 rtol=1.0e-07 error=7.501e-08 time=59.024 ms
-Float64 Diffrax N=2097152 rtol=1.0e-07 error=6.394e-08 time=1828.503 ms</code></pre><pre><code class="language-julia hljs">panels = map((&quot;Float32&quot;, &quot;Float64&quot;)) do precision
+e-08 time=295.370 ms
+Float64 GRADSOLVE N=2097152 rtol=1.0e-07 error=7.501e-08 time=140.764 ms
+Float64 Diffrax N=2097152 rtol=1.0e-07 error=6.394e-08 time=944.448 ms</code></pre><pre><code class="language-julia hljs">panels = map((&quot;Float32&quot;, &quot;Float64&quot;)) do precision
     p = plot(;
         xscale = :log10, yscale = :log10, xlabel = &quot;trajectories&quot;,
         ylabel = &quot;host-to-host time (ms)&quot;, title = precision, legend = :topleft
@@ -475,8 +474,8 @@ plot(panels...; layout = (1, 2), size = (1100, 450))</code></pre><p><img src="..
     @printf(&quot;  endpoint download + matrix    %.3f ms\n&quot;, 1000t_download)
     @printf(&quot;  high-level solve total        %.3f ms\n&quot;, 1000t_highlevel)
 end</code></pre><pre><code class="nohighlight hljs">N = 2^21, Float64, reltol = 1e-7 stage times (min of 5):
-  CPU problem construction      70.128 ms
-  CuArray upload                9.249 ms
-  vectorized_asolve (synced)    14.449 ms
-  endpoint download + matrix    98.561 ms
-  high-level solve total        1350.845 ms</code></pre><p>GRADSOLVE&#39;s <code>cuda_tsit5</code> engine is forward-only. Its gradient engine records and replays a frozen accepted mesh, whereas Enzyme differentiates the DiffEqGPU solve; these forward timings make no claim about gradient performance or equivalence.</p></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../lorenz_ensemble/">« Lorenz Ensemble — EnsembleGPUKernel, EnsembleGPUArray, CPU, JAX, PyTorch</a><a class="docs-footer-nextpage" href="../../IntervalNonlinearProblem/simpleintervalrootfind/">Simple Interval Rootfinding (NonlinearSolve.jl vs Roots.jl vs MATLAB) »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Sunday 20 December 2026 07:15">Sunday 20 December 2026</span>. Using Julia version 1.13.5.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
+  CPU problem construction      68.905 ms
+  CuArray upload                10.983 ms
+  vectorized_asolve (synced)    103.496 ms
+  endpoint download + matrix    91.073 ms
+  high-level solve total        1241.654 ms</code></pre><p>GRADSOLVE&#39;s <code>cuda_tsit5</code> engine is forward-only. Its gradient engine records and replays a frozen accepted mesh, whereas Enzyme differentiates the DiffEqGPU solve; these forward timings make no claim about gradient performance or equivalence.</p></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../lorenz_ensemble/">« Lorenz Ensemble — EnsembleGPUKernel, EnsembleGPUArray, CPU, JAX, PyTorch</a><a class="docs-footer-nextpage" href="../../IntervalNonlinearProblem/simpleintervalrootfind/">Simple Interval Rootfinding (NonlinearSolve.jl vs Roots.jl vs MATLAB) »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Sunday 20 December 2026 07:25">Sunday 20 December 2026</span>. Using Julia version 1.13.5.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
