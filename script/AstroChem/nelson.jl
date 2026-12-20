@@ -200,8 +200,8 @@ prob = ODEProblem(Nelson!, u0, tspan, params)
 refsol = solve(prob, Vern9(), abstol = 1e-14, reltol = 1e-14)
 sol1 = solve(prob, Rodas5P())
 sol2 = solve(prob, FBDF())
-sol3 = solve(prob, lsoda())
-sol4 = solve(prob, lsoda(), saveat = 1e10)
+sol3 = solve(prob, lsoda(); erase_callbacks = false)
+sol4 = solve(prob, lsoda(); erase_callbacks = false, saveat = 1e10)
 
 
 using Plots
@@ -221,6 +221,11 @@ combined_plot = plot(p1, p2, p3, p4, layout = (4, 1), dpi = 600, palette = :acto
 abstols = 1.0 ./ 10.0 .^ (8:10)
 reltols = 1.0 ./ 10.0 .^ (8:10)
 
+# WorkPrecisionSet only forwards keywords listed in SciMLBase.allowedkeywords.
+# On Julia 1.12, solve erases callbacks unless erase_callbacks=false reaches it,
+# and LSODA rejects that erased callback.
+@eval SciMLBase const allowedkeywords = (allowedkeywords..., :erase_callbacks)
+
 setups = [
     Dict(:alg=>FBDF()),
     Dict(:alg=>QNDF()),
@@ -233,7 +238,7 @@ setups = [
     Dict(:alg=>KenCarp4()),
     Dict(:alg=>KenCarp47()),
     Dict(:alg=>RadauIIA9()),
-    Dict(:alg=>lsoda())
+    Dict(:alg=>lsoda(), :erase_callbacks=>false)
     #Dict(:alg=>rodas()),
     #Dict(:alg=>radau()),
     #Dict(:alg=>lsoda()),
