@@ -42,7 +42,7 @@ end
 ```
 
 ```
-GPU: NVIDIA GeForce RTX 2080 SUPER
+GPU: NVIDIA GeForce RTX 3070
 to_gpu (generic function with 1 method)
 ```
 
@@ -249,9 +249,9 @@ Build Info:
   Official https://julialang.org/ release
 Platform Info:
   OS: Linux (x86_64-linux-gnu)
-  CPU: 10 × AMD Ryzen 5 9600X 6-Core Processor
+  CPU: 10 × 12th Gen Intel(R) Core(TM) i5-12600
   WORD_SIZE: 64
-  LLVM: libLLVM-16.0.6 (ORCJIT, generic)
+  LLVM: libLLVM-16.0.6 (ORCJIT, alderlake)
 Threads: 10 default, 0 interactive, 5 GC (on 10 virtual cores)
 Environment:
   JULIA_NUM_THREADS = auto
@@ -263,6 +263,7 @@ Package Information:
 ```
 Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/PINNErrorsVsTime/Project.toml`
   [47edcb42] ADTypes v1.25.0
+  [6e4b80f9] BenchmarkTools v1.8.0
 ⌃ [052768ef] CUDA v6.2.2
   [8bb1440f] DelimitedFiles v1.9.1
 ⌅ [5b8099bc] DomainSets v0.7.18
@@ -271,11 +272,14 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [d0bbae9a] LuxCUDA v0.3.6
 ⌃ [7e8f7934] MLDataDevices v1.18.0
   [961ee093] ModelingToolkit v11.48.0
-  [315f7962] NeuralPDE v7.7.1
+⌃ [315f7962] NeuralPDE v7.7.1
   [3bd65402] Optimisers v0.4.13
-  [7f7a1694] Optimization v5.9.1
-  [36348300] OptimizationOptimJL v0.4.24
-  [42dfb2eb] OptimizationOptimisers v0.3.27
+⌃ [7f7a1694] Optimization v5.9.1
+⌃ [36348300] OptimizationOptimJL v0.4.24
+⌃ [42dfb2eb] OptimizationOptimisers v0.3.27
+  [1dea7af3] OrdinaryDiffEq v7.8.2
+  [43230ef6] OrdinaryDiffEqRosenbrock v2.8.0
+  [b1df2697] OrdinaryDiffEqTsit5 v2.2.0
   [91a5bcdd] Plots v1.41.11
 ⌅ [8a4e6c94] QuasiMonteCarlo v0.3.11
 ⌃ [37e2e3b7] ReverseDiff v1.18.13
@@ -283,6 +287,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [2efcf032] SymbolicIndexingInterface v0.3.57
   [e88e6eb3] Zygote v0.7.22
 Info Packages marked with ⌃ and ⌅ have new versions available. Those with ⌃ may be upgradable, but those with ⌅ are restricted by compatibility constraints from upgrading. To see why use `status --outdated`
+Warning The project dependencies or compat requirements have changed since the manifest was last resolved. It is recommended to `Pkg.resolve()` or consider `Pkg.update()` if necessary.
 ```
 
 And the full manifest:
@@ -303,6 +308,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [a9b6321e] Atomix v1.2.1
   [ab4f0b2a] BFloat16s v0.6.5
   [aae01518] BandedMatrices v1.15.0
+  [6e4b80f9] BenchmarkTools v1.8.0
   [e2ed5e7c] Bijections v0.2.2
   [b2a6c25c] BinaryHeaps v1.1.0
   [caf10ac8] BipartiteGraphs v0.1.15
@@ -330,7 +336,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [b0b7db55] ComponentArrays v0.15.51
   [b152e2b5] CompositeTypes v0.1.4
   [a33af91c] CompositionsBase v0.1.2
-  [2569d6c7] ConcreteStructs v0.2.8
+⌃ [2569d6c7] ConcreteStructs v0.2.8
   [88cd18e8] ConsoleProgressMonitor v0.1.2
   [187b0558] ConstructionBase v1.6.1
   [d38c429a] Contour v0.6.3
@@ -354,7 +360,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌅ [7c1d4256] DynamicPolynomials v0.6.8
   [4e289a0a] EnumX v1.0.7
 ⌃ [7da242da] Enzyme v0.13.220
-  [f151be2c] EnzymeCore v0.8.29
+⌃ [f151be2c] EnzymeCore v0.8.29
   [e2ba6199] ExprTools v0.1.11
   [21656369] ExpressionExplorer v1.1.6
   [55351af7] ExproniconLite v0.10.16
@@ -372,7 +378,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [f6369f11] ForwardDiff v1.5.1
   [a85aefff] FunctionMaps v0.1.2
   [069b7b12] FunctionWrappers v1.1.3
-  [77dc65aa] FunctionWrappersWrappers v1.13.0
+⌃ [77dc65aa] FunctionWrappersWrappers v1.13.0
   [d9f16b24] Functors v0.5.5
 ⌅ [0c68f7d7] GPUArrays v11.5.16
 ⌅ [46192b85] GPUArraysCore v0.2.1
@@ -406,7 +412,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [ccbc3e58] JumpProcesses v10.2.1
 ⌅ [63c18a36] KernelAbstractions v0.9.48
   [ba0b0d4f] Krylov v0.10.13
-  [2faa5264] LHLFactorization v2.2.3
+⌃ [2faa5264] LHLFactorization v2.2.3
 ⌅ [929cbde3] LLVM v9.13.2
   [8b046642] LLVMLoopInfo v1.0.0
   [b964fa9f] LaTeXStrings v1.4.1
@@ -433,13 +439,13 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [442fdcdd] Measures v0.3.3
   [e1d29d7a] Missings v1.2.1
   [961ee093] ModelingToolkit v11.48.0
-  [7771a370] ModelingToolkitBase v1.84.0
+⌃ [7771a370] ModelingToolkitBase v1.84.0
 ⌅ [f162e290] ModelingToolkitNeuralNets v2.8.1
   [6bb917b9] ModelingToolkitTearing v1.20.10
 ⌅ [4886b29c] MonteCarloIntegration v0.3.3
   [0987c9cc] MonteCarloMeasurements v1.5.5
   [2e0e35c7] Moshi v0.3.13
-  [46d2c3a1] MuladdMacro v0.2.7
+⌃ [46d2c3a1] MuladdMacro v0.2.7
 ⌅ [102ac46a] MultivariatePolynomials v0.5.20
   [ffc61752] Mustache v1.1.0
   [d8a4904e] MutableArithmetics v1.9.5
@@ -448,27 +454,40 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌅ [611af6d1] NVML v6.2.2
   [5da4648a] NVTX v1.0.3
   [77ba4419] NaNMath v1.2.0
-  [ea5c82af] NeuralOperators v0.7.4
-  [315f7962] NeuralPDE v7.7.1
-  [be0214bd] NonlinearSolveBase v2.56.0
-  [5959db7a] NonlinearSolveFirstOrder v2.10.0
+⌃ [ea5c82af] NeuralOperators v0.7.4
+⌃ [315f7962] NeuralPDE v7.7.1
+⌃ [8913a72c] NonlinearSolve v4.33.0
+⌃ [be0214bd] NonlinearSolveBase v2.56.0
+⌃ [5959db7a] NonlinearSolveFirstOrder v2.10.0
+⌃ [9a2c21bd] NonlinearSolveQuasiNewton v1.16.1
+  [26075421] NonlinearSolveSpectralMethods v1.9.0
 ⌅ [d8793406] ObjectFile v0.5.1
   [6fe1bfb0] OffsetArrays v1.18.0
   [429524aa] Optim v2.3.2
   [3bd65402] Optimisers v0.4.13
-  [7f7a1694] Optimization v5.9.1
-  [bca83a33] OptimizationBase v5.10.3
-  [36348300] OptimizationOptimJL v0.4.24
-  [42dfb2eb] OptimizationOptimisers v0.3.27
+⌃ [7f7a1694] Optimization v5.9.1
+⌃ [bca83a33] OptimizationBase v5.10.3
+⌃ [36348300] OptimizationOptimJL v0.4.24
+⌃ [42dfb2eb] OptimizationOptimisers v0.3.27
   [bac558e1] OrderedCollections v2.0.3
+  [1dea7af3] OrdinaryDiffEq v7.8.2
+⌃ [6ad6398a] OrdinaryDiffEqBDF v2.4.15
 ⌃ [bbf590c4] OrdinaryDiffEqCore v4.20.0
+  [50262376] OrdinaryDiffEqDefault v2.6.3
+  [4302a76b] OrdinaryDiffEqDifferentiation v3.14.0
+  [127b3ac7] OrdinaryDiffEqNonlinearSolve v2.12.1
+  [43230ef6] OrdinaryDiffEqRosenbrock v2.8.0
+  [b4bd8bb3] OrdinaryDiffEqRosenbrockTableaus v2.4.2
+  [2d112036] OrdinaryDiffEqSDIRK v2.10.0
+  [b1df2697] OrdinaryDiffEqTsit5 v2.2.0
+⌃ [79d7bb75] OrdinaryDiffEqVerner v2.5.0
 ⌃ [a7812802] PDEBase v0.1.45
   [90014a1f] PDMats v0.11.41
 ⌅ [69de0a69] Parsers v2.8.11
   [ccf2f8ad] PlotThemes v3.3.0
   [995b91a9] PlotUtils v1.5.1
   [91a5bcdd] Plots v1.41.11
-  [e409e4f3] PoissonRandom v0.4.15
+⌃ [e409e4f3] PoissonRandom v0.4.15
   [2dfb63ee] PooledArrays v1.4.3
   [85a6dd25] PositiveFactorizations v0.2.4
 ⌃ [d236fae5] PreallocationTools v1.7.1
@@ -479,7 +498,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [33c8b6b6] ProgressLogging v0.1.6
   [92933f4c] ProgressMeter v1.13.0
   [43287f4e] PtrArrays v1.4.0
-  [0c0d3e7f] PureKLU v1.7.0
+⌃ [0c0d3e7f] PureKLU v1.7.0
   [1fd47b50] QuadGK v2.11.3
 ⌅ [8a4e6c94] QuasiMonteCarlo v0.3.11
   [74087812] Random123 v1.7.1
@@ -494,10 +513,10 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [189a3867] Reexport v1.2.2
   [05181044] RelocatableFolders v1.0.1
   [ae029012] Requires v1.3.1
-  [9fe22ead] RespecializeParams v1.3.0
+⌃ [9fe22ead] RespecializeParams v1.3.0
 ⌃ [37e2e3b7] ReverseDiff v1.18.13
   [79098fc4] Rmath v0.9.0
-  [f2b01f46] Roots v3.0.16
+⌃ [f2b01f46] Roots v3.0.16
   [7e49a35a] RuntimeGeneratedFunctions v0.5.27
   [9dfe8606] SCCNonlinearSolve v1.16.0
   [94e857df] SIMDTypes v0.1.0
@@ -505,16 +524,16 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [0bca4576] SciMLBase v3.59.1
   [31c91b34] SciMLBenchmarks v0.2.2
   [19f34311] SciMLJacobianOperators v0.1.20
-  [a6db7da4] SciMLLogging v2.1.0
+⌃ [a6db7da4] SciMLLogging v2.1.0
   [c0aeaf25] SciMLOperators v1.30.5
-  [431bcebd] SciMLPublic v1.3.0
+⌃ [431bcebd] SciMLPublic v1.3.0
   [53ae85a6] SciMLStructures v1.10.6
   [7e506255] ScopedValues v1.6.2
   [6c6a2e73] Scratch v1.3.0
   [91c51154] SentinelArrays v1.4.11
   [efcf1570] Setfield v1.2.0
   [992d4aef] Showoff v1.1.1
-  [727e6d20] SimpleNonlinearSolve v2.14.6
+⌃ [727e6d20] SimpleNonlinearSolve v2.14.6
   [699a6c99] SimpleTraits v0.9.6
   [ed01d8cd] Sobol v1.5.0
   [a2af1166] SortingAlgorithms v1.2.3
@@ -526,7 +545,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌅ [d9f839d0] SpecializedDeepcopy v0.2.2
 ⌅ [0c0c59c1] StarAlgebras v0.3.1
   [64909d44] StateSelection v1.11.1
-  [aedffcd0] Static v1.4.6
+⌃ [aedffcd0] Static v1.4.6
   [0d7ed370] StaticArrayInterface v1.10.0
   [90137ffa] StaticArrays v1.9.26
   [1e83bf80] StaticArraysCore v1.4.5
@@ -539,7 +558,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [09ab397b] StructArrays v0.7.5
   [53d494c1] StructIO v0.3.1
   [2efcf032] SymbolicIndexingInterface v0.3.57
-  [19f23fe9] SymbolicLimits v1.2.3
+⌃ [19f23fe9] SymbolicLimits v1.2.3
 ⌃ [d1185830] SymbolicUtils v4.57.0
 ⌃ [0c5d862f] Symbolics v7.53.1
   [3783bdb8] TableTraits v1.0.1
@@ -588,12 +607,12 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [d2c73de3] GR_jll v0.73.30+0
 ⌅ [b0724c58] GettextRuntime_jll v0.22.4+0
   [61579ee1] Ghostscript_jll v10.8.0+0
-  [7746bdde] Glib_jll v2.90.2+0
+⌃ [7746bdde] Glib_jll v2.90.2+0
   [3b182d85] Graphite2_jll v1.3.16+0
   [2e76f6c2] HarfBuzz_jll v100.15002.0+0
   [1d5cc7b8] IntelOpenMP_jll v2025.2.0+0
-  [aacddb02] JpegTurbo_jll v3.2.1+0
-  [9c1d0b0a] JuliaNVTXCallbacks_jll v0.2.1+0
+⌃ [aacddb02] JpegTurbo_jll v3.2.1+0
+⌃ [9c1d0b0a] JuliaNVTXCallbacks_jll v0.2.1+0
   [c1c5ebd0] LAME_jll v4.1.0
   [88015f11] LERC_jll v4.3.1
 ⌅ [dad2f222] LLVMExtra_jll v0.0.47+0
@@ -687,6 +706,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [ca575930] NetworkOptions v1.2.0
   [44cfe95a] Pkg v1.11.0
   [de0858da] Printf v1.11.0
+  [9abbd945] Profile v1.11.0
   [3fa0cd96] REPL v1.11.0
   [9a3f8284] Random v1.11.0
   [ea8e919c] SHA v0.7.0
@@ -715,5 +735,6 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [8e850ede] nghttp2_jll v1.59.0+0
   [3f19e933] p7zip_jll v17.4.0+2
 Info Packages marked with ⌃ and ⌅ have new versions available. Those with ⌃ may be upgradable, but those with ⌅ are restricted by compatibility constraints from upgrading. To see why use `status --outdated -m`
+Warning The project dependencies or compat requirements have changed since the manifest was last resolved. It is recommended to `Pkg.resolve()` or consider `Pkg.update()` if necessary.
 ```
 
