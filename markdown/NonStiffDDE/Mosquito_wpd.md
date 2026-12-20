@@ -541,6 +541,8 @@ prob = DDEProblem{true}(ewing_dde, u0, h, times, parameters;
 # Reference solution
 sol = solve(prob, MethodOfSteps(Vern9());
     reltol = 1e-12, abstol = 1e-12, maxiters = Int(1e7))
+@assert SciMLBase.successful_retcode(sol) "Reference solve failed: $(sol.retcode) at t = $(sol.t[end])"
+@assert sol.t[end] == times[end] "Reference solve stopped at t = $(sol.t[end])"
 test_sol = TestSolution(sol)
 
 # Plot the reference solution - life stages
@@ -657,11 +659,11 @@ Summary computed from the final errors and times above:
   Runs without a finite error and time (failed, timed out or diverged): none
   Smallest error reached, most accurate first: Vern7 (17.7) < Vern6 (91.9) < OwrenZen4 (1030.0) < OwrenZen5 (1310.0) ≈ Tsit5 (1330.0) < RK4 (2700.0) < DP5 (5410.0) < BS3 (28500.0)
   Unbeaten runs by method, as error (time); a run is beaten when another run is at least as accurate (as printed) and more than 1.2x faster:
-    Vern7: 3 of 3 usable runs: 17.7 (0.302 s), 209.0 (0.15 s), 3160.0 (0.0801 s)
-    Vern6: 2 of 3 usable runs: 91.9 (0.353 s), 13400.0 (0.0739 s)
-    OwrenZen4: 2 of 3 usable runs: 1030.0 (0.176 s), 44200.0 (0.0322 s)
-    OwrenZen5: 3 of 3 usable runs: 1310.0 (0.136 s), 7420.0 (0.0735 s), 45000.0 (0.0365 s)
-    Tsit5: 3 of 3 usable runs: 1330.0 (0.148 s), 14100.0 (0.0674 s), 121000.0 (0.0374 s)
+    Vern7: 3 of 3 usable runs: 17.7 (0.292 s), 209.0 (0.149 s), 3160.0 (0.0759 s)
+    Vern6: 2 of 3 usable runs: 91.9 (0.344 s), 13400.0 (0.073 s)
+    OwrenZen4: 2 of 3 usable runs: 1030.0 (0.168 s), 44200.0 (0.0325 s)
+    OwrenZen5: 3 of 3 usable runs: 1310.0 (0.132 s), 7420.0 (0.0702 s), 45000.0 (0.035 s)
+    Tsit5: 3 of 3 usable runs: 1330.0 (0.139 s), 14100.0 (0.0673 s), 121000.0 (0.0372 s)
     BS3: none of 3 usable runs (every run is beaten)
     RK4: none of 3 usable runs (every run is beaten)
     DP5: none of 3 usable runs (every run is beaten)
@@ -692,11 +694,11 @@ Summary computed from the L2 errors and times above:
   Runs without a finite error and time (failed, timed out or diverged): none
   Smallest error reached, most accurate first: Vern7 (70.5) < Vern6 (127.0) < OwrenZen4 (865.0) < Tsit5 (1280.0) ≈ OwrenZen5 (1510.0) < RK4 (2310.0) < DP5 (4970.0) < BS3 (24200.0)
   Unbeaten runs by method, as error (time); a run is beaten when another run is at least as accurate (as printed) and more than 1.2x faster:
-    Vern7: 3 of 3 usable runs: 70.5 (0.296 s), 283.0 (0.152 s), 2980.0 (0.0877 s)
-    Vern6: 2 of 3 usable runs: 127.0 (0.349 s), 12400.0 (0.0797 s)
-    Tsit5: 3 of 3 usable runs: 1280.0 (0.136 s), 13700.0 (0.0639 s), 163000.0 (0.0379 s)
-    OwrenZen5: 3 of 3 usable runs: 1510.0 (0.145 s), 7040.0 (0.0746 s), 44400.0 (0.0385 s)
-    OwrenZen4: 2 of 3 usable runs: 9110.0 (0.0894 s), 57000.0 (0.0331 s)
+    Vern7: 3 of 3 usable runs: 70.5 (0.293 s), 283.0 (0.149 s), 2980.0 (0.0774 s)
+    Vern6: 2 of 3 usable runs: 127.0 (0.345 s), 12400.0 (0.0692 s)
+    Tsit5: 3 of 3 usable runs: 1280.0 (0.135 s), 13700.0 (0.0645 s), 163000.0 (0.0336 s)
+    OwrenZen5: 3 of 3 usable runs: 1510.0 (0.129 s), 7040.0 (0.0725 s), 44400.0 (0.0403 s)
+    OwrenZen4: 2 of 3 usable runs: 9110.0 (0.0842 s), 57000.0 (0.0332 s)
     BS3: none of 3 usable runs (every run is beaten)
     RK4: none of 3 usable runs (every run is beaten)
     DP5: none of 3 usable runs (every run is beaten)
@@ -736,10 +738,10 @@ Summary computed from the final errors and times above:
   Runs without a finite error and time (failed, timed out or diverged): none
   Smallest error reached, most accurate first: DP5 (7.91) < Vern9 (14.5) ≈ OwrenZen5 (15.3) ≈ Vern7 (16.1) < Vern8 (45.6)
   Unbeaten runs by method, as error (time); a run is beaten when another run is at least as accurate (as printed) and more than 1.2x faster:
-    DP5: 2 of 4 usable runs: 7.91 (0.689 s), 5410.0 (0.128 s)
-    OwrenZen5: 3 of 4 usable runs: 15.3 (0.634 s), 131.0 (0.225 s), 1310.0 (0.143 s)
-    Vern7: 1 of 4 usable runs: 17.7 (0.291 s)
-    Vern8: 1 of 4 usable runs: 88.2 (0.188 s)
+    DP5: 3 of 4 usable runs: 7.91 (0.681 s), 558.0 (0.227 s), 5410.0 (0.118 s)
+    OwrenZen5: 3 of 4 usable runs: 15.3 (0.631 s), 131.0 (0.222 s), 1310.0 (0.131 s)
+    Vern7: 1 of 4 usable runs: 17.7 (0.299 s)
+    Vern8: 1 of 4 usable runs: 88.2 (0.192 s)
     Vern9: none of 4 usable runs (every run is beaten)
 ```
 
@@ -762,11 +764,11 @@ Summary computed from the L2 errors and times above:
   Runs without a finite error and time (failed, timed out or diverged): none
   Smallest error reached, most accurate first: DP5 (10.5) < OwrenZen5 (14.7) ≈ Vern9 (15.1) ≈ Vern7 (16.9) < Vern8 (37.4)
   Unbeaten runs by method, as error (time); a run is beaten when another run is at least as accurate (as printed) and more than 1.2x faster:
-    DP5: 3 of 4 usable runs: 10.5 (0.691 s), 49.8 (0.444 s), 4970.0 (0.121 s)
-    OwrenZen5: 3 of 4 usable runs: 14.7 (0.64 s), 53.5 (0.402 s), 1510.0 (0.144 s)
-    Vern9: 1 of 4 usable runs: 40.8 (0.445 s)
-    Vern7: 1 of 4 usable runs: 70.5 (0.297 s)
-    Vern8: 1 of 4 usable runs: 96.6 (0.193 s)
+    DP5: 3 of 4 usable runs: 10.5 (0.669 s), 49.8 (0.443 s), 4970.0 (0.121 s)
+    OwrenZen5: 4 of 4 usable runs: 14.7 (0.601 s), 53.5 (0.4 s), 138.0 (0.218 s), 1510.0 (0.137 s)
+    Vern9: 1 of 4 usable runs: 40.8 (0.447 s)
+    Vern7: 1 of 4 usable runs: 70.5 (0.299 s)
+    Vern8: 1 of 4 usable runs: 96.6 (0.191 s)
 ```
 
 
@@ -807,12 +809,12 @@ Package Information:
 Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/NonStiffDDE/Project.toml`
   [f42792ee] DDEProblemLibrary v0.1.11
   [bcd4f6db] DelayDiffEq v6.4.6
-  [f3b72e0c] DiffEqDevTools v3.7.0
+⌃ [f3b72e0c] DiffEqDevTools v3.7.0
   [2ee39098] LabelledArrays v1.21.0
-  [1344f307] OrdinaryDiffEqLowOrderRK v2.2.8
+⌃ [1344f307] OrdinaryDiffEqLowOrderRK v2.2.8
 ⌃ [127b3ac7] OrdinaryDiffEqNonlinearSolve v2.10.0
-  [b1df2697] OrdinaryDiffEqTsit5 v2.1.6
-  [79d7bb75] OrdinaryDiffEqVerner v2.4.3
+⌃ [b1df2697] OrdinaryDiffEqTsit5 v2.1.6
+⌃ [79d7bb75] OrdinaryDiffEqVerner v2.4.3
   [91a5bcdd] Plots v1.41.11
   [31c91b34] SciMLBenchmarks v0.2.2
   [90137ffa] StaticArrays v1.9.26
@@ -840,7 +842,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [bbf7d656] CommonSubexpressions v0.3.1
   [34da2185] Compat v4.18.1
   [a33af91c] CompositionsBase v0.1.2
-  [2569d6c7] ConcreteStructs v0.2.8
+⌃ [2569d6c7] ConcreteStructs v0.2.8
   [187b0558] ConstructionBase v1.6.1
   [d38c429a] Contour v0.6.3
   [a8cc5b0e] Crayons v4.2.0
@@ -852,7 +854,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [bcd4f6db] DelayDiffEq v6.4.6
   [8bb1440f] DelimitedFiles v1.9.1
   [2b5f629d] DiffEqBase v7.23.2
-  [f3b72e0c] DiffEqDevTools v3.7.0
+⌃ [f3b72e0c] DiffEqDevTools v3.7.0
   [77a26b50] DiffEqNoiseProcess v5.36.6
   [163ba53b] DiffResults v1.1.0
   [b552c78f] DiffRules v1.18.1
@@ -860,7 +862,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [31c24e10] Distributions v0.25.136
 ⌅ [ffbed154] DocStringExtensions v0.9.5
   [4e289a0a] EnumX v1.0.7
-  [f151be2c] EnzymeCore v0.8.29
+⌃ [f151be2c] EnzymeCore v0.8.29
   [e2ba6199] ExprTools v0.1.11
   [21656369] ExpressionExplorer v1.1.6
   [c87230d0] FFMPEG v0.4.6
@@ -874,7 +876,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [1fa38f19] Format v1.3.7
   [f6369f11] ForwardDiff v1.5.1
   [069b7b12] FunctionWrappers v1.1.3
-  [77dc65aa] FunctionWrappersWrappers v1.13.0
+⌃ [77dc65aa] FunctionWrappersWrappers v1.13.0
   [46192b85] GPUArraysCore v0.2.2
   [28b8d3ca] GR v0.73.30
   [a0844989] Gamma v1.2.2
@@ -889,53 +891,53 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [692b3bcd] JLLWrappers v1.8.0
 ⌅ [682c06a0] JSON v0.21.4
   [ba0b0d4f] Krylov v0.10.13
-  [2faa5264] LHLFactorization v2.2.3
+⌃ [2faa5264] LHLFactorization v2.2.3
   [b964fa9f] LaTeXStrings v1.4.1
   [2ee39098] LabelledArrays v1.21.0
 ⌅ [23fbe1c1] Latexify v0.16.18
   [21706172] LazyJLLWrappers v1.2.7
   [87fe0de2] LineSearch v0.1.21
-  [7ed4a6bd] LinearSolve v5.21.0
+⌃ [7ed4a6bd] LinearSolve v5.21.0
   [2ab3a3ac] LogExpFunctions v1.0.6
   [e6f89c97] LoggingExtras v1.3.0
   [1914dd2f] MacroTools v0.5.17
   [bb5d69b7] MaybeInplace v0.1.8
   [442fdcdd] Measures v0.3.3
   [e1d29d7a] Missings v1.2.1
-  [46d2c3a1] MuladdMacro v0.2.7
+⌃ [46d2c3a1] MuladdMacro v0.2.7
   [ffc61752] Mustache v1.1.0
   [77ba4419] NaNMath v1.2.0
-  [8913a72c] NonlinearSolve v4.33.0
-  [be0214bd] NonlinearSolveBase v2.56.0
+⌃ [8913a72c] NonlinearSolve v4.33.0
+⌃ [be0214bd] NonlinearSolveBase v2.56.0
 ⌃ [5959db7a] NonlinearSolveFirstOrder v2.10.0
 ⌃ [9a2c21bd] NonlinearSolveQuasiNewton v1.16.1
   [26075421] NonlinearSolveSpectralMethods v1.9.0
   [bac558e1] OrderedCollections v2.0.3
-  [6ad6398a] OrdinaryDiffEqBDF v2.4.17
+⌃ [6ad6398a] OrdinaryDiffEqBDF v2.4.17
   [bbf590c4] OrdinaryDiffEqCore v4.22.0
   [50262376] OrdinaryDiffEqDefault v2.6.3
-  [4302a76b] OrdinaryDiffEqDifferentiation v3.13.1
+⌃ [4302a76b] OrdinaryDiffEqDifferentiation v3.13.1
   [d3585ca7] OrdinaryDiffEqFunctionMap v2.3.1
-  [1344f307] OrdinaryDiffEqLowOrderRK v2.2.8
+⌃ [1344f307] OrdinaryDiffEqLowOrderRK v2.2.8
 ⌃ [127b3ac7] OrdinaryDiffEqNonlinearSolve v2.10.0
-  [43230ef6] OrdinaryDiffEqRosenbrock v2.7.5
+⌃ [43230ef6] OrdinaryDiffEqRosenbrock v2.7.5
   [b4bd8bb3] OrdinaryDiffEqRosenbrockTableaus v2.4.2
-  [2d112036] OrdinaryDiffEqSDIRK v2.9.11
-  [b1df2697] OrdinaryDiffEqTsit5 v2.1.6
-  [79d7bb75] OrdinaryDiffEqVerner v2.4.3
+⌃ [2d112036] OrdinaryDiffEqSDIRK v2.9.11
+⌃ [b1df2697] OrdinaryDiffEqTsit5 v2.1.6
+⌃ [79d7bb75] OrdinaryDiffEqVerner v2.4.3
   [90014a1f] PDMats v0.11.41
 ⌅ [69de0a69] Parsers v2.8.11
   [ccf2f8ad] PlotThemes v3.3.0
   [995b91a9] PlotUtils v1.5.1
   [91a5bcdd] Plots v1.41.11
-  [e409e4f3] PoissonRandom v0.4.15
+⌃ [e409e4f3] PoissonRandom v0.4.15
   [2dfb63ee] PooledArrays v1.4.3
   [d236fae5] PreallocationTools v1.7.2
   [aea7be01] PrecompileTools v1.4.0
   [21216c6a] Preferences v1.6.1
   [08abe8d2] PrettyTables v3.5.1
   [43287f4e] PtrArrays v1.4.0
-  [0c0d3e7f] PureKLU v1.7.0
+⌃ [0c0d3e7f] PureKLU v1.7.0
   [1fd47b50] QuadGK v2.11.3
   [a3311ec8] ReactantCore v0.1.28
   [3cdcf5f2] RecipesBase v1.4.0
@@ -944,18 +946,18 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [189a3867] Reexport v1.2.2
   [05181044] RelocatableFolders v1.0.1
   [ae029012] Requires v1.3.1
-  [ae5879a3] ResettableStacks v1.4.0
-  [9fe22ead] RespecializeParams v1.3.0
+⌃ [ae5879a3] ResettableStacks v1.4.0
+⌃ [9fe22ead] RespecializeParams v1.3.0
   [79098fc4] Rmath v0.9.0
   [47965b36] RootedTrees v2.27.0
-  [f2b01f46] Roots v3.0.17
+⌃ [f2b01f46] Roots v3.0.17
   [7e49a35a] RuntimeGeneratedFunctions v0.5.27
-  [0bca4576] SciMLBase v3.61.1
+⌃ [0bca4576] SciMLBase v3.61.1
   [31c91b34] SciMLBenchmarks v0.2.2
   [19f34311] SciMLJacobianOperators v0.1.20
-  [a6db7da4] SciMLLogging v2.1.0
+⌃ [a6db7da4] SciMLLogging v2.1.0
   [c0aeaf25] SciMLOperators v1.30.5
-  [431bcebd] SciMLPublic v1.3.0
+⌃ [431bcebd] SciMLPublic v1.3.0
   [53ae85a6] SciMLStructures v1.10.6
   [6c6a2e73] Scratch v1.3.0
   [91c51154] SentinelArrays v1.4.11
@@ -1000,11 +1002,11 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [d2c73de3] GR_jll v0.73.30+0
 ⌅ [b0724c58] GettextRuntime_jll v0.22.4+0
   [61579ee1] Ghostscript_jll v10.8.0+0
-  [7746bdde] Glib_jll v2.90.2+0
+⌃ [7746bdde] Glib_jll v2.90.2+0
   [3b182d85] Graphite2_jll v1.3.16+0
   [2e76f6c2] HarfBuzz_jll v100.15002.0+0
   [1d5cc7b8] IntelOpenMP_jll v2025.2.0+0
-  [aacddb02] JpegTurbo_jll v3.2.1+0
+⌃ [aacddb02] JpegTurbo_jll v3.2.1+0
   [c1c5ebd0] LAME_jll v4.1.0
   [88015f11] LERC_jll v4.3.1
   [1d63c593] LLVMOpenMP_jll v23.1.1+0
