@@ -1,7 +1,5 @@
 
 using DiffEqBayes, StanSample, DynamicHMC, Turing
-
-
 using Distributions, BenchmarkTools, StaticArrays
 using OrdinaryDiffEq, RecursiveArrayTools, ParameterizedFunctions
 using Plots, LinearAlgebra
@@ -78,7 +76,7 @@ priors = [truncated(Normal(1.5, 0.5), 0.5, 2.5), truncated(Normal(1.2, 0.5), 0, 
     truncated(Normal(3.0, 0.5), 1, 4), truncated(Normal(1.0, 0.5), 0, 2)]
 
 
-bayesian_result_stan = @time stan_inference(
+elapsed_stan = @elapsed bayesian_result_stan = stan_inference(
     prob, :rk45, t, data, priors; print_summary = false,
     sample_kwargs = Dict(:delta => 0.85, :num_samples => 10_000),
     vars = (DiffEqBayes.StanODEData(), InverseGamma(2, 3)))
