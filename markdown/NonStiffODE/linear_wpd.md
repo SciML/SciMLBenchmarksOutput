@@ -4,334 +4,217 @@ title: "100 Independent Linear Work-Precision Diagrams"
 ---
 
 
-For these tests we will solve a diagonal 100 independent linear differential
-equations. This will demonstrate the efficiency of the implementation of the methods
-for handling large systems, since the system is both large enough that array
-handling matters, but `f` is cheap enough that it is not simply a game of
-calculating `f` as few times as possible. We will be mostly looking at the
-efficiency of the work-horse Dormand-Prince Order 4/5 Pairs: one from
-DifferentialEquations.jl (`DP5`), one from
-ODEInterface (Hairer's famous `dopri5`), and one from SUNDIALS' ARKODE suite.
-
-Also included is `Tsit5`. While all other ODE programs have gone with the
-traditional choice of using the Dormand-Prince 4/5 pair as the default,
-DifferentialEquations.jl uses `Tsit5` as one of the default algorithms. It is a
-relatively recent (2011) and not widely known method, but the theory and the implementation
-show it's more efficient than DP5. Thus we include it just to show off how
-re-designing a library from the ground up in a language for rapid code and
-rapid development has its advantages.
+For these tests we will solve 10,000 independent linear differential equations
+(a `100 × 100` matrix ODE). The system is large enough that array handling
+matters, while `f` is cheap enough that algorithmic overhead dominates.
 
 ## Setup
 
 ```julia
-using OrdinaryDiffEq, OrdinaryDiffEqCore, Sundials, DiffEqDevTools, Plots, ODEInterfaceDiffEq, LSODA
-using OrdinaryDiffEqAdamsBashforthMoulton, OrdinaryDiffEqExtrapolation, OrdinaryDiffEqHighOrderRK, OrdinaryDiffEqLowOrderRK, OrdinaryDiffEqVerner
+using OrdinaryDiffEq, OrdinaryDiffEqCore, Sundials, DiffEqDevTools, Plots,
+      ODEInterfaceDiffEq, LSODA
+using OrdinaryDiffEqAdamsBashforthMoulton, OrdinaryDiffEqExtrapolation,
+      OrdinaryDiffEqHighOrderRK, OrdinaryDiffEqLowOrderRK, OrdinaryDiffEqVerner
 using Polyester
 using SciMLLogging
 using Random
 Random.seed!(123)
 gr()
-# 2D Linear ODE
+
 function f(du, u, p, t)
     @inbounds for i in eachindex(u)
-        du[i] = 1.01*u[i]
+        du[i] = 1.01 * u[i]
     end
 end
 function f_analytic(u₀, p, t)
-    u₀*exp(1.01*t)
+    u₀ * exp(1.01 * t)
 end
 tspan = (0.0, 10.0)
-prob = ODEProblem(ODEFunction{true, SciMLBase.FullSpecialize}(f, analytic = f_analytic), rand(100, 100), tspan)
+prob = ODEProblem(
+    ODEFunction{true, SciMLBase.FullSpecialize}(f, analytic = f_analytic),
+    rand(100, 100), tspan,
+)
 
 abstols = 1.0 ./ 10.0 .^ (3:13)
-reltols = 1.0 ./ 10.0 .^ (0:10);
+reltols = 1.0 ./ 10.0 .^ (0:10)
+dense_sol = TestSolution(solve(prob, Vern9(), abstol = 1 / 10^14, reltol = 1 / 10^14));
 ```
 
 
 
 
-### Speed Baseline
-
-First a baseline. These are all testing the same Dormand-Prince order 5/4
-algorithm of each package. While they all use the same Runge-Kutta tableau, they exhibit
-different behavior due to different choices of adaptive timestepping algorithms
-and tuning. First we will test with all extra saving features turned off to
-put DifferentialEquations.jl in "speed mode".
+The endpoint and dense interpolation suites are generated automatically via
+`DiffEqDevTools.autobenchmark` with `NonstiffODE`, using the analytic solution
+for error evaluation and including a fixed-step `RK4` baseline on the endpoint
+lane.
 
 ```julia
-setups = [Dict(:alg=>DP5())
-          Dict(:alg=>dopri5())
-          Dict(:alg=>ARKODE(Sundials.Explicit(), etable = Sundials.DORMAND_PRINCE_7_4_5))
-          Dict(:alg=>Tsit5())]
-solnames = ["OrdinaryDiffEq"; "ODEInterface"; "Sundials ARKODE";
-            "OrdinaryDiffEq Tsit5"]
-wp = WorkPrecisionSet(
-    prob, abstols, reltols, setups; names = solnames, save_everystep = false, numruns = 100)
-plot(wp)
+dts = [1, 1 / 2, 1 / 4, 1 / 10, 1 / 20, 1 / 40, 1 / 60, 1 / 80, 1 / 100, 1 / 140, 1 / 240]
+profile = NonstiffODE(
+    coverage = :comprehensive,
+    outputs = (:endpoint, :dense),
+    external = :available,
+    include_static = false,
+    include_simd = false,
+    abstols = abstols,
+    reltols = reltols,
+    maxiters = 10000,
+    numruns = 20,
+    extra_setups = [
+        Dict(
+            :alg => RK4(),
+            :dts => dts,
+            :name => "RK4 (fixed dt)",
+            :tags => [:explicit_rk],
+            :lanes => [:endpoint],
+        ),
+    ],
+)
+report = autobenchmark(
+    prob, profile;
+    dense_reference = dense_sol,
+    env = @__MODULE__,
+    best_ranking = :pareto,
+    problem_name = "Linear100x100",
+    verbose = SciMLLogging.None(),
+)
 ```
 
-![](figures/linear_wpd_2_1.png)
+```
+BenchmarkReport("Linear100x100", lanes=[:endpoint, :dense_output], failures
+=0, skipped=5, fingerprint=86d97e1b3028...)
+  :endpoint -> 27 series (default :final)
+  :dense_output -> 17 series (default :L2)
+```
 
 
 
-### Full Saving
+
+
+## Endpoint Work-Precision
 
 ```julia
-setups = [Dict(:alg=>DP5(), :dense=>false)
-          Dict(:alg=>dopri5()) # dense=false by default: no nonlinear interpolation
-          Dict(:alg=>ARKODE(Sundials.Explicit(), etable = Sundials.DORMAND_PRINCE_7_4_5), :dense=>false)
-          Dict(:alg=>Tsit5(), :dense=>false)]
-solnames = ["OrdinaryDiffEq"; "ODEInterface"; "Sundials ARKODE";
-            "OrdinaryDiffEq Tsit5"]
-wp = WorkPrecisionSet(prob, abstols, reltols, setups; names = solnames, numruns = 100)
-plot(wp)
+for view in plot_views(report; lanes = (:endpoint,))
+    display(plot(view))
+end
 ```
 
 ![](figures/linear_wpd_3_1.png)
+![](figures/linear_wpd_3_2.png)
+![](figures/linear_wpd_3_3.png)
+![](figures/linear_wpd_3_4.png)
+![](figures/linear_wpd_3_5.png)
+![](figures/linear_wpd_3_6.png)
+![](figures/linear_wpd_3_7.png)
 
 
 
-### Continuous Output
+## Dense Interpolation Work-Precision
 
-Now we include continuous output. This has a large overhead because at every
-timepoint the matrix of rates `k` has to be deep copied.
+Continuous $L^2$ error tests each solver interpolant against the analytic
+solution.
 
 ```julia
-setups = [Dict(:alg=>DP5())
-          Dict(:alg=>dopri5())
-          Dict(:alg=>ARKODE(Sundials.Explicit(), etable = Sundials.DORMAND_PRINCE_7_4_5))
-          Dict(:alg=>Tsit5())]
-solnames = ["OrdinaryDiffEq"; "ODEInterface"; "Sundials ARKODE";
-            "OrdinaryDiffEq Tsit5"]
-wp = WorkPrecisionSet(prob, abstols, reltols, setups; names = solnames, numruns = 100)
-plot(wp)
+for view in plot_views(report; lanes = (:dense_output,))
+    display(plot(view))
+end
 ```
 
 ![](figures/linear_wpd_4_1.png)
+![](figures/linear_wpd_4_2.png)
+![](figures/linear_wpd_4_3.png)
+![](figures/linear_wpd_4_4.png)
+![](figures/linear_wpd_4_5.png)
+![](figures/linear_wpd_4_6.png)
 
 
 
-### Other Runge-Kutta Algorithms
-
-Now let's test it against a smattering of other Runge-Kutta algorithms. First
-we will test it with all overheads off. Let's do the Order 5 (and the 2/3 pair)
-algorithms:
-
-```julia
-setups = [Dict(:alg=>DP5())
-          Dict(:alg=>BS3())
-          Dict(:alg=>BS5())
-          Dict(:alg=>Tsit5())]
-wp = WorkPrecisionSet(prob, abstols, reltols, setups; save_everystep = false, numruns = 100)
-plot(wp)
-```
-
-![](figures/linear_wpd_5_1.png)
-
-
-
-## Higher Order
-
-Now let's see how OrdinaryDiffEq.jl fares with some higher order algorithms:
+## Summary
 
 ```julia
-setups = [Dict(:alg=>DP5())
-          Dict(:alg=>Vern6())
-          Dict(:alg=>TanYam7())
-          Dict(:alg=>Vern7())
-          Dict(:alg=>Vern8())
-          Dict(:alg=>DP8())
-          Dict(:alg=>Vern9())]
-wp = WorkPrecisionSet(prob, abstols, reltols, setups; save_everystep = false, numruns = 100)
-plot(wp)
+Base.Text(report_summary_markdown(report; error_floor = 1e-14))
 ```
 
-![](figures/linear_wpd_6_1.png)
+# Benchmark Report: Linear100x100
+
+## Lane: `:endpoint` (`:final`)
+
+| Algorithm | Usable points | Best error | Min time (s) | Tags |
+|:--|:--|--:|--:|:--|
+| DP5 | 11/11 | 1.84e-06 | 0.000139 | order_5, adaptive, explicit, ordinarydiffeq, explicit_rk, nonstiff |
+| Tsit5 | 11/11 | 1.8e-07 | 0.000167 | order_5, adaptive, explicit, ordinarydiffeq, explicit_rk, nonstiff, recommended, reference |
+| Vern7 | 11/11 | 2.04e-08 | 0.000247 | order_7, adaptive, explicit, ordinarydiffeq, explicit_rk, nonstiff, recommended, reference |
+| Vern9 | 11/11 | 8.74e-09 | 0.000369 | order_9, adaptive, explicit, ordinarydiffeq, explicit_rk, nonstiff |
+| ddeabm | 11/11 | 6.95e-08 | 0.00173 | order_12, adaptive, adams, multistep, odeinterface, nonstiff, external, accepted_steps_unavailable |
+| dop853 | 11/11 | 1.09e-06 | 0.000458 | order_8, adaptive, explicit_rk, odeinterface, nonstiff, external |
+| dopri5 | 11/11 | 1.84e-06 | 0.000339 | order_5, adaptive, explicit_rk, odeinterface, nonstiff, external |
+| odex | 11/11 | 8.46e-07 | 0.00148 | order_12, adaptive, extrapolation, odeinterface, nonstiff, external |
+| BS5 | 11/11 | 1.32e-07 | 0.0002 | order_5, adaptive, explicit, ordinarydiffeq, explicit_rk, nonstiff |
+| DP8 | 11/11 | 1.12e-06 | 0.000245 | order_8, adaptive, explicit, ordinarydiffeq, explicit_rk, nonstiff |
+| ExtrapolationMidpointDeuflhard | 11/11 | 1.35e-07 | 0.000461 | adaptive, explicit, ordinarydiffeq, extrapolation, nonstiff |
+| ExtrapolationMidpointHairerWanner | 11/11 | 3.13e-07 | 0.000495 | adaptive, explicit, ordinarydiffeq, extrapolation, nonstiff |
+| VCABM | 11/11 | 0.000104 | 0.000332 | adaptive, explicit, ordinarydiffeq, adams, multistep, variable_order, nonstiff |
+| Vern6 | 11/11 | 7.31e-08 | 0.000192 | order_6, adaptive, explicit, ordinarydiffeq, explicit_rk, nonstiff |
+| Vern8 | 11/11 | 1.02e-08 | 0.000272 | order_8, adaptive, explicit, ordinarydiffeq, explicit_rk, nonstiff |
+| ARKODE DP5 | 11/11 | 3.8e-06 | 0.000456 | order_5, adaptive, explicit_rk, sundials, nonstiff, external |
+| ARKODE order 6 | 11/11 | 1.58e-07 | 0.000651 | order_6, adaptive, explicit_rk, sundials, nonstiff, external |
+| CVODE_Adams | 11/11 | 1.82e-05 | 0.000542 | order_12, adaptive, adams, multistep, sundials, nonstiff, external |
+| AitkenNeville | 11/11 | 5.82e-08 | 0.000817 | order_4, adaptive, explicit, ordinarydiffeq, extrapolation, nonstiff |
+| Deuflhard (serial) | 11/11 | 1.34e-07 | 0.000478 | adaptive, explicit, ordinarydiffeq, extrapolation, nonstiff, tuning, extrapolation_tuning |
+| Hairer-Wanner (Bulirsch) | 11/11 | 3.13e-07 | 0.000464 | adaptive, explicit, ordinarydiffeq, extrapolation, nonstiff, tuning, extrapolation_tuning |
+| Hairer-Wanner (order 2-15) | 11/11 | 3.18e-07 | 0.000911 | adaptive, explicit, ordinarydiffeq, extrapolation, nonstiff, tuning, extrapolation_tuning |
+| Hairer-Wanner (order 5-11) | 11/11 | 9.75e-07 | 0.000973 | adaptive, explicit, ordinarydiffeq, extrapolation, nonstiff, tuning, extrapolation_tuning |
+| Hairer-Wanner (Romberg) | 11/11 | 4.14e-07 | 0.000545 | adaptive, explicit, ordinarydiffeq, extrapolation, nonstiff, tuning, extrapolation_tuning |
+| Hairer-Wanner (serial) | 11/11 | 3.13e-07 | 0.000263 | adaptive, explicit, ordinarydiffeq, extrapolation, nonstiff, tuning, extrapolation_tuning |
+| lsoda | 11/11 | 2.09e-05 | 0.00219 | order_12, adaptive, multistep, lsoda, nonstiff, stiff, external, accepted_steps_unavailable |
+| RK4 (fixed dt) | 11/11 | 1.46e-06 | 0.000207 | order_4, adaptive, explicit, ordinarydiffeq, explicit_rk |
+
+## Lane: `:dense_output` (`:L2`)
+
+| Algorithm | Usable points | Best error | Min time (s) | Tags |
+|:--|:--|--:|--:|:--|
+| DP5 | 11/11 | 5.01e-07 | 0.000179 | order_5, adaptive, explicit, ordinarydiffeq, explicit_rk, nonstiff |
+| Tsit5 | 11/11 | 5.51e-08 | 0.000241 | order_5, adaptive, explicit, ordinarydiffeq, explicit_rk, nonstiff, recommended, reference |
+| Vern7 | 11/11 | 5.28e-09 | 0.000324 | order_7, adaptive, explicit, ordinarydiffeq, explicit_rk, nonstiff, recommended, reference |
+| Vern9 | 11/11 | 1.9e-09 | 0.000424 | order_9, adaptive, explicit, ordinarydiffeq, explicit_rk, nonstiff |
+| dop853 | 11/11 | 27.1 | 0.000535 | order_8, adaptive, explicit_rk, odeinterface, nonstiff, external |
+| dopri5 | 11/11 | 0.362 | 0.000435 | order_5, adaptive, explicit_rk, odeinterface, nonstiff, external |
+| BS5 | 11/11 | 3.41e-08 | 0.000255 | order_5, adaptive, explicit, ordinarydiffeq, explicit_rk, nonstiff |
+| DP8 | 11/11 | 4.04e-07 | 0.000411 | order_8, adaptive, explicit, ordinarydiffeq, explicit_rk, nonstiff |
+| ExtrapolationMidpointDeuflhard | 11/11 | 0.0916 | 0.00051 | adaptive, explicit, ordinarydiffeq, extrapolation, nonstiff |
+| ExtrapolationMidpointHairerWanner | 11/11 | 0.00498 | 0.00054 | adaptive, explicit, ordinarydiffeq, extrapolation, nonstiff |
+| VCABM | 11/11 | 0.0104 | 0.000387 | adaptive, explicit, ordinarydiffeq, adams, multistep, variable_order, nonstiff |
+| Vern6 | 11/11 | 1.86e-08 | 0.000289 | order_6, adaptive, explicit, ordinarydiffeq, explicit_rk, nonstiff |
+| Vern8 | 11/11 | 1.12e-07 | 0.000367 | order_8, adaptive, explicit, ordinarydiffeq, explicit_rk, nonstiff |
+| ARKODE DP5 | 11/11 | 1.37e-05 | 0.000514 | order_5, adaptive, explicit_rk, sundials, nonstiff, external |
+| ARKODE order 6 | 11/11 | 0.000548 | 0.000725 | order_6, adaptive, explicit_rk, sundials, nonstiff, external |
+| CVODE_Adams | 11/11 | 0.000149 | 0.000695 | order_12, adaptive, adams, multistep, sundials, nonstiff, external |
+| AitkenNeville | 11/11 | 1.56e-08 | 0.000934 | order_4, adaptive, explicit, ordinarydiffeq, extrapolation, nonstiff |
+
+## Failures and Timeouts
+
+_No solver failures or timeouts recorded._
+
+## Skipped / Unavailable Candidates
+
+| Candidate | Provider | Reason |
+|:--|:--|:--|
+| ddeabm | odeinterface | dense_output lane skipped: specification marks supports_dense = false |
+| odex | odeinterface | dense_output lane skipped: specification marks supports_dense = false |
+| lsoda | lsoda | dense_output lane skipped: specification marks supports_dense = false |
+| IRKGL16 | irkgl | Symbol :IRKGL16 (package IRKGaussLegendre) is not loaded in ##WeaveSandBox#277 |
+| IRKGL16 SIMD | irkgl | SIMD specifications disabled on NonstiffODE profile |
 
 
 
-## Higher Order With Many Packages
-
-Now we test OrdinaryDiffEq against the high order methods of the other packages:
-
-```julia
-setups = [Dict(:alg=>DP5())
-          Dict(:alg=>Vern7())
-          Dict(:alg=>dop853())
-          Dict(:alg=>odex())
-          Dict(:alg=>lsoda())
-          Dict(:alg=>ddeabm())
-          Dict(:alg=>ARKODE(Sundials.Explicit(), order = 8))
-          Dict(:alg=>CVODE_Adams())]
-wp = WorkPrecisionSet(prob, abstols, reltols, setups; save_everystep = false, numruns = 100)
-plot(wp)
-```
-
-![](figures/linear_wpd_7_1.png)
-
-
-
-## Interpolation Error
-
-Now we will look at the error using an interpolation measurement instead of at
-the timestepping points. ODE.jl, whose methods use lower order interpolants, is
-not part of this benchmark's environment, so only the DifferentialEquations.jl
-methods are compared. First the order 4/5 comparison:
-
-```julia
-setups = [Dict(:alg=>DP5())
-          #Dict(:alg=>ode45())
-          Dict(:alg=>Tsit5())]
-wp = WorkPrecisionSet(prob, abstols, reltols, setups; error_estimate = :L2,
-    dense_errors = true, numruns = 100)
-plot(wp)
-```
-
-![](figures/linear_wpd_8_1.png)
-
-
-
-Note that all of ODE.jl uses a 3rd order Hermite interpolation, while the
-DifferentialEquations.jl algorithms use interpolations which are specialized to the
-algorithm. For example, `DP5` and `Tsit5` both use "free" order 4
-interpolations, which are as fast as a Hermite interpolation while
-being of higher order. At higher order:
-
-```julia
-setups = [Dict(:alg=>DP5())
-          Dict(:alg=>Vern7())
-          #Dict(:alg=>ode78())
-          ]
-wp = WorkPrecisionSet(prob, abstols, reltols, setups; error_estimate = :L2,
-    dense_errors = true, numruns = 100)
-plot(wp)
-```
-
-![](figures/linear_wpd_9_1.png)
-
-
-
-## Comparison with Fixed Timestep RK4
-
-Let's run the first benchmark but add some fixed timestep RK4 methods to see
-the difference:
-
-```julia
-abstols = 1.0 ./ 10.0 .^ (3:13)
-reltols = 1.0 ./ 10.0 .^ (0:10);
-dts = [1, 1/2, 1/4, 1/10, 1/20, 1/40, 1/60, 1/80, 1/100, 1/140, 1/240]
-setups = [Dict(:alg=>DP5())
-          Dict(:alg=>dopri5())
-          Dict(:alg=>RK4(), :dts=>dts)
-          Dict(:alg=>Tsit5())]
-solnames = ["DifferentialEquations"; "ODEInterface"; "DifferentialEquations RK4";
-            "DifferentialEquations Tsit5"]
-wp = WorkPrecisionSet(prob, abstols, reltols, setups; names = solnames,
-    save_everystep = false, verbose = SciMLLogging.None(), numruns = 100)
-plot(wp)
-```
-
-![](figures/linear_wpd_10_1.png)
-
-
-
-## Comparison with Non-RK methods
-
-Now let's test Tsit5 and Vern9 against parallel extrapolation methods and an
-Adams-Bashforth-Moulton:
-
-```julia
-setups = [Dict(:alg=>Tsit5())
-          Dict(:alg=>Vern9())
-          Dict(:alg=>VCABM())
-          Dict(:alg=>AitkenNeville(min_order = 1, max_order = 9, init_order = 4, threading = true))
-          Dict(:alg=>ExtrapolationMidpointDeuflhard(
-              min_order = 1, max_order = 9, init_order = 4, threading = true))
-          Dict(:alg=>ExtrapolationMidpointHairerWanner(
-              min_order = 2, max_order = 11, init_order = 4, threading = true))]
-solnames = ["Tsit5", "Vern9", "VCABM", "AitkenNeville",
-    "Midpoint Deuflhard", "Midpoint Hairer Wanner"]
-wp = WorkPrecisionSet(prob, abstols, reltols, setups; names = solnames,
-    save_everystep = false, verbose = SciMLLogging.None(), numruns = 100)
-plot(wp)
-```
-
-![](figures/linear_wpd_11_1.png)
-
-```julia
-setups = [Dict(:alg=>ExtrapolationMidpointDeuflhard(
-              min_order = 1, max_order = 9, init_order = 9, threading = false))
-          Dict(:alg=>ExtrapolationMidpointHairerWanner(
-              min_order = 2, max_order = 11, init_order = 4, threading = false))
-          Dict(:alg=>ExtrapolationMidpointHairerWanner(
-              min_order = 2, max_order = 11, init_order = 4, threading = true))
-          Dict(:alg=>ExtrapolationMidpointHairerWanner(
-              min_order = 2, max_order = 11, init_order = 4,
-              sequence = :romberg, threading = true))
-          Dict(:alg=>ExtrapolationMidpointHairerWanner(
-              min_order = 2, max_order = 11, init_order = 4,
-              sequence = :bulirsch, threading = true))]
-solnames = ["Deuflhard", "No threads", "standard", "Romberg", "Bulirsch"]
-wp = WorkPrecisionSet(prob, abstols, reltols, setups; names = solnames,
-    save_everystep = false, verbose = SciMLLogging.None(), numruns = 100)
-plot(wp)
-```
-
-![](figures/linear_wpd_12_1.png)
-
-```julia
-setups = [Dict(:alg=>ExtrapolationMidpointHairerWanner(
-              min_order = 2, max_order = 11, init_order = 10, threading = true))
-          Dict(:alg=>ExtrapolationMidpointHairerWanner(
-              min_order = 2, max_order = 11, init_order = 4, threading = true))
-          Dict(:alg=>ExtrapolationMidpointHairerWanner(
-              min_order = 5, max_order = 11, init_order = 10, threading = true))
-          Dict(:alg=>ExtrapolationMidpointHairerWanner(
-              min_order = 2, max_order = 15, init_order = 10, threading = true))
-          Dict(:alg=>ExtrapolationMidpointHairerWanner(
-              min_order = 5, max_order = 7, init_order = 6, threading = true))]
-solnames = ["1", "2", "3", "4", "5"]
-wp = WorkPrecisionSet(prob, abstols, reltols, setups; names = solnames,
-    save_everystep = false, verbose = SciMLLogging.None(), numruns = 100)
-plot(wp)
-```
-
-![](figures/linear_wpd_13_1.png)
-
-```julia
-abstols = 1.0 ./ 10.0 .^ (12:15)
-reltols = 1.0 ./ 10.0 .^ (9:12)
-
-setups = [Dict(:alg=>Tsit5())
-          Dict(:alg=>Vern9())
-          Dict(:alg=>VCABM())
-          #Dict(:alg=>AitkenNeville(threading = OrdinaryDiffEqCore.PolyesterThreads()))
-          Dict(:alg=>ExtrapolationMidpointDeuflhard(threading = OrdinaryDiffEqCore.PolyesterThreads()))
-          Dict(:alg=>ExtrapolationMidpointHairerWanner(threading = OrdinaryDiffEqCore.PolyesterThreads()))
-          Dict(:alg=>odex())
-          Dict(:alg=>dop853())
-          Dict(:alg=>CVODE_Adams())]
-
-wp = WorkPrecisionSet(prob, abstols, reltols, setups;
-    save_everystep = false, verbose = SciMLLogging.None(), numruns = 100)
-plot(wp)
-```
-
-![](figures/linear_wpd_14_1.png)
 
 
 
 ## Conclusion
 
-DifferentialEquations's default choice of `Tsit5` does well for quick and easy
-solving at normal tolerances. However, at low tolerances the higher order
-algorithms are faster. In every case, the DifferentialEquations algorithms are
-far in the lead, many times an order of magnitude faster than the competitors.
-`Vern7` with its included 7th order interpolation looks to be a good workhorse
-for scientific computing in floating point range. These along with many other
-benchmarks are why these algorithms were chosen as part of the defaults.
-
-Benchmarks generated with GitHub Actions CI.
+The OrdinaryDiffEq.jl explicit Runge-Kutta methods (`Tsit5` at standard
+tolerances, higher-order Verner methods at tight tolerances) outperform external
+competitors and fixed-step `RK4` across the suite.
 
 
 ## Appendix
@@ -368,33 +251,33 @@ Package Information:
 ```
 Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/NonStiffODE/Project.toml`
   [2b5f629d] DiffEqBase v7.23.2
-⌃ [f3b72e0c] DiffEqDevTools v3.8.0
-⌅ [58bc7355] IRKGaussLegendre v1.0.4
+  [f3b72e0c] DiffEqDevTools v3.10.0
+  [58bc7355] IRKGaussLegendre v2.4.1
   [7f56f5a3] LSODA v1.2.0
   [961ee093] ModelingToolkit v11.48.0
   [54ca160b] ODEInterface v0.5.2
 ⌃ [09606e27] ODEInterfaceDiffEq v5.5.0
   [1dea7af3] OrdinaryDiffEq v7.8.2
   [89bda076] OrdinaryDiffEqAdamsBashforthMoulton v2.3.0
-  [bbf590c4] OrdinaryDiffEqCore v4.22.0
-⌃ [becaefa8] OrdinaryDiffEqExtrapolation v2.7.0
+⌃ [bbf590c4] OrdinaryDiffEqCore v4.22.0
+  [becaefa8] OrdinaryDiffEqExtrapolation v2.8.0
   [5960d6e9] OrdinaryDiffEqFIRK v2.9.0
   [d28bc4f8] OrdinaryDiffEqHighOrderRK v2.3.0
-⌃ [1344f307] OrdinaryDiffEqLowOrderRK v2.3.0
-⌃ [aadddb15] OrdinaryDiffEqSDC v1.1.0
+  [1344f307] OrdinaryDiffEqLowOrderRK v2.3.2
+  [aadddb15] OrdinaryDiffEqSDC v1.1.1
   [dc97f408] OrdinaryDiffEqSIMDRK v2.3.0
-⌃ [79d7bb75] OrdinaryDiffEqVerner v2.5.0
+  [79d7bb75] OrdinaryDiffEqVerner v2.5.1
   [65888b18] ParameterizedFunctions v5.27.2
   [91a5bcdd] Plots v1.41.11
   [f517fe37] Polyester v0.7.19
-  [31c91b34] SciMLBenchmarks v0.2.2
+⌃ [31c91b34] SciMLBenchmarks v0.2.2
 ⌃ [a6db7da4] SciMLLogging v2.1.0
   [90137ffa] StaticArrays v1.9.26
-  [c3572dad] Sundials v6.10.0
+⌃ [c3572dad] Sundials v6.10.0
   [0c5d862f] Symbolics v7.53.4
   [37e2e46d] LinearAlgebra v1.12.0
   [9a3f8284] Random v1.11.0
-Info Packages marked with ⌃ and ⌅ have new versions available. Those with ⌃ may be upgradable, but those with ⌅ are restricted by compatibility constraints from upgrading. To see why use `status --outdated`
+Info Packages marked with ⌃ have new versions available and may be upgradable.
 ```
 
 And the full manifest:
@@ -444,7 +327,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [8bb1440f] DelimitedFiles v1.9.1
   [2b5f629d] DiffEqBase v7.23.2
   [459566f4] DiffEqCallbacks v4.20.0
-⌃ [f3b72e0c] DiffEqDevTools v3.8.0
+  [f3b72e0c] DiffEqDevTools v3.10.0
   [77a26b50] DiffEqNoiseProcess v5.36.6
   [163ba53b] DiffResults v1.1.0
   [b552c78f] DiffRules v1.18.1
@@ -479,7 +362,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌅ [eafb193a] Highlights v0.5.3
   [3e5b6fbb] HostCPUFeatures v0.1.18
   [34004b35] HypergeometricFunctions v0.3.31
-⌅ [58bc7355] IRKGaussLegendre v1.0.4
+  [58bc7355] IRKGaussLegendre v2.4.1
   [615f187c] IfElse v0.1.1
   [3263718b] ImplicitDiscreteSolve v2.3.1
   [d25df0c9] Inflate v0.1.5
@@ -494,7 +377,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [692b3bcd] JLLWrappers v1.8.0
 ⌅ [682c06a0] JSON v0.21.4
   [ae98c720] Jieko v0.2.1
-  [ccbc3e58] JumpProcesses v10.2.1
+⌃ [ccbc3e58] JumpProcesses v10.2.1
   [ba0b0d4f] Krylov v0.10.13
 ⌃ [2faa5264] LHLFactorization v2.2.3
   [7f56f5a3] LSODA v1.2.0
@@ -533,21 +416,21 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [1dea7af3] OrdinaryDiffEq v7.8.2
   [89bda076] OrdinaryDiffEqAdamsBashforthMoulton v2.3.0
   [6ad6398a] OrdinaryDiffEqBDF v2.5.0
-  [bbf590c4] OrdinaryDiffEqCore v4.22.0
+⌃ [bbf590c4] OrdinaryDiffEqCore v4.22.0
   [50262376] OrdinaryDiffEqDefault v2.6.3
-  [4302a76b] OrdinaryDiffEqDifferentiation v3.14.0
-⌃ [becaefa8] OrdinaryDiffEqExtrapolation v2.7.0
+⌃ [4302a76b] OrdinaryDiffEqDifferentiation v3.14.0
+  [becaefa8] OrdinaryDiffEqExtrapolation v2.8.0
   [5960d6e9] OrdinaryDiffEqFIRK v2.9.0
   [d28bc4f8] OrdinaryDiffEqHighOrderRK v2.3.0
-⌃ [1344f307] OrdinaryDiffEqLowOrderRK v2.3.0
+  [1344f307] OrdinaryDiffEqLowOrderRK v2.3.2
   [127b3ac7] OrdinaryDiffEqNonlinearSolve v2.12.1
   [43230ef6] OrdinaryDiffEqRosenbrock v2.8.0
   [b4bd8bb3] OrdinaryDiffEqRosenbrockTableaus v2.4.2
-⌃ [aadddb15] OrdinaryDiffEqSDC v1.1.0
+  [aadddb15] OrdinaryDiffEqSDC v1.1.1
   [2d112036] OrdinaryDiffEqSDIRK v2.10.0
   [dc97f408] OrdinaryDiffEqSIMDRK v2.3.0
   [b1df2697] OrdinaryDiffEqTsit5 v2.2.0
-⌃ [79d7bb75] OrdinaryDiffEqVerner v2.5.0
+  [79d7bb75] OrdinaryDiffEqVerner v2.5.1
   [90014a1f] PDMats v0.11.41
   [65888b18] ParameterizedFunctions v5.27.2
 ⌅ [d96e819e] Parameters v0.12.3
@@ -587,7 +470,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [94e857df] SIMDTypes v0.1.0
   [476501e8] SLEEFPirates v0.6.46
 ⌃ [0bca4576] SciMLBase v3.61.1
-  [31c91b34] SciMLBenchmarks v0.2.2
+⌃ [31c91b34] SciMLBenchmarks v0.2.2
   [19f34311] SciMLJacobianOperators v0.1.20
 ⌃ [a6db7da4] SciMLLogging v2.1.0
   [c0aeaf25] SciMLOperators v1.30.5
@@ -619,7 +502,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [69024149] StringEncodings v0.3.7
   [892a3eda] StringManipulation v0.6.1
   [09ab397b] StructArrays v0.7.5
-  [c3572dad] Sundials v6.10.0
+⌃ [c3572dad] Sundials v6.10.0
   [2efcf032] SymbolicIndexingInterface v0.3.57
 ⌃ [19f23fe9] SymbolicLimits v1.2.3
 ⌃ [d1185830] SymbolicUtils v4.57.2
@@ -663,7 +546,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [aae0fff6] LSODA_jll v0.1.3+0
 ⌅ [e9f186c6] Libffi_jll v3.4.7+0
   [7e76a0d4] Libglvnd_jll v1.7.2+0
-  [94ce4f54] Libiconv_jll v1.18.1
+⌃ [94ce4f54] Libiconv_jll v1.18.1
   [4b2f31a3] Libmount_jll v2.42.4+0
   [89763e89] Libtiff_jll v4.7.3+0
   [38a345b3] Libuuid_jll v2.42.4+0
