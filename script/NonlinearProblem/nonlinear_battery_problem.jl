@@ -34,6 +34,8 @@ solvers_all = [
     (; pkg = :nonlinearsolve, name = "DFSane", solver = Dict(:alg => DFSane())),
     (; pkg = :nonlinearsolve, name = "Trust Region",
         solver = Dict(:alg => TrustRegion(; autodiff = AutoEnzyme()))),
+    (; pkg = :nonlinearsolve, name = "Trust Region (Dogleg)",
+        solver = Dict(:alg => TrustRegionDogleg(; autodiff = AutoEnzyme()))),
     (; pkg = :nonlinearsolve,
         name = "Trust Region (NLsolve Update)",
         solver = Dict(:alg => TrustRegion(; radius_update_scheme = RUS.NLsolve, autodiff = AutoEnzyme()))),
