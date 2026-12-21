@@ -13,6 +13,7 @@ using SparseArrays
 using Sundials
 using SummationByPartsOperators
 const SBP = SummationByPartsOperators
+using SummationByPartsOperators: FFTW
 using Plots
 gr()
 ```
@@ -68,18 +69,188 @@ function nonlinear_schrodinger(N, L, alpha)
 
     D2_mat = Matrix(D2)
     Z = zeros(N, N)
-    A = alpha * [Z  -D2_mat;
-                 D2_mat  Z]
+    A = alpha * [Z -D2_mat;
+                 D2_mat Z]
 
     u0 = @. cos(π * x / L)
     v0 = zeros(N)
     w0 = [u0; v0]
 
-    p = (; N)
+    # Circulant eigenvalues and in-place FFT plans let unitary split-step baselines
+    # evaluate exp(i * alpha * tau * D2) in O(N log N) without altering p.N for matrix solvers.
+    lambda_d2 = real.(FFTW.fft(D2_mat[:, 1]))
+    psi_plan_buf = zeros(ComplexF64, N)
+    fft_plan = FFTW.plan_fft!(psi_plan_buf)
+    bfft_plan = FFTW.plan_bfft!(psi_plan_buf)
+
+    p = (; N, alpha, lambda_d2, fft_plan, bfft_plan)
     tspan = (0.0, 1.0)
     prob = SplitODEProblem(MatrixOperator(A), nls_nonlinear!, w0, tspan, p)
 
     return x, prob
+end;
+```
+
+
+
+
+### Unitary Split-Step Fourier Integrators
+
+Because `A` comes from a periodic Fourier pseudospectral discretization, the linear propagator $\exp(i\alpha\tau D_x^2)$ is diagonal in Fourier space while the focusing Kerr step $\exp(2i|\psi|^2\tau)$ is diagonal in physical space. Composing these exact unitary flows symmetrically (Strang 2nd-order, Yoshida 4th-order, and Yoshida 6th-order Solution A) avoids dense $(2N)\times(2N)$ linear algebra, fuses adjacent linear FFT half-steps, and preserves the discrete $L^2$ norm to machine precision.
+
+```julia
+abstract type AbstractSplitStepFourier <: SciMLBase.AbstractODEAlgorithm end
+struct StrangSplitStep <: AbstractSplitStepFourier end
+struct Yoshida4SplitStep <: AbstractSplitStepFourier end
+struct Yoshida6SplitStep <: AbstractSplitStepFourier end
+
+SciMLBase.isadaptive(::AbstractSplitStepFourier) = false
+
+_split_weights(::StrangSplitStep) = (1.0,)
+function _split_weights(::Yoshida4SplitStep)
+    w1 = 1.0 / (2.0 - cbrt(2.0))
+    w0 = 1.0 - 2.0 * w1
+    return (w1, w0, w1)
+end
+function _split_weights(::Yoshida6SplitStep)
+    # Yoshida (1990), Phys. Lett. A 150, Table 1 Solution A
+    w1 = 0.7845136104775598
+    w2 = 0.2355732133593581
+    w3 = -1.1776799841788710
+    w0 = 1.0 - 2.0 * (w1 + w2 + w3)
+    return (w1, w2, w3, w0, w3, w2, w1)
+end
+
+function _apply_linear_phase!(psi::Vector{ComplexF64}, fft_plan, bfft_plan,
+        phase::Vector{ComplexF64})
+    fft_plan * psi
+    @. psi *= phase
+    bfft_plan * psi
+    return psi
+end
+
+function _apply_kerr_phase!(psi::Vector{ComplexF64}, two_tau::Float64)
+    @inbounds @simd for i in eachindex(psi)
+        z = psi[i]
+        psi[i] = z * cis(two_tau * abs2(z))
+    end
+    return psi
+end
+
+function _extract_split_state(psi::Vector{ComplexF64})
+    N = length(psi)
+    w = Vector{Float64}(undef, 2 * N)
+    @inbounds for i in 1:N
+        w[i] = real(psi[i])
+        w[N + i] = imag(psi[i])
+    end
+    return w
+end
+
+function _run_split_step(
+        u0::AbstractVector{Float64},
+        t0::Float64,
+        tf::Float64,
+        nsteps::Int,
+        alpha::Float64,
+        lambda_d2::Vector{Float64},
+        fft_plan,
+        bfft_plan,
+        weights::NTuple{S, Float64},
+        save_everystep::Bool
+) where {S}
+    N = length(lambda_d2)
+    h = (tf - t0) / nsteps
+    invN = 1.0 / N
+
+    psi = Vector{ComplexF64}(undef, N)
+    @inbounds for i in 1:N
+        psi[i] = ComplexF64(u0[i], u0[N + i])
+    end
+
+    first_lin = [invN * cis(alpha * lambda_d2[k] * (0.5 * weights[1] * h)) for k in 1:N]
+    last_lin = [invN * cis(alpha * lambda_d2[k] * (0.5 * weights[S] * h)) for k in 1:N]
+    inner_lin = Vector{ComplexF64}[
+        [invN * cis(alpha * lambda_d2[k] * (0.5 * (weights[j] + weights[j + 1]) * h))
+         for k in 1:N] for j in 1:(S - 1)
+    ]
+    nl_two_tau = ntuple(j -> 2.0 * weights[j] * h, S)
+
+    if !save_everystep
+        between_lin = [
+            invN * cis(alpha * lambda_d2[k] * (0.5 * (weights[S] + weights[1]) * h))
+            for k in 1:N
+        ]
+        _apply_linear_phase!(psi, fft_plan, bfft_plan, first_lin)
+        for step in 1:nsteps
+            for j in 1:S
+                _apply_kerr_phase!(psi, nl_two_tau[j])
+                if j < S
+                    _apply_linear_phase!(psi, fft_plan, bfft_plan, inner_lin[j])
+                elseif step < nsteps
+                    _apply_linear_phase!(psi, fft_plan, bfft_plan, between_lin)
+                end
+            end
+        end
+        _apply_linear_phase!(psi, fft_plan, bfft_plan, last_lin)
+        return [t0, tf], [Vector{Float64}(u0), _extract_split_state(psi)]
+    else
+        ts = Vector{Float64}(undef, nsteps + 1)
+        us = Vector{Vector{Float64}}(undef, nsteps + 1)
+        ts[1] = t0
+        us[1] = Vector{Float64}(u0)
+        for step in 1:nsteps
+            _apply_linear_phase!(psi, fft_plan, bfft_plan, first_lin)
+            for j in 1:S
+                _apply_kerr_phase!(psi, nl_two_tau[j])
+                if j < S
+                    _apply_linear_phase!(psi, fft_plan, bfft_plan, inner_lin[j])
+                end
+            end
+            _apply_linear_phase!(psi, fft_plan, bfft_plan, last_lin)
+            ts[step + 1] = step == nsteps ? tf : t0 + step * h
+            us[step + 1] = _extract_split_state(psi)
+        end
+        return ts, us
+    end
+end
+
+function SciMLBase.__solve(
+        prob::SciMLBase.AbstractODEProblem,
+        alg::AbstractSplitStepFourier,
+        timeseries_init = (),
+        ts_init = (),
+        ks_init = ();
+        dt = nothing,
+        save_everystep::Bool = true,
+        kwargs...
+)
+    dt === nothing && throw(ArgumentError("Split-step Fourier solvers require a positive dt"))
+    dt_req = Float64(dt)
+    dt_req > 0 || throw(ArgumentError("dt must be positive, got $dt_req"))
+
+    p = prob.p
+    t0 = Float64(prob.tspan[1])
+    tf = Float64(prob.tspan[2])
+    nsteps = max(1, round(Int, (tf - t0) / dt_req))
+    weights = _split_weights(alg)
+
+    ts, us = _run_split_step(
+        prob.u0, t0, tf, nsteps, Float64(p.alpha), p.lambda_d2::Vector{Float64},
+        p.fft_plan, p.bfft_plan, weights, save_everystep
+    )
+
+    stats = SciMLBase.DEStats(0)
+    stats.naccept = nsteps
+    stats.nf = nsteps * length(weights)
+    return SciMLBase.build_solution(
+        prob, alg, ts, us;
+        interp = SciMLBase.LinearInterpolation(ts, us),
+        dense = false,
+        calculate_error = false,
+        retcode = SciMLBase.ReturnCode.Success,
+        stats = stats
+    )
 end;
 ```
 
@@ -107,12 +278,12 @@ plt = heatmap(xs, tslices, ys_u', xlabel = "x", ylabel = "t", title="Re(ψ)")
 ```
 
 ```
-9.132248 seconds (12.67 M allocations: 695.487 MiB, 1.67% gc time, 39.47%
+9.716021 seconds (12.90 M allocations: 706.736 MiB, 1.12% gc time, 38.24%
  compilation time)
 ```
 
 
-![](figures/nls_spectral_wpd_3_1.png)
+![](figures/nls_spectral_wpd_4_1.png)
 
 
 
@@ -149,12 +320,12 @@ Tsit5
 Vern7
 Vern9
 DP8
- 29.157829 seconds (37.35 M allocations: 1.996 GiB, 1.22% gc time, 30.66% c
+ 30.978529 seconds (37.58 M allocations: 2.008 GiB, 0.85% gc time, 29.87% c
 ompilation time)
 ```
 
 
-![](figures/nls_spectral_wpd_4_1.png)
+![](figures/nls_spectral_wpd_5_1.png)
 
 
 
@@ -190,12 +361,12 @@ IMEXEuler
 CNAB2
 CNLF2
 SBDF2
-954.520111 seconds (53.72 M allocations: 3.533 GiB, 0.08% gc time, 1.00% co
+975.544292 seconds (53.67 M allocations: 3.530 GiB, 0.08% gc time, 1.01% co
 mpilation time)
 ```
 
 
-![](figures/nls_spectral_wpd_5_1.png)
+![](figures/nls_spectral_wpd_6_1.png)
 
 
 
@@ -229,13 +400,49 @@ NorsettEuler (m=5)
 NorsettEuler (m=20)
 ETDRK2 (m=5)
 ETDRK2 (m=20)
-102.131338 seconds (30.05 M allocations: 1.594 GiB, 0.27% gc time, 5.14% co
+107.887749 seconds (30.24 M allocations: 1.605 GiB, 0.32% gc time, 5.27% co
 mpilation time)
 ```
 
 
-![](figures/nls_spectral_wpd_6_1.png)
+![](figures/nls_spectral_wpd_7_1.png)
 
+
+
+
+#### Unitary Split-Step Fourier Methods
+
+```julia
+abstols = 0.1 .^ (5:8)
+reltols = 0.1 .^ (1:4)
+multipliers = 0.5 .^ (0:3)
+setups = [
+    Dict(:alg => StrangSplitStep(), :dts => 1.0e-2 * multipliers),
+    Dict(:alg => Yoshida4SplitStep(), :dts => 2.5e-2 * multipliers),
+    Dict(:alg => Yoshida6SplitStep(), :dts => 5.0e-2 * multipliers),
+]
+labels = hcat(
+    "StrangSplitStep",
+    "Yoshida4SplitStep",
+    "Yoshida6SplitStep",
+)
+@time wp = WorkPrecisionSet(prob, abstols, reltols, setups;
+    print_names=true, names=labels, numruns=5, error_estimate=:l2,
+    save_everystep=false, appxsol=test_sol, maxiters=Int(1e5));
+
+plot(wp, label=labels, markershape=:auto, title="Split-Step Fourier Methods, High Tolerance")
+```
+
+```
+StrangSplitStep
+Yoshida4SplitStep
+Yoshida6SplitStep
+  2.143596 seconds (8.50 M allocations: 481.794 MiB, 2.14% gc time, 95.33% 
+compilation time)
+```
+
+
+![](figures/nls_spectral_wpd_8_1.png)
 
 
 
@@ -250,12 +457,16 @@ setups = [
     Dict(:alg => CNAB2(), :dts => 1e-3 * multipliers),
     Dict(:alg => CNAB2(linsolve=KrylovJL_GMRES()), :dts => 1e-3 * multipliers),
     Dict(:alg => ETDRK2(krylov=true, m=20), :dts => 1e-3 * multipliers),
+    Dict(:alg => StrangSplitStep(), :dts => 1.0e-2 * multipliers),
+    Dict(:alg => Yoshida4SplitStep(), :dts => 2.5e-2 * multipliers),
 ]
 labels = hcat(
     "Vern7",
     "CNAB2 (dense linsolve)",
     "CNAB2 (Krylov linsolve)",
     "ETDRK2 (Krylov, m=20)",
+    "StrangSplitStep",
+    "Yoshida4SplitStep",
 )
 @time wp = WorkPrecisionSet(prob, abstols, reltols, setups;
     print_names=true, names=labels, numruns=5, error_estimate=:l2,
@@ -269,12 +480,14 @@ Vern7
 CNAB2 (dense linsolve)
 CNAB2 (Krylov linsolve)
 ETDRK2 (Krylov, m=20)
-306.178649 seconds (9.52 M allocations: 1.571 GiB, 0.14% gc time, 0.60% com
+StrangSplitStep
+Yoshida4SplitStep
+308.074599 seconds (9.31 M allocations: 1.351 GiB, 0.13% gc time, 0.64% com
 pilation time)
 ```
 
 
-![](figures/nls_spectral_wpd_7_1.png)
+![](figures/nls_spectral_wpd_9_1.png)
 
 
 
@@ -314,12 +527,12 @@ Vern9
 ARKODE3
 ARKODE4
 ARKODE5
- 89.162932 seconds (17.96 M allocations: 669.862 MiB, 0.07% gc time, 2.10% 
+ 94.213317 seconds (18.23 M allocations: 685.277 MiB, 0.08% gc time, 2.09% 
 compilation time: <1% of which was recompilation)
 ```
 
 
-![](figures/nls_spectral_wpd_8_1.png)
+![](figures/nls_spectral_wpd_10_1.png)
 
 
 
@@ -350,12 +563,44 @@ plot(wp, label=labels, markershape=:auto, title="ExpRK Methods, Low Tolerances")
 ETDRK3 (m=20)
 ETDRK4 (m=20)
 HochOst4 (m=20)
-448.019235 seconds (31.77 M allocations: 1.704 GiB, 0.07% gc time, 1.30% co
+475.374535 seconds (32.03 M allocations: 1.719 GiB, 0.06% gc time, 1.30% co
 mpilation time)
 ```
 
 
-![](figures/nls_spectral_wpd_9_1.png)
+![](figures/nls_spectral_wpd_11_1.png)
+
+
+
+#### Unitary Split-Step Fourier Methods
+
+```julia
+abstols = 0.1 .^ (7:11)
+reltols = 0.1 .^ (4:8)
+multipliers = 0.5 .^ (0:4)
+setups = [
+    Dict(:alg => Yoshida4SplitStep(), :dts => 5.0e-3 * multipliers),
+    Dict(:alg => Yoshida6SplitStep(), :dts => 2.0e-2 * multipliers),
+]
+labels = hcat(
+    "Yoshida4SplitStep",
+    "Yoshida6SplitStep",
+)
+@time wp = WorkPrecisionSet(prob, abstols, reltols, setups;
+    print_names=true, names=labels, numruns=5, error_estimate=:l2,
+    save_everystep=false, appxsol=test_sol, maxiters=Int(1e5));
+
+plot(wp, label=labels, markershape=:auto, title="Split-Step Fourier Methods, Low Tolerances")
+```
+
+```
+Yoshida4SplitStep
+Yoshida6SplitStep
+  0.348175 seconds (22.08 k allocations: 48.201 MiB, 1.13% gc time)
+```
+
+
+![](figures/nls_spectral_wpd_12_1.png)
 
 
 
@@ -371,6 +616,8 @@ setups = [
     Dict(:alg => ARKODE(Sundials.Implicit(), order=5, linear_solver=:Dense)),
     Dict(:alg => ETDRK3(krylov=true, m=20), :dts => 1e-3 * multipliers),
     Dict(:alg => ETDRK4(krylov=true, m=20), :dts => 1e-3 * multipliers),
+    Dict(:alg => Yoshida4SplitStep(), :dts => 5.0e-3 * multipliers),
+    Dict(:alg => Yoshida6SplitStep(), :dts => 2.0e-2 * multipliers),
 ]
 labels = hcat(
     "Vern7",
@@ -378,6 +625,8 @@ labels = hcat(
     "ARKODE5",
     "ETDRK3 (m=20)",
     "ETDRK4 (m=20)",
+    "Yoshida4SplitStep",
+    "Yoshida6SplitStep",
 )
 @time wp = WorkPrecisionSet(prob, abstols, reltols, setups;
     print_names=true, names=labels, numruns=5, error_estimate=:l2,
@@ -392,11 +641,13 @@ Vern9
 ARKODE5
 ETDRK3 (m=20)
 ETDRK4 (m=20)
-304.055275 seconds (2.98 M allocations: 203.661 MiB, 0.01% gc time)
+Yoshida4SplitStep
+Yoshida6SplitStep
+323.455484 seconds (3.00 M allocations: 252.037 MiB, 0.01% gc time)
 ```
 
 
-![](figures/nls_spectral_wpd_10_1.png)
+![](figures/nls_spectral_wpd_13_1.png)
 
 
 ## Appendix
@@ -435,31 +686,31 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [47edcb42] ADTypes v1.25.0
   [2169fc97] AlgebraicMultigrid v2.0.2
   [b30e2e7b] ClassicalOrthogonalPolynomials v0.15.32
-  [f3b72e0c] DiffEqDevTools v3.7.0
+⌃ [f3b72e0c] DiffEqDevTools v3.7.0
   [40713840] IncompleteLU v0.2.1
   [7f56f5a3] LSODA v1.2.0
-  [7ed4a6bd] LinearSolve v5.21.0
+⌃ [7ed4a6bd] LinearSolve v5.21.0
   [1dea7af3] OrdinaryDiffEq v7.8.2
-  [6ad6398a] OrdinaryDiffEqBDF v2.4.17
-  [bbf590c4] OrdinaryDiffEqCore v4.22.0
+⌃ [6ad6398a] OrdinaryDiffEqBDF v2.4.17
+⌃ [bbf590c4] OrdinaryDiffEqCore v4.22.0
   [e0540318] OrdinaryDiffEqExponentialRK v2.4.0
-  [5960d6e9] OrdinaryDiffEqFIRK v2.8.9
-  [d28bc4f8] OrdinaryDiffEqHighOrderRK v2.2.3
+⌃ [5960d6e9] OrdinaryDiffEqFIRK v2.8.9
+⌃ [d28bc4f8] OrdinaryDiffEqHighOrderRK v2.2.3
   [9f002381] OrdinaryDiffEqIMEXMultistep v2.3.1
 ⌅ [d4b830b4] OrdinaryDiffEqMultirate v2.7.0
-  [43230ef6] OrdinaryDiffEqRosenbrock v2.7.5
-  [2d112036] OrdinaryDiffEqSDIRK v2.9.11
-  [358294b1] OrdinaryDiffEqStabilizedRK v2.7.2
+⌃ [43230ef6] OrdinaryDiffEqRosenbrock v2.7.5
+⌃ [2d112036] OrdinaryDiffEqSDIRK v2.9.11
+⌃ [358294b1] OrdinaryDiffEqStabilizedRK v2.7.2
   [91a5bcdd] Plots v1.41.11
-  [31c91b34] SciMLBenchmarks v0.2.2
+⌃ [31c91b34] SciMLBenchmarks v0.2.2
   [c0aeaf25] SciMLOperators v1.30.5
   [9f842d2f] SparseConnectivityTracer v1.2.5
   [0a514795] SparseMatrixColorings v0.4.30
   [9f78cca6] SummationByPartsOperators v0.5.105
-  [c3572dad] Sundials v6.10.0
+⌃ [c3572dad] Sundials v6.10.0
   [37e2e46d] LinearAlgebra v1.12.0
   [2f01184e] SparseArrays v1.12.0
-Info Packages marked with ⌅ have new versions available but compatibility constraints restrict them from upgrading. To see why use `status --outdated`
+Info Packages marked with ⌃ and ⌅ have new versions available. Those with ⌃ may be upgradable, but those with ⌅ are restricted by compatibility constraints from upgrading. To see why use `status --outdated`
 ```
 
 And the full manifest:
@@ -498,7 +749,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [34da2185] Compat v4.18.1
   [b152e2b5] CompositeTypes v0.1.4
   [a33af91c] CompositionsBase v0.1.2
-  [2569d6c7] ConcreteStructs v0.2.8
+⌃ [2569d6c7] ConcreteStructs v0.2.8
   [187b0558] ConstructionBase v1.6.1
   [7ae1f121] ContinuumArrays v0.21.15
   [d38c429a] Contour v0.6.3
@@ -511,7 +762,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [e2d170a0] DataValueInterfaces v1.0.0
   [8bb1440f] DelimitedFiles v1.9.1
   [2b5f629d] DiffEqBase v7.23.2
-  [f3b72e0c] DiffEqDevTools v3.7.0
+⌃ [f3b72e0c] DiffEqDevTools v3.7.0
   [77a26b50] DiffEqNoiseProcess v5.36.6
   [163ba53b] DiffResults v1.1.0
   [b552c78f] DiffRules v1.18.1
@@ -520,7 +771,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌅ [ffbed154] DocStringExtensions v0.9.5
   [5b8099bc] DomainSets v0.8.3
   [4e289a0a] EnumX v1.0.7
-  [f151be2c] EnzymeCore v0.8.29
+⌃ [f151be2c] EnzymeCore v0.8.29
 ⌃ [d4d017d3] ExponentialUtilities v1.38.2
   [e2ba6199] ExprTools v0.1.11
   [21656369] ExpressionExplorer v1.1.6
@@ -539,7 +790,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [f6369f11] ForwardDiff v1.5.1
   [a85aefff] FunctionMaps v0.1.2
   [069b7b12] FunctionWrappers v1.1.3
-  [77dc65aa] FunctionWrappersWrappers v1.13.0
+⌃ [77dc65aa] FunctionWrappersWrappers v1.13.0
   [46192b85] GPUArraysCore v0.2.2
   [28b8d3ca] GR v0.73.30
   [a0844989] Gamma v1.2.2
@@ -564,7 +815,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [692b3bcd] JLLWrappers v1.8.0
 ⌅ [682c06a0] JSON v0.21.4
   [ba0b0d4f] Krylov v0.10.13
-  [2faa5264] LHLFactorization v2.2.3
+⌃ [2faa5264] LHLFactorization v2.2.3
   [7f56f5a3] LSODA v1.2.0
   [b964fa9f] LaTeXStrings v1.4.1
 ⌅ [23fbe1c1] Latexify v0.16.18
@@ -573,7 +824,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [d7e5e226] LazyBandedMatrices v0.11.20
   [21706172] LazyJLLWrappers v1.2.7
   [87fe0de2] LineSearch v0.1.21
-  [7ed4a6bd] LinearSolve v5.21.0
+⌃ [7ed4a6bd] LinearSolve v5.21.0
   [2ab3a3ac] LogExpFunctions v1.0.6
   [e6f89c97] LoggingExtras v1.3.0
   [bdcacae8] LoopVectorization v0.12.178
@@ -583,41 +834,41 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [bb5d69b7] MaybeInplace v0.1.8
   [442fdcdd] Measures v0.3.3
   [e1d29d7a] Missings v1.2.1
-  [46d2c3a1] MuladdMacro v0.2.7
+⌃ [46d2c3a1] MuladdMacro v0.2.7
   [ffc61752] Mustache v1.1.0
   [77ba4419] NaNMath v1.2.0
-  [8913a72c] NonlinearSolve v4.33.0
-  [be0214bd] NonlinearSolveBase v2.56.0
+⌃ [8913a72c] NonlinearSolve v4.33.0
+⌃ [be0214bd] NonlinearSolveBase v2.56.0
 ⌃ [5959db7a] NonlinearSolveFirstOrder v2.10.0
 ⌃ [9a2c21bd] NonlinearSolveQuasiNewton v1.16.1
   [26075421] NonlinearSolveSpectralMethods v1.9.0
   [6fe1bfb0] OffsetArrays v1.18.0
 ⌅ [bac558e1] OrderedCollections v1.8.2
   [1dea7af3] OrdinaryDiffEq v7.8.2
-  [6ad6398a] OrdinaryDiffEqBDF v2.4.17
-  [bbf590c4] OrdinaryDiffEqCore v4.22.0
+⌃ [6ad6398a] OrdinaryDiffEqBDF v2.4.17
+⌃ [bbf590c4] OrdinaryDiffEqCore v4.22.0
   [50262376] OrdinaryDiffEqDefault v2.6.3
-  [4302a76b] OrdinaryDiffEqDifferentiation v3.13.1
+⌃ [4302a76b] OrdinaryDiffEqDifferentiation v3.13.1
   [e0540318] OrdinaryDiffEqExponentialRK v2.4.0
-  [5960d6e9] OrdinaryDiffEqFIRK v2.8.9
-  [d28bc4f8] OrdinaryDiffEqHighOrderRK v2.2.3
+⌃ [5960d6e9] OrdinaryDiffEqFIRK v2.8.9
+⌃ [d28bc4f8] OrdinaryDiffEqHighOrderRK v2.2.3
   [9f002381] OrdinaryDiffEqIMEXMultistep v2.3.1
-  [1344f307] OrdinaryDiffEqLowOrderRK v2.2.8
+⌃ [1344f307] OrdinaryDiffEqLowOrderRK v2.2.8
 ⌅ [d4b830b4] OrdinaryDiffEqMultirate v2.7.0
 ⌃ [127b3ac7] OrdinaryDiffEqNonlinearSolve v2.10.0
-  [43230ef6] OrdinaryDiffEqRosenbrock v2.7.5
+⌃ [43230ef6] OrdinaryDiffEqRosenbrock v2.7.5
   [b4bd8bb3] OrdinaryDiffEqRosenbrockTableaus v2.4.2
-  [2d112036] OrdinaryDiffEqSDIRK v2.9.11
-  [358294b1] OrdinaryDiffEqStabilizedRK v2.7.2
-  [b1df2697] OrdinaryDiffEqTsit5 v2.1.6
-  [79d7bb75] OrdinaryDiffEqVerner v2.4.3
+⌃ [2d112036] OrdinaryDiffEqSDIRK v2.9.11
+⌃ [358294b1] OrdinaryDiffEqStabilizedRK v2.7.2
+⌃ [b1df2697] OrdinaryDiffEqTsit5 v2.1.6
+⌃ [79d7bb75] OrdinaryDiffEqVerner v2.4.3
   [90014a1f] PDMats v0.11.41
 ⌅ [d96e819e] Parameters v0.12.3
 ⌅ [69de0a69] Parsers v2.8.11
   [ccf2f8ad] PlotThemes v3.3.0
   [995b91a9] PlotUtils v1.5.1
   [91a5bcdd] Plots v1.41.11
-  [e409e4f3] PoissonRandom v0.4.15
+⌃ [e409e4f3] PoissonRandom v0.4.15
   [f517fe37] Polyester v0.7.19
   [1d0040c9] PolyesterWeave v0.2.2
   [c74db56a] PolynomialBases v0.4.28
@@ -628,8 +879,8 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [21216c6a] Preferences v1.6.1
   [08abe8d2] PrettyTables v3.5.1
   [43287f4e] PtrArrays v1.4.0
-  [78ab2635] PureGebal v1.1.1
-  [0c0d3e7f] PureKLU v1.7.0
+⌃ [78ab2635] PureGebal v1.1.1
+⌃ [0c0d3e7f] PureKLU v1.7.0
   [1fd47b50] QuadGK v2.11.3
   [c4ea9172] QuasiArrays v0.13.18
   [a3311ec8] ReactantCore v0.1.28
@@ -641,20 +892,20 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [189a3867] Reexport v1.2.2
   [05181044] RelocatableFolders v1.0.1
   [ae029012] Requires v1.3.1
-  [ae5879a3] ResettableStacks v1.4.0
-  [9fe22ead] RespecializeParams v1.3.0
+⌃ [ae5879a3] ResettableStacks v1.4.0
+⌃ [9fe22ead] RespecializeParams v1.3.0
   [79098fc4] Rmath v0.9.0
   [47965b36] RootedTrees v2.27.0
-  [f2b01f46] Roots v3.0.17
+⌃ [f2b01f46] Roots v3.0.17
   [7e49a35a] RuntimeGeneratedFunctions v0.5.27
   [94e857df] SIMDTypes v0.1.0
   [476501e8] SLEEFPirates v0.6.46
-  [0bca4576] SciMLBase v3.61.1
-  [31c91b34] SciMLBenchmarks v0.2.2
+⌃ [0bca4576] SciMLBase v3.61.1
+⌃ [31c91b34] SciMLBenchmarks v0.2.2
   [19f34311] SciMLJacobianOperators v0.1.20
-  [a6db7da4] SciMLLogging v2.1.0
+⌃ [a6db7da4] SciMLLogging v2.1.0
   [c0aeaf25] SciMLOperators v1.30.5
-  [431bcebd] SciMLPublic v1.3.0
+⌃ [431bcebd] SciMLPublic v1.3.0
   [53ae85a6] SciMLStructures v1.10.6
   [6c6a2e73] Scratch v1.3.0
   [f8ebbe35] SemiseparableMatrices v0.4.1
@@ -670,7 +921,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [0a514795] SparseMatrixColorings v0.4.30
   [276daf66] SpecialFunctions v2.9.2
 ⌅ [d9f839d0] SpecializedDeepcopy v0.2.2
-  [aedffcd0] Static v1.4.6
+⌃ [aedffcd0] Static v1.4.6
   [0d7ed370] StaticArrayInterface v1.10.0
   [90137ffa] StaticArrays v1.9.26
   [1e83bf80] StaticArraysCore v1.4.5
@@ -683,12 +934,12 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [892a3eda] StringManipulation v0.6.1
   [09ab397b] StructArrays v0.7.5
   [9f78cca6] SummationByPartsOperators v0.5.105
-  [c3572dad] Sundials v6.10.0
+⌃ [c3572dad] Sundials v6.10.0
   [2efcf032] SymbolicIndexingInterface v0.3.57
   [3783bdb8] TableTraits v1.0.1
   [bd369af6] Tables v1.14.0
   [62fd8b95] TensorCore v0.1.1
-  [8290d209] ThreadingUtilities v0.5.7
+⌃ [8290d209] ThreadingUtilities v0.5.7
   [a759f4b9] TimerOutputs v1.2.3
   [c751599d] ToeplitzMatrices v0.8.5
   [781d530d] TruncatedStacktraces v1.4.0
@@ -714,11 +965,11 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [d2c73de3] GR_jll v0.73.30+0
 ⌅ [b0724c58] GettextRuntime_jll v0.22.4+0
   [61579ee1] Ghostscript_jll v10.8.0+0
-  [7746bdde] Glib_jll v2.90.2+0
+⌃ [7746bdde] Glib_jll v2.90.2+0
   [3b182d85] Graphite2_jll v1.3.16+0
   [2e76f6c2] HarfBuzz_jll v100.15002.0+0
   [1d5cc7b8] IntelOpenMP_jll v2025.2.0+0
-  [aacddb02] JpegTurbo_jll v3.2.1+0
+⌃ [aacddb02] JpegTurbo_jll v3.2.1+0
   [c1c5ebd0] LAME_jll v4.1.0
   [88015f11] LERC_jll v4.3.1
   [1d63c593] LLVMOpenMP_jll v23.1.1+0
