@@ -29,244 +29,42 @@ sol = solve(plot_prob,CVODE_BDF())
 plot(sol,yscale=:log10)
 
 
-#sol = solve(prob,ode23s()); println("Total ODE.jl steps: $(length(sol))")
-#using GeometricIntegratorsDiffEq
-#try
-#    sol = solve(prob,GIRadIIA3(),dt=1/10)
-#catch e
-#    println(e)
-#end
+profile = StiffODE(
+    coverage = :comprehensive,
+    outputs = (:endpoint, :dense),
+    external = :available,
+    include_static = true,
+    reference_ids = (:rodas5p, :fbdf),
+    abstols = abstols,
+    reltols = reltols,
+    maxiters = Int(1e5),
+    numruns = 10,
+    timeout = 60.0,
+)
+report = autobenchmark(
+    prob, profile;
+    static_prob = probstatic,
+    reference = test_sol,
+    env = @__MODULE__,
+    best_ranking = :pareto,
+    problem_name = "Orego",
+    verbose = SciMLLogging.None(),
+)
 
 
-sol = solve(prob,ARKODE(),abstol=1e-5,reltol=1e-1);
-
-
-sol = solve(prob,ARKODE(nonlinear_convergence_coefficient = 1e-3),abstol=1e-5,reltol=1e-1);
-
-
-sol = solve(prob,ARKODE(order=3),abstol=1e-5,reltol=1e-1);
-
-
-sol = solve(prob,ARKODE(order=3,nonlinear_convergence_coefficient = 1e-5),abstol=1e-5,reltol=1e-1);
-
-
-sol = solve(prob,ARKODE(order=5),abstol=1e-5,reltol=1e-1);
-
-
-setups = [
-          #Dict(:alg=>ROCK2())    #Unstable
-          #Dict(:alg=>ROCK4())    #needs more iterations
-          #Dict(:alg=>ESERK5()),
-          ]
-
-
-for alg in [EXPRB53s3(), EPIRK4s3B(), EPIRK5P2()]
-    try
-        sol = solve(prob, alg, dt=2.0^(-8))
-    catch e
-        println("$(nameof(typeof(alg))) failed: $e")
-    end
+for view in plot_views(report; lanes = (:endpoint,))
+    display(plot(view))
 end
 
 
-try
-    sol = solve(prob,PDIRK44(),dt=2.0^(-8));
-catch e
-    println("PDIRK44 failed: $e")
+for view in plot_views(report; lanes = (:dense_output,))
+    display(plot(view))
 end
 
 
-abstols = 1.0 ./ 10.0 .^ (5:8)
-reltols = 1.0 ./ 10.0 .^ (1:4);
-setups = [Dict(:alg=>Rosenbrock23()),
-          Dict(:alg=>Rosenbrock23(), :prob_choice => 2),
-          Dict(:alg=>FBDF()),
-          Dict(:alg=>QNDF()),
-          Dict(:alg=>NordsieckBDF()),
-          Dict(:alg=>TRBDF2()),
-          Dict(:alg=>CVODE_BDF()),
-          Dict(:alg=>rodas()),
-          Dict(:alg=>radau()),
-          Dict(:alg=>RadauIIA5()),
-          Dict(:alg=>ROS34PW1a()),
-          Dict(:alg=>lsoda()),
-          ]
-wp = WorkPrecisionSet(probs,abstols,reltols,setups; verbose=SciMLLogging.None(), dense=false,
-                      save_everystep=false,appxsol=test_sol,maxiters=Int(1e5),numruns=10)
-plot(wp)
-
-
-wp = WorkPrecisionSet(probs,abstols,reltols,setups;dense = false,verbose=SciMLLogging.None(),
-                      appxsol=test_sol,maxiters=Int(1e5),error_estimate=:l2,numruns=10)
-plot(wp)
-
-
-wp = WorkPrecisionSet(probs,abstols,reltols,setups; verbose=SciMLLogging.None(), dense=false,
-                      appxsol=test_sol,maxiters=Int(1e5),error_estimate=:L2,numruns=10)
-plot(wp)
-
-
-setups = [Dict(:alg=>Rosenbrock23()),
-          Dict(:alg=>Rosenbrock23(), :prob_choice => 2),
-          Dict(:alg=>Kvaerno3()),
-          Dict(:alg=>CVODE_BDF()),
-          Dict(:alg=>KenCarp4()),
-          Dict(:alg=>TRBDF2()),
-          Dict(:alg=>KenCarp3()),
-          Dict(:alg=>lsoda()),
-    # Dict(:alg=>SDIRK2()), # Removed because it's bad
-          Dict(:alg=>radau())]
-wp = WorkPrecisionSet(probs,abstols,reltols,setups; verbose=SciMLLogging.None(), dense=false,
-                      save_everystep=false,appxsol=test_sol,maxiters=Int(1e5),numruns=10)
-plot(wp)
-
-
-wp = WorkPrecisionSet(probs,abstols,reltols,setups;dense = false,verbose = SciMLLogging.None(),
-                      appxsol=test_sol,maxiters=Int(1e5),error_estimate=:l2,numruns=10)
-plot(wp)
-
-
-wp = WorkPrecisionSet(probs,abstols,reltols,setups; verbose=SciMLLogging.None(), dense=false,
-                      appxsol=test_sol,maxiters=Int(1e5),error_estimate=:L2,numruns=10)
-plot(wp)
-
-
-setups = [Dict(:alg=>Rosenbrock23()),
-          Dict(:alg=>Rosenbrock23(), :prob_choice => 2),
-          Dict(:alg=>KenCarp5()),
-          Dict(:alg=>KenCarp4()),
-          Dict(:alg=>KenCarp4(), :prob_choice => 2),
-          Dict(:alg=>KenCarp3()),
-          Dict(:alg=>ARKODE(order=5)),
-          Dict(:alg=>ARKODE(nonlinear_convergence_coefficient = 1e-6)),
-          Dict(:alg=>ARKODE(nonlinear_convergence_coefficient = 1e-5,order=3))
-          ]
-names = ["Rosenbrock23" "Rosenbrock23 Static" "KenCarp5" "KenCarp4" "KenCarp4 Static" "KenCarp3" "ARKODE5" "ARKODE4" "ARKODE3"]
-wp = WorkPrecisionSet(probs,abstols,reltols,setups; verbose=SciMLLogging.None(), dense=false,
-                      names=names,
-                      save_everystep=false,appxsol=test_sol,maxiters=Int(1e5),numruns=10)
-plot(wp)
-
-
-abstols = 1.0 ./ 10.0 .^ (7:13)
-reltols = 1.0 ./ 10.0 .^ (4:10)
-
-setups = [
-          Dict(:alg=>FBDF()),
-          Dict(:alg=>QNDF()),
-          Dict(:alg=>NordsieckBDF()),
-          Dict(:alg=>Rodas4P()),
-          Dict(:alg=>CVODE_BDF()),
-          Dict(:alg=>ddebdf()),
-          Dict(:alg=>Rodas4()),
-          Dict(:alg=>Rodas4(), :prob_choice => 2),
-          Dict(:alg=>Rodas5P()),
-          Dict(:alg=>Rodas5P(), :prob_choice => 2),
-          Dict(:alg=>rodas()),
-          Dict(:alg=>radau()),
-          Dict(:alg=>RadauIIA5()),
-          Dict(:alg=>lsoda()),
-]
-wp = WorkPrecisionSet(probs,abstols,reltols,setups; verbose=SciMLLogging.None(), dense=false,
-                      save_everystep=false,appxsol=test_sol,maxiters=Int(1e5),numruns=10)
-plot(wp)
-
-
-wp = WorkPrecisionSet(probs,abstols,reltols,setups;verbose=SciMLLogging.None(),
-                      dense=false,appxsol=test_sol,maxiters=Int(1e5),error_estimate=:l2,numruns=10)
-plot(wp)
-
-
-wp = WorkPrecisionSet(probs,abstols,reltols,setups; verbose=SciMLLogging.None(), dense=false,
-                      appxsol=test_sol,maxiters=Int(1e5),error_estimate=:L2,numruns=10)
-plot(wp)
-
-
-setups = [Dict(:alg=>GRK4A()),
-          Dict(:alg=>Rodas5()),
-          Dict(:alg=>Rodas5P()),
-          Dict(:alg=>Rodas5P(), :prob_choice => 2),
-          Dict(:alg=>Kvaerno5()),
-          Dict(:alg=>CVODE_BDF()),
-          Dict(:alg=>KenCarp4()),
-          Dict(:alg=>KenCarp4(), :prob_choice => 2),
-          Dict(:alg=>KenCarp5()),
-          Dict(:alg=>Rodas4()),
-          Dict(:alg=>Rodas4(), :prob_choice => 2),
-          Dict(:alg=>lsoda()),
-          Dict(:alg=>radau()),
-          Dict(:alg=>ImplicitEulerExtrapolation()),
-          Dict(:alg=>ImplicitEulerBarycentricExtrapolation()),
-          Dict(:alg=>ImplicitHairerWannerExtrapolation()),
-          ]
-wp = WorkPrecisionSet(probs,abstols,reltols,setups; verbose=SciMLLogging.None(), dense=false,
-                      save_everystep=false,appxsol=test_sol,maxiters=Int(1e5),numruns=10)
-plot(wp)
-
-
-wp = WorkPrecisionSet(probs,abstols,reltols,setups;verbose=SciMLLogging.None(),
-                      dense=false,appxsol=test_sol,maxiters=Int(1e5),error_estimate=:l2,numruns=10)
-plot(wp)
-
-
-wp = WorkPrecisionSet(probs,abstols,reltols,setups; verbose=SciMLLogging.None(), dense=false,
-                      appxsol=test_sol,maxiters=Int(1e5),error_estimate=:L2,numruns=10)
-plot(wp)
-
-
-#setups = [Dict(:alg=>Hairer4()),
-          #Dict(:alg=>Hairer42()),
-          #Dict(:alg=>Rodas3()),
-          #Dict(:alg=>Kvaerno4()),
-          #Dict(:alg=>Cash4())
-#]
-#wp = WorkPrecisionSet(probs,abstols,reltols,setups;
-#                      save_everystep=false,appxsol=test_sol,maxiters=Int(1e5),numruns=10)
-#plot(wp)
-
-
-#Checking for threading
-print(Threads.nthreads())
-
-
-#Setting BLAS to one thread to measure gains
-LinearAlgebra.BLAS.set_num_threads(1)
-
-abstols = 1.0 ./ 10.0 .^ (10:12)
-reltols = 1.0 ./ 10.0 .^ (7:9)
-
-setups = [
-            Dict(:alg=>CVODE_BDF()),
-            Dict(:alg=>KenCarp4()),
-            Dict(:alg=>Rodas4()),
-            Dict(:alg=>Rodas4(), :prob_choice => 2),
-            Dict(:alg=>Rodas5P()),
-            Dict(:alg=>Rodas5P(), :prob_choice => 2),
-            Dict(:alg=>QNDF()),
-            Dict(:alg=>NordsieckBDF()),
-            Dict(:alg=>lsoda()),
-            Dict(:alg=>radau()),
-            Dict(:alg=>seulex()),
-            Dict(:alg=>ImplicitEulerExtrapolation(init_order = 4,threading = OrdinaryDiffEqCore.PolyesterThreads())),
-            Dict(:alg=>ImplicitEulerExtrapolation(init_order = 4,threading = false)),
-            Dict(:alg=>ImplicitEulerBarycentricExtrapolation(init_order = 4, threading = OrdinaryDiffEqCore.PolyesterThreads())),
-            Dict(:alg=>ImplicitEulerBarycentricExtrapolation(init_order = 4, threading = false)),
-            Dict(:alg=>ImplicitHairerWannerExtrapolation(init_order = 5,threading = OrdinaryDiffEqCore.PolyesterThreads())),
-            Dict(:alg=>ImplicitHairerWannerExtrapolation(init_order = 5,threading = false)),
-            ]
-
-solnames = ["CVODE_BDF","KenCarp4","Rodas4","Rodas4 Static","Rodas5P","Rodas5P Static","QNDF","NordsieckBDF","lsoda","radau","seulex","ImplEulerExtpl (threaded)", "ImplEulerExtpl (non-threaded)",
-            "ImplEulerBaryExtpl (threaded)","ImplEulerBaryExtpl (non-threaded)","ImplHWExtpl (threaded)","ImplHWExtpl (non-threaded)"]
-
-wp = WorkPrecisionSet(probs,abstols,reltols,setups; verbose=SciMLLogging.None(), dense=false,
-                    names = solnames,save_everystep=false,appxsol=test_sol,maxiters=Int(1e5),numruns=10)
-
-plot(wp, title = "Implicit Methods: OREGO",legend=:outertopleft,size = (1000,500),
-     xticks = 10.0 .^ (-15:1:1),
-     yticks = 10.0 .^ (-6:0.3:5),
-     bottom_margin= 5Plots.mm)
+Base.Text(report_summary_markdown(report; error_floor = 1e-13))
 
 
 using SciMLBenchmarks
-SciMLBenchmarks.bench_footer(WEAVE_ARGS[:folder],WEAVE_ARGS[:file])
+SciMLBenchmarks.bench_footer(WEAVE_ARGS[:folder], WEAVE_ARGS[:file])
 
