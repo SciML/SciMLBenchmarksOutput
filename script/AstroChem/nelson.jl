@@ -5,65 +5,7 @@ using DiffEqDevTools, Plots
 using Sundials, LSODA
 using ODEInterface, ODEInterfaceDiffEq
 using RecursiveFactorization
-
-
-function wp_verdict(wp; estimate = wp.error_estimate, margin = 1.2)
-    fmt(x) = string(round(x; sigdigits = 3))
-    println("Summary computed from the $estimate errors and times above:")
-    if !all(w -> hasproperty(w.errors, estimate), wp.wps)
-        println("  No $estimate errors were recorded, so nothing is compared.")
-        return nothing
-    end
-    runs = map(wp.wps) do w
-        errors = getproperty(w.errors, estimate)
-        bad = [i for i in eachindex(w.times) if !(isfinite(errors[i]) && isfinite(w.times[i]))]
-        good = setdiff(eachindex(w.times), bad)
-        steps = w.dts === nothing ? ("abstol", w.abstols) : ("dt", w.dts)
-        (; name = w.name, errors = errors[good], times = w.times[good], bad = steps[2][bad], label = steps[1])
-    end
-    allunique(r.name for r in runs) ||
-        println("  Note: several setups share a legend name, so their lines below cannot be told apart.")
-    failed = [r for r in runs if !isempty(r.bad)]
-    println(
-        "  Runs without a finite error and time (failed, timed out or diverged): ",
-        isempty(failed) ? "none" :
-            join(("$(r.name) at $(r.label) $(join(fmt.(r.bad), ", "))" for r in failed), "; ")
-    )
-    ok = [r for r in runs if !isempty(r.errors)]
-    if length(ok) < 2
-        who = isempty(ok) ? "No method" : "Only $(only(ok).name)"
-        println("  $who produced a usable run, so nothing is compared.")
-        return nothing
-    end
-    best = sort!([(r.name, minimum(r.errors)) for r in ok]; by = last)
-    parts = String[]
-    for (i, (name, e)) in enumerate(best)
-        i > 1 && push!(parts, e <= margin * best[i - 1][2] ? "≈" : "<")
-        push!(parts, "$name ($(fmt(e)))")
-    end
-    println("  Smallest error reached, most accurate first: ", join(parts, " "))
-    points = [(e, t) for r in ok for (e, t) in zip(r.errors, r.times)]
-    shown(x) = round(x; sigdigits = 3)
-    beaten(e, t) = any(p -> shown(p[1]) <= shown(e) && margin * p[2] < t, points)
-    front = map(ok) do r
-        kept = sort!([(e, t) for (e, t) in zip(r.errors, r.times) if !beaten(e, t)]; by = first)
-        (; r.name, kept, n = length(r.errors))
-    end
-    sort!(front; by = f -> isempty(f.kept) ? Inf : first(f.kept[1]))
-    println(
-        "  Unbeaten runs by method, as error (time); a run is beaten when another run",
-        " is at least as accurate (as printed) and more than $(margin)x faster:"
-    )
-    for f in front
-        runs_of = "of $(f.n) usable $(f.n == 1 ? "run" : "runs")"
-        println(
-            "    $(f.name): ",
-            isempty(f.kept) ? "none $runs_of (every run is beaten)" :
-                "$(length(f.kept)) $runs_of: " * join(("$(fmt(e)) ($(fmt(t)) s)" for (e, t) in f.kept), ", ")
-        )
-    end
-    return nothing
-end
+using SciMLLogging
 
 
 function Nelson!(du, u, p, t)
@@ -221,39 +163,35 @@ combined_plot = plot(p1, p2, p3, p4, layout = (4, 1), dpi = 600, palette = :acto
 abstols = 1.0 ./ 10.0 .^ (8:10)
 reltols = 1.0 ./ 10.0 .^ (8:10)
 
-# WorkPrecisionSet only forwards keywords listed in SciMLBase.allowedkeywords.
-# On Julia 1.12, solve erases callbacks unless erase_callbacks=false reaches it,
-# and LSODA rejects that erased callback.
-@eval SciMLBase const allowedkeywords = (allowedkeywords..., :erase_callbacks)
-
-setups = [
-    Dict(:alg=>FBDF()),
-    Dict(:alg=>QNDF()),
-    Dict(:alg=>NordsieckBDF()),
-    #Dict(:alg=>Rodas4P()),
-    Dict(:alg=>CVODE_BDF()),
-    #Dict(:alg=>ddebdf()),
-    #Dict(:alg=>Rodas4()),
-    Dict(:alg=>Rodas5P()),
-    Dict(:alg=>KenCarp4()),
-    Dict(:alg=>KenCarp47()),
-    Dict(:alg=>RadauIIA9()),
-    Dict(:alg=>lsoda(), :erase_callbacks=>false)
-    #Dict(:alg=>rodas()),
-    #Dict(:alg=>radau()),
-    #Dict(:alg=>lsoda()),
-    #Dict(:alg=>ImplicitEulerExtrapolation(min_order = 5, init_order = 3,threading = OrdinaryDiffEqCore.PolyesterThreads())),
-    #Dict(:alg=>ImplicitEulerExtrapolation(min_order = 5, init_order = 3,threading = false)),
-    #Dict(:alg=>ImplicitEulerBarycentricExtrapolation(min_order = 5, threading = OrdinaryDiffEqCore.PolyesterThreads())),
-    #Dict(:alg=>ImplicitEulerBarycentricExtrapolation(min_order = 5, threading = false)),
-]
-
-wp = WorkPrecisionSet(prob, abstols, reltols, setups; appxsol = refsol,
-    save_everystep = false, print_names = true)
-plot(wp)
+profile = StiffODE(
+    coverage = :comprehensive,
+    outputs = (:endpoint,),
+    external = :available,
+    include_static = false,
+    reference_ids = (:rodas5p, :fbdf),
+    # On Julia 1.12, WorkPrecisionSet does not forward erase_callbacks = false,
+    # so LSODA rejects the erased callback.
+    exclude = [:lsoda],
+    abstols = abstols,
+    reltols = reltols,
+    maxiters = Int(1e5),
+    numruns = 10,
+    timeout = 120.0,
+)
+report = autobenchmark(
+    prob, profile;
+    reference = refsol,
+    env = @__MODULE__,
+    best_ranking = :pareto,
+    problem_name = "Nelson",
+    verbose = SciMLLogging.None(),
+)
+for view in plot_views(report; lanes = (:endpoint,))
+    display(plot(view))
+end
 
 
-wp_verdict(wp)
+Base.Text(report_summary_markdown(report))
 
 
 using SciMLBenchmarks
