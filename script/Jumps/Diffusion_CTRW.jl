@@ -66,6 +66,136 @@ ylabel!("median relative to Direct")
 title!("256 Site 1D Diffusion CTRW")
 
 
+using StableRNGs
+
+exact_var_mid = 9.922077282
+exact_mean_site = 10.0
+total_mass = 10 * N
+mid = Int(N // 2)
+ensemble_size = 512
+ensemble_seeds = rand(StableRNG(1981), 1:typemax(Int32), ensemble_size)
+epsilons = (0.02, 0.05, 0.1, 0.2, 0.4)
+
+
+# Run one seeded trajectory per entry of `seeds` and collect the final state and
+# runtime of each. Every thread solves its own deepcopy of the problem so the
+# per-solve seeded RNGs are never shared between trajectories.
+function final_occupancy_ensemble(jprob, alg, seeds)
+    jprobs = [deepcopy(jprob) for _ in 1:Threads.maxthreadid()]
+    solve(jprobs[1], alg; seed = first(seeds), saveat = tf)  # warm up for timing
+    finals = Vector{Vector{Int}}(undef, length(seeds))
+    times = Vector{Float64}(undef, length(seeds))
+    Threads.@threads for i in eachindex(seeds)
+        times[i] = @elapsed sol = solve(
+            jprobs[Threads.threadid()], alg; seed = seeds[i], saveat = tf
+        )
+        finals[i] = sol.u[end]
+    end
+    return finals, times
+end
+
+function midpoint_variance_summary(finals, times)
+    mids = Float64[f[mid] for f in finals]
+    v = var(mids)
+    fourthmoment = mean((mids .- mean(mids)) .^ 4)
+    # leading term of Var(sample variance) for M i.i.d. samples
+    se = sqrt(max(fourthmoment - v^2, 0.0) / length(mids))
+    bias = v - exact_var_mid
+    meanprofile = sum(finals) ./ length(finals)
+    return (;
+        variance = v, se, bias,
+        unresolved = abs(bias) <= 2 * se,
+        mean_mid = mean(mids),
+        max_mean_dev = maximum(abs.(meanprofile .- exact_mean_site)),
+        min_occupancy = minimum(minimum.(finals)),
+        mass_conserved = all(==(total_mass), sum.(finals)),
+        medtime = median(times),
+    )
+end
+
+
+weakrows = NamedTuple[]
+println("Weak-error ensemble control: Direct() + SSAStepper()")
+direct_finals, direct_times = final_occupancy_ensemble(
+    JumpProblem(
+        rn, u0, (0.0, tf), rates; aggregator = Direct(),
+        save_positions = (false, false)
+    ),
+    SSAStepper(), ensemble_seeds
+)
+push!(
+    weakrows, (;
+        method = "Direct (exact control)",
+        midpoint_variance_summary(direct_finals, direct_times)...,
+    )
+)
+GC.gc()
+
+leap_jprob = JumpProblem(rn, u0, (0.0, tf), rates; aggregator = PureLeaping())
+for eps in epsilons
+    println("Weak-error ensemble: SimpleAdaptiveTauLeaping epsilon = ", eps)
+    leap_finals, leap_times = final_occupancy_ensemble(
+        leap_jprob, SimpleAdaptiveTauLeaping(epsilon = eps), ensemble_seeds
+    )
+    push!(
+        weakrows, (;
+            method = "SimpleAdaptiveTauLeaping ε = $eps",
+            midpoint_variance_summary(leap_finals, leap_times)...,
+        )
+    )
+    GC.gc()
+end
+
+weakdf = DataFrame(
+    method = [r.method for r in weakrows],
+    var_mid = [r.variance for r in weakrows],
+    se_var = [r.se for r in weakrows],
+    bias = [r.bias for r in weakrows],
+    unresolved = [r.unresolved for r in weakrows],
+    mean_mid = [r.mean_mid for r in weakrows],
+    max_mean_dev = [r.max_mean_dev for r in weakrows],
+    min_occupancy = [r.min_occupancy for r in weakrows],
+    mass_conserved = [r.mass_conserved for r in weakrows],
+    medtime = [r.medtime for r in weakrows]
+)
+show(stdout, MIME"text/plain"(), weakdf; allcols = true, truncate = 0)
+
+
+eps_markers = (:circle, :rect, :diamond, :utriangle, :star5)
+eps_colors = (:royalblue, :darkorange, :forestgreen, :purple, :crimson)
+
+wpfig = plot(
+    xlabel = "median wall time per trajectory (s, $(Threads.nthreads()) workers)",
+    ylabel = "|Var(X_mid(tf)) - $(exact_var_mid)|",
+    title = "Adaptive tau-leaping weak error vs runtime",
+    xscale = :log10, yscale = :log10, legend = :outertopright,
+    left_margin = 5 * Plots.mm, bottom_margin = 5 * Plots.mm, size = (780, 440)
+)
+vline!(
+    wpfig, [weakdf.medtime[1]]; label = "Direct (exact) median runtime",
+    linestyle = :dash, color = :black
+)
+hline!(
+    wpfig, [2 * weakdf.se_var[1]]; label = "2 x control sampling s.e.",
+    linestyle = :dot, color = :gray
+)
+for (i, eps) in enumerate(epsilons)
+    row = weakdf[i + 1, :]
+    c = eps_colors[i]
+    status = row.unresolved ? "unresolved" : "resolved"
+    scatter!(
+        wpfig, [row.medtime], [abs(row.bias)];
+        label = "ε = $(eps) ($(status))",
+        markershape = eps_markers[i],
+        markersize = 7,
+        markercolor = row.unresolved ? :white : c,
+        markerstrokecolor = c,
+        markerstrokewidth = 2
+    )
+end
+wpfig
+
+
 using SciMLBenchmarks
 SciMLBenchmarks.bench_footer(WEAVE_ARGS[:folder], WEAVE_ARGS[:file])
 
