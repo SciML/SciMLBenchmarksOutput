@@ -240,6 +240,11 @@ for (j, solver) in enumerate(solvers_scaling_jacobian_free)
                 @warn "$(name): Timed out"
             end
         end
+
+        # PETSc needs GC off during its solves; collect between sizes to bound memory.
+        GC.enable(true)
+        GC.gc()
+        GC.enable(false)
     end
 
     println()
@@ -326,4 +331,8 @@ end
 
 
 save("brusselator_krylov_methods_scaling.svg", fig)
+
+
+using SciMLBenchmarks
+SciMLBenchmarks.bench_footer(WEAVE_ARGS[:folder], WEAVE_ARGS[:file])
 
