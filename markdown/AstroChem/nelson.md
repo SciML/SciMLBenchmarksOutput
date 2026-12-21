@@ -9,80 +9,14 @@ using DiffEqDevTools, Plots
 using Sundials, LSODA
 using ODEInterface, ODEInterfaceDiffEq
 using RecursiveFactorization
+using SciMLLogging
 ```
 
 
 
 
-The diagram is followed by a summary computed from its runs. It lists the tolerances at which a method produced no finite error and time (the solve failed, timed out or diverged), the smallest error each method reached, and each method's unbeaten runs with their errors and times. A run is beaten when another run on the same diagram is at least as accurate, comparing errors as printed to 3 significant digits, and more than 1.2× faster; the factor keeps timing noise from deciding a comparison, so two methods within it of each other both keep their runs. In the smallest-error list, ≈ marks an error within 1.2× of the one listed before it and < one further away.
-
-```julia
-function wp_verdict(wp; estimate = wp.error_estimate, margin = 1.2)
-    fmt(x) = string(round(x; sigdigits = 3))
-    println("Summary computed from the $estimate errors and times above:")
-    if !all(w -> hasproperty(w.errors, estimate), wp.wps)
-        println("  No $estimate errors were recorded, so nothing is compared.")
-        return nothing
-    end
-    runs = map(wp.wps) do w
-        errors = getproperty(w.errors, estimate)
-        bad = [i for i in eachindex(w.times) if !(isfinite(errors[i]) && isfinite(w.times[i]))]
-        good = setdiff(eachindex(w.times), bad)
-        steps = w.dts === nothing ? ("abstol", w.abstols) : ("dt", w.dts)
-        (; name = w.name, errors = errors[good], times = w.times[good], bad = steps[2][bad], label = steps[1])
-    end
-    allunique(r.name for r in runs) ||
-        println("  Note: several setups share a legend name, so their lines below cannot be told apart.")
-    failed = [r for r in runs if !isempty(r.bad)]
-    println(
-        "  Runs without a finite error and time (failed, timed out or diverged): ",
-        isempty(failed) ? "none" :
-            join(("$(r.name) at $(r.label) $(join(fmt.(r.bad), ", "))" for r in failed), "; ")
-    )
-    ok = [r for r in runs if !isempty(r.errors)]
-    if length(ok) < 2
-        who = isempty(ok) ? "No method" : "Only $(only(ok).name)"
-        println("  $who produced a usable run, so nothing is compared.")
-        return nothing
-    end
-    best = sort!([(r.name, minimum(r.errors)) for r in ok]; by = last)
-    parts = String[]
-    for (i, (name, e)) in enumerate(best)
-        i > 1 && push!(parts, e <= margin * best[i - 1][2] ? "≈" : "<")
-        push!(parts, "$name ($(fmt(e)))")
-    end
-    println("  Smallest error reached, most accurate first: ", join(parts, " "))
-    points = [(e, t) for r in ok for (e, t) in zip(r.errors, r.times)]
-    shown(x) = round(x; sigdigits = 3)
-    beaten(e, t) = any(p -> shown(p[1]) <= shown(e) && margin * p[2] < t, points)
-    front = map(ok) do r
-        kept = sort!([(e, t) for (e, t) in zip(r.errors, r.times) if !beaten(e, t)]; by = first)
-        (; r.name, kept, n = length(r.errors))
-    end
-    sort!(front; by = f -> isempty(f.kept) ? Inf : first(f.kept[1]))
-    println(
-        "  Unbeaten runs by method, as error (time); a run is beaten when another run",
-        " is at least as accurate (as printed) and more than $(margin)x faster:"
-    )
-    for f in front
-        runs_of = "of $(f.n) usable $(f.n == 1 ? "run" : "runs")"
-        println(
-            "    $(f.name): ",
-            isempty(f.kept) ? "none $runs_of (every run is beaten)" :
-                "$(length(f.kept)) $runs_of: " * join(("$(fmt(e)) ($(fmt(t)) s)" for (e, t) in f.kept), ", ")
-        )
-    end
-    return nothing
-end
-```
-
-```
-wp_verdict (generic function with 1 method)
-```
-
-
-
-
+The benchmark suite is generated automatically via `DiffEqDevTools.autobenchmark`
+with `StiffODE`, discovering loaded solvers from `SciMLBase.alg_spec` metadata.
 
 The ODE function defined below models the reduced carbon-oxygen
 chemistry network of Nelson & Langer (1999, ApJ, 524, 923).
@@ -384,7 +318,7 @@ p4 = plot(sol4, vars = (0, 11), lc = colors[4], legend = false,
 combined_plot = plot(p1, p2, p3, p4, layout = (4, 1), dpi = 600, palette = :acton)
 ```
 
-![](figures/nelson_4_1.png)
+![](figures/nelson_3_1.png)
 
 
 
@@ -394,72 +328,80 @@ combined_plot = plot(p1, p2, p3, p4, layout = (4, 1), dpi = 600, palette = :acto
 abstols = 1.0 ./ 10.0 .^ (8:10)
 reltols = 1.0 ./ 10.0 .^ (8:10)
 
-# WorkPrecisionSet only forwards keywords listed in SciMLBase.allowedkeywords.
-# On Julia 1.12, solve erases callbacks unless erase_callbacks=false reaches it,
-# and LSODA rejects that erased callback.
-@eval SciMLBase const allowedkeywords = (allowedkeywords..., :erase_callbacks)
-
-setups = [
-    Dict(:alg=>FBDF()),
-    Dict(:alg=>QNDF()),
-    Dict(:alg=>NordsieckBDF()),
-    #Dict(:alg=>Rodas4P()),
-    Dict(:alg=>CVODE_BDF()),
-    #Dict(:alg=>ddebdf()),
-    #Dict(:alg=>Rodas4()),
-    Dict(:alg=>Rodas5P()),
-    Dict(:alg=>KenCarp4()),
-    Dict(:alg=>KenCarp47()),
-    Dict(:alg=>RadauIIA9()),
-    Dict(:alg=>lsoda(), :erase_callbacks=>false)
-    #Dict(:alg=>rodas()),
-    #Dict(:alg=>radau()),
-    #Dict(:alg=>lsoda()),
-    #Dict(:alg=>ImplicitEulerExtrapolation(min_order = 5, init_order = 3,threading = OrdinaryDiffEqCore.PolyesterThreads())),
-    #Dict(:alg=>ImplicitEulerExtrapolation(min_order = 5, init_order = 3,threading = false)),
-    #Dict(:alg=>ImplicitEulerBarycentricExtrapolation(min_order = 5, threading = OrdinaryDiffEqCore.PolyesterThreads())),
-    #Dict(:alg=>ImplicitEulerBarycentricExtrapolation(min_order = 5, threading = false)),
-]
-
-wp = WorkPrecisionSet(prob, abstols, reltols, setups; appxsol = refsol,
-    save_everystep = false, print_names = true)
-plot(wp)
+profile = StiffODE(
+    coverage = :comprehensive,
+    outputs = (:endpoint,),
+    external = :available,
+    include_static = false,
+    reference_ids = (:rodas5p, :fbdf),
+    # On Julia 1.12, WorkPrecisionSet does not forward erase_callbacks = false,
+    # so LSODA rejects the erased callback.
+    exclude = [:lsoda],
+    abstols = abstols,
+    reltols = reltols,
+    maxiters = Int(1e5),
+    numruns = 10,
+    timeout = 120.0,
+)
+report = autobenchmark(
+    prob, profile;
+    reference = refsol,
+    env = @__MODULE__,
+    best_ranking = :pareto,
+    problem_name = "Nelson",
+    verbose = SciMLLogging.None(),
+)
+for view in plot_views(report; lanes = (:endpoint,))
+    display(plot(view))
+end
 ```
 
-```
-FBDF
-QNDF
-NordsieckBDF
-CVODE_BDF
-Rodas5P
-KenCarp4
-KenCarp47
-RadauIIA9
-lsoda
-```
-
-
-![](figures/nelson_5_1.png)
+![](figures/nelson_4_1.png)
+![](figures/nelson_4_2.png)
+![](figures/nelson_4_3.png)
+![](figures/nelson_4_4.png)
+![](figures/nelson_4_5.png)
+![](figures/nelson_4_6.png)
+![](figures/nelson_4_7.png)
+![](figures/nelson_4_8.png)
+![](figures/nelson_4_9.png)
 
 ```julia
-wp_verdict(wp)
+Base.Text(report_summary_markdown(report))
 ```
 
-```
-Summary computed from the final errors and times above:
-  Runs without a finite error and time (failed, timed out or diverged): none
-  Smallest error reached, most accurate first: KenCarp47 (4.74e-14) < Rodas5P (6.73e-14) < KenCarp4 (4.19e-13) < lsoda (2.44e-11) ≈ FBDF (2.73e-11) < QNDF (3.68e-11) < RadauIIA9 (2.34e-10) ≈ NordsieckBDF (2.44e-10) < CVODE_BDF (5.52e-10)
-  Unbeaten runs by method, as error (time); a run is beaten when another run is at least as accurate (as printed) and more than 1.2x faster:
-    KenCarp47: 1 of 3 usable runs: 4.74e-14 (0.414 s)
-    Rodas5P: 3 of 3 usable runs: 6.73e-14 (0.000723 s), 2.69e-13 (0.000577 s), 1.1e-12 (0.000478 s)
-    lsoda: 2 of 3 usable runs: 2.44e-11 (0.000275 s), 1.99e-10 (0.000208 s)
-    QNDF: 3 of 3 usable runs: 3.68e-11 (0.00026 s), 1.92e-9 (0.000189 s), 2.82e-9 (0.000108 s)
-    FBDF: 2 of 3 usable runs: 1.31e-10 (0.00025 s), 1.9e-9 (0.000179 s)
-    NordsieckBDF: 3 of 3 usable runs: 2.44e-10 (0.000196 s), 8.9e-10 (0.000159 s), 1.72e-8 (0.000119 s)
-    CVODE_BDF: 1 of 3 usable runs: 4.42e-8 (0.000111 s)
-    KenCarp4: none of 3 usable runs (every run is beaten)
-    RadauIIA9: none of 3 usable runs (every run is beaten)
-```
+# Benchmark Report: Nelson
+
+## Lane: `:endpoint` (`:final`)
+
+| Algorithm | Usable points | Best error | Min time (s) | Tags |
+|:--|:--|--:|--:|:--|
+| radau | 3/3 | 4.36e-11 | 0.000186 | order_13, adaptive, firk, odeinterface, stiff, reference, external |
+| FBDF | 3/3 | 2.73e-11 | 0.000118 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, recommended, reference |
+| RadauIIA5 | 3/3 | 4.63e-11 | 0.000161 | order_5, adaptive, implicit, ordinarydiffeq, firk, stiff, recommended |
+| Rodas5P | 3/3 | 6.79e-14 | 0.000276 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, recommended, reference |
+| Rosenbrock23 | 3/3 | 1.98e-10 | 0.000242 | order_2, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, reference |
+| TRBDF2 | 3/3 | 7.69e-15 | 0.0143 | order_2, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, reference |
+| CVODE_BDF | 3/3 | 5.52e-10 | 6.95e-05 | order_5, adaptive, bdf, multistep, sundials, stiff, reference, external |
+| rodas | 3/3 | 5.73e-12 | 0.000287 | order_4, adaptive, rosenbrock, odeinterface, stiff, external |
+| KenCarp4 | 3/3 | 2.86e-13 | 0.00815 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff |
+| QNDF | 3/3 | 3.68e-11 | 6.88e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff |
+| Rodas4P | 3/3 | 1.69e-12 | 0.000256 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff |
+| seulex | 3/3 | 5.51e-12 | 0.000243 | order_12, adaptive, extrapolation, odeinterface, stiff, external |
+| ImplicitEulerExtrapolation | 3/3 | 6.69e-12 | 0.000213 | adaptive, implicit, ordinarydiffeq, extrapolation, stiff |
+| KenCarp47 | 3/3 | 3.01e-14 | 0.16 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff |
+| Kvaerno5 | 3/3 | 1.84e-15 | 0.0472 | order_5, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff |
+
+## Failures and Timeouts
+
+_No solver failures or timeouts recorded._
+
+## Skipped / Unavailable Candidates
+
+| Candidate | Provider | Reason |
+|:--|:--|:--|
+| lsoda | lsoda | excluded by profile/caller |
+
 
 
 
@@ -483,9 +425,9 @@ Build Info:
   Official https://julialang.org release
 Platform Info:
   OS: Linux (x86_64-linux-gnu)
-  CPU: 10 × Intel(R) Core(TM) i7-8700 CPU @ 3.20GHz
+  CPU: 10 × AMD Ryzen 5 9600X 6-Core Processor
   WORD_SIZE: 64
-  LLVM: libLLVM-18.1.7 (ORCJIT, skylake)
+  LLVM: libLLVM-18.1.7 (ORCJIT, znver5)
   GC: Built with stock GC
 Threads: 10 default, 1 interactive, 10 GC (on 10 virtual cores)
 Environment:
@@ -498,27 +440,26 @@ Package Information:
 ```
 Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/AstroChem/Project.toml`
   [6e4b80f9] BenchmarkTools v1.8.0
-⌃ [479239e8] Catalyst v17.2.0
-⌃ [f3b72e0c] DiffEqDevTools v3.7.0
+  [479239e8] Catalyst v17.2.1
+  [f3b72e0c] DiffEqDevTools v3.10.0
   [7f56f5a3] LSODA v1.2.0
-⌃ [7ed4a6bd] LinearSolve v5.21.0
+  [7ed4a6bd] LinearSolve v5.21.3
   [77ba4419] NaNMath v1.2.0
   [54ca160b] ODEInterface v0.5.2
-⌃ [09606e27] ODEInterfaceDiffEq v5.5.0
+  [09606e27] ODEInterfaceDiffEq v5.5.1
   [1dea7af3] OrdinaryDiffEq v7.8.2
-⌃ [6ad6398a] OrdinaryDiffEqBDF v2.4.17
-  [bbf590c4] OrdinaryDiffEqCore v4.22.0
-⌃ [becaefa8] OrdinaryDiffEqExtrapolation v2.6.5
-⌃ [5960d6e9] OrdinaryDiffEqFIRK v2.8.9
-⌃ [43230ef6] OrdinaryDiffEqRosenbrock v2.7.5
-⌃ [2d112036] OrdinaryDiffEqSDIRK v2.9.11
+  [6ad6398a] OrdinaryDiffEqBDF v2.5.0
+  [bbf590c4] OrdinaryDiffEqCore v4.23.0
+  [becaefa8] OrdinaryDiffEqExtrapolation v2.8.0
+  [5960d6e9] OrdinaryDiffEqFIRK v2.9.0
+  [43230ef6] OrdinaryDiffEqRosenbrock v2.8.0
+  [2d112036] OrdinaryDiffEqSDIRK v2.10.0
   [91a5bcdd] Plots v1.41.11
   [f2c3362d] RecursiveFactorization v0.2.30
-  [31c91b34] SciMLBenchmarks v0.2.2
-⌃ [a6db7da4] SciMLLogging v2.1.0
-  [c3572dad] Sundials v6.10.0
+  [31c91b34] SciMLBenchmarks v0.2.3
+  [a6db7da4] SciMLLogging v2.1.1
+  [c3572dad] Sundials v6.12.0
   [0c5d862f] Symbolics v7.53.4
-Info Packages marked with ⌃ have new versions available and may be upgradable.
 ```
 
 And the full manifest:
@@ -543,9 +484,9 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [62783981] BitTwiddlingConvenienceFunctions v0.1.6
   [8e7c35d0] BlockArrays v1.11.0
   [70df07ce] BracketingNonlinearSolve v1.15.0
-⌅ [fa961155] CEnum v0.5.0
+  [fa961155] CEnum v1.0.0
   [2a0fbf3d] CPUSummary v0.2.7
-⌃ [479239e8] Catalyst v17.2.0
+  [479239e8] Catalyst v17.2.1
   [fb6a15b2] CloseOpenIntervals v0.1.13
   [35d6a980] ColorSchemes v3.32.0
   [3da002f7] ColorTypes v0.12.5
@@ -558,7 +499,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [34da2185] Compat v4.18.1
   [b152e2b5] CompositeTypes v0.1.4
   [a33af91c] CompositionsBase v0.1.2
-⌃ [2569d6c7] ConcreteStructs v0.2.8
+  [2569d6c7] ConcreteStructs v0.2.9
   [187b0558] ConstructionBase v1.6.1
   [d38c429a] Contour v0.6.3
   [adafc99b] CpuId v0.3.3
@@ -570,7 +511,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [8bb1440f] DelimitedFiles v1.9.1
   [2b5f629d] DiffEqBase v7.23.2
   [459566f4] DiffEqCallbacks v4.20.0
-⌃ [f3b72e0c] DiffEqDevTools v3.7.0
+  [f3b72e0c] DiffEqDevTools v3.10.0
   [77a26b50] DiffEqNoiseProcess v5.36.6
   [163ba53b] DiffResults v1.1.0
   [b552c78f] DiffRules v1.18.1
@@ -579,10 +520,10 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [31c24e10] Distributions v0.25.136
 ⌅ [ffbed154] DocStringExtensions v0.9.5
   [5b8099bc] DomainSets v0.8.3
-⌃ [7c1d4256] DynamicPolynomials v0.6.8
+  [7c1d4256] DynamicPolynomials v0.7.1
   [06fc5a27] DynamicQuantities v1.14.0
   [4e289a0a] EnumX v1.0.7
-⌃ [f151be2c] EnzymeCore v0.8.29
+  [f151be2c] EnzymeCore v0.8.30
   [e2ba6199] ExprTools v0.1.11
   [21656369] ExpressionExplorer v1.1.6
   [55351af7] ExproniconLite v0.10.16
@@ -599,11 +540,12 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [f6369f11] ForwardDiff v1.5.1
   [a85aefff] FunctionMaps v0.1.2
   [069b7b12] FunctionWrappers v1.1.3
-⌃ [77dc65aa] FunctionWrappersWrappers v1.13.0
+  [77dc65aa] FunctionWrappersWrappers v1.13.1
   [46192b85] GPUArraysCore v0.2.2
   [28b8d3ca] GR v0.73.30
   [a0844989] Gamma v1.2.2
   [86223c79] Graphs v1.15.0
+  [076d061b] HashArrayMappedTries v0.2.0
 ⌅ [eafb193a] Highlights v0.5.3
   [3e5b6fbb] HostCPUFeatures v0.1.18
   [34004b35] HypergeometricFunctions v0.3.31
@@ -621,16 +563,16 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [692b3bcd] JLLWrappers v1.8.0
 ⌅ [682c06a0] JSON v0.21.4
   [ae98c720] Jieko v0.2.1
-  [ccbc3e58] JumpProcesses v10.2.1
+  [ccbc3e58] JumpProcesses v10.3.0
   [ba0b0d4f] Krylov v0.10.13
-⌃ [2faa5264] LHLFactorization v2.2.3
+  [2faa5264] LHLFactorization v2.2.4
   [7f56f5a3] LSODA v1.2.0
   [b964fa9f] LaTeXStrings v1.4.1
 ⌅ [23fbe1c1] Latexify v0.16.18
   [10f19ff3] LayoutPointers v0.1.17
   [21706172] LazyJLLWrappers v1.2.7
   [87fe0de2] LineSearch v0.1.21
-⌃ [7ed4a6bd] LinearSolve v5.21.0
+  [7ed4a6bd] LinearSolve v5.21.3
   [2ab3a3ac] LogExpFunctions v1.0.6
   [e6f89c97] LoggingExtras v1.3.0
   [bdcacae8] LoopVectorization v0.12.178
@@ -640,42 +582,42 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [bb5d69b7] MaybeInplace v0.1.8
   [442fdcdd] Measures v0.3.3
   [e1d29d7a] Missings v1.2.1
-⌃ [7771a370] ModelingToolkitBase v1.84.0
+  [7771a370] ModelingToolkitBase v1.85.1
   [2e0e35c7] Moshi v0.3.13
-⌃ [46d2c3a1] MuladdMacro v0.2.7
-⌅ [102ac46a] MultivariatePolynomials v0.5.20
+  [46d2c3a1] MuladdMacro v0.2.8
+  [102ac46a] MultivariatePolynomials v0.6.7
   [ffc61752] Mustache v1.1.0
   [d8a4904e] MutableArithmetics v1.9.5
   [77ba4419] NaNMath v1.2.0
-⌃ [8913a72c] NonlinearSolve v4.33.0
-⌃ [be0214bd] NonlinearSolveBase v2.56.0
-⌃ [5959db7a] NonlinearSolveFirstOrder v2.10.0
-⌃ [9a2c21bd] NonlinearSolveQuasiNewton v1.16.1
+  [8913a72c] NonlinearSolve v4.34.0
+  [be0214bd] NonlinearSolveBase v2.58.0
+  [5959db7a] NonlinearSolveFirstOrder v2.11.1
+  [9a2c21bd] NonlinearSolveQuasiNewton v1.17.1
   [26075421] NonlinearSolveSpectralMethods v1.9.0
   [54ca160b] ODEInterface v0.5.2
-⌃ [09606e27] ODEInterfaceDiffEq v5.5.0
+  [09606e27] ODEInterfaceDiffEq v5.5.1
   [6fe1bfb0] OffsetArrays v1.18.0
 ⌅ [bac558e1] OrderedCollections v1.8.2
   [1dea7af3] OrdinaryDiffEq v7.8.2
-⌃ [6ad6398a] OrdinaryDiffEqBDF v2.4.17
-  [bbf590c4] OrdinaryDiffEqCore v4.22.0
+  [6ad6398a] OrdinaryDiffEqBDF v2.5.0
+  [bbf590c4] OrdinaryDiffEqCore v4.23.0
   [50262376] OrdinaryDiffEqDefault v2.6.3
-⌃ [4302a76b] OrdinaryDiffEqDifferentiation v3.13.1
-⌃ [becaefa8] OrdinaryDiffEqExtrapolation v2.6.5
-⌃ [5960d6e9] OrdinaryDiffEqFIRK v2.8.9
-⌃ [127b3ac7] OrdinaryDiffEqNonlinearSolve v2.10.0
-⌃ [43230ef6] OrdinaryDiffEqRosenbrock v2.7.5
+  [4302a76b] OrdinaryDiffEqDifferentiation v3.15.1
+  [becaefa8] OrdinaryDiffEqExtrapolation v2.8.0
+  [5960d6e9] OrdinaryDiffEqFIRK v2.9.0
+  [127b3ac7] OrdinaryDiffEqNonlinearSolve v2.12.1
+  [43230ef6] OrdinaryDiffEqRosenbrock v2.8.0
   [b4bd8bb3] OrdinaryDiffEqRosenbrockTableaus v2.4.2
-⌃ [2d112036] OrdinaryDiffEqSDIRK v2.9.11
-⌃ [b1df2697] OrdinaryDiffEqTsit5 v2.1.6
-⌃ [79d7bb75] OrdinaryDiffEqVerner v2.4.3
+  [2d112036] OrdinaryDiffEqSDIRK v2.10.0
+  [b1df2697] OrdinaryDiffEqTsit5 v2.2.0
+  [79d7bb75] OrdinaryDiffEqVerner v2.5.1
   [90014a1f] PDMats v0.11.41
 ⌅ [d96e819e] Parameters v0.12.3
 ⌅ [69de0a69] Parsers v2.8.11
   [ccf2f8ad] PlotThemes v3.3.0
   [995b91a9] PlotUtils v1.5.1
   [91a5bcdd] Plots v1.41.11
-⌃ [e409e4f3] PoissonRandom v0.4.15
+  [e409e4f3] PoissonRandom v0.4.16
   [f517fe37] Polyester v0.7.19
   [1d0040c9] PolyesterWeave v0.2.2
   [2dfb63ee] PooledArrays v1.4.3
@@ -685,7 +627,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [08abe8d2] PrettyTables v3.5.1
   [27ebfcd6] Primes v0.5.7
   [43287f4e] PtrArrays v1.4.0
-⌃ [0c0d3e7f] PureKLU v1.7.0
+  [0c0d3e7f] PureKLU v1.7.1
   [1fd47b50] QuadGK v2.11.3
   [a3311ec8] ReactantCore v0.1.28
   [988b38a3] ReadOnlyArrays v0.2.0
@@ -697,22 +639,23 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [189a3867] Reexport v1.2.2
   [05181044] RelocatableFolders v1.0.1
   [ae029012] Requires v1.3.1
-⌃ [ae5879a3] ResettableStacks v1.4.0
-⌃ [9fe22ead] RespecializeParams v1.3.0
+  [ae5879a3] ResettableStacks v1.4.1
+  [9fe22ead] RespecializeParams v1.3.1
   [79098fc4] Rmath v0.9.0
   [47965b36] RootedTrees v2.27.0
-⌃ [f2b01f46] Roots v3.0.17
+  [f2b01f46] Roots v3.0.18
   [7e49a35a] RuntimeGeneratedFunctions v0.5.27
   [9dfe8606] SCCNonlinearSolve v1.16.0
   [94e857df] SIMDTypes v0.1.0
   [476501e8] SLEEFPirates v0.6.46
-⌃ [0bca4576] SciMLBase v3.61.1
-  [31c91b34] SciMLBenchmarks v0.2.2
+⌃ [0bca4576] SciMLBase v3.62.0
+  [31c91b34] SciMLBenchmarks v0.2.3
   [19f34311] SciMLJacobianOperators v0.1.20
-⌃ [a6db7da4] SciMLLogging v2.1.0
+  [a6db7da4] SciMLLogging v2.1.1
   [c0aeaf25] SciMLOperators v1.30.5
-⌃ [431bcebd] SciMLPublic v1.3.0
+  [431bcebd] SciMLPublic v1.3.1
   [53ae85a6] SciMLStructures v1.10.6
+  [7e506255] ScopedValues v1.6.2
   [6c6a2e73] Scratch v1.3.0
   [91c51154] SentinelArrays v1.4.11
   [efcf1570] Setfield v1.2.0
@@ -726,8 +669,8 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [0a514795] SparseMatrixColorings v0.4.30
   [276daf66] SpecialFunctions v2.9.2
 ⌅ [d9f839d0] SpecializedDeepcopy v0.2.2
-⌅ [0c0c59c1] StarAlgebras v0.3.1
-⌃ [aedffcd0] Static v1.4.6
+  [0c0c59c1] StarAlgebras v0.4.7
+  [aedffcd0] Static v1.4.7
   [0d7ed370] StaticArrayInterface v1.10.0
   [90137ffa] StaticArrays v1.9.26
   [1e83bf80] StaticArraysCore v1.4.5
@@ -739,10 +682,10 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [69024149] StringEncodings v0.3.7
   [892a3eda] StringManipulation v0.6.1
   [09ab397b] StructArrays v0.7.5
-  [c3572dad] Sundials v6.10.0
+  [c3572dad] Sundials v6.12.0
   [2efcf032] SymbolicIndexingInterface v0.3.57
-⌃ [19f23fe9] SymbolicLimits v1.2.3
-⌃ [d1185830] SymbolicUtils v4.57.2
+  [19f23fe9] SymbolicLimits v1.3.0
+  [d1185830] SymbolicUtils v4.58.1
   [0c5d862f] Symbolics v7.53.4
   [3783bdb8] TableTraits v1.0.1
   [bd369af6] Tables v1.14.0
@@ -750,7 +693,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [62fd8b95] TensorCore v0.1.1
   [8ea1fca8] TermInterface v2.0.1
   [1c621080] TestItems v1.1.0
-⌃ [8290d209] ThreadingUtilities v0.5.7
+  [8290d209] ThreadingUtilities v0.5.8
   [a759f4b9] TimerOutputs v1.2.3
   [d5829a12] TriangularSolve v0.2.6
   [410a4b4d] Tricks v0.1.13
@@ -763,7 +706,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [d30d5f5c] WeakCacheSets v0.1.1
   [44d3d7a6] Weave v0.10.12
   [ddb6d928] YAML v0.4.18
-  [6e34b625] Bzip2_jll v1.0.10
+  [6e34b625] Bzip2_jll v1.0.11
   [83423d85] Cairo_jll v1.18.8+1
   [ee1fde0b] Dbus_jll v1.16.2+0
   [2702e6a9] EpollShim_jll v0.0.20230411+1
@@ -776,18 +719,18 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [d2c73de3] GR_jll v0.73.30+0
 ⌅ [b0724c58] GettextRuntime_jll v0.22.4+0
   [61579ee1] Ghostscript_jll v10.8.0+0
-⌃ [7746bdde] Glib_jll v2.90.2+0
+  [7746bdde] Glib_jll v2.90.3+0
   [3b182d85] Graphite2_jll v1.3.16+0
   [2e76f6c2] HarfBuzz_jll v100.15002.0+0
   [1d5cc7b8] IntelOpenMP_jll v2025.2.0+0
-⌃ [aacddb02] JpegTurbo_jll v3.2.1+0
+  [aacddb02] JpegTurbo_jll v3.2.2
   [c1c5ebd0] LAME_jll v4.1.0
   [88015f11] LERC_jll v4.3.1
   [1d63c593] LLVMOpenMP_jll v23.1.1+0
   [aae0fff6] LSODA_jll v0.1.3+0
 ⌅ [e9f186c6] Libffi_jll v3.4.7+0
   [7e76a0d4] Libglvnd_jll v1.7.2+0
-  [94ce4f54] Libiconv_jll v1.18.1
+  [94ce4f54] Libiconv_jll v1.18.2
   [4b2f31a3] Libmount_jll v2.42.4+0
   [89763e89] Libtiff_jll v4.7.3+0
   [38a345b3] Libuuid_jll v2.42.4+0
