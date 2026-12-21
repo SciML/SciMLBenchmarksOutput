@@ -55,68 +55,90 @@ Setting up expression bindings...done
 Parsing groups...done
 Parsing functions...done
 Parsing and adding reactions...done
-──────────────────────────────────────────────────────────────────────────
-                                 Time                    Allocations      
-                        ───────────────────────   ────────────────────────
-   Tot / % measured:         6.66s /  99.8%           2.27GiB / 100.0%    
-
-Section         ncalls     time    %tot     avg     alloc    %tot      avg
-──────────────────────────────────────────────────────────────────────────
-Parse Network        1    6.65s  100.0%   6.65s   2.27GiB  100.0%  2.27GiB
 ───────────────────────────────────────────────────────────────────────────
-─────────────────────────────────────────────────────────────────────────
-                                 Time                    Allocations      
-                        ───────────────────────   ────────────────────────
-   Tot / % measured:         28.8s /  91.9%           8.00GiB /  92.5%    
-
-Section         ncalls     time    %tot     avg     alloc    %tot      avg
-──────────────────────────────────────────────────────────────────────────
-Create ODESys        1    19.9s   74.9%   19.9s   5.13GiB   69.3%  5.13GiB
-Parse Network        1    6.65s   25.1%   6.65s   2.27GiB   30.7%  2.27GiB
+────────────────────
+                                      Time                             Allo
+cations
+                        ────────────────────────────────    ───────────────
+───────────────────
+   Tot / % measured:             18.0s / 89.9%                       4.21Gi
+B / 95.5%
+ ─────────────────────  ────────────────────────────────    ───────────────
+───────────────────
+ Section        ncalls    time    %tot     avg                alloc    %tot
+      avg
 ───────────────────────────────────────────────────────────────────────────
+────────────────────
+ Parse Network       1   16.2s  100.0%   16.2s  ████████    4.02GiB  100.0%
+  4.02GiB  ████████
 ───────────────────────────────────────────────────────────────────────────
-──
-                                     Time                    Allocations   
-   
-                            ───────────────────────   ─────────────────────
-───
-     Tot / % measured:            404s /  99.4%           64.3GiB /  99.1% 
-   
-
-Section             ncalls     time    %tot     avg     alloc    %tot      
-avg
+────────────────────
 ───────────────────────────────────────────────────────────────────────────
-───
-ODEProb SparseJac        1     375s   93.4%    375s   56.3GiB   88.4%  56.3
-GiB
-Create ODESys            1    19.9s    4.9%   19.9s   5.13GiB    8.1%  5.13
-GiB
-Parse Network            1    6.65s    1.7%   6.65s   2.27GiB    3.6%  2.27
-GiB
+────────────────────
+                                      Time                             Allo
+cations
+                        ────────────────────────────────    ───────────────
+───────────────────
+   Tot / % measured:             37.3s / 82.5%                       11.2Gi
+B / 83.7%
+ ─────────────────────  ────────────────────────────────    ───────────────
+───────────────────
+ Section        ncalls    time    %tot     avg                alloc    %tot
+      avg
 ───────────────────────────────────────────────────────────────────────────
+────────────────────
+ Parse Network       1   16.2s   52.5%   16.2s  ████▎       4.02GiB   43.0%
+  4.02GiB  ███▌
+ Create ODESys       1   14.6s   47.5%   14.6s  ███▊        5.32GiB   57.0%
+  5.32GiB  ████▌
 ───────────────────────────────────────────────────────────────────────────
-──────
-                                     Time                    Allocations   
-   
-                            ───────────────────────   ─────────────────────
-───
-     Tot / % measured:            411s /  99.4%           67.3GiB /  99.1% 
-   
-
-Section             ncalls     time    %tot     avg     alloc    %tot      
-avg
+────────────────────
 ───────────────────────────────────────────────────────────────────────────
-───
-ODEProb SparseJac        1     375s   91.8%    375s   56.3GiB   84.5%  56.3
-GiB
-Create ODESys            1    19.9s    4.9%   19.9s   5.13GiB    7.7%  5.13
-GiB
-ODEProb No Jac           1    6.95s    1.7%   6.95s   2.96GiB    4.4%  2.96
-GiB
-Parse Network            1    6.65s    1.6%   6.65s   2.27GiB    3.4%  2.27
-GiB
+────────────────────────
+                                          Time                             
+Allocations
+                            ────────────────────────────────    ───────────
+───────────────────────
+     Tot / % measured:                355s / 98.2%                       74
+.6GiB / 97.6%
+ ─────────────────────────  ────────────────────────────────    ───────────
+───────────────────────
+ Section            ncalls    time    %tot     avg                alloc    
+%tot      avg
 ───────────────────────────────────────────────────────────────────────────
-───
+────────────────────────
+ ODEProb SparseJac       1    317s   91.2%    317s  ███████▎    63.5GiB   8
+7.2%  63.5GiB  ███████
+ Parse Network           1   16.2s    4.6%   16.2s  ▍           4.02GiB    
+5.5%  4.02GiB  ▌
+ Create ODESys           1   14.6s    4.2%   14.6s  ▍           5.32GiB    
+7.3%  5.32GiB  ▋
+───────────────────────────────────────────────────────────────────────────
+────────────────────────
+───────────────────────────────────────────────────────────────────────────
+────────────────────────
+                                          Time                             
+Allocations
+                            ────────────────────────────────    ───────────
+───────────────────────
+     Tot / % measured:                371s / 98.2%                       76
+.4GiB / 97.6%
+ ─────────────────────────  ────────────────────────────────    ───────────
+───────────────────────
+ Section            ncalls    time    %tot     avg                alloc    
+%tot      avg
+───────────────────────────────────────────────────────────────────────────
+────────────────────────
+ ODEProb SparseJac       1    317s   87.2%    317s  ███████     63.5GiB   8
+5.1%  63.5GiB  ██████▊
+ Parse Network           1   16.2s    4.4%   16.2s  ▍           4.02GiB    
+5.4%  4.02GiB  ▍
+ ODEProb No Jac          1   15.8s    4.3%   15.8s  ▍           1.81GiB    
+2.4%  1.81GiB  ▎
+ Create ODESys           1   14.6s    4.0%   14.6s  ▍           5.32GiB    
+7.1%  5.32GiB  ▋
+───────────────────────────────────────────────────────────────────────────
+────────────────────────
 ```
 
 
@@ -255,7 +277,7 @@ given how fast evaluating `f` is:
 ```
 
 ```
-64.781 μs (2 allocations: 480 bytes)
+50.098 μs (2 allocations: 368 bytes)
 3744-element Vector{Float64}:
    -6.376571413863561
  -560.0
@@ -305,8 +327,8 @@ test_sol = TestSolution(sol);
 ```
 
 ```
-83.518625 seconds (6.88 M allocations: 1.083 GiB, 0.24% gc time, 94.77% co
-mpilation time)
+77.070765 seconds (25.47 M allocations: 1.796 GiB, 1.59% gc time, 92.63% c
+ompilation time)
 ```
 
 
@@ -329,7 +351,9 @@ default(legendfontsize = 7, framestyle = :box, gridalpha = 0.3, gridlinewidth = 
 ```julia
 using IncompleteLU, LinearAlgebra
 
-jaccache = sparsejacprob.f.jac(oprob.u0, oprob.p, 0.0)
+# Reuse the in-place Jacobian for setup and preconditioner updates.
+jaccache = similar(sparsejacprob.f.jac_prototype)
+sparsejacprob.f.jac(jaccache, oprob.u0, oprob.p, 0.0)
 W = I - 1.0*jaccache
 prectmp = ilu(W, τ = 50.0)
 preccache = Ref(prectmp)
@@ -422,10 +446,10 @@ wp_verdict(wp)
 ```
 Summary computed from the l2 errors and times above:
   Runs without a finite error and time (failed, timed out or diverged): none
-  Smallest error reached, most accurate first: CVODE_BDF (LapackDense) (1.82e-6) < CVODE_BDF (KLU, sparse jac) (6.56e-6) < CVODE_BDF (GMRES, iLU) (9.89e-6) < CVODE_BDF (GMRES) (5.88e-5)
+  Smallest error reached, most accurate first: CVODE_BDF (LapackDense) (4.66e-6) < CVODE_BDF (KLU, sparse jac) (6.49e-6) < CVODE_BDF (GMRES, iLU) (9.95e-6) < CVODE_BDF (GMRES) (3.22e-5)
   Unbeaten runs by method, as error (time); a run is beaten when another run is at least as accurate (as printed) and more than 1.2x faster:
-    CVODE_BDF (LapackDense): 1 of 3 usable runs: 1.82e-6 (45.0 s)
-    CVODE_BDF (GMRES, iLU): 2 of 3 usable runs: 9.89e-6 (0.173 s), 0.000501 (0.0888 s)
+    CVODE_BDF (LapackDense): 1 of 3 usable runs: 4.66e-6 (18.8 s)
+    CVODE_BDF (GMRES, iLU): 2 of 3 usable runs: 9.95e-6 (0.143 s), 0.000501 (0.0686 s)
     CVODE_BDF (GMRES): none of 3 usable runs (every run is beaten)
     CVODE_BDF (KLU, sparse jac): none of 3 usable runs (every run is beaten)
 ```
@@ -470,12 +494,12 @@ wp_verdict(wp)
 ```
 Summary computed from the l2 errors and times above:
   Runs without a finite error and time (failed, timed out or diverged): none
-  Smallest error reached, most accurate first: KenCarp4 (9.59e-7) ≈ FBDF (9.98e-7) ≈ QNDF (1.15e-6) < NordsieckBDF (2.27e-6)
+  Smallest error reached, most accurate first: KenCarp4 (9.59e-7) < NordsieckBDF (1.29e-6) < QNDF (1.56e-6) < FBDF (3.19e-6)
   Unbeaten runs by method, as error (time); a run is beaten when another run is at least as accurate (as printed) and more than 1.2x faster:
-    KenCarp4: 3 of 3 usable runs: 9.59e-7 (10.8 s), 4.47e-6 (9.58 s), 1.81e-5 (7.78 s)
-    FBDF: 3 of 3 usable runs: 9.98e-7 (9.78 s), 3.25e-6 (9.19 s), 2.91e-5 (7.97 s)
-    QNDF: 3 of 3 usable runs: 1.15e-6 (8.32 s), 1.32e-5 (7.6 s), 0.00016 (5.28 s)
-    NordsieckBDF: 3 of 3 usable runs: 2.27e-6 (9.18 s), 1.82e-5 (8.55 s), 0.000157 (6.68 s)
+    KenCarp4: 3 of 3 usable runs: 9.59e-7 (14.8 s), 4.47e-6 (12.6 s), 1.81e-5 (10.7 s)
+    NordsieckBDF: 3 of 3 usable runs: 1.29e-6 (13.0 s), 1.82e-5 (12.4 s), 0.000171 (8.5 s)
+    QNDF: 3 of 3 usable runs: 1.56e-6 (11.9 s), 2.05e-5 (11.4 s), 0.000119 (8.32 s)
+    FBDF: 2 of 3 usable runs: 3.19e-6 (14.1 s), 2.91e-5 (12.6 s)
 ```
 
 
@@ -516,11 +540,11 @@ wp_verdict(wp)
 ```
 Summary computed from the l2 errors and times above:
   Runs without a finite error and time (failed, timed out or diverged): none
-  Smallest error reached, most accurate first: QNDF (GMRES) (6.92e-7) < KenCarp4 (GMRES) (9.59e-7) < NordsieckBDF (GMRES) (1.25e-6) < FBDF (GMRES) (1.78e-6)
+  Smallest error reached, most accurate first: QNDF (GMRES) (7.71e-7) < KenCarp4 (GMRES) (9.59e-7) < NordsieckBDF (GMRES) (1.25e-6) < FBDF (GMRES) (1.8e-6)
   Unbeaten runs by method, as error (time); a run is beaten when another run is at least as accurate (as printed) and more than 1.2x faster:
-    QNDF (GMRES): 3 of 3 usable runs: 6.92e-7 (3.56 s), 7.94e-6 (2.58 s), 7.81e-5 (2.15 s)
-    NordsieckBDF (GMRES): 3 of 3 usable runs: 1.25e-6 (3.4 s), 6.47e-6 (2.6 s), 9.02e-5 (1.77 s)
-    FBDF (GMRES): 2 of 3 usable runs: 1.78e-6 (3.14 s), 2.3e-5 (1.98 s)
+    QNDF (GMRES): 3 of 3 usable runs: 7.71e-7 (2.54 s), 4.22e-6 (1.61 s), 8.86e-5 (1.11 s)
+    NordsieckBDF (GMRES): 3 of 3 usable runs: 1.25e-6 (2.31 s), 6.47e-6 (1.65 s), 9.56e-5 (1.12 s)
+    FBDF (GMRES): 2 of 3 usable runs: 1.8e-6 (2.42 s), 2.3e-5 (1.3 s)
     KenCarp4 (GMRES): none of 3 usable runs (every run is beaten)
 ```
 
@@ -563,11 +587,11 @@ wp_verdict(wp)
 ```
 Summary computed from the l2 errors and times above:
   Runs without a finite error and time (failed, timed out or diverged): none
-  Smallest error reached, most accurate first: FBDF (GMRES, iLU) (2.14e-7) < QNDF (GMRES, iLU) (8.15e-7) ≈ NordsieckBDF (GMRES, iLU) (9.49e-7) ≈ KenCarp4 (GMRES, iLU) (1.04e-6)
+  Smallest error reached, most accurate first: FBDF (GMRES, iLU) (2.08e-7) < QNDF (GMRES, iLU) (9.4e-7) ≈ NordsieckBDF (GMRES, iLU) (9.49e-7) ≈ KenCarp4 (GMRES, iLU) (1.04e-6)
   Unbeaten runs by method, as error (time); a run is beaten when another run is at least as accurate (as printed) and more than 1.2x faster:
-    FBDF (GMRES, iLU): 2 of 3 usable runs: 2.14e-7 (0.379 s), 1.38e-5 (0.313 s)
-    QNDF (GMRES, iLU): 3 of 3 usable runs: 8.15e-7 (0.298 s), 7.92e-6 (0.274 s), 7.82e-5 (0.254 s)
-    NordsieckBDF (GMRES, iLU): 3 of 3 usable runs: 9.49e-7 (0.303 s), 6.6e-6 (0.279 s), 9.03e-5 (0.239 s)
+    FBDF (GMRES, iLU): 3 of 3 usable runs: 2.08e-7 (0.292 s), 2.16e-6 (0.265 s), 1.38e-5 (0.235 s)
+    QNDF (GMRES, iLU): 3 of 3 usable runs: 9.4e-7 (0.232 s), 5.16e-6 (0.205 s), 7.19e-5 (0.187 s)
+    NordsieckBDF (GMRES, iLU): 3 of 3 usable runs: 9.49e-7 (0.223 s), 6.6e-6 (0.201 s), 9.03e-5 (0.171 s)
     KenCarp4 (GMRES, iLU): none of 3 usable runs (every run is beaten)
 ```
 
@@ -613,11 +637,11 @@ wp_verdict(wp)
 ```
 Summary computed from the l2 errors and times above:
   Runs without a finite error and time (failed, timed out or diverged): none
-  Smallest error reached, most accurate first: KenCarp4 (KLU, sparse jac) (9.59e-7) ≈ FBDF (KLU, sparse jac) (9.98e-7) ≈ QNDF (KLU, sparse jac) (1.15e-6) < NordsieckBDF (KLU, sparse jac) (1.54e-6)
+  Smallest error reached, most accurate first: KenCarp4 (KLU, sparse jac) (9.59e-7) < QNDF (KLU, sparse jac) (1.25e-6) ≈ NordsieckBDF (KLU, sparse jac) (1.4e-6) < FBDF (KLU, sparse jac) (3.19e-6)
   Unbeaten runs by method, as error (time); a run is beaten when another run is at least as accurate (as printed) and more than 1.2x faster:
-    KenCarp4 (KLU, sparse jac): 3 of 3 usable runs: 9.59e-7 (50.0 s), 4.47e-6 (43.8 s), 1.81e-5 (39.7 s)
-    QNDF (KLU, sparse jac): 2 of 3 usable runs: 1.32e-5 (52.5 s), 0.00016 (40.9 s)
-    NordsieckBDF (KLU, sparse jac): 1 of 3 usable runs: 0.000157 (46.8 s)
+    KenCarp4 (KLU, sparse jac): 3 of 3 usable runs: 9.59e-7 (39.0 s), 4.47e-6 (35.3 s), 1.81e-5 (31.5 s)
+    QNDF (KLU, sparse jac): 3 of 3 usable runs: 1.25e-6 (43.0 s), 1.26e-5 (35.3 s), 0.000161 (32.7 s)
+    NordsieckBDF (KLU, sparse jac): 1 of 3 usable runs: 0.000171 (30.0 s)
     FBDF (KLU, sparse jac): none of 3 usable runs (every run is beaten)
 ```
 
@@ -683,16 +707,16 @@ _time_loser!("TRBDF2 (KLU, sparse jac)", sparsejacprob,
 ```
 --- CVODE_BDF GMRES+iLU (reference) ---
 sol.retcode = SciMLBase.ReturnCode.Success
-elapsed = 0.318430985 s
+elapsed = 0.268262404 s
 --- lsoda ---
 sol.retcode = SciMLBase.ReturnCode.Success
-elapsed = 355.655773719 s
+elapsed = 365.076465108 s
 --- CVODE_BDF (dense) ---
-sol.retcode = SciMLBase.ReturnCode.Success
-elapsed = 299.149340089 s
+sol.retcode = SciMLBase.ReturnCode.Terminated
+elapsed = 300.248911759 s (hit the 300.0 s cap)
 --- TRBDF2 (KLU, sparse jac) ---
 sol.retcode = SciMLBase.ReturnCode.Success
-elapsed = 168.161000342 s
+elapsed = 131.459313101 s
 retcode: Success
 Interpolation: 1st order linear
 t: 2-element Vector{Float64}:
@@ -701,12 +725,12 @@ t: 2-element Vector{Float64}:
 u: 2-element Vector{Vector{Float64}}:
  [6000.0, 28.0, 400.0, 400.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0  …  0.0, 0.0, 0.
 0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
- [5801.866727092477, 4.725742505234193, 282.2499604588438, 3.75080132760327
-66, 0.06094070526783923, 0.044313541823660534, 0.000719979212928279, 123.37
-77936166813, 1.5841617437000046, 0.008779928720564394  …  0.111154837332869
-5, 0.000965048153835263, 0.019917439078265882, 1.0954003933591523, 2.421868
-6853781476e-6, 2.107723380355167e-6, 0.0004893685873482624, 7.1532925034889
-745e-6, 0.00720979326893334, 1.360152778244666]
+ [5801.866727092474, 4.725742505234095, 282.2499604588429, 3.75080132760329
+65, 0.06094070526783917, 0.044313541823646704, 0.0007199792129283032, 123.3
+7779361668146, 1.5841617436999789, 0.008779928720564082  …  0.1111548373328
+653, 0.0009650481538352046, 0.01991743907826512, 1.0954003933591117, 2.4218
+686853779523e-6, 2.1077233803550235e-6, 0.0004893685873482326, 7.1532925034
+88712e-6, 0.007209793268933075, 1.3601527782446157]
 ```
 
 
@@ -734,10 +758,10 @@ end
 
 ```
 Summary computed from the timings above (tolerance 1.0e-6, one solve each, 300.0 s cap):
-  CVODE_BDF GMRES+iLU (reference): 0.318 s, 1.0x the reference, retcode Success
-  lsoda: 356.0 s, 1120.0x the reference, retcode Success
-  CVODE_BDF (dense): 299.0 s, 939.0x the reference, retcode Success
-  TRBDF2 (KLU, sparse jac): 168.0 s, 528.0x the reference, retcode Success
+  CVODE_BDF GMRES+iLU (reference): 0.268 s, 1.0x the reference, retcode Success
+  lsoda: 365.0 s, 1360.0x the reference, retcode Success
+  CVODE_BDF (dense) (>cap): ≥ 300.0 s, ≥ 1120.0x the reference, retcode Terminated
+  TRBDF2 (KLU, sparse jac): 131.0 s, 490.0x the reference, retcode Success
 ```
 
 
@@ -788,13 +812,13 @@ wp_verdict(wp)
 ```
 Summary computed from the l2 errors and times above:
   Runs without a finite error and time (failed, timed out or diverged): none
-  Smallest error reached, most accurate first: Vern9 (1.06e-9) < Tsit5 (1.91e-8) < Vern6 (8.64e-8) < VCABM (1.87e-7) < BS5 (3.16e-7) < CVODE_Adams (2.05e-5)
+  Smallest error reached, most accurate first: Vern9 (1.06e-9) < Tsit5 (1.91e-8) < Vern6 (8.64e-8) < VCABM (1.92e-7) < BS5 (3.16e-7) < CVODE_Adams (2.07e-5)
   Unbeaten runs by method, as error (time); a run is beaten when another run is at least as accurate (as printed) and more than 1.2x faster:
-    Vern9: 2 of 3 usable runs: 1.06e-9 (49.0 s), 1.06e-8 (48.9 s)
-    Tsit5: 3 of 3 usable runs: 1.91e-8 (23.2 s), 1.91e-7 (23.1 s), 1.91e-6 (23.1 s)
-    Vern6: 3 of 3 usable runs: 8.64e-8 (22.4 s), 8.63e-7 (22.4 s), 8.63e-6 (22.5 s)
-    VCABM: 3 of 3 usable runs: 1.87e-7 (22.5 s), 1.72e-6 (22.3 s), 1.77e-5 (22.2 s)
-    BS5: 3 of 3 usable runs: 3.16e-7 (24.0 s), 3.17e-6 (24.0 s), 3.17e-5 (24.0 s)
+    Vern9: 2 of 3 usable runs: 1.06e-9 (41.7 s), 1.06e-8 (43.1 s)
+    Tsit5: 3 of 3 usable runs: 1.91e-8 (19.1 s), 1.91e-7 (19.3 s), 1.91e-6 (19.0 s)
+    Vern6: 3 of 3 usable runs: 8.64e-8 (18.6 s), 8.63e-7 (19.7 s), 8.63e-6 (18.8 s)
+    VCABM: 3 of 3 usable runs: 1.92e-7 (21.1 s), 2.14e-6 (22.1 s), 1.83e-5 (21.2 s)
+    BS5: 3 of 3 usable runs: 3.16e-7 (21.2 s), 3.17e-6 (20.8 s), 3.17e-5 (20.8 s)
     CVODE_Adams: none of 3 usable runs (every run is beaten)
 ```
 
@@ -862,13 +886,13 @@ wp_verdict(wp)
 ```
 Summary computed from the l2 errors and times above:
   Runs without a finite error and time (failed, timed out or diverged): none
-  Smallest error reached, most accurate first: Tsit5 (1.91e-8) < FBDF (GMRES, iLU) (2.14e-7) < QNDF (GMRES, iLU) (8.15e-7) ≈ NordsieckBDF (GMRES, iLU) (9.49e-7) < CVODE_BDF (GMRES, iLU) (9.89e-6) < CVODE_BDF (GMRES) (5.88e-5)
+  Smallest error reached, most accurate first: Tsit5 (1.91e-8) < FBDF (GMRES, iLU) (2.08e-7) < QNDF (GMRES, iLU) (9.4e-7) ≈ NordsieckBDF (GMRES, iLU) (9.49e-7) < CVODE_BDF (GMRES, iLU) (9.95e-6) < CVODE_BDF (GMRES) (3.22e-5)
   Unbeaten runs by method, as error (time); a run is beaten when another run is at least as accurate (as printed) and more than 1.2x faster:
-    Tsit5: 2 of 3 usable runs: 1.91e-8 (23.2 s), 1.91e-7 (23.1 s)
-    FBDF (GMRES, iLU): 1 of 3 usable runs: 2.14e-7 (0.38 s)
-    QNDF (GMRES, iLU): 2 of 3 usable runs: 8.15e-7 (0.295 s), 7.92e-6 (0.273 s)
-    NordsieckBDF (GMRES, iLU): 2 of 3 usable runs: 9.49e-7 (0.302 s), 6.6e-6 (0.279 s)
-    CVODE_BDF (GMRES, iLU): 2 of 3 usable runs: 9.89e-6 (0.173 s), 0.000501 (0.0876 s)
+    Tsit5: 2 of 3 usable runs: 1.91e-8 (19.1 s), 1.91e-7 (19.4 s)
+    FBDF (GMRES, iLU): 1 of 3 usable runs: 2.08e-7 (0.282 s)
+    QNDF (GMRES, iLU): 2 of 3 usable runs: 9.4e-7 (0.228 s), 5.16e-6 (0.198 s)
+    NordsieckBDF (GMRES, iLU): 3 of 3 usable runs: 9.49e-7 (0.218 s), 6.6e-6 (0.2 s), 9.03e-5 (0.168 s)
+    CVODE_BDF (GMRES, iLU): 2 of 3 usable runs: 9.95e-6 (0.141 s), 0.000501 (0.0696 s)
     CVODE_BDF (GMRES): none of 3 usable runs (every run is beaten)
 ```
 
@@ -888,17 +912,17 @@ SciMLBenchmarks.weave_file("benchmarks/Bio","fceri_gamma2.jmd")
 Computer Information:
 
 ```
-Julia Version 1.10.14
-Commit 86ef4a7b91d (2026-11-20 19:17 UTC)
+Julia Version 1.12.7
+Commit 6d172b025e4 (2026-08-15 08:05 UTC)
 Build Info:
-  Official https://julialang.org/ release
+  Official https://julialang.org release
 Platform Info:
   OS: Linux (x86_64-linux-gnu)
-  CPU: 28 × AMD Ryzen 9 5950X 16-Core Processor
+  CPU: 10 × 12th Gen Intel(R) Core(TM) i5-12600
   WORD_SIZE: 64
-  LIBM: libopenlibm
-  LLVM: libLLVM-15.0.7 (ORCJIT, znver3)
-Threads: 28 default, 0 interactive, 14 GC (on 28 virtual cores)
+  LLVM: libLLVM-18.1.7 (ORCJIT, alderlake)
+  GC: Built with stock GC
+Threads: 10 default, 1 interactive, 10 GC (on 10 virtual cores)
 Environment:
   JULIA_NUM_THREADS = auto
 
@@ -908,72 +932,72 @@ Package Information:
 
 ```
 Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/Bio/Project.toml`
-⌃ [47edcb42] ADTypes v1.24.0
+  [47edcb42] ADTypes v1.25.0
   [6e4b80f9] BenchmarkTools v1.8.0
-⌅ [479239e8] Catalyst v16.4.3
-⌃ [d360d2e6] ChainRulesCore v1.26.1
-⌃ [2b5f629d] DiffEqBase v7.21.1
-⌃ [f3b72e0c] DiffEqDevTools v3.6.3
+⌃ [479239e8] Catalyst v17.2.0
+  [d360d2e6] ChainRulesCore v1.27.0
+  [2b5f629d] DiffEqBase v7.23.2
+⌃ [f3b72e0c] DiffEqDevTools v3.7.0
   [40713840] IncompleteLU v0.2.1
-⌃ [033835bb] JLD2 v0.6.6
+  [033835bb] JLD2 v0.6.8
   [7f56f5a3] LSODA v1.2.0
-⌃ [7ed4a6bd] LinearSolve v5.17.3
-⌃ [961ee093] ModelingToolkit v11.43.1
+⌃ [7ed4a6bd] LinearSolve v5.21.0
+  [961ee093] ModelingToolkit v11.48.0
   [54ca160b] ODEInterface v0.5.2
-⌅ [09606e27] ODEInterfaceDiffEq v4.1.0
-⌃ [1dea7af3] OrdinaryDiffEq v7.8.1
-⌃ [89bda076] OrdinaryDiffEqAdamsBashforthMoulton v2.2.0
-⌃ [6ad6398a] OrdinaryDiffEqBDF v2.4.9
-⌃ [bbf590c4] OrdinaryDiffEqCore v4.17.2
-⌃ [becaefa8] OrdinaryDiffEqExtrapolation v2.6.3
-⌃ [1344f307] OrdinaryDiffEqLowOrderRK v2.2.5
-⌃ [43230ef6] OrdinaryDiffEqRosenbrock v2.7.3
-⌃ [2d112036] OrdinaryDiffEqSDIRK v2.9.3
-⌃ [358294b1] OrdinaryDiffEqStabilizedRK v2.7.0
-⌃ [79d7bb75] OrdinaryDiffEqVerner v2.4.1
-⌃ [91a5bcdd] Plots v1.41.7
-⌃ [b4db0fb7] ReactionNetworkImporters v1.5.0
+⌃ [09606e27] ODEInterfaceDiffEq v5.5.0
+  [1dea7af3] OrdinaryDiffEq v7.8.2
+⌃ [89bda076] OrdinaryDiffEqAdamsBashforthMoulton v2.2.3
+⌃ [6ad6398a] OrdinaryDiffEqBDF v2.4.17
+⌃ [bbf590c4] OrdinaryDiffEqCore v4.22.0
+⌃ [becaefa8] OrdinaryDiffEqExtrapolation v2.6.5
+⌃ [1344f307] OrdinaryDiffEqLowOrderRK v2.2.8
+⌃ [43230ef6] OrdinaryDiffEqRosenbrock v2.7.5
+⌃ [2d112036] OrdinaryDiffEqSDIRK v2.9.11
+⌃ [358294b1] OrdinaryDiffEqStabilizedRK v2.7.2
+⌃ [79d7bb75] OrdinaryDiffEqVerner v2.4.3
+  [91a5bcdd] Plots v1.41.11
+  [b4db0fb7] ReactionNetworkImporters v1.5.3
   [f2c3362d] RecursiveFactorization v0.2.30
-⌃ [31c91b34] SciMLBenchmarks v0.2.1
-⌃ [c3572dad] Sundials v6.7.1
-⌅ [a759f4b9] TimerOutputs v0.5.29
-Info Packages marked with ⌃ and ⌅ have new versions available. Those with ⌃ may be upgradable, but those with ⌅ are restricted by compatibility constraints from upgrading. To see why use `status --outdated`
+⌃ [31c91b34] SciMLBenchmarks v0.2.2
+⌃ [c3572dad] Sundials v6.10.0
+  [a759f4b9] TimerOutputs v1.2.3
+Info Packages marked with ⌃ have new versions available and may be upgradable.
 ```
 
 And the full manifest:
 
 ```
 Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/Bio/Manifest.toml`
-⌃ [47edcb42] ADTypes v1.24.0
+  [47edcb42] ADTypes v1.25.0
   [14f7f29c] AMD v0.5.4
   [6e696c72] AbstractPlutoDingetjes v1.4.1
   [1520ce14] AbstractTrees v0.4.5
-⌃ [7d9f7c33] Accessors v0.1.45
-⌃ [79e6a3ab] Adapt v4.7.0
+  [7d9f7c33] Accessors v0.1.46
+  [79e6a3ab] Adapt v4.8.1
   [66dad0bd] AliasTables v1.1.3
   [ec485272] ArnoldiMethod v0.4.0
-⌃ [4fba245c] ArrayInterface v7.30.1
-⌃ [4c555306] ArrayLayouts v1.12.2
-⌃ [aae01518] BandedMatrices v1.12.0
+  [4fba245c] ArrayInterface v7.31.0
+  [4c555306] ArrayLayouts v1.16.2
+  [aae01518] BandedMatrices v1.15.0
   [6e4b80f9] BenchmarkTools v1.8.0
   [e2ed5e7c] Bijections v0.2.2
   [b2a6c25c] BinaryHeaps v1.1.0
-⌃ [caf10ac8] BipartiteGraphs v0.1.14
+  [caf10ac8] BipartiteGraphs v0.1.15
   [62783981] BitTwiddlingConvenienceFunctions v0.1.6
-⌃ [8e7c35d0] BlockArrays v1.10.0
-⌃ [70df07ce] BracketingNonlinearSolve v1.12.7
+  [8e7c35d0] BlockArrays v1.11.0
+  [70df07ce] BracketingNonlinearSolve v1.15.0
 ⌅ [fa961155] CEnum v0.5.0
   [2a0fbf3d] CPUSummary v0.2.7
-⌅ [479239e8] Catalyst v16.4.3
-⌃ [d360d2e6] ChainRulesCore v1.26.1
+⌃ [479239e8] Catalyst v17.2.0
+  [d360d2e6] ChainRulesCore v1.27.0
   [0b6fb165] ChunkCodecCore v1.0.2
   [4c0bbee4] ChunkCodecLibZlib v1.1.0
   [55437552] ChunkCodecLibZstd v1.0.0
   [fb6a15b2] CloseOpenIntervals v0.1.13
-⌃ [35d6a980] ColorSchemes v3.31.0
-⌃ [3da002f7] ColorTypes v0.12.1
-⌃ [c3611d14] ColorVectorSpace v0.11.0
-⌃ [5ae59095] Colors v0.13.1
+  [35d6a980] ColorSchemes v3.32.0
+  [3da002f7] ColorTypes v0.12.5
+  [c3611d14] ColorVectorSpace v0.11.3
+  [5ae59095] Colors v0.13.4
 ⌅ [861a8166] Combinatorics v1.0.2
   [38540f10] CommonSolve v0.2.14
   [bbf7d656] CommonSubexpressions v0.3.1
@@ -981,196 +1005,210 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [34da2185] Compat v4.18.1
   [b152e2b5] CompositeTypes v0.1.4
   [a33af91c] CompositionsBase v0.1.2
-  [2569d6c7] ConcreteStructs v0.2.8
-⌃ [187b0558] ConstructionBase v1.6.0
+⌃ [2569d6c7] ConcreteStructs v0.2.8
+  [187b0558] ConstructionBase v1.6.1
   [d38c429a] Contour v0.6.3
-⌃ [adafc99b] CpuId v0.3.1
+  [adafc99b] CpuId v0.3.3
+  [a8cc5b0e] Crayons v4.2.0
   [9a962f9c] DataAPI v1.16.0
-⌃ [864edb3b] DataStructures v0.19.6
+  [a93c6f00] DataFrames v1.8.3
+  [864edb3b] DataStructures v0.19.7
   [e2d170a0] DataValueInterfaces v1.0.0
   [8bb1440f] DelimitedFiles v1.9.1
-⌃ [2b5f629d] DiffEqBase v7.21.1
-⌃ [459566f4] DiffEqCallbacks v4.19.4
-⌃ [f3b72e0c] DiffEqDevTools v3.6.3
-⌃ [77a26b50] DiffEqNoiseProcess v5.36.3
+  [2b5f629d] DiffEqBase v7.23.2
+  [459566f4] DiffEqCallbacks v4.20.0
+⌃ [f3b72e0c] DiffEqDevTools v3.7.0
+  [77a26b50] DiffEqNoiseProcess v5.36.6
   [163ba53b] DiffResults v1.1.0
-⌃ [b552c78f] DiffRules v1.16.0
-⌃ [a0c0ee7d] DifferentiationInterface v0.7.21
-⌃ [8d63f2c5] DispatchDoctor v0.4.28
-⌃ [31c24e10] Distributions v0.25.131
+  [b552c78f] DiffRules v1.18.1
+  [a0c0ee7d] DifferentiationInterface v0.7.22
+  [8d63f2c5] DispatchDoctor v0.4.29
+  [31c24e10] Distributions v0.25.136
 ⌅ [ffbed154] DocStringExtensions v0.9.5
-⌃ [5b8099bc] DomainSets v0.8.1
-⌅ [7c1d4256] DynamicPolynomials v0.6.8
-⌃ [06fc5a27] DynamicQuantities v1.13.0
+  [5b8099bc] DomainSets v0.8.3
+⌃ [7c1d4256] DynamicPolynomials v0.6.8
+  [06fc5a27] DynamicQuantities v1.14.0
   [4e289a0a] EnumX v1.0.7
-⌃ [f151be2c] EnzymeCore v0.8.21
+⌃ [f151be2c] EnzymeCore v0.8.29
   [e2ba6199] ExprTools v0.1.11
-⌃ [55351af7] ExproniconLite v0.10.14
-⌃ [c87230d0] FFMPEG v0.4.5
-⌃ [7034ab61] FastBroadcast v1.4.0
+  [21656369] ExpressionExplorer v1.1.6
+  [55351af7] ExproniconLite v0.10.16
+  [c87230d0] FFMPEG v0.4.6
+  [7034ab61] FastBroadcast v1.5.2
   [9aa1b823] FastClosures v0.3.2
-⌃ [a4df4552] FastPower v1.5.0
+  [a4df4552] FastPower v1.5.2
   [5789e2e9] FileIO v1.20.0
-⌃ [1a297f60] FillArrays v1.17.0
-⌃ [64ca27bc] FindFirstFunctions v3.2.1
+  [1a297f60] FillArrays v1.19.0
+  [64ca27bc] FindFirstFunctions v3.4.1
   [6a86dc24] FiniteDiff v2.33.0
-⌅ [53c48c17] FixedPointNumbers v0.8.6
+  [53c48c17] FixedPointNumbers v0.9.4
   [1fa38f19] Format v1.3.7
-⌃ [f6369f11] ForwardDiff v1.4.6
+  [f6369f11] ForwardDiff v1.5.1
   [a85aefff] FunctionMaps v0.1.2
   [069b7b12] FunctionWrappers v1.1.3
-  [77dc65aa] FunctionWrappersWrappers v1.13.0
-⌃ [46192b85] GPUArraysCore v0.2.0
-⌃ [28b8d3ca] GR v0.73.27
-⌃ [a0844989] Gamma v1.2.0
+⌃ [77dc65aa] FunctionWrappersWrappers v1.13.0
+  [46192b85] GPUArraysCore v0.2.2
+  [28b8d3ca] GR v0.73.30
+  [a0844989] Gamma v1.2.2
   [86223c79] Graphs v1.15.0
   [076d061b] HashArrayMappedTries v0.2.0
 ⌅ [eafb193a] Highlights v0.5.3
   [3e5b6fbb] HostCPUFeatures v0.1.18
-⌃ [34004b35] HypergeometricFunctions v0.3.30
+  [34004b35] HypergeometricFunctions v0.3.31
   [615f187c] IfElse v0.1.1
-⌃ [3263718b] ImplicitDiscreteSolve v2.3.0
+  [3263718b] ImplicitDiscreteSolve v2.3.1
   [40713840] IncompleteLU v0.2.1
   [d25df0c9] Inflate v0.1.5
+  [842dd82b] InlineStrings v2.0.1
   [18e54dd8] IntegerMathUtils v0.1.4
-⌃ [8197267c] IntervalSets v0.7.14
-⌃ [3587e190] InverseFunctions v0.1.17
-⌃ [92d709cd] IrrationalConstants v0.2.6
+  [8197267c] IntervalSets v0.7.15
+  [3587e190] InverseFunctions v0.1.18
+  [41ab1584] InvertedIndices v1.3.1
+  [92d709cd] IrrationalConstants v0.2.7
   [82899510] IteratorInterfaceExtensions v1.0.0
-⌃ [033835bb] JLD2 v0.6.6
+  [033835bb] JLD2 v0.6.8
   [1019f520] JLFzf v0.1.11
   [692b3bcd] JLLWrappers v1.8.0
 ⌅ [682c06a0] JSON v0.21.4
   [ae98c720] Jieko v0.2.1
-⌅ [ccbc3e58] JumpProcesses v9.32.3
-⌃ [ba0b0d4f] Krylov v0.10.10
-⌃ [2faa5264] LHLFactorization v2.2.2
+⌃ [ccbc3e58] JumpProcesses v10.2.1
+  [ba0b0d4f] Krylov v0.10.13
+⌃ [2faa5264] LHLFactorization v2.2.3
   [7f56f5a3] LSODA v1.2.0
   [b964fa9f] LaTeXStrings v1.4.1
-⌅ [23fbe1c1] Latexify v0.16.12
+⌅ [23fbe1c1] Latexify v0.16.18
   [10f19ff3] LayoutPointers v0.1.17
-⌃ [87fe0de2] LineSearch v0.1.18
-⌃ [7ed4a6bd] LinearSolve v5.17.3
-⌃ [2ab3a3ac] LogExpFunctions v1.0.1
-⌃ [e6f89c97] LoggingExtras v1.2.0
-⌃ [bdcacae8] LoopVectorization v0.12.174
-⌃ [1914dd2f] MacroTools v0.5.16
+  [21706172] LazyJLLWrappers v1.2.7
+  [87fe0de2] LineSearch v0.1.21
+⌃ [7ed4a6bd] LinearSolve v5.21.0
+  [2ab3a3ac] LogExpFunctions v1.0.6
+  [e6f89c97] LoggingExtras v1.3.0
+  [bdcacae8] LoopVectorization v0.12.178
+  [1914dd2f] MacroTools v0.5.17
   [d125e4d3] ManualMemory v0.1.8
+  [a3da1e36] MatchMaker v1.3.3
   [bb5d69b7] MaybeInplace v0.1.8
   [442fdcdd] Measures v0.3.3
-⌃ [e1d29d7a] Missings v1.2.0
-⌃ [961ee093] ModelingToolkit v11.43.1
-⌃ [7771a370] ModelingToolkitBase v1.70.0
-⌃ [6bb917b9] ModelingToolkitTearing v1.20.6
-⌅ [2e0e35c7] Moshi v0.3.9
-  [46d2c3a1] MuladdMacro v0.2.7
-⌅ [102ac46a] MultivariatePolynomials v0.5.19
-⌃ [ffc61752] Mustache v1.0.21
-⌃ [d8a4904e] MutableArithmetics v1.8.0
-⌃ [77ba4419] NaNMath v1.1.4
-⌃ [8913a72c] NonlinearSolve v4.30.0
-⌃ [be0214bd] NonlinearSolveBase v2.48.0
-⌃ [5959db7a] NonlinearSolveFirstOrder v2.6.1
-⌃ [9a2c21bd] NonlinearSolveQuasiNewton v1.15.3
-⌃ [26075421] NonlinearSolveSpectralMethods v1.8.3
+  [e1d29d7a] Missings v1.2.1
+  [961ee093] ModelingToolkit v11.48.0
+⌃ [7771a370] ModelingToolkitBase v1.84.0
+  [6bb917b9] ModelingToolkitTearing v1.20.10
+  [2e0e35c7] Moshi v0.3.13
+⌃ [46d2c3a1] MuladdMacro v0.2.7
+⌅ [102ac46a] MultivariatePolynomials v0.5.20
+  [ffc61752] Mustache v1.1.0
+  [d8a4904e] MutableArithmetics v1.9.5
+  [77ba4419] NaNMath v1.2.0
+⌃ [8913a72c] NonlinearSolve v4.33.0
+⌃ [be0214bd] NonlinearSolveBase v2.56.0
+⌃ [5959db7a] NonlinearSolveFirstOrder v2.10.0
+⌃ [9a2c21bd] NonlinearSolveQuasiNewton v1.16.1
+  [26075421] NonlinearSolveSpectralMethods v1.9.0
   [54ca160b] ODEInterface v0.5.2
-⌅ [09606e27] ODEInterfaceDiffEq v4.1.0
-⌃ [6fe1bfb0] OffsetArrays v1.17.0
+⌃ [09606e27] ODEInterfaceDiffEq v5.5.0
+  [6fe1bfb0] OffsetArrays v1.18.0
 ⌅ [bac558e1] OrderedCollections v1.8.2
-⌃ [1dea7af3] OrdinaryDiffEq v7.8.1
-⌃ [89bda076] OrdinaryDiffEqAdamsBashforthMoulton v2.2.0
-⌃ [6ad6398a] OrdinaryDiffEqBDF v2.4.9
-⌃ [bbf590c4] OrdinaryDiffEqCore v4.17.2
-⌃ [50262376] OrdinaryDiffEqDefault v2.6.2
-⌃ [4302a76b] OrdinaryDiffEqDifferentiation v3.12.0
-⌃ [becaefa8] OrdinaryDiffEqExtrapolation v2.6.3
-⌃ [1344f307] OrdinaryDiffEqLowOrderRK v2.2.5
-⌃ [127b3ac7] OrdinaryDiffEqNonlinearSolve v2.9.8
-⌃ [43230ef6] OrdinaryDiffEqRosenbrock v2.7.3
+  [1dea7af3] OrdinaryDiffEq v7.8.2
+⌃ [89bda076] OrdinaryDiffEqAdamsBashforthMoulton v2.2.3
+⌃ [6ad6398a] OrdinaryDiffEqBDF v2.4.17
+⌃ [bbf590c4] OrdinaryDiffEqCore v4.22.0
+  [50262376] OrdinaryDiffEqDefault v2.6.3
+⌃ [4302a76b] OrdinaryDiffEqDifferentiation v3.13.1
+⌃ [becaefa8] OrdinaryDiffEqExtrapolation v2.6.5
+⌃ [1344f307] OrdinaryDiffEqLowOrderRK v2.2.8
+⌃ [127b3ac7] OrdinaryDiffEqNonlinearSolve v2.10.0
+⌃ [43230ef6] OrdinaryDiffEqRosenbrock v2.7.5
   [b4bd8bb3] OrdinaryDiffEqRosenbrockTableaus v2.4.2
-⌃ [2d112036] OrdinaryDiffEqSDIRK v2.9.3
-⌃ [358294b1] OrdinaryDiffEqStabilizedRK v2.7.0
-⌃ [b1df2697] OrdinaryDiffEqTsit5 v2.1.4
-⌃ [79d7bb75] OrdinaryDiffEqVerner v2.4.1
+⌃ [2d112036] OrdinaryDiffEqSDIRK v2.9.11
+⌃ [358294b1] OrdinaryDiffEqStabilizedRK v2.7.2
+⌃ [b1df2697] OrdinaryDiffEqTsit5 v2.1.6
+⌃ [79d7bb75] OrdinaryDiffEqVerner v2.4.3
   [90014a1f] PDMats v0.11.41
 ⌅ [d96e819e] Parameters v0.12.3
-⌅ [69de0a69] Parsers v2.8.8
+⌅ [69de0a69] Parsers v2.8.11
   [ccf2f8ad] PlotThemes v3.3.0
-⌃ [995b91a9] PlotUtils v1.4.4
-⌃ [91a5bcdd] Plots v1.41.7
-⌃ [e409e4f3] PoissonRandom v0.4.13
+  [995b91a9] PlotUtils v1.5.1
+  [91a5bcdd] Plots v1.41.11
+⌃ [e409e4f3] PoissonRandom v0.4.15
   [f517fe37] Polyester v0.7.19
   [1d0040c9] PolyesterWeave v0.2.2
-  [d236fae5] PreallocationTools v1.7.1
-⌅ [aea7be01] PrecompileTools v1.2.1
-⌃ [21216c6a] Preferences v1.6.0
+  [2dfb63ee] PooledArrays v1.4.3
+  [d236fae5] PreallocationTools v1.7.2
+  [aea7be01] PrecompileTools v1.4.0
+  [21216c6a] Preferences v1.6.1
+  [08abe8d2] PrettyTables v3.5.1
   [27ebfcd6] Primes v0.5.7
   [43287f4e] PtrArrays v1.4.0
-⌃ [0c0d3e7f] PureKLU v1.5.0
+⌃ [0c0d3e7f] PureKLU v1.7.0
   [1fd47b50] QuadGK v2.11.3
-⌃ [b4db0fb7] ReactionNetworkImporters v1.5.0
+  [a3311ec8] ReactantCore v0.1.28
+  [b4db0fb7] ReactionNetworkImporters v1.5.3
   [988b38a3] ReadOnlyArrays v0.2.0
   [795d4caa] ReadOnlyDicts v1.0.1
-⌅ [3cdcf5f2] RecipesBase v1.3.4
+  [3cdcf5f2] RecipesBase v1.4.0
   [01d81517] RecipesPipeline v0.6.12
-⌃ [731186ca] RecursiveArrayTools v4.5.1
+  [731186ca] RecursiveArrayTools v4.6.2
   [f2c3362d] RecursiveFactorization v0.2.30
   [189a3867] Reexport v1.2.2
   [05181044] RelocatableFolders v1.0.1
   [ae029012] Requires v1.3.1
-  [ae5879a3] ResettableStacks v1.4.0
-  [9fe22ead] RespecializeParams v1.3.0
+⌃ [ae5879a3] ResettableStacks v1.4.0
+⌃ [9fe22ead] RespecializeParams v1.3.0
   [79098fc4] Rmath v0.9.0
   [47965b36] RootedTrees v2.27.0
-⌃ [f2b01f46] Roots v3.0.8
-⌃ [7e49a35a] RuntimeGeneratedFunctions v0.5.26
-⌃ [9dfe8606] SCCNonlinearSolve v1.15.3
+⌃ [f2b01f46] Roots v3.0.17
+  [7e49a35a] RuntimeGeneratedFunctions v0.5.27
+  [9dfe8606] SCCNonlinearSolve v1.16.0
   [94e857df] SIMDTypes v0.1.0
   [476501e8] SLEEFPirates v0.6.46
-⌃ [0bca4576] SciMLBase v3.54.0
-⌃ [31c91b34] SciMLBenchmarks v0.2.1
-⌃ [19f34311] SciMLJacobianOperators v0.1.19
-  [a6db7da4] SciMLLogging v2.1.0
-⌃ [c0aeaf25] SciMLOperators v1.30.0
-  [431bcebd] SciMLPublic v1.3.0
-⌃ [53ae85a6] SciMLStructures v1.10.5
+⌃ [0bca4576] SciMLBase v3.61.1
+⌃ [31c91b34] SciMLBenchmarks v0.2.2
+  [19f34311] SciMLJacobianOperators v0.1.20
+⌃ [a6db7da4] SciMLLogging v2.1.0
+  [c0aeaf25] SciMLOperators v1.30.5
+⌃ [431bcebd] SciMLPublic v1.3.0
+  [53ae85a6] SciMLStructures v1.10.6
   [7e506255] ScopedValues v1.6.2
   [6c6a2e73] Scratch v1.3.0
-⌃ [efcf1570] Setfield v1.1.2
+  [91c51154] SentinelArrays v1.4.11
+  [efcf1570] Setfield v1.2.0
   [992d4aef] Showoff v1.1.1
-⌃ [727e6d20] SimpleNonlinearSolve v2.14.5
+  [727e6d20] SimpleNonlinearSolve v2.15.0
   [699a6c99] SimpleTraits v0.9.6
+  [ed01d8cd] Sobol v1.5.0
   [a2af1166] SortingAlgorithms v1.2.3
-⌃ [bd59d7e1] SparseBandedMatrices v1.4.0
-⌃ [a57abbd0] SparseColumnPivotedQR v2.1.8
-⌃ [0a514795] SparseMatrixColorings v0.4.28
-⌃ [276daf66] SpecialFunctions v2.9.0
-⌃ [860ef19b] StableRNGs v1.0.4
-⌅ [0c0c59c1] StarAlgebras v0.3.0
+  [bd59d7e1] SparseBandedMatrices v1.4.1
+  [a57abbd0] SparseColumnPivotedQR v2.2.0
+  [0a514795] SparseMatrixColorings v0.4.30
+  [276daf66] SpecialFunctions v2.9.2
+⌅ [d9f839d0] SpecializedDeepcopy v0.2.2
+⌅ [0c0c59c1] StarAlgebras v0.3.1
   [64909d44] StateSelection v1.11.1
-  [aedffcd0] Static v1.4.6
+⌃ [aedffcd0] Static v1.4.6
   [0d7ed370] StaticArrayInterface v1.10.0
-⌃ [90137ffa] StaticArrays v1.9.20
-⌃ [1e83bf80] StaticArraysCore v1.4.4
+  [90137ffa] StaticArrays v1.9.26
+  [1e83bf80] StaticArraysCore v1.4.5
+  [10745b16] Statistics v1.11.5
   [82ae8749] StatsAPI v1.8.0
-⌃ [2913bbd2] StatsBase v0.34.13
-⌃ [4c63d2b9] StatsFuns v2.2.1
+  [2913bbd2] StatsBase v0.34.14
+  [4c63d2b9] StatsFuns v2.3.1
   [7792a7ef] StrideArraysCore v0.5.9
   [69024149] StringEncodings v0.3.7
-⌃ [09ab397b] StructArrays v0.7.3
-⌃ [c3572dad] Sundials v6.7.1
-⌃ [2efcf032] SymbolicIndexingInterface v0.3.55
-⌃ [19f23fe9] SymbolicLimits v1.2.1
-⌃ [d1185830] SymbolicUtils v4.46.6
-⌃ [0c5d862f] Symbolics v7.39.2
+  [892a3eda] StringManipulation v0.6.1
+  [09ab397b] StructArrays v0.7.5
+⌃ [c3572dad] Sundials v6.10.0
+  [2efcf032] SymbolicIndexingInterface v0.3.57
+⌃ [19f23fe9] SymbolicLimits v1.2.3
+⌃ [d1185830] SymbolicUtils v4.57.2
+  [0c5d862f] Symbolics v7.53.4
   [3783bdb8] TableTraits v1.0.1
   [bd369af6] Tables v1.14.0
   [ed4db957] TaskLocalValues v0.1.3
   [62fd8b95] TensorCore v0.1.1
-⌃ [8ea1fca8] TermInterface v2.0.0
+  [8ea1fca8] TermInterface v2.0.1
   [1c621080] TestItems v1.1.0
-⌃ [8290d209] ThreadingUtilities v0.5.6
-⌅ [a759f4b9] TimerOutputs v0.5.29
+⌃ [8290d209] ThreadingUtilities v0.5.7
+  [a759f4b9] TimerOutputs v1.2.3
   [d5829a12] TriangularSolve v0.2.6
   [410a4b4d] Tricks v0.1.13
   [781d530d] TruncatedStacktraces v1.4.0
@@ -1179,45 +1217,43 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [41fe7b60] Unzip v0.2.0
   [3d5dd08c] VectorizationBase v0.21.74
   [33b4df10] VectorizedRNG v0.2.26
-⌃ [d30d5f5c] WeakCacheSets v0.1.0
+  [d30d5f5c] WeakCacheSets v0.1.1
   [44d3d7a6] Weave v0.10.12
-⌃ [ddb6d928] YAML v0.4.16
-⌃ [6e34b625] Bzip2_jll v1.0.9+0
-⌃ [83423d85] Cairo_jll v1.18.7+0
+  [ddb6d928] YAML v0.4.18
+⌃ [6e34b625] Bzip2_jll v1.0.10
+  [83423d85] Cairo_jll v1.18.8+1
   [ee1fde0b] Dbus_jll v1.16.2+0
   [2702e6a9] EpollShim_jll v0.0.20230411+1
-⌃ [2e619515] Expat_jll v2.8.4+0
-⌅ [b22a6f82] FFMPEG_jll v8.1.2+0
-⌃ [a3f928ae] Fontconfig_jll v2.17.1+0
-⌃ [d7e528f0] FreeType2_jll v2.14.3+1
-⌃ [559328eb] FriBidi_jll v1.0.17+0
+  [2e619515] Expat_jll v2.11.0+0
+  [b22a6f82] FFMPEG_jll v9.1.0+0
+  [a3f928ae] Fontconfig_jll v2.18.4+0
+  [d7e528f0] FreeType2_jll v2.15.0+0
+  [559328eb] FriBidi_jll v1.0.19+0
   [0656b61e] GLFW_jll v3.5.1+0
-⌅ [d2c73de3] GR_jll v0.73.27+0
+  [d2c73de3] GR_jll v0.73.30+0
 ⌅ [b0724c58] GettextRuntime_jll v0.22.4+0
-⌅ [61579ee1] Ghostscript_jll v9.55.1+0
-⌃ [7746bdde] Glib_jll v2.88.3+0
+  [61579ee1] Ghostscript_jll v10.8.0+0
+⌃ [7746bdde] Glib_jll v2.90.2+0
   [3b182d85] Graphite2_jll v1.3.16+0
-⌃ [2e76f6c2] HarfBuzz_jll v100.14004.0+0
+  [2e76f6c2] HarfBuzz_jll v100.15002.0+0
   [1d5cc7b8] IntelOpenMP_jll v2025.2.0+0
-⌃ [aacddb02] JpegTurbo_jll v3.2.0+1
-⌃ [c1c5ebd0] LAME_jll v3.100.3+0
-⌃ [88015f11] LERC_jll v4.2.0+0
+⌃ [aacddb02] JpegTurbo_jll v3.2.1+0
+  [c1c5ebd0] LAME_jll v4.1.0
+  [88015f11] LERC_jll v4.3.1
   [1d63c593] LLVMOpenMP_jll v23.1.1+0
-⌃ [aae0fff6] LSODA_jll v0.1.2+0
+  [aae0fff6] LSODA_jll v0.1.3+0
 ⌅ [e9f186c6] Libffi_jll v3.4.7+0
-⌃ [7e76a0d4] Libglvnd_jll v1.7.1+1
-⌃ [94ce4f54] Libiconv_jll v1.18.0+0
-⌃ [4b2f31a3] Libmount_jll v2.42.0+0
+  [7e76a0d4] Libglvnd_jll v1.7.2+0
+⌃ [94ce4f54] Libiconv_jll v1.18.1
+  [4b2f31a3] Libmount_jll v2.42.4+0
   [89763e89] Libtiff_jll v4.7.3+0
-⌃ [38a345b3] Libuuid_jll v2.42.0+0
+  [38a345b3] Libuuid_jll v2.42.4+0
   [856f044c] MKL_jll v2025.2.0+0
   [c771fb93] ODEInterface_jll v0.0.2+2
   [e7412a2a] Ogg_jll v1.3.6+0
-⌅ [656ef2d0] OpenBLAS32_jll v0.3.24+0
-⌃ [458c3c95] OpenSSL_jll v3.5.8+0
   [efe28fd5] OpenSpecFun_jll v0.5.6+0
   [91d4177d] Opus_jll v1.6.1+0
-⌃ [36c8627f] Pango_jll v1.58.2+0
+  [36c8627f] Pango_jll v1.58.3+0
   [30392449] Pixman_jll v0.46.4+0
   [c0090381] Qt6Base_jll v6.10.2+2
   [629bc702] Qt6Declarative_jll v6.10.2+2
@@ -1225,24 +1261,23 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [6de9746b] Qt6Svg_jll v6.10.2+0
   [e99dba38] Qt6Wayland_jll v6.10.2+1
   [f50d1b31] Rmath_jll v0.5.2+0
-⌅ [ca45d3f4] SuiteSparse32_jll v5.10.1+0
-⌃ [fb77eaff] Sundials_jll v7.5.0+0
+  [fb77eaff] Sundials_jll v7.9.0+0
   [a44049a8] Vulkan_Loader_jll v1.3.243+0
   [a2964d1f] Wayland_jll v1.24.0+0
-⌃ [ffd25f8a] XZ_jll v5.8.4+0
+  [ffd25f8a] XZ_jll v5.8.5+0
   [f67eecfb] Xorg_libICE_jll v1.1.2+0
   [c834827a] Xorg_libSM_jll v1.2.6+0
-⌃ [4f6342f7] Xorg_libX11_jll v1.8.13+0
+  [4f6342f7] Xorg_libX11_jll v1.8.14+1
   [0c0b7dd1] Xorg_libXau_jll v1.0.13+0
-⌃ [935fb764] Xorg_libXcursor_jll v1.2.4+0
+  [935fb764] Xorg_libXcursor_jll v1.2.4+1
   [a3789734] Xorg_libXdmcp_jll v1.1.6+0
   [1082639a] Xorg_libXext_jll v1.3.8+0
   [d091e8ba] Xorg_libXfixes_jll v6.0.2+0
-⌃ [a51aa0fd] Xorg_libXi_jll v1.8.4+0
+  [a51aa0fd] Xorg_libXi_jll v1.8.5+0
   [d1454406] Xorg_libXinerama_jll v1.1.7+0
   [ec84b674] Xorg_libXrandr_jll v1.5.6+0
-⌃ [ea2f1a96] Xorg_libXrender_jll v0.9.12+0
-  [a65dc6b1] Xorg_libpciaccess_jll v0.19.0+0
+  [ea2f1a96] Xorg_libXrender_jll v0.9.13+0
+  [a65dc6b1] Xorg_libpciaccess_jll v0.19.1+0
   [c7cfdc94] Xorg_libxcb_jll v1.17.1+0
   [cc61e674] Xorg_libxkbfile_jll v1.2.0+0
   [e920d4aa] Xorg_xcb_util_cursor_jll v0.1.6+0
@@ -1251,75 +1286,77 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [975044d2] Xorg_xcb_util_keysyms_jll v0.4.1+0
   [0d47668e] Xorg_xcb_util_renderutil_jll v0.3.10+0
   [c22f9ab0] Xorg_xcb_util_wm_jll v0.4.2+0
-⌃ [35661453] Xorg_xkbcomp_jll v1.4.7+0
-⌃ [33bec58e] Xorg_xkeyboard_config_jll v2.47.0+2
+  [35661453] Xorg_xkbcomp_jll v1.5.0+0
+  [33bec58e] Xorg_xkeyboard_config_jll v2.48.0+0
   [c5fb5394] Xorg_xtrans_jll v1.6.0+0
-⌃ [3161d3a3] Zstd_jll v1.5.7+1
+  [3161d3a3] Zstd_jll v1.6.0+1
   [35ca27e7] eudev_jll v3.2.14+0
 ⌅ [214eeab7] fzf_jll v0.61.1+0
-⌃ [a4ae2306] libaom_jll v3.14.1+0
+  [a4ae2306] libaom_jll v3.15.3+0
   [0ac62f75] libass_jll v0.17.5+0
   [1183f4f0] libdecor_jll v0.2.2+0
   [8e53e030] libdrm_jll v2.4.134+0
   [2db6ffa8] libevdev_jll v1.13.4+0
-⌅ [f638f0a6] libfdk_aac_jll v2.0.4+0
-⌃ [36db933b] libinput_jll v1.28.1+0
-⌃ [b53b4c65] libpng_jll v1.6.58+0
-⌃ [9a156e7d] libva_jll v2.23.0+0
+  [f638f0a6] libfdk_aac_jll v3.0.0+0
+  [36db933b] libinput_jll v1.30.4+0
+  [b53b4c65] libpng_jll v1.6.59+1
+  [9a156e7d] libva_jll v2.24.1+0
   [f27f6e37] libvorbis_jll v1.3.8+0
+  [3205ef68] mpg123_jll v1.34.0
   [009596ad] mtdev_jll v1.1.7+0
-⌃ [1317d2d5] oneTBB_jll v2022.3.0+0
-⌅ [1270edf5] x264_jll v10164.0.1+0
-⌅ [dfaa095f] x265_jll v4.1.0+0
+  [1317d2d5] oneTBB_jll v2023.1.0+0
+  [1270edf5] x264_jll v10165.0.0+0
+  [dfaa095f] x265_jll v4.2.0+0
   [d8fb68d0] xkbcommon_jll v1.13.0+0
-  [0dad84c5] ArgTools v1.1.1
-  [56f22d72] Artifacts
-  [2a0f44e3] Base64
-  [ade2ca70] Dates
-  [8ba89e20] Distributed
-  [f43a241f] Downloads v1.6.0
-  [7b1f6079] FileWatching
-  [9fa8497b] Future
-  [b77e0a4c] InteractiveUtils
-  [4af54fe1] LazyArtifacts
+  [0dad84c5] ArgTools v1.1.2
+  [56f22d72] Artifacts v1.11.0
+  [2a0f44e3] Base64 v1.11.0
+  [ade2ca70] Dates v1.11.0
+  [8ba89e20] Distributed v1.11.0
+  [f43a241f] Downloads v1.7.0
+  [7b1f6079] FileWatching v1.11.0
+  [9fa8497b] Future v1.11.0
+  [b77e0a4c] InteractiveUtils v1.11.0
+  [ac6e5ff7] JuliaSyntaxHighlighting v1.12.0
+  [4af54fe1] LazyArtifacts v1.11.0
   [b27032c2] LibCURL v0.6.4
-  [76f85450] LibGit2
-  [8f399da3] Libdl
-  [37e2e46d] LinearAlgebra
-  [56ddb016] Logging
-  [d6f4376e] Markdown
-  [a63ad114] Mmap
-  [ca575930] NetworkOptions v1.2.0
-  [44cfe95a] Pkg v1.10.0
-  [de0858da] Printf
-  [9abbd945] Profile
-  [3fa0cd96] REPL
-  [9a3f8284] Random
+  [76f85450] LibGit2 v1.11.0
+  [8f399da3] Libdl v1.11.0
+  [37e2e46d] LinearAlgebra v1.12.0
+  [56ddb016] Logging v1.11.0
+  [d6f4376e] Markdown v1.11.0
+  [a63ad114] Mmap v1.11.0
+  [ca575930] NetworkOptions v1.3.0
+  [44cfe95a] Pkg v1.12.1
+  [de0858da] Printf v1.11.0
+  [9abbd945] Profile v1.11.0
+  [3fa0cd96] REPL v1.11.0
+  [9a3f8284] Random v1.11.0
   [ea8e919c] SHA v0.7.0
-  [9e88b42a] Serialization
-  [6462fe0b] Sockets
-  [2f01184e] SparseArrays v1.10.0
-  [10745b16] Statistics v1.10.0
+  [9e88b42a] Serialization v1.11.0
+  [6462fe0b] Sockets v1.11.0
+  [2f01184e] SparseArrays v1.12.0
+  [f489334b] StyledStrings v1.11.0
   [4607b0f0] SuiteSparse
   [fa267f1f] TOML v1.0.3
   [a4e569a6] Tar v1.10.0
-  [8dfed614] Test
-  [cf7118a7] UUIDs
-  [4ec0a83e] Unicode
-  [e66e0078] CompilerSupportLibraries_jll v1.1.1+0
-  [deac9b47] LibCURL_jll v8.4.0+0
-  [e37daf67] LibGit2_jll v1.6.4+0
-  [29816b5a] LibSSH2_jll v1.11.0+1
-  [c8ffd9c3] MbedTLS_jll v2.28.2+1
-  [14a3606d] MozillaCACerts_jll v2023.1.10
-  [4536629a] OpenBLAS_jll v0.3.23+4
-  [05823500] OpenLibm_jll v0.8.5+0
-  [efcefdf7] PCRE2_jll v10.42.0+1
-  [bea87d4a] SuiteSparse_jll v7.2.1+1
-  [83775a58] Zlib_jll v1.2.13+1
-  [8e850b90] libblastrampoline_jll v5.11.0+0
-  [8e850ede] nghttp2_jll v1.52.0+1
-  [3f19e933] p7zip_jll v17.4.0+2
+  [8dfed614] Test v1.11.0
+  [cf7118a7] UUIDs v1.11.0
+  [4ec0a83e] Unicode v1.11.0
+  [e66e0078] CompilerSupportLibraries_jll v1.3.1+2
+  [deac9b47] LibCURL_jll v8.15.0+0
+  [e37daf67] LibGit2_jll v1.9.0+0
+  [29816b5a] LibSSH2_jll v1.11.3+1
+  [14a3606d] MozillaCACerts_jll v2025.11.4
+  [4536629a] OpenBLAS_jll v0.3.29+0
+  [05823500] OpenLibm_jll v0.8.7+0
+  [458c3c95] OpenSSL_jll v3.5.6+0
+  [efcefdf7] PCRE2_jll v10.44.0+1
+  [bea87d4a] SuiteSparse_jll v7.8.3+2
+  [83775a58] Zlib_jll v1.3.1+2
+  [8e850b90] libblastrampoline_jll v5.15.0+0
+  [8e850ede] nghttp2_jll v1.64.0+1
+  [3f19e933] p7zip_jll v17.7.0+0
 Info Packages marked with ⌃ and ⌅ have new versions available. Those with ⌃ may be upgradable, but those with ⌅ are restricted by compatibility constraints from upgrading. To see why use `status --outdated -m`
 ```
 
