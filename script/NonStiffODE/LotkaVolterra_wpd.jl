@@ -41,18 +41,19 @@ report = autobenchmark(
     static_prob = probstatic,
     reference = test_sol,
     env = @__MODULE__,
+    best_ranking = :pareto,
     problem_name = "LotkaVolterra",
     verbose = SciMLLogging.None(),
 )
 
 
-for (spec, subset) in plot_views(report; lanes = (:endpoint,))
-    display(plot(subset; title = spec.title))
+for view in plot_views(report; lanes = (:endpoint,))
+    display(plot(view))
 end
 
 
-for (spec, subset) in plot_views(report; lanes = (:dense_output,))
-    display(plot(subset; title = spec.title))
+for view in plot_views(report; lanes = (:dense_output,))
+    display(plot(view))
 end
 
 
