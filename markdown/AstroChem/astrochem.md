@@ -17,75 +17,8 @@ using RecursiveFactorization
 
 
 
-Each diagram is followed by a summary computed from its runs. It lists the tolerances at which a method produced no finite error and time (the solve failed, timed out or diverged), the smallest error each method reached, and each method's unbeaten runs with their errors and times. A run is beaten when another run on the same diagram is at least as accurate, comparing errors as printed to 3 significant digits, and more than 1.2× faster; the factor keeps timing noise from deciding a comparison, so two methods within it of each other both keep their runs. In the smallest-error list, ≈ marks an error within 1.2× of the one listed before it and < one further away.
-
-```julia
-function wp_verdict(wp; estimate = wp.error_estimate, margin = 1.2)
-    fmt(x) = string(round(x; sigdigits = 3))
-    println("Summary computed from the $estimate errors and times above:")
-    if !all(w -> hasproperty(w.errors, estimate), wp.wps)
-        println("  No $estimate errors were recorded, so nothing is compared.")
-        return nothing
-    end
-    runs = map(wp.wps) do w
-        errors = getproperty(w.errors, estimate)
-        bad = [i for i in eachindex(w.times) if !(isfinite(errors[i]) && isfinite(w.times[i]))]
-        good = setdiff(eachindex(w.times), bad)
-        steps = w.dts === nothing ? ("abstol", w.abstols) : ("dt", w.dts)
-        (; name = w.name, errors = errors[good], times = w.times[good], bad = steps[2][bad], label = steps[1])
-    end
-    allunique(r.name for r in runs) ||
-        println("  Note: several setups share a legend name, so their lines below cannot be told apart.")
-    failed = [r for r in runs if !isempty(r.bad)]
-    println(
-        "  Runs without a finite error and time (failed, timed out or diverged): ",
-        isempty(failed) ? "none" :
-            join(("$(r.name) at $(r.label) $(join(fmt.(r.bad), ", "))" for r in failed), "; ")
-    )
-    ok = [r for r in runs if !isempty(r.errors)]
-    if length(ok) < 2
-        who = isempty(ok) ? "No method" : "Only $(only(ok).name)"
-        println("  $who produced a usable run, so nothing is compared.")
-        return nothing
-    end
-    best = sort!([(r.name, minimum(r.errors)) for r in ok]; by = last)
-    parts = String[]
-    for (i, (name, e)) in enumerate(best)
-        i > 1 && push!(parts, e <= margin * best[i - 1][2] ? "≈" : "<")
-        push!(parts, "$name ($(fmt(e)))")
-    end
-    println("  Smallest error reached, most accurate first: ", join(parts, " "))
-    points = [(e, t) for r in ok for (e, t) in zip(r.errors, r.times)]
-    shown(x) = round(x; sigdigits = 3)
-    beaten(e, t) = any(p -> shown(p[1]) <= shown(e) && margin * p[2] < t, points)
-    front = map(ok) do r
-        kept = sort!([(e, t) for (e, t) in zip(r.errors, r.times) if !beaten(e, t)]; by = first)
-        (; r.name, kept, n = length(r.errors))
-    end
-    sort!(front; by = f -> isempty(f.kept) ? Inf : first(f.kept[1]))
-    println(
-        "  Unbeaten runs by method, as error (time); a run is beaten when another run",
-        " is at least as accurate (as printed) and more than $(margin)x faster:"
-    )
-    for f in front
-        runs_of = "of $(f.n) usable $(f.n == 1 ? "run" : "runs")"
-        println(
-            "    $(f.name): ",
-            isempty(f.kept) ? "none $runs_of (every run is beaten)" :
-                "$(length(f.kept)) $runs_of: " * join(("$(fmt(e)) ($(fmt(t)) s)" for (e, t) in f.kept), ", ")
-        )
-    end
-    return nothing
-end
-```
-
-```
-wp_verdict (generic function with 1 method)
-```
-
-
-
-
+The benchmark suites are generated automatically via `DiffEqDevTools.autobenchmark`
+with `StiffODE`, discovering loaded solvers from `SciMLBase.alg_spec` metadata.
 
 ## Without Temperature Dynamics
 
@@ -528,55 +461,102 @@ e-26, 1.0e-25, 1.0009593138142733e-25]
 abstols = 1.0 ./ 10.0 .^ (7:13)
 reltols = 1.0 ./ 10.0 .^ (4:10)
 
-# WorkPrecisionSet only forwards keywords listed in SciMLBase.allowedkeywords.
-# On Julia 1.12, solve erases callbacks unless erase_callbacks=false reaches it,
-# and LSODA rejects that erased callback.
-@eval SciMLBase const allowedkeywords = (allowedkeywords..., :erase_callbacks)
-
-setups = [
-    Dict(:alg=>FBDF()),
-    Dict(:alg=>QNDF()),
-    Dict(:alg=>NordsieckBDF()),
-    Dict(:alg=>Rodas4P()),
-    Dict(:alg=>CVODE_BDF()),
-    #Dict(:alg=>ddebdf()),
-    Dict(:alg=>Rodas4()),
-    Dict(:alg=>Rodas5P()),
-    #Dict(:alg=>rodas()),
-    #Dict(:alg=>radau()),
-    Dict(:alg=>lsoda(), :erase_callbacks=>false),
-    #Dict(:alg=>ImplicitEulerExtrapolation(min_order = 5, init_order = 3,threading = OrdinaryDiffEqCore.PolyesterThreads())),
-    Dict(:alg=>ImplicitEulerExtrapolation(min_order = 5, init_order = 3, threading = false)),
-    #Dict(:alg=>ImplicitEulerBarycentricExtrapolation(min_order = 5, threading = OrdinaryDiffEqCore.PolyesterThreads())),
-    Dict(:alg=>ImplicitEulerBarycentricExtrapolation(min_order = 5, threading = false))
-]
-wp = WorkPrecisionSet(oprob, abstols, reltols, setups; verbose = SciMLLogging.None(),
-    save_everystep = false, appxsol = refsol, maxiters = Int(1e5), numruns = 10)
-plot(wp)
+profile = StiffODE(
+    coverage = :comprehensive,
+    outputs = (:endpoint,),
+    external = :available,
+    include_static = false,
+    reference_ids = (:rodas5p, :fbdf),
+    # On Julia 1.12, WorkPrecisionSet does not forward erase_callbacks = false,
+    # so LSODA rejects the erased callback.
+    exclude = [:lsoda],
+    abstols = abstols,
+    reltols = reltols,
+    maxiters = Int(1e5),
+    numruns = 10,
+    timeout = 120.0,
+)
+report = autobenchmark(
+    oprob, profile;
+    reference = refsol,
+    env = @__MODULE__,
+    best_ranking = :pareto,
+    problem_name = "AstroChem",
+    verbose = SciMLLogging.None(),
+)
+for view in plot_views(report; lanes = (:endpoint,))
+    display(plot(view))
+end
 ```
 
-![](figures/astrochem_5_1.png)
+![](figures/astrochem_4_1.png)
+![](figures/astrochem_4_2.png)
+![](figures/astrochem_4_3.png)
+![](figures/astrochem_4_4.png)
+![](figures/astrochem_4_5.png)
+![](figures/astrochem_4_6.png)
+![](figures/astrochem_4_7.png)
+![](figures/astrochem_4_8.png)
+![](figures/astrochem_4_9.png)
 
 ```julia
-wp_verdict(wp)
+Base.Text(report_summary_markdown(report))
 ```
 
-```
-Summary computed from the final errors and times above:
-  Runs without a finite error and time (failed, timed out or diverged): none
-  Smallest error reached, most accurate first: ImplicitEulerExtrapolation (4.19e-12) < Rodas5P (5.89e-11) ≈ ImplicitEulerBarycentricExtrapolation (6.0e-11) < Rodas4P (7.62e-11) ≈ Rodas4 (7.85e-11) ≈ lsoda (8.42e-11) < QNDF (2.66e-10) < NordsieckBDF (4.54e-10) ≈ CVODE_BDF (4.89e-10) < FBDF (4.72e-9)
-  Unbeaten runs by method, as error (time); a run is beaten when another run is at least as accurate (as printed) and more than 1.2x faster:
-    ImplicitEulerExtrapolation: 3 of 7 usable runs: 4.19e-12 (0.000399 s), 6.13e-10 (0.000359 s), 8.61e-10 (0.000421 s)
-    ImplicitEulerBarycentricExtrapolation: 1 of 7 usable runs: 6.0e-11 (0.000457 s)
-    Rodas5P: 1 of 7 usable runs: 8.63e-11 (0.000404 s)
-    Rodas4P: 1 of 7 usable runs: 2.14e-9 (0.000391 s)
-    Rodas4: 1 of 7 usable runs: 3.03e-9 (0.000396 s)
-    NordsieckBDF: 4 of 7 usable runs: 2.76e-8 (0.000359 s), 1.82e-7 (0.000296 s), 1.26e-5 (0.00026 s), 5.28e-5 (0.000258 s)
-    QNDF: 3 of 7 usable runs: 3.96e-8 (0.00038 s), 2.25e-6 (0.000288 s), 4.67e-5 (0.000288 s)
-    lsoda: 2 of 7 usable runs: 7.41e-8 (0.000326 s), 3.17e-5 (0.000265 s)
-    CVODE_BDF: 2 of 7 usable runs: 4.26e-6 (0.000311 s), 6.12e-5 (0.000246 s)
-    FBDF: none of 7 usable runs (every run is beaten)
-```
+# Benchmark Report: AstroChem
+
+## Lane: `:endpoint` (`:final`)
+
+| Algorithm | Usable points | Best error | Min time (s) | Tags |
+|:--|:--|--:|--:|:--|
+| radau | 7/7 | 6.73e-11 | 0.000493 | order_13, adaptive, firk, odeinterface, stiff, reference, external |
+| FBDF | 7/7 | 4.72e-09 | 0.000318 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, recommended, reference |
+| RadauIIA5 | 7/7 | 6.77e-11 | 0.000468 | order_5, adaptive, implicit, ordinarydiffeq, firk, stiff, recommended |
+| Rodas5P | 7/7 | 5.89e-11 | 0.000398 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, recommended, reference |
+| Rosenbrock23 | 7/7 | 8.51e-09 | 0.000344 | order_2, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, reference |
+| TRBDF2 | 1/7 | 5.79e-11 | 0.131 | order_2, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, reference |
+| CVODE_BDF | 7/7 | 4.89e-10 | 0.000286 | order_5, adaptive, bdf, multistep, sundials, stiff, reference, external |
+| rodas | 7/7 | 8.26e-11 | 0.000515 | order_4, adaptive, rosenbrock, odeinterface, stiff, external |
+| KenCarp4 | 3/7 | 6.25e-11 | 0.0508 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff |
+| QNDF | 7/7 | 2.66e-10 | 0.000296 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff |
+| Rodas4P | 7/7 | 7.62e-11 | 0.000396 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff |
+| seulex | 7/7 | 9.02e-11 | 0.000407 | order_12, adaptive, extrapolation, odeinterface, stiff, external |
+| ImplicitEulerExtrapolation | 7/7 | 8.64e-11 | 0.00028 | adaptive, implicit, ordinarydiffeq, extrapolation, stiff |
+| KenCarp47 | 0/7 | — | — | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff |
+| Kvaerno5 | 3/7 | 1.67e-10 | 0.0837 | order_5, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff |
+
+## Failures and Timeouts
+
+| Lane | Algorithm | abstol | reltol | Status | Detail |
+|:--|:--|--:|--:|:--|:--|
+| endpoint | TRBDF2 | 1e-07 | 0.0001 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
+| endpoint | TRBDF2 | 1e-08 | 1e-05 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
+| endpoint | TRBDF2 | 1e-09 | 1e-06 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
+| endpoint | TRBDF2 | 1e-11 | 1e-08 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
+| endpoint | TRBDF2 | 1e-12 | 1e-09 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
+| endpoint | TRBDF2 | 1e-13 | 1e-10 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
+| endpoint | KenCarp4 | 1e-07 | 0.0001 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
+| endpoint | KenCarp4 | 1e-09 | 1e-06 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
+| endpoint | KenCarp4 | 1e-11 | 1e-08 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
+| endpoint | KenCarp4 | 1e-13 | 1e-10 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
+| endpoint | KenCarp47 | 1e-07 | 0.0001 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
+| endpoint | KenCarp47 | 1e-08 | 1e-05 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
+| endpoint | KenCarp47 | 1e-09 | 1e-06 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
+| endpoint | KenCarp47 | 1e-10 | 1e-07 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
+| endpoint | KenCarp47 | 1e-11 | 1e-08 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
+| endpoint | KenCarp47 | 1e-12 | 1e-09 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
+| endpoint | KenCarp47 | 1e-13 | 1e-10 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
+| endpoint | Kvaerno5 | 1e-07 | 0.0001 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
+| endpoint | Kvaerno5 | 1e-11 | 1e-08 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
+| endpoint | Kvaerno5 | 1e-12 | 1e-09 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
+| endpoint | Kvaerno5 | 1e-13 | 1e-10 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
+
+## Skipped / Unavailable Candidates
+
+| Candidate | Provider | Reason |
+|:--|:--|:--|
+| lsoda | lsoda | excluded by profile/caller |
+
 
 
 
@@ -659,7 +639,7 @@ ODEProblem created successfully.
 retcode: Success
 Interpolation: specialized 4th (Rodas6P = 5th) order "free" stiffness-aware
  interpolation
-t: 11471-element Vector{Float64}:
+t: 11506-element Vector{Float64}:
     0.0
     0.03306297961107439
     0.12617696833110145
@@ -671,16 +651,16 @@ t: 11471-element Vector{Float64}:
   636.1031733161742
  1378.2323805357246
     ⋮
-    3.1507047772554934e13
-    3.1511135396680727e13
-    3.151522302080652e13
-    3.1519310644932312e13
-    3.1523398269058105e13
-    3.15274858931839e13
-    3.153157351730969e13
-    3.1535661141435484e13
+    3.150414952548656e13
+    3.1508156461454418e13
+    3.1512163397422277e13
+    3.1516170333390137e13
+    3.1520177269357996e13
+    3.1524184205325855e13
+    3.1528191141293715e13
+    3.1532198077261574e13
     3.1536e13
-u: 11471-element Vector{Vector{Float64}}:
+u: 11506-element Vector{Vector{Float64}}:
  [1.0e-25, 100000.0, 1.0e-25, 1.0e-25, 1.0e-25, 1.0e-25, 1.0e-25, 1.0e-25, 
 1.0e-25, 20.0, 10.0, 1.0e-25, 1.0e-25, 1.0e-25, 1.0e-25, 1.0e-25, 100.0]
  [1.851521970869167e-17, 100000.0, 4.907345567696514e-23, 6.612595971288364
@@ -731,51 +711,51 @@ e-15, 1.000541025692682e-25, 1.0000020171151974e-25, 1.1208377265917242e-11
 2889e-26, 9.999999999999977e-26, 1.0954659385387325e-25, 100.00145110102622
 ]
  ⋮
- [3.5001071435514576e-12, 99996.78391323735, 5.599316451676275e-12, 6.43215
-9049105298, 9.136068866707382e-12, 2.1987290686198774e-9, 8.154085340147544
-, 7.218684470787155e-6, 5.298989533513473e-8, 19.999969716853776, 1.8463346
-285086861, 8.15364236223772, 2.3007898835602636e-5, 7.390102544775716e-12, 
-3.8885414787784104e-9, 1.3479304801522531e-9, 3757.076921799179]
- [3.5001071581100015e-12, 99996.78349723034, 5.599316460363694e-12, 6.43299
-106313641, 9.136068109359068e-12, 2.198689377505478e-9, 8.15405100490775, 7
-.218683842060416e-6, 5.298947184975862e-8, 19.999969716855567, 1.8463690499
-647525, 8.153607940782358, 2.3007898168786766e-5, 7.390101501977138e-12, 3.
-888942624671041e-9, 1.3478947105875152e-9, 3756.910293434697]
- [3.500107172668531e-12, 99996.78308122378, 5.599316469053082e-12, 6.433823
-076234875, 9.136067352118566e-12, 2.1986496931928796e-9, 8.154016674430622,
- 7.2186832134189755e-6, 5.298904842846337e-8, 19.99996971685736, 1.84640346
-6658392, 8.15357352408942, 2.3007897502061736e-5, 7.390100459363175e-12, 3.
-889343761445807e-9, 1.3478589474218997e-9, 3756.743697422363]
- [3.5001071872270455e-12, 99996.78266521769, 5.599316477744438e-12, 6.43465
-5088400573, 9.136066594985846e-12, 2.1986100156799237e-9, 8.15398234871484,
- 7.2186825848628135e-6, 5.298862507122991e-8, 19.999969716859155, 1.8464378
-785909281, 8.153539112157585, 2.300789683542751e-5, 7.390099416933748e-12, 
-3.889744889103979e-9, 1.3478231906533235e-9, 3756.5771337511783]
- [3.500107201785543e-12, 99996.78224921206, 5.599316486437761e-12, 6.435487
-099633387, 9.136065837960867e-12, 2.1985703449644755e-9, 8.153948027759082,
- 7.218681956391907e-6, 5.298820177803978e-8, 19.99996971686095, 1.846472285
-7636826, 8.153504704985533, 2.3007896168884068e-5, 7.390098374688827e-12, 3
-.8901460076468305e-9, 1.3477874402797354e-9, 3756.4106024102434]
- [3.5001072163440248e-12, 99996.78183320691, 5.599316495133048e-12, 6.43631
-9109933196, 9.136065081043607e-12, 2.1985306810444193e-9, 8.15391371156203,
- 7.218681328006235e-6, 5.298777854887436e-8, 19.999969716862743, 1.84650668
-81779773, 8.153470302571941, 2.3007895502431382e-5, 7.39009733262833e-12, 3
-.890547117075631e-9, 1.347751696299085e-9, 3756.244103388704]
- [3.50010723090249e-12, 99996.78141720223, 5.599316503830299e-12, 6.4371511
-19299881, 9.136064324234033e-12, 2.1984910239175943e-9, 8.15387940012236, 7
-.2186806997057694e-6, 5.298735538371483e-8, 19.999969716864534, 1.846541085
-835133, 8.153435904915485, 2.3007894836069435e-5, 7.39009629075222e-12, 3.8
-9094821739165e-9, 1.3477159587092988e-9, 3756.0776366755786]
- [3.5001072454609394e-12, 99996.781001198, 5.599316512529517e-12, 6.4379831
-27733325, 9.13606356753212e-12, 2.1984513735818923e-9, 8.15384509343875, 7.
-218680071490487e-6, 5.298693228254269e-8, 19.999969716866325, 1.84657547873
-64712, 8.15340151201485, 2.30078941697982e-5, 7.390095249060426e-12, 3.8913
-49308596158e-9, 1.347680227508335e-9, 3755.911202260034]
- [3.5001072466678153e-12, 99996.78096671183, 5.59931651325076e-12, 6.438052
-100076062, 9.136063504807378e-12, 2.198448086926934e-9, 8.153842249674069, 
-7.2186800194161054e-6, 5.298689721089389e-8, 19.999969716866474, 1.84657832
-96484959, 8.153398661102884, 2.300789411456928e-5, 7.390095162713853e-12, 3
-.891382558110802e-9, 1.3476772657263423e-9, 3755.8974065192865]
+ [3.5001071332291624e-12, 99996.78420819755, 5.5993164455180785e-12, 6.4315
+69125847349, 9.136069403755597e-12, 2.1987572149225396e-9, 8.15410968774066
+6, 7.218684916625017e-6, 5.2990195637695676e-8, 19.999969716853112, 1.84631
+0219786663, 8.15366677095981, 2.3007899308450647e-5, 7.390103284263121e-12,
+ 3.888257048884965e-9, 1.3479558457156003e-9, 3757.195085872614]
+ [3.5001071475003386e-12, 99996.78380040205, 5.599316454032625e-12, 6.43238
+4716892589, 9.136068661281066e-12, 2.198718302501203e-9, 8.15407602690846, 
+7.21868430024898e-6, 5.298978046659177e-8, 19.999969716854874, 1.8463439651
+330968, 8.153633025614065, 2.3007898654733444e-5, 7.390102261918869e-12, 3.
+88865028273524e-9, 1.3479207777178292e-9, 3757.031723883804]
+ [3.5001071617715e-12, 99996.78339260697, 5.599316462549063e-12, 6.43320030
+7041721, 9.136067918910147e-12, 2.1986793966172556e-9, 8.154042370653674, 7
+.218683683954926e-6, 5.298936535707646e-8, 19.999969716856636, 1.8463777059
+023396, 8.153599284845514, 2.3007898001103543e-5, 7.390101239752043e-12, 3.
+889043507823172e-9, 1.347885715870459e-9, 3756.868392990061]
+ [3.5001071760426447e-12, 99996.78298481237, 5.599316471067392e-12, 6.43401
+58962946346, 9.136067176642817e-12, 2.198640497268735e-9, 8.154008718975069
+, 7.218683067742834e-6, 5.298895030913294e-8, 19.999969716858395, 1.8464114
+42095636, 8.153565548652907, 2.300789734756092e-5, 7.3901002177626e-12, 3.8
+89436724149962e-9, 1.3478506601715933e-9, 3756.705093181274]
+ [3.5001071903137745e-12, 99996.78257701821, 5.599316479587608e-12, 6.43483
+1484651215, 9.136066434479041e-12, 2.198601604453554e-9, 8.153975071871395,
+ 7.218682451612682e-6, 5.2988535322742575e-8, 19.999969716860154, 1.8464451
+737142322, 8.153531817035, 2.3007896694105553e-5, 7.39009919595048e-12, 3.8
+89829931716806e-9, 1.3478156106192267e-9, 3756.541824446893]
+ [3.50010720458489e-12, 99996.78216922449, 5.599316488109717e-12, 6.4356470
+72111354, 9.136065692418798e-12, 2.198562718169749e-9, 8.15394142934141, 7.
+218681835564444e-6, 5.2988120397888337e-8, 19.999969716861916, 1.8464789007
+593758, 8.153498089990546, 2.3007896040737415e-5, 7.39009817431562e-12, 3.8
+902231305249014e-9, 1.347780567211458e-9, 3756.3785867768124]
+ [3.5001072188559897e-12, 99996.78176143122, 5.599316496633714e-12, 6.43646
+2658674937, 9.136064950462056e-12, 2.1985238384153152e-9, 8.153907791383864
+, 7.218681219598106e-6, 5.298770553455282e-8, 19.999969716863674, 1.8465126
+232323095, 8.1534643675183, 2.300789538745649e-5, 7.390097152857984e-12, 3.
+890616320575443e-9, 1.3477455299463563e-9, 3756.2153801607674]
+ [3.5001072331270743e-12, 99996.78135363839, 5.5993165051596e-12, 6.4372782
+443418535, 9.13606420860879e-12, 2.1984849651882164e-9, 8.153874157997521, 
+7.2186806037136406e-6, 5.298729073271806e-8, 19.999969716865433, 1.84654634
+11342775, 8.15343064961702, 2.3007894734262742e-5, 7.390096131577504e-12, 3
+.89100950186963e-9, 1.347710498821959e-9, 3756.052204588408]
+ [3.5001072466679692e-12, 99996.78096671055, 5.599316513251006e-12, 6.43805
+2100074713, 9.136063504807778e-12, 2.1984480869269024e-9, 8.153842249674772
+, 7.218680019416325e-6, 5.2986897210893985e-8, 19.9999697168671, 1.84657832
+96486602, 8.15339866110329, 2.3007894114569975e-5, 7.390095162714166e-12, 3
+.891382558110037e-9, 1.3476772657263423e-9, 3755.897406519594]
 ```
 
 
@@ -783,65 +763,91 @@ e-15, 1.000541025692682e-25, 1.0000020171151974e-25, 1.1208377265917242e-11
 ```julia
 refsol = solve(oprob, Rodas5P(), abstol = 1e-13, reltol = 1e-13)
 
-# Run Benchmark
-
 abstols = 1.0 ./ 10.0 .^ (9:10)
 reltols = 1.0 ./ 10.0 .^ (9:10)
 
-setups = [
-    Dict(:alg=>FBDF()),
-    Dict(:alg=>QNDF()),
-    Dict(:alg=>NordsieckBDF()),
-    Dict(:alg=>CVODE_BDF()),
-    #Dict(:alg=>ddebdf()),
-    Dict(:alg=>Rodas5P()),
-    Dict(:alg=>KenCarp4()),
-    Dict(:alg=>KenCarp47()),
-    #Dict(:alg=>RadauIIA9()),
-    #Dict(:alg=>rodas()),
-    #Dict(:alg=>radau()),
-    Dict(:alg=>lsoda(), :erase_callbacks=>false)
-    #Dict(:alg=>ImplicitEulerExtrapolation(min_order = 5, init_order = 3,threading = OrdinaryDiffEqCore.PolyesterThreads())),
-    #Dict(:alg=>ImplicitEulerExtrapolation(min_order = 5, init_order = 3,threading = false)),
-    #Dict(:alg=>ImplicitEulerBarycentricExtrapolation(min_order = 5, threading = OrdinaryDiffEqCore.PolyesterThreads())),
-    #Dict(:alg=>ImplicitEulerBarycentricExtrapolation(min_order = 5, threading = false)),
-]
-wp = WorkPrecisionSet(oprob, abstols, reltols, setups; verbose = SciMLLogging.None(),
-    save_everystep = false, appxsol = refsol, maxiters = Int(1e5), numruns = 10,
-    print_names = true)
-plot(wp)
+profile_temp = StiffODE(
+    coverage = :comprehensive,
+    outputs = (:endpoint,),
+    external = :available,
+    include_static = false,
+    reference_ids = (:rodas5p, :fbdf),
+    # Exclude LSODA (erased callback on Julia 1.12) and extrapolation solvers (seulex, ImplicitEulerExtrapolation)
+    # that step into T < 0, triggering log10 DomainError in cooling_H2.
+    exclude = [:lsoda, :seulex, :implicit_euler_extrapolation],
+    abstols = abstols,
+    reltols = reltols,
+    maxiters = Int(1e5),
+    numruns = 10,
+    timeout = 120.0,
+)
+report_temp = autobenchmark(
+    oprob, profile_temp;
+    reference = refsol,
+    env = @__MODULE__,
+    best_ranking = :pareto,
+    problem_name = "AstroChemTemperature",
+    verbose = SciMLLogging.None(),
+)
+for view in plot_views(report_temp; lanes = (:endpoint,))
+    display(plot(view))
+end
 ```
 
-```
-FBDF
-QNDF
-NordsieckBDF
-CVODE_BDF
-Rodas5P
-KenCarp4
-KenCarp47
-lsoda
-```
-
-
-![](figures/astrochem_8_1.png)
+![](figures/astrochem_7_1.png)
+![](figures/astrochem_7_2.png)
+![](figures/astrochem_7_3.png)
+![](figures/astrochem_7_4.png)
+![](figures/astrochem_7_5.png)
+![](figures/astrochem_7_6.png)
+![](figures/astrochem_7_7.png)
+![](figures/astrochem_7_8.png)
 
 ```julia
-wp_verdict(wp)
+Base.Text(report_summary_markdown(report_temp))
 ```
 
-```
-Summary computed from the final errors and times above:
-  Runs without a finite error and time (failed, timed out or diverged): KenCarp4 at abstol 1.0e-9, 1.0e-10; KenCarp47 at abstol 1.0e-9, 1.0e-10
-  Smallest error reached, most accurate first: Rodas5P (4.32e-10) < lsoda (6.0e-10) < QNDF (1.16e-9) < NordsieckBDF (1.84e-9) < CVODE_BDF (3.81e-9) < FBDF (1.28e-7)
-  Unbeaten runs by method, as error (time); a run is beaten when another run is at least as accurate (as printed) and more than 1.2x faster:
-    Rodas5P: 1 of 2 usable runs: 4.32e-10 (0.018 s)
-    lsoda: 1 of 2 usable runs: 6.0e-10 (0.00483 s)
-    QNDF: 2 of 2 usable runs: 1.16e-9 (0.00298 s), 7.99e-9 (0.00242 s)
-    NordsieckBDF: 1 of 2 usable runs: 1.84e-9 (0.00253 s)
-    FBDF: none of 2 usable runs (every run is beaten)
-    CVODE_BDF: none of 2 usable runs (every run is beaten)
-```
+# Benchmark Report: AstroChemTemperature
+
+## Lane: `:endpoint` (`:final`)
+
+| Algorithm | Usable points | Best error | Min time (s) | Tags |
+|:--|:--|--:|--:|:--|
+| radau | 2/2 | 2.35e-09 | 0.00251 | order_13, adaptive, firk, odeinterface, stiff, reference, external |
+| FBDF | 2/2 | 1.23e-07 | 0.00376 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, recommended, reference |
+| RadauIIA5 | 2/2 | 2.9e-07 | 0.0034 | order_5, adaptive, implicit, ordinarydiffeq, firk, stiff, recommended |
+| Rodas5P | 2/2 | 1.33e-10 | 0.0101 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, recommended, reference |
+| Rosenbrock23 | 2/2 | 3.39e-08 | 0.103 | order_2, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, reference |
+| TRBDF2 | 0/2 | — | — | order_2, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, reference |
+| CVODE_BDF | 2/2 | 3.23e-10 | 0.00295 | order_5, adaptive, bdf, multistep, sundials, stiff, reference, external |
+| rodas | 2/2 | 1.1e-08 | 0.0298 | order_4, adaptive, rosenbrock, odeinterface, stiff, external |
+| KenCarp4 | 0/2 | — | — | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff |
+| QNDF | 2/2 | 9.65e-10 | 0.0024 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff |
+| Rodas4P | 2/2 | 1.08e-08 | 0.0145 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff |
+| KenCarp47 | 0/2 | — | — | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff |
+| Kvaerno5 | 0/2 | — | — | order_5, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff |
+
+## Failures and Timeouts
+
+| Lane | Algorithm | abstol | reltol | Status | Detail |
+|:--|:--|--:|--:|:--|:--|
+| endpoint | TRBDF2 | 1e-09 | 1e-09 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
+| endpoint | TRBDF2 | 1e-10 | 1e-10 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
+| endpoint | KenCarp4 | 1e-09 | 1e-09 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
+| endpoint | KenCarp4 | 1e-10 | 1e-10 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
+| endpoint | KenCarp47 | 1e-09 | 1e-09 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
+| endpoint | KenCarp47 | 1e-10 | 1e-10 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
+| endpoint | Kvaerno5 | 1e-09 | 1e-09 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
+| endpoint | Kvaerno5 | 1e-10 | 1e-10 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
+
+## Skipped / Unavailable Candidates
+
+| Candidate | Provider | Reason |
+|:--|:--|:--|
+| seulex | odeinterface | excluded by profile/caller |
+| ImplicitEulerExtrapolation | ordinarydiffeq | excluded by profile/caller |
+| lsoda | lsoda | excluded by profile/caller |
+
 
 
 
@@ -880,27 +886,26 @@ Package Information:
 ```
 Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/AstroChem/Project.toml`
   [6e4b80f9] BenchmarkTools v1.8.0
-⌃ [479239e8] Catalyst v17.2.0
-⌃ [f3b72e0c] DiffEqDevTools v3.7.0
+  [479239e8] Catalyst v17.2.1
+  [f3b72e0c] DiffEqDevTools v3.10.0
   [7f56f5a3] LSODA v1.2.0
-⌃ [7ed4a6bd] LinearSolve v5.21.0
+  [7ed4a6bd] LinearSolve v5.21.3
   [77ba4419] NaNMath v1.2.0
   [54ca160b] ODEInterface v0.5.2
-⌃ [09606e27] ODEInterfaceDiffEq v5.5.0
+  [09606e27] ODEInterfaceDiffEq v5.5.1
   [1dea7af3] OrdinaryDiffEq v7.8.2
-⌃ [6ad6398a] OrdinaryDiffEqBDF v2.4.17
-  [bbf590c4] OrdinaryDiffEqCore v4.22.0
-⌃ [becaefa8] OrdinaryDiffEqExtrapolation v2.6.5
-⌃ [5960d6e9] OrdinaryDiffEqFIRK v2.8.9
-⌃ [43230ef6] OrdinaryDiffEqRosenbrock v2.7.5
-⌃ [2d112036] OrdinaryDiffEqSDIRK v2.9.11
+  [6ad6398a] OrdinaryDiffEqBDF v2.5.0
+  [bbf590c4] OrdinaryDiffEqCore v4.23.0
+  [becaefa8] OrdinaryDiffEqExtrapolation v2.8.0
+  [5960d6e9] OrdinaryDiffEqFIRK v2.9.0
+  [43230ef6] OrdinaryDiffEqRosenbrock v2.8.0
+  [2d112036] OrdinaryDiffEqSDIRK v2.10.0
   [91a5bcdd] Plots v1.41.11
   [f2c3362d] RecursiveFactorization v0.2.30
-  [31c91b34] SciMLBenchmarks v0.2.2
-⌃ [a6db7da4] SciMLLogging v2.1.0
-  [c3572dad] Sundials v6.10.0
+  [31c91b34] SciMLBenchmarks v0.2.3
+  [a6db7da4] SciMLLogging v2.1.1
+  [c3572dad] Sundials v6.12.0
   [0c5d862f] Symbolics v7.53.4
-Info Packages marked with ⌃ have new versions available and may be upgradable.
 ```
 
 And the full manifest:
@@ -925,9 +930,9 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [62783981] BitTwiddlingConvenienceFunctions v0.1.6
   [8e7c35d0] BlockArrays v1.11.0
   [70df07ce] BracketingNonlinearSolve v1.15.0
-⌅ [fa961155] CEnum v0.5.0
+  [fa961155] CEnum v1.0.0
   [2a0fbf3d] CPUSummary v0.2.7
-⌃ [479239e8] Catalyst v17.2.0
+  [479239e8] Catalyst v17.2.1
   [fb6a15b2] CloseOpenIntervals v0.1.13
   [35d6a980] ColorSchemes v3.32.0
   [3da002f7] ColorTypes v0.12.5
@@ -940,7 +945,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [34da2185] Compat v4.18.1
   [b152e2b5] CompositeTypes v0.1.4
   [a33af91c] CompositionsBase v0.1.2
-⌃ [2569d6c7] ConcreteStructs v0.2.8
+  [2569d6c7] ConcreteStructs v0.2.9
   [187b0558] ConstructionBase v1.6.1
   [d38c429a] Contour v0.6.3
   [adafc99b] CpuId v0.3.3
@@ -952,7 +957,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [8bb1440f] DelimitedFiles v1.9.1
   [2b5f629d] DiffEqBase v7.23.2
   [459566f4] DiffEqCallbacks v4.20.0
-⌃ [f3b72e0c] DiffEqDevTools v3.7.0
+  [f3b72e0c] DiffEqDevTools v3.10.0
   [77a26b50] DiffEqNoiseProcess v5.36.6
   [163ba53b] DiffResults v1.1.0
   [b552c78f] DiffRules v1.18.1
@@ -961,10 +966,10 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [31c24e10] Distributions v0.25.136
 ⌅ [ffbed154] DocStringExtensions v0.9.5
   [5b8099bc] DomainSets v0.8.3
-⌃ [7c1d4256] DynamicPolynomials v0.6.8
+  [7c1d4256] DynamicPolynomials v0.7.1
   [06fc5a27] DynamicQuantities v1.14.0
   [4e289a0a] EnumX v1.0.7
-⌃ [f151be2c] EnzymeCore v0.8.29
+  [f151be2c] EnzymeCore v0.8.30
   [e2ba6199] ExprTools v0.1.11
   [21656369] ExpressionExplorer v1.1.6
   [55351af7] ExproniconLite v0.10.16
@@ -981,11 +986,12 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [f6369f11] ForwardDiff v1.5.1
   [a85aefff] FunctionMaps v0.1.2
   [069b7b12] FunctionWrappers v1.1.3
-⌃ [77dc65aa] FunctionWrappersWrappers v1.13.0
+  [77dc65aa] FunctionWrappersWrappers v1.13.1
   [46192b85] GPUArraysCore v0.2.2
   [28b8d3ca] GR v0.73.30
   [a0844989] Gamma v1.2.2
   [86223c79] Graphs v1.15.0
+  [076d061b] HashArrayMappedTries v0.2.0
 ⌅ [eafb193a] Highlights v0.5.3
   [3e5b6fbb] HostCPUFeatures v0.1.18
   [34004b35] HypergeometricFunctions v0.3.31
@@ -1003,16 +1009,16 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [692b3bcd] JLLWrappers v1.8.0
 ⌅ [682c06a0] JSON v0.21.4
   [ae98c720] Jieko v0.2.1
-  [ccbc3e58] JumpProcesses v10.2.1
+  [ccbc3e58] JumpProcesses v10.3.0
   [ba0b0d4f] Krylov v0.10.13
-⌃ [2faa5264] LHLFactorization v2.2.3
+  [2faa5264] LHLFactorization v2.2.4
   [7f56f5a3] LSODA v1.2.0
   [b964fa9f] LaTeXStrings v1.4.1
 ⌅ [23fbe1c1] Latexify v0.16.18
   [10f19ff3] LayoutPointers v0.1.17
   [21706172] LazyJLLWrappers v1.2.7
   [87fe0de2] LineSearch v0.1.21
-⌃ [7ed4a6bd] LinearSolve v5.21.0
+  [7ed4a6bd] LinearSolve v5.21.3
   [2ab3a3ac] LogExpFunctions v1.0.6
   [e6f89c97] LoggingExtras v1.3.0
   [bdcacae8] LoopVectorization v0.12.178
@@ -1022,42 +1028,42 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [bb5d69b7] MaybeInplace v0.1.8
   [442fdcdd] Measures v0.3.3
   [e1d29d7a] Missings v1.2.1
-⌃ [7771a370] ModelingToolkitBase v1.84.0
+  [7771a370] ModelingToolkitBase v1.85.1
   [2e0e35c7] Moshi v0.3.13
-⌃ [46d2c3a1] MuladdMacro v0.2.7
-⌅ [102ac46a] MultivariatePolynomials v0.5.20
+  [46d2c3a1] MuladdMacro v0.2.8
+  [102ac46a] MultivariatePolynomials v0.6.7
   [ffc61752] Mustache v1.1.0
   [d8a4904e] MutableArithmetics v1.9.5
   [77ba4419] NaNMath v1.2.0
-⌃ [8913a72c] NonlinearSolve v4.33.0
-⌃ [be0214bd] NonlinearSolveBase v2.56.0
-⌃ [5959db7a] NonlinearSolveFirstOrder v2.10.0
-⌃ [9a2c21bd] NonlinearSolveQuasiNewton v1.16.1
+  [8913a72c] NonlinearSolve v4.34.0
+  [be0214bd] NonlinearSolveBase v2.58.0
+  [5959db7a] NonlinearSolveFirstOrder v2.11.1
+  [9a2c21bd] NonlinearSolveQuasiNewton v1.17.1
   [26075421] NonlinearSolveSpectralMethods v1.9.0
   [54ca160b] ODEInterface v0.5.2
-⌃ [09606e27] ODEInterfaceDiffEq v5.5.0
+  [09606e27] ODEInterfaceDiffEq v5.5.1
   [6fe1bfb0] OffsetArrays v1.18.0
 ⌅ [bac558e1] OrderedCollections v1.8.2
   [1dea7af3] OrdinaryDiffEq v7.8.2
-⌃ [6ad6398a] OrdinaryDiffEqBDF v2.4.17
-  [bbf590c4] OrdinaryDiffEqCore v4.22.0
+  [6ad6398a] OrdinaryDiffEqBDF v2.5.0
+  [bbf590c4] OrdinaryDiffEqCore v4.23.0
   [50262376] OrdinaryDiffEqDefault v2.6.3
-⌃ [4302a76b] OrdinaryDiffEqDifferentiation v3.13.1
-⌃ [becaefa8] OrdinaryDiffEqExtrapolation v2.6.5
-⌃ [5960d6e9] OrdinaryDiffEqFIRK v2.8.9
-⌃ [127b3ac7] OrdinaryDiffEqNonlinearSolve v2.10.0
-⌃ [43230ef6] OrdinaryDiffEqRosenbrock v2.7.5
+  [4302a76b] OrdinaryDiffEqDifferentiation v3.15.1
+  [becaefa8] OrdinaryDiffEqExtrapolation v2.8.0
+  [5960d6e9] OrdinaryDiffEqFIRK v2.9.0
+  [127b3ac7] OrdinaryDiffEqNonlinearSolve v2.12.1
+  [43230ef6] OrdinaryDiffEqRosenbrock v2.8.0
   [b4bd8bb3] OrdinaryDiffEqRosenbrockTableaus v2.4.2
-⌃ [2d112036] OrdinaryDiffEqSDIRK v2.9.11
-⌃ [b1df2697] OrdinaryDiffEqTsit5 v2.1.6
-⌃ [79d7bb75] OrdinaryDiffEqVerner v2.4.3
+  [2d112036] OrdinaryDiffEqSDIRK v2.10.0
+  [b1df2697] OrdinaryDiffEqTsit5 v2.2.0
+  [79d7bb75] OrdinaryDiffEqVerner v2.5.1
   [90014a1f] PDMats v0.11.41
 ⌅ [d96e819e] Parameters v0.12.3
 ⌅ [69de0a69] Parsers v2.8.11
   [ccf2f8ad] PlotThemes v3.3.0
   [995b91a9] PlotUtils v1.5.1
   [91a5bcdd] Plots v1.41.11
-⌃ [e409e4f3] PoissonRandom v0.4.15
+  [e409e4f3] PoissonRandom v0.4.16
   [f517fe37] Polyester v0.7.19
   [1d0040c9] PolyesterWeave v0.2.2
   [2dfb63ee] PooledArrays v1.4.3
@@ -1067,7 +1073,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [08abe8d2] PrettyTables v3.5.1
   [27ebfcd6] Primes v0.5.7
   [43287f4e] PtrArrays v1.4.0
-⌃ [0c0d3e7f] PureKLU v1.7.0
+  [0c0d3e7f] PureKLU v1.7.1
   [1fd47b50] QuadGK v2.11.3
   [a3311ec8] ReactantCore v0.1.28
   [988b38a3] ReadOnlyArrays v0.2.0
@@ -1079,22 +1085,23 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [189a3867] Reexport v1.2.2
   [05181044] RelocatableFolders v1.0.1
   [ae029012] Requires v1.3.1
-⌃ [ae5879a3] ResettableStacks v1.4.0
-⌃ [9fe22ead] RespecializeParams v1.3.0
+  [ae5879a3] ResettableStacks v1.4.1
+  [9fe22ead] RespecializeParams v1.3.1
   [79098fc4] Rmath v0.9.0
   [47965b36] RootedTrees v2.27.0
-⌃ [f2b01f46] Roots v3.0.17
+  [f2b01f46] Roots v3.0.18
   [7e49a35a] RuntimeGeneratedFunctions v0.5.27
   [9dfe8606] SCCNonlinearSolve v1.16.0
   [94e857df] SIMDTypes v0.1.0
   [476501e8] SLEEFPirates v0.6.46
-⌃ [0bca4576] SciMLBase v3.61.1
-  [31c91b34] SciMLBenchmarks v0.2.2
+⌃ [0bca4576] SciMLBase v3.62.0
+  [31c91b34] SciMLBenchmarks v0.2.3
   [19f34311] SciMLJacobianOperators v0.1.20
-⌃ [a6db7da4] SciMLLogging v2.1.0
+  [a6db7da4] SciMLLogging v2.1.1
   [c0aeaf25] SciMLOperators v1.30.5
-⌃ [431bcebd] SciMLPublic v1.3.0
+  [431bcebd] SciMLPublic v1.3.1
   [53ae85a6] SciMLStructures v1.10.6
+  [7e506255] ScopedValues v1.6.2
   [6c6a2e73] Scratch v1.3.0
   [91c51154] SentinelArrays v1.4.11
   [efcf1570] Setfield v1.2.0
@@ -1108,8 +1115,8 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [0a514795] SparseMatrixColorings v0.4.30
   [276daf66] SpecialFunctions v2.9.2
 ⌅ [d9f839d0] SpecializedDeepcopy v0.2.2
-⌅ [0c0c59c1] StarAlgebras v0.3.1
-⌃ [aedffcd0] Static v1.4.6
+  [0c0c59c1] StarAlgebras v0.4.7
+  [aedffcd0] Static v1.4.7
   [0d7ed370] StaticArrayInterface v1.10.0
   [90137ffa] StaticArrays v1.9.26
   [1e83bf80] StaticArraysCore v1.4.5
@@ -1121,10 +1128,10 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [69024149] StringEncodings v0.3.7
   [892a3eda] StringManipulation v0.6.1
   [09ab397b] StructArrays v0.7.5
-  [c3572dad] Sundials v6.10.0
+  [c3572dad] Sundials v6.12.0
   [2efcf032] SymbolicIndexingInterface v0.3.57
-⌃ [19f23fe9] SymbolicLimits v1.2.3
-⌃ [d1185830] SymbolicUtils v4.57.2
+  [19f23fe9] SymbolicLimits v1.3.0
+  [d1185830] SymbolicUtils v4.58.1
   [0c5d862f] Symbolics v7.53.4
   [3783bdb8] TableTraits v1.0.1
   [bd369af6] Tables v1.14.0
@@ -1132,7 +1139,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [62fd8b95] TensorCore v0.1.1
   [8ea1fca8] TermInterface v2.0.1
   [1c621080] TestItems v1.1.0
-⌃ [8290d209] ThreadingUtilities v0.5.7
+  [8290d209] ThreadingUtilities v0.5.8
   [a759f4b9] TimerOutputs v1.2.3
   [d5829a12] TriangularSolve v0.2.6
   [410a4b4d] Tricks v0.1.13
@@ -1145,7 +1152,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [d30d5f5c] WeakCacheSets v0.1.1
   [44d3d7a6] Weave v0.10.12
   [ddb6d928] YAML v0.4.18
-  [6e34b625] Bzip2_jll v1.0.10
+  [6e34b625] Bzip2_jll v1.0.11
   [83423d85] Cairo_jll v1.18.8+1
   [ee1fde0b] Dbus_jll v1.16.2+0
   [2702e6a9] EpollShim_jll v0.0.20230411+1
@@ -1158,18 +1165,18 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [d2c73de3] GR_jll v0.73.30+0
 ⌅ [b0724c58] GettextRuntime_jll v0.22.4+0
   [61579ee1] Ghostscript_jll v10.8.0+0
-⌃ [7746bdde] Glib_jll v2.90.2+0
+  [7746bdde] Glib_jll v2.90.3+0
   [3b182d85] Graphite2_jll v1.3.16+0
   [2e76f6c2] HarfBuzz_jll v100.15002.0+0
   [1d5cc7b8] IntelOpenMP_jll v2025.2.0+0
-⌃ [aacddb02] JpegTurbo_jll v3.2.1+0
+  [aacddb02] JpegTurbo_jll v3.2.2
   [c1c5ebd0] LAME_jll v4.1.0
   [88015f11] LERC_jll v4.3.1
   [1d63c593] LLVMOpenMP_jll v23.1.1+0
   [aae0fff6] LSODA_jll v0.1.3+0
 ⌅ [e9f186c6] Libffi_jll v3.4.7+0
   [7e76a0d4] Libglvnd_jll v1.7.2+0
-  [94ce4f54] Libiconv_jll v1.18.1
+  [94ce4f54] Libiconv_jll v1.18.2
   [4b2f31a3] Libmount_jll v2.42.4+0
   [89763e89] Libtiff_jll v4.7.3+0
   [38a345b3] Libuuid_jll v2.42.4+0
