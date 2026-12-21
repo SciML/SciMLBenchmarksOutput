@@ -6,12 +6,15 @@ title: "Enright-Pryce Work-Precision Diagrams"
 
 ## Enright-Pryce Suite
 
-The purpose of this benchmark is to test explicit Runge-Kutta methods on the Enright-Pryce test suite, a collection of non-stiff ODE problems designed for testing numerical integrators.
+The purpose of this benchmark is to test explicit Runge-Kutta methods (including
+SIMD variants where supported) on the Enright-Pryce non-stiff ODE test suite
+using `DiffEqDevTools.autobenchmark`.
 
 ```julia
 using OrdinaryDiffEq, ParameterizedFunctions, ODEInterface,
       ODEInterfaceDiffEq, LSODA, Sundials, DiffEqDevTools,
       StaticArrays, OrdinaryDiffEqSIMDRK
+using SciMLLogging
 using Plots
 gr()
 
@@ -20,84 +23,37 @@ include(joinpath(@__DIR__, "enright_pryce.jl"))
 
 abstols = 1.0 ./ 10.0 .^ (6:13)
 reltols = 1.0 ./ 10.0 .^ (3:10)
+
+function run_ep(prob, title; include_simd = true)
+    test_sol = solve(prob, Vern9(), abstol = 1 / 10^14, reltol = 1 / 10^14)
+    profile = NonstiffODE(
+        coverage = :recommended,
+        outputs = (:endpoint,),
+        external = :none,
+        include_static = false,
+        include_simd = include_simd,
+        include_sdc = false,
+        include_tuning = false,
+        abstols = abstols,
+        reltols = reltols,
+        numruns = 100,
+        maxiters = 10000,
+    )
+    report = autobenchmark(
+        prob, profile;
+        reference = test_sol,
+        env = @__MODULE__,
+        best_ranking = :pareto,
+        problem_name = title,
+        verbose = SciMLLogging.None(),
+    )
+    display(plot(autoplot(report)["family_explicit_rk"]; title = title))
+    return nothing
+end
 ```
 
 ```
-8-element Vector{Float64}:
- 0.001
- 0.0001
- 1.0e-5
- 1.0e-6
- 1.0e-7
- 1.0e-8
- 1.0e-9
- 1.0e-10
-```
-
-
-
-
-
-### SIMD Algorithms
-
-```julia
-simdrkalgs = [
-    Dict(:alg=>MER5v2()),
-    Dict(:alg=>MER6v2()),
-    Dict(:alg=>RK6v4())
-]
-```
-
-```
-3-element Vector{Dict{Symbol}}:
- Dict(:alg => MER5v2(stage_limiter! = trivial_limiter!, step_limiter! = tri
-vial_limiter!, thread = FastBroadcast.Serial()))
- Dict(:alg => MER6v2(stage_limiter! = trivial_limiter!, step_limiter! = tri
-vial_limiter!, thread = FastBroadcast.Serial()))
- Dict(:alg => RK6v4(stage_limiter! = trivial_limiter!, step_limiter! = triv
-ial_limiter!, thread = FastBroadcast.Serial()))
-```
-
-
-
-
-
-### Low Order Setup
-
-```julia
-setups = [
-    Dict(:alg=>Tsit5()),
-    Dict(:alg=>Vern6()),
-    Dict(:alg=>Vern7()),
-    Dict(:alg=>Vern9()),
-    simdrkalgs...
-]
-```
-
-```
-7-element Vector{Dict{Symbol}}:
- Dict(:alg => OrdinaryDiffEqTsit5.Tsit5{typeof(OrdinaryDiffEqCore.trivial_l
-imiter!), typeof(OrdinaryDiffEqCore.trivial_limiter!), FastBroadcast.Serial
-}(OrdinaryDiffEqCore.trivial_limiter!, OrdinaryDiffEqCore.trivial_limiter!,
- FastBroadcast.Serial()))
- Dict(:alg => OrdinaryDiffEqVerner.Vern6{typeof(OrdinaryDiffEqCore.trivial_
-limiter!), typeof(OrdinaryDiffEqCore.trivial_limiter!), FastBroadcast.Seria
-l, Val{true}}(OrdinaryDiffEqCore.trivial_limiter!, OrdinaryDiffEqCore.trivi
-al_limiter!, FastBroadcast.Serial(), Val{true}()))
- Dict(:alg => OrdinaryDiffEqVerner.Vern7{typeof(OrdinaryDiffEqCore.trivial_
-limiter!), typeof(OrdinaryDiffEqCore.trivial_limiter!), FastBroadcast.Seria
-l, Val{true}}(OrdinaryDiffEqCore.trivial_limiter!, OrdinaryDiffEqCore.trivi
-al_limiter!, FastBroadcast.Serial(), Val{true}()))
- Dict(:alg => OrdinaryDiffEqVerner.Vern9{typeof(OrdinaryDiffEqCore.trivial_
-limiter!), typeof(OrdinaryDiffEqCore.trivial_limiter!), FastBroadcast.Seria
-l, Val{true}}(OrdinaryDiffEqCore.trivial_limiter!, OrdinaryDiffEqCore.trivi
-al_limiter!, FastBroadcast.Serial(), Val{true}()))
- Dict(:alg => MER5v2(stage_limiter! = trivial_limiter!, step_limiter! = tri
-vial_limiter!, thread = FastBroadcast.Serial()))
- Dict(:alg => MER6v2(stage_limiter! = trivial_limiter!, step_limiter! = tri
-vial_limiter!, thread = FastBroadcast.Serial()))
- Dict(:alg => RK6v4(stage_limiter! = trivial_limiter!, step_limiter! = triv
-ial_limiter!, thread = FastBroadcast.Serial()))
+run_ep (generic function with 1 method)
 ```
 
 
@@ -109,52 +65,40 @@ ial_limiter!, thread = FastBroadcast.Serial()))
 ### NA1
 
 ```julia
-prob = NA_PROBLEMS[1]
-test_sol = solve(prob, Vern9(), abstol=1/10^14, reltol=1/10^14)
-wp = WorkPrecisionSet(prob, abstols, reltols, setups; appxsol=test_sol, save_everystep=false, numruns=100)
-plot(wp; title="NA1")
+run_ep(NA_PROBLEMS[1], "NA1")
 ```
 
-![](figures/EnrightPryce_wpd_4_1.png)
+![](figures/EnrightPryce_wpd_2_1.png)
 
 
 
 ### NA2
 
 ```julia
-prob = NA_PROBLEMS[2]
-test_sol = solve(prob, Vern9(), abstol=1/10^14, reltol=1/10^14)
-wp = WorkPrecisionSet(prob, abstols, reltols, setups; appxsol=test_sol, save_everystep=false, numruns=100)
-plot(wp; title="NA2")
+run_ep(NA_PROBLEMS[2], "NA2")
 ```
 
-![](figures/EnrightPryce_wpd_5_1.png)
+![](figures/EnrightPryce_wpd_3_1.png)
 
 
 
 ### NA4
 
 ```julia
-prob = NA_PROBLEMS[4]
-test_sol = solve(prob, Vern9(), abstol=1/10^14, reltol=1/10^14)
-wp = WorkPrecisionSet(prob, abstols, reltols, setups; appxsol=test_sol, save_everystep=false, numruns=100)
-plot(wp; title="NA4")
+run_ep(NA_PROBLEMS[4], "NA4")
 ```
 
-![](figures/EnrightPryce_wpd_6_1.png)
+![](figures/EnrightPryce_wpd_4_1.png)
 
 
 
 ### NA5
 
 ```julia
-prob = NA_PROBLEMS[5]
-test_sol = solve(prob, Vern9(), abstol=1/10^14, reltol=1/10^14)
-wp = WorkPrecisionSet(prob, abstols, reltols, setups; appxsol=test_sol, save_everystep=false, numruns=100)
-plot(wp; title="NA5")
+run_ep(NA_PROBLEMS[5], "NA5")
 ```
 
-![](figures/EnrightPryce_wpd_7_1.png)
+![](figures/EnrightPryce_wpd_5_1.png)
 
 
 
@@ -163,52 +107,40 @@ plot(wp; title="NA5")
 ### NB1
 
 ```julia
-prob = NB_PROBLEMS[1]
-test_sol = solve(prob, Vern9(), abstol=1/10^14, reltol=1/10^14)
-wp = WorkPrecisionSet(prob, abstols, reltols, setups; appxsol=test_sol, save_everystep=false, numruns=100)
-plot(wp; title="NB1")
+run_ep(NB_PROBLEMS[1], "NB1")
 ```
 
-![](figures/EnrightPryce_wpd_8_1.png)
+![](figures/EnrightPryce_wpd_6_1.png)
 
 
 
 ### NB2
 
 ```julia
-prob = NB_PROBLEMS[2]
-test_sol = solve(prob, Vern9(), abstol=1/10^14, reltol=1/10^14)
-wp = WorkPrecisionSet(prob, abstols, reltols, setups; appxsol=test_sol, save_everystep=false, numruns=100)
-plot(wp; title="NB2")
+run_ep(NB_PROBLEMS[2], "NB2")
 ```
 
-![](figures/EnrightPryce_wpd_9_1.png)
+![](figures/EnrightPryce_wpd_7_1.png)
 
 
 
 ### NB3
 
 ```julia
-prob = NB_PROBLEMS[3]
-test_sol = solve(prob, Vern9(), abstol=1/10^14, reltol=1/10^14)
-wp = WorkPrecisionSet(prob, abstols, reltols, setups; appxsol=test_sol, save_everystep=false, numruns=100)
-plot(wp; title="NB3")
+run_ep(NB_PROBLEMS[3], "NB3")
 ```
 
-![](figures/EnrightPryce_wpd_10_1.png)
+![](figures/EnrightPryce_wpd_8_1.png)
 
 
 
 ### NB5
 
 ```julia
-prob = NB_PROBLEMS[5]
-test_sol = solve(prob, Vern9(), abstol=1/10^14, reltol=1/10^14)
-wp = WorkPrecisionSet(prob, abstols, reltols, setups; appxsol=test_sol, save_everystep=false, numruns=100)
-plot(wp; title="NB5")
+run_ep(NB_PROBLEMS[5], "NB5")
 ```
 
-![](figures/EnrightPryce_wpd_11_1.png)
+![](figures/EnrightPryce_wpd_9_1.png)
 
 
 
@@ -217,52 +149,40 @@ plot(wp; title="NB5")
 ### NC1
 
 ```julia
-prob = NC_PROBLEMS[1]
-test_sol = solve(prob, Vern9(), abstol=1/10^14, reltol=1/10^14)
-wp = WorkPrecisionSet(prob, abstols, reltols, setups; appxsol=test_sol, save_everystep=false, numruns=100)
-plot(wp; title="NC1")
+run_ep(NC_PROBLEMS[1], "NC1")
 ```
 
-![](figures/EnrightPryce_wpd_12_1.png)
+![](figures/EnrightPryce_wpd_10_1.png)
 
 
 
 ### NC2
 
 ```julia
-prob = NC_PROBLEMS[2]
-test_sol = solve(prob, Vern9(), abstol=1/10^14, reltol=1/10^14)
-wp = WorkPrecisionSet(prob, abstols, reltols, setups; appxsol=test_sol, save_everystep=false, numruns=100)
-plot(wp; title="NC2")
+run_ep(NC_PROBLEMS[2], "NC2")
 ```
 
-![](figures/EnrightPryce_wpd_13_1.png)
+![](figures/EnrightPryce_wpd_11_1.png)
 
 
 
 ### NC3
 
 ```julia
-prob = NC_PROBLEMS[3]
-test_sol = solve(prob, Vern9(), abstol=1/10^14, reltol=1/10^14)
-wp = WorkPrecisionSet(prob, abstols, reltols, setups; appxsol=test_sol, save_everystep=false, numruns=100)
-plot(wp; title="NC3")
+run_ep(NC_PROBLEMS[3], "NC3")
 ```
 
-![](figures/EnrightPryce_wpd_14_1.png)
+![](figures/EnrightPryce_wpd_12_1.png)
 
 
 
 ### NC4
 
 ```julia
-prob = NC_PROBLEMS[4]
-test_sol = solve(prob, Vern9(), abstol=1/10^14, reltol=1/10^14)
-wp = WorkPrecisionSet(prob, abstols, reltols, setups; appxsol=test_sol, save_everystep=false, numruns=100)
-plot(wp; title="NC4")
+run_ep(NC_PROBLEMS[4], "NC4")
 ```
 
-![](figures/EnrightPryce_wpd_15_1.png)
+![](figures/EnrightPryce_wpd_13_1.png)
 
 
 
@@ -270,103 +190,55 @@ plot(wp; title="NC4")
 
 The ND suite uses `sqrt` in the RHS, which triggers a `StackOverflowError` via
 `NaNMath.sqrt(::VectorizationBase.Vec)` when combined with the SIMD-RK stack.
-Use the non-SIMD subset of `setups` for these problems.
-
-```julia
-setups_nd = [
-    Dict(:alg=>Tsit5()),
-    Dict(:alg=>Vern6()),
-    Dict(:alg=>Vern7()),
-    Dict(:alg=>Vern9())
-]
-```
-
-```
-4-element Vector{Dict{Symbol}}:
- Dict(:alg => OrdinaryDiffEqTsit5.Tsit5{typeof(OrdinaryDiffEqCore.trivial_l
-imiter!), typeof(OrdinaryDiffEqCore.trivial_limiter!), FastBroadcast.Serial
-}(OrdinaryDiffEqCore.trivial_limiter!, OrdinaryDiffEqCore.trivial_limiter!,
- FastBroadcast.Serial()))
- Dict(:alg => OrdinaryDiffEqVerner.Vern6{typeof(OrdinaryDiffEqCore.trivial_
-limiter!), typeof(OrdinaryDiffEqCore.trivial_limiter!), FastBroadcast.Seria
-l, Val{true}}(OrdinaryDiffEqCore.trivial_limiter!, OrdinaryDiffEqCore.trivi
-al_limiter!, FastBroadcast.Serial(), Val{true}()))
- Dict(:alg => OrdinaryDiffEqVerner.Vern7{typeof(OrdinaryDiffEqCore.trivial_
-limiter!), typeof(OrdinaryDiffEqCore.trivial_limiter!), FastBroadcast.Seria
-l, Val{true}}(OrdinaryDiffEqCore.trivial_limiter!, OrdinaryDiffEqCore.trivi
-al_limiter!, FastBroadcast.Serial(), Val{true}()))
- Dict(:alg => OrdinaryDiffEqVerner.Vern9{typeof(OrdinaryDiffEqCore.trivial_
-limiter!), typeof(OrdinaryDiffEqCore.trivial_limiter!), FastBroadcast.Seria
-l, Val{true}}(OrdinaryDiffEqCore.trivial_limiter!, OrdinaryDiffEqCore.trivi
-al_limiter!, FastBroadcast.Serial(), Val{true}()))
-```
-
-
-
-
+Disable SIMD variants for these problems.
 
 ### ND1
 
 ```julia
-prob = ND_PROBLEMS[1]
-test_sol = solve(prob, Vern9(), abstol=1/10^14, reltol=1/10^14)
-wp = WorkPrecisionSet(prob, abstols, reltols, setups_nd; appxsol=test_sol, save_everystep=false, numruns=100)
-plot(wp; title="ND1")
+run_ep(ND_PROBLEMS[1], "ND1"; include_simd = false)
 ```
 
-![](figures/EnrightPryce_wpd_17_1.png)
+![](figures/EnrightPryce_wpd_14_1.png)
 
 
 
 ### ND2
 
 ```julia
-prob = ND_PROBLEMS[2]
-test_sol = solve(prob, Vern9(), abstol=1/10^14, reltol=1/10^14)
-wp = WorkPrecisionSet(prob, abstols, reltols, setups_nd; appxsol=test_sol, save_everystep=false, numruns=100)
-plot(wp; title="ND2")
+run_ep(ND_PROBLEMS[2], "ND2"; include_simd = false)
 ```
 
-![](figures/EnrightPryce_wpd_18_1.png)
+![](figures/EnrightPryce_wpd_15_1.png)
 
 
 
 ### ND3
 
 ```julia
-prob = ND_PROBLEMS[3]
-test_sol = solve(prob, Vern9(), abstol=1/10^14, reltol=1/10^14)
-wp = WorkPrecisionSet(prob, abstols, reltols, setups_nd; appxsol=test_sol, save_everystep=false, numruns=100)
-plot(wp; title="ND3")
+run_ep(ND_PROBLEMS[3], "ND3"; include_simd = false)
 ```
 
-![](figures/EnrightPryce_wpd_19_1.png)
+![](figures/EnrightPryce_wpd_16_1.png)
 
 
 
 ### ND4
 
 ```julia
-prob = ND_PROBLEMS[4]
-test_sol = solve(prob, Vern9(), abstol=1/10^14, reltol=1/10^14)
-wp = WorkPrecisionSet(prob, abstols, reltols, setups_nd; appxsol=test_sol, save_everystep=false, numruns=100)
-plot(wp; title="ND4")
+run_ep(ND_PROBLEMS[4], "ND4"; include_simd = false)
 ```
 
-![](figures/EnrightPryce_wpd_20_1.png)
+![](figures/EnrightPryce_wpd_17_1.png)
 
 
 
 ### ND5
 
 ```julia
-prob = ND_PROBLEMS[5]
-test_sol = solve(prob, Vern9(), abstol=1/10^14, reltol=1/10^14)
-wp = WorkPrecisionSet(prob, abstols, reltols, setups_nd; appxsol=test_sol, save_everystep=false, numruns=100)
-plot(wp; title="ND5")
+run_ep(ND_PROBLEMS[5], "ND5"; include_simd = false)
 ```
 
-![](figures/EnrightPryce_wpd_21_1.png)
+![](figures/EnrightPryce_wpd_18_1.png)
 
 
 ## Appendix
@@ -388,9 +260,9 @@ Build Info:
   Official https://julialang.org release
 Platform Info:
   OS: Linux (x86_64-linux-gnu)
-  CPU: 10 × Intel(R) Core(TM) i7-8700 CPU @ 3.20GHz
+  CPU: 10 × AMD Ryzen 5 9600X 6-Core Processor
   WORD_SIZE: 64
-  LLVM: libLLVM-18.1.7 (ORCJIT, skylake)
+  LLVM: libLLVM-18.1.7 (ORCJIT, znver5)
   GC: Built with stock GC
 Threads: 10 default, 1 interactive, 10 GC (on 10 virtual cores)
 Environment:
@@ -403,33 +275,33 @@ Package Information:
 ```
 Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/NonStiffODE/Project.toml`
   [2b5f629d] DiffEqBase v7.23.2
-⌃ [f3b72e0c] DiffEqDevTools v3.8.0
-⌅ [58bc7355] IRKGaussLegendre v1.0.4
+  [f3b72e0c] DiffEqDevTools v3.10.0
+  [58bc7355] IRKGaussLegendre v2.4.1
   [7f56f5a3] LSODA v1.2.0
   [961ee093] ModelingToolkit v11.48.0
   [54ca160b] ODEInterface v0.5.2
 ⌃ [09606e27] ODEInterfaceDiffEq v5.5.0
   [1dea7af3] OrdinaryDiffEq v7.8.2
   [89bda076] OrdinaryDiffEqAdamsBashforthMoulton v2.3.0
-  [bbf590c4] OrdinaryDiffEqCore v4.22.0
-⌃ [becaefa8] OrdinaryDiffEqExtrapolation v2.7.0
+⌃ [bbf590c4] OrdinaryDiffEqCore v4.22.0
+  [becaefa8] OrdinaryDiffEqExtrapolation v2.8.0
   [5960d6e9] OrdinaryDiffEqFIRK v2.9.0
   [d28bc4f8] OrdinaryDiffEqHighOrderRK v2.3.0
-⌃ [1344f307] OrdinaryDiffEqLowOrderRK v2.3.0
-⌃ [aadddb15] OrdinaryDiffEqSDC v1.1.0
+  [1344f307] OrdinaryDiffEqLowOrderRK v2.3.2
+  [aadddb15] OrdinaryDiffEqSDC v1.1.1
   [dc97f408] OrdinaryDiffEqSIMDRK v2.3.0
-⌃ [79d7bb75] OrdinaryDiffEqVerner v2.5.0
+  [79d7bb75] OrdinaryDiffEqVerner v2.5.1
   [65888b18] ParameterizedFunctions v5.27.2
   [91a5bcdd] Plots v1.41.11
   [f517fe37] Polyester v0.7.19
-  [31c91b34] SciMLBenchmarks v0.2.2
+⌃ [31c91b34] SciMLBenchmarks v0.2.2
 ⌃ [a6db7da4] SciMLLogging v2.1.0
   [90137ffa] StaticArrays v1.9.26
 ⌃ [c3572dad] Sundials v6.10.0
   [0c5d862f] Symbolics v7.53.4
   [37e2e46d] LinearAlgebra v1.12.0
   [9a3f8284] Random v1.11.0
-Info Packages marked with ⌃ and ⌅ have new versions available. Those with ⌃ may be upgradable, but those with ⌅ are restricted by compatibility constraints from upgrading. To see why use `status --outdated`
+Info Packages marked with ⌃ have new versions available and may be upgradable.
 ```
 
 And the full manifest:
@@ -479,7 +351,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [8bb1440f] DelimitedFiles v1.9.1
   [2b5f629d] DiffEqBase v7.23.2
   [459566f4] DiffEqCallbacks v4.20.0
-⌃ [f3b72e0c] DiffEqDevTools v3.8.0
+  [f3b72e0c] DiffEqDevTools v3.10.0
   [77a26b50] DiffEqNoiseProcess v5.36.6
   [163ba53b] DiffResults v1.1.0
   [b552c78f] DiffRules v1.18.1
@@ -514,7 +386,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌅ [eafb193a] Highlights v0.5.3
   [3e5b6fbb] HostCPUFeatures v0.1.18
   [34004b35] HypergeometricFunctions v0.3.31
-⌅ [58bc7355] IRKGaussLegendre v1.0.4
+  [58bc7355] IRKGaussLegendre v2.4.1
   [615f187c] IfElse v0.1.1
   [3263718b] ImplicitDiscreteSolve v2.3.1
   [d25df0c9] Inflate v0.1.5
@@ -529,7 +401,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [692b3bcd] JLLWrappers v1.8.0
 ⌅ [682c06a0] JSON v0.21.4
   [ae98c720] Jieko v0.2.1
-  [ccbc3e58] JumpProcesses v10.2.1
+⌃ [ccbc3e58] JumpProcesses v10.2.1
   [ba0b0d4f] Krylov v0.10.13
 ⌃ [2faa5264] LHLFactorization v2.2.3
   [7f56f5a3] LSODA v1.2.0
@@ -568,21 +440,21 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [1dea7af3] OrdinaryDiffEq v7.8.2
   [89bda076] OrdinaryDiffEqAdamsBashforthMoulton v2.3.0
   [6ad6398a] OrdinaryDiffEqBDF v2.5.0
-  [bbf590c4] OrdinaryDiffEqCore v4.22.0
+⌃ [bbf590c4] OrdinaryDiffEqCore v4.22.0
   [50262376] OrdinaryDiffEqDefault v2.6.3
-  [4302a76b] OrdinaryDiffEqDifferentiation v3.14.0
-⌃ [becaefa8] OrdinaryDiffEqExtrapolation v2.7.0
+⌃ [4302a76b] OrdinaryDiffEqDifferentiation v3.14.0
+  [becaefa8] OrdinaryDiffEqExtrapolation v2.8.0
   [5960d6e9] OrdinaryDiffEqFIRK v2.9.0
   [d28bc4f8] OrdinaryDiffEqHighOrderRK v2.3.0
-⌃ [1344f307] OrdinaryDiffEqLowOrderRK v2.3.0
+  [1344f307] OrdinaryDiffEqLowOrderRK v2.3.2
   [127b3ac7] OrdinaryDiffEqNonlinearSolve v2.12.1
   [43230ef6] OrdinaryDiffEqRosenbrock v2.8.0
   [b4bd8bb3] OrdinaryDiffEqRosenbrockTableaus v2.4.2
-⌃ [aadddb15] OrdinaryDiffEqSDC v1.1.0
+  [aadddb15] OrdinaryDiffEqSDC v1.1.1
   [2d112036] OrdinaryDiffEqSDIRK v2.10.0
   [dc97f408] OrdinaryDiffEqSIMDRK v2.3.0
   [b1df2697] OrdinaryDiffEqTsit5 v2.2.0
-⌃ [79d7bb75] OrdinaryDiffEqVerner v2.5.0
+  [79d7bb75] OrdinaryDiffEqVerner v2.5.1
   [90014a1f] PDMats v0.11.41
   [65888b18] ParameterizedFunctions v5.27.2
 ⌅ [d96e819e] Parameters v0.12.3
@@ -622,7 +494,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [94e857df] SIMDTypes v0.1.0
   [476501e8] SLEEFPirates v0.6.46
 ⌃ [0bca4576] SciMLBase v3.61.1
-  [31c91b34] SciMLBenchmarks v0.2.2
+⌃ [31c91b34] SciMLBenchmarks v0.2.2
   [19f34311] SciMLJacobianOperators v0.1.20
 ⌃ [a6db7da4] SciMLLogging v2.1.0
   [c0aeaf25] SciMLOperators v1.30.5
@@ -698,7 +570,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [aae0fff6] LSODA_jll v0.1.3+0
 ⌅ [e9f186c6] Libffi_jll v3.4.7+0
   [7e76a0d4] Libglvnd_jll v1.7.2+0
-  [94ce4f54] Libiconv_jll v1.18.1
+⌃ [94ce4f54] Libiconv_jll v1.18.1
   [4b2f31a3] Libmount_jll v2.42.4+0
   [89763e89] Libtiff_jll v4.7.3+0
   [38a345b3] Libuuid_jll v2.42.4+0
