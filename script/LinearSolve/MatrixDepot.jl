@@ -1,4 +1,3 @@
-
 using BenchmarkTools, Random, VectorizationBase, Statistics
 using LinearAlgebra, SparseArrays, LinearSolve, Sparspak
 # PureUMFPACK backs PureUMFPACKFactorization via LinearSolvePureUMFPACKExt.
@@ -24,10 +23,12 @@ algs = [
     SupernodalLUFactorization(),
     MKLPardisoFactorize(),
     SparspakFactorization(),
-    ParUFactorization()
+    ParUFactorization(),
 ]
-algnames = ["UMFPACK", "KLU", "PureKLU", "PureUMFPACK", "SupernodalLU",
-    "Pardiso", "Sparspak", "ParU"]
+algnames = [
+    "UMFPACK", "KLU", "PureKLU", "PureUMFPACK", "SupernodalLU",
+    "Pardiso", "Sparspak", "ParU",
+]
 algnames_transpose = reshape(algnames, 1, length(algnames))
 
 cols = [:red, :blue, :green, :magenta, :turquoise, :orange, :purple, :cyan] # one color per alg
@@ -105,8 +106,10 @@ for z in 1:nmatrices
             for r in 1:2:(rows - 1)
                 for c in 1:2:(cols - 1)
                     block = mtx_copy[r:min(r + 1, rows), c:min(c + 1, cols)]
-                    condensed[div(r - 1, 2) + 1, div(c - 1, 2) + 1] = (length(nonzeros(block)) >=
-                                                                       2) ? 1 : 0
+                    condensed[div(r - 1, 2) + 1, div(c - 1, 2) + 1] = (
+                            length(nonzeros(block)) >=
+                            2
+                        ) ? 1 : 0
                 end
             end
             mtx_copy = condensed
@@ -129,13 +132,19 @@ for z in 1:nmatrices
 
         for j in 1:length(algs)
             try
-                sol = solve(LinearProblem(copy(A), copy(b); u0 = copy(u0),
-                    alias = LinearAliasSpecifier(alias_A = true, alias_b = true)),
-                    algs[j])
+                sol = solve(
+                    LinearProblem(
+                        copy(A), copy(b); u0 = copy(u0),
+                        alias = LinearAliasSpecifier(alias_A = true, alias_b = true)
+                    ),
+                    algs[j]
+                )
                 relres = norm(A * sol.u - b) / norm(b)
-                if !(SciMLBase.successful_retcode(sol) ||
-                     sol.retcode === SciMLBase.ReturnCode.Default) ||
-                   !isfinite(relres) || (relres > 1e-6 && relres > 10 * refres)
+                if !(
+                        SciMLBase.successful_retcode(sol) ||
+                            sol.retcode === SciMLBase.ReturnCode.Default
+                    ) ||
+                        !isfinite(relres) || (relres > 1.0e-6 && relres > 10 * refres)
                     println("$(currMTX): $(algnames[j]) solve rejected (retcode $(sol.retcode), relative residual $relres vs dense $refres) — excluded.")
                     continue
                 end
@@ -183,13 +192,13 @@ kept = vec(timed)
 times = times[kept, :]
 percentage_sparsity = percentage_sparsity[kept]
 spaced_out_sparsity = spaced_out_sparsity[kept]
-spaced_out_sparsity = replace(spaced_out_sparsity, 0 => 1e-10)
+spaced_out_sparsity = replace(spaced_out_sparsity, 0 => 1.0e-10)
 bandedness_five = bandedness_five[kept]
-bandedness_five = replace(bandedness_five, 0 => 1e-10)
+bandedness_five = replace(bandedness_five, 0 => 1.0e-10)
 bandedness_ten = bandedness_ten[kept]
-bandedness_ten = replace(bandedness_ten, 0 => 1e-10)
+bandedness_ten = replace(bandedness_ten, 0 => 1.0e-10)
 bandedness_twenty = bandedness_twenty[kept]
-bandedness_twenty = replace(bandedness_twenty, 0 => 1e-10)
+bandedness_twenty = replace(bandedness_twenty, 0 => 1.0e-10)
 matrix_size = matrix_size[kept]
 
 println("$(count(kept)) of $nmatrices matrices are nonsingular and timed.")
@@ -200,15 +209,18 @@ end
 
 
 meantimes = [mean(filter(!isnan, times[:, j])) for j in 1:length(algs)]
-p = bar(algnames, meantimes;
+p = bar(
+    algnames, meantimes;
     ylabel = "Time/s",
     yscale = :log10,
     title = "Mean factorization time",
     fmt = :png,
-    legend = :outertopright)
+    legend = :outertopright
+)
 
 
-p = scatter(percentage_sparsity, times;
+p = scatter(
+    percentage_sparsity, times;
     ylabel = "Time/s",
     yscale = :log10,
     xlabel = "Percentage Sparsity",
@@ -216,10 +228,12 @@ p = scatter(percentage_sparsity, times;
     label = algnames_transpose,
     title = "Factorization Time vs Percentage Sparsity",
     fmt = :png,
-    legend = :outertopright)
+    legend = :outertopright
+)
 
 
-p = scatter(matrix_size, times;
+p = scatter(
+    matrix_size, times;
     ylabel = "Time/s",
     yscale = :log10,
     xlabel = "Matrix Size",
@@ -227,10 +241,12 @@ p = scatter(matrix_size, times;
     label = algnames_transpose,
     title = "Factorization Time vs Matrix Size",
     fmt = :png,
-    legend = :outertopright)
+    legend = :outertopright
+)
 
 
-p = scatter(spaced_out_sparsity, times;
+p = scatter(
+    spaced_out_sparsity, times;
     ylabel = "Time/s",
     yscale = :log10,
     xlabel = "Spaced Out Sparsity",
@@ -238,10 +254,12 @@ p = scatter(spaced_out_sparsity, times;
     label = algnames_transpose,
     title = "Factorization Time vs Spaced Out Sparsity",
     fmt = :png,
-    legend = :outertopright)
+    legend = :outertopright
+)
 
 
-p = scatter(bandedness_five, times;
+p = scatter(
+    bandedness_five, times;
     ylabel = "Time/s",
     yscale = :log10,
     xlabel = "Bandedness",
@@ -249,10 +267,12 @@ p = scatter(bandedness_five, times;
     label = algnames_transpose,
     title = "Factorization Time vs Bandedness, Bandwidth=5",
     fmt = :png,
-    legend = :outertopright)
+    legend = :outertopright
+)
 
 
-p = scatter(bandedness_ten, times;
+p = scatter(
+    bandedness_ten, times;
     ylabel = "Time/s",
     yscale = :log10,
     xlabel = "Bandedness",
@@ -260,10 +280,12 @@ p = scatter(bandedness_ten, times;
     label = algnames_transpose,
     title = "Factorization Time vs Bandedness, Bandwidth=10",
     fmt = :png,
-    legend = :outertopright)
+    legend = :outertopright
+)
 
 
-p = scatter(bandedness_twenty, times;
+p = scatter(
+    bandedness_twenty, times;
     ylabel = "Time/s",
     yscale = :log10,
     xlabel = "Bandedness",
@@ -271,9 +293,9 @@ p = scatter(bandedness_twenty, times;
     label = algnames_transpose,
     title = "Factorization Time vs Bandedness, Bandwidth=20",
     fmt = :png,
-    legend = :outertopright)
+    legend = :outertopright
+)
 
 
 using SciMLBenchmarks
 SciMLBenchmarks.bench_footer(WEAVE_ARGS[:folder], WEAVE_ARGS[:file])
-

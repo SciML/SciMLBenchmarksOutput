@@ -1,4 +1,3 @@
-
 using OrdinaryDiffEq, ReverseDiff, ForwardDiff, FiniteDiff, SciMLSensitivity
 using OrdinaryDiffEqRosenbrock
 using LinearAlgebra, Tracker, Mooncake, Plots
@@ -7,7 +6,7 @@ using LinearAlgebra, Tracker, Mooncake, Plots
 function makebrusselator(N = 8)
     xyd_brusselator = range(0, stop = 1, length = N)
     function limit(a, N)
-        if a == N+1
+        if a == N + 1
             return 1
         elseif a == 0
             return N
@@ -16,14 +15,15 @@ function makebrusselator(N = 8)
         end
     end
     brusselator_f(x, y, t) = ifelse(
-        (((x-0.3)^2 + (y-0.6)^2) <= 0.1^2) &&
-        (t >= 1.1), 5.0, 0.0)
-    brusselator_2d_loop = let N=N, xyd=xyd_brusselator, dx=step(xyd_brusselator)
+        (((x - 0.3)^2 + (y - 0.6)^2) <= 0.1^2) &&
+            (t >= 1.1), 5.0, 0.0
+    )
+    brusselator_2d_loop = let N = N, xyd = xyd_brusselator, dx = step(xyd_brusselator)
         function brusselator_2d_loop(du, u, p, t)
             @inbounds begin
                 ii1 = N^2
-                ii2 = ii1+N^2
-                ii3 = ii2+2(N^2)
+                ii2 = ii1 + N^2
+                ii3 = ii2 + 2(N^2)
                 A = @view p[1:ii1]
                 B = @view p[(ii1 + 1):ii2]
                 α = @view p[(ii2 + 1):ii3]
@@ -33,30 +33,40 @@ function makebrusselator(N = 8)
                     y = xyd[I[2]]
                     i = I[1]
                     j = I[2]
-                    ip1 = limit(i+1, N);
-                    im1 = limit(i-1, N)
-                    jp1 = limit(j+1, N);
-                    jm1 = limit(j-1, N)
-                    du[II[i, j, 1]] = α[II[
-                                          i, j, 1]]*(u[II[im1, j, 1]] + u[II[ip1, j, 1]] +
-                                                     u[II[i, jp1, 1]] + u[II[i, jm1, 1]] -
-                                                     4u[II[i, j, 1]])/dx^2 +
-                                      B[II[i, j, 1]] + u[II[i, j, 1]]^2*u[II[i, j, 2]] -
-                                      (A[II[i, j, 1]] + 1)*u[II[i, j, 1]] +
-                                      brusselator_f(x, y, t)
+                    ip1 = limit(i + 1, N)
+                    im1 = limit(i - 1, N)
+                    jp1 = limit(j + 1, N)
+                    jm1 = limit(j - 1, N)
+                    du[II[i, j, 1]] = α[
+                        II[
+                            i, j, 1,
+                        ],
+                    ] * (
+                        u[II[im1, j, 1]] + u[II[ip1, j, 1]] +
+                            u[II[i, jp1, 1]] + u[II[i, jm1, 1]] -
+                            4u[II[i, j, 1]]
+                    ) / dx^2 +
+                        B[II[i, j, 1]] + u[II[i, j, 1]]^2 * u[II[i, j, 2]] -
+                        (A[II[i, j, 1]] + 1) * u[II[i, j, 1]] +
+                        brusselator_f(x, y, t)
                 end
                 for I in CartesianIndices((N, N))
                     i = I[1]
                     j = I[2]
-                    ip1 = limit(i+1, N)
-                    im1 = limit(i-1, N)
-                    jp1 = limit(j+1, N)
-                    jm1 = limit(j-1, N)
-                    du[II[i, j, 2]] = α[II[
-                        i, j, 2]]*(u[II[im1, j, 2]] + u[II[ip1, j, 2]] + u[II[i, jp1, 2]] +
-                                   u[II[i, jm1, 2]] - 4u[II[i, j, 2]])/dx^2 +
-                                      A[II[i, j, 1]]*u[II[i, j, 1]] -
-                                      u[II[i, j, 1]]^2*u[II[i, j, 2]]
+                    ip1 = limit(i + 1, N)
+                    im1 = limit(i - 1, N)
+                    jp1 = limit(j + 1, N)
+                    jm1 = limit(j - 1, N)
+                    du[II[i, j, 2]] = α[
+                        II[
+                            i, j, 2,
+                        ],
+                    ] * (
+                        u[II[im1, j, 2]] + u[II[ip1, j, 2]] + u[II[i, jp1, 2]] +
+                            u[II[i, jm1, 2]] - 4u[II[i, j, 2]]
+                    ) / dx^2 +
+                        A[II[i, j, 1]] * u[II[i, j, 1]] -
+                        u[II[i, j, 1]]^2 * u[II[i, j, 2]]
                 end
                 return nothing
             end
@@ -68,30 +78,30 @@ function makebrusselator(N = 8)
         for I in CartesianIndices((N, N))
             x = xyd[I[1]]
             y = xyd[I[2]]
-            u[I, 1] = 22*(y*(1-y))^(3/2)
-            u[I, 2] = 27*(x*(1-x))^(3/2)
+            u[I, 1] = 22 * (y * (1 - y))^(3 / 2)
+            u[I, 2] = 27 * (x * (1 - x))^(3 / 2)
         end
-        vec(u)
+        return vec(u)
     end
     dx = step(xyd_brusselator)
-    e1 = ones(N-1)
-    off = N-1
-    e4 = ones(N-off)
-    T = diagm(0=>-2ones(N), -1=>e1, 1=>e1, off=>e4, -off=>e4) ./ dx^2
+    e1 = ones(N - 1)
+    off = N - 1
+    e4 = ones(N - off)
+    T = diagm(0 => -2ones(N), -1 => e1, 1 => e1, off => e4, -off => e4) ./ dx^2
     Ie = Matrix{Float64}(I, N, N)
     # A + df/du
     Op = kron(Ie, T) + kron(T, Ie)
-    brusselator_jac = let N=N
+    brusselator_jac = let N = N
         (J, a, p, t) -> begin
             ii1 = N^2
-            ii2 = ii1+N^2
-            ii3 = ii2+2(N^2)
+            ii2 = ii1 + N^2
+            ii3 = ii2 + 2(N^2)
             A = @view p[1:ii1]
             B = @view p[(ii1 + 1):ii2]
             α = @view p[(ii2 + 1):ii3]
             u = @view a[1:(end ÷ 2)]
             v = @view a[(end ÷ 2 + 1):end]
-            N2 = length(a)÷2
+            N2 = length(a) ÷ 2
             α1 = @view α[1:(end ÷ 2)]
             α2 = @view α[(end ÷ 2 + 1):end]
             fill!(J, 0)
@@ -103,23 +113,23 @@ function makebrusselator(N = 8)
             J2 = @view J[(N2 + 1):end, 1:N2]
             J3 = @view J[1:N2, (N2 + 1):end]
             J4 = @view J[(N2 + 1):end, (N2 + 1):end]
-            J1[diagind(J1)] .+= @. 2u*v-(A+1)
-            J2[diagind(J2)] .= @. A-2u*v
+            J1[diagind(J1)] .+= @. 2u * v - (A + 1)
+            J2[diagind(J2)] .= @. A - 2u * v
             J3[diagind(J3)] .= @. u^2
             J4[diagind(J4)] .+= @. -u^2
             nothing
         end
     end
-    Jmat = zeros(2N*N, 2N*N)
-    dp = zeros(2N*N, 4N*N)
-    brusselator_comp = let N=N, xyd=xyd_brusselator, dx=step(xyd_brusselator), Jmat=Jmat,
-        dp=dp, brusselator_jac=brusselator_jac
+    Jmat = zeros(2N * N, 2N * N)
+    dp = zeros(2N * N, 4N * N)
+    brusselator_comp = let N = N, xyd = xyd_brusselator, dx = step(xyd_brusselator), Jmat = Jmat,
+            dp = dp, brusselator_jac = brusselator_jac
 
         function brusselator_comp(dus, us, p, t)
             @inbounds begin
                 ii1 = N^2
-                ii2 = ii1+N^2
-                ii3 = ii2+2(N^2)
+                ii2 = ii1 + N^2
+                ii3 = ii2 + 2(N^2)
                 @views u, s = us[1:ii2], us[(ii2 + 1):end]
                 du = @view dus[1:ii2]
                 ds = @view dus[(ii2 + 1):end]
@@ -143,48 +153,52 @@ function makebrusselator(N = 8)
                     y = xyd[I[2]]
                     i = I[1]
                     j = I[2]
-                    ip1 = limit(i+1, N);
-                    im1 = limit(i-1, N)
-                    jp1 = limit(j+1, N);
-                    jm1 = limit(j-1, N)
-                    au = dfdα[II[i, j, 1], II[i, j, 1]] = (u[II[im1, j, 1]] +
-                                                           u[II[ip1, j, 1]] +
-                                                           u[II[i, jp1, 1]] +
-                                                           u[II[i, jm1, 1]] -
-                                                           4u[II[i, j, 1]])/dx^2
-                    du[II[i, j, 1]] = α[II[i, j, 1]]*(au) + B[II[i, j, 1]] +
-                                      u[II[i, j, 1]]^2*u[II[i, j, 2]] -
-                                      (A[II[i, j, 1]] + 1)*u[II[i, j, 1]] +
-                                      brusselator_f(x, y, t)
+                    ip1 = limit(i + 1, N)
+                    im1 = limit(i - 1, N)
+                    jp1 = limit(j + 1, N)
+                    jm1 = limit(j - 1, N)
+                    au = dfdα[II[i, j, 1], II[i, j, 1]] = (
+                        u[II[im1, j, 1]] +
+                            u[II[ip1, j, 1]] +
+                            u[II[i, jp1, 1]] +
+                            u[II[i, jm1, 1]] -
+                            4u[II[i, j, 1]]
+                    ) / dx^2
+                    du[II[i, j, 1]] = α[II[i, j, 1]] * (au) + B[II[i, j, 1]] +
+                        u[II[i, j, 1]]^2 * u[II[i, j, 2]] -
+                        (A[II[i, j, 1]] + 1) * u[II[i, j, 1]] +
+                        brusselator_f(x, y, t)
                 end
                 for I in CartesianIndices((N, N))
                     i = I[1]
                     j = I[2]
-                    ip1 = limit(i+1, N)
-                    im1 = limit(i-1, N)
-                    jp1 = limit(j+1, N)
-                    jm1 = limit(j-1, N)
-                    av = dfdα[II[i, j, 2], II[i, j, 2]] = (u[II[im1, j, 2]] +
-                                                           u[II[ip1, j, 2]] +
-                                                           u[II[i, jp1, 2]] +
-                                                           u[II[i, jm1, 2]] -
-                                                           4u[II[i, j, 2]])/dx^2
-                    du[II[i, j, 2]] = α[II[i, j, 2]]*(av) + A[II[i, j, 1]]*u[II[i, j, 1]] -
-                                      u[II[i, j, 1]]^2*u[II[i, j, 2]]
+                    ip1 = limit(i + 1, N)
+                    im1 = limit(i - 1, N)
+                    jp1 = limit(j + 1, N)
+                    jm1 = limit(j - 1, N)
+                    av = dfdα[II[i, j, 2], II[i, j, 2]] = (
+                        u[II[im1, j, 2]] +
+                            u[II[ip1, j, 2]] +
+                            u[II[i, jp1, 2]] +
+                            u[II[i, jm1, 2]] -
+                            4u[II[i, j, 2]]
+                    ) / dx^2
+                    du[II[i, j, 2]] = α[II[i, j, 2]] * (av) + A[II[i, j, 1]] * u[II[i, j, 1]] -
+                        u[II[i, j, 1]]^2 * u[II[i, j, 2]]
                 end
                 brusselator_jac(Jmat, u, p, t)
-                BLAS.gemm!('N', 'N', 1.0, Jmat, reshape(s, 2N*N, 4N*N), 1.0, dp)
+                BLAS.gemm!('N', 'N', 1.0, Jmat, reshape(s, 2N * N, 4N * N), 1.0, dp)
                 copyto!(ds, vec(dp))
                 return nothing
             end
         end
     end
     u0 = init_brusselator_2d(xyd_brusselator)
-    p = [fill(3.4, N^2); fill(1.0, N^2); fill(10.0, 2*N^2)]
-    brusselator_2d_loop, u0,
-    p,
-    brusselator_jac,
-    ODEProblem(brusselator_comp, copy([u0; zeros((N^2*2)*(N^2*4))]), (0.0, 10.0), p)
+    p = [fill(3.4, N^2); fill(1.0, N^2); fill(10.0, 2 * N^2)]
+    return brusselator_2d_loop, u0,
+        p,
+        brusselator_jac,
+        ODEProblem(brusselator_comp, copy([u0; zeros((N^2 * 2) * (N^2 * 4))]), (0.0, 10.0), p)
 end
 
 Base.eps(::Type{Tracker.TrackedReal{T}}) where {T} = eps(T)
@@ -198,17 +212,17 @@ reversediffn = 2:10
 numdiffn = vcat(2:10, 12)
 csan = vcat(2:10, 12, 15, 17)
 #csaseedn = 2:10
-tols = (abstol = 1e-5, reltol = 1e-7)
+tols = (abstol = 1.0e-5, reltol = 1.0e-7)
 
 @isdefined(PROBS) || (const PROBS = Dict{Int, Any}())
-makebrusselator!(dict, n) = get!(()->makebrusselator(n), dict, n)
+makebrusselator!(dict, n) = get!(() -> makebrusselator(n), dict, n)
 
 _adjoint_methods_iq = ntuple(2) do ii
     Alg = (InterpolatingAdjoint, QuadratureAdjoint)[ii]
     (
         user = Alg(autodiff = false, autojacvec = false), # user Jacobian
         adjc = Alg(autodiff = true, autojacvec = false), # AD Jacobian
-        advj = Alg(autodiff = true, autojacvec = EnzymeVJP()) # AD vJ
+        advj = Alg(autodiff = true, autojacvec = EnzymeVJP()), # AD vJ
     )
 end |> NamedTuple{(:interp, :quad)}
 # GaussAdjoint/GaussKronrodAdjoint do not support user-provided Jacobians (autodiff=false)
@@ -216,7 +230,7 @@ _adjoint_methods_g = ntuple(2) do ii
     Alg = (GaussAdjoint, GaussKronrodAdjoint)[ii]
     (
         adjc = Alg(autodiff = true, autojacvec = false), # AD Jacobian
-        advj = Alg(autodiff = true, autojacvec = EnzymeVJP()) # AD vJ
+        advj = Alg(autodiff = true, autojacvec = EnzymeVJP()), # AD vJ
     )
 end |> NamedTuple{(:gauss, :gausskronrod)}
 @isdefined(ADJOINT_METHODS_IQ) ||
@@ -225,34 +239,41 @@ end |> NamedTuple{(:gauss, :gausskronrod)}
     (const ADJOINT_METHODS_G = mapreduce(collect, vcat, _adjoint_methods_g))
 
 function auto_sen_l2(
-        f, u0, tspan, p, t, alg = Tsit5(); diffalg = ReverseDiff.gradient, kwargs...)
+        f, u0, tspan, p, t, alg = Tsit5(); diffalg = ReverseDiff.gradient, kwargs...
+    )
     test_f(p) = begin
         prob = ODEProblem{true, SciMLBase.FullSpecialize}(f, convert.(eltype(p), u0), tspan, p)
         sol = solve(prob, alg, saveat = t; kwargs...)
         sum(sol.u) do x
-            sum(z->(1-z)^2/2, x)
+            sum(z -> (1 - z)^2 / 2, x)
         end
     end
-    diffalg(test_f, p)
+    return diffalg(test_f, p)
 end
-@inline function diffeq_sen_l2(df, u0, tspan, p, t, alg = Tsit5();
-        abstol = 1e-5, reltol = 1e-7, iabstol = abstol, ireltol = reltol,
-        sensalg = SensitivityAlg(), kwargs...)
+@inline function diffeq_sen_l2(
+        df, u0, tspan, p, t, alg = Tsit5();
+        abstol = 1.0e-5, reltol = 1.0e-7, iabstol = abstol, ireltol = reltol,
+        sensalg = SensitivityAlg(), kwargs...
+    )
     prob = ODEProblem{true, SciMLBase.FullSpecialize}(df, u0, tspan, p)
     saveat = tspan[1] != t[1] && tspan[end] != t[end] ? vcat(tspan[1], t, tspan[end]) : t
     sol = solve(prob, alg, abstol = abstol, reltol = reltol, saveat = saveat; kwargs...)
-    dg(out, u, p, t, i) = (out.=u .- 1.0)
-    adjoint_sensitivities(sol, alg; t, abstol = abstol, dgdu_discrete = dg,
-        reltol = reltol, sensealg = sensalg)
+    dg(out, u, p, t, i) = (out .= u .- 1.0)
+    return adjoint_sensitivities(
+        sol, alg; t, abstol = abstol, dgdu_discrete = dg,
+        reltol = reltol, sensealg = sensalg
+    )
 end
 
 
 forwarddiff = map(forwarddiffn) do n
     bfun, b_u0, b_p, brusselator_jac, brusselator_comp = makebrusselator!(PROBS, n)
     @elapsed auto_sen_l2(
-        bfun, b_u0, tspan, b_p, bt, (Rodas5()); diffalg = (ForwardDiff.gradient), tols...)
+        bfun, b_u0, tspan, b_p, bt, (Rodas5()); diffalg = (ForwardDiff.gradient), tols...
+    )
     t = @elapsed auto_sen_l2(
-        bfun, b_u0, tspan, b_p, bt, (Rodas5()); diffalg = (ForwardDiff.gradient), tols...)
+        bfun, b_u0, tspan, b_p, bt, (Rodas5()); diffalg = (ForwardDiff.gradient), tols...
+    )
     @show n, t
     t
 end
@@ -271,10 +292,14 @@ end
 
 numdiff = map(numdiffn) do n
     bfun, b_u0, b_p, brusselator_jac, brusselator_comp = makebrusselator!(PROBS, n)
-    @elapsed auto_sen_l2(bfun, b_u0, tspan, b_p, bt, (Rodas5());
-        diffalg = (FiniteDiff.finite_difference_gradient), tols...)
-    t = @elapsed auto_sen_l2(bfun, b_u0, tspan, b_p, bt, (Rodas5());
-        diffalg = (FiniteDiff.finite_difference_gradient), tols...)
+    @elapsed auto_sen_l2(
+        bfun, b_u0, tspan, b_p, bt, (Rodas5());
+        diffalg = (FiniteDiff.finite_difference_gradient), tols...
+    )
+    t = @elapsed auto_sen_l2(
+        bfun, b_u0, tspan, b_p, bt, (Rodas5());
+        diffalg = (FiniteDiff.finite_difference_gradient), tols...
+    )
     @show n, t
     t
 end
@@ -329,37 +354,57 @@ n_to_param(n) = 4n^2
 lw = 2
 ms = 0.5
 plt1 = plot(title = "Sensitivity Scaling on Brusselator");
-plot!(plt1, n_to_param.(forwarddiffn), forwarddiff, lab = "Forward-Mode DSAAD",
-    lw = lw, marksize = ms, linestyle = :auto, marker = :auto);
+plot!(
+    plt1, n_to_param.(forwarddiffn), forwarddiff, lab = "Forward-Mode DSAAD",
+    lw = lw, marksize = ms, linestyle = :auto, marker = :auto
+);
 #plot!(plt1, n_to_param.(reversediffn), reversediff, lab="Reverse-Mode DSAAD", lw=lw, marksize=ms, linestyle=:auto, marker=:auto);
 csadata_iq = [[csa_iq[j][i] for j in eachindex(csa_iq)] for i in eachindex(csa_iq[1])]
 csadata_g = [[csa_g[j][i] for j in eachindex(csa_g)] for i in eachindex(csa_g[1])]
-plot!(plt1, n_to_param.(csan), csadata_iq[1], lab = "Interpolating CASA user-Jacobian",
-    lw = lw, marksize = ms, linestyle = :auto, marker = :auto);
-plot!(plt1, n_to_param.(csan), csadata_iq[2], lab = "Interpolating CASA AD-Jacobian",
-    lw = lw, marksize = ms, linestyle = :auto, marker = :auto);
+plot!(
+    plt1, n_to_param.(csan), csadata_iq[1], lab = "Interpolating CASA user-Jacobian",
+    lw = lw, marksize = ms, linestyle = :auto, marker = :auto
+);
+plot!(
+    plt1, n_to_param.(csan), csadata_iq[2], lab = "Interpolating CASA AD-Jacobian",
+    lw = lw, marksize = ms, linestyle = :auto, marker = :auto
+);
 plot!(
     plt1, n_to_param.(csan), csadata_iq[3], lab = raw"Interpolating CASA AD-$v^{T}J$ seeding",
-    lw = lw, marksize = ms, linestyle = :auto, marker = :auto);
-plot!(plt1, n_to_param.(csan), csadata_iq[1 + 3], lab = "Quadrature CASA user-Jacobian",
-    lw = lw, marksize = ms, linestyle = :auto, marker = :auto);
-plot!(plt1, n_to_param.(csan), csadata_iq[2 + 3], lab = "Quadrature CASA AD-Jacobian",
-    lw = lw, marksize = ms, linestyle = :auto, marker = :auto);
+    lw = lw, marksize = ms, linestyle = :auto, marker = :auto
+);
+plot!(
+    plt1, n_to_param.(csan), csadata_iq[1 + 3], lab = "Quadrature CASA user-Jacobian",
+    lw = lw, marksize = ms, linestyle = :auto, marker = :auto
+);
+plot!(
+    plt1, n_to_param.(csan), csadata_iq[2 + 3], lab = "Quadrature CASA AD-Jacobian",
+    lw = lw, marksize = ms, linestyle = :auto, marker = :auto
+);
 plot!(
     plt1, n_to_param.(csan), csadata_iq[3 + 3], lab = raw"Quadrature CASA AD-$v^{T}J$ seeding",
-    lw = lw, marksize = ms, linestyle = :auto, marker = :auto);
-plot!(plt1, n_to_param.(csan), csadata_g[1], lab = "Gauss CASA AD-Jacobian",
-    lw = lw, marksize = ms, linestyle = :auto, marker = :auto);
+    lw = lw, marksize = ms, linestyle = :auto, marker = :auto
+);
+plot!(
+    plt1, n_to_param.(csan), csadata_g[1], lab = "Gauss CASA AD-Jacobian",
+    lw = lw, marksize = ms, linestyle = :auto, marker = :auto
+);
 plot!(
     plt1, n_to_param.(csan), csadata_g[2], lab = raw"Gauss CASA AD-$v^{T}J$ seeding",
-    lw = lw, marksize = ms, linestyle = :auto, marker = :auto);
-plot!(plt1, n_to_param.(csan), csadata_g[1 + 2], lab = "GaussKronrod CASA AD-Jacobian",
-    lw = lw, marksize = ms, linestyle = :auto, marker = :auto);
+    lw = lw, marksize = ms, linestyle = :auto, marker = :auto
+);
+plot!(
+    plt1, n_to_param.(csan), csadata_g[1 + 2], lab = "GaussKronrod CASA AD-Jacobian",
+    lw = lw, marksize = ms, linestyle = :auto, marker = :auto
+);
 plot!(
     plt1, n_to_param.(csan), csadata_g[2 + 2], lab = raw"GaussKronrod CASA AD-$v^{T}J$ seeding",
-    lw = lw, marksize = ms, linestyle = :auto, marker = :auto);
-plot!(plt1, n_to_param.(numdiffn), numdiff, lab = "Numerical Differentiation",
-    lw = lw, marksize = ms, linestyle = :auto, marker = :auto);
+    lw = lw, marksize = ms, linestyle = :auto, marker = :auto
+);
+plot!(
+    plt1, n_to_param.(numdiffn), numdiff, lab = "Numerical Differentiation",
+    lw = lw, marksize = ms, linestyle = :auto, marker = :auto
+);
 xaxis!(plt1, "Number of Parameters", :log10);
 yaxis!(plt1, "Runtime (s)", :log10);
 plot!(plt1, legend = :outertopleft, size = (1200, 600))
@@ -368,7 +413,7 @@ plot!(plt1, legend = :outertopleft, size = (1200, 600))
 bt = 0:0.1:1
 tspan = (0.0, 1.0)
 csan = vcat(2:10, 12, 15, 17)
-tols = (abstol = 1e-5, reltol = 1e-7)
+tols = (abstol = 1.0e-5, reltol = 1.0e-7)
 
 _adjoint_methods = ntuple(4) do ii
     Alg = (InterpolatingAdjoint, QuadratureAdjoint, GaussAdjoint, GaussKronrodAdjoint)[ii]
@@ -376,7 +421,7 @@ _adjoint_methods = ntuple(4) do ii
         advj1 = Alg(autodiff = true, autojacvec = EnzymeVJP()), # AD vJ (Enzyme)
         advj2 = Alg(autodiff = true, autojacvec = ReverseDiffVJP(false)), # AD vJ (ReverseDiff)
         advj3 = Alg(autodiff = true, autojacvec = ReverseDiffVJP(true)), # AD vJ (Compiled ReverseDiff)
-        advj4 = Alg(autodiff = true, autojacvec = SciMLSensitivity.MooncakeVJP()) # AD vJ (Mooncake)
+        advj4 = Alg(autodiff = true, autojacvec = SciMLSensitivity.MooncakeVJP()), # AD vJ (Mooncake)
     )
 end |> NamedTuple{(:interp, :quad, :gauss, :gausskronrod)}
 adjoint_methods = mapreduce(collect, vcat, _adjoint_methods)
@@ -412,64 +457,104 @@ end
 csacompare = [[csavjp[j][i] for j in eachindex(csavjp)] for i in eachindex(csavjp[1])]
 
 plt_interp = plot(title = "Brusselator interpolating adjoint VJP scaling");
-plot!(plt_interp, n_to_param.(csan), csadata_iq[2], lab = "AD-Jacobian",
-    lw = lw, marksize = ms, linestyle = :auto, marker = :auto);
-plot!(plt_interp, n_to_param.(csan), csacompare[1], lab = raw"EnzymeVJP",
-    lw = lw, marksize = ms, linestyle = :auto, marker = :auto);
-plot!(plt_interp, n_to_param.(csan), csacompare[2], lab = raw"ReverseDiffVJP",
-    lw = lw, marksize = ms, linestyle = :auto, marker = :auto);
-plot!(plt_interp, n_to_param.(csan), csacompare[3], lab = raw"Compiled ReverseDiffVJP",
-    lw = lw, marksize = ms, linestyle = :auto, marker = :auto);
-plot!(plt_interp, n_to_param.(csan), csacompare[4], lab = raw"MooncakeVJP",
-    lw = lw, marksize = ms, linestyle = :auto, marker = :auto);
+plot!(
+    plt_interp, n_to_param.(csan), csadata_iq[2], lab = "AD-Jacobian",
+    lw = lw, marksize = ms, linestyle = :auto, marker = :auto
+);
+plot!(
+    plt_interp, n_to_param.(csan), csacompare[1], lab = raw"EnzymeVJP",
+    lw = lw, marksize = ms, linestyle = :auto, marker = :auto
+);
+plot!(
+    plt_interp, n_to_param.(csan), csacompare[2], lab = raw"ReverseDiffVJP",
+    lw = lw, marksize = ms, linestyle = :auto, marker = :auto
+);
+plot!(
+    plt_interp, n_to_param.(csan), csacompare[3], lab = raw"Compiled ReverseDiffVJP",
+    lw = lw, marksize = ms, linestyle = :auto, marker = :auto
+);
+plot!(
+    plt_interp, n_to_param.(csan), csacompare[4], lab = raw"MooncakeVJP",
+    lw = lw, marksize = ms, linestyle = :auto, marker = :auto
+);
 xaxis!(plt_interp, "Number of Parameters", :log10);
 yaxis!(plt_interp, "Runtime (s)", :log10);
 plot!(plt_interp, legend = :outertopleft, size = (1200, 600))
 
 
 plt2 = plot(title = "Brusselator quadrature adjoint VJP scaling");
-plot!(plt2, n_to_param.(csan), csadata_iq[2 + 3], lab = "AD-Jacobian",
-    lw = lw, marksize = ms, linestyle = :auto, marker = :auto);
-plot!(plt2, n_to_param.(csan), csacompare[1 + 4], lab = raw"EnzymeVJP",
-    lw = lw, marksize = ms, linestyle = :auto, marker = :auto);
-plot!(plt2, n_to_param.(csan), csacompare[2 + 4], lab = raw"ReverseDiffVJP",
-    lw = lw, marksize = ms, linestyle = :auto, marker = :auto);
-plot!(plt2, n_to_param.(csan), csacompare[3 + 4], lab = raw"Compiled ReverseDiffVJP",
-    lw = lw, marksize = ms, linestyle = :auto, marker = :auto);
-plot!(plt2, n_to_param.(csan), csacompare[4 + 4], lab = raw"MooncakeVJP",
-    lw = lw, marksize = ms, linestyle = :auto, marker = :auto);
+plot!(
+    plt2, n_to_param.(csan), csadata_iq[2 + 3], lab = "AD-Jacobian",
+    lw = lw, marksize = ms, linestyle = :auto, marker = :auto
+);
+plot!(
+    plt2, n_to_param.(csan), csacompare[1 + 4], lab = raw"EnzymeVJP",
+    lw = lw, marksize = ms, linestyle = :auto, marker = :auto
+);
+plot!(
+    plt2, n_to_param.(csan), csacompare[2 + 4], lab = raw"ReverseDiffVJP",
+    lw = lw, marksize = ms, linestyle = :auto, marker = :auto
+);
+plot!(
+    plt2, n_to_param.(csan), csacompare[3 + 4], lab = raw"Compiled ReverseDiffVJP",
+    lw = lw, marksize = ms, linestyle = :auto, marker = :auto
+);
+plot!(
+    plt2, n_to_param.(csan), csacompare[4 + 4], lab = raw"MooncakeVJP",
+    lw = lw, marksize = ms, linestyle = :auto, marker = :auto
+);
 xaxis!(plt2, "Number of Parameters", :log10);
 yaxis!(plt2, "Runtime (s)", :log10);
 plot!(plt2, legend = :outertopleft, size = (1200, 600))
 
 
 plt_gauss = plot(title = "Brusselator Gauss adjoint VJP scaling");
-plot!(plt_gauss, n_to_param.(csan), csadata_g[1], lab = "AD-Jacobian",
-    lw = lw, marksize = ms, linestyle = :auto, marker = :auto);
-plot!(plt_gauss, n_to_param.(csan), csacompare[1 + 8], lab = raw"EnzymeVJP",
-    lw = lw, marksize = ms, linestyle = :auto, marker = :auto);
-plot!(plt_gauss, n_to_param.(csan), csacompare[2 + 8], lab = raw"ReverseDiffVJP",
-    lw = lw, marksize = ms, linestyle = :auto, marker = :auto);
-plot!(plt_gauss, n_to_param.(csan), csacompare[3 + 8], lab = raw"Compiled ReverseDiffVJP",
-    lw = lw, marksize = ms, linestyle = :auto, marker = :auto);
-plot!(plt_gauss, n_to_param.(csan), csacompare[4 + 8], lab = raw"MooncakeVJP",
-    lw = lw, marksize = ms, linestyle = :auto, marker = :auto);
+plot!(
+    plt_gauss, n_to_param.(csan), csadata_g[1], lab = "AD-Jacobian",
+    lw = lw, marksize = ms, linestyle = :auto, marker = :auto
+);
+plot!(
+    plt_gauss, n_to_param.(csan), csacompare[1 + 8], lab = raw"EnzymeVJP",
+    lw = lw, marksize = ms, linestyle = :auto, marker = :auto
+);
+plot!(
+    plt_gauss, n_to_param.(csan), csacompare[2 + 8], lab = raw"ReverseDiffVJP",
+    lw = lw, marksize = ms, linestyle = :auto, marker = :auto
+);
+plot!(
+    plt_gauss, n_to_param.(csan), csacompare[3 + 8], lab = raw"Compiled ReverseDiffVJP",
+    lw = lw, marksize = ms, linestyle = :auto, marker = :auto
+);
+plot!(
+    plt_gauss, n_to_param.(csan), csacompare[4 + 8], lab = raw"MooncakeVJP",
+    lw = lw, marksize = ms, linestyle = :auto, marker = :auto
+);
 xaxis!(plt_gauss, "Number of Parameters", :log10);
 yaxis!(plt_gauss, "Runtime (s)", :log10);
 plot!(plt_gauss, legend = :outertopleft, size = (1200, 600))
 
 
 plt_gk = plot(title = "Brusselator GaussKronrod adjoint VJP scaling");
-plot!(plt_gk, n_to_param.(csan), csadata_g[1 + 2], lab = "AD-Jacobian",
-    lw = lw, marksize = ms, linestyle = :auto, marker = :auto);
-plot!(plt_gk, n_to_param.(csan), csacompare[1 + 12], lab = raw"EnzymeVJP",
-    lw = lw, marksize = ms, linestyle = :auto, marker = :auto);
-plot!(plt_gk, n_to_param.(csan), csacompare[2 + 12], lab = raw"ReverseDiffVJP",
-    lw = lw, marksize = ms, linestyle = :auto, marker = :auto);
-plot!(plt_gk, n_to_param.(csan), csacompare[3 + 12], lab = raw"Compiled ReverseDiffVJP",
-    lw = lw, marksize = ms, linestyle = :auto, marker = :auto);
-plot!(plt_gk, n_to_param.(csan), csacompare[4 + 12], lab = raw"MooncakeVJP",
-    lw = lw, marksize = ms, linestyle = :auto, marker = :auto);
+plot!(
+    plt_gk, n_to_param.(csan), csadata_g[1 + 2], lab = "AD-Jacobian",
+    lw = lw, marksize = ms, linestyle = :auto, marker = :auto
+);
+plot!(
+    plt_gk, n_to_param.(csan), csacompare[1 + 12], lab = raw"EnzymeVJP",
+    lw = lw, marksize = ms, linestyle = :auto, marker = :auto
+);
+plot!(
+    plt_gk, n_to_param.(csan), csacompare[2 + 12], lab = raw"ReverseDiffVJP",
+    lw = lw, marksize = ms, linestyle = :auto, marker = :auto
+);
+plot!(
+    plt_gk, n_to_param.(csan), csacompare[3 + 12], lab = raw"Compiled ReverseDiffVJP",
+    lw = lw, marksize = ms, linestyle = :auto, marker = :auto
+);
+plot!(
+    plt_gk, n_to_param.(csan), csacompare[4 + 12], lab = raw"MooncakeVJP",
+    lw = lw, marksize = ms, linestyle = :auto, marker = :auto
+);
 xaxis!(plt_gk, "Number of Parameters", :log10);
 yaxis!(plt_gk, "Runtime (s)", :log10);
 plot!(plt_gk, legend = :outertopleft, size = (1200, 600))
@@ -478,14 +563,22 @@ plot!(plt_gk, legend = :outertopleft, size = (1200, 600))
 using Sundials
 
 sundials_configs = [
-    ("CVODES Dense EnzymeVJP", CVODE_BDF(),
-        SundialsAdjoint(autojacvec = EnzymeVJP())),
-    ("CVODES Dense Compiled ReverseDiffVJP", CVODE_BDF(),
-        SundialsAdjoint(autojacvec = ReverseDiffVJP(true))),
-    ("CVODES GMRES EnzymeVJP", CVODE_BDF(linear_solver = :GMRES),
-        SundialsAdjoint(autojacvec = EnzymeVJP())),
-    ("CVODES GMRES Compiled ReverseDiffVJP", CVODE_BDF(linear_solver = :GMRES),
-        SundialsAdjoint(autojacvec = ReverseDiffVJP(true))),
+    (
+        "CVODES Dense EnzymeVJP", CVODE_BDF(),
+        SundialsAdjoint(autojacvec = EnzymeVJP()),
+    ),
+    (
+        "CVODES Dense Compiled ReverseDiffVJP", CVODE_BDF(),
+        SundialsAdjoint(autojacvec = ReverseDiffVJP(true)),
+    ),
+    (
+        "CVODES GMRES EnzymeVJP", CVODE_BDF(linear_solver = :GMRES),
+        SundialsAdjoint(autojacvec = EnzymeVJP()),
+    ),
+    (
+        "CVODES GMRES Compiled ReverseDiffVJP", CVODE_BDF(linear_solver = :GMRES),
+        SundialsAdjoint(autojacvec = ReverseDiffVJP(true)),
+    ),
 ]
 
 
@@ -494,10 +587,12 @@ let n = first(csan)
     solver = Rodas5(autodiff = AutoFiniteDiff())
     gauss = GaussAdjoint(autodiff = true, autojacvec = EnzymeVJP())
     du0_ref, dp_ref = diffeq_sen_l2(
-        bfun, b_u0, tspan, b_p, bt, solver; sensalg = gauss, tols...)
+        bfun, b_u0, tspan, b_p, bt, solver; sensalg = gauss, tols...
+    )
     for (name, alg, sensealg) in sundials_configs
         du0, dp = diffeq_sen_l2(
-            bfun, b_u0, tspan, b_p, bt, alg; sensalg = sensealg, tols...)
+            bfun, b_u0, tspan, b_p, bt, alg; sensalg = sensealg, tols...
+        )
         err_du0 = norm(du0 - du0_ref) / norm(du0_ref)
         err_dp = norm(vec(dp) - vec(dp_ref)) / norm(vec(dp_ref))
         @show name, err_du0, err_dp
@@ -511,7 +606,8 @@ csa_sundials = map(csan) do n
         @info "Running $name"
         @time diffeq_sen_l2(bfun, b_u0, tspan, b_p, bt, alg; sensalg = sensealg, tols...)
         t = @elapsed diffeq_sen_l2(
-            bfun, b_u0, tspan, b_p, bt, alg; sensalg = sensealg, tols...)
+            bfun, b_u0, tspan, b_p, bt, alg; sensalg = sensealg, tols...
+        )
         return t
     end
     @show n, ts
@@ -519,22 +615,32 @@ csa_sundials = map(csan) do n
 end
 
 
-csadata_sundials = [[csa_sundials[j][i] for j in eachindex(csa_sundials)]
-                    for i in eachindex(csa_sundials[1])]
+csadata_sundials = [
+    [csa_sundials[j][i] for j in eachindex(csa_sundials)]
+        for i in eachindex(csa_sundials[1])
+]
 
 plt_sundials = plot(title = "Brusselator CVODES C adjoint vs native adjoints");
-plot!(plt_sundials, n_to_param.(csan), csadata_g[2],
+plot!(
+    plt_sundials, n_to_param.(csan), csadata_g[2],
     lab = raw"GaussAdjoint EnzymeVJP (Rodas5)",
-    lw = lw, marksize = ms, linestyle = :auto, marker = :auto);
-plot!(plt_sundials, n_to_param.(csan), csacompare[3 + 8],
+    lw = lw, marksize = ms, linestyle = :auto, marker = :auto
+);
+plot!(
+    plt_sundials, n_to_param.(csan), csacompare[3 + 8],
     lab = raw"GaussAdjoint Compiled ReverseDiffVJP (Rodas5)",
-    lw = lw, marksize = ms, linestyle = :auto, marker = :auto);
-plot!(plt_sundials, n_to_param.(csan), csacompare[1],
+    lw = lw, marksize = ms, linestyle = :auto, marker = :auto
+);
+plot!(
+    plt_sundials, n_to_param.(csan), csacompare[1],
     lab = raw"InterpolatingAdjoint EnzymeVJP (Rodas5)",
-    lw = lw, marksize = ms, linestyle = :auto, marker = :auto);
+    lw = lw, marksize = ms, linestyle = :auto, marker = :auto
+);
 for (i, (name, _, _)) in enumerate(sundials_configs)
-    plot!(plt_sundials, n_to_param.(csan), csadata_sundials[i], lab = name,
-        lw = lw, marksize = ms, linestyle = :auto, marker = :auto)
+    plot!(
+        plt_sundials, n_to_param.(csan), csadata_sundials[i], lab = name,
+        lw = lw, marksize = ms, linestyle = :auto, marker = :auto
+    )
 end
 xaxis!(plt_sundials, "Number of Parameters", :log10);
 yaxis!(plt_sundials, "Runtime (s)", :log10);
@@ -543,13 +649,17 @@ plot!(plt_sundials, legend = :outertopleft, size = (1200, 600))
 
 using LinearSolve
 
-function diffeq_sen_l2_dense(df, u0, tspan, p, t, alg;
-        abstol = 1e-5, reltol = 1e-7, sensalg, kwargs...)
+function diffeq_sen_l2_dense(
+        df, u0, tspan, p, t, alg;
+        abstol = 1.0e-5, reltol = 1.0e-7, sensalg, kwargs...
+    )
     prob = ODEProblem{true, SciMLBase.FullSpecialize}(df, u0, tspan, p)
     sol = solve(prob, alg, abstol = abstol, reltol = reltol, dense = true; kwargs...)
-    dg(out, u, p, t, i) = (out.=u .- 1.0)
-    adjoint_sensitivities(sol, alg; t, abstol = abstol, dgdu_discrete = dg,
-        reltol = reltol, sensealg = sensalg)
+    dg(out, u, p, t, i) = (out .= u .- 1.0)
+    return adjoint_sensitivities(
+        sol, alg; t, abstol = abstol, dgdu_discrete = dg,
+        reltol = reltol, sensealg = sensalg
+    )
 end
 
 gauss_enz = GaussAdjoint(autodiff = true, autojacvec = EnzymeVJP())
@@ -558,13 +668,19 @@ sundials_enz = SundialsAdjoint(autojacvec = EnzymeVJP())
 same_solver_configs = [
     ("CVODE_BDF Dense + SundialsAdjoint", CVODE_BDF(), sundials_enz, false),
     ("CVODE_BDF Dense + GaussAdjoint", CVODE_BDF(), gauss_enz, true),
-    ("CVODE_BDF GMRES + SundialsAdjoint",
-        CVODE_BDF(linear_solver = :GMRES), sundials_enz, false),
-    ("CVODE_BDF GMRES + GaussAdjoint",
-        CVODE_BDF(linear_solver = :GMRES), gauss_enz, true),
+    (
+        "CVODE_BDF GMRES + SundialsAdjoint",
+        CVODE_BDF(linear_solver = :GMRES), sundials_enz, false,
+    ),
+    (
+        "CVODE_BDF GMRES + GaussAdjoint",
+        CVODE_BDF(linear_solver = :GMRES), gauss_enz, true,
+    ),
     ("FBDF + GaussAdjoint", FBDF(autodiff = AutoFiniteDiff()), gauss_enz, true),
-    ("FBDF GMRES + GaussAdjoint",
-        FBDF(linsolve = KrylovJL_GMRES(), autodiff = AutoFiniteDiff()), gauss_enz, true),
+    (
+        "FBDF GMRES + GaussAdjoint",
+        FBDF(linsolve = KrylovJL_GMRES(), autodiff = AutoFiniteDiff()), gauss_enz, true,
+    ),
 ]
 
 function run_same_solver(bfun, b_u0, b_p, alg, sensealg, dense_forward)
@@ -578,7 +694,8 @@ let n = first(csan)
     bfun, b_u0, b_p, brusselator_jac, brusselator_comp = makebrusselator!(PROBS, n)
     solver = Rodas5(autodiff = AutoFiniteDiff())
     du0_ref, dp_ref = diffeq_sen_l2(
-        bfun, b_u0, tspan, b_p, bt, solver; sensalg = gauss_enz, tols...)
+        bfun, b_u0, tspan, b_p, bt, solver; sensalg = gauss_enz, tols...
+    )
     for (name, alg, sensealg, dense_forward) in same_solver_configs
         du0, dp = run_same_solver(bfun, b_u0, b_p, alg, sensealg, dense_forward)
         err_du0 = norm(du0 - du0_ref) / norm(du0_ref)
@@ -601,13 +718,17 @@ csa_same_solver = map(csan) do n
 end
 
 
-csadata_same_solver = [[csa_same_solver[j][i] for j in eachindex(csa_same_solver)]
-                       for i in eachindex(csa_same_solver[1])]
+csadata_same_solver = [
+    [csa_same_solver[j][i] for j in eachindex(csa_same_solver)]
+        for i in eachindex(csa_same_solver[1])
+]
 
 plt_same = plot(title = "Brusselator same-solver adjoint comparison (EnzymeVJP)");
 for (i, (name, _, _, _)) in enumerate(same_solver_configs)
-    plot!(plt_same, n_to_param.(csan), csadata_same_solver[i], lab = name,
-        lw = lw, marksize = ms, linestyle = :auto, marker = :auto)
+    plot!(
+        plt_same, n_to_param.(csan), csadata_same_solver[i], lab = name,
+        lw = lw, marksize = ms, linestyle = :auto, marker = :auto
+    )
 end
 xaxis!(plt_same, "Number of Parameters", :log10);
 yaxis!(plt_same, "Runtime (s)", :log10);
@@ -626,18 +747,24 @@ csa_accuracy = map(csan) do n
     prob = ODEProblem{true, SciMLBase.FullSpecialize}(bfun, b_u0, tspan, b_p)
     dg(out, u, p, t, i) = (out .= u .- 1.0)
 
-    ref_sol = solve(prob, CVODE_BDF(linear_solver = :GMRES),
-        abstol = 1e-12, reltol = 1e-12, dense = true)
+    ref_sol = solve(
+        prob, CVODE_BDF(linear_solver = :GMRES),
+        abstol = 1.0e-12, reltol = 1.0e-12, dense = true
+    )
     du0_ref, dp_ref = adjoint_sensitivities(
         ref_sol, CVODE_BDF(linear_solver = :GMRES); t = collect(bt),
-        dgdu_discrete = dg, abstol = 1e-12, reltol = 1e-12, sensealg = gauss_enz)
+        dgdu_discrete = dg, abstol = 1.0e-12, reltol = 1.0e-12, sensealg = gauss_enz
+    )
 
-    ref_sol2 = solve(prob, CVODE_BDF(linear_solver = :GMRES),
-        abstol = 1e-12, reltol = 1e-12, saveat = bt)
+    ref_sol2 = solve(
+        prob, CVODE_BDF(linear_solver = :GMRES),
+        abstol = 1.0e-12, reltol = 1.0e-12, saveat = bt
+    )
     du0_ref2, dp_ref2 = adjoint_sensitivities(
         ref_sol2, CVODE_BDF(linear_solver = :GMRES); t = collect(bt),
-        dgdu_discrete = dg, abstol = 1e-12, reltol = 1e-12,
-        sensealg = SundialsAdjoint(autojacvec = EnzymeVJP()))
+        dgdu_discrete = dg, abstol = 1.0e-12, reltol = 1.0e-12,
+        sensealg = SundialsAdjoint(autojacvec = EnzymeVJP())
+    )
     agreement = max(relerr(dp_ref2, dp_ref), relerr(du0_ref2, du0_ref))
 
     errs = map(accuracy_configs) do (name, alg, sensealg, dense_forward)
@@ -649,13 +776,17 @@ csa_accuracy = map(csan) do n
 end
 
 
-csadata_accuracy = [[csa_accuracy[j][i] for j in eachindex(csa_accuracy)]
-                    for i in eachindex(csa_accuracy[1])]
+csadata_accuracy = [
+    [csa_accuracy[j][i] for j in eachindex(csa_accuracy)]
+        for i in eachindex(csa_accuracy[1])
+]
 
 plt_acc = plot(title = "Brusselator adjoint gradient accuracy scaling");
 for (i, (name, _, _, _)) in enumerate(accuracy_configs)
-    plot!(plt_acc, n_to_param.(csan), csadata_accuracy[i], lab = name,
-        lw = lw, marksize = ms, linestyle = :auto, marker = :auto)
+    plot!(
+        plt_acc, n_to_param.(csan), csadata_accuracy[i], lab = name,
+        lw = lw, marksize = ms, linestyle = :auto, marker = :auto
+    )
 end
 xaxis!(plt_acc, "Number of Parameters", :log10);
 yaxis!(plt_acc, "Relative L2 error of dG/dp", :log10);
@@ -816,25 +947,26 @@ const PROJECT_DIR = @__DIR__
 function run_memory_benchmark(n::Int, method_setup::String)
     child_script = CHILD_PREAMBLE * """
 
-    n = $(n)
-    bfun, b_u0, b_p, brusselator_jac = makebrusselator(n)
+        n = $(n)
+        bfun, b_u0, b_p, brusselator_jac = makebrusselator(n)
 
-    GC.gc(); GC.gc()
-    rss_before = get_rss_mib()
+        GC.gc(); GC.gc()
+        rss_before = get_rss_mib()
 
-    """ * method_setup * """
+        """ * method_setup * """
 
-    GC.gc(); GC.gc()
-    rss_after = get_rss_mib()
+        GC.gc(); GC.gc()
+        rss_after = get_rss_mib()
 
-    println("BRUSSMEM_TIMING:", t)
-    println("BRUSSMEM_RSS_BEFORE:", rss_before)
-    println("BRUSSMEM_RSS_AFTER:", rss_after)
-    """
+        println("BRUSSMEM_TIMING:", t)
+        println("BRUSSMEM_RSS_BEFORE:", rss_before)
+        println("BRUSSMEM_RSS_AFTER:", rss_after)
+        """
 
     try
         output = read(
-            `$(Base.julia_cmd()) --project=$(PROJECT_DIR) -e $(child_script)`, String)
+            `$(Base.julia_cmd()) --project=$(PROJECT_DIR) -e $(child_script)`, String
+        )
         time_m = match(r"BRUSSMEM_TIMING:([\d.eE+-]+)", output)
         before_m = match(r"BRUSSMEM_RSS_BEFORE:([\d.eE+-]+)", output)
         after_m = match(r"BRUSSMEM_RSS_AFTER:([\d.eE+-]+)", output)
@@ -857,55 +989,73 @@ mem_sizes = [2, 4, 6, 8, 10, 12]
 
 
 forwarddiff_mem = map(mem_sizes) do n
-    result = run_memory_benchmark(n, """
-    auto_sen_l2(bfun, b_u0, tspan, b_p, bt, Rodas5();
-        diffalg = ForwardDiff.gradient, tols...)
-    t = @elapsed auto_sen_l2(bfun, b_u0, tspan, b_p, bt, Rodas5();
-        diffalg = ForwardDiff.gradient, tols...)
-    """)
+    result = run_memory_benchmark(
+        n, """
+        auto_sen_l2(bfun, b_u0, tspan, b_p, bt, Rodas5();
+            diffalg = ForwardDiff.gradient, tols...)
+        t = @elapsed auto_sen_l2(bfun, b_u0, tspan, b_p, bt, Rodas5();
+            diffalg = ForwardDiff.gradient, tols...)
+        """
+    )
     @show n, result
     result
 end
 
 
 numdiff_mem = map(mem_sizes) do n
-    result = run_memory_benchmark(n, """
-    auto_sen_l2(bfun, b_u0, tspan, b_p, bt, Rodas5();
-        diffalg = FiniteDiff.finite_difference_gradient, tols...)
-    t = @elapsed auto_sen_l2(bfun, b_u0, tspan, b_p, bt, Rodas5();
-        diffalg = FiniteDiff.finite_difference_gradient, tols...)
-    """)
+    result = run_memory_benchmark(
+        n, """
+        auto_sen_l2(bfun, b_u0, tspan, b_p, bt, Rodas5();
+            diffalg = FiniteDiff.finite_difference_gradient, tols...)
+        t = @elapsed auto_sen_l2(bfun, b_u0, tspan, b_p, bt, Rodas5();
+            diffalg = FiniteDiff.finite_difference_gradient, tols...)
+        """
+    )
     @show n, result
     result
 end
 
 
 adjoint_ad_configs = [
-    ("Interp user-Jacobian",
-     "InterpolatingAdjoint(autodiff = false, autojacvec = false)", true),
-    ("Interp AD-Jacobian",
-     "InterpolatingAdjoint(autodiff = true, autojacvec = false)", false),
-    ("Quad user-Jacobian",
-     "QuadratureAdjoint(autodiff = false, autojacvec = false)", true),
-    ("Quad AD-Jacobian",
-     "QuadratureAdjoint(autodiff = true, autojacvec = false)", false),
-    ("Gauss AD-Jacobian",
-     "GaussAdjoint(autodiff = true, autojacvec = false)", false),
-    ("GaussKronrod AD-Jacobian",
-     "GaussKronrodAdjoint(autodiff = true, autojacvec = false)", false),
+    (
+        "Interp user-Jacobian",
+        "InterpolatingAdjoint(autodiff = false, autojacvec = false)", true,
+    ),
+    (
+        "Interp AD-Jacobian",
+        "InterpolatingAdjoint(autodiff = true, autojacvec = false)", false,
+    ),
+    (
+        "Quad user-Jacobian",
+        "QuadratureAdjoint(autodiff = false, autojacvec = false)", true,
+    ),
+    (
+        "Quad AD-Jacobian",
+        "QuadratureAdjoint(autodiff = true, autojacvec = false)", false,
+    ),
+    (
+        "Gauss AD-Jacobian",
+        "GaussAdjoint(autodiff = true, autojacvec = false)", false,
+    ),
+    (
+        "GaussKronrod AD-Jacobian",
+        "GaussKronrodAdjoint(autodiff = true, autojacvec = false)", false,
+    ),
 ]
 
 adjoint_ad_mem = map(adjoint_ad_configs) do (name, sensalg_str, needs_jac)
     results = map(mem_sizes) do n
         f_expr = needs_jac ? "ODEFunction(bfun, jac = brusselator_jac)" : "bfun"
-        result = run_memory_benchmark(n, """
-        sensalg = $(sensalg_str)
-        f = $(f_expr)
-        solver = Rodas5(autodiff = AutoFiniteDiff())
-        diffeq_sen_l2(f, b_u0, tspan, b_p, bt, solver; sensalg = sensalg, tols...)
-        t = @elapsed diffeq_sen_l2(f, b_u0, tspan, b_p, bt, solver;
-            sensalg = sensalg, tols...)
-        """)
+        result = run_memory_benchmark(
+            n, """
+            sensalg = $(sensalg_str)
+            f = $(f_expr)
+            solver = Rodas5(autodiff = AutoFiniteDiff())
+            diffeq_sen_l2(f, b_u0, tspan, b_p, bt, solver; sensalg = sensalg, tols...)
+            t = @elapsed diffeq_sen_l2(f, b_u0, tspan, b_p, bt, solver;
+                sensalg = sensalg, tols...)
+            """
+        )
         @show name, n, result
         result
     end
@@ -916,16 +1066,22 @@ end
 mem_params = n_to_param.(mem_sizes)
 
 plt_mem1 = plot(title = "Brusselator Sensitivity Memory Scaling");
-plot!(plt_mem1, mem_params, [r.delta_mib for r in forwarddiff_mem],
+plot!(
+    plt_mem1, mem_params, [r.delta_mib for r in forwarddiff_mem],
     lab = "Forward-Mode DSAAD", lw = lw, marksize = ms,
-    linestyle = :auto, marker = :auto);
-plot!(plt_mem1, mem_params, [r.delta_mib for r in numdiff_mem],
+    linestyle = :auto, marker = :auto
+);
+plot!(
+    plt_mem1, mem_params, [r.delta_mib for r in numdiff_mem],
     lab = "Numerical Differentiation", lw = lw, marksize = ms,
-    linestyle = :auto, marker = :auto);
+    linestyle = :auto, marker = :auto
+);
 for entry in adjoint_ad_mem
-    plot!(plt_mem1, mem_params, [r.delta_mib for r in entry.results],
+    plot!(
+        plt_mem1, mem_params, [r.delta_mib for r in entry.results],
         lab = entry.name, lw = lw, marksize = ms,
-        linestyle = :auto, marker = :auto)
+        linestyle = :auto, marker = :auto
+    )
 end
 xaxis!(plt_mem1, "Number of Parameters", :log10);
 yaxis!(plt_mem1, "Memory (MiB)");
@@ -934,4 +1090,3 @@ plot!(plt_mem1, legend = :outertopleft, size = (1200, 600))
 
 using SciMLBenchmarks
 SciMLBenchmarks.bench_footer(WEAVE_ARGS[:folder], WEAVE_ARGS[:file])
-

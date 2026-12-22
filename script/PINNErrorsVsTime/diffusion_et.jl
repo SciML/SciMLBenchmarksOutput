@@ -1,4 +1,3 @@
-
 using NeuralPDE
 using Integrals
 using ModelingToolkit, Optimization, OptimizationOptimJL
@@ -37,18 +36,24 @@ function diffusion(strategy, minimizer, maxIters)
 
     eq = Dt(u(x, t)) - Dxx(u(x, t)) ~ -exp(-t) * (sin(pi * x) - pi^2 * sin(pi * x))
 
-    bcs = [u(x, 0) ~ sin(pi*x),
+    bcs = [
+        u(x, 0) ~ sin(pi * x),
         u(-1, t) ~ 0.0,
-        u(1, t) ~ 0.0]
+        u(1, t) ~ 0.0,
+    ]
 
-    domains = [x ∈ Interval(-1.0, 1.0),
-        t ∈ Interval(0.0, 1.0)]
+    domains = [
+        x ∈ Interval(-1.0, 1.0),
+        t ∈ Interval(0.0, 1.0),
+    ]
 
-    dx = 0.2;
+    dx = 0.2
     dt = 0.1
     xs,
-    ts = [infimum(domain.domain):(dx / 10):supremum(domain.domain)
-          for (dx, domain) in zip([dx, dt], domains)]
+        ts = [
+        infimum(domain.domain):(dx / 10):supremum(domain.domain)
+            for (dx, domain) in zip([dx, dt], domains)
+    ]
 
     indvars = [x, t]
     depvars = [u(x, t)]
@@ -72,7 +77,7 @@ function diffusion(strategy, minimizer, maxIters)
     cb_ = function (p, l)
         deltaT_s = time_ns() # Start a clock when the callback begins
         ctime = deltaT_s - startTime - timeCounter # Training time, without the error evaluations
-        push!(times, ctime / 1e9)
+        push!(times, ctime / 1.0e9)
         push!(losses, l)
         push!(error, loss_function_(p.u))
         timeCounter += time_ns() - deltaT_s # Sum all delays due to the error evaluations
@@ -105,16 +110,21 @@ named_strategies = [
     "GaussLegendre(n = 20)" => QuadratureTraining(quadrature_alg = GaussLegendre(n = 20)),
     "GridTraining([0.2, 0.1])" => GridTraining([0.2, 0.1]),
     "StochasticTraining" => StochasticTraining(400; bcs_points = 50),
-    "QuasiRandomTraining" => QuasiRandomTraining(400; bcs_points = 50)]
+    "QuasiRandomTraining" => QuasiRandomTraining(400; bcs_points = 50),
+]
 strategies_short_name = first.(named_strategies)
 strategies = last.(named_strategies)
 
-minimizers = [Optimisers.ADAM(0.001),
+minimizers = [
+    Optimisers.ADAM(0.001),
     #BFGS()]
-    LBFGS()]
+    LBFGS(),
+]
 
-minimizers_short_name = ["ADAM",
-    "LBFGS"]
+minimizers_short_name = [
+    "ADAM",
+    "LBFGS",
+]
 # "BFGS"]
 
 # Run models
@@ -139,16 +149,19 @@ for min in 1:length(minimizers) # minimizer
 end
 
 
-error = Plots.plot(yaxis = :log10, title = "Diffusion convergence ADAM/LBFGS",
-    ylabel = "log(error)", xlabel = "t", legend = :outerright)
+error = Plots.plot(
+    yaxis = :log10, title = "Diffusion convergence ADAM/LBFGS",
+    ylabel = "log(error)", xlabel = "t", legend = :outerright
+)
 for min in eachindex(minimizers), strat in eachindex(strategies)
     key = string(strat, min)
-    plot!(error, times[key], error_res[key],
-        label = string(strategies_short_name[strat], " + ", minimizers_short_name[min]))
+    plot!(
+        error, times[key], error_res[key],
+        label = string(strategies_short_name[strat], " + ", minimizers_short_name[min])
+    )
 end
 error
 
 
 using SciMLBenchmarks
 SciMLBenchmarks.bench_footer(WEAVE_ARGS[:folder], WEAVE_ARGS[:file])
-

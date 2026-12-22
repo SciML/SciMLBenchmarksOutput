@@ -1,4 +1,3 @@
-
 using MPI            # provides mpiexec()
 
 const WORKER = joinpath(@__DIR__, "run_solve.jl")
@@ -33,11 +32,12 @@ println("ranks |     N   |   nnz   | solver | pc     |  time (s)  |  residual  |
 println("------+---------+---------+--------+--------+------------+------------+---------")
 for r in rows
     ranks, N, nnz, solver, pc, t, res, rc = split(r, ',')
-    @printf("%5s | %7s | %7s | %-6s | %-6s | %10.4g | %10.2e | %s\n",
-            ranks, N, nnz, solver, pc, parse(Float64, t), parse(Float64, res), rc)
+    @printf(
+        "%5s | %7s | %7s | %-6s | %-6s | %10.4g | %10.2e | %s\n",
+        ranks, N, nnz, solver, pc, parse(Float64, t), parse(Float64, res), rc
+    )
 end
 
 
 using SciMLBenchmarks
 SciMLBenchmarks.bench_footer(WEAVE_ARGS[:folder], WEAVE_ARGS[:file])
-

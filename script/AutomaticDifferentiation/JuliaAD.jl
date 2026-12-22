@@ -1,4 +1,3 @@
-
 using DifferentiationInterface, DifferentiationInterfaceTest, DataFrames, DataFramesMeta
 using Chairmarks
 import Enzyme, Zygote, Mooncake
@@ -17,8 +16,8 @@ function paritytrig(x::AbstractVector{T}) where {T}
 end
 
 backends = [
-    AutoEnzyme(mode=Enzyme.Reverse),
-    AutoMooncake(config=nothing),
+    AutoEnzyme(mode = Enzyme.Reverse),
+    AutoMooncake(config = nothing),
     AutoZygote(),
 ];
 
@@ -27,19 +26,18 @@ scenarios = [
     Scenario{:gradient, :out}(paritytrig, rand(10_000)),
 ];
 
-data = DataFrame(benchmark_differentiation(backends, scenarios; logging=true));
+data = DataFrame(benchmark_differentiation(backends, scenarios; logging = true));
 
 table = PrettyTables.pretty_table(
     String,
     data;
-    backend=:markdown,
-    column_labels=names(data),
-    formatters=[PrettyTables.fmt__printf("%.1e")],
+    backend = :markdown,
+    column_labels = names(data),
+    formatters = [PrettyTables.fmt__printf("%.1e")],
 )
 
 Markdown.parse(table)
 
 
 using SciMLBenchmarks
-SciMLBenchmarks.bench_footer(WEAVE_ARGS[:folder],WEAVE_ARGS[:file])
-
+SciMLBenchmarks.bench_footer(WEAVE_ARGS[:folder], WEAVE_ARGS[:file])

@@ -1,25 +1,24 @@
-
 using OrdinaryDiffEq, DiffEqDevTools, Sundials, RecursiveArrayTools,
-      Plots, DASSL, DASKR
+    Plots, DASSL, DASKR
 using ModelingToolkit
 using ModelingToolkit: t_nounits as t, D_nounits as D
 using LinearAlgebra
 import ModelingToolkit: Symbolics, ForwardDiff
 
 
-const VT0 = 0.20
+const VT0 = 0.2
 const GAMMA_MOS = 0.035
 const PHI = 1.01
 const COX = 4.0e-12
-const CAPD = 0.40e-12
-const CAPS = 1.60e-12
+const CAPD = 0.4e-12
+const CAPS = 1.6e-12
 const VHIGH = 20.0
 const DELTAT_PULSE = 120.0e-9
 const T1_PULSE = 50.0e-9
 const T2_PULSE = 60.0e-9
 const T3_PULSE = 110.0e-9
 
-function qgate(vgb::T, vgs::T, vgd::T) where T <: Real
+function qgate(vgb::T, vgs::T, vgd::T) where {T <: Real}
     if (vgs - vgd) <= 0
         ugs = vgd; ugd = vgs
     else
@@ -42,14 +41,16 @@ function qgate(vgb::T, vgs::T, vgd::T) where T <: Real
         ugst = ugs - vte
         ugdt = ugd > vte ? ugd - vte : zero(T)
         denom = ugdt + ugst
-        denom = abs(denom) < 1e-30 ? T(1e-30) : denom
-        return COX * ((2 / 3) * (ugdt + ugst - (ugdt * ugst) / denom) +
-                       GAMMA_MOS * sqrt(phi_ubs))
+        denom = abs(denom) < 1.0e-30 ? T(1.0e-30) : denom
+        return COX * (
+            (2 / 3) * (ugdt + ugst - (ugdt * ugst) / denom) +
+                GAMMA_MOS * sqrt(phi_ubs)
+        )
     end
 end
 qgate(a, b, c) = qgate(promote(float(a), float(b), float(c))...)
 
-function qsrc(vgb::T, vgs::T, vgd::T) where T <: Real
+function qsrc(vgb::T, vgs::T, vgd::T) where {T <: Real}
     if (vgs - vgd) <= 0
         ugs = vgd; ugd = vgs
     else
@@ -67,13 +68,13 @@ function qsrc(vgb::T, vgs::T, vgd::T) where T <: Real
         ugst = ugs - vte
         ugdt = ugd >= vte ? ugd - vte : zero(T)
         denom = ugdt + ugst
-        denom = abs(denom) < 1e-30 ? T(1e-30) : denom
+        denom = abs(denom) < 1.0e-30 ? T(1.0e-30) : denom
         return -COX * (1 / 3) * (ugdt + ugst - (ugdt * ugst) / denom)
     end
 end
 qsrc(a, b, c) = qsrc(promote(float(a), float(b), float(c))...)
 
-function qdrain(vgb::T, vgs::T, vgd::T) where T <: Real
+function qdrain(vgb::T, vgs::T, vgd::T) where {T <: Real}
     if (vgs - vgd) <= 0
         ugs = vgd; ugd = vgs
     else
@@ -91,7 +92,7 @@ function qdrain(vgb::T, vgs::T, vgd::T) where T <: Real
         ugst = ugs - vte
         ugdt = ugd >= vte ? ugd - vte : zero(T)
         denom = ugdt + ugst
-        denom = abs(denom) < 1e-30 ? T(1e-30) : denom
+        denom = abs(denom) < 1.0e-30 ? T(1.0e-30) : denom
         return -COX * (1 / 3) * (ugdt + ugst - (ugdt * ugst) / denom)
     end
 end
@@ -103,11 +104,11 @@ function vin(t)
     if dummy < T1_PULSE
         return 0.0
     elseif dummy < T2_PULSE
-        return (dummy - T1_PULSE) * 0.10e9 * VHIGH
+        return (dummy - T1_PULSE) * 0.1e9 * VHIGH
     elseif dummy < T3_PULSE
         return VHIGH
     else
-        return (DELTAT_PULSE - dummy) * 0.10e9 * VHIGH
+        return (DELTAT_PULSE - dummy) * 0.1e9 * VHIGH
     end
 end
 
@@ -126,8 +127,8 @@ disc_times = sort(unique(filter(t -> 0.0 < t < tspan[2], disc_times)))
 
 function dvin(t_val)
     dummy = mod(t_val, DELTAT_PULSE)
-    dummy < T1_PULSE ? 0.0 : dummy < T2_PULSE ? 0.10e9 * VHIGH :
-    dummy < T3_PULSE ? 0.0 : -0.10e9 * VHIGH
+    return dummy < T1_PULSE ? 0.0 : dummy < T2_PULSE ? 0.1e9 * VHIGH :
+        dummy < T3_PULSE ? 0.0 : -0.1e9 * VHIGH
 end
 
 @register_symbolic qgate(vgb, vgs, vgd)
@@ -143,7 +144,8 @@ for (fn, dfn_prefix) in [(qgate, :dqgate), (qsrc, :dqsrc), (qdrain, :dqdrain)]
         @eval begin
             $dfn_name(vgb, vgs, vgd) = ForwardDiff.derivative(
                 x -> $fn(ntuple(j -> j == $i ? x : [vgb, vgs, vgd][j], 3)...),
-                Float64([vgb, vgs, vgd][$i]))
+                Float64([vgb, vgs, vgd][$i])
+            )
             @register_symbolic $dfn_name(vgb, vgs, vgd)
             @register_derivative $fn(vgb, vgs, vgd) $i $(Expr(:call, dfn_name, :vgb, :vgs, :vgd))
         end
@@ -154,14 +156,14 @@ end
 
 @variables begin
     YT1(t) = qgate(0.0, 0.0, 0.0)
-    YS(t)  = 0.0
+    YS(t) = 0.0
     YT2(t) = qsrc(0.0, 0.0, 0.0)
-    YD(t)  = 0.0
+    YD(t) = 0.0
     YT3(t) = qdrain(0.0, 0.0, 0.0)
-    U1(t)  = 0.0
-    U2(t)  = 0.0
-    U3(t)  = 0.0
-    II(t)  = 0.0
+    U1(t) = 0.0
+    U2(t) = 0.0
+    U3(t) = 0.0
+    II(t) = 0.0
 end
 
 eqs = [
@@ -170,9 +172,9 @@ eqs = [
     D(YD) + D(YT3) ~ 0,                                       # row 3 (differential)
     0 ~ -U1 + vin(t),                                          # row 4 (algebraic)
     0 ~ YT1 - qgate(U1, U1 - U2, U1 - U3),                   # row 5 (algebraic)
-    0 ~ YS  - CAPS * U2,                                       # row 6 (algebraic)
+    0 ~ YS - CAPS * U2,                                       # row 6 (algebraic)
     0 ~ YT2 - qsrc(U1, U1 - U2, U1 - U3),                    # row 7 (algebraic)
-    0 ~ YD  - CAPD * U3,                                       # row 8 (algebraic)
+    0 ~ YD - CAPD * U3,                                       # row 8 (algebraic)
     0 ~ YT3 - qdrain(U1, U1 - U2, U1 - U3),                  # row 9 (algebraic)
 ]
 
@@ -184,10 +186,14 @@ println("States: ", unknowns(sys))
 
 
 mtkprob = ODEProblem(sys, [], tspan)
-mtk_test = solve(mtkprob, Rodas5P(autodiff = AutoFiniteDiff()), abstol = 1e-4, reltol = 1e-4,
-                 tstops = disc_times, maxiters = Int(1e6), dt = 1e-15)
-println("Rodas5P on MTK-reduced system: retcode = $(mtk_test.retcode), ",
-        "steps = $(length(mtk_test.t)), final t = $(mtk_test.t[end])")
+mtk_test = solve(
+    mtkprob, Rodas5P(autodiff = AutoFiniteDiff()), abstol = 1.0e-4, reltol = 1.0e-4,
+    tstops = disc_times, maxiters = Int(1.0e6), dt = 1.0e-15
+)
+println(
+    "Rodas5P on MTK-reduced system: retcode = $(mtk_test.retcode), ",
+    "steps = $(length(mtk_test.t)), final t = $(mtk_test.t[end])"
+)
 
 
 function charge_pump_rhs!(du, u, p, t)
@@ -203,7 +209,7 @@ function charge_pump_rhs!(du, u, p, t)
     du[7] = y3 - qsrc(y6, y6 - y7, y6 - y8)
     du[8] = y4 - CAPD * y8
     du[9] = y5 - qdrain(y6, y6 - y7, y6 - y8)
-    nothing
+    return nothing
 end
 
 M = zeros(9, 9)
@@ -240,13 +246,15 @@ function charge_pump_dae!(out, du, u, p, t)
     out[7] = -(y3 - qsrc(y6, y6 - y7, y6 - y8))              # Y_T2 = Q_S(U_1, U_1-U_2, U_1-U_3)
     out[8] = -(y4 - CAPD * y8)                                 # Y_D = C_D · U_3
     out[9] = -(y5 - qdrain(y6, y6 - y7, y6 - y8))            # Y_T3 = Q_D(U_1, U_1-U_2, U_1-U_3)
-    nothing
+    return nothing
 end
 
 du0 = zeros(9)
 differential_vars = [true, true, true, true, true, false, false, false, false]
-daeprob = DAEProblem(charge_pump_dae!, du0, y0, tspan,
-                     differential_vars = differential_vars)
+daeprob = DAEProblem(
+    charge_pump_dae!, du0, y0, tspan,
+    differential_vars = differential_vars
+)
 
 
 dvin_left(t) = t <= 0 ? 0.0 : dvin(prevfloat(t, 4096))
@@ -260,6 +268,7 @@ function solve_U2(v)
         (mid == lo || mid == hi) && return mid
         g_src(mid, v) > 0 ? (hi = mid) : (lo = mid)
     end
+    return
 end
 
 function exact_u(t)
@@ -272,8 +281,10 @@ function exact_u(t)
     U3d = 4U2d
     dq = ForwardDiff.gradient(x -> qgate(x...), [v, v - U2, v - U3])
     I = -(dq[1] * vd + dq[2] * (vd - U2d) + dq[3] * (vd - U3d))
-    [qgate(v, v - U2, v - U3), CAPS * U2, qsrc(v, v - U2, v - U3),
-     CAPD * U3, qdrain(v, v - U2, v - U3), v, U2, U3, I]
+    return [
+        qgate(v, v - U2, v - U3), CAPS * U2, qsrc(v, v - U2, v - U3),
+        CAPD * U3, qdrain(v, v - U2, v - U3), v, U2, U3, I,
+    ]
 end
 
 exact_interp(ts::AbstractVector) = DiffEqArray([exact_u(ti) for ti in ts], ts)
@@ -283,7 +294,7 @@ t_grid = sort(unique([collect(range(tspan..., length = 24001)); disc_times]))
 exact_ref = TestSolution(t_grid, [exact_u(ti) for ti in t_grid], exact_interp)
 
 probs = [daeprob]
-refs  = [exact_ref]
+refs = [exact_ref]
 println("Exact reference sampled at $(length(t_grid)) points on [0, $(tspan[2])]")
 
 
@@ -295,51 +306,73 @@ u_end = exact_u(tspan[2])
 println("=== Exact solution vs IVP Test Set (GAMD) at t = 1.2e-6 ===")
 for i in 1:9
     rel_err = abs(y_ref[i]) > 0 ? abs(u_end[i] - y_ref[i]) / abs(y_ref[i]) : abs(u_end[i])
-    println("  y[$i]: exact = $(u_end[i]),  GAMD = $(y_ref[i]),  ",
-            abs(y_ref[i]) > 0 ? "rel_error" : "abs_error", " = $rel_err")
+    println(
+        "  y[$i]: exact = $(u_end[i]),  GAMD = $(y_ref[i]),  ",
+        abs(y_ref[i]) > 0 ? "rel_error" : "abs_error", " = $rel_err"
+    )
 end
 
 println("=== Current vs finite difference of -Y_T1 (h = 1e-15) ===")
-for ti in [55e-9, 115e-9, 1.2e-6]
-    fd = -(exact_u(ti)[1] - exact_u(ti - 1e-15)[1]) / 1e-15
+for ti in [55.0e-9, 115.0e-9, 1.2e-6]
+    fd = -(exact_u(ti)[1] - exact_u(ti - 1.0e-15)[1]) / 1.0e-15
     println("  t = $ti: I = $(exact_u(ti)[9]),  finite difference = $fd")
 end
 
-ida_sol = solve(daeprob, IDA(), abstol = 5e-4, reltol = 5e-4,
-                dt = 1e-15, tstops = disc_times, maxiters = Int(1e7))
+ida_sol = solve(
+    daeprob, IDA(), abstol = 5.0e-4, reltol = 5.0e-4,
+    dt = 1.0e-15, tstops = disc_times, maxiters = Int(1.0e7)
+)
 println("=== IDA (tol = 5e-4): retcode = $(ida_sol.retcode), steps = $(length(ida_sol.t)) ===")
 ida_err = [abs.(ida_sol.u[k] .- exact_u(ida_sol.t[k])) for k in eachindex(ida_sol.t)]
 for i in 1:9
     println("  y[$i]: max abs error = $(maximum(e[i] for e in ida_err)),  error at t_end = $(ida_err[end][i])")
 end
 k9 = argmax([e[9] for e in ida_err])
-println("  largest y[9] error at t = $(ida_sol.t[k9]) (phase $(mod(ida_sol.t[k9], DELTAT_PULSE) * 1e9) ns)")
+println("  largest y[9] error at t = $(ida_sol.t[k9]) (phase $(mod(ida_sol.t[k9], DELTAT_PULSE) * 1.0e9) ns)")
 
 
-p1 = plot(t_grid, [u[6] for u in exact_ref.u], title = "U₁ (node 1 potential)",
-          xlabel = "t [s]", ylabel = "V", legend = false)
-p2 = plot(t_grid, [u[7] for u in exact_ref.u], title = "U₂ (node 2 potential)",
-          xlabel = "t [s]", ylabel = "V", legend = false)
-p3 = plot(t_grid, [u[8] for u in exact_ref.u], title = "U₃ (node 3 potential)",
-          xlabel = "t [s]", ylabel = "V", legend = false)
-p4 = plot(t_grid, [u[9] for u in exact_ref.u], title = "I (current)",
-          xlabel = "t [s]", ylabel = "A", legend = false)
-plot(p1, p2, p3, p4, layout = (2, 2), size = (800, 600),
-     plot_title = "Charge Pump — Exact Solution")
+p1 = plot(
+    t_grid, [u[6] for u in exact_ref.u], title = "U₁ (node 1 potential)",
+    xlabel = "t [s]", ylabel = "V", legend = false
+)
+p2 = plot(
+    t_grid, [u[7] for u in exact_ref.u], title = "U₂ (node 2 potential)",
+    xlabel = "t [s]", ylabel = "V", legend = false
+)
+p3 = plot(
+    t_grid, [u[8] for u in exact_ref.u], title = "U₃ (node 3 potential)",
+    xlabel = "t [s]", ylabel = "V", legend = false
+)
+p4 = plot(
+    t_grid, [u[9] for u in exact_ref.u], title = "I (current)",
+    xlabel = "t [s]", ylabel = "A", legend = false
+)
+plot(
+    p1, p2, p3, p4, layout = (2, 2), size = (800, 600),
+    plot_title = "Charge Pump — Exact Solution"
+)
 
 
-plot(t_grid, [u[1] for u in exact_ref.u],
-     title = "Y_T1 (gate charge)",
-     xlabel = "t [s]", ylabel = "C", legend = false)
+plot(
+    t_grid, [u[1] for u in exact_ref.u],
+    title = "Y_T1 (gate charge)",
+    xlabel = "t [s]", ylabel = "C", legend = false
+)
 
 
 for tol in 1.0 ./ 10.0 .^ (1:3),
-    (name, alg, save_everystep) in [("IDA", IDA(), false), ("DASKR", DASKR.daskr(), false),
-                                    ("DASKR, save_everystep = true", DASKR.daskr(), true)]
-    sol = solve(daeprob, alg; abstol = tol, reltol = tol, save_everystep,
-                maxiters = Int(1e5), dt = 1e-15, tstops = disc_times)
-    println(rpad(name, 29), " tol = $tol: retcode = $(sol.retcode), t_final = $(sol.t[end]), ",
-            "saved points = $(length(sol.t)), final error in y[9] = $(abs(sol.u[end][9] - u_end[9]))")
+        (name, alg, save_everystep) in [
+            ("IDA", IDA(), false), ("DASKR", DASKR.daskr(), false),
+            ("DASKR, save_everystep = true", DASKR.daskr(), true),
+        ]
+    sol = solve(
+        daeprob, alg; abstol = tol, reltol = tol, save_everystep,
+        maxiters = Int(1.0e5), dt = 1.0e-15, tstops = disc_times
+    )
+    println(
+        rpad(name, 29), " tol = $tol: retcode = $(sol.retcode), t_final = $(sol.t[end]), ",
+        "saved points = $(length(sol.t)), final error in y[9] = $(abs(sol.u[end][9] - u_end[9]))"
+    )
 end
 
 
@@ -351,9 +384,11 @@ setups = [
     Dict(:prob_choice => 1, :alg => DASKR.daskr()),
 ]
 
-wp = WorkPrecisionSet(probs, abstols, reltols, setups;
-    save_everystep = false, appxsol = refs, maxiters = Int(1e5), numruns = 1,
-    names = ["IDA", "DASKR"], dt = 1e-15, tstops = disc_times)
+wp = WorkPrecisionSet(
+    probs, abstols, reltols, setups;
+    save_everystep = false, appxsol = refs, maxiters = Int(1.0e5), numruns = 1,
+    names = ["IDA", "DASKR"], dt = 1.0e-15, tstops = disc_times
+)
 plot(wp, title = "Charge Pump DAE — Loose Tolerances (Final Value)")
 
 
@@ -365,12 +400,13 @@ setups = [
     Dict(:prob_choice => 1, :alg => DASKR.daskr()),
 ]
 
-wp = WorkPrecisionSet(probs, abstols, reltols, setups; error_estimate = :l2,
-    appxsol = refs, maxiters = Int(1e5), numruns = 1,
-    names = ["IDA", "DASKR"], dt = 1e-15, tstops = disc_times)
+wp = WorkPrecisionSet(
+    probs, abstols, reltols, setups; error_estimate = :l2,
+    appxsol = refs, maxiters = Int(1.0e5), numruns = 1,
+    names = ["IDA", "DASKR"], dt = 1.0e-15, tstops = disc_times
+)
 plot(wp, title = "Charge Pump DAE — Loose Tolerances (L₂ Timeseries)")
 
 
 using SciMLBenchmarks
 SciMLBenchmarks.bench_footer(WEAVE_ARGS[:folder], WEAVE_ARGS[:file])
-

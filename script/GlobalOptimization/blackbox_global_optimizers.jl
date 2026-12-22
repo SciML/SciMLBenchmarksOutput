@@ -1,4 +1,3 @@
-
 using BlackBoxOptimizationBenchmarking, Plots, Optimization, Memoize, Statistics
 import ForwardDiff
 import BlackBoxOptimizationBenchmarking: Chain, BenchmarkSetup, BenchmarkResults,
@@ -22,8 +21,10 @@ function make_success_tracker(f_raw, f_opt, Δf)
     return tracked_f, t0, time_to_success
 end
 
-function solve_problem_timed(optimizer::BenchmarkSetup, tracked_f, D::Int, run_length::Int;
-    u0 = pinit(D))
+function solve_problem_timed(
+        optimizer::BenchmarkSetup, tracked_f, D::Int, run_length::Int;
+        u0 = pinit(D)
+    )
     method = optimizer.method
     optf = OptimizationFunction((u, _) -> tracked_f(u), AutoForwardDiff())
     if optimizer.isboxed
@@ -32,7 +33,7 @@ function solve_problem_timed(optimizer::BenchmarkSetup, tracked_f, D::Int, run_l
         prob = OptimizationProblem(optf, u0)
     end
     sol = Optimization.solve(prob, method; maxiters = run_length)
-    sol
+    return sol
 end
 
 function solve_problem_timed(m::Chain, tracked_f, D::Int, run_length::Int)
@@ -40,13 +41,13 @@ function solve_problem_timed(m::Chain, tracked_f, D::Int, run_length::Int)
     rl2 = run_length - rl1
     sol = solve_problem_timed(m.first, tracked_f, D, rl1)
     xinit = sol.u
-    sol = solve_problem_timed(m.second, tracked_f, D, rl2; u0 = xinit)
+    return sol = solve_problem_timed(m.second, tracked_f, D, rl2; u0 = xinit)
 end
 
 function benchmark_time_to_success(
-    optimizer::Union{Chain, BenchmarkSetup}, f::BBOBFunction;
-    Ntrials::Int = 20, dimension::Int = 3, Δf::Real = 1e-6, max_run_length::Int = 100_000
-)
+        optimizer::Union{Chain, BenchmarkSetup}, f::BBOBFunction;
+        Ntrials::Int = 20, dimension::Int = 3, Δf::Real = 1.0e-6, max_run_length::Int = 100_000
+    )
     times = Float64[]
     for i in 1:Ntrials
         tracked_f, t0_ref, tts_ref = make_success_tracker(f, f.f_opt, Δf)
@@ -66,13 +67,16 @@ benchmark_time_to_success(optimizer, f; kwargs...) =
     benchmark_time_to_success(BenchmarkSetup(optimizer), f; kwargs...)
 
 function benchmark_time_to_success(
-    optimizer::Union{Chain, BenchmarkSetup}, funcs::Vector{BBOBFunction};
-    Ntrials::Int = 20, dimension::Int = 3, Δf::Real = 1e-6, max_run_length::Int = 100_000
-)
+        optimizer::Union{Chain, BenchmarkSetup}, funcs::Vector{BBOBFunction};
+        Ntrials::Int = 20, dimension::Int = 3, Δf::Real = 1.0e-6, max_run_length::Int = 100_000
+    )
     all_times = Float64[]
     for f in funcs
-        append!(all_times, benchmark_time_to_success(
-            optimizer, f; Ntrials, dimension, Δf, max_run_length))
+        append!(
+            all_times, benchmark_time_to_success(
+                optimizer, f; Ntrials, dimension, Δf, max_run_length
+            )
+        )
     end
     return all_times
 end
@@ -86,8 +90,10 @@ function success_rate_cdf(all_times::Vector{Float64}, time_thresholds::AbstractV
 end
 
 
-chain = (t;
-    isboxed = false) -> Chain(
+chain = (
+    t;
+    isboxed = false
+) -> Chain(
     BenchmarkSetup(t, isboxed = isboxed),
     BenchmarkSetup(NelderMead(), isboxed = false),
     0.9
@@ -98,9 +104,11 @@ test_functions = BBOB.bbob_suite(Val(dimension))
 run_length = round.(Int, 10 .^ LinRange(1, 5, 30))
 
 @memoize run_bench(algo) = BBOB.benchmark(
-    setup[algo], test_functions, run_length, Ntrials = 40)
+    setup[algo], test_functions, run_length, Ntrials = 40
+)
 @memoize run_tts(algo) = benchmark_time_to_success(
-    setup[algo], test_functions, Ntrials = 40, dimension = dimension)
+    setup[algo], test_functions, Ntrials = 40, dimension = dimension
+)
 
 
 setup = Dict(
@@ -116,23 +124,24 @@ setup = Dict(
     "Optim.SAMIN" => chain(SAMIN(verbosity = 0), isboxed = true),
     "BBO_adaptive_de_rand_1_bin" => chain(BBO_adaptive_de_rand_1_bin(), isboxed = true),
     "BBO_adaptive_de_rand_1_bin_radiuslimited" => chain(
-        BBO_adaptive_de_rand_1_bin_radiuslimited(), isboxed = true), # same as BBO_adaptive_de_rand_1_bin
+        BBO_adaptive_de_rand_1_bin_radiuslimited(), isboxed = true
+    ), # same as BBO_adaptive_de_rand_1_bin
     "BBO_separable_nes" => chain(BBO_separable_nes(), isboxed = true),
     "BBO_de_rand_2_bin" => chain(BBO_de_rand_2_bin(), isboxed = true),
     #"BBO_xnes" => chain(BBO_xnes(), isboxed=true), # good but slow
     #"BBO_dxnes" => chain(BBO_dxnes(), isboxed=true),
     "OptimizationMetaheuristics.ECA" => chain(OptimizationMetaheuristics.ECA(), isboxed = true),
     #"OptimizationMetaheuristics.CGSA" => () -> chain(OptimizationMetaheuristics.CGSA(), isboxed=true), #give me strange results
-    "OptimizationMetaheuristics.DE" => chain(OptimizationMetaheuristics.DE(), isboxed=true),
-    "Optimisers.AdamW" => chain(Optimisers.AdamW(), isboxed=false),
-    "Optimisers.RMSProp" => chain(Optimisers.RMSProp(), isboxed=false),
+    "OptimizationMetaheuristics.DE" => chain(OptimizationMetaheuristics.DE(), isboxed = true),
+    "Optimisers.AdamW" => chain(Optimisers.AdamW(), isboxed = false),
+    "Optimisers.RMSProp" => chain(Optimisers.RMSProp(), isboxed = false),
     # SciPy global optimizers
-    "ScipyDifferentialEvolution" => chain(ScipyDifferentialEvolution(), isboxed=true),
+    "ScipyDifferentialEvolution" => chain(ScipyDifferentialEvolution(), isboxed = true),
     #"ScipyBasinhopping" => chain(ScipyBasinhopping(), isboxed=true),
     #"ScipyDualAnnealing" => chain(ScipyDualAnnealing(), isboxed=true), # taking long time
-    "ScipyShgo" => chain(ScipyShgo(), isboxed=true),
-    "ScipyDirect" => chain(ScipyDirect(), isboxed=true),
-    "ScipyBrute" => chain(ScipyBrute(), isboxed=true),
+    "ScipyShgo" => chain(ScipyShgo(), isboxed = true),
+    "ScipyDirect" => chain(ScipyDirect(), isboxed = true),
+    "ScipyBrute" => chain(ScipyBrute(), isboxed = true),
     # "NOMADOpt" => chain(NOMADOpt()), too much printing
     # "OptimizationPRIMA.UOBYQA()" => chain(OptimizationPRIMA.UOBYQA()), :StackOverflowError?
     # "OptimizationPRIMA.NEWUOA()" => OptimizationPRIMA.UOBYQA(),
@@ -148,7 +157,7 @@ setup = Dict(
 plot(b)
 
 
-Δf = 1e-6
+Δf = 1.0e-6
 # The BBOBFunction contour recipe is 2-D, so use the 2-D instance of F3 (Rastrigin).
 f = BBOB.bbob_suite(Val(2))[3]
 
@@ -159,8 +168,10 @@ sol = [BBOB.solve_problem(single_setup, f, 2, 5_000) for in in 1:10]
 
 p = plot(f, size = (600, 600), zoom = 1.5)
 for sol in sol
-    scatter!(sol.u[1:1], sol.u[2:2], label = "", c = "blue",
-        marker = :xcross, markersize = 5, markerstrokewidth = 0)
+    scatter!(
+        sol.u[1:1], sol.u[2:2], label = "", c = "blue",
+        marker = :xcross, markersize = 5, markerstrokewidth = 0
+    )
 end
 p
 
@@ -186,22 +197,28 @@ results
 
 
 # Define marker shapes and line styles for accessibility (colorblind-friendly)
-const MARKERS = [:circle, :diamond, :utriangle, :square, :star5, :dtriangle, :pentagon,
+const MARKERS = [
+    :circle, :diamond, :utriangle, :square, :star5, :dtriangle, :pentagon,
     :hexagon, :cross, :xcross, :rtriangle, :ltriangle, :star4, :star8, :heptagon, :octagon,
-    :vline, :hline, :+, :x]
+    :vline, :hline, :+, :x,
+]
 const LINESTYLES = [:solid, :dash, :dot, :dashdot, :dashdotdot]
 
 labels = collect(keys(setup))
 idx = sortperm([b.success_rate[end] for b in results], rev = true)
 
-p = plot(xscale = :log10, legend = :outerright,
-    size = (700, 350), margin = 10Plots.px, dpi = 200)
+p = plot(
+    xscale = :log10, legend = :outerright,
+    size = (700, 350), margin = 10Plots.px, dpi = 200
+)
 for (j, i) in enumerate(idx)
-    plot!(results[i], label = labels[i], showribbon = false,
-        lw = 2.5, xlim = (1, 1e5), x = :run_length,
+    plot!(
+        results[i], label = labels[i], showribbon = false,
+        lw = 2.5, xlim = (1, 1.0e5), x = :run_length,
         markershape = MARKERS[mod1(j, length(MARKERS))],
         linestyle = LINESTYLES[mod1(j, length(LINESTYLES))],
-        markersize = 4, markerstrokewidth = 0)
+        markersize = 4, markerstrokewidth = 0
+    )
 end
 p
 
@@ -224,14 +241,18 @@ time_thresholds = 10 .^ range(log10(t_lo), log10(t_hi), length = 50)
 cdfs = Dict(algo => success_rate_cdf(tts_results[algo], time_thresholds) for algo in labels)
 idx = sortperm([cdfs[l][end] for l in labels], rev = true)
 
-p = plot(xscale = :log10, legend = :outerright,
+p = plot(
+    xscale = :log10, legend = :outerright,
     size = (700, 350), margin = 10Plots.px, dpi = 200,
-    xlabel = "Wall time (s)", ylabel = "Success rate", ylim = (0, 1))
+    xlabel = "Wall time (s)", ylabel = "Success rate", ylim = (0, 1)
+)
 for (j, i) in enumerate(idx)
-    plot!(time_thresholds, cdfs[labels[i]], label = labels[i], lw = 2.5,
+    plot!(
+        time_thresholds, cdfs[labels[i]], label = labels[i], lw = 2.5,
         markershape = MARKERS[mod1(j, length(MARKERS))],
         linestyle = LINESTYLES[mod1(j, length(LINESTYLES))],
-        markersize = 4, markerstrokewidth = 0)
+        markersize = 4, markerstrokewidth = 0
+    )
 end
 p
 
@@ -255,12 +276,14 @@ p = heatmap(
 labels = collect(keys(setup))
 idx = sortperm([b.distance_to_minimizer[end] for b in results], rev = false)
 
-p = plot(xscale = :log10, legend = :outerright,
-    size = (900, 500), margin = 10Plots.px, ylim = (0, 5))
+p = plot(
+    xscale = :log10, legend = :outerright,
+    size = (900, 500), margin = 10Plots.px, ylim = (0, 5)
+)
 for (j, i) in enumerate(idx)
     plot!(
         results[i].run_length, results[i].distance_to_minimizer, label = labels[i],
-        showribbon = false, lw = 2, xlim = (1, 1e5),
+        showribbon = false, lw = 2, xlim = (1, 1.0e5),
         xlabel = "Iterations", ylabel = "Mean distance to minimum",
         markershape = MARKERS[mod1(j, length(MARKERS))],
         linestyle = LINESTYLES[mod1(j, length(LINESTYLES))],
@@ -283,4 +306,3 @@ bar(
 
 using SciMLBenchmarks
 SciMLBenchmarks.bench_footer(WEAVE_ARGS[:folder], WEAVE_ARGS[:file])
-

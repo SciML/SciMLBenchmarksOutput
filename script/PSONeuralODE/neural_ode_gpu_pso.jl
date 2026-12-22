@@ -1,4 +1,3 @@
-
 using Random; Random.seed!(0)
 using SimpleChains, StaticArrays, OrdinaryDiffEq, SciMLSensitivity
 using Optimization, OptimizationOptimisers, OptimizationOptimJL, Optimisers
@@ -337,4 +336,3 @@ fig
 
 using SciMLBenchmarks
 SciMLBenchmarks.bench_footer(WEAVE_ARGS[:folder], WEAVE_ARGS[:file])
-

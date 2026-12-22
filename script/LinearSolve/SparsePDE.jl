@@ -1,4 +1,3 @@
-
 using BenchmarkTools, Random, VectorizationBase
 using LinearAlgebra, SparseArrays, LinearSolve, Sparspak
 # PureUMFPACK backs PureUMFPACKFactorization via LinearSolvePureUMFPACKExt.
@@ -24,7 +23,7 @@ function lattice(n; Tv = Float64)
     d = fill(2 * one(Tv), n)
     d[1] = one(Tv)
     d[end] = one(Tv)
-    spdiagm(1 => -ones(Tv, n - 1), 0 => d, -1 => -ones(Tv, n - 1))
+    return spdiagm(1 => -ones(Tv, n - 1), 0 => d, -1 => -ones(Tv, n - 1))
 end
 
 lattice(L...; Tv = Float64) = lattice(L[1]; Tv) ⊕ lattice(L[2:end]...; Tv)
@@ -35,7 +34,7 @@ lattice(L...; Tv = Float64) = lattice(L[1]; Tv) ⊕ lattice(L[2:end]...; Tv)
 #
 function fdmatrix(N; dim = 2, Tv = Float64, δ = 1.0e-2)
     n = N^(1 / dim) |> ceil |> Int
-    lattice([n for i in 1:dim]...; Tv) + Tv(δ) * I
+    return lattice([n for i in 1:dim]...; Tv) + Tv(δ) * I
 end
 
 algs = [
@@ -45,7 +44,7 @@ algs = [
     PureUMFPACKFactorization(),
     SupernodalLUFactorization(),
     MKLPardisoFactorize(),
-    SparspakFactorization()
+    SparspakFactorization(),
     # ParUFactorization() is EXCLUDED: repeated ParU factorizations in one
     # process ratchet Julia's GC allocation accounting irreversibly (ParU's
     # METIS ordering allocates through the counted-malloc path; GC.gc(true)
@@ -82,10 +81,14 @@ function run_and_plot(dim; kmax = 12)
         u0 = rand(rng, n)
 
         for j in 1:length(algs)
-            bt = @belapsed solve(prob, $(algs[j])).u setup=(prob = LinearProblem(copy($A),
-                copy($b);
-                u0 = copy($u0),
-                alias = LinearAliasSpecifier(alias_A = true, alias_b = true)))
+            bt = @belapsed solve(prob, $(algs[j])).u setup = (
+                prob = LinearProblem(
+                    copy($A),
+                    copy($b);
+                    u0 = copy($u0),
+                    alias = LinearAliasSpecifier(alias_A = true, alias_b = true)
+                )
+            )
             push!(res[j], bt)
         end
     end
@@ -97,14 +100,17 @@ function run_and_plot(dim; kmax = 12)
         xscale = :log10,
         title = "Time for NxN  sparse LU Factorization $(dim)D",
         label = string(Symbol(parameterless_type(algs[1]))),
-        legend = :outertopright)
+        legend = :outertopright
+    )
 
     for i in 1:length(algs)
-        plot!(p, ns, res[i];
+        plot!(
+            p, ns, res[i];
             linecolor = cols[i],
-            label = "$(string(Symbol(parameterless_type(algs[i]))))")
+            label = "$(string(Symbol(parameterless_type(algs[i]))))"
+        )
     end
-    p
+    return p
 end
 
 
@@ -119,4 +125,3 @@ run_and_plot(3)
 
 using SciMLBenchmarks
 SciMLBenchmarks.bench_footer(WEAVE_ARGS[:folder], WEAVE_ARGS[:file])
-

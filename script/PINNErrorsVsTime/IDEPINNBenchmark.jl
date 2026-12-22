@@ -1,4 +1,3 @@
-
 using NeuralPDE, Lux, ModelingToolkit, Optimization, OptimizationOptimJL, DomainSets
 using OrdinaryDiffEq, Plots, BenchmarkTools
 using OrdinaryDiffEqRosenbrock: Rodas5
@@ -54,7 +53,7 @@ end
 
 function ide_ode!(du, u, p, τ)
     du[1] = u[2]
-    du[2] = -2 * u[2] - 5 * u[1]
+    return du[2] = -2 * u[2] - 5 * u[1]
 end
 
 prob_ode = ODEProblem(ide_ode!, [0.0, 1.0], (0.0, 2.0))
@@ -114,4 +113,3 @@ println("| ODE Rodas5 | $(round(t_ode_rodas, sigdigits = 2)) | $(round(l2_rodas,
 
 using SciMLBenchmarks
 SciMLBenchmarks.bench_footer(WEAVE_ARGS[:folder], WEAVE_ARGS[:file])
-

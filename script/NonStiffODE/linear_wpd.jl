@@ -1,8 +1,7 @@
-
 using OrdinaryDiffEq, OrdinaryDiffEqCore, Sundials, DiffEqDevTools, Plots,
-      ODEInterfaceDiffEq, LSODA
+    ODEInterfaceDiffEq, LSODA
 using OrdinaryDiffEqAdamsBashforthMoulton, OrdinaryDiffEqExtrapolation,
-      OrdinaryDiffEqHighOrderRK, OrdinaryDiffEqLowOrderRK, OrdinaryDiffEqVerner
+    OrdinaryDiffEqHighOrderRK, OrdinaryDiffEqLowOrderRK, OrdinaryDiffEqVerner
 using Polyester
 using SciMLLogging
 using Random
@@ -10,12 +9,12 @@ Random.seed!(123)
 gr()
 
 function f(du, u, p, t)
-    @inbounds for i in eachindex(u)
+    return @inbounds for i in eachindex(u)
         du[i] = 1.01 * u[i]
     end
 end
 function f_analytic(u₀, p, t)
-    u₀ * exp(1.01 * t)
+    return u₀ * exp(1.01 * t)
 end
 tspan = (0.0, 10.0)
 prob = ODEProblem(
@@ -69,9 +68,8 @@ for view in plot_views(report; lanes = (:dense_output,))
 end
 
 
-Base.Text(report_summary_markdown(report; error_floor = 1e-14))
+Base.Text(report_summary_markdown(report; error_floor = 1.0e-14))
 
 
 using SciMLBenchmarks
 SciMLBenchmarks.bench_footer(WEAVE_ARGS[:folder], WEAVE_ARGS[:file])
-

@@ -1,4 +1,3 @@
-
 using NeuralPDE
 using Integrals
 using ModelingToolkit, Optimization, OptimizationOptimJL
@@ -57,11 +56,13 @@ function allen_cahn(strategy, minimizer, maxIters)
     dx3 = x3width / x3MeshNum
     dx4 = x4width / x4MeshNum
 
-    domains = [t ∈ Interval(0.0, tmax),
+    domains = [
+        t ∈ Interval(0.0, tmax),
         x1 ∈ Interval(0.0, x1width),
         x2 ∈ Interval(0.0, x2width),
         x3 ∈ Interval(0.0, x3width),
-        x4 ∈ Interval(0.0, x4width)]
+        x4 ∈ Interval(0.0, x4width),
+    ]
 
     ts = 0.0:dt:tmax
     x1s = 0.0:dx1:x1width
@@ -71,11 +72,11 @@ function allen_cahn(strategy, minimizer, maxIters)
 
     # Operators
     Δu = Dxx1(u(t, x1, x2, x3, x4)) + Dxx2(u(t, x1, x2, x3, x4)) +
-         Dxx3(u(t, x1, x2, x3, x4)) + Dxx4(u(t, x1, x2, x3, x4)) # Laplacian
+        Dxx3(u(t, x1, x2, x3, x4)) + Dxx4(u(t, x1, x2, x3, x4)) # Laplacian
 
     # Equation
     eq = Dt(u(t, x1, x2, x3, x4)) - Δu - u(t, x1, x2, x3, x4) +
-         u(t, x1, x2, x3, x4) * u(t, x1, x2, x3, x4) * u(t, x1, x2, x3, x4) ~ 0  #ALLEN CAHN EQUATION
+        u(t, x1, x2, x3, x4) * u(t, x1, x2, x3, x4) * u(t, x1, x2, x3, x4) ~ 0  #ALLEN CAHN EQUATION
 
     initialCondition = 1 / (2 + 0.4 * (x1 * x1 + x2 * x2 + x3 * x3 + x4 * x4)) # see PNAS paper
 
@@ -107,7 +108,7 @@ function allen_cahn(strategy, minimizer, maxIters)
     cb_ = function (p, l)
         deltaT_s = time_ns() # Start a clock when the callback begins
         ctime = deltaT_s - startTime - timeCounter # Training time, without the error evaluations
-        push!(times, ctime / 1e9)
+        push!(times, ctime / 1.0e9)
         push!(losses, l)
         push!(error, loss_function_(p.u))
         timeCounter += time_ns() - deltaT_s # Sum all delays due to the error evaluations
@@ -118,8 +119,10 @@ function allen_cahn(strategy, minimizer, maxIters)
 
     @named pde_system = PDESystem(eq, bcs, domains, indvars, depvars)
 
-    discretization = NeuralPDE.PhysicsInformedNN(chain, strategy;
-        eval_points = 11)  # per variable; the default 100 is too many here
+    discretization = NeuralPDE.PhysicsInformedNN(
+        chain, strategy;
+        eval_points = 11
+    )  # per variable; the default 100 is too many here
     prob = to_gpu(discretize(pde_system, discretization; adtype = AutoZygote()))
     metadata = pinn_metadata(prob)
 
@@ -141,7 +144,8 @@ named_strategies = [
     "GaussLegendre(n = 6)" => QuadratureTraining(quadrature_alg = GaussLegendre(n = 6)),
     "GridTraining(0.2)" => GridTraining(0.2),
     "StochasticTraining" => StochasticTraining(400; bcs_points = 50),
-    "QuasiRandomTraining" => QuasiRandomTraining(400; bcs_points = 50)]
+    "QuasiRandomTraining" => QuasiRandomTraining(400; bcs_points = 50),
+]
 strategies_short_name = first.(named_strategies)
 strategies = last.(named_strategies)
 
@@ -169,16 +173,19 @@ for min in 1:length(minimizers) # minimizer
 end
 
 
-error = Plots.plot(xaxis = :log10, yaxis = :log10, title = "Allen Cahn convergence ADAM/BFGS",
-    ylabel = "log(error)", xlabel = "log(t)", legend = :outerright)
+error = Plots.plot(
+    xaxis = :log10, yaxis = :log10, title = "Allen Cahn convergence ADAM/BFGS",
+    ylabel = "log(error)", xlabel = "log(t)", legend = :outerright
+)
 for min in eachindex(minimizers), strat in eachindex(strategies)
     key = string(strat, min)
-    plot!(error, times[key], error_res[key],
-        label = string(strategies_short_name[strat], " + ", minimizers_short_name[min]))
+    plot!(
+        error, times[key], error_res[key],
+        label = string(strategies_short_name[strat], " + ", minimizers_short_name[min])
+    )
 end
 error
 
 
 using SciMLBenchmarks
 SciMLBenchmarks.bench_footer(WEAVE_ARGS[:folder], WEAVE_ARGS[:file])
-

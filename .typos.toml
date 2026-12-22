@@ -1,0 +1,46 @@
+[files]
+extend-exclude = [
+    "html",
+    "markdown",
+    "docs",
+    "dev",
+    "stable",
+    "v*",
+]
+
+[default.extend-words]
+Utkarsh = "Utkarsh"
+Comput = "Comput"
+Diffrax = "Diffrax"
+torchdiffeq = "torchdiffeq"
+GPUTsit5 = "GPUTsit5"
+GPUEM = "GPUEM"
+MPGOS = "MPGOS"
+CMAME = "CMAME"
+Tsitouras = "Tsitouras"
+ba = "ba"
+ded = "ded"
+Missings = "Missings"
+daa = "daa"
+Pase = "Pase"
+ede = "ede"
+afe = "afe"
+aded = "aded"
+strat = "strat"
+myu = "myu"
+ND = "ND"
+nd = "nd"
+ned = "ned"
+sitl = "sitl"
+IIF = "IIF"
+opf = "opf"
+OPF = "OPF"
+MEK = "MEK"
+MIS = "MIS"
+ein = "ein"
+pn = "pn"
+Pn = "Pn"
+dbe = "dbe"
+Ser = "Ser"
+Strang = "Strang"
+
