@@ -1,4 +1,3 @@
-
 using OrdinaryDiffEq, ODEInterfaceDiffEq, LSODA, Sundials, DiffEqDevTools, IRKGaussLegendre
 using OrdinaryDiffEqAdamsBashforthMoulton, OrdinaryDiffEqExtrapolation, OrdinaryDiffEqHighOrderRK, OrdinaryDiffEqLowOrderRK, OrdinaryDiffEqSDC
 using SciMLLogging
@@ -17,18 +16,22 @@ f = (du, u, p, t) -> begin
         for i in 1:7, j in 1:7
 
             if i != j
-                r = ((x[i]-x[j])^2 + (y[i] - y[j])^2)^(3/2)
-                du[14 + i] += j*(x[j] - x[i])/r
-                du[21 + i] += j*(y[j] - y[i])/r
+                r = ((x[i] - x[j])^2 + (y[i] - y[j])^2)^(3 / 2)
+                du[14 + i] += j * (x[j] - x[i]) / r
+                du[21 + i] += j * (y[j] - y[i]) / r
             end
         end
     end
 end
 
-prob = ODEProblem{true, SciMLBase.FullSpecialize}(f,
-    [3.0, 3.0, -1.0, -3.0, 2.0, -2.0, 2.0, 3.0, -3.0, 2.0, 0, 0,
-        -4.0, 4.0, 0, 0, 0, 0, 0, 1.75, -1.5, 0, 0, 0, -1.25, 1, 0, 0],
-    (0.0, 3.0))
+prob = ODEProblem{true, SciMLBase.FullSpecialize}(
+    f,
+    [
+        3.0, 3.0, -1.0, -3.0, 2.0, -2.0, 2.0, 3.0, -3.0, 2.0, 0, 0,
+        -4.0, 4.0, 0, 0, 0, 0, 0, 1.75, -1.5, 0, 0, 0, -1.25, 1, 0, 0,
+    ],
+    (0.0, 3.0)
+)
 
 abstols = 1.0 ./ 10.0 .^ (6:9)
 reltols = 1.0 ./ 10.0 .^ (3:6);
@@ -37,7 +40,7 @@ using Plots;
 gr()
 
 
-sol = solve(prob, Vern8(), abstol = 1/10^12, reltol = 1/10^10, maxiters = 1000000)
+sol = solve(prob, Vern8(), abstol = 1 / 10^12, reltol = 1 / 10^10, maxiters = 1000000)
 test_sol = TestSolution(sol);
 plot(sol)
 
@@ -73,9 +76,8 @@ for view in plot_views(report; lanes = (:dense_output,))
 end
 
 
-Base.Text(report_summary_markdown(report; error_floor = 1e-9))
+Base.Text(report_summary_markdown(report; error_floor = 1.0e-9))
 
 
 using SciMLBenchmarks
 SciMLBenchmarks.bench_footer(WEAVE_ARGS[:folder], WEAVE_ARGS[:file])
-

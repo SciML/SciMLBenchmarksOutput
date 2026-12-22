@@ -1,4 +1,3 @@
-
 using BenchmarkTools, Random
 using LinearAlgebra, SparseArrays, LinearSolve, Sparspak
 # PureUMFPACK backs PureUMFPACKFactorization via LinearSolvePureUMFPACKExt.
@@ -22,7 +21,7 @@ function lattice(n; Tv = Float64)
     d = fill(2 * one(Tv), n)
     d[1] = one(Tv)
     d[end] = one(Tv)
-    spdiagm(1 => -ones(Tv, n - 1), 0 => d, -1 => -ones(Tv, n - 1))
+    return spdiagm(1 => -ones(Tv, n - 1), 0 => d, -1 => -ones(Tv, n - 1))
 end
 
 lattice(L...; Tv = Float64) = lattice(L[1]; Tv) ⊕ lattice(L[2:end]...; Tv)
@@ -34,7 +33,7 @@ lattice(L...; Tv = Float64) = lattice(L[1]; Tv) ⊕ lattice(L[2:end]...; Tv)
 #
 function fdmatrix(N; dim = 2, Tv = Float64, δ = 1.0e-2)
     n = N^(1 / dim) |> ceil |> Int
-    lattice([n for i in 1:dim]...; Tv) + Tv(δ) * I
+    return lattice([n for i in 1:dim]...; Tv) + Tv(δ) * I
 end
 
 # `nothing` = LinearSolve's automatic default selection.
@@ -68,12 +67,12 @@ function bench_alg(A, b, alg)
     cache = mk()
     sol = solve!(cache)
     res = norm(A * sol.u - b) / norm(b)
-    if !(res < 1e-8)
+    if !(res < 1.0e-8)
         @warn "correctness gate failed — omitting from plot" alg res
         return (first = NaN, resolve = NaN)
     end
 
-    t_first = @belapsed solve!(c) setup=(c = $mk()) evals=1
+    t_first = @belapsed solve!(c) setup = (c = $mk()) evals = 1
     # `cache` is factorized above; repeated solve! reuses the factorization.
     t_resolve = @belapsed solve!($cache)
 
@@ -100,7 +99,7 @@ function sweep(dim; kmax = 12)
                 tfirst[i, j] = r.first
                 tresolve[i, j] = r.resolve
             catch e
-                @warn "$(name) failed at n=$(n)" exception=(e,)
+                @warn "$(name) failed at n=$(n)" exception = (e,)
             end
         end
     end
@@ -112,14 +111,17 @@ function plot_sweep(sizes, times, dim, phase)
         ylabel = "Time / s", xlabel = "N",
         yscale = :log10, xscale = :log10,
         title = "$(phase), $(dim)D FD matrix",
-        legend = :outertopright)
+        legend = :outertopright
+    )
     for j in 1:length(algs)
         mask = .!isnan.(times[:, j])
-        any(mask) && plot!(p, sizes[mask], times[mask, j];
+        any(mask) && plot!(
+            p, sizes[mask], times[mask, j];
             linecolor = cols[j], marker = :circle, markersize = 2,
-            label = algnames[j])
+            label = algnames[j]
+        )
     end
-    p
+    return p
 end
 
 
@@ -162,4 +164,3 @@ end
 
 using SciMLBenchmarks
 SciMLBenchmarks.bench_footer(WEAVE_ARGS[:folder], WEAVE_ARGS[:file])
-

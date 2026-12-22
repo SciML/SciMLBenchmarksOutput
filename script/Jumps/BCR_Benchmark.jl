@@ -1,4 +1,3 @@
-
 using BenchmarkTools, Catalyst, JumpProcesses, Plots, ReactionNetworkImporters, StableRNGs
 
 
@@ -39,4 +38,3 @@ bar(alg_names, collect(times); xlabel = "Algorithm", ylabel = "Median runtime (s
 
 using SciMLBenchmarks
 SciMLBenchmarks.bench_footer(WEAVE_ARGS[:folder], WEAVE_ARGS[:file])
-

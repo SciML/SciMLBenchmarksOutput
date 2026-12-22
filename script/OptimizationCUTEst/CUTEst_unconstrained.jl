@@ -1,4 +1,3 @@
-
 ENV["GKSwstype"] = "100"
 
 using CUTEst
@@ -9,8 +8,12 @@ using StatsBase: countmap
 using Statistics
 using Printf
 
-include(joinpath(isdefined(Main, :WEAVE_ARGS) ? WEAVE_ARGS[:folder] : @__DIR__,
-    "cutest_benchmark_utils.jl"))
+include(
+    joinpath(
+        isdefined(Main, :WEAVE_ARGS) ? WEAVE_ARGS[:folder] : @__DIR__,
+        "cutest_benchmark_utils.jl"
+    )
+)
 
 
 println("MAX_PROBLEMS_PER_CATEGORY = ", MAX_PROBLEMS_PER_CATEGORY)
@@ -64,12 +67,15 @@ unc_summary = summarize_results(unc_results)
 plot_solve_times(unc_results, "CUTEst unconstrained Optimization.jl solve time")
 plot_success_rates(unc_summary, "CUTEst unconstrained Optimization.jl success rate")
 plot_compile_times(unc_results, "CUTEst unconstrained Optimization.jl compile time")
-plot_performance_profile(unc_results,
-    "CUTEst unconstrained Optimization.jl performance profile")
-plot_work_precision(unc_results, "CUTEst unconstrained Optimization.jl work-precision";
-    metric = :grad_norm)
+plot_performance_profile(
+    unc_results,
+    "CUTEst unconstrained Optimization.jl performance profile"
+)
+plot_work_precision(
+    unc_results, "CUTEst unconstrained Optimization.jl work-precision";
+    metric = :grad_norm
+)
 
 
 using SciMLBenchmarks
 SciMLBenchmarks.bench_footer(WEAVE_ARGS[:folder], WEAVE_ARGS[:file])
-

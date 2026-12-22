@@ -1,4 +1,3 @@
-
 using MPI            # provides mpiexec()
 using Plots
 
@@ -19,13 +18,15 @@ function run_ranks(P; N, solver = "cg", pc = "none")
     out = read(addenv(cmd, "OMP_NUM_THREADS" => "1"), String)
     line = strip(last(filter(!isempty, split(out, '\n'))))
     fields = split(line, ',')
-    return (ranks = parse(Int, fields[1]),
-            N = parse(Int, fields[2]),
-            nnz = parse(Int, fields[3]),
-            time = parse(Float64, fields[6]),
-            residual = parse(Float64, fields[7]),
-            iters = parse(Int, fields[8]),
-            retcode = fields[9])
+    return (
+        ranks = parse(Int, fields[1]),
+        N = parse(Int, fields[2]),
+        nnz = parse(Int, fields[3]),
+        time = parse(Float64, fields[6]),
+        residual = parse(Float64, fields[7]),
+        iters = parse(Int, fields[8]),
+        retcode = fields[9],
+    )
 end
 
 
@@ -47,8 +48,10 @@ function report(results, N)
     println("ranks |  time (s)  | iters | speedup | efficiency | residual  | retcode")
     println("------+------------+-------+---------+------------+-----------+--------")
     for (r, s, e) in zip(results, speedup, efficiency)
-        @printf("%5d | %10.4g | %5d | %7.2f | %9.1f%% | %9.2e | %s\n",
-            r.ranks, r.time, r.iters, s, 100 * e, r.residual, r.retcode)
+        @printf(
+            "%5d | %10.4g | %5d | %7.2f | %9.1f%% | %9.2e | %s\n",
+            r.ranks, r.time, r.iters, s, 100 * e, r.residual, r.retcode
+        )
     end
     # Auditability annotations (informational, not failures):
     #  * iters spread: GAMG's aggregation is partition-dependent, so iteration
@@ -62,7 +65,7 @@ function report(results, N)
     if maximum(itset) - minimum(itset) > 0.25 * minimum(itset)
         @warn "GAMG iteration count varies >25% across ranks at N=$N" iters = itset
     end
-    if maximum(efficiency) > 1.10
+    if maximum(efficiency) > 1.1
         @warn "Superlinear efficiency at N=$N — cache/working-set regime, not a marketing number." efficiency
     end
     return speedup, efficiency
@@ -73,26 +76,33 @@ println()
 sp_large, eff_large = report(res_large, N_LARGE)
 
 
-p1 = plot(RANKS, sp_small;
+p1 = plot(
+    RANKS, sp_small;
     marker = :circle, label = "N = $(N_SMALL) (cache-artifact regime)",
     xlabel = "MPI ranks", ylabel = "speedup (T₁ / T_P)",
-    title = "Strong scaling: speedup", legend = :topleft)
-plot!(p1, RANKS, sp_large; marker = :diamond, linewidth = 2,
-    label = "N = $(N_LARGE)")
+    title = "Strong scaling: speedup", legend = :topleft
+)
+plot!(
+    p1, RANKS, sp_large; marker = :diamond, linewidth = 2,
+    label = "N = $(N_LARGE)"
+)
 plot!(p1, RANKS, RANKS; linestyle = :dash, color = :gray, label = "ideal (linear)")
 p1
 
 
-p2 = plot(RANKS, 100 .* eff_small;
+p2 = plot(
+    RANKS, 100 .* eff_small;
     marker = :circle, label = "N = $(N_SMALL) (cache-artifact regime)",
     xlabel = "MPI ranks", ylabel = "parallel efficiency (%)",
-    title = "Strong scaling: efficiency", legend = :topleft)
-plot!(p2, RANKS, 100 .* eff_large; marker = :diamond, linewidth = 2,
-    label = "N = $(N_LARGE)")
+    title = "Strong scaling: efficiency", legend = :topleft
+)
+plot!(
+    p2, RANKS, 100 .* eff_large; marker = :diamond, linewidth = 2,
+    label = "N = $(N_LARGE)"
+)
 hline!(p2, [100]; linestyle = :dash, color = :gray, label = "ideal (100%)")
 p2
 
 
 using SciMLBenchmarks
 SciMLBenchmarks.bench_footer(WEAVE_ARGS[:folder], WEAVE_ARGS[:file])
-

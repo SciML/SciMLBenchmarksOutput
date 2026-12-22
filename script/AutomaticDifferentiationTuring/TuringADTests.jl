@@ -1,4 +1,3 @@
-
 using DataFrames, Markdown, Plots, PrettyTables, Printf, Statistics
 
 include("turing_ad_models.jl")
@@ -103,7 +102,7 @@ df = DataFrame(
             gradient = measurement(model_name, backend).gradient,
             primal = measurement(model_name, backend).primal,
         )
-        for model_name in MODEL_NAMES, backend in BACKEND_NAMES
+            for model_name in MODEL_NAMES, backend in BACKEND_NAMES
     ][:]
 )
 first(df, 10)
@@ -144,7 +143,7 @@ end
 function primal_time(model_name)
     times = [
         measurement(model_name, backend).primal
-        for backend in BACKEND_NAMES if isfinite(measurement(model_name, backend).primal)
+            for backend in BACKEND_NAMES if isfinite(measurement(model_name, backend).primal)
     ]
     return isempty(times) ? NaN : minimum(times)
 end
@@ -176,10 +175,12 @@ statuses = ["ok", "wrong", "NaN", "error", "crash"]
 summary = DataFrame(
     "Backend" => BACKEND_NAMES,
     [
-        status => [count(
-            name -> measurement(name, backend).status == status, MODEL_NAMES
-        ) for backend in BACKEND_NAMES]
-        for status in statuses
+        status => [
+            count(
+                name -> measurement(name, backend).status == status, MODEL_NAMES
+            ) for backend in BACKEND_NAMES
+        ]
+            for status in statuses
     ]...,
 )
 Markdown.parse(
@@ -202,7 +203,7 @@ function ratio_to_forwarddiff(backend)
     shared = intersect(succeeded(backend), succeeded("ForwardDiff"))
     ratios = [
         measurement(name, backend).relative / measurement(name, "ForwardDiff").relative
-        for name in shared
+            for name in shared
     ]
     return length(shared), geomean(ratios)
 end
@@ -245,7 +246,7 @@ scaling
 
 relatives = [
     measurement(name, backend).relative
-    for backend in BACKEND_NAMES, name in MODEL_NAMES
+        for backend in BACKEND_NAMES, name in MODEL_NAMES
 ]
 heatmap(
     log10.(relatives);
@@ -277,4 +278,3 @@ Markdown.parse(
 
 using SciMLBenchmarks
 SciMLBenchmarks.bench_footer(WEAVE_ARGS[:folder], WEAVE_ARGS[:file])
-

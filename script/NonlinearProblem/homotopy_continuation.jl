@@ -1,4 +1,3 @@
-
 using NonlinearSolve, LinearAlgebra, BenchmarkTools, CairoMakie, PrettyTables
 
 BenchmarkTools.DEFAULT_PARAMETERS.seconds = 0.5;
@@ -23,16 +22,24 @@ uref_fold = [2.1038034027355366]
 us = range(-2.5, 2.5; length = 500)
 λs = @. (us^3 - 3us + 3) / 6
 fig = Figure(; size = (800, 500))
-ax = Axis(fig[1, 1]; xlabel = "λ", ylabel = "u",
-    title = "S-curve homotopy path: H(u, λ) = u³ - 3u - (-3 + 6λ) = 0")
+ax = Axis(
+    fig[1, 1]; xlabel = "λ", ylabel = "u",
+    title = "S-curve homotopy path: H(u, λ) = u³ - 3u - (-3 + 6λ) = 0"
+)
 lines!(ax, λs, us; linewidth = 3)
 vlines!(ax, [0.0, 1.0]; color = :gray, linestyle = :dash)
-scatter!(ax, [0.0], [-2.1038034027355366]; color = :blue, markersize = 16,
-    label = "start (λ=0)")
-scatter!(ax, [1.0], [2.1038034027355366]; color = :green, markersize = 16,
-    label = "target (λ=1)")
-scatter!(ax, [5 / 6, 1 / 6], [-1.0, 1.0]; color = :red, marker = :xcross,
-    markersize = 16, label = "folds")
+scatter!(
+    ax, [0.0], [-2.1038034027355366]; color = :blue, markersize = 16,
+    label = "start (λ=0)"
+)
+scatter!(
+    ax, [1.0], [2.1038034027355366]; color = :green, markersize = 16,
+    label = "target (λ=1)"
+)
+scatter!(
+    ax, [5 / 6, 1 / 6], [-1.0, 1.0]; color = :red, marker = :xcross,
+    markersize = 16, label = "folds"
+)
 axislegend(ax; position = :lt)
 fig
 
@@ -43,7 +50,7 @@ function h_cubic!(du, u, p, λ)
     CALLS[] += 1
     for i in 1:N_CUBIC
         du[i] = u[i] + 0.25 * (i > 1 ? u[i - 1] : 0.0) +
-                0.25 * (i < N_CUBIC ? u[i + 1] : 0.0) + λ * u[i]^3 - c_cubic[i]
+            0.25 * (i < N_CUBIC ? u[i + 1] : 0.0) + λ * u[i]^3 - c_cubic[i]
     end
     return nothing
 end
@@ -61,8 +68,10 @@ homotopy_solvers = [
     (; name = "HomotopySweep (default inner)", alg = HomotopySweep()),
     (; name = "HomotopySweep (NewtonRaphson)", alg = HomotopySweep(inner = NewtonRaphson())),
     (; name = "ArcLengthContinuation (secant)", alg = ArcLengthContinuation()),
-    (; name = "ArcLengthContinuation (tangent)",
-        alg = ArcLengthContinuation(predictor = :tangent)),
+    (;
+        name = "ArcLengthContinuation (tangent)",
+        alg = ArcLengthContinuation(predictor = :tangent),
+    ),
     (; name = "solve(prob) default", alg = nothing),
 ];
 
@@ -82,13 +91,15 @@ function run_solver(prob, alg, uref)
         sol = alg === nothing ? solve(prob) : solve(prob, alg)
     catch err
         Base.printstyled("[Warn] Solver threw $(typeof(err)).\n"; color = :red)
-        return (; retcode = "exception", success = false, correct = false,
-            calls = CALLS[], err = NaN, time = NaN)
+        return (;
+            retcode = "exception", success = false, correct = false,
+            calls = CALLS[], err = NaN, time = NaN,
+        )
     end
     calls = CALLS[]
     success = SciMLBase.successful_retcode(sol.retcode)
     err = norm(sol.u .- uref, Inf)
-    correct = success && err < 1e-6
+    correct = success && err < 1.0e-6
     time = alg === nothing ? (@belapsed solve($prob)) : (@belapsed solve($prob, $alg))
     return (; retcode = string(sol.retcode), success, correct, calls, err, time)
 end
@@ -104,61 +115,85 @@ function benchmark_case(hprob, dprob, uref)
     return results
 end
 
-fmt_time(t) = isnan(t) ? "—" : t < 1e-3 ? string(round(t * 1e6; digits = 1), " μs") :
-              string(round(t * 1e3; digits = 2), " ms")
+fmt_time(t) = isnan(t) ? "—" : t < 1.0e-3 ? string(round(t * 1.0e6; digits = 1), " μs") :
+    string(round(t * 1.0e3; digits = 2), " ms")
 fmt_err(e) = isnan(e) ? "—" : string(round(e; sigdigits = 3))
 
 function result_table(results)
-    data = permutedims(reduce(hcat,
-        [[r.name, r.kind, r.retcode, r.correct ? "yes" : "no", r.calls,
-             fmt_err(r.err), fmt_time(r.time)] for r in results]))
+    data = permutedims(
+        reduce(
+            hcat,
+            [
+                [
+                    r.name, r.kind, r.retcode, r.correct ? "yes" : "no", r.calls,
+                    fmt_err(r.err), fmt_time(r.time),
+                ] for r in results
+            ]
+        )
+    )
     io = IOBuffer()
     println(io, "```@raw html")
-    pretty_table(io, data; backend = :html, alignment = :c,
-        column_labels = ["Solver", "Kind", "Return Code", "Correct Root",
-            "Residual Calls", "‖u - u*‖∞", "Time"])
+    pretty_table(
+        io, data; backend = :html, alignment = :c,
+        column_labels = [
+            "Solver", "Kind", "Return Code", "Correct Root",
+            "Residual Calls", "‖u - u*‖∞", "Time",
+        ]
+    )
     println(io, "```")
     return Base.Text(String(take!(io)))
 end
 
 
-res_quad = benchmark_case(HomotopyProblem(h_quad, copy(u0_quad)),
-    NonlinearProblem(d_quad, copy(u0_quad)), uref_quad);
+res_quad = benchmark_case(
+    HomotopyProblem(h_quad, copy(u0_quad)),
+    NonlinearProblem(d_quad, copy(u0_quad)), uref_quad
+);
 
 
 result_table(res_quad)
 
 
-res_fold = benchmark_case(HomotopyProblem(h_fold, copy(u0_fold)),
-    NonlinearProblem(d_fold, copy(u0_fold)), uref_fold);
+res_fold = benchmark_case(
+    HomotopyProblem(h_fold, copy(u0_fold)),
+    NonlinearProblem(d_fold, copy(u0_fold)), uref_fold
+);
 
 
 result_table(res_fold)
 
 
-res_cubic_good = benchmark_case(HomotopyProblem{true}(h_cubic!, ones(N_CUBIC)),
-    NonlinearProblem{true}(d_cubic!, ones(N_CUBIC)), uref_cubic);
+res_cubic_good = benchmark_case(
+    HomotopyProblem{true}(h_cubic!, ones(N_CUBIC)),
+    NonlinearProblem{true}(d_cubic!, ones(N_CUBIC)), uref_cubic
+);
 
 
 result_table(res_cubic_good)
 
 
-res_cubic_bad = benchmark_case(HomotopyProblem{true}(h_cubic!, 10 .* ones(N_CUBIC)),
-    NonlinearProblem{true}(d_cubic!, 10 .* ones(N_CUBIC)), uref_cubic);
+res_cubic_bad = benchmark_case(
+    HomotopyProblem{true}(h_cubic!, 10 .* ones(N_CUBIC)),
+    NonlinearProblem{true}(d_cubic!, 10 .* ones(N_CUBIC)), uref_cubic
+);
 
 
 result_table(res_cubic_bad)
 
 
-res_ramp = benchmark_case(HomotopyProblem(h_ramp, copy(u0_ramp)),
-    NonlinearProblem(d_ramp, copy(u0_ramp)), uref_ramp);
+res_ramp = benchmark_case(
+    HomotopyProblem(h_ramp, copy(u0_ramp)),
+    NonlinearProblem(d_ramp, copy(u0_ramp)), uref_ramp
+);
 
 
 result_table(res_ramp)
 
 
-problem_names = ["Quadratic", "S-curve fold", "Cubic n=50 (good u₀)",
-    "Cubic n=50 (bad u₀)", "Hard ramp"]
+problem_names = [
+    "Quadratic", "S-curve fold", "Cubic n=50 (good u₀)",
+    "Cubic n=50 (bad u₀)", "Hard ramp",
+]
 all_results = [res_quad, res_fold, res_cubic_good, res_cubic_bad, res_ramp]
 solver_names = [r.name for r in all_results[1]]
 solver_kinds = [r.kind for r in all_results[1]]
@@ -182,18 +217,26 @@ fig = begin
 
     colors = cgrad(:tableau_20, nsolver; categorical = true)
     fig = Figure(; size = (1400, 700))
-    ax = Axis(fig[1, 1]; yscale = log10, ylabel = "Time (s), log scale",
+    ax = Axis(
+        fig[1, 1]; yscale = log10, ylabel = "Time (s), log scale",
         title = "Homotopy continuation vs direct solvers (missing bar = wrong/failed solve)",
-        xticks = (1:nprob, problem_names), xticklabelrotation = π / 12)
-    barplot!(ax, xs, ys; dodge = dodge, n_dodge = nsolver, color = colors[dodge],
-        strokewidth = 1, fillto = lo)
+        xticks = (1:nprob, problem_names), xticklabelrotation = π / 12
+    )
+    barplot!(
+        ax, xs, ys; dodge = dodge, n_dodge = nsolver, color = colors[dodge],
+        strokewidth = 1, fillto = lo
+    )
     ylims!(ax, lo, 10.0^ceil(log10(maximum(ys)) + 0.3))
 
     elements = [PolyElement(; polycolor = colors[i]) for i in 1:nsolver]
-    Legend(fig[1, 2], elements,
-        [n * (k == "homotopy" ? " [H]" : " [D]")
-         for (n, k) in zip(solver_names, solver_kinds)],
-        "Solver"; framevisible = true)
+    Legend(
+        fig[1, 2], elements,
+        [
+            n * (k == "homotopy" ? " [H]" : " [D]")
+                for (n, k) in zip(solver_names, solver_kinds)
+        ],
+        "Solver"; framevisible = true
+    )
     fig
 end
 
@@ -203,4 +246,3 @@ save("homotopy_summary.svg", fig)
 
 using SciMLBenchmarks
 SciMLBenchmarks.bench_footer(WEAVE_ARGS[:folder], WEAVE_ARGS[:file])
-

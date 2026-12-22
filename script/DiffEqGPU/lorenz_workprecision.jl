@@ -1,4 +1,3 @@
-
 # GRADSOLVE reads its UTF-8 CUDA templates with the locale encoding; CI runners default to ASCII,
 # and Python fixes its encoding when PythonCall starts it.
 ENV["LC_ALL"] = "C.UTF-8"
@@ -274,4 +273,3 @@ let T = Float64, n = 2^21, tol = 1.0e-7
     @printf("  endpoint download + matrix    %.3f ms\n", 1000t_download)
     @printf("  high-level solve total        %.3f ms\n", 1000t_highlevel)
 end
-

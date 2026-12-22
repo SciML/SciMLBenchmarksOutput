@@ -1,4 +1,3 @@
-
 using OrdinaryDiffEq, DiffEqDevTools, Sundials, Plots, ODEInterfaceDiffEq, LSODA
 using OrdinaryDiffEqBDF, OrdinaryDiffEqExtrapolation, OrdinaryDiffEqRosenbrock, OrdinaryDiffEqSDIRK
 using SciMLLogging
@@ -13,7 +12,7 @@ gr()
 function e5!(du, u, p, t)
     # E5 problem - exact translation from Fortran feval subroutine:
     # prod1=7.89D-10*y(1)
-    # prod2=1.1D7*y(1)*y(3)  
+    # prod2=1.1D7*y(1)*y(3)
     # prod3=1.13D9*y(2)*y(3)
     # prod4=1.13D3*y(4)
     # f(1)=-prod1-prod2
@@ -27,15 +26,15 @@ function e5!(du, u, p, t)
     prod4 = 1.13e3 * u[4]
 
     du[1] = -prod1 - prod2        # f(1)
-    du[2] = prod1 - prod3         # f(2) 
+    du[2] = prod1 - prod3         # f(2)
     du[4] = prod2 - prod4         # f(4)
-    du[3] = du[2] - du[4]         # f(3) = f(2) - f(4)
+    return du[3] = du[2] - du[4]         # f(3) = f(2) - f(4)
 end
 
 function e5(u, p, t)
     # E5 problem - exact translation from Fortran feval subroutine:
     # prod1=7.89D-10*y(1)
-    # prod2=1.1D7*y(1)*y(3)  
+    # prod2=1.1D7*y(1)*y(3)
     # prod3=1.13D9*y(2)*y(3)
     # prod4=1.13D3*y(4)
     # f(1)=-prod1-prod2
@@ -49,24 +48,24 @@ function e5(u, p, t)
     prod4 = 1.13e3 * u[4]
 
     du1 = -prod1 - prod2        # f(1)
-    du2 = prod1 - prod3         # f(2) 
+    du2 = prod1 - prod3         # f(2)
     du4 = prod2 - prod4         # f(4)
     du3 = du2 - du4         # f(3) = f(2) - f(4)
-    SA[du1, du2, du3, du4]
+    return SA[du1, du2, du3, du4]
 end
 
 # Initial conditions - system starts with all mass in species A
 u0 = [1.76e-3, 0.0, 0.0, 0.0]
 
 # Time span - long enough to see both fast and slow time scales
-tspan = (0.0, 1e10)
+tspan = (0.0, 1.0e10)
 
 prob = ODEProblem{true, SciMLBase.FullSpecialize}(e5!, u0, tspan)
 probstatic = ODEProblem{false}(e5, SVector{4}(u0), tspan)
 probbig = ODEProblem{true, SciMLBase.FullSpecialize}(e5!, big.(u0), big.(tspan))
 
 # Generate reference solution
-sol = solve(probbig, Rodas5P(), abstol = 1/10^60, reltol = 1/10^30)
+sol = solve(probbig, Rodas5P(), abstol = 1 / 10^60, reltol = 1 / 10^30)
 probs = [prob, probstatic]
 test_sol = [sol, sol]
 
@@ -75,8 +74,10 @@ reltols = 10.0 .^ -(6 .+ (1:2) ./ 4)
 
 
 ylabels = 10.0 .^ (-30:2:0)
-plot(sol, xscale = :log10, yscale = :log10, tspan = (1e-5, 1e10),
-    labels = ["A" "B" "C" "D"], yticks = ylabels)
+plot(
+    sol, xscale = :log10, yscale = :log10, tspan = (1.0e-5, 1.0e10),
+    labels = ["A" "B" "C" "D"], yticks = ylabels
+)
 
 
 profile = StiffODE(
@@ -87,7 +88,7 @@ profile = StiffODE(
     reference_ids = (:rodas5p, :fbdf),
     abstols = abstols,
     reltols = reltols,
-    maxiters = Int(1e5),
+    maxiters = Int(1.0e5),
     numruns = 10,
     timeout = 120.0,
 )
@@ -107,9 +108,8 @@ for view in plot_views(report; lanes = (:endpoint,))
 end
 
 
-Base.Text(report_summary_markdown(report; error_floor = 1e-13))
+Base.Text(report_summary_markdown(report; error_floor = 1.0e-13))
 
 
 using SciMLBenchmarks
 SciMLBenchmarks.bench_footer(WEAVE_ARGS[:folder], WEAVE_ARGS[:file])
-

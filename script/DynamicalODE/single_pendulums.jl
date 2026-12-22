@@ -1,4 +1,3 @@
-
 # Single pendulums shall be solved numerically.
 #
 using OrdinaryDiffEq, Elliptic, Printf, DiffEqPhysics, Statistics
@@ -8,7 +7,7 @@ using OrdinaryDiffEqSymplecticRK
 # the first half of `u` is the momentum and the second half is the position.
 sol2p(sol) = [sol.u[i][j] for i in 1:length(sol.u), j in 1:(length(sol.u[1]) ÷ 2)]
 function sol2q(sol)
-    [sol.u[i][j] for i in 1:length(sol.u), j in (length(sol.u[1]) ÷ 2 + 1):length(sol.u[1])]
+    return [sol.u[i][j] for i in 1:length(sol.u), j in (length(sol.u[1]) ÷ 2 + 1):length(sol.u[1])]
 end
 sol2tqp(sol) = (sol.t, sol2q(sol), sol2p(sol))
 
@@ -23,7 +22,7 @@ using Plots
 # Define the color list
 colorlist = [
     "#1f77b4", "#ff7f0e", "#2ca02c", "#d62728", "#9467bd",
-    "#8c564b", "#e377c2", "#7f7f7f", "#bcbd22", "#17becf"
+    "#8c564b", "#e377c2", "#7f7f7f", "#bcbd22", "#17becf",
 ]
 cc(k) = colorlist[mod1(k, length(colorlist))]
 
@@ -35,9 +34,11 @@ function plotsol(sol::ODESolution)
     p1 = plot(title = "Solution", xlabel = "t", grid = :on)
     for j in 1:d
         j_str = d > 1 ? "[$j]" : ""
-        plot!(p1, t, q[:, j], color = cc(2j-1), label = "q$(j_str)", linewidth = 1)
-        plot!(p1, t, p[:, j], color = cc(2j), label = "p$(j_str)",
-            linewidth = 1, linestyle = :dash)
+        plot!(p1, t, q[:, j], color = cc(2j - 1), label = "q$(j_str)", linewidth = 1)
+        plot!(
+            p1, t, p[:, j], color = cc(2j), label = "p$(j_str)",
+            linewidth = 1, linestyle = :dash
+        )
     end
     return p1
 end
@@ -50,8 +51,10 @@ function plotsol2(sol::ODESolution)
     p2 = plot(title = "Phase Space", xlabel = "q", ylabel = "p", grid = :on)
     for j in 1:d
         j_str = d > 1 ? "[$j]" : ""
-        plot!(p2, q[:, j], p[:, j], color = cc(j),
-            label = "(q$(j_str), p$(j_str))", linewidth = 1)
+        plot!(
+            p2, q[:, j], p[:, j], color = cc(j),
+            label = "(q$(j_str), p$(j_str))", linewidth = 1
+        )
     end
     return p2
 end
@@ -61,8 +64,10 @@ function plotenergy(H, sol::ODESolution)
     local t, q, p
     t, q, p = sol2tqp(sol)
     local energy = [H(p[i, :], q[i, :], nothing) for i in 1:size(q)[1]]
-    p3 = plot(t, energy, label = "energy", color = "red", linewidth = 1,
-        xlabel = "t", title = "Energy", grid = :on)
+    p3 = plot(
+        t, energy, label = "energy", color = "red", linewidth = 1,
+        xlabel = "t", title = "Energy", grid = :on
+    )
     stdenergy_str = @sprintf("%.3e", std(energy))
     title!("std(energy) = $stdenergy_str", fontsize = 10)
     return p3
@@ -75,8 +80,10 @@ function plotcomparison(k, sol::ODESolution)
     local y = sin.(q / 2)
     local y_exact = k * sn.(t .- t[1], k) # exact solution with q(t[1]) = 0, p(t[1]) = 2k
 
-    p4 = plot(t, y, label = "numerical", linewidth = 1, grid = :on,
-        xlabel = "t", ylabel = "y = sin(q(t)/2)", title = "Comparison")
+    p4 = plot(
+        t, y, label = "numerical", linewidth = 1, grid = :on,
+        xlabel = "t", ylabel = "y = sin(q(t)/2)", title = "Comparison"
+    )
     plot!(p4, t, y_exact, label = "exact", linewidth = 1, linestyle = :dash)
     error_str = @sprintf("%.3e", maximum(abs.(y - y_exact)))
     title!("max|y - y_exact| = $error_str", fontsize = 10)
@@ -92,7 +99,7 @@ function plotsolenergy(H, integrator, Δt, sol::ODESolution)
     p3 = plotenergy(H, sol)
 
     suptitle = "===== $integrator_str, Δt = $Δt ====="
-    plot(p1, p2, p3, layout = (3, 1), plot_title = suptitle, size = (900, 700))
+    return plot(p1, p2, p3, layout = (3, 1), plot_title = suptitle, size = (900, 700))
 end
 
 # Solve a single pendulum
@@ -120,7 +127,7 @@ function singlependulum(k, integrator, Δt; t0 = 0.0, t1 = 100.0)
     p4 = plotcomparison(k, sol)
 
     suptitle = "===== $integrator_str, Δt = $Δt ====="
-    plot(p1, p2, p3, p4, layout = (2, 2), plot_title = suptitle, size = (900, 700))
+    return plot(p1, p2, p3, p4, layout = (2, 2), plot_title = suptitle, size = (900, 700))
 end
 
 
@@ -164,7 +171,7 @@ SymplecticIntegrators = [
     KahanLi6(),
     McAte8(),
     KahanLi8(),
-    SofSpa10()
+    SofSpa10(),
 ]
 
 k = 0.999
@@ -207,15 +214,16 @@ for integrator in (SymplecticEuler(), VelocityVerlet(), McAte4(), McAte42())
         push!(p_errs, abs(p_end - 2k * Jacobi.cn(1.0, k^2)))
         push!(q_errs, abs(q_end - 2asin(k * sn(1.0, k))))
     end
-    p_orders = log2.(p_errs[1:end-1] ./ p_errs[2:end])
-    q_orders = log2.(q_errs[1:end-1] ./ q_errs[2:end])
+    p_orders = log2.(p_errs[1:(end - 1)] ./ p_errs[2:end])
+    q_orders = log2.(q_errs[1:(end - 1)] ./ q_errs[2:end])
     integrator_str = replace("$integrator", r"^[^.]*\." => "")
-    @printf("%-16s observed orders:  p = %s   q = %s\n", integrator_str,
+    @printf(
+        "%-16s observed orders:  p = %s   q = %s\n", integrator_str,
         join([@sprintf("%.2f", o) for o in p_orders], ", "),
-        join([@sprintf("%.2f", o) for o in q_orders], ", "))
+        join([@sprintf("%.2f", o) for o in q_orders], ", ")
+    )
 end
 
 
 using SciMLBenchmarks
 SciMLBenchmarks.bench_footer(WEAVE_ARGS[:folder], WEAVE_ARGS[:file])
-
