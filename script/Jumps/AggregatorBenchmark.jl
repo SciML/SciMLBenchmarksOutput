@@ -1,4 +1,3 @@
-
 using BenchmarkTools, JumpProcesses, Plots, Random, StableRNGs
 
 
@@ -48,4 +47,3 @@ benchmark_aggregators(channel_counts, algs, 1_000_000)
 
 using SciMLBenchmarks
 SciMLBenchmarks.bench_footer(WEAVE_ARGS[:folder], WEAVE_ARGS[:file])
-

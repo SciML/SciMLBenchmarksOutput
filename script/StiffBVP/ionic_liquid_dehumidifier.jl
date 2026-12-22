@@ -1,7 +1,6 @@
-
 using BoundaryValueDiffEq, BracketingNonlinearSolve, ODEInterface, DiffEqDevTools,
-      BenchmarkTools,
-      Interpolations, StaticArrays, CairoMakie
+    BenchmarkTools,
+    Interpolations, StaticArrays, CairoMakie
 
 
 function wp_verdict(wp; estimate = wp.error_estimate, margin = 1.2)
@@ -64,68 +63,118 @@ end
 
 
 solvers_all = [
-    (; pkg = :boundaryvaluediffeq,
+    (;
+        pkg = :boundaryvaluediffeq,
         type = :firk,
         name = "RadauIIa3",
-        solver = Dict(:alg => RadauIIa3(; nested_nlsolve = true), :dts=>1.0 ./
-                                                                        10.0 .^ (2:4))),
-    (; pkg = :boundaryvaluediffeq,
+        solver = Dict(
+            :alg => RadauIIa3(; nested_nlsolve = true), :dts => 1.0 ./
+                10.0 .^ (2:4)
+        ),
+    ),
+    (;
+        pkg = :boundaryvaluediffeq,
         type = :firk,
         name = "RadauIIa5",
-        solver = Dict(:alg => RadauIIa5(; nested_nlsolve = true), :dts=>1.0 ./
-                                                                        10.0 .^ (2:4))),
-    (; pkg = :boundaryvaluediffeq,
+        solver = Dict(
+            :alg => RadauIIa5(; nested_nlsolve = true), :dts => 1.0 ./
+                10.0 .^ (2:4)
+        ),
+    ),
+    (;
+        pkg = :boundaryvaluediffeq,
         type = :firk,
         name = "RadauIIa7",
-        solver = Dict(:alg => RadauIIa7(; nested_nlsolve = true), :dts=>1.0 ./
-                                                                        10.0 .^ (2:4))),
-    (; pkg = :boundaryvaluediffeq,
+        solver = Dict(
+            :alg => RadauIIa7(; nested_nlsolve = true), :dts => 1.0 ./
+                10.0 .^ (2:4)
+        ),
+    ),
+    (;
+        pkg = :boundaryvaluediffeq,
         type = :firk,
         name = "LobattoIIIa3",
-        solver = Dict(:alg => LobattoIIIa3(; nested_nlsolve = true), :dts=>1.0 ./
-                                                                           10.0 .^ (2:4))),
-    (; pkg = :boundaryvaluediffeq,
+        solver = Dict(
+            :alg => LobattoIIIa3(; nested_nlsolve = true), :dts => 1.0 ./
+                10.0 .^ (2:4)
+        ),
+    ),
+    (;
+        pkg = :boundaryvaluediffeq,
         type = :firk,
         name = "LobattoIIIa4",
-        solver = Dict(:alg => LobattoIIIa4(; nested_nlsolve = true), :dts=>1.0 ./
-                                                                           10.0 .^ (2:4))),
-    (; pkg = :boundaryvaluediffeq,
+        solver = Dict(
+            :alg => LobattoIIIa4(; nested_nlsolve = true), :dts => 1.0 ./
+                10.0 .^ (2:4)
+        ),
+    ),
+    (;
+        pkg = :boundaryvaluediffeq,
         type = :firk,
         name = "LobattoIIIa5",
-        solver = Dict(:alg => LobattoIIIa5(; nested_nlsolve = true), :dts=>1.0 ./
-                                                                           10.0 .^ (2:4))),
-    (; pkg = :boundaryvaluediffeq,
+        solver = Dict(
+            :alg => LobattoIIIa5(; nested_nlsolve = true), :dts => 1.0 ./
+                10.0 .^ (2:4)
+        ),
+    ),
+    (;
+        pkg = :boundaryvaluediffeq,
         type = :firk,
         name = "LobattoIIIb3",
-        solver = Dict(:alg => LobattoIIIb3(; nested_nlsolve = true), :dts=>1.0 ./
-                                                                           10.0 .^ (2:4))),
-    (; pkg = :boundaryvaluediffeq,
+        solver = Dict(
+            :alg => LobattoIIIb3(; nested_nlsolve = true), :dts => 1.0 ./
+                10.0 .^ (2:4)
+        ),
+    ),
+    (;
+        pkg = :boundaryvaluediffeq,
         type = :firk,
         name = "LobattoIIIb4",
-        solver = Dict(:alg => LobattoIIIb4(; nested_nlsolve = true), :dts=>1.0 ./
-                                                                           10.0 .^ (2:4))),
-    (; pkg = :boundaryvaluediffeq,
+        solver = Dict(
+            :alg => LobattoIIIb4(; nested_nlsolve = true), :dts => 1.0 ./
+                10.0 .^ (2:4)
+        ),
+    ),
+    (;
+        pkg = :boundaryvaluediffeq,
         type = :firk,
         name = "LobattoIIIb5",
-        solver = Dict(:alg => LobattoIIIb5(; nested_nlsolve = true), :dts=>1.0 ./
-                                                                           10.0 .^ (2:4))),
-    (; pkg = :boundaryvaluediffeq,
+        solver = Dict(
+            :alg => LobattoIIIb5(; nested_nlsolve = true), :dts => 1.0 ./
+                10.0 .^ (2:4)
+        ),
+    ),
+    (;
+        pkg = :boundaryvaluediffeq,
         type = :firk,
         name = "LobattoIIIc3",
-        solver = Dict(:alg => LobattoIIIc3(; nested_nlsolve = true), :dts=>1.0 ./
-                                                                           10.0 .^ (2:4))),
-    (; pkg = :boundaryvaluediffeq,
+        solver = Dict(
+            :alg => LobattoIIIc3(; nested_nlsolve = true), :dts => 1.0 ./
+                10.0 .^ (2:4)
+        ),
+    ),
+    (;
+        pkg = :boundaryvaluediffeq,
         type = :firk,
         name = "LobattoIIIc4",
-        solver = Dict(:alg => LobattoIIIc4(; nested_nlsolve = true), :dts=>1.0 ./
-                                                                           10.0 .^ (2:4))),
-    (; pkg = :boundaryvaluediffeq,
+        solver = Dict(
+            :alg => LobattoIIIc4(; nested_nlsolve = true), :dts => 1.0 ./
+                10.0 .^ (2:4)
+        ),
+    ),
+    (;
+        pkg = :boundaryvaluediffeq,
         type = :firk,
         name = "LobattoIIIc5",
-        solver = Dict(:alg => LobattoIIIc5(; nested_nlsolve = true), :dts=>1.0 ./
-                                                                           10.0 .^ (2:4))),
-    (; pkg = :wrapper, type = :general, name = "COLNEW",
-        solver = Dict(:alg => COLNEW(), :dts=>1.0 ./ 10.0 .^ (2:4)))
+        solver = Dict(
+            :alg => LobattoIIIc5(; nested_nlsolve = true), :dts => 1.0 ./
+                10.0 .^ (2:4)
+        ),
+    ),
+    (;
+        pkg = :wrapper, type = :general, name = "COLNEW",
+        solver = Dict(:alg => COLNEW(), :dts => 1.0 ./ 10.0 .^ (2:4)),
+    ),
 ];
 
 
@@ -133,8 +182,10 @@ abstols = 1.0 ./ 10.0 .^ (1:3)
 reltols = 1.0 ./ 10.0 .^ (1:3);
 
 
-iᵥ_ₛₐₜ(T) = 10^(6.697227966814859 - 273.8702703951898 /
-                                    (T + 642.1729733423742))
+iᵥ_ₛₐₜ(T) = 10^(
+    6.697227966814859 - 273.8702703951898 /
+        (T + 642.1729733423742)
+)
 
 begin
     "Properties Interpolations and Extrapolations"
@@ -143,12 +194,14 @@ begin
     const ξⁿᵒᵈᵉˢ_2 = @SVector[x * 0.01 for x in [0.0, 50.0, 70.0, 80.0, 85.0, 90.0, 95.0]]
     const nodes = (Tⁿᵒᵈᵉˢ, ξⁿᵒᵈᵉˢ_2)
 
-    const Δh_data = @SMatrix[0.0 -58000.0 -75000.0 -74000.0 -68000.0 -55000.0 -34000.0
-                             0.0 -57000.0 -72000.0 -72000.0 -67000.0 -54000.0 -33000.0
-                             0.0 -52000.0 -67000.0 -67000.0 -62000.0 -51000.0 -31000.0
-                             0.0 -48000.0 -62000.0 -64000.0 -59000.0 -49000.0 -30000.0]
+    const Δh_data = @SMatrix[
+        0.0 -58000.0 -75000.0 -74000.0 -68000.0 -55000.0 -34000.0
+        0.0 -57000.0 -72000.0 -72000.0 -67000.0 -54000.0 -33000.0
+        0.0 -52000.0 -67000.0 -67000.0 -62000.0 -51000.0 -31000.0
+        0.0 -48000.0 -62000.0 -64000.0 -59000.0 -49000.0 -30000.0
+    ]
     # # ================== Interpolation and Extrapolation P_ν ==================
-    const a0_p = 12.10
+    const a0_p = 12.1
     const a1_p = -28.01
     const a2_p = 50.34
     const a3_p = -24.63
@@ -162,9 +215,9 @@ begin
         B = b0_p + b1_p * ξ + b2_p * ξ^2 + b3_p * ξ^3
         return 10^(A - B / T) * 100.0
     end
-    # ================== Interpolation and Extrapolation cp ====================  
+    # ================== Interpolation and Extrapolation cp ====================
     function _cpₛₒₗ(T, ξ)
-        return ((0.00476 * T - 4.01) * ξ + 4.21) * 1e3
+        return ((0.00476 * T - 4.01) * ξ + 4.21) * 1.0e3
     end
 
     @inline function _Δh(T, ξ)
@@ -181,8 +234,10 @@ begin
 
     # ================== Find T given i_sol and ξ ====================
     # Function to find the root, given i_sol and ξ
-    @inline function calculate_T_sol(iᵛₛₒₗ, ξ; T_lower = -150.0 + 273.15, T_upper = 95.0 +
-                                                                                    273.15)
+    @inline function calculate_T_sol(
+            iᵛₛₒₗ, ξ; T_lower = -150.0 + 273.15, T_upper = 95.0 +
+                273.15
+        )
         f(T, p) = _iₛₒₗ(T, p[2]) - p[1]
         p = @SVector[iᵛₛₒₗ, ξ]
         T_span = (T_lower, T_upper)
@@ -217,25 +272,25 @@ function ionic_liquid_coil_ode!(du, u, p, t)
 
     du[1] = σ * NTUᴰₐᵢᵣ * (u[1] - ωₑ)
     du[2] = σ * NTUᴰₐᵢᵣ * Le *
-            ((u[2] - iₑ) + (ωₐ_ᵢₙ * iᵥₐₚₒᵣ_ₜₛ * (1 / Le - 1) * (u[1] - ωₑ)))
+        ((u[2] - iₑ) + (ωₐ_ᵢₙ * iᵥₐₚₒᵣ_ₜₛ * (1 / Le - 1) * (u[1] - ωₑ)))
     du[3] = σ * ωₐ_ᵢₙ * du[1] / MR
     du[4] = (-u[4] / u[3]) * du[3]
     du[5] = (1 / u[3]) *
-            (σ * (1.0 / (MR * ER)) * du[2] - u[5] * du[3] - ∂Qᵣ / (ṁₛₒₗ_ᵢₙ * iₛₒₗ_ᵢₙ))
-    nothing
+        (σ * (1.0 / (MR * ER)) * du[2] - u[5] * du[3] - ∂Qᵣ / (ṁₛₒₗ_ᵢₙ * iₛₒₗ_ᵢₙ))
+    return nothing
 end
 
 function bca!(res_a, u_a, p)
     res_a[1] = u_a[3] - 1.0
     res_a[2] = u_a[4] - 1.0
     res_a[3] = u_a[5] - 1.0
-    nothing
+    return nothing
 end
 
 function bcb!(res_b, u_b, p)
     res_b[1] = u_b[1] - 1.0
     res_b[2] = u_b[2] - 1.0
-    nothing
+    return nothing
 end
 
 dt = 0.05
@@ -262,11 +317,13 @@ bvp_fun = BVPFunction(
 )
 
 prob = TwoPointBVProblem(bvp_fun, u0, tspan, p)
-sol = solve(prob, RadauIIa7(nested_nlsolve = true, nested_nlsolve_kwargs = (; abstol = 1e-3, reltol = 1e-3)), dt = dt, abstol = 1e-5)
+sol = solve(prob, RadauIIa7(nested_nlsolve = true, nested_nlsolve_kwargs = (; abstol = 1.0e-3, reltol = 1.0e-3)), dt = dt, abstol = 1.0e-5)
 testsol = TestSolution(sol)
-wp_set = WorkPrecisionSet(prob, abstols, reltols, getfield.(solvers_all, :solver);
-    names = getfield.(solvers_all, :name), appxsol = testsol, maxiters = Int(1e4),
-    error_estimate = :final)
+wp_set = WorkPrecisionSet(
+    prob, abstols, reltols, getfield.(solvers_all, :solver);
+    names = getfield.(solvers_all, :name), appxsol = testsol, maxiters = Int(1.0e4),
+    error_estimate = :final
+)
 
 
 fig = begin
@@ -282,12 +339,14 @@ fig = begin
 
     with_theme(plot_theme) do
         fig = Figure(; size = (WIDTH, HEIGHT))
-        ax = Axis(fig[1, 1], ylabel = L"Time $\mathbf{(s)}$",
+        ax = Axis(
+            fig[1, 1], ylabel = L"Time $\mathbf{(s)}$",
             xlabelsize = 22, ylabelsize = 22,
             xlabel = L"Final-time error",
             xscale = log10, yscale = log10, xtickwidth = STROKEWIDTH,
             ytickwidth = STROKEWIDTH, spinewidth = STROKEWIDTH,
-            xticklabelsize = 20, yticklabelsize = 20)
+            xticklabelsize = 20, yticklabelsize = 20
+        )
 
         idxs = sortperm(median.(getfield.(wp_set.wps, :times)))
 
@@ -296,25 +355,32 @@ fig = begin
         for (i, (wp, solver)) in enumerate(zip(wp_set.wps[idxs], solvers_all[idxs]))
             (; name, times, errors) = wp
             errors = [err.final for err in errors]
-            l = lines!(ax, errors, times; linestyle = LINESTYLES[solver.pkg], label = name,
-                linewidth = 5, color = colors[i])
+            l = lines!(
+                ax, errors, times; linestyle = LINESTYLES[solver.pkg], label = name,
+                linewidth = 5, color = colors[i]
+            )
             sc = scatter!(
                 ax, errors, times; label = name, markersize = 16, strokewidth = 2,
-                color = colors[i])
+                color = colors[i]
+            )
             push!(ls, l)
             push!(scs, sc)
         end
 
         xlims!(ax; high = 1)
-        ylims!(ax; low = 1e-4)
+        ylims!(ax; low = 1.0e-4)
 
-        axislegend(ax, [[l, sc] for (l, sc) in zip(ls, scs)],
+        axislegend(
+            ax, [[l, sc] for (l, sc) in zip(ls, scs)],
             [solver.name for solver in solvers_all[idxs]], "BVP Solvers";
             framevisible = true, framewidth = STROKEWIDTH, position = :rb,
-            titlesize = 20, labelsize = 16, patchsize = (40.0f0, 20.0f0))
+            titlesize = 20, labelsize = 16, patchsize = (40.0f0, 20.0f0)
+        )
 
-        fig[0, :] = Label(fig, "Ionic Liquid Dehumidifier Benchmark",
-            fontsize = 24, tellwidth = false, font = :bold)
+        fig[0, :] = Label(
+            fig, "Ionic Liquid Dehumidifier Benchmark",
+            fontsize = 24, tellwidth = false, font = :bold
+        )
         fig
     end
 end
@@ -328,4 +394,3 @@ save("ionic_liquid_dehumidifier.svg", fig)
 
 using SciMLBenchmarks
 SciMLBenchmarks.bench_footer(WEAVE_ARGS[:folder], WEAVE_ARGS[:file])
-

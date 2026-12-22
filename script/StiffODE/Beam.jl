@@ -1,4 +1,3 @@
-
 using OrdinaryDiffEq, DiffEqDevTools, Sundials, Plots, ODEInterfaceDiffEq, LSODA
 using OrdinaryDiffEqBDF, OrdinaryDiffEqExtrapolation, OrdinaryDiffEqFIRK, OrdinaryDiffEqRosenbrock, OrdinaryDiffEqSDIRK, OrdinaryDiffEqStabilizedRK
 using SciMLLogging
@@ -24,17 +23,17 @@ function beam!(df, th, p, t)
     # Per-call stack buffers: the threaded extrapolation methods evaluate beam! concurrently,
     # so shared global work arrays would be a data race.
     T = eltype(df)
-    sth   = MVector{N_beam, T}(undef)
-    cth   = MVector{N_beam, T}(undef)
-    v     = MVector{N_beam, T}(undef)
-    w     = MVector{N_beam, T}(undef)
+    sth = MVector{N_beam, T}(undef)
+    cth = MVector{N_beam, T}(undef)
+    v = MVector{N_beam, T}(undef)
+    w = MVector{N_beam, T}(undef)
     alpha = MVector{N_beam, T}(undef)
-    beta  = MVector{N_beam, T}(undef)
-    u     = MVector{N_beam, T}(undef)
+    beta = MVector{N_beam, T}(undef)
+    u = MVector{N_beam, T}(undef)
 
     # Precompute sin and cos of differences (indices 2:N only)
     for i in 2:N
-        thdiff = th[i] - th[i-1]
+        thdiff = th[i] - th[i - 1]
         sth[i] = sin(thdiff)
         cth[i] = cos(thdiff)
     end
@@ -42,72 +41,73 @@ function beam!(df, th, p, t)
     # Compute right-hand side of the linear system
     if t > pi
         # Case t > pi: no external force
-        v[1] = (-3.0*th[1] + th[2]) * NQUATR_beam
-        for i in 2:N-1
-            v[i] = (th[i-1] - 2.0*th[i] + th[i+1]) * NQUATR_beam
+        v[1] = (-3.0 * th[1] + th[2]) * NQUATR_beam
+        for i in 2:(N - 1)
+            v[i] = (th[i - 1] - 2.0 * th[i] + th[i + 1]) * NQUATR_beam
         end
-        v[N] = (th[N-1] - th[N]) * NQUATR_beam
+        v[N] = (th[N - 1] - th[N]) * NQUATR_beam
     else
         # Case t <= pi: with applied force
         fabs = 1.5 * sin(t)^2
         fx = -fabs
         fy = fabs
-        v[1] = (-3.0*th[1] + th[2]) * NQUATR_beam +
-               NSQ_beam * (fy*cos(th[1]) - fx*sin(th[1]))
-        for i in 2:N-1
-            v[i] = (th[i-1] - 2.0*th[i] + th[i+1]) * NQUATR_beam +
-                   NSQ_beam * (fy*cos(th[i]) - fx*sin(th[i]))
+        v[1] = (-3.0 * th[1] + th[2]) * NQUATR_beam +
+            NSQ_beam * (fy * cos(th[1]) - fx * sin(th[1]))
+        for i in 2:(N - 1)
+            v[i] = (th[i - 1] - 2.0 * th[i] + th[i + 1]) * NQUATR_beam +
+                NSQ_beam * (fy * cos(th[i]) - fx * sin(th[i]))
         end
-        v[N] = (th[N-1] - th[N]) * NQUATR_beam +
-               NSQ_beam * (fy*cos(th[N]) - fx*sin(th[N]))
+        v[N] = (th[N - 1] - th[N]) * NQUATR_beam +
+            NSQ_beam * (fy * cos(th[N]) - fx * sin(th[N]))
     end
 
     # Compute product DV = W
     w[1] = sth[2] * v[2]
-    for i in 2:N-1
-        w[i] = -sth[i]*v[i-1] + sth[i+1]*v[i+1]
+    for i in 2:(N - 1)
+        w[i] = -sth[i] * v[i - 1] + sth[i + 1] * v[i + 1]
     end
-    w[N] = -sth[N] * v[N-1]
+    w[N] = -sth[N] * v[N - 1]
 
     # Add term 3: w[i] += th[N+i]^2
     for i in 1:N
-        w[i] += th[N+i]^2
+        w[i] += th[N + i]^2
     end
 
     # Solve tridiagonal system CW = W
     alpha[1] = 1.0
     for i in 2:N
         alpha[i] = 2.0
-        beta[i-1] = -cth[i]
+        beta[i - 1] = -cth[i]
     end
     alpha[N] = 3.0
 
     # Forward elimination
-    for i in N-1:-1:1
-        q = beta[i] / alpha[i+1]
-        w[i] = w[i] - w[i+1] * q
+    for i in (N - 1):-1:1
+        q = beta[i] / alpha[i + 1]
+        w[i] = w[i] - w[i + 1] * q
         alpha[i] = alpha[i] - beta[i] * q
     end
 
     # Back substitution
     w[1] = w[1] / alpha[1]
     for i in 2:N
-        w[i] = (w[i] - beta[i-1]*w[i-1]) / alpha[i]
+        w[i] = (w[i] - beta[i - 1] * w[i - 1]) / alpha[i]
     end
 
     # Compute U = CV + DW
-    u[1] = v[1] - cth[2]*v[2] + sth[2]*w[2]
-    for i in 2:N-1
-        u[i] = 2.0*v[i] - cth[i]*v[i-1] - cth[i+1]*v[i+1] -
-               sth[i]*w[i-1] + sth[i+1]*w[i+1]
+    u[1] = v[1] - cth[2] * v[2] + sth[2] * w[2]
+    for i in 2:(N - 1)
+        u[i] = 2.0 * v[i] - cth[i] * v[i - 1] - cth[i + 1] * v[i + 1] -
+            sth[i] * w[i - 1] + sth[i + 1] * w[i + 1]
     end
-    u[N] = 3.0*v[N] - cth[N]*v[N-1] - sth[N]*w[N-1]
+    u[N] = 3.0 * v[N] - cth[N] * v[N - 1] - sth[N] * w[N - 1]
 
     # Put derivatives in right place
     for i in 1:N
-        df[i] = th[N+i]      # theta' = omega
-        df[N+i] = u[i]       # omega' = u
+        df[i] = th[N + i]      # theta' = omega
+        df[N + i] = u[i]       # omega' = u
     end
+    return
 end
 
 u0 = zeros(NN_beam)
@@ -134,7 +134,7 @@ prob = ODEProblem{true, SciMLBase.FullSpecialize}(beam!, u0, tspan)
 
 # Generate reference solution using tight tolerances
 # The beam problem is moderately stiff and needs many steps
-sol = solve(prob, CVODE_BDF(), abstol=1/10^14, reltol=1/10^14, maxiters=Int(1e7))
+sol = solve(prob, CVODE_BDF(), abstol = 1 / 10^14, reltol = 1 / 10^14, maxiters = Int(1.0e7))
 test_sol = TestSolution(sol)
 
 abstols = 1.0 ./ 10.0 .^ (4:11)
@@ -142,19 +142,19 @@ reltols = 1.0 ./ 10.0 .^ (1:8);
 
 
 # Plot angular velocities matching reference: z(10)=y(50), z(20)=y(60), z(30)=y(70), z(40)=y(80)
-p1 = plot(sol, idxs=[50], title="z(10)", legend=false)
-p2 = plot(sol, idxs=[60], title="z(20)", legend=false)
-p3 = plot(sol, idxs=[70], title="z(30)", legend=false)
-p4 = plot(sol, idxs=[80], title="z(40)", legend=false)
-plot(p1, p2, p3, p4, layout=(2,2), size=(800,600))
+p1 = plot(sol, idxs = [50], title = "z(10)", legend = false)
+p2 = plot(sol, idxs = [60], title = "z(20)", legend = false)
+p3 = plot(sol, idxs = [70], title = "z(30)", legend = false)
+p4 = plot(sol, idxs = [80], title = "z(40)", legend = false)
+plot(p1, p2, p3, p4, layout = (2, 2), size = (800, 600))
 
 
 # Plot angles: y(10), y(20), y(30), y(40)
-p1 = plot(sol, idxs=[10], title="y(10)", legend=false)
-p2 = plot(sol, idxs=[20], title="y(20)", legend=false)
-p3 = plot(sol, idxs=[30], title="y(30)", legend=false)
-p4 = plot(sol, idxs=[40], title="y(40)", legend=false)
-plot(p1, p2, p3, p4, layout=(2,2), size=(800,600))
+p1 = plot(sol, idxs = [10], title = "y(10)", legend = false)
+p2 = plot(sol, idxs = [20], title = "y(20)", legend = false)
+p3 = plot(sol, idxs = [30], title = "y(30)", legend = false)
+p4 = plot(sol, idxs = [40], title = "y(40)", legend = false)
+plot(p1, p2, p3, p4, layout = (2, 2), size = (800, 600))
 
 
 profile = StiffODE(
@@ -165,7 +165,7 @@ profile = StiffODE(
     reference_ids = (:rodas5p, :fbdf),
     abstols = abstols,
     reltols = reltols,
-    maxiters = Int(1e5),
+    maxiters = Int(1.0e5),
     numruns = 10,
     timeout = 60.0,
     exclude = [:rock2],
@@ -190,9 +190,8 @@ for view in plot_views(report; lanes = (:dense_output,))
 end
 
 
-Base.Text(report_summary_markdown(report; error_floor = 1e-13))
+Base.Text(report_summary_markdown(report; error_floor = 1.0e-13))
 
 
 using SciMLBenchmarks
 SciMLBenchmarks.bench_footer(WEAVE_ARGS[:folder], WEAVE_ARGS[:file])
-

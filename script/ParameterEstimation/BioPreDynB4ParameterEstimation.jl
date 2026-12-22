@@ -1,4 +1,3 @@
-
 using OrdinaryDiffEq, Optimization, ForwardDiff
 using OptimizationBBO, OptimizationNLopt, Plots, BenchmarkTools, DataFrames
 using ParallelParticleSwarms
@@ -9,7 +8,8 @@ const b4_css = [
     100000.0, 1.0, 1000.0, 1000.0, 30.0, 1000.0, 1000.0, 1000.0, 1000.0, 1000.0,
     1000.0, 1000.0, 3000.0, 1000.0, 1000.0, 1000.0, 100.0, 100.0, 100.0, 100.0,
     1000.0, 1000.0, 1000.0, 1000.0, 1000.0, 1000.0, 1000.0, 1000.0, 1000.0, 3000.0,
-    100000.0, 1000.0, 1000.0, 1000.0]
+    100000.0, 1000.0, 1000.0, 1000.0,
+]
 
 # steady-state reference fluxes (rss); vol_1/vol_2 is the cytosol/mitochondria volume
 # fraction ratio applied to reactions that straddle both compartments
@@ -25,7 +25,8 @@ const b4_rss = [
     35306.0740779408 * b4_vol1 / b4_vol2, 0.0, 532531.1670427525, 38926.55850561767,
     40133.38664808034, 689982.1797742102, 495414.85075147304 * b4_vol1 / b4_vol2,
     2413.6562849329107, 83401.9654177705, 603.4140712332287, 603.4140712332287,
-    2413.656284931604, 533134.5811139438]
+    2413.656284931604, 533134.5811139438,
+]
 
 # maps the 117 estimated parameters onto the 128-entry elasticity vector `e` used by the
 # rate laws below; a handful of `e` entries are fixed constants rather than estimated
@@ -86,45 +87,153 @@ function b4_kinetics!(du, c, p, t)
     cap = ntuple(_ -> 1.0, 32) # AMIGO's per-reaction "capacity" scaling; always 1 here
 
     r = zeros(eltype(c), 32)
-    r[6] = cap[6] * (b4_rss[6] * (1.0 + (((e[14] * clogk[8]) + (e[15] * clogk[9])) +
-                                          ((e[16] * clogk[6]) + (e[17] * clogk[7])))))
-    r[7] = cap[7] * (b4_rss[7] * (1.0 + (((e[18] * clogk[12]) + (e[19] * clogk[13])) +
-                                          ((e[20] * clogk[10]) + (e[21] * clogk[11])))))
-    r[8] = cap[8] * (b4_rss[8] * (1.0 + ((((e[22] * clogk[15]) + (e[23] * clogk[6])) +
-                                           ((e[24] * clogk[8]) + (e[25] * clogk[14]))) +
-                                          (e[26] * clogk[16]))))
-    r[9] = cap[9] * (b4_rss[9] * (1.0 + (((e[27] * clogk[16]) + (e[28] * clogk[7])) +
-                                          ((e[29] * clogk[15]) + (e[30] * clogk[9])))))
-    r[10] = cap[10] * (b4_rss[10] * (1.0 + ((((e[31] * clogk[9]) + (e[32] * clogk[19])) +
-                                              (e[33] * clogk[20])) +
-                                             (((e[34] * clogk[7]) + (e[35] * clogk[17])) +
-                                              (e[36] * clogk[18])))))
-    r[11] = cap[11] * (b4_rss[11] * (1.0 + ((((e[37] * clogk[22]) + (e[38] * clogk[11])) +
-                                              ((e[39] * clogk[21]) + (e[40] * clogk[13]))) +
-                                             (e[41] * clogk[13]))))
-    r[12] = cap[12] * (b4_rss[12] * (1.0 + (((((((e[42] * clogk[15]) + (e[43] * clogk[7])) +
-                                                 (e[44] * clogk[21])) +
-                                                ((e[45] * clogk[8]) + (e[46] * clogk[9]))) +
-                                               (e[47] * clogk[32])) + (e[48] * clogk[9])) +
-                                              (e[49] * clogk[30]))))
-    r[13] = cap[13] * (b4_rss[13] * (1.0 + (((((((e[50] * clogk[25]) + (e[51] * clogk[26])) +
-                                                 ((e[52] * clogk[23]) + (e[53] * clogk[24]))) +
-                                                (e[54] * clogk[11])) + (e[55] * clogk[11])) +
-                                              (e[56] * clogk[13])) + (e[57] * clogk[22]))))
-    r[14] = cap[14] * (b4_rss[14] * (1.0 + ((((((e[58] * clogk[28]) + (e[59] * clogk[29])) +
-                                                (e[60] * clogk[23])) +
-                                               (((e[61] * clogk[12]) + (e[62] * clogk[27])) +
-                                                (e[63] * clogk[25]))) + (e[64] * clogk[27])) +
-                                             (e[65] * clogk[10]))))
-    r[15] = cap[15] * (b4_rss[15] * (1.0 + ((((e[66] * clogk[32]) + (e[67] * clogk[22])) +
-                                              (e[68] * clogk[16])) +
-                                             (((e[69] * clogk[15]) + (e[70] * clogk[30])) +
-                                              (e[71] * clogk[27])))))
-    r[16] = cap[16] * (b4_rss[16] * (1.0 + (((e[72] * clogk[21]) + (e[73] * clogk[23])) +
-                                             ((e[74] * clogk[2]) + (e[75] * clogk[25])))))
+    r[6] = cap[6] * (
+        b4_rss[6] * (
+            1.0 + (
+                ((e[14] * clogk[8]) + (e[15] * clogk[9])) +
+                    ((e[16] * clogk[6]) + (e[17] * clogk[7]))
+            )
+        )
+    )
+    r[7] = cap[7] * (
+        b4_rss[7] * (
+            1.0 + (
+                ((e[18] * clogk[12]) + (e[19] * clogk[13])) +
+                    ((e[20] * clogk[10]) + (e[21] * clogk[11]))
+            )
+        )
+    )
+    r[8] = cap[8] * (
+        b4_rss[8] * (
+            1.0 + (
+                (
+                    ((e[22] * clogk[15]) + (e[23] * clogk[6])) +
+                        ((e[24] * clogk[8]) + (e[25] * clogk[14]))
+                ) +
+                    (e[26] * clogk[16])
+            )
+        )
+    )
+    r[9] = cap[9] * (
+        b4_rss[9] * (
+            1.0 + (
+                ((e[27] * clogk[16]) + (e[28] * clogk[7])) +
+                    ((e[29] * clogk[15]) + (e[30] * clogk[9]))
+            )
+        )
+    )
+    r[10] = cap[10] * (
+        b4_rss[10] * (
+            1.0 + (
+                (
+                    ((e[31] * clogk[9]) + (e[32] * clogk[19])) +
+                        (e[33] * clogk[20])
+                ) +
+                    (
+                    ((e[34] * clogk[7]) + (e[35] * clogk[17])) +
+                        (e[36] * clogk[18])
+                )
+            )
+        )
+    )
+    r[11] = cap[11] * (
+        b4_rss[11] * (
+            1.0 + (
+                (
+                    ((e[37] * clogk[22]) + (e[38] * clogk[11])) +
+                        ((e[39] * clogk[21]) + (e[40] * clogk[13]))
+                ) +
+                    (e[41] * clogk[13])
+            )
+        )
+    )
+    r[12] = cap[12] * (
+        b4_rss[12] * (
+            1.0 + (
+                (
+                    (
+                        (
+                            (
+                                ((e[42] * clogk[15]) + (e[43] * clogk[7])) +
+                                    (e[44] * clogk[21])
+                            ) +
+                                ((e[45] * clogk[8]) + (e[46] * clogk[9]))
+                        ) +
+                            (e[47] * clogk[32])
+                    ) + (e[48] * clogk[9])
+                ) +
+                    (e[49] * clogk[30])
+            )
+        )
+    )
+    r[13] = cap[13] * (
+        b4_rss[13] * (
+            1.0 + (
+                (
+                    (
+                        (
+                            (
+                                ((e[50] * clogk[25]) + (e[51] * clogk[26])) +
+                                    ((e[52] * clogk[23]) + (e[53] * clogk[24]))
+                            ) +
+                                (e[54] * clogk[11])
+                        ) + (e[55] * clogk[11])
+                    ) +
+                        (e[56] * clogk[13])
+                ) + (e[57] * clogk[22])
+            )
+        )
+    )
+    r[14] = cap[14] * (
+        b4_rss[14] * (
+            1.0 + (
+                (
+                    (
+                        (
+                            ((e[58] * clogk[28]) + (e[59] * clogk[29])) +
+                                (e[60] * clogk[23])
+                        ) +
+                            (
+                            ((e[61] * clogk[12]) + (e[62] * clogk[27])) +
+                                (e[63] * clogk[25])
+                        )
+                    ) + (e[64] * clogk[27])
+                ) +
+                    (e[65] * clogk[10])
+            )
+        )
+    )
+    r[15] = cap[15] * (
+        b4_rss[15] * (
+            1.0 + (
+                (
+                    ((e[66] * clogk[32]) + (e[67] * clogk[22])) +
+                        (e[68] * clogk[16])
+                ) +
+                    (
+                    ((e[69] * clogk[15]) + (e[70] * clogk[30])) +
+                        (e[71] * clogk[27])
+                )
+            )
+        )
+    )
+    r[16] = cap[16] * (
+        b4_rss[16] * (
+            1.0 + (
+                ((e[72] * clogk[21]) + (e[73] * clogk[23])) +
+                    ((e[74] * clogk[2]) + (e[75] * clogk[25]))
+            )
+        )
+    )
     r[17] = cap[17] * (b4_rss[17] * (1.0 + ((e[76] * clogk[24]) + (e[77] * clogk[22]))))
-    r[18] = cap[18] * (b4_rss[18] * (1.0 + (((e[78] * clogk[20]) + (e[79] * clogk[17])) +
-                                             ((e[80] * clogk[18]) + (e[81] * clogk[19])))))
+    r[18] = cap[18] * (
+        b4_rss[18] * (
+            1.0 + (
+                ((e[78] * clogk[20]) + (e[79] * clogk[17])) +
+                    ((e[80] * clogk[18]) + (e[81] * clogk[19]))
+            )
+        )
+    )
 
     # Subset4 (protein synthesis): a generalized reversible Michaelis-Menten rate law
     # with 8 participating substrates/products, unlike every other (log-linear) reaction
@@ -147,32 +256,92 @@ function b4_kinetics!(du, c, p, t)
     end
     r[19] = cap[19] * (b4_rss[19] * den_ss / num_ss) * (num_c / den_c)
 
-    r[20] = cap[20] * (b4_rss[20] * (1.0 + (((((((( (e[82] * clogk[8]) + (e[83] * clogk[7])) +
-                                                     (e[84] * clogk[19])) +
-                                                    (e[85] * clogk[31])) + (e[86] * clogk[32])) +
-                                                 ((((e[87] * clogk[16]) + (e[88] * clogk[9])) +
-                                                   (e[89] * clogk[17])) + (e[90] * clogk[30]))) +
-                                               (e[91] * clogk[31])) + (e[92] * clogk[9])) +
-                                             (e[93] * clogk[15]))))
+    r[20] = cap[20] * (
+        b4_rss[20] * (
+            1.0 + (
+                (
+                    (
+                        (
+                            (
+                                (
+                                    (
+                                        ((e[82] * clogk[8]) + (e[83] * clogk[7])) +
+                                            (e[84] * clogk[19])
+                                    ) +
+                                        (e[85] * clogk[31])
+                                ) + (e[86] * clogk[32])
+                            ) +
+                                (
+                                (
+                                    ((e[87] * clogk[16]) + (e[88] * clogk[9])) +
+                                        (e[89] * clogk[17])
+                                ) + (e[90] * clogk[30])
+                            )
+                        ) +
+                            (e[91] * clogk[31])
+                    ) + (e[92] * clogk[9])
+                ) +
+                    (e[93] * clogk[15])
+            )
+        )
+    )
     r[21] = cap[21] * (b4_rss[21] * (1.0 + ((e[94] * clogk[18]) + (e[95] * clogk[20]))))
-    r[22] = cap[22] * (b4_rss[22] * (1.0 + (((e[96] * clogk[11]) + (e[97] * clogk[30])) +
-                                             ((e[98] * clogk[32]) + (e[99] * clogk[13])))))
-    r[23] = cap[23] * (b4_rss[23] * (1.0 + (((e[100] * clogk[8]) + (e[101] * clogk[27])) +
-                                             ((e[102] * clogk[28]) + (e[103] * clogk[16])))))
-    r[24] = cap[24] * (b4_rss[24] * (1.0 + (((e[104] * clogk[14]) + (e[105] * clogk[12])) +
-                                             ((e[106] * clogk[29]) + (e[107] * clogk[6])))))
+    r[22] = cap[22] * (
+        b4_rss[22] * (
+            1.0 + (
+                ((e[96] * clogk[11]) + (e[97] * clogk[30])) +
+                    ((e[98] * clogk[32]) + (e[99] * clogk[13]))
+            )
+        )
+    )
+    r[23] = cap[23] * (
+        b4_rss[23] * (
+            1.0 + (
+                ((e[100] * clogk[8]) + (e[101] * clogk[27])) +
+                    ((e[102] * clogk[28]) + (e[103] * clogk[16]))
+            )
+        )
+    )
+    r[24] = cap[24] * (
+        b4_rss[24] * (
+            1.0 + (
+                ((e[104] * clogk[14]) + (e[105] * clogk[12])) +
+                    ((e[106] * clogk[29]) + (e[107] * clogk[6]))
+            )
+        )
+    )
     r[25] = cap[25] * (b4_rss[25] * (1.0 + ((e[108] * clogk[13]) + (e[109] * clogk[11]))))
-    r[26] = cap[26] * (b4_rss[26] * (1.0 + ((((e[110] * clogk[32]) + (e[111] * clogk[31])) +
-                                              (e[112] * clogk[18])) +
-                                             ((e[113] * clogk[30]) + (e[114] * clogk[20])))))
-    r[27] = cap[27] * (b4_rss[27] * (1.0 + (((e[115] * clogk[27]) + (e[116] * clogk[31])) +
-                                             (e[117] * clogk[16]))))
+    r[26] = cap[26] * (
+        b4_rss[26] * (
+            1.0 + (
+                (
+                    ((e[110] * clogk[32]) + (e[111] * clogk[31])) +
+                        (e[112] * clogk[18])
+                ) +
+                    ((e[113] * clogk[30]) + (e[114] * clogk[20]))
+            )
+        )
+    )
+    r[27] = cap[27] * (
+        b4_rss[27] * (
+            1.0 + (
+                ((e[115] * clogk[27]) + (e[116] * clogk[31])) +
+                    (e[117] * clogk[16])
+            )
+        )
+    )
     r[28] = cap[28] * (b4_rss[28] * (1.0 + ((e[118] * clogk[1]) + (e[119] * clogk[26]))))
     r[29] = cap[29] * (b4_rss[29] * (1.0 + ((e[120] * clogk[3]) + (e[121] * clogk[33]))))
     r[30] = cap[30] * (b4_rss[30] * (1.0 + ((e[122] * clogk[4]) + (e[123] * clogk[34]))))
     r[31] = cap[31] * (b4_rss[31] * (1.0 + ((e[124] * clogk[6]) + (e[125] * clogk[12]))))
-    r[32] = cap[32] * (b4_rss[32] * (1.0 + ((e[126] * clogk[18]) +
-                                             ((e[127] * clogk[31]) + (e[128] * clogk[20])))))
+    r[32] = cap[32] * (
+        b4_rss[32] * (
+            1.0 + (
+                (e[126] * clogk[18]) +
+                    ((e[127] * clogk[31]) + (e[128] * clogk[20]))
+            )
+        )
+    )
 
     vol_1, vol_2 = b4_vol1, b4_vol2
 
@@ -195,14 +364,16 @@ function b4_kinetics!(du, c, p, t)
     du[13] = (-r[7] + r[11] - 1260.0 * r[19] + r[22] - r[25]) / css[13]
     du[14] = (r[8] - r[24] * vol_1 / vol_2) / css[14]
     du[15] = (-r[8] + r[9] - r[12] * vol_1 / vol_2 + r[15] * vol_1 / vol_2) / css[15]
-    du[16] = (-r[9] - r[15] * vol_1 / vol_2 + r[20] + r[23] * vol_1 / vol_2 +
-              r[27] * vol_1 / vol_2) / css[16]
+    du[16] = (
+        -r[9] - r[15] * vol_1 / vol_2 + r[20] + r[23] * vol_1 / vol_2 +
+            r[27] * vol_1 / vol_2
+    ) / css[16]
     du[17] = (2.0 * r[10] - 2.0 * r[18] + 2.0 * r[20]) / css[17]
     du[18] = (4.0 * r[10] + 6.0 * r[18] - r[21] - 3.0 * r[26] - r[32] * vol_1 / vol_2) /
-             css[18]
+        css[18]
     du[19] = (-2.0 * r[10] + 2.0 * r[18] - 2.0 * r[20]) / css[19]
     du[20] = (-4.0 * r[10] - 6.0 * r[18] + r[21] + 3.0 * r[26] + r[32] * vol_1 / vol_2) /
-             css[20]
+        css[20]
     du[21] = (r[11] - r[12] - r[16]) / css[21]
     du[22] = (-r[11] - r[15] + r[17]) / css[22]
     du[23] = (r[13] - r[14] - r[16] + 120.0 * r[19]) / css[23]
@@ -217,7 +388,7 @@ function b4_kinetics!(du, c, p, t)
     du[32] = (-r[15] * vol_1 / vol_2 - r[20] + r[22] * vol_1 / vol_2 - r[26]) / css[32]
     du[33] = (-120.0 * r[19] + r[29]) / css[33]
     du[34] = (-120.0 * r[19] + r[30]) / css[34]
-    nothing
+    return nothing
 end
 
 
@@ -229,7 +400,8 @@ p_nom = [
     1.0, 1.0, 0.7, 0.4, 0.7, 1.0, 0.7, 0.7, 2.0, 0.2, 2.0, 1.0, 0.7, 0.7, 0.2, 0.7, 0.5,
     0.21, 0.2, 0.2, 0.01, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 1.0, 1.0, 1.0, 1.0, 1.0,
     0.5, 0.7, 0.7, 2.0, 0.2, 2.0, 1.0, 1.0, 0.7, 1.0, 0.7, 1.0, 0.7, 1.0, 0.7, 2.0, 2.0, 0.7,
-    0.2, 0.2]
+    0.2, 0.2,
+]
 
 p_lower = p_nom ./ 5
 p_upper = p_nom .* 5
@@ -270,7 +442,8 @@ p_start = [
     0.9816520738173586, 0.5123831799652268, 1.4082199137925364, 0.4684683476985062,
     1.3268735896615724, 0.9411624153376564, 0.961002381260504, 0.639646441106458,
     1.2299527260165495, 1.9534697095422526, 0.5795627195075416, 0.17739683892594194,
-    0.2063468961527426]
+    0.2063468961527426,
+]
 
 u0 = vcat([5.0, 1.0, 5.0, 5.0], ones(30), [6.0])
 tspan = (0.0, 300.0)
@@ -278,11 +451,15 @@ prob = ODEProblem(b4_kinetics!, u0, tspan, p_nom)
 
 
 b4_state_idxs = [5, 4, 3, 2, 1, 29, 27, 21, 15, 13, 30, 32, 11]
-b4_divisors = [30.0, 1000.0, 1000.0, 1.0, 100000.0, 1000.0, 1000.0, 1000.0, 1000.0,
-    3000.0, 3000.0, 1000.0, 1000.0]
+b4_divisors = [
+    30.0, 1000.0, 1000.0, 1.0, 100000.0, 1000.0, 1000.0, 1000.0, 1000.0,
+    3000.0, 3000.0, 1000.0, 1000.0,
+]
 
-b4_times = [0.0, 23.9759, 48.4337, 72.8916, 90.3614, 115.984, 140.442, 164.9, 210.321,
-    233.614, 258.072, 282.53, 300.0]
+b4_times = [
+    0.0, 23.9759, 48.4337, 72.8916, 90.3614, 115.984, 140.442, 164.9, 210.321,
+    233.614, 258.072, 282.53, 300.0,
+]
 
 # columns: Productprotein_f, L-Methionine_f, L-Leucine_f, L-Lactate_f, beta-D-Glucose_f,
 # L-Aspartate_c, L-Malate_c, Pyruvate_c, Oxaloacetate_m, ATP_c, ATP_m, ADP_m, ADP_c
@@ -299,7 +476,8 @@ b4_data = [
     34.78766884 4354.532227 4267.505383 139701.0391 377830.4707 864.115653 2012.727053 4982.305375 451.6411544 3445.146289 3384.49464 596.595147 747.4997328
     35.10275329 3893.078648 3946.812817 156106.4324 376607.9654 1019.41341 2077.935601 4932.876021 432.2633547 3185.845081 3123.317817 606.9552722 742.2563724
     39.16229127 4223.934695 4229.786474 189350.8377 350136.0051 945.7524046 2018.02482 4965.805674 459.569613 3248.126308 3303.223152 634.2843344 740.5121927
-    39.36873083 3819.952372 3226.591797 170253.9838 362466.0386 962.815767 2167.954632 4922.316021 461.1326466 3189.167366 3335.671338 664.509921 757.3732437]
+    39.36873083 3819.952372 3226.591797 170253.9838 362466.0386 962.815767 2167.954632 4922.316021 461.1326466 3189.167366 3335.671338 664.509921 757.3732437
+]
 
 b4_stdev = [
     0.916516259 220.2393825 0.086722941 0.113365662 100083.1314 19.8915281 23.29640617 7.718911471 320.4593929 629.11677 63.40633065 32.89550786 59.32629796
@@ -314,7 +492,8 @@ b4_stdev = [
     5.262062329 608.8844539 434.830766 8311.921766 14941.05855 69.51269399 20.40589406 115.4107506 20.1576913 387.132577 53.48928055 91.2997059 1.854534475
     6.079093429 142.482705 35.01436682 49.13512714 3973.930766 190.684819 114.9912025 29.80795876 58.42129056 128.8298377 467.6643662 71.7674556 14.94525519
     0.608382544 688.7293909 700.4329474 42607.67548 27959.98971 4.487190854 2.669639537 1.328651269 3.420773959 1.32738423 106.1736951 18.79533114 21.39761464
-    0.008461654 0.624744428 1186.096406 12180.03246 11498.07728 3.204466046 309.209264 110.2279582 0.074706795 116.9052678 39.83732302 40.18584194 10.01248736]
+    0.008461654 0.624744428 1186.096406 12180.03246 11498.07728 3.204466046 309.209264 110.2279582 0.074706795 116.9052678 39.83732302 40.18584194 10.01248736
+]
 
 
 function biopredyn_b4_cost(p)
@@ -323,14 +502,14 @@ function biopredyn_b4_cost(p)
     # long a single doomed integration can spend retrying ever-smaller steps before giving
     # up (returning a non-`Success` retcode) rather than a full search-budget iteration
     # spent uselessly on it.
-    sol = solve(prob, Rodas5P(), p = p, reltol = 1e-6, abstol = 1e-6, maxiters = 10_000)
-    sol.retcode == ReturnCode.Success || return 1e20
+    sol = solve(prob, Rodas5P(), p = p, reltol = 1.0e-6, abstol = 1.0e-6, maxiters = 10_000)
+    sol.retcode == ReturnCode.Success || return 1.0e20
 
     simvals = Array(sol(b4_times))[b4_state_idxs, 2:end]' # (12 times) x (13 observables)
     data = b4_data[2:end, :] ./ b4_divisors'
     err = b4_stdev[2:end, :] ./ b4_divisors'
     cost = sum(((simvals .- data) ./ err) .^ 2)
-    return isfinite(cost) ? cost : 1e20
+    return isfinite(cost) ? cost : 1.0e20
 end
 
 
@@ -338,9 +517,11 @@ end
 @time cost_start = biopredyn_b4_cost(p_start)
 
 
-sol_nom = solve(prob, Rodas5P(), p = p_nom, reltol = 1e-6, abstol = 1e-6)
-plot(sol_nom, idxs = b4_state_idxs, label = permutedims(string.(b4_state_idxs)),
-    xlabel = "time (h)", title = "B4 dynamics at nominal parameters")
+sol_nom = solve(prob, Rodas5P(), p = p_nom, reltol = 1.0e-6, abstol = 1.0e-6)
+plot(
+    sol_nom, idxs = b4_state_idxs, label = permutedims(string.(b4_state_idxs)),
+    xlabel = "time (h)", title = "B4 dynamics at nominal parameters"
+)
 
 
 optf = OptimizationFunction((p, _) -> biopredyn_b4_cost(p))
@@ -352,7 +533,8 @@ times_bbo = Float64[]
 t0_bbo = time()
 cb_bbo = (state, l) -> (push!(losses_bbo, l); push!(times_bbo, time() - t0_bbo); false)
 @time res_bbo = solve(
-    optprob, BBO_adaptive_de_rand_1_bin(), maxiters = 20000, callback = cb_bbo)
+    optprob, BBO_adaptive_de_rand_1_bin(), maxiters = 20000, callback = cb_bbo
+)
 res_bbo.objective
 
 
@@ -377,26 +559,34 @@ function polish(start_u, label)
     t0 = time()
     cb = (state, l) -> (push!(losses, l); push!(times, time() - t0); false)
     t = @elapsed res = solve(
-        prob, Opt(:LN_BOBYQA, length(p_nom)), maxiters = 5000, callback = cb)
+        prob, Opt(:LN_BOBYQA, length(p_nom)), maxiters = 5000, callback = cb
+    )
     println(label, ": ", res.objective, " (", t, "s)")
     return res, losses, times
 end
 
 res_bbo_polish, losses_bbo_polish, times_bbo_polish = polish(res_bbo.u, "BBO -> LN_BOBYQA")
 res_nlopt_polish, losses_nlopt_polish, times_nlopt_polish = polish(
-    res_nlopt.u, "GN_CRS2_LM -> LN_BOBYQA")
+    res_nlopt.u, "GN_CRS2_LM -> LN_BOBYQA"
+)
 res_pso_polish, losses_pso_polish, times_pso_polish = polish(
-    res_pso.u, "ParallelPSOArray -> LN_BOBYQA")
+    res_pso.u, "ParallelPSOArray -> LN_BOBYQA"
+)
 
 
 df = DataFrame(
-    method = ["Nominal (true params)", "Starting guess (no fit)",
+    method = [
+        "Nominal (true params)", "Starting guess (no fit)",
         "BBO_adaptive_de_rand_1_bin", "GN_CRS2_LM", "ParallelPSOArray",
         "LN_BOBYQA polish (from BBO)", "LN_BOBYQA polish (from GN_CRS2_LM)",
-        "LN_BOBYQA polish (from ParallelPSOArray)"],
-    cost = [cost_nominal, cost_start, res_bbo.objective, res_nlopt.objective,
+        "LN_BOBYQA polish (from ParallelPSOArray)",
+    ],
+    cost = [
+        cost_nominal, cost_start, res_bbo.objective, res_nlopt.objective,
         res_pso.objective, res_bbo_polish.objective, res_nlopt_polish.objective,
-        res_pso_polish.objective])
+        res_pso_polish.objective,
+    ]
+)
 
 
 bestcost_bbo = accumulate(min, losses_bbo)
@@ -409,10 +599,12 @@ bbo_polish_iters = length(losses_bbo) .+ (1:length(losses_bbo_polish))
 nlopt_polish_iters = length(losses_bbo) .+ (1:length(losses_nlopt_polish))
 pso_polish_iters = length(losses_bbo) .+ (1:length(losses_pso_polish))
 
-plot(bestcost_bbo, label = "BBO_adaptive_de_rand_1_bin", yscale = :log10,
+plot(
+    bestcost_bbo, label = "BBO_adaptive_de_rand_1_bin", yscale = :log10,
     xlabel = "iteration", ylabel = "best cost so far (log scale)",
     title = "B4 parameter estimation convergence", legend = :outertopright,
-    size = (900, 500))
+    size = (900, 500)
+)
 plot!(bestcost_nlopt, label = "GN_CRS2_LM")
 plot!(bbo_polish_iters, bestcost_bbo_polish, label = "LN_BOBYQA polish (from BBO)")
 plot!(nlopt_polish_iters, bestcost_nlopt_polish, label = "LN_BOBYQA polish (from GN_CRS2_LM)")
@@ -420,10 +612,12 @@ plot!(pso_polish_iters, bestcost_pso_polish, label = "LN_BOBYQA polish (from PSO
 hline!([45.718], label = "paper reference (eSS, ~1.6x10^5 evals)", linestyle = :dash)
 
 
-plot(times_bbo, bestcost_bbo, label = "BBO_adaptive_de_rand_1_bin", yscale = :log10,
+plot(
+    times_bbo, bestcost_bbo, label = "BBO_adaptive_de_rand_1_bin", yscale = :log10,
     xlabel = "wall-clock time (s)", ylabel = "best cost so far (log scale)",
     title = "B4 parameter estimation convergence (wall time)", legend = :outertopright,
-    size = (900, 500))
+    size = (900, 500)
+)
 plot!(times_nlopt, bestcost_nlopt, label = "GN_CRS2_LM")
 plot!(times_bbo_polish, bestcost_bbo_polish, label = "LN_BOBYQA polish (from BBO)")
 plot!(times_nlopt_polish, bestcost_nlopt_polish, label = "LN_BOBYQA polish (from GN_CRS2_LM)")
@@ -433,4 +627,3 @@ hline!([45.718], label = "paper reference (eSS, ~1.6x10^5 evals)", linestyle = :
 
 using SciMLBenchmarks
 SciMLBenchmarks.bench_footer(WEAVE_ARGS[:folder], WEAVE_ARGS[:file])
-

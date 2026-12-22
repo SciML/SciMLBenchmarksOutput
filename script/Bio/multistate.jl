@@ -1,8 +1,7 @@
-
 using DiffEqBase, OrdinaryDiffEq, Catalyst, ReactionNetworkImporters,
-      Sundials, Plots, DiffEqDevTools, ODEInterface, ODEInterfaceDiffEq,
-      LSODA, TimerOutputs, LinearAlgebra, ModelingToolkit, BenchmarkTools,
-      RecursiveFactorization
+    Sundials, Plots, DiffEqDevTools, ODEInterface, ODEInterfaceDiffEq,
+    LSODA, TimerOutputs, LinearAlgebra, ModelingToolkit, BenchmarkTools,
+    RecursiveFactorization
 using OrdinaryDiffEqAdamsBashforthMoulton, OrdinaryDiffEqBDF, OrdinaryDiffEqRosenbrock, OrdinaryDiffEqSDIRK, OrdinaryDiffEqStabilizedRK, OrdinaryDiffEqVerner, OrdinaryDiffEqLowOrderRK
 
 gr()
@@ -20,7 +19,8 @@ show(to)
 
 tspan = (0.0, tf)
 @timeit to "ODEProb No Jac" oprob = ODEProblem{true, SciMLBase.FullSpecialize}(
-    osys, Float64[], tspan, Float64[])
+    osys, Float64[], tspan, Float64[]
+)
 show(to);
 
 
@@ -84,7 +84,8 @@ end
 
 
 @timeit to "ODEProb SparseJac" sparsejacprob = ODEProblem{true, SciMLBase.FullSpecialize}(
-    osys, Float64[], tspan, Float64[], jac = true, sparse = true)
+    osys, Float64[], tspan, Float64[], jac = true, sparse = true
+)
 show(to)
 
 
@@ -104,11 +105,11 @@ sparsejacprob.f(du, u, p, 0.0)
 @btime oprob.f($du, $u, $p, 0.0)
 
 
-sol = solve(oprob, CVODE_BDF(), saveat = tf/1000.0, reltol = 1e-5, abstol = 1e-5)
+sol = solve(oprob, CVODE_BDF(), saveat = tf / 1000.0, reltol = 1.0e-5, abstol = 1.0e-5)
 plot(sol; idxs = obs, legend = false, fmt = :png)
 
 
-@time sol = solve(oprob, CVODE_BDF(), reltol = 1e-15, abstol = 1e-15)
+@time sol = solve(oprob, CVODE_BDF(), reltol = 1.0e-15, abstol = 1.0e-15)
 test_sol = TestSolution(sol);
 
 
@@ -120,15 +121,17 @@ reltols = 1.0 ./ 10.0 .^ (6:10);
 
 
 setups = [
-    Dict(:alg=>lsoda()),
-    Dict(:alg=>CVODE_BDF()),
-    Dict(:alg=>CVODE_BDF(linear_solver = :LapackDense)),
-    Dict(:alg=>CVODE_BDF(linear_solver = :GMRES))
+    Dict(:alg => lsoda()),
+    Dict(:alg => CVODE_BDF()),
+    Dict(:alg => CVODE_BDF(linear_solver = :LapackDense)),
+    Dict(:alg => CVODE_BDF(linear_solver = :GMRES)),
 ];
 
 
-wp = WorkPrecisionSet(oprob, abstols, reltols, setups; error_estimate = :l2,
-    saveat = tf/10000.0, appxsol = test_sol, maxiters = Int(1e9), numruns = 200)
+wp = WorkPrecisionSet(
+    oprob, abstols, reltols, setups; error_estimate = :l2,
+    saveat = tf / 10000.0, appxsol = test_sol, maxiters = Int(1.0e9), numruns = 200
+)
 
 names = ["lsoda" "CVODE_BDF" "CVODE_BDF (LapackDense)" "CVODE_BDF (GMRES)"]
 plot(wp; label = names)
@@ -139,19 +142,21 @@ wp_verdict(wp)
 
 
 setups = [
-    Dict(:alg=>TRBDF2()),
-    Dict(:alg=>QNDF()),
-    Dict(:alg=>FBDF()),
-    Dict(:alg=>NordsieckBDF()),
-    Dict(:alg=>KenCarp4()),
-    Dict(:alg=>Rosenbrock23()),
-    Dict(:alg=>Rodas4()),
-    Dict(:alg=>Rodas5P())
+    Dict(:alg => TRBDF2()),
+    Dict(:alg => QNDF()),
+    Dict(:alg => FBDF()),
+    Dict(:alg => NordsieckBDF()),
+    Dict(:alg => KenCarp4()),
+    Dict(:alg => Rosenbrock23()),
+    Dict(:alg => Rodas4()),
+    Dict(:alg => Rodas5P()),
 ];
 
 
-wp = WorkPrecisionSet(oprob, abstols, reltols, setups; error_estimate = :l2,
-    saveat = tf/10000.0, appxsol = test_sol, maxiters = Int(1e12), dtmin = 1e-18, numruns = 200)
+wp = WorkPrecisionSet(
+    oprob, abstols, reltols, setups; error_estimate = :l2,
+    saveat = tf / 10000.0, appxsol = test_sol, maxiters = Int(1.0e12), dtmin = 1.0e-18, numruns = 200
+)
 
 names = ["TRBDF2" "QNDF" "FBDF" "NordsieckBDF" "KenCarp4" "Rosenbrock23" "Rodas4" "Rodas5P"]
 plot(wp; label = names)
@@ -162,20 +167,22 @@ wp_verdict(wp)
 
 
 setups = [
-    Dict(:alg=>lsoda()),
-    Dict(:alg=>Tsit5()),
-    Dict(:alg=>BS5()),
-    Dict(:alg=>VCABM()),
-    Dict(:alg=>Vern6()),
-    Dict(:alg=>Vern7()),
-    Dict(:alg=>Vern8()),
-    Dict(:alg=>Vern9()),
-    Dict(:alg=>ROCK4())
+    Dict(:alg => lsoda()),
+    Dict(:alg => Tsit5()),
+    Dict(:alg => BS5()),
+    Dict(:alg => VCABM()),
+    Dict(:alg => Vern6()),
+    Dict(:alg => Vern7()),
+    Dict(:alg => Vern8()),
+    Dict(:alg => Vern9()),
+    Dict(:alg => ROCK4()),
 ];
 
 
-wp = WorkPrecisionSet(oprob, abstols, reltols, setups; error_estimate = :l2,
-    saveat = tf/10000.0, appxsol = test_sol, maxiters = Int(1e9), numruns = 200)
+wp = WorkPrecisionSet(
+    oprob, abstols, reltols, setups; error_estimate = :l2,
+    saveat = tf / 10000.0, appxsol = test_sol, maxiters = Int(1.0e9), numruns = 200
+)
 
 names = ["lsoda" "Tsit5" "BS5" "VCABM" "Vern6" "Vern7" "Vern8" "Vern9" "ROCK4"]
 plot(wp; label = names)
@@ -185,10 +192,12 @@ foreach((w, n) -> w.name = n, wp.wps, names)
 wp_verdict(wp)
 
 
-const _loser_tol = 1e-6
-const _loser_maxiters = Int(1e7)
-_solve_kwargs = (; abstol = _loser_tol, reltol = _loser_tol, maxiters = _loser_maxiters,
-    save_everystep = false)
+const _loser_tol = 1.0e-6
+const _loser_maxiters = Int(1.0e7)
+_solve_kwargs = (;
+    abstol = _loser_tol, reltol = _loser_tol, maxiters = _loser_maxiters,
+    save_everystep = false,
+)
 const _loser_runs = 5
 
 loser_labels = String[]
@@ -213,10 +222,12 @@ _time_loser!("ROCK2", ROCK2())
 
 
 ref_t = loser_elapsed[1]
-bar(loser_labels, loser_elapsed ./ ref_t; legend = false, xrotation = 20,
+bar(
+    loser_labels, loser_elapsed ./ ref_t; legend = false, xrotation = 20,
     ylabel = "wall time / Vern7 reference",
     title = "multistate isolation (tol=$_loser_tol, best of $_loser_runs after warm-up)",
-    size = (700, 400), bottom_margin = 8Plots.mm)
+    size = (700, 400), bottom_margin = 8Plots.mm
+)
 
 
 ref = loser_elapsed[1]
@@ -227,31 +238,35 @@ end
 
 
 setups = [
-    Dict(:alg=>lsoda()),
-    Dict(:alg=>CVODE_BDF()),
-    Dict(:alg=>QNDF()),
-    Dict(:alg=>NordsieckBDF()),
-    Dict(:alg=>KenCarp4()),
-    Dict(:alg=>Rodas5P()),
-    Dict(:alg=>Tsit5()),
-    Dict(:alg=>BS5()),
-    Dict(:alg=>VCABM()),
-    Dict(:alg=>Vern7())
+    Dict(:alg => lsoda()),
+    Dict(:alg => CVODE_BDF()),
+    Dict(:alg => QNDF()),
+    Dict(:alg => NordsieckBDF()),
+    Dict(:alg => KenCarp4()),
+    Dict(:alg => Rodas5P()),
+    Dict(:alg => Tsit5()),
+    Dict(:alg => BS5()),
+    Dict(:alg => VCABM()),
+    Dict(:alg => Vern7()),
 ];
 
 
-wp = WorkPrecisionSet(oprob, abstols, reltols, setups; error_estimate = :l2,
-    saveat = tf/10000.0, appxsol = test_sol, maxiters = Int(1e9), numruns = 200)
+wp = WorkPrecisionSet(
+    oprob, abstols, reltols, setups; error_estimate = :l2,
+    saveat = tf / 10000.0, appxsol = test_sol, maxiters = Int(1.0e9), numruns = 200
+)
 
 names = ["lsoda" "CVODE_BDF" "QNDF" "NordsieckBDF" "KenCarp4" "Rodas5P" "Tsit5" "BS5" "VCABM" "Vern7"]
 colors = [:seagreen1 :chartreuse1 :deepskyblue1 :mediumorchid :lightskyblue :blue :orchid2 :thistle2 :lightsteelblue2 :mediumpurple1]
 markershapes = [:star4 :circle :hexagon :diamond :star5 :heptagon :ltriangle :star8 :heptagon :star6]
-plot(wp; label = names, left_margin = 10Plots.mm, right_margin = 10Plots.mm,
-    xticks = [1e-12, 1e-11, 1e-10, 1e-9, 1e-8, 1e-7, 1e-6, 1e-5, 1e-4, 1e-3, 1e-2],
-    yticks = [1e-3, 1e-2], color = colors, markershape = markershapes,
+plot(
+    wp; label = names, left_margin = 10Plots.mm, right_margin = 10Plots.mm,
+    xticks = [1.0e-12, 1.0e-11, 1.0e-10, 1.0e-9, 1.0e-8, 1.0e-7, 1.0e-6, 1.0e-5, 1.0e-4, 1.0e-3, 1.0e-2],
+    yticks = [1.0e-3, 1.0e-2], color = colors, markershape = markershapes,
     legendfontsize = 15, tickfontsize = 15, guidefontsize = 15, legend = :topright,
     lw = 20, la = 0.8, markersize = 20, markerstrokealpha = 1.0,
-    markerstrokewidth = 1.5, gridalpha = 0.3, gridlinewidth = 7.5, size = (1100, 1000))
+    markerstrokewidth = 1.5, gridalpha = 0.3, gridlinewidth = 7.5, size = (1100, 1000)
+)
 
 
 foreach((w, n) -> w.name = n, wp.wps, names)
@@ -260,4 +275,3 @@ wp_verdict(wp)
 
 using SciMLBenchmarks
 SciMLBenchmarks.bench_footer(WEAVE_ARGS[:folder], WEAVE_ARGS[:file])
-

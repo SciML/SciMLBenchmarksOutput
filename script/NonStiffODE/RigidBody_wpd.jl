@@ -1,8 +1,7 @@
-
 using OrdinaryDiffEq, ParameterizedFunctions, ODEInterfaceDiffEq, LSODA,
-      Sundials, DiffEqDevTools, StaticArrays, OrdinaryDiffEqSIMDRK, IRKGaussLegendre
+    Sundials, DiffEqDevTools, StaticArrays, OrdinaryDiffEqSIMDRK, IRKGaussLegendre
 using OrdinaryDiffEqAdamsBashforthMoulton, OrdinaryDiffEqExtrapolation,
-      OrdinaryDiffEqHighOrderRK, OrdinaryDiffEqLowOrderRK
+    OrdinaryDiffEqHighOrderRK, OrdinaryDiffEqLowOrderRK
 using SciMLLogging
 
 k(t) = 0.25 * sin(t)^2
@@ -62,9 +61,8 @@ for view in plot_views(report; lanes = (:dense_output,))
 end
 
 
-Base.Text(report_summary_markdown(report; error_floor = 1e-14))
+Base.Text(report_summary_markdown(report; error_floor = 1.0e-14))
 
 
 using SciMLBenchmarks
 SciMLBenchmarks.bench_footer(WEAVE_ARGS[:folder], WEAVE_ARGS[:file])
-

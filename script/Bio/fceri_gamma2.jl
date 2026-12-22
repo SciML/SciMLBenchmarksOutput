@@ -1,8 +1,7 @@
-
 using DiffEqBase, OrdinaryDiffEq, Catalyst, ReactionNetworkImporters,
-      Sundials, Plots, DiffEqDevTools, ODEInterface, ODEInterfaceDiffEq,
-      LSODA, TimerOutputs, LinearAlgebra, ModelingToolkit, BenchmarkTools,
-      LinearSolve, RecursiveFactorization
+    Sundials, Plots, DiffEqDevTools, ODEInterface, ODEInterfaceDiffEq,
+    LSODA, TimerOutputs, LinearAlgebra, ModelingToolkit, BenchmarkTools,
+    LinearSolve, RecursiveFactorization
 using OrdinaryDiffEqAdamsBashforthMoulton, OrdinaryDiffEqBDF, OrdinaryDiffEqSDIRK, OrdinaryDiffEqVerner, OrdinaryDiffEqLowOrderRK
 
 gr()
@@ -20,13 +19,16 @@ show(to)
 
 tspan = (0.0, tf)
 @timeit to "ODEProb SparseJac" sparsejacprob = ODEProblem{true, SciMLBase.FullSpecialize}(
-    osys, Float64[], tspan, Float64[], jac = true, sparse = true)
+    osys, Float64[], tspan, Float64[], jac = true, sparse = true
+)
 show(to)
 @timeit to "ODEProb No Jac" oprob = ODEProblem{true, SciMLBase.FullSpecialize}(
-    osys, Float64[], tspan, Float64[])
+    osys, Float64[], tspan, Float64[]
+)
 show(to)
 oprob_sparse = ODEProblem{true, SciMLBase.FullSpecialize}(
-    osys, Float64[], tspan, Float64[]; sparse = true);
+    osys, Float64[], tspan, Float64[]; sparse = true
+);
 
 
 function wp_verdict(wp; estimate = wp.error_estimate, margin = 1.2)
@@ -103,11 +105,11 @@ sparsejacprob.f(du, u, p, 0.0)
 @btime sparsejacprob.f($du, $u, $p, 0.0)
 
 
-sol = solve(oprob, CVODE_BDF(), saveat = tf/1000.0, reltol = 1e-5, abstol = 1e-5)
+sol = solve(oprob, CVODE_BDF(), saveat = tf / 1000.0, reltol = 1.0e-5, abstol = 1.0e-5)
 plot(sol; idxs = obs, legend = false, fmt = :png)
 
 
-@time sol = solve(sparsejacprob, CVODE_BDF(linear_solver = :GMRES), reltol = 1e-15, abstol = 1e-15)
+@time sol = solve(sparsejacprob, CVODE_BDF(linear_solver = :GMRES), reltol = 1.0e-15, abstol = 1.0e-15)
 test_sol = TestSolution(sol);
 
 
@@ -119,18 +121,18 @@ using IncompleteLU, LinearAlgebra
 # Reuse the in-place Jacobian for setup and preconditioner updates.
 jaccache = similar(sparsejacprob.f.jac_prototype)
 sparsejacprob.f.jac(jaccache, oprob.u0, oprob.p, 0.0)
-W = I - 1.0*jaccache
+W = I - 1.0 * jaccache
 prectmp = ilu(W, τ = 50.0)
 preccache = Ref(prectmp)
 
 const τ1 = 5
 function psetupilu(p, t, u, du, jok, jcurPtr, gamma)
-    if !jok
+    return if !jok
         sparsejacprob.f.jac(jaccache, u, p, t)
         jcurPtr[] = true
 
         # W = I - gamma*J
-        @. W = -gamma*jaccache
+        @. W = -gamma * jaccache
         idxs = diagind(W)
         @. @view(W[idxs]) = @view(W[idxs]) + 1
 
@@ -139,7 +141,7 @@ function psetupilu(p, t, u, du, jok, jcurPtr, gamma)
     end
 end
 function precilu(z, r, p, t, y, fy, gamma, delta, lr)
-    ldiv!(z, preccache[], r)
+    return ldiv!(z, preccache[], r)
 end
 
 const τ2 = 5
@@ -154,18 +156,20 @@ reltols = 1.0 ./ 10.0 .^ (5:7);
 
 
 setups = [
-    Dict(:alg=>CVODE_BDF(linear_solver = :LapackDense), :prob_choice => 1),
-    Dict(:alg=>CVODE_BDF(linear_solver = :GMRES), :prob_choice => 1),
+    Dict(:alg => CVODE_BDF(linear_solver = :LapackDense), :prob_choice => 1),
+    Dict(:alg => CVODE_BDF(linear_solver = :GMRES), :prob_choice => 1),
     Dict(
-        :alg=>CVODE_BDF(linear_solver = :GMRES, prec = precilu, psetup = psetupilu, prec_side = 1),
-        :prob_choice => 2),
-    Dict(:alg=>CVODE_BDF(linear_solver = :KLU), :prob_choice => 3)
+        :alg => CVODE_BDF(linear_solver = :GMRES, prec = precilu, psetup = psetupilu, prec_side = 1),
+        :prob_choice => 2
+    ),
+    Dict(:alg => CVODE_BDF(linear_solver = :KLU), :prob_choice => 3),
 ];
 
 
 wp = WorkPrecisionSet(
     [oprob, oprob_sparse, sparsejacprob], abstols, reltols, setups; error_estimate = :l2,
-    saveat = tf/1000.0, appxsol = [test_sol, test_sol, test_sol], maxiters = Int(1e6), numruns = 10)
+    saveat = tf / 1000.0, appxsol = [test_sol, test_sol, test_sol], maxiters = Int(1.0e6), numruns = 10
+)
 
 names = ["CVODE_BDF (LapackDense)" "CVODE_BDF (GMRES)" "CVODE_BDF (GMRES, iLU)" "CVODE_BDF (KLU, sparse jac)"]
 plot(wp; label = names)
@@ -176,15 +180,17 @@ wp_verdict(wp)
 
 
 setups = [
-    Dict(:alg=>QNDF(autodiff = AutoFiniteDiff())),
-    Dict(:alg=>FBDF(autodiff = AutoFiniteDiff())),
-    Dict(:alg=>NordsieckBDF(autodiff = AutoFiniteDiff())),
-    Dict(:alg=>KenCarp4(autodiff = AutoFiniteDiff()))
+    Dict(:alg => QNDF(autodiff = AutoFiniteDiff())),
+    Dict(:alg => FBDF(autodiff = AutoFiniteDiff())),
+    Dict(:alg => NordsieckBDF(autodiff = AutoFiniteDiff())),
+    Dict(:alg => KenCarp4(autodiff = AutoFiniteDiff())),
 ];
 
 
-wp = WorkPrecisionSet(oprob, abstols, reltols, setups; error_estimate = :l2,
-    saveat = tf/1000.0, appxsol = test_sol, maxiters = Int(1e6), numruns = 10)
+wp = WorkPrecisionSet(
+    oprob, abstols, reltols, setups; error_estimate = :l2,
+    saveat = tf / 1000.0, appxsol = test_sol, maxiters = Int(1.0e6), numruns = 10
+)
 
 names = ["QNDF" "FBDF" "NordsieckBDF" "KenCarp4"]
 plot(wp; label = names)
@@ -195,15 +201,17 @@ wp_verdict(wp)
 
 
 setups = [
-    Dict(:alg=>QNDF(linsolve = KrylovJL_GMRES(), autodiff = AutoFiniteDiff())),
-    Dict(:alg=>FBDF(linsolve = KrylovJL_GMRES(), autodiff = AutoFiniteDiff())),
-    Dict(:alg=>NordsieckBDF(linsolve = KrylovJL_GMRES(), autodiff = AutoFiniteDiff())),
-    Dict(:alg=>KenCarp4(linsolve = KrylovJL_GMRES(), autodiff = AutoFiniteDiff()))
+    Dict(:alg => QNDF(linsolve = KrylovJL_GMRES(), autodiff = AutoFiniteDiff())),
+    Dict(:alg => FBDF(linsolve = KrylovJL_GMRES(), autodiff = AutoFiniteDiff())),
+    Dict(:alg => NordsieckBDF(linsolve = KrylovJL_GMRES(), autodiff = AutoFiniteDiff())),
+    Dict(:alg => KenCarp4(linsolve = KrylovJL_GMRES(), autodiff = AutoFiniteDiff())),
 ];
 
 
-wp = WorkPrecisionSet(oprob, abstols, reltols, setups; error_estimate = :l2,
-    saveat = tf/1000.0, appxsol = test_sol, maxiters = Int(1e6), numruns = 10)
+wp = WorkPrecisionSet(
+    oprob, abstols, reltols, setups; error_estimate = :l2,
+    saveat = tf / 1000.0, appxsol = test_sol, maxiters = Int(1.0e6), numruns = 10
+)
 
 names = ["QNDF (GMRES)" "FBDF (GMRES)" "NordsieckBDF (GMRES)" "KenCarp4 (GMRES)"]
 plot(wp; label = names)
@@ -214,16 +222,21 @@ wp_verdict(wp)
 
 
 setups = [
-    Dict(:alg=>QNDF(linsolve = KrylovJL_GMRES(; precs = incompletelu), autodiff = AutoFiniteDiff(), concrete_jac = true)),
-    Dict(:alg=>FBDF(linsolve = KrylovJL_GMRES(; precs = incompletelu), autodiff = AutoFiniteDiff(), concrete_jac = true)),
-    Dict(:alg=>NordsieckBDF(linsolve = KrylovJL_GMRES(; precs = incompletelu), autodiff = AutoFiniteDiff(), concrete_jac = true)),
-    Dict(:alg=>KenCarp4(
-        linsolve = KrylovJL_GMRES(; precs = incompletelu), autodiff = AutoFiniteDiff(), concrete_jac = true))
+    Dict(:alg => QNDF(linsolve = KrylovJL_GMRES(; precs = incompletelu), autodiff = AutoFiniteDiff(), concrete_jac = true)),
+    Dict(:alg => FBDF(linsolve = KrylovJL_GMRES(; precs = incompletelu), autodiff = AutoFiniteDiff(), concrete_jac = true)),
+    Dict(:alg => NordsieckBDF(linsolve = KrylovJL_GMRES(; precs = incompletelu), autodiff = AutoFiniteDiff(), concrete_jac = true)),
+    Dict(
+        :alg => KenCarp4(
+            linsolve = KrylovJL_GMRES(; precs = incompletelu), autodiff = AutoFiniteDiff(), concrete_jac = true
+        )
+    ),
 ];
 
 
-wp = WorkPrecisionSet(sparsejacprob, abstols, reltols, setups; error_estimate = :l2,
-    saveat = tf/1000.0, appxsol = test_sol, maxiters = Int(1e6), numruns = 10)
+wp = WorkPrecisionSet(
+    sparsejacprob, abstols, reltols, setups; error_estimate = :l2,
+    saveat = tf / 1000.0, appxsol = test_sol, maxiters = Int(1.0e6), numruns = 10
+)
 
 names = ["QNDF (GMRES, iLU)" "FBDF (GMRES, iLU)" "NordsieckBDF (GMRES, iLU)" "KenCarp4 (GMRES, iLU)"]
 plot(wp; label = names)
@@ -234,15 +247,17 @@ wp_verdict(wp)
 
 
 setups = [
-    Dict(:alg=>QNDF(linsolve = KLUFactorization(), autodiff = AutoFiniteDiff())),
-    Dict(:alg=>FBDF(linsolve = KLUFactorization(), autodiff = AutoFiniteDiff())),
-    Dict(:alg=>NordsieckBDF(linsolve = KLUFactorization(), autodiff = AutoFiniteDiff())),
-    Dict(:alg=>KenCarp4(linsolve = KLUFactorization(), autodiff = AutoFiniteDiff()))
+    Dict(:alg => QNDF(linsolve = KLUFactorization(), autodiff = AutoFiniteDiff())),
+    Dict(:alg => FBDF(linsolve = KLUFactorization(), autodiff = AutoFiniteDiff())),
+    Dict(:alg => NordsieckBDF(linsolve = KLUFactorization(), autodiff = AutoFiniteDiff())),
+    Dict(:alg => KenCarp4(linsolve = KLUFactorization(), autodiff = AutoFiniteDiff())),
 ];
 
 
-wp = WorkPrecisionSet(sparsejacprob, abstols, reltols, setups; error_estimate = :l2,
-    saveat = tf/1000.0, appxsol = test_sol, maxiters = Int(1e6), numruns = 10)
+wp = WorkPrecisionSet(
+    sparsejacprob, abstols, reltols, setups; error_estimate = :l2,
+    saveat = tf / 1000.0, appxsol = test_sol, maxiters = Int(1.0e6), numruns = 10
+)
 
 names = ["QNDF (KLU, sparse jac)" "FBDF (KLU, sparse jac)" "NordsieckBDF (KLU, sparse jac)" "KenCarp4 (KLU, sparse jac)"]
 plot(wp; label = names)
@@ -252,7 +267,7 @@ foreach((w, n) -> w.name = n, wp.wps, names)
 wp_verdict(wp)
 
 
-const _loser_tol = 1e-6
+const _loser_tol = 1.0e-6
 const _loser_cap = 300.0   # seconds of wall clock per isolated solve
 
 loser_labels = String[]
@@ -268,13 +283,16 @@ function _time_loser!(label, prob, alg; cap = true)
     kw = if cap
         capcb = DiscreteCallback(
             (u, t, integrator) -> time() - tstart > _loser_cap,
-            integrator -> terminate!(integrator); save_positions = (false, false))
+            integrator -> terminate!(integrator); save_positions = (false, false)
+        )
         (; callback = capcb)
     else
         (;)
     end
-    t = @elapsed sol = solve(prob, alg; abstol = _loser_tol, reltol = _loser_tol,
-        maxiters = Int(1e6), save_everystep = false, kw...)
+    t = @elapsed sol = solve(
+        prob, alg; abstol = _loser_tol, reltol = _loser_tol,
+        maxiters = Int(1.0e6), save_everystep = false, kw...
+    )
     hit_cap = cap && t >= _loser_cap
     @show sol.retcode
     println("elapsed = ", t, " s", hit_cap ? " (hit the $(_loser_cap) s cap)" : "")
@@ -286,22 +304,28 @@ function _time_loser!(label, prob, alg; cap = true)
 end
 
 # Competitive reference (preconditioned Krylov CVODE)
-_time_loser!("CVODE_BDF GMRES+iLU (reference)", oprob_sparse,
-    CVODE_BDF(linear_solver = :GMRES, prec = precilu, psetup = psetupilu, prec_side = 1))
+_time_loser!(
+    "CVODE_BDF GMRES+iLU (reference)", oprob_sparse,
+    CVODE_BDF(linear_solver = :GMRES, prec = precilu, psetup = psetupilu, prec_side = 1)
+)
 
 # Dense direct solves
 _time_loser!("lsoda", oprob, lsoda(); cap = false)
 _time_loser!("CVODE_BDF (dense)", oprob, CVODE_BDF())
 
-_time_loser!("TRBDF2 (KLU, sparse jac)", sparsejacprob,
-    TRBDF2(linsolve = KLUFactorization(), autodiff = AutoFiniteDiff()))
+_time_loser!(
+    "TRBDF2 (KLU, sparse jac)", sparsejacprob,
+    TRBDF2(linsolve = KLUFactorization(), autodiff = AutoFiniteDiff())
+)
 
 
 ref_t = loser_elapsed[1]
-bar(loser_labels, loser_elapsed ./ ref_t; xrotation = 20, legend = false,
+bar(
+    loser_labels, loser_elapsed ./ ref_t; xrotation = 20, legend = false,
     ylabel = "wall time / (CVODE_BDF GMRES+iLU reference)",
     title = "fceri_gamma2 isolation (tol=$_loser_tol, one solve each)",
-    size = (900, 500), left_margin = 5Plots.mm, bottom_margin = 15Plots.mm)
+    size = (900, 500), left_margin = 5Plots.mm, bottom_margin = 15Plots.mm
+)
 
 
 ref = loser_elapsed[1]
@@ -315,17 +339,19 @@ end
 
 
 setups = [
-    Dict(:alg=>CVODE_Adams()),
-    Dict(:alg=>Tsit5()),
-    Dict(:alg=>BS5()),
-    Dict(:alg=>VCABM()),
-    Dict(:alg=>Vern6()),
-    Dict(:alg=>Vern9())
+    Dict(:alg => CVODE_Adams()),
+    Dict(:alg => Tsit5()),
+    Dict(:alg => BS5()),
+    Dict(:alg => VCABM()),
+    Dict(:alg => Vern6()),
+    Dict(:alg => Vern9()),
 ];
 
 
-wp = WorkPrecisionSet(oprob, abstols, reltols, setups; error_estimate = :l2,
-    saveat = tf/1000.0, appxsol = test_sol, maxiters = Int(1e6), numruns = 10)
+wp = WorkPrecisionSet(
+    oprob, abstols, reltols, setups; error_estimate = :l2,
+    saveat = tf / 1000.0, appxsol = test_sol, maxiters = Int(1.0e6), numruns = 10
+)
 
 names = ["CVODE_Adams" "Tsit5" "BS5" "VCABM" "Vern6" "Vern9"]
 plot(wp; label = names)
@@ -336,36 +362,43 @@ wp_verdict(wp)
 
 
 setups = [
-    Dict(:alg=>CVODE_BDF(linear_solver = :GMRES), :prob_choice => 1),
+    Dict(:alg => CVODE_BDF(linear_solver = :GMRES), :prob_choice => 1),
     Dict(
-        :alg=>CVODE_BDF(linear_solver = :GMRES, prec = precilu, psetup = psetupilu, prec_side = 1),
-        :prob_choice => 2),
+        :alg => CVODE_BDF(linear_solver = :GMRES, prec = precilu, psetup = psetupilu, prec_side = 1),
+        :prob_choice => 2
+    ),
     Dict(
-        :alg=>QNDF(linsolve = KrylovJL_GMRES(; precs = incompletelu), autodiff = AutoFiniteDiff(), concrete_jac = true),
-        :prob_choice => 3),
+        :alg => QNDF(linsolve = KrylovJL_GMRES(; precs = incompletelu), autodiff = AutoFiniteDiff(), concrete_jac = true),
+        :prob_choice => 3
+    ),
     Dict(
-        :alg=>FBDF(linsolve = KrylovJL_GMRES(; precs = incompletelu), autodiff = AutoFiniteDiff(), concrete_jac = true),
-        :prob_choice => 3),
+        :alg => FBDF(linsolve = KrylovJL_GMRES(; precs = incompletelu), autodiff = AutoFiniteDiff(), concrete_jac = true),
+        :prob_choice => 3
+    ),
     Dict(
-        :alg=>NordsieckBDF(linsolve = KrylovJL_GMRES(; precs = incompletelu), autodiff = AutoFiniteDiff(), concrete_jac = true),
-        :prob_choice => 3),
-    Dict(:alg=>Tsit5())
+        :alg => NordsieckBDF(linsolve = KrylovJL_GMRES(; precs = incompletelu), autodiff = AutoFiniteDiff(), concrete_jac = true),
+        :prob_choice => 3
+    ),
+    Dict(:alg => Tsit5()),
 ];
 
 
 wp = WorkPrecisionSet(
     [oprob, oprob_sparse, sparsejacprob], abstols, reltols, setups; error_estimate = :l2,
-    saveat = tf/1000.0, appxsol = [test_sol, test_sol, test_sol], maxiters = Int(1e6), numruns = 200)
+    saveat = tf / 1000.0, appxsol = [test_sol, test_sol, test_sol], maxiters = Int(1.0e6), numruns = 200
+)
 
 names = ["CVODE_BDF (GMRES)" "CVODE_BDF (GMRES, iLU)" "QNDF (GMRES, iLU)" "FBDF (GMRES, iLU)" "NordsieckBDF (GMRES, iLU)" "Tsit5"]
 colors = [:darkgreen :green :deepskyblue1 :dodgerblue2 :mediumorchid :orchid2]
 markershapes = [:rect :octagon :hexagon :rtriangle :diamond :ltriangle]
-plot(wp; label = names, left_margin = 10Plots.mm, right_margin = 10Plots.mm,
-    xticks = [1e-9, 1e-8, 1e-7, 1e-6, 1e-5, 1e-4, 1e-3, 1e-2, 1e-1],
-    yticks = [1e-1, 1e0, 1e1, 1e2], color = colors, markershape = markershapes,
+plot(
+    wp; label = names, left_margin = 10Plots.mm, right_margin = 10Plots.mm,
+    xticks = [1.0e-9, 1.0e-8, 1.0e-7, 1.0e-6, 1.0e-5, 1.0e-4, 1.0e-3, 1.0e-2, 1.0e-1],
+    yticks = [1.0e-1, 1.0e0, 1.0e1, 1.0e2], color = colors, markershape = markershapes,
     legendfontsize = 15, tickfontsize = 15, guidefontsize = 15, legend = :topright,
     lw = 20, la = 0.8, markersize = 20, markerstrokealpha = 1.0,
-    markerstrokewidth = 1.5, gridalpha = 0.3, gridlinewidth = 7.5, size = (1100, 1000))
+    markerstrokewidth = 1.5, gridalpha = 0.3, gridlinewidth = 7.5, size = (1100, 1000)
+)
 
 
 foreach((w, n) -> w.name = n, wp.wps, names)
@@ -374,4 +407,3 @@ wp_verdict(wp)
 
 using SciMLBenchmarks
 SciMLBenchmarks.bench_footer(WEAVE_ARGS[:folder], WEAVE_ARGS[:file])
-

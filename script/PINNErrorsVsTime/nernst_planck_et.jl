@@ -1,4 +1,3 @@
-
 using NeuralPDE
 using Integrals
 using ModelingToolkit, Optimization, OptimizationOptimJL
@@ -53,15 +52,17 @@ function nernst_planck(strategy, minimizer, maxIters)
     zMeshNum = 10
     tMeshNum = 10
 
-    dx = xwidth/xMeshNum
-    dy = ywidth/yMeshNum
-    dz = zwidth/zMeshNum
-    dt = tmax/tMeshNum
+    dx = xwidth / xMeshNum
+    dy = ywidth / yMeshNum
+    dz = zwidth / zMeshNum
+    dt = tmax / tMeshNum
 
-    domains = [t ∈ Interval(0.0, tmax),
+    domains = [
+        t ∈ Interval(0.0, tmax),
         x ∈ Interval(0.0, xwidth),
         y ∈ Interval(0.0, ywidth),
-        z ∈ Interval(0.0, zwidth)]
+        z ∈ Interval(0.0, zwidth),
+    ]
 
     xs = 0.0:dx:xwidth
     ys = 0.0:dy:ywidth
@@ -75,8 +76,8 @@ function nernst_planck(strategy, minimizer, maxIters)
     uz = 10 #dummy
 
     # Operators
-    div = - D*(Dxx(c(t, x, y, z)) + Dyy(c(t, x, y, z)) + Dzz(c(t, x, y, z))) +
-          (ux*Dx(c(t, x, y, z)) + uy*Dy(c(t, x, y, z)) + uz*Dz(c(t, x, y, z)))
+    div = - D * (Dxx(c(t, x, y, z)) + Dyy(c(t, x, y, z)) + Dzz(c(t, x, y, z))) +
+        (ux * Dx(c(t, x, y, z)) + uy * Dy(c(t, x, y, z)) + uz * Dz(c(t, x, y, z)))
 
     # Equation
     eq = Dt(c(t, x, y, z)) + div ~ 0      #NERNST-PLANCK EQUATION
@@ -111,7 +112,7 @@ function nernst_planck(strategy, minimizer, maxIters)
     cb_ = function (p, l)
         deltaT_s = time_ns() # Start a clock when the callback begins
         ctime = deltaT_s - startTime - timeCounter # Training time, without the error evaluations
-        push!(times, ctime / 1e9)
+        push!(times, ctime / 1.0e9)
         push!(losses, l)
         push!(error, loss_function_(p.u))
         timeCounter += time_ns() - deltaT_s # Sum all delays due to the error evaluations
@@ -122,8 +123,10 @@ function nernst_planck(strategy, minimizer, maxIters)
 
     @named pde_system = PDESystem(eq, bcs, domains, indvars, depvars)
 
-    discretization = NeuralPDE.PhysicsInformedNN(chain, strategy;
-        eval_points = 11)  # per variable; the default 100 is too many here
+    discretization = NeuralPDE.PhysicsInformedNN(
+        chain, strategy;
+        eval_points = 11
+    )  # per variable; the default 100 is too many here
     prob = to_gpu(discretize(pde_system, discretization; adtype = AutoZygote()))
     metadata = pinn_metadata(prob)
 
@@ -145,16 +148,21 @@ named_strategies = [
     "GridTraining(0.1)" => GridTraining(0.1),
     "GridTraining(0.2)" => GridTraining(0.2),
     "StochasticTraining" => StochasticTraining(400; bcs_points = 50),
-    "QuasiRandomTraining" => QuasiRandomTraining(400; bcs_points = 50)]
+    "QuasiRandomTraining" => QuasiRandomTraining(400; bcs_points = 50),
+]
 strategies_short_name = first.(named_strategies)
 strategies = last.(named_strategies)
 
-minimizers = [Optimisers.ADAM(0.005),
+minimizers = [
+    Optimisers.ADAM(0.005),
     #BFGS()]
-    LBFGS()]
+    LBFGS(),
+]
 
-minimizers_short_name = ["ADAM",
-    "LBFGS"]
+minimizers_short_name = [
+    "ADAM",
+    "LBFGS",
+]
 # "BFGS"]
 
 # Run models
@@ -178,16 +186,19 @@ for strat in 1:length(strategies) # strategy
 end
 
 
-error = Plots.plot(yaxis = :log10, title = "Nernst Planck convergence ADAM/LBFGS",
-    ylabel = "log(error)", xlabel = "t", legend = :outerright)
+error = Plots.plot(
+    yaxis = :log10, title = "Nernst Planck convergence ADAM/LBFGS",
+    ylabel = "log(error)", xlabel = "t", legend = :outerright
+)
 for min in eachindex(minimizers), strat in eachindex(strategies)
     key = string(strat, min)
-    plot!(error, times[key], error_res[key],
-        label = string(strategies_short_name[strat], " + ", minimizers_short_name[min]))
+    plot!(
+        error, times[key], error_res[key],
+        label = string(strategies_short_name[strat], " + ", minimizers_short_name[min])
+    )
 end
 error
 
 
 using SciMLBenchmarks
 SciMLBenchmarks.bench_footer(WEAVE_ARGS[:folder], WEAVE_ARGS[:file])
-

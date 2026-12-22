@@ -1,4 +1,3 @@
-
 using Printf
 using CUDA
 using DiffEqGPU, OrdinaryDiffEq, OrdinaryDiffEqLowOrderRK, StaticArrays
@@ -58,10 +57,10 @@ function time_julia(n, ensemblealg, alg; adaptive, T = Float32, dt = T(0.001))
         save_everystep = false,
         dense = false,
         dt = dt,
-        adaptive = adaptive
+        adaptive = adaptive,
     )
     if adaptive
-        kwargs = (; kwargs..., reltol = T(1e-8), abstol = T(1e-8))
+        kwargs = (; kwargs..., reltol = T(1.0e-8), abstol = T(1.0e-8))
     end
     run = if ensemblealg isa EnsembleThreads
         () -> (solve(ens, alg, ensemblealg; kwargs...); nothing)
@@ -73,14 +72,16 @@ end
 
 function kernel_runner(n; adaptive, T = Float32)
     ens = make_ensemble(n; T)
-    probs = CuArray([
-        DiffEqGPU.make_prob_compatible(remake(ens.prob; p = SVector(rho)))
-        for rho in lorenz_parameters(n, T)
-    ])
+    probs = CuArray(
+        [
+            DiffEqGPU.make_prob_compatible(remake(ens.prob; p = SVector(rho)))
+                for rho in lorenz_parameters(n, T)
+        ]
+    )
     return if adaptive
         () -> CUDA.@sync DiffEqGPU.vectorized_asolve(
             probs, ens.prob, GPUTsit5(); dt = T(0.001),
-            save_everystep = false, reltol = T(1e-8), abstol = T(1e-8)
+            save_everystep = false, reltol = T(1.0e-8), abstol = T(1.0e-8)
         )
     else
         () -> CUDA.@sync DiffEqGPU.vectorized_solve(
@@ -119,18 +120,24 @@ const TRAJ_TORCH = [8, 32, 128, 512, 2048, 8192, 32768, 131072, 524288]
 
 let
     ens = make_ensemble(2)
-    sol_gpu = solve(ens, GPUTsit5(), KERNEL; trajectories = 2,
-        save_everystep = false, adaptive = false, dt = 0.001f0)
-    sol_cpu = solve(ens, Tsit5(), EnsembleSerial(); trajectories = 2,
-        save_everystep = false, adaptive = false, dt = 0.001f0)
+    sol_gpu = solve(
+        ens, GPUTsit5(), KERNEL; trajectories = 2,
+        save_everystep = false, adaptive = false, dt = 0.001f0
+    )
+    sol_cpu = solve(
+        ens, Tsit5(), EnsembleSerial(); trajectories = 2,
+        save_everystep = false, adaptive = false, dt = 0.001f0
+    )
     err = maximum(i -> maximum(abs.(sol_gpu.u[i].u[end] .- sol_cpu.u[i].u[end])), 1:2)
     println("kernel vs CPU |Δu|∞ at t=1: ", err)
     @assert err < 1.0f-2
     for adaptive in (false, true)
         ts, us = kernel_runner(2; adaptive)()
-        high = solve(ens, GPUTsit5(), KERNEL; trajectories = 2,
+        high = solve(
+            ens, GPUTsit5(), KERNEL; trajectories = 2,
             save_everystep = false, adaptive, dt = 0.001f0,
-            reltol = 1.0f-8, abstol = 1.0f-8)
+            reltol = 1.0f-8, abstol = 1.0f-8
+        )
         host_ts, host_us = Array(ts), Array(us)
         @assert size(host_ts) == size(host_us) == (2, 2)
         for i in 1:2
@@ -191,8 +198,12 @@ for n in TRAJ_ARRAY
 end
 for n in TRAJ_CPU
     @info "fixed cpu" n
-    push!(t_cpu_fix, time_julia(n, EnsembleThreads(), Tsit5(); adaptive = false, T = Float64,
-        dt = 0.001))
+    push!(
+        t_cpu_fix, time_julia(
+            n, EnsembleThreads(), Tsit5(); adaptive = false, T = Float64,
+            dt = 0.001
+        )
+    )
 end
 for n in TRAJ_JAX
     @info "fixed jax" n
@@ -204,26 +215,28 @@ for n in TRAJ_TORCH
 end
 
 
-p_fix = plot(TRAJ_KERNEL, t_kernel_fix .* 1e3; xscale = :log10, yscale = :log10,
+p_fix = plot(
+    TRAJ_KERNEL, t_kernel_fix .* 1.0e3; xscale = :log10, yscale = :log10,
     xlabel = "trajectories", ylabel = "time (ms)", label = "EnsembleGPUKernel (high-level)",
-    marker = :circle, legend = :topleft, title = "Lorenz ensemble, fixed dt = 0.001")
-plot!(p_fix, TRAJ_KERNEL, t_device_fix .* 1e3; label = "vectorized_solve (device-resident)", marker = :star5)
-plot!(p_fix, TRAJ_ARRAY, t_array_fix .* 1e3; label = "EnsembleGPUArray", marker = :square)
-plot!(p_fix, TRAJ_CPU, t_cpu_fix .* 1e3; label = "EnsembleThreads", marker = :utriangle)
-plot!(p_fix, TRAJ_JAX, t_jax_fix .* 1e3; label = "Diffrax (JAX)", marker = :diamond)
-plot!(p_fix, TRAJ_TORCH, t_torch_fix .* 1e3; label = "PyTorch RK4", marker = :hexagon)
+    marker = :circle, legend = :topleft, title = "Lorenz ensemble, fixed dt = 0.001"
+)
+plot!(p_fix, TRAJ_KERNEL, t_device_fix .* 1.0e3; label = "vectorized_solve (device-resident)", marker = :star5)
+plot!(p_fix, TRAJ_ARRAY, t_array_fix .* 1.0e3; label = "EnsembleGPUArray", marker = :square)
+plot!(p_fix, TRAJ_CPU, t_cpu_fix .* 1.0e3; label = "EnsembleThreads", marker = :utriangle)
+plot!(p_fix, TRAJ_JAX, t_jax_fix .* 1.0e3; label = "Diffrax (JAX)", marker = :diamond)
+plot!(p_fix, TRAJ_TORCH, t_torch_fix .* 1.0e3; label = "PyTorch RK4", marker = :hexagon)
 p_fix
 
 
 println("Fixed step (ms)")
 @printf("%10s %12s %12s %12s %12s %12s %12s\n", "N", "Kernel", "Kernel-only", "Array", "CPU", "JAX", "PyTorch")
 for n in TRAJ_KERNEL
-    tk = t_kernel_fix[findfirst(==(n), TRAJ_KERNEL)] * 1e3
-    td = t_device_fix[findfirst(==(n), TRAJ_KERNEL)] * 1e3
-    ta = (i = findfirst(==(n), TRAJ_ARRAY); i === nothing ? NaN : t_array_fix[i] * 1e3)
-    tc = (i = findfirst(==(n), TRAJ_CPU); i === nothing ? NaN : t_cpu_fix[i] * 1e3)
-    tj = (i = findfirst(==(n), TRAJ_JAX); i === nothing ? NaN : t_jax_fix[i] * 1e3)
-    tt = (i = findfirst(==(n), TRAJ_TORCH); i === nothing ? NaN : t_torch_fix[i] * 1e3)
+    tk = t_kernel_fix[findfirst(==(n), TRAJ_KERNEL)] * 1.0e3
+    td = t_device_fix[findfirst(==(n), TRAJ_KERNEL)] * 1.0e3
+    ta = (i = findfirst(==(n), TRAJ_ARRAY); i === nothing ? NaN : t_array_fix[i] * 1.0e3)
+    tc = (i = findfirst(==(n), TRAJ_CPU); i === nothing ? NaN : t_cpu_fix[i] * 1.0e3)
+    tj = (i = findfirst(==(n), TRAJ_JAX); i === nothing ? NaN : t_jax_fix[i] * 1.0e3)
+    tt = (i = findfirst(==(n), TRAJ_TORCH); i === nothing ? NaN : t_torch_fix[i] * 1.0e3)
     @printf("%10d %12.3f %12.3f %12.3f %12.3f %12.3f %12.3f\n", n, tk, td, ta, tc, tj, tt)
 end
 
@@ -245,8 +258,12 @@ for n in TRAJ_ARRAY
 end
 for n in TRAJ_CPU
     @info "adaptive cpu" n
-    push!(t_cpu_ad, time_julia(n, EnsembleThreads(), Tsit5(); adaptive = true, T = Float64,
-        dt = 0.001))
+    push!(
+        t_cpu_ad, time_julia(
+            n, EnsembleThreads(), Tsit5(); adaptive = true, T = Float64,
+            dt = 0.001
+        )
+    )
 end
 for n in TRAJ_JAX
     @info "adaptive jax" n
@@ -254,28 +271,29 @@ for n in TRAJ_JAX
 end
 
 
-p_ad = plot(TRAJ_KERNEL, t_kernel_ad .* 1e3; xscale = :log10, yscale = :log10,
+p_ad = plot(
+    TRAJ_KERNEL, t_kernel_ad .* 1.0e3; xscale = :log10, yscale = :log10,
     xlabel = "trajectories", ylabel = "time (ms)", label = "EnsembleGPUKernel (high-level)",
-    marker = :circle, legend = :topleft, title = "Lorenz ensemble, adaptive 1e-8")
-plot!(p_ad, TRAJ_KERNEL, t_device_ad .* 1e3; label = "vectorized_asolve (device-resident)", marker = :star5)
-plot!(p_ad, TRAJ_ARRAY, t_array_ad .* 1e3; label = "EnsembleGPUArray", marker = :square)
-plot!(p_ad, TRAJ_CPU, t_cpu_ad .* 1e3; label = "EnsembleThreads", marker = :utriangle)
-plot!(p_ad, TRAJ_JAX, t_jax_ad .* 1e3; label = "Diffrax (JAX)", marker = :diamond)
+    marker = :circle, legend = :topleft, title = "Lorenz ensemble, adaptive 1e-8"
+)
+plot!(p_ad, TRAJ_KERNEL, t_device_ad .* 1.0e3; label = "vectorized_asolve (device-resident)", marker = :star5)
+plot!(p_ad, TRAJ_ARRAY, t_array_ad .* 1.0e3; label = "EnsembleGPUArray", marker = :square)
+plot!(p_ad, TRAJ_CPU, t_cpu_ad .* 1.0e3; label = "EnsembleThreads", marker = :utriangle)
+plot!(p_ad, TRAJ_JAX, t_jax_ad .* 1.0e3; label = "Diffrax (JAX)", marker = :diamond)
 p_ad
 
 
 println("Adaptive (ms)")
 @printf("%10s %12s %12s %12s %12s %12s\n", "N", "Kernel", "Kernel-only", "Array", "CPU", "JAX")
 for n in TRAJ_KERNEL
-    tk = t_kernel_ad[findfirst(==(n), TRAJ_KERNEL)] * 1e3
-    td = t_device_ad[findfirst(==(n), TRAJ_KERNEL)] * 1e3
-    ta = (i = findfirst(==(n), TRAJ_ARRAY); i === nothing ? NaN : t_array_ad[i] * 1e3)
-    tc = (i = findfirst(==(n), TRAJ_CPU); i === nothing ? NaN : t_cpu_ad[i] * 1e3)
-    tj = (i = findfirst(==(n), TRAJ_JAX); i === nothing ? NaN : t_jax_ad[i] * 1e3)
+    tk = t_kernel_ad[findfirst(==(n), TRAJ_KERNEL)] * 1.0e3
+    td = t_device_ad[findfirst(==(n), TRAJ_KERNEL)] * 1.0e3
+    ta = (i = findfirst(==(n), TRAJ_ARRAY); i === nothing ? NaN : t_array_ad[i] * 1.0e3)
+    tc = (i = findfirst(==(n), TRAJ_CPU); i === nothing ? NaN : t_cpu_ad[i] * 1.0e3)
+    tj = (i = findfirst(==(n), TRAJ_JAX); i === nothing ? NaN : t_jax_ad[i] * 1.0e3)
     @printf("%10d %12.3f %12.3f %12.3f %12.3f %12.3f\n", n, tk, td, ta, tc, tj)
 end
 
 
 using SciMLBenchmarks
 SciMLBenchmarks.bench_footer(WEAVE_ARGS[:folder], WEAVE_ARGS[:file])
-

@@ -1,4 +1,3 @@
-
 using MPI            # provides mpiexec()
 using LinearAlgebra, SparseArrays, LinearSolve
 using BenchmarkTools
@@ -57,16 +56,18 @@ function bench_serial(A, b, alg)
     ref = A \ b
     sol = solve(LinearProblem(A, b), alg)
     err = norm(sol.u - ref) / norm(ref)
-    err < 1e-8 || return NaN
-    return @belapsed solve(LinearProblem($A, $b), $alg).u evals=1
+    err < 1.0e-8 || return NaN
+    return @belapsed solve(LinearProblem($A, $b), $alg).u evals = 1
 end
 
 function bench_dist(N)
     cmd = `$(mpiexec()) $(MPIEXEC_ARGS) -n $P_DIST $(Base.julia_cmd()) --project=$(PROJECT) $(WORKER) $N cg gamg`
     out = read(addenv(cmd, "OMP_NUM_THREADS" => "1"), String)
     f = split(strip(last(filter(!isempty, split(out, '\n')))), ',')
-    return (time = parse(Float64, f[6]), iters = parse(Int, f[8]),
-        n = parse(Int, f[2]), retcode = f[9])
+    return (
+        time = parse(Float64, f[6]), iters = parse(Int, f[8]),
+        n = parse(Int, f[2]), retcode = f[9],
+    )
 end
 
 rows = []
@@ -82,13 +83,17 @@ for N in SIZES
 end
 
 
-println("    N    | " * join([rpad(name, 10) for (name, _) in serial_algs], "| ") *
-        "| dist P=$(P_DIST) | dist iters")
+println(
+    "    N    | " * join([rpad(name, 10) for (name, _) in serial_algs], "| ") *
+        "| dist P=$(P_DIST) | dist iters"
+)
 println("-"^78)
 for r in rows
     svals = join([@sprintf("%9.3g ", t) for (_, t) in r.serial], "| ")
-    @printf("%8d | %s| %9.3g | %d (%s)\n", r.n, svals, r.dist.time,
-        r.dist.iters, r.dist.retcode)
+    @printf(
+        "%8d | %s| %9.3g | %d (%s)\n", r.n, svals, r.dist.time,
+        r.dist.iters, r.dist.retcode
+    )
 end
 
 best_serial = [minimum(filter(!isnan, [t for (_, t) in r.serial]); init = Inf) for r in rows]
@@ -96,23 +101,28 @@ dist_times = [r.dist.time for r in rows]
 ns = [r.n for r in rows]
 cross = findfirst(i -> dist_times[i] < best_serial[i], 1:length(rows))
 println()
-println(cross === nothing ?
-    "No crossover in the measured range: the best serial factorization wins throughout." :
-    "Crossover: the distributed solve first beats the best serial factorization at N = $(ns[cross]).")
+println(
+    cross === nothing ?
+        "No crossover in the measured range: the best serial factorization wins throughout." :
+        "Crossover: the distributed solve first beats the best serial factorization at N = $(ns[cross])."
+)
 
 
-p = plot(; xlabel = "N", ylabel = "time / s", xscale = :log10, yscale = :log10,
-    title = "Serial direct vs distributed (P = $(P_DIST))", legend = :topleft)
+p = plot(;
+    xlabel = "N", ylabel = "time / s", xscale = :log10, yscale = :log10,
+    title = "Serial direct vs distributed (P = $(P_DIST))", legend = :topleft
+)
 for (j, (name, _)) in enumerate(serial_algs)
     ys = [r.serial[j][2] for r in rows]
     mask = .!isnan.(ys)
     any(mask) && plot!(p, ns[mask], ys[mask]; marker = :circle, label = name)
 end
-plot!(p, ns, dist_times; marker = :diamond, linewidth = 2,
-    label = "PETSc GAMG-CG, $(P_DIST) ranks")
+plot!(
+    p, ns, dist_times; marker = :diamond, linewidth = 2,
+    label = "PETSc GAMG-CG, $(P_DIST) ranks"
+)
 p
 
 
 using SciMLBenchmarks
 SciMLBenchmarks.bench_footer(WEAVE_ARGS[:folder], WEAVE_ARGS[:file])
-

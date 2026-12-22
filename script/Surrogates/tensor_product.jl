@@ -1,4 +1,3 @@
-
 using Surrogates
 using XGBoost
 using Plots
@@ -31,17 +30,17 @@ x_test = sample(n_test, lb, ub, RandomSample())  # Sample larger test data set
 y_test = tensor_product_function.(x_test)  # Calculate corresponding true function values
 
 
-scatter(x_train, y_train, label="Training Points", xlabel="X-axis", ylabel="Y-axis", legend=:topright)
-scatter!(x_test, y_test, label="Testing Points")
+scatter(x_train, y_train, label = "Training Points", xlabel = "X-axis", ylabel = "Y-axis", legend = :topright)
+scatter!(x_test, y_test, label = "Testing Points")
 
 
 # SMT
-radial_surrogate_smt = smt.RBF(d0=1.0, poly_degree=1.0, print_global=Py(false))
+radial_surrogate_smt = smt.RBF(d0 = 1.0, poly_degree = 1.0, print_global = Py(false))
 radial_surrogate_smt.set_training_values(np.array(x_train), np.array(y_train))
 radial_surrogate_smt.train()
 
-theta = 0.5 / max(1e-6 * abs(ub - lb), std(x_train))^2.0
-kriging_surrogate_smt = smt.KRG(theta0=np.array([theta]), poly="quadratic", print_global=Py(false))
+theta = 0.5 / max(1.0e-6 * abs(ub - lb), std(x_train))^2.0
+kriging_surrogate_smt = smt.KRG(theta0 = np.array([theta]), poly = "quadratic", print_global = Py(false))
 kriging_surrogate_smt.set_training_values(np.array(x_train), np.array(y_train))
 kriging_surrogate_smt.train()
 
@@ -74,7 +73,7 @@ loba_test_pred = loba_surrogate.(x_test)
 
 
 function calculate_mse(predictions, true_values)
-    return mean((predictions .- true_values).^2)  # Calculate mean of squared errors
+    return mean((predictions .- true_values) .^ 2)  # Calculate mean of squared errors
 end
 
 
@@ -99,7 +98,7 @@ models = ["XGBoost", "Radial Basis", "Kriging", "Lobachevsky", "Radial Basis (SM
 train_mses = [mse_xgb_train, mse_radial_train, mse_krig_train, mse_loba_train, mse_radial_train_smt, mse_krig_train_smt]
 test_mses = [mse_xgb_test, mse_radial_test, mse_krig_test, mse_loba_test, mse_radial_test_smt, mse_krig_test_smt]
 mses = sort(collect(zip(test_mses, train_mses, models)))
-pretty_table(hcat(getindex.(mses, 3), getindex.(mses, 2), getindex.(mses, 1)), column_labels=["Model", "Training MSE", "Test MSE"])
+pretty_table(hcat(getindex.(mses, 3), getindex.(mses, 2), getindex.(mses, 1)), column_labels = ["Model", "Training MSE", "Test MSE"])
 
 
 xs = -5:0.01:5
@@ -109,13 +108,13 @@ radial_pred_smt = pyconvert(Matrix{Float64}, radial_pred_smt)[:, 1]
 kriging_pred_smt = kriging_surrogate_smt.predict_values(np.array(xs))
 kriging_pred_smt = pyconvert(Matrix{Float64}, kriging_pred_smt)[:, 1]
 
-plot(xs, radial_pred_smt, label="Radial Basis (SMT)", legend=:top, color=:cyan)
-plot!(xs, kriging_surrogate.(xs), label="Kriging (SMT)", legend=:top, color=:magenta)
-plot!(xs, tensor_product_function.(xs), label="True function", legend=:top, color=:black)
-plot!(xs, xgboost_surrogate.(xs), label="XGBoost", legend=:top, color=:green)
-plot!(xs, radial_surrogate.(xs), label="Radial Basis", legend=:top, color=:red)
-plot!(xs, kriging_surrogate.(xs), label="Kriging", legend=:top, color=:blue)
-plot!(xs, loba_surrogate.(xs), label="Lobachevsky", legend=:top, color=:purple)
+plot(xs, radial_pred_smt, label = "Radial Basis (SMT)", legend = :top, color = :cyan)
+plot!(xs, kriging_surrogate.(xs), label = "Kriging (SMT)", legend = :top, color = :magenta)
+plot!(xs, tensor_product_function.(xs), label = "True function", legend = :top, color = :black)
+plot!(xs, xgboost_surrogate.(xs), label = "XGBoost", legend = :top, color = :green)
+plot!(xs, radial_surrogate.(xs), label = "Radial Basis", legend = :top, color = :red)
+plot!(xs, kriging_surrogate.(xs), label = "Kriging", legend = :top, color = :blue)
+plot!(xs, loba_surrogate.(xs), label = "Lobachevsky", legend = :top, color = :purple)
 
 
 time_original = @belapsed tensor_product_function.(x_test)
@@ -128,10 +127,9 @@ time_loba = @belapsed loba_surrogate.(x_test)
 
 
 times = ["XGBoost" => time_xgb, "Radial Basis" => time_radial, "Kriging" => time_krig, "Lobachevsky" => time_loba, "Radial Basis (SMT)" => time_radial_smt, "Kriging (SMT)" => time_krig_smt, "Original Function" => time_original]
-sorted_times = sort(times, by=x->x[2])
-pretty_table(hcat(first.(sorted_times), last.(sorted_times)), column_labels=["Model", "Time(s)"])
+sorted_times = sort(times, by = x -> x[2])
+pretty_table(hcat(first.(sorted_times), last.(sorted_times)), column_labels = ["Model", "Time(s)"])
 
 
 using SciMLBenchmarks
 SciMLBenchmarks.bench_footer(WEAVE_ARGS[:folder], WEAVE_ARGS[:file])
-

@@ -1,18 +1,17 @@
-
 using Catalyst, ReactionNetworkImporters,
     TimerOutputs, LinearAlgebra, ModelingToolkit, Chairmarks,
     LinearSolve, Symbolics, SymbolicUtils.Code, SparseArrays, CairoMakie,
     PrettyTables
 using SymbolicIndexingInterface: default_values
 
-datadir  = joinpath(dirname(pathof(ReactionNetworkImporters)),"../data/bcr")
+datadir = joinpath(dirname(pathof(ReactionNetworkImporters)), "../data/bcr")
 const to = TimerOutput()
-tf       = 100000.0
+tf = 100000.0
 
 # generate ModelingToolkit ODEs
 rn_raw = loadrxnetwork(BNGNetwork(), joinpath(datadir, "bcr.net"))
 show(to)
-rn    = complete(rn_raw; split = false)
+rn = complete(rn_raw; split = false)
 obs = [eq.lhs for eq in observed(rn)]
 osys = Catalyst.ode_model(rn)
 
@@ -47,7 +46,7 @@ tt = 0.0
 @timeit to "Compile jacobian - no CSE" jac_nocse_iip(buffer_nocse, u, p, tt)
 @timeit to "Compute jacobian - no CSE" jac_nocse_iip(buffer_nocse, u, p, tt)
 
-@assert isapprox(buffer_cse, buffer_nocse, rtol = 1e-10)
+@assert isapprox(buffer_cse, buffer_nocse, rtol = 1.0e-10)
 
 show(to)
 
@@ -62,25 +61,25 @@ function run_and_time_construct!(rhs, vars, pars, iv, N, i, jac_times, jac_alloc
     jac = Symbolics.sparsejacobian(outputs, vars)
     args = (vars, pars, iv)
     kwargs = (; iip_config = (false, true), expression = Val{true})
-    
-    build_result = @be build_function(jac, args...; cse = false, kwargs...);
+
+    build_result = @be build_function(jac, args...; cse = false, kwargs...)
     build_times[1][i] = minimum(x -> x.time, build_result.samples)
     jacfn_nocse = eval(build_function(jac, args...; cse = false, kwargs...)[2])
 
-    build_result = @be build_function(jac, args...; cse = true, kwargs...);
+    build_result = @be build_function(jac, args...; cse = true, kwargs...)
     build_times[2][i] = minimum(x -> x.time, build_result.samples)
     jacfn_cse = eval(build_function(jac, args...; cse = true, kwargs...)[2])
 
     functions[1][i] = let buffer = similar(jac, Float64), fn = jacfn_nocse
         function nocse(u, p, t)
             fn(buffer, u, p, t)
-            buffer
+            return buffer
         end
     end
     functions[2][i] = let buffer = similar(jac, Float64), fn = jacfn_cse
         function cse(u, p, t)
             fn(buffer, u, p, t)
-            buffer
+            return buffer
         end
     end
 
@@ -99,7 +98,7 @@ function run_and_time_call!(i, u, p, tt, functions, first_call_times, second_cal
     call_result = @be jacfn_nocse(u, p, tt)
     second_call_times[1][i] = minimum(x -> x.time, call_result.samples)
     call_result = @be jacfn_cse(u, p, tt)
-    second_call_times[2][i] = minimum(x -> x.time, call_result.samples)
+    return second_call_times[2][i] = minimum(x -> x.time, call_result.samples)
 end
 
 
@@ -134,17 +133,22 @@ pretty_table(tabledata; column_labels = header, backend = :html)
 f = Figure(size = (750, 400))
 titles = [
     "Jacobian symbolic computation", "Jacobian symbolic computation", "Code generation",
-    "Numerical function compilation", "Numerical function evaluation"]
-labels = ["Time (seconds)", "Allocated memory (bytes)",
-    "Time (seconds)", "Time (seconds)", "Time (seconds)"]
+    "Numerical function compilation", "Numerical function evaluation",
+]
+labels = [
+    "Time (seconds)", "Allocated memory (bytes)",
+    "Time (seconds)", "Time (seconds)", "Time (seconds)",
+]
 times = [jacobian_times, jacobian_allocs, build_times, first_call_times, second_call_times]
 axes = Axis[]
 for i in 1:2
     label = labels[i]
     data = times[i]
-    ax = Axis(f[1, i], xscale = log10, yscale = log10, xlabel = "model size",
+    ax = Axis(
+        f[1, i], xscale = log10, yscale = log10, xlabel = "model size",
         xlabelsize = 10, ylabel = label, ylabelsize = 10, xticks = N,
-        title = titles[i], titlesize = 12, xticklabelsize = 10, yticklabelsize = 10)
+        title = titles[i], titlesize = 12, xticklabelsize = 10, yticklabelsize = 10
+    )
     push!(axes, ax)
     scatterlines!(ax, N, data)
 end
@@ -162,15 +166,19 @@ hxn = xn / 2
 hxn3 = (log10(mx3) + log10(mn3)) / 2
 hxn4 = (log10(mx4) + log10(mn4)) / 2
 hxn5 = (log10(mx5) + log10(mn5)) / 2
-ylims = [(exp10(hxn3 - hxn), exp10(hxn3 + hxn)), (exp10(hxn4 - hxn), exp10(hxn4 + hxn)),
-    (exp10(hxn5 - hxn), exp10(hxn5 + hxn))]
+ylims = [
+    (exp10(hxn3 - hxn), exp10(hxn3 + hxn)), (exp10(hxn4 - hxn), exp10(hxn4 + hxn)),
+    (exp10(hxn5 - hxn), exp10(hxn5 + hxn)),
+]
 for i in 1:3
     ir = i + 2
     label = labels[ir]
     data = times[ir]
-    ax = Axis(f[2, i], xscale = log10, yscale = log10, xlabel = "model size",
+    ax = Axis(
+        f[2, i], xscale = log10, yscale = log10, xlabel = "model size",
         xlabelsize = 10, ylabel = label, ylabelsize = 10, xticks = N,
-        title = titles[ir], titlesize = 12, xticklabelsize = 10, yticklabelsize = 10)
+        title = titles[ir], titlesize = 12, xticklabelsize = 10, yticklabelsize = 10
+    )
     ylims!(ax, ylims[i]...)
     push!(axes2, ax)
     scatterlines!(ax, N, data[1], label = "without CSE")
@@ -183,4 +191,3 @@ f
 
 using SciMLBenchmarks
 SciMLBenchmarks.bench_footer(WEAVE_ARGS[:folder], WEAVE_ARGS[:file])
-

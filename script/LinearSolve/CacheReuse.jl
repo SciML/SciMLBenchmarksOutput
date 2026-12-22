@@ -1,4 +1,3 @@
-
 using BenchmarkTools, Random
 using LinearAlgebra, SparseArrays, LinearSolve, Sparspak
 using RecursiveFactorization, FastLapackInterface
@@ -13,24 +12,24 @@ BenchmarkTools.DEFAULT_PARAMETERS.samples = 20
 A ⊕ B = kron(I(size(B, 1)), A) + kron(B, I(size(A, 1)))
 function lattice(n; Tv = Float64)
     d = fill(2 * one(Tv), n); d[1] = one(Tv); d[end] = one(Tv)
-    spdiagm(1 => -ones(Tv, n - 1), 0 => d, -1 => -ones(Tv, n - 1))
+    return spdiagm(1 => -ones(Tv, n - 1), 0 => d, -1 => -ones(Tv, n - 1))
 end
 lattice(L...; Tv = Float64) = lattice(L[1]; Tv) ⊕ lattice(L[2:end]...; Tv)
 function fdmatrix(N; dim = 2, Tv = Float64, δ = 1.0e-2)
     n = N^(1 / dim) |> ceil |> Int
-    lattice([n for i in 1:dim]...; Tv) + Tv(δ) * I
+    return lattice([n for i in 1:dim]...; Tv) + Tv(δ) * I
 end
 
 # (family, name, alg). Dense algs get a dense A; sparse algs the 2-D FD matrix.
 algs = [
-    (:dense,  "LU",           LUFactorization()),
-    (:dense,  "RFLU",         RFLUFactorization()),
-    (:dense,  "MKL LU",       MKLLUFactorization()),
-    (:sparse, "UMFPACK",      UMFPACKFactorization()),
-    (:sparse, "KLU",          KLUFactorization()),
+    (:dense, "LU", LUFactorization()),
+    (:dense, "RFLU", RFLUFactorization()),
+    (:dense, "MKL LU", MKLLUFactorization()),
+    (:sparse, "UMFPACK", UMFPACKFactorization()),
+    (:sparse, "KLU", KLUFactorization()),
     (:sparse, "SupernodalLU", SupernodalLUFactorization()),
-    (:sparse, "Sparspak",     SparspakFactorization()),
-    (:sparse, "ParU",         ParUFactorization()),
+    (:sparse, "Sparspak", SparspakFactorization()),
+    (:sparse, "ParU", ParUFactorization()),
 ]
 
 const DENSE_N = 500
@@ -70,7 +69,7 @@ function bench_reuse(family, alg)
     r1 = norm(A * u1 - b) / norm(b)
     r2 = norm(A * u2 - b2) / norm(b2)
     r3 = norm(A2 * u3 - b2) / norm(b2)
-    if !(r1 < 1e-8 && r2 < 1e-8 && r3 < 1e-8)
+    if !(r1 < 1.0e-8 && r2 < 1.0e-8 && r3 < 1.0e-8)
         @warn "correctness gate failed" alg r1 r2 r3
         return nothing
     end
@@ -79,11 +78,11 @@ function bench_reuse(family, alg)
 
     cache_newb = init(LinearProblem(A, b), alg)
     solve!(cache_newb)
-    t_newb = @belapsed solve!(c).u setup=(c = $cache_newb; c.b = $b2) evals=1
+    t_newb = @belapsed solve!(c).u setup = (c = $cache_newb; c.b = $b2) evals = 1
 
     cache_newA = init(LinearProblem(A, b), alg)
     solve!(cache_newA)
-    t_newA = @belapsed solve!(c).u setup=(c = $cache_newA; c.A = copy($A2)) evals=1
+    t_newA = @belapsed solve!(c).u setup = (c = $cache_newA; c.A = copy($A2)) evals = 1
 
     # Steady-state allocations: repeated solve! on a warm cache, same b.
     warm = init(LinearProblem(A, b), alg)
@@ -98,11 +97,11 @@ for (family, name, alg) in algs
     r = try
         bench_reuse(family, alg)
     catch e
-        @warn "$name failed" exception=(e,)
+        @warn "$name failed" exception = (e,)
         nothing
     end
     r === nothing || push!(results, (; family, name, r...))
-    r === nothing || @info name t_naive=r.t_naive t_newb=r.t_newb t_newA=r.t_newA allocs=r.allocs
+    r === nothing || @info name t_naive = r.t_naive t_newb = r.t_newb t_newA = r.t_newA allocs = r.allocs
 end
 
 
@@ -110,26 +109,38 @@ using Printf
 println("alg           | family |  naive (s) | new-b (s) | new-A (s) | b-speedup | A-speedup | allocs/solve")
 println("--------------+--------+------------+-----------+-----------+-----------+-----------+-------------")
 for r in results
-    @printf("%-13s | %-6s | %10.3g | %9.3g | %9.3g | %8.1fx | %8.2fx | %d\n",
+    @printf(
+        "%-13s | %-6s | %10.3g | %9.3g | %9.3g | %8.1fx | %8.2fx | %d\n",
         r.name, r.family, r.t_naive, r.t_newb, r.t_newA,
-        r.t_naive / r.t_newb, r.t_naive / r.t_newA, r.allocs)
+        r.t_naive / r.t_newb, r.t_naive / r.t_newA, r.allocs
+    )
 end
 
 
 sparse_res = filter(r -> r.family === :sparse, results)
-vals = hcat([ [r.t_naive for r in sparse_res],
-              [r.t_newA  for r in sparse_res],
-              [r.t_newb  for r in sparse_res] ]...)
+vals = hcat(
+    [
+        [r.t_naive for r in sparse_res],
+        [r.t_newA  for r in sparse_res],
+        [r.t_newb  for r in sparse_res],
+    ]...
+)
 p = plot()   # grouped bars via repeated bar! calls keep deps minimal
 xs = 1:length(sparse_res)
 w = 0.25
-for (k, (lab, col)) in enumerate(zip(("naive", "new A (refactor)", "new b (backsolve)"),
-                                     (:gray, :steelblue, :seagreen)))
+for (k, (lab, col)) in enumerate(
+        zip(
+            ("naive", "new A (refactor)", "new b (backsolve)"),
+            (:gray, :steelblue, :seagreen)
+        )
+    )
     bar!(p, xs .+ (k - 2) * w, vals[:, k]; bar_width = w, label = lab, color = col)
 end
-plot!(p; xticks = (xs, [r.name for r in sparse_res]), yscale = :log10,
+plot!(
+    p; xticks = (xs, [r.name for r in sparse_res]), yscale = :log10,
     ylabel = "time / s (log)", title = "Sparse matrix reuse cost (N = $(SPARSE_N))",
-    legend = :topright)
+    legend = :topright
+)
 p
 
 
@@ -139,9 +150,11 @@ rng = MersenneTwister(42)
 b = rand(rng, n)
 db = 0.01 .* rand(rng, n)   # small perturbation: the "time-stepping" regime
 
-for (label, ws) in (("WarmStart.Previous", KrylovJL_GMRES(warm_start = WarmStart.Previous)),
-                    ("WarmStart.None", KrylovJL_GMRES(warm_start = WarmStart.None)))
-    cache = init(LinearProblem(A, b), ws; reltol = 1e-8)
+for (label, ws) in (
+        ("WarmStart.Previous", KrylovJL_GMRES(warm_start = WarmStart.Previous)),
+        ("WarmStart.None", KrylovJL_GMRES(warm_start = WarmStart.None)),
+    )
+    cache = init(LinearProblem(A, b), ws; reltol = 1.0e-8)
     iters = Int[]
     for step in 1:5
         sol = solve!(cache)
@@ -154,4 +167,3 @@ end
 
 using SciMLBenchmarks
 SciMLBenchmarks.bench_footer(WEAVE_ARGS[:folder], WEAVE_ARGS[:file])
-

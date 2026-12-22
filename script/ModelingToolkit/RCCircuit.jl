@@ -1,6 +1,5 @@
-
 using ModelingToolkit, OrdinaryDiffEq, BenchmarkTools,
-      ModelingToolkitStandardLibrary, OMJulia, CairoMakie
+    ModelingToolkitStandardLibrary, OMJulia, CairoMakie
 using OrdinaryDiffEqRosenbrock
 using ModelingToolkitStandardLibrary.Blocks
 using ModelingToolkitStandardLibrary.Electrical
@@ -18,17 +17,23 @@ function build_system(n)
         ground = Ground()
     end
     systems = reduce(vcat, systems)
-    eqs = [connect(sine.output, source.V)
-           connect(source.p, resistors[1].p)
-           [connect(resistors[i].n, resistors[i + 1].p, capacitors[i].p)
-            for i in 1:(n - 1)]
-           connect(resistors[end].n, capacitors[end].p)
-           [connect(capacitors[i].n, source.n) for i in 1:n]
-           connect(source.n, ground.g)]
+    eqs = [
+        connect(sine.output, source.V)
+        connect(source.p, resistors[1].p)
+        [
+            connect(resistors[i].n, resistors[i + 1].p, capacitors[i].p)
+                for i in 1:(n - 1)
+        ]
+        connect(resistors[end].n, capacitors[end].p)
+        [connect(capacitors[i].n, source.n) for i in 1:n]
+        connect(source.n, ground.g)
+    ]
     @named sys = ODESystem(eqs, t; systems)
-    u0 = [capacitors[i].v => float(i) for i in 1:n];
-    ps = [[resistors[i].R => 1 / i for i in 1:n];
-          [capacitors[i].C => 1 / i^2 for i in 1:n]]
+    u0 = [capacitors[i].v => float(i) for i in 1:n]
+    ps = [
+        [resistors[i].R => 1 / i for i in 1:n];
+        [capacitors[i].C => 1 / i^2 for i in 1:n]
+    ]
     return sys, u0, ps
 end
 
@@ -45,12 +50,12 @@ function compile_run_problem(sys, u0, ps; duref = nothing)
     t_run = @belapsed $ff($du, $u0, $p, 0.0)
     t_solve = @elapsed sol = solve(prob, Rodas5(autodiff = AutoFiniteDiff()))
     @assert SciMLBase.successful_retcode(sol)
-    (t_fode, t_run, t_solve), du
+    return (t_fode, t_run, t_solve), du
 end
 
 function run_and_time_julia!(ss_times, times, total_times, max_sizes, i, n)
-    sys, u0, ps = build_system(n);
-    if n <= max_sizes[1]
+    sys, u0, ps = build_system(n)
+    return if n <= max_sizes[1]
         ss_times[i] = @elapsed sys_mtk = mtkcompile(sys)
         times[i], _ = compile_run_problem(sys_mtk, u0, ps)
         t_fode, t_run, t_solve = times[i]
@@ -59,8 +64,10 @@ function run_and_time_julia!(ss_times, times, total_times, max_sizes, i, n)
 end
 
 
-N = [5, 10, 20, 40, 60, 80, 160, 320, 480, 640, 800, 1000, 2000,
-    3000, 4000, 5000, 6000, 7000, 8000, 9000, 10000, 20000];
+N = [
+    5, 10, 20, 40, 60, 80, 160, 320, 480, 640, 800, 1000, 2000,
+    3000, 4000, 5000, 6000, 7000, 8000, 9000, 10000, 20000,
+];
 
 # max size we test per method
 max_sizes = [4_000, 9000];
@@ -108,7 +115,7 @@ function time_open_modelica(n::Int)
 end
 
 function run_and_time_om!(total_times, max_sizes, i, n)
-    if n <= max_sizes[2]
+    return if n <= max_sizes[2]
         total_times[i, 2] = time_open_modelica(n)
     end
 end
@@ -120,28 +127,30 @@ end
 OMJulia.quit(omod)
 
 
-translation_and_total_times = [5 2.428 2.458
-                               10 2.727 2.757
-                               20 1.764 1.797
-                               40 1.849 1.885
-                               60 1.953 1.995
-                               80 2.041 2.089
-                               160 2.422 2.485
-                               320 3.157 3.258
-                               480 3.943 4.092
-                               640 4.718 4.912
-                               800 5.531 5.773
-                               1000 6.526 6.826
-                               2000 11.467 12.056
-                               3000 16.8 17.831
-                               4000 22.355 24.043
-                               5000 27.768 30.083
-                               6000 33.561 36.758
-                               7000 39.197 43.154
-                               8000 45.194 52.153
-                               9000 50.689 57.187
-                               10000 NaN NaN
-                               20000 NaN NaN]
+translation_and_total_times = [
+    5 2.428 2.458
+    10 2.727 2.757
+    20 1.764 1.797
+    40 1.849 1.885
+    60 1.953 1.995
+    80 2.041 2.089
+    160 2.422 2.485
+    320 3.157 3.258
+    480 3.943 4.092
+    640 4.718 4.912
+    800 5.531 5.773
+    1000 6.526 6.826
+    2000 11.467 12.056
+    3000 16.8 17.831
+    4000 22.355 24.043
+    5000 27.768 30.083
+    6000 33.561 36.758
+    7000 39.197 43.154
+    8000 45.194 52.153
+    9000 50.689 57.187
+    10000 NaN NaN
+    20000 NaN NaN
+]
 
 total_times[:, 3] = translation_and_total_times[:, 3]
 
@@ -172,4 +181,3 @@ f2
 
 using SciMLBenchmarks
 SciMLBenchmarks.bench_footer(WEAVE_ARGS[:folder], WEAVE_ARGS[:file])
-

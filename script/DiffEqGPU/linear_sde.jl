@@ -1,4 +1,3 @@
-
 using Printf
 using CUDA
 using DiffEqGPU, StochasticDiffEq, StaticArrays
@@ -39,11 +38,19 @@ function time_sde(n, ensemblealg, alg; T = Float32)
     ens = make_sde_ensemble(; T)
     dt = T(1 // 2^8)
     run = if ensemblealg isa EnsembleThreads
-        () -> (solve(ens, alg, ensemblealg; trajectories = n, save_everystep = false,
-            adaptive = false, dt = dt); nothing)
+        () -> (
+            solve(
+                ens, alg, ensemblealg; trajectories = n, save_everystep = false,
+                adaptive = false, dt = dt
+            ); nothing
+        )
     else
-        () -> (CUDA.@sync solve(ens, alg, ensemblealg; trajectories = n,
-            save_everystep = false, adaptive = false, dt = dt); nothing)
+        () -> (
+            CUDA.@sync solve(
+                ens, alg, ensemblealg; trajectories = n,
+                save_everystep = false, adaptive = false, dt = dt
+            ); nothing
+        )
     end
     return min_seconds(run)
 end
@@ -51,8 +58,10 @@ end
 
 let
     ens = make_sde_ensemble()
-    sol = solve(ens, GPUEM(), KERNEL; trajectories = 4, save_everystep = false,
-        adaptive = false, dt = Float32(1 // 2^8))
+    sol = solve(
+        ens, GPUEM(), KERNEL; trajectories = 4, save_everystep = false,
+        adaptive = false, dt = Float32(1 // 2^8)
+    )
     @assert length(sol.u) == 4
     println("GPUEM smoke: 4 trajectories, u[end] = ", sol.u[1].u[end])
 end
@@ -73,22 +82,23 @@ for n in TRAJ_CPU
 end
 
 
-p = plot(TRAJ_GPU, t_gpu .* 1e3; xscale = :log10, yscale = :log10,
+p = plot(
+    TRAJ_GPU, t_gpu .* 1.0e3; xscale = :log10, yscale = :log10,
     xlabel = "trajectories", ylabel = "time (ms)", label = "GPUEM + EnsembleGPUKernel",
-    marker = :circle, legend = :topleft, title = "Linear SDE ensemble, EM dt = 2^{-8}")
-plot!(p, TRAJ_CPU, t_cpu .* 1e3; label = "EM + EnsembleThreads", marker = :utriangle)
+    marker = :circle, legend = :topleft, title = "Linear SDE ensemble, EM dt = 2^{-8}"
+)
+plot!(p, TRAJ_CPU, t_cpu .* 1.0e3; label = "EM + EnsembleThreads", marker = :utriangle)
 p
 
 
 println("Linear SDE (ms)")
 @printf("%10s %12s %12s\n", "N", "GPU", "CPU")
 for n in TRAJ_GPU
-    tg = t_gpu[findfirst(==(n), TRAJ_GPU)] * 1e3
-    tc = (i = findfirst(==(n), TRAJ_CPU); i === nothing ? NaN : t_cpu[i] * 1e3)
+    tg = t_gpu[findfirst(==(n), TRAJ_GPU)] * 1.0e3
+    tc = (i = findfirst(==(n), TRAJ_CPU); i === nothing ? NaN : t_cpu[i] * 1.0e3)
     @printf("%10d %12.3f %12.3f\n", n, tg, tc)
 end
 
 
 using SciMLBenchmarks
 SciMLBenchmarks.bench_footer(WEAVE_ARGS[:folder], WEAVE_ARGS[:file])
-

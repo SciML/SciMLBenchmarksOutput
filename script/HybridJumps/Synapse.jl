@@ -1,7 +1,6 @@
-
 using PiecewiseDeterministicMarkovProcesses, JumpProcesses, OrdinaryDiffEq
 using Catalyst, Parameters, LazySets, StaticArrays, Distributions, LinearAlgebra,
-      SparseArrays, RecursiveArrayTools
+    SparseArrays, RecursiveArrayTools
 using Plots
 using BenchmarkTools
 const PDMP = PiecewiseDeterministicMarkovProcesses
@@ -44,15 +43,17 @@ end
     "polygonal threshold."
     LTP_region::Tp = VPolygon([[6.35, 1.4], [10, 1.4], [6.35, 29.5], [10, 29.5]]) # VPolygon([SVector(6.35,1.4), SVector(10,1.4),SVector(6.35,29.5), SVector(10,29.5)])
     "polygonal threshold."
-    LTD_region::Tp = VPolygon([
-        [6.35, 1.4],
-        [6.35, 23.25],
-        [6.35, 29.5],
-        [1.85, 11.327205882352938],
-        [1.85, 23.25],
-        [3.7650354609929075, 1.4],
-        [5.650675675675676, 29.5]
-    ]) # VPolygon([SVector(6.35,1.4),SVector(6.35,23.25),SVector(6.35,29.5),SVector(1.85,11.327205882352938),SVector(1.85,23.25),SVector(3.7650354609929075,1.4),SVector(5.650675675675676,29.5)])
+    LTD_region::Tp = VPolygon(
+        [
+            [6.35, 1.4],
+            [6.35, 23.25],
+            [6.35, 29.5],
+            [1.85, 11.327205882352938],
+            [1.85, 23.25],
+            [3.7650354609929075, 1.4],
+            [5.650675675675676, 29.5],
+        ]
+    ) # VPolygon([SVector(6.35,1.4),SVector(6.35,23.25),SVector(6.35,29.5),SVector(1.85,11.327205882352938),SVector(1.85,23.25),SVector(3.7650354609929075,1.4),SVector(5.650675675675676,29.5)])
     "activation rates for thresholds."
     a_D::Float64 = 0.1
     "activation rates for thresholds."
@@ -80,11 +81,11 @@ end
     "biophysical and GHK parameters."
     age::Float64 = 60.0
     "biophysical and GHK parameters."
-    faraday::Float64 = 96485e-6 * 1e-3
+    faraday::Float64 = 96485.0e-6 * 1.0e-3
     "biophysical and GHK parameters."
     Ca_ext::Float64 = 2.5e3
     "biophysical and GHK parameters."
-    Ca_infty::Float64 = 50e-3
+    Ca_infty::Float64 = 50.0e-3
     "biophysical and GHK parameters."
     tau_ca::Float64 = 10.0
     "biophysical and GHK parameters."
@@ -98,9 +99,12 @@ end
     "biophysical and GHK parameters."
     gas::Float64 = 8.314e-6
     "biophysical and GHK parameters."
-    p_release::NTuple{4,
-        Float64} = (
-        0.004225803293622208, 1708.4124496514878, 1.3499793762587964, 0.6540248201173222)
+    p_release::NTuple{
+        4,
+        Float64,
+    } = (
+        0.004225803293622208, 1708.4124496514878, 1.3499793762587964, 0.6540248201173222,
+    )
     "backpropagation attenuation."
     trec::Float64 = 2000
     "backpropagation attenuation."
@@ -109,11 +113,14 @@ end
     delta_decay::Float64 = 1.7279e-5
     "backpropagation attenuation."
     p_age_decay_bap::NTuple{
-        3, Float64} = (0.13525468256031167, 16.482800452454164, 5.564691354645679)
+        3, Float64,
+    } = (0.13525468256031167, 16.482800452454164, 5.564691354645679)
     "backpropagation attenuation."
     delta_soma::Float64 = 2.5e-5 *
-                          (p_age_decay_bap[3] /
-                           (1 + exp(p_age_decay_bap[1] * (age - p_age_decay_bap[2]))))
+        (
+        p_age_decay_bap[3] /
+            (1 + exp(p_age_decay_bap[1] * (age - p_age_decay_bap[2])))
+    )
     "backpropagation attenuation."
     delta_aux::Float64 = 2.304e-5
     "backpropagation attenuation."
@@ -121,102 +128,121 @@ end
     "backpropagation attenuation."
     soma_dist::Float64 = 200.0
     "backpropagation attenuation."
-    p_dist::NTuple{4,
-        Float64} = (
-        0.019719018173341547, 230.3206470553394, 1.4313810030893268, 0.10406540965358434)
+    p_dist::NTuple{
+        4,
+        Float64,
+    } = (
+        0.019719018173341547, 230.3206470553394, 1.4313810030893268, 0.10406540965358434,
+    )
     "backpropagation attenuation."
-    ϕ_dist::Float64 = (p_dist[4] +
-                       p_dist[3] / (1 + exp(p_dist[1] * (soma_dist - p_dist[2]))))
+    ϕ_dist::Float64 = (
+        p_dist[4] +
+            p_dist[3] / (1 + exp(p_dist[1] * (soma_dist - p_dist[2])))
+    )
     "backpropagation attenuation."
     I_clamp::Float64 = 0.0
     "Na and K."
-    gamma_Na::Float64 = 8e2
+    gamma_Na::Float64 = 8.0e2
     "Na and K."
     Erev_Na::Float64 = 50.0
     "Na and K."
-    gamma_K::Float64 = 4e1
+    gamma_K::Float64 = 4.0e1
     "Na and K."
     Erev_K::Float64 = -90.0
     "NMDAr temperature modification."
-    p_nmda_frwd::NTuple{4,
-        Float64} = (
-        -0.09991802053299291, -37.63132907014948, 1239.0673283348326, -1230.6805720050966)
+    p_nmda_frwd::NTuple{
+        4,
+        Float64,
+    } = (
+        -0.09991802053299291, -37.63132907014948, 1239.0673283348326, -1230.6805720050966,
+    )
     "NMDAr temperature modification."
     frwd_T_chng_NMDA::Float64 = (
         p_nmda_frwd[4] +
-        p_nmda_frwd[3] / (1 + exp(p_nmda_frwd[1] * (temp_rates - p_nmda_frwd[2])))
+            p_nmda_frwd[3] / (1 + exp(p_nmda_frwd[1] * (temp_rates - p_nmda_frwd[2])))
     )
     "NMDAr temperature modification."
-    p_nmda_bcwd::NTuple{4,
-        Float64} = (
-        -0.10605060141396823, 98.99939433046647, 1621.6168608608068, 3.0368551011554143)
+    p_nmda_bcwd::NTuple{
+        4,
+        Float64,
+    } = (
+        -0.10605060141396823, 98.99939433046647, 1621.6168608608068, 3.0368551011554143,
+    )
     "NMDAr temperature modification."
     bcwd_T_chng_NMDA::Float64 = (
         p_nmda_bcwd[4] +
-        p_nmda_bcwd[3] / (1 + exp(p_nmda_bcwd[1] * (temp_rates - p_nmda_bcwd[2])))
+            p_nmda_bcwd[3] / (1 + exp(p_nmda_bcwd[1] * (temp_rates - p_nmda_bcwd[2])))
     ) # 0.16031*temp_rates - 0.80775
     "NMDAr kinetics (GluN2A type), uM-1ms-1."
-    NMDA_N2A_ka::Float64 = frwd_T_chng_NMDA * 34.0 * 1e-3
+    NMDA_N2A_ka::Float64 = frwd_T_chng_NMDA * 34.0 * 1.0e-3
     "NMDAr kinetics (GluN2A type), uM-1ms-1."
-    NMDA_N2A_kb::Float64 = frwd_T_chng_NMDA * 17.0 * 1e-3
+    NMDA_N2A_kb::Float64 = frwd_T_chng_NMDA * 17.0 * 1.0e-3
     "NMDAr kinetics (GluN2A type), uM-1ms-1."
-    NMDA_N2A_kc::Float64 = frwd_T_chng_NMDA * 127.0 * 1e-3
+    NMDA_N2A_kc::Float64 = frwd_T_chng_NMDA * 127.0 * 1.0e-3
     "NMDAr kinetics (GluN2A type), uM-1ms-1."
-    NMDA_N2A_kd::Float64 = frwd_T_chng_NMDA * 580.0 * 1e-3
+    NMDA_N2A_kd::Float64 = frwd_T_chng_NMDA * 580.0 * 1.0e-3
     "NMDAr kinetics (GluN2A type), uM-1ms-1."
-    NMDA_N2A_ke::Float64 = frwd_T_chng_NMDA * 2508.0 * 1e-3
+    NMDA_N2A_ke::Float64 = frwd_T_chng_NMDA * 2508.0 * 1.0e-3
     "NMDAr kinetics (GluN2A type), uM-1ms-1."
-    NMDA_N2A_kf::Float64 = frwd_T_chng_NMDA * 3449.0 * 1e-3
+    NMDA_N2A_kf::Float64 = frwd_T_chng_NMDA * 3449.0 * 1.0e-3
     "NMDAr kinetics (GluN2A type), ms-1."
-    NMDA_N2A_k_f::Float64 = bcwd_T_chng_NMDA * 662.0 * 1e-3
+    NMDA_N2A_k_f::Float64 = bcwd_T_chng_NMDA * 662.0 * 1.0e-3
     "NMDAr kinetics (GluN2A type), ms-1."
-    NMDA_N2A_k_e::Float64 = bcwd_T_chng_NMDA * 2167.0 * 1e-3
+    NMDA_N2A_k_e::Float64 = bcwd_T_chng_NMDA * 2167.0 * 1.0e-3
     "NMDAr kinetics (GluN2A type), ms-1."
-    NMDA_N2A_k_d::Float64 = bcwd_T_chng_NMDA * 2610.0 * 1e-3
+    NMDA_N2A_k_d::Float64 = bcwd_T_chng_NMDA * 2610.0 * 1.0e-3
     "NMDAr kinetics (GluN2A type), ms-1."
-    NMDA_N2A_k_c::Float64 = bcwd_T_chng_NMDA * 161.0 * 1e-3
+    NMDA_N2A_k_c::Float64 = bcwd_T_chng_NMDA * 161.0 * 1.0e-3
     "NMDAr kinetics (GluN2A type), ms-1."
-    NMDA_N2A_k_b::Float64 = bcwd_T_chng_NMDA * 120.0 * 1e-3
+    NMDA_N2A_k_b::Float64 = bcwd_T_chng_NMDA * 120.0 * 1.0e-3
     "NMDAr kinetics (GluN2A type), ms-1."
-    NMDA_N2A_k_a::Float64 = bcwd_T_chng_NMDA * 60.0 * 1e-3
+    NMDA_N2A_k_a::Float64 = bcwd_T_chng_NMDA * 60.0 * 1.0e-3
     "NMDAr kinetics (GluN2B type), uM-1ms-1."
-    NMDA_N2B_sa::Float64 = frwd_T_chng_NMDA * 0.25 * 34.0 * 1e-3
+    NMDA_N2B_sa::Float64 = frwd_T_chng_NMDA * 0.25 * 34.0 * 1.0e-3
     "NMDAr kinetics (GluN2B type), uM-1ms-1."
-    NMDA_N2B_sb::Float64 = frwd_T_chng_NMDA * 0.25 * 17.0 * 1e-3
+    NMDA_N2B_sb::Float64 = frwd_T_chng_NMDA * 0.25 * 17.0 * 1.0e-3
     "NMDAr kinetics (GluN2B type), uM-1ms-1."
-    NMDA_N2B_sc::Float64 = frwd_T_chng_NMDA * 0.25 * 127.0 * 1e-3
+    NMDA_N2B_sc::Float64 = frwd_T_chng_NMDA * 0.25 * 127.0 * 1.0e-3
     "NMDAr kinetics (GluN2B type), uM-1ms-1."
-    NMDA_N2B_sd::Float64 = frwd_T_chng_NMDA * 0.25 * 580.0 * 1e-3
+    NMDA_N2B_sd::Float64 = frwd_T_chng_NMDA * 0.25 * 580.0 * 1.0e-3
     "NMDAr kinetics (GluN2B type), uM-1ms-1."
-    NMDA_N2B_se::Float64 = frwd_T_chng_NMDA * 0.25 * 2508.0 * 1e-3
+    NMDA_N2B_se::Float64 = frwd_T_chng_NMDA * 0.25 * 2508.0 * 1.0e-3
     "NMDAr kinetics (GluN2B type), uM-1ms-1."
-    NMDA_N2B_sf::Float64 = frwd_T_chng_NMDA * 0.25 * 3449.0 * 1e-3
+    NMDA_N2B_sf::Float64 = frwd_T_chng_NMDA * 0.25 * 3449.0 * 1.0e-3
     "NMDAr kinetics (GluN2B type), ms-1."
-    NMDA_N2B_s_f::Float64 = bcwd_T_chng_NMDA * 0.23 * 662.0 * 1e-3
+    NMDA_N2B_s_f::Float64 = bcwd_T_chng_NMDA * 0.23 * 662.0 * 1.0e-3
     "NMDAr kinetics (GluN2B type), ms-1."
-    NMDA_N2B_s_e::Float64 = bcwd_T_chng_NMDA * 0.23 * 2167.0 * 1e-3
+    NMDA_N2B_s_e::Float64 = bcwd_T_chng_NMDA * 0.23 * 2167.0 * 1.0e-3
     "NMDAr kinetics (GluN2B type), ms-1."
-    NMDA_N2B_s_d::Float64 = bcwd_T_chng_NMDA * 0.23 * 2610.0 * 1e-3
+    NMDA_N2B_s_d::Float64 = bcwd_T_chng_NMDA * 0.23 * 2610.0 * 1.0e-3
     "NMDAr kinetics (GluN2B type), ms-1."
-    NMDA_N2B_s_c::Float64 = bcwd_T_chng_NMDA * 0.23 * 161.0 * 1e-3
+    NMDA_N2B_s_c::Float64 = bcwd_T_chng_NMDA * 0.23 * 161.0 * 1.0e-3
     "NMDAr kinetics (GluN2B type), ms-1."
-    NMDA_N2B_s_b::Float64 = bcwd_T_chng_NMDA * 0.23 * 120.0 * 1e-3
+    NMDA_N2B_s_b::Float64 = bcwd_T_chng_NMDA * 0.23 * 120.0 * 1.0e-3
     "NMDAr kinetics (GluN2B type), ms-1."
-    NMDA_N2B_s_a::Float64 = bcwd_T_chng_NMDA * 0.23 * 60.0 * 1e-3
+    NMDA_N2B_s_a::Float64 = bcwd_T_chng_NMDA * 0.23 * 60.0 * 1.0e-3
     "NMDA details."
-    p_nmda::NTuple{4,
-        Float64} = (
-        0.004477162852447629, 2701.3929349701334, 58.38819453272428, 33.949463268365555)
+    p_nmda::NTuple{
+        4,
+        Float64,
+    } = (
+        0.004477162852447629, 2701.3929349701334, 58.38819453272428, 33.949463268365555,
+    )
     "NMDA details."
-    gamma_nmda::Float64 = (p_nmda[4] +
-                           p_nmda[3] / (1 + exp(p_nmda[1] * (Ca_ext - p_nmda[2])))) * 1e-3
+    gamma_nmda::Float64 = (
+        p_nmda[4] +
+            p_nmda[3] / (1 + exp(p_nmda[1] * (Ca_ext - p_nmda[2])))
+    ) * 1.0e-3
     "NMDA details."
-    p_age::NTuple{4,
-        Float64} = (
-        0.09993657672916968, 25.102347872464193, 0.9642137892004939, 0.5075183905839776)
+    p_age::NTuple{
+        4,
+        Float64,
+    } = (
+        0.09993657672916968, 25.102347872464193, 0.9642137892004939, 0.5075183905839776,
+    )
     "ratio N2B/N2A."
     r_NMDA_age::Float64 = rand(Normal(0, 0.05)) + p_age[4] +
-                          p_age[3] / (1 + exp(p_age[1] * (age - p_age[2]))) # 0.5+1.6*exp(-age/16.66) + rand(Normal(0,.05))
+        p_age[3] / (1 + exp(p_age[1] * (age - p_age[2]))) # 0.5+1.6*exp(-age/16.66) + rand(Normal(0,.05))
     "ratio N2B/N2A."
     N_NMDA::Int64 = 15
     "ratio N2B/N2A."
@@ -229,44 +255,50 @@ end
     Mg::Float64 = 1.0
     "AMPAr temperature modification."
     p_ampa_frwd::NTuple{
-        3, Float64} = (-0.4737773089201679, 31.7248285571622, 10.273135485873242)
+        3, Float64,
+    } = (-0.4737773089201679, 31.7248285571622, 10.273135485873242)
     "AMPAr temperature modification."
-    frwd_T_chng_AMPA::Float64 = (p_ampa_frwd[3] /
-                                 (1 + exp(p_ampa_frwd[1] * (temp_rates - p_ampa_frwd[2])))) # temp_rates*0.78-18.7
+    frwd_T_chng_AMPA::Float64 = (
+        p_ampa_frwd[3] /
+            (1 + exp(p_ampa_frwd[1] * (temp_rates - p_ampa_frwd[2])))
+    ) # temp_rates*0.78-18.7
     "AMPAr temperature modification."
     p_ampa_bcwd::NTuple{
-        3, Float64} = (-0.36705555170278986, 28.976662403966674, 5.134547217640794)
+        3, Float64,
+    } = (-0.36705555170278986, 28.976662403966674, 5.134547217640794)
     "AMPAr temperature modification."
-    bcwd_T_chng_AMPA::Float64 = (p_ampa_bcwd[3] /
-                                 (1 + exp(p_ampa_bcwd[1] * (temp_rates - p_ampa_bcwd[2])))) # temp_rates*0.37-8.25
+    bcwd_T_chng_AMPA::Float64 = (
+        p_ampa_bcwd[3] /
+            (1 + exp(p_ampa_bcwd[1] * (temp_rates - p_ampa_bcwd[2])))
+    ) # temp_rates*0.37-8.25
     "AMPAr kinetics, uM-1ms-1."
-    AMPA_k1::Float64 = frwd_T_chng_AMPA * 1.6 * 1e7 * 1e-6 * 1e-3
+    AMPA_k1::Float64 = frwd_T_chng_AMPA * 1.6 * 1.0e7 * 1.0e-6 * 1.0e-3
     "AMPAr kinetics, ms-1."
-    AMPA_k_1::Float64 = bcwd_T_chng_AMPA * 7400 * 1e-3
+    AMPA_k_1::Float64 = bcwd_T_chng_AMPA * 7400 * 1.0e-3
     "AMPAr kinetics, ms-1."
-    AMPA_k_2::Float64 = bcwd_T_chng_AMPA * 0.41 * 1e-3
+    AMPA_k_2::Float64 = bcwd_T_chng_AMPA * 0.41 * 1.0e-3
     "AMPAr kinetics, ms-1."
-    AMPA_alpha::Float64 = 2600 * 1e-3
+    AMPA_alpha::Float64 = 2600 * 1.0e-3
     "AMPAr kinetics, ms-1."
-    AMPA_beta::Float64 = 9600 * 1e-3
+    AMPA_beta::Float64 = 9600 * 1.0e-3
     "AMPAr kinetics, ms-1."
-    AMPA_delta_1::Float64 = 1500 * 1e-3
+    AMPA_delta_1::Float64 = 1500 * 1.0e-3
     "AMPAr kinetics, ms-1."
-    AMPA_gamma_1::Float64 = 9.1 * 1e-3
+    AMPA_gamma_1::Float64 = 9.1 * 1.0e-3
     "AMPAr kinetics, ms-1."
-    AMPA_delta_2::Float64 = 170 * 1e-3
+    AMPA_delta_2::Float64 = 170 * 1.0e-3
     "AMPAr kinetics, ms-1."
-    AMPA_gamma_2::Float64 = 42 * 1e-3
+    AMPA_gamma_2::Float64 = 42 * 1.0e-3
     "AMPAr kinetics, ms-1."
-    AMPA_delta_0::Float64 = 0.003 * 1e-3
+    AMPA_delta_0::Float64 = 0.003 * 1.0e-3
     "AMPAr kinetics, ms-1."
-    AMPA_gamma_0::Float64 = 0.83 * 1e-3
+    AMPA_gamma_0::Float64 = 0.83 * 1.0e-3
     "AMPAr conductances, nS."
-    gamma_ampa1::Float64 = 0.5 * 31e-3
+    gamma_ampa1::Float64 = 0.5 * 31.0e-3
     "AMPAr conductances, nS."
-    gamma_ampa2::Float64 = 0.5 * 52e-3
+    gamma_ampa2::Float64 = 0.5 * 52.0e-3
     "AMPAr conductances, nS."
-    gamma_ampa3::Float64 = 0.5 * 73e-3
+    gamma_ampa3::Float64 = 0.5 * 73.0e-3
     "AMPAr conductances, AMPAr number."
     N_ampa::Int64 = 120
     "AMPAr conductances, AMPAR reversal potential, mV."
@@ -274,46 +306,56 @@ end
     "GABAr."
     N_GABA::Int64 = 34
     "GABAr."
-    p_Cl::NTuple{4,
-        Float64} = (
-        0.09151696057098718, 0.6919298240788684, 243.5159017060495, -92.6496083089155)
+    p_Cl::NTuple{
+        4,
+        Float64,
+    } = (
+        0.09151696057098718, 0.6919298240788684, 243.5159017060495, -92.6496083089155,
+    )
     "GABAr, Cl reversal potential."
     Erev_Cl::Float64 = (p_Cl[4] + p_Cl[3] / (1 + exp(p_Cl[1] * (age - p_Cl[2]))))
     "GABAr, Cl reversal potential."
-    gamma_GABA::Float64 = 35e-3
+    gamma_GABA::Float64 = 35.0e-3
     "GABAr, Cl reversal potential."
-    GABA_r_b1::Float64 = 1e6 * 1e-6 * 1e-3 * 20
+    GABA_r_b1::Float64 = 1.0e6 * 1.0e-6 * 1.0e-3 * 20
     "GABAr, Cl reversal potential."
-    GABA_r_u1::Float64 = 1e3 * 4.6e-3
+    GABA_r_u1::Float64 = 1.0e3 * 4.6e-3
     "GABAr, Cl reversal potential."
-    GABA_r_b2::Float64 = 1e6 * 1e-6 * 1e-3 * 10
+    GABA_r_b2::Float64 = 1.0e6 * 1.0e-6 * 1.0e-3 * 10
     "GABAr, Cl reversal potential."
-    GABA_r_u2::Float64 = 1e3 * 9.2e-3
+    GABA_r_u2::Float64 = 1.0e3 * 9.2e-3
     "GABAr, Cl reversal potential."
-    GABA_r_ro1::Float64 = 1e3 * 3.3e-3
+    GABA_r_ro1::Float64 = 1.0e3 * 3.3e-3
     "GABAr, Cl reversal potential."
-    GABA_r_ro2::Float64 = 1e3 * 10.6e-3
+    GABA_r_ro2::Float64 = 1.0e3 * 10.6e-3
     "GABAr, Cl reversal potential."
-    p_GABA::NTuple{4,
-        Float64} = (
-        0.19127068198185954, 32.16771140618756, -1.2798050197287802, 1.470692263981145)
+    p_GABA::NTuple{
+        4,
+        Float64,
+    } = (
+        0.19127068198185954, 32.16771140618756, -1.2798050197287802, 1.470692263981145,
+    )
     "GABAr, Cl reversal potential."
-    GABA_r_c1::Float64 = (p_GABA[4] +
-                          p_GABA[3] / (1 + exp(p_GABA[1] * (temp_rates - p_GABA[2])))) *
-                         1e3 *
-                         9.8e-3
+    GABA_r_c1::Float64 = (
+        p_GABA[4] +
+            p_GABA[3] / (1 + exp(p_GABA[1] * (temp_rates - p_GABA[2])))
+    ) *
+        1.0e3 *
+        9.8e-3
     "GABAr, Cl reversal potential."
-    GABA_r_c2::Float64 = (p_GABA[4] +
-                          p_GABA[3] / (1 + exp(p_GABA[1] * (temp_rates - p_GABA[2])))) *
-                         400e-3
+    GABA_r_c2::Float64 = (
+        p_GABA[4] +
+            p_GABA[3] / (1 + exp(p_GABA[1] * (temp_rates - p_GABA[2])))
+    ) *
+        400.0e-3
     "passive electrical properties."
     E_leak::Float64 = -70.0
     "passive electrical properties."
-    g_leak::Float64 = 4e-6
+    g_leak::Float64 = 4.0e-6
     "passive electrical properties."
     Cm::Float64 = 0.6e-2
     "passive electrical properties."
-    R_a::Float64 = 1e-2
+    R_a::Float64 = 1.0e-2
     "morphology, Dendritic properties, dendrite diameter, um."
     D_dend::Float64 = 2.0
     "morphology, Dendritic properties, dendrite length, chosen to tune attenuation, but not modified in BaP adaptation for simplicity sake, um."
@@ -361,13 +403,13 @@ end
     "synpatic glutamate transient parameters, arbitrary, ms."
     glu_width::Float64 = 1.0 # 0.1 ms for synapse
     "synpatic glutamate transient parameters, arbitrary, mM."
-    glu_amp::Float64 = 1e+3
+    glu_amp::Float64 = 1.0e+3
     "synpatic glutamate transient parameters [liu1999]."
     glu_cv::Float64 = 0.5
     "SK channels, number of SK channels."
     N_SK::Int64 = 15
     "SK channels [maylie2004], ns."
-    SK_gamma::Float64 = 10e-3
+    SK_gamma::Float64 = 10.0e-3
     "SK channels [mellor2016annex], mv."
     SK_Erev::Float64 = -90
     "SK channels [mellor2016annex], uM."
@@ -377,17 +419,23 @@ end
     "SK channels [mellor2016annex], ms."
     SK_hill::Float64 = 6
     "SK channels."
-    p_SK_bcwd::NTuple{4,
-        Float64} = (
-        0.09391588258147192, 98.85165844770867, -147.61669527876904, 149.37767054612135)
+    p_SK_bcwd::NTuple{
+        4,
+        Float64,
+    } = (
+        0.09391588258147192, 98.85165844770867, -147.61669527876904, 149.37767054612135,
+    )
     "SK channels."
     bcwd_SK::Float64 = (
         p_SK_bcwd[4] + p_SK_bcwd[3] / (1 + exp(p_SK_bcwd[1] * (temp_rates - p_SK_bcwd[2])))
     )
     "SK channels."
-    p_SK_frwd::NTuple{4,
-        Float64} = (
-        -0.334167923607112, 25.590920461511878, 2.2052151559841193, 0.005904170174699533)
+    p_SK_frwd::NTuple{
+        4,
+        Float64,
+    } = (
+        -0.334167923607112, 25.590920461511878, 2.2052151559841193, 0.005904170174699533,
+    )
     "SK channels."
     frwd_SK::Float64 = (
         p_SK_frwd[4] + p_SK_frwd[3] / (1 + exp(p_SK_frwd[1] * (temp_rates - p_SK_frwd[2])))
@@ -399,21 +447,21 @@ end
     "CaM, CaMKII and CaN concentrations [lisman?], uM."
     mCaN_con::Float64 = 20.0
     "Chang Pepke model - CaM reactions I."
-    kon_1C::Float64 = 5e-3
+    kon_1C::Float64 = 5.0e-3
     "Chang Pepke model - CaM reactions I."
-    koff_1C::Float64 = 50e-3
+    koff_1C::Float64 = 50.0e-3
     "Chang Pepke model - CaM reactions I."
-    kon_2C::Float64 = 10e-3
+    kon_2C::Float64 = 10.0e-3
     "Chang Pepke model - CaM reactions I."
-    koff_2C::Float64 = 10e-3
+    koff_2C::Float64 = 10.0e-3
     "Chang Pepke model - CaM reactions I."
-    kon_1N::Float64 = 100e-3
+    kon_1N::Float64 = 100.0e-3
     "Chang Pepke model - CaM reactions I."
-    koff_1N::Float64 = 2000e-3
+    koff_1N::Float64 = 2000.0e-3
     "Chang Pepke model - CaM reactions I."
-    kon_2N::Float64 = 200e-3
+    kon_2N::Float64 = 200.0e-3
     "Chang Pepke model - CaM reactions I."
-    koff_2N::Float64 = 500e-3
+    koff_2N::Float64 = 500.0e-3
     "Chang Pepke model - CaM reactions II."
     kf_CaM0::Float64 = 3.8e-6
     "Chang Pepke model - CaM reactions II."
@@ -427,33 +475,36 @@ end
     "Chang Pepke model - CaM reactions II."
     kb_CaM2N::Float64 = 1.7e-3
     "Chang Pepke model - CaM reactions II."
-    kf_CaM4::Float64 = 30e-3
+    kf_CaM4::Float64 = 30.0e-3
     "Chang Pepke model - CaM reactions II."
     kb_CaM4::Float64 = 1.5e-3
     "Chang Pepke model - CaMKII reactions."
-    kon_K1C::Float64 = 44e-3
+    kon_K1C::Float64 = 44.0e-3
     "Chang Pepke model - CaMKII reactions."
-    koff_K1C::Float64 = 33e-3
+    koff_K1C::Float64 = 33.0e-3
     "Chang Pepke model - CaMKII reactions."
-    kon_K2C::Float64 = 44e-3
+    kon_K2C::Float64 = 44.0e-3
     "Chang Pepke model - CaMKII reactions."
     koff_K2C::Float64 = 0.8e-3
     "Chang Pepke model - CaMKII reactions."
-    kon_K1N::Float64 = 76e-3
+    kon_K1N::Float64 = 76.0e-3
     "Chang Pepke model - CaMKII reactions."
-    koff_K1N::Float64 = 300e-3
+    koff_K1N::Float64 = 300.0e-3
     "Chang Pepke model - CaMKII reactions."
-    kon_K2N::Float64 = 76e-3
+    kon_K2N::Float64 = 76.0e-3
     "Chang Pepke model - CaMKII reactions."
-    koff_K2N::Float64 = 20e-3
+    koff_K2N::Float64 = 20.0e-3
     "Chang Pepke model - autophosphorilation."
-    p_camkii_q10::NTuple{4,
-        Float64} = (
-        0.5118207068695309, 45.47503600542303, -161.42634157226917, 162.1718925882677)
+    p_camkii_q10::NTuple{
+        4,
+        Float64,
+    } = (
+        0.5118207068695309, 45.47503600542303, -161.42634157226917, 162.1718925882677,
+    )
     "Chang Pepke model - autophosphorilation."
     q10::Float64 = p_camkii_q10[4] +
-                   p_camkii_q10[3] /
-                   (1 + exp(p_camkii_q10[1] * (temp_rates - p_camkii_q10[2]))) # change of temp to fit chang 35C
+        p_camkii_q10[3] /
+        (1 + exp(p_camkii_q10[1] * (temp_rates - p_camkii_q10[2]))) # change of temp to fit chang 35C
     "Chang Pepke model - autophosphorilation."
     k1::Float64 = 12.6e-3
     "Chang Pepke model - autophosphorilation."
@@ -465,40 +516,52 @@ end
     "Chang Pepke model - autophosphorilation."
     k5::Float64 = 4 * q10 * 2 * 0.017e-3 # q10 * 2* 0.017e-3
     "CaM-CaN reactions."
-    p_CaN_frwd::NTuple{4,
-        Float64} = (
-        -0.29481489145354556, 29.999999999999968, 0.15940019940354327, 0.870299900298228)
+    p_CaN_frwd::NTuple{
+        4,
+        Float64,
+    } = (
+        -0.29481489145354556, 29.999999999999968, 0.15940019940354327, 0.870299900298228,
+    )
     "CaM-CaN reactions, 22C - 4.6e-2 [quintana2005]."
     kcanf::Float64 = (
         p_CaN_frwd[4] +
-        p_CaN_frwd[3] / (1 + exp(p_CaN_frwd[1] * (temp_rates - p_CaN_frwd[2])))
+            p_CaN_frwd[3] / (1 + exp(p_CaN_frwd[1] * (temp_rates - p_CaN_frwd[2])))
     ) * 1.75e-2
     "CaM-CaN reactions."
-    p_CaN_bcwd::NTuple{4,
-        Float64} = (
-        -0.6833299932488973, 26.277500129849113, 0.7114524682690591, 0.29037766196937326)
+    p_CaN_bcwd::NTuple{
+        4,
+        Float64,
+    } = (
+        -0.6833299932488973, 26.277500129849113, 0.7114524682690591, 0.29037766196937326,
+    )
     "CaM-CaN reactions, 22C - 1.2e-6 [quintana2005]."
     kcanb::Float64 = (
         p_CaN_bcwd[4] +
-        p_CaN_bcwd[3] / (1 + exp(p_CaN_bcwd[1] * (temp_rates - p_CaN_bcwd[2])))
-    ) * 2e-5
+            p_CaN_bcwd[3] / (1 + exp(p_CaN_bcwd[1] * (temp_rates - p_CaN_bcwd[2])))
+    ) * 2.0e-5
     "VGCCs."
-    p_frwd_VGCC::NTuple{4,
-        Float64} = (
-        1.0485098341579628, 30.66869198447378, -0.3040010721391852, 2.5032059559264357)
+    p_frwd_VGCC::NTuple{
+        4,
+        Float64,
+    } = (
+        1.0485098341579628, 30.66869198447378, -0.3040010721391852, 2.5032059559264357,
+    )
     "VGCCs."
     frwd_VGCC::Float64 = (
         p_frwd_VGCC[4] +
-        p_frwd_VGCC[3] / (1 + exp(p_frwd_VGCC[1] * (temp_rates - p_frwd_VGCC[2])))
+            p_frwd_VGCC[3] / (1 + exp(p_frwd_VGCC[1] * (temp_rates - p_frwd_VGCC[2])))
     )
     "VGCCs."
-    p_bcwd_VGCC::NTuple{4,
-        Float64} = (
-        -0.3302682317933842, 36.279019647221226, 3.2259761593440155, 0.7298285671937866)
+    p_bcwd_VGCC::NTuple{
+        4,
+        Float64,
+    } = (
+        -0.3302682317933842, 36.279019647221226, 3.2259761593440155, 0.7298285671937866,
+    )
     "VGCCs."
     bcwd_VGCC::Float64 = (
         p_bcwd_VGCC[4] +
-        p_bcwd_VGCC[3] / (1 + exp(p_bcwd_VGCC[1] * (temp_rates - p_bcwd_VGCC[2])))
+            p_bcwd_VGCC[3] / (1 + exp(p_bcwd_VGCC[1] * (temp_rates - p_bcwd_VGCC[2])))
     )
     "VGCCs, calcium channel reversal potential, mV."
     Erev_CaT::Float64 = 10.0
@@ -507,11 +570,11 @@ end
     "VGCCs, calcium channel reversal potential, mV."
     Erev_CaL::Float64 = 10.0
     "VGCCs [magee1995], nS."
-    gamma_CaT::Float64 = 12e-3
+    gamma_CaT::Float64 = 12.0e-3
     "VGCCs [magee1995], nS."
-    gamma_CaR::Float64 = 17e-3
+    gamma_CaR::Float64 = 17.0e-3
     "VGCCs [magee1995], nS."
-    gamma_CaL::Float64 = 27e-3
+    gamma_CaL::Float64 = 27.0e-3
     "VGCCs."
     N_caT::Int64 = 3
     "VGCCs."
@@ -653,33 +716,39 @@ NMDA_matrix() = get_stoichmatrix(nmda_model_v2)
 
 # adapted from SynapseElife/src/JumpMatrices.jl
 function R_channel_matrix()
-    [[-1 1 0 0] # CaR m0h0 -> m1h0
-     [1 -1 0 0] # CaR m1h0 -> m0h0
-     [-1 0 1 0] # CaR m0h0 -> m0h1
-     [1 0 -1 0] # CaR m0h1 -> m0h0
-     [0 -1 0 1] # CaR m1h0 -> O
-     [0 1 0 -1] # CaR    O -> m1h0
-     [0 0 -1 1] # CaR m0h1 -> O
-     [0 0 1 -1]]
+    return [
+        [-1 1 0 0] # CaR m0h0 -> m1h0
+        [1 -1 0 0] # CaR m1h0 -> m0h0
+        [-1 0 1 0] # CaR m0h0 -> m0h1
+        [1 0 -1 0] # CaR m0h1 -> m0h0
+        [0 -1 0 1] # CaR m1h0 -> O
+        [0 1 0 -1] # CaR    O -> m1h0
+        [0 0 -1 1] # CaR m0h1 -> O
+        [0 0 1 -1]
+    ]
 end
 
 # adapted from SynapseElife/src/JumpMatrices.jl
 function T_channel_matrix()
-    [[-1 1 0 0] # CaT m0h0 -> m1h0
-     [1 -1 0 0] # CaT m1h0 -> m0h0
-     [-1 0 1 0] # CaT m0h0 -> m0h1
-     [1 0 -1 0] # CaT m0h1 -> m0h0
-     [0 -1 0 1] # CaT m1h0 -> O
-     [0 1 0 -1] # CaT    O -> m1h0
-     [0 0 -1 1] # CaT m0h1 -> O
-     [0 0 1 -1]]
+    return [
+        [-1 1 0 0] # CaT m0h0 -> m1h0
+        [1 -1 0 0] # CaT m1h0 -> m0h0
+        [-1 0 1 0] # CaT m0h0 -> m0h1
+        [1 0 -1 0] # CaT m0h1 -> m0h0
+        [0 -1 0 1] # CaT m1h0 -> O
+        [0 1 0 -1] # CaT    O -> m1h0
+        [0 0 -1 1] # CaT m0h1 -> O
+        [0 0 1 -1]
+    ]
 end
 
 # adapted from SynapseElife/src/JumpMatrices.jl
-L_channel_matrix() = [[-1 1 0] # CaL C -> O1
-                      [1 -1 0] # CaL O1 -> C
-                      [-1 0 1] # CaL C -> O2
-                      [1 0 -1]]
+L_channel_matrix() = [
+    [-1 1 0] # CaL C -> O1
+    [1 -1 0] # CaL O1 -> C
+    [-1 0 1] # CaL C -> O2
+    [1 0 -1]
+]
 
 # adapted from SynapseElife/src/JumpMatrices.jl
 const plasticity = @reaction_network begin
@@ -734,116 +803,122 @@ function initial_conditions_continuous_temp(param_synapse)
     @unpack_SynapseParams param_synapse
     if temp_rates <= 25
         return vec(
-            [-70.10245699808998
-             -70.02736715107497
-             -70.01992573979436
-             1.0
-             5.251484030952095
-             0.17942311304488254
-             0.0
-             18.422417385628144
-             0.061182835845181506
-             0.007491230194287401
-             2.5601235159798556e-5
-             18.60768149870139
-             1.3923185018623478
-             47.943467158481965
-             0.33484901412981444
-             0.00873078540237604
-             0.26160543666353603
-             0.006945031752908706
-             5.28369636945184
-             4.008117080305045
-             0.11294478061086997
-             0.09967594670655765
-             4.656494469862573
-             7.283473926518337
-             0.0
-             0.0
-             0.0
-             0.0
-             0.012283139643655655
-             0.9999998289470913
-             0.00010811866849049202
-             0.09878906052566663
-             1.0
-             1.0],
+            [
+                -70.10245699808998
+                -70.02736715107497
+                -70.01992573979436
+                1.0
+                5.251484030952095
+                0.17942311304488254
+                0.0
+                18.422417385628144
+                0.061182835845181506
+                0.007491230194287401
+                2.5601235159798556e-5
+                18.60768149870139
+                1.3923185018623478
+                47.943467158481965
+                0.33484901412981444
+                0.00873078540237604
+                0.26160543666353603
+                0.006945031752908706
+                5.28369636945184
+                4.008117080305045
+                0.11294478061086997
+                0.09967594670655765
+                4.656494469862573
+                7.283473926518337
+                0.0
+                0.0
+                0.0
+                0.0
+                0.012283139643655655
+                0.9999998289470913
+                0.00010811866849049202
+                0.09878906052566663
+                1.0
+                1.0
+            ],
         )
     end
     if 25 < temp_rates <= 30.0
         return vec(
-            [-70.0140727673961
-             -70.00177103943689
-             -70.00007589726667
-             1.0
-             3.48177628683147
-             0.11706193391209137
-             0.0
-             19.902059159951726
-             0.04813075789246737
-             0.0033156783870759324
-             1.3058864642411135e-5
-             19.473469645955362
-             0.5265303542539336
-             49.658388018645105
-             0.39979810740476907
-             0.005987535794514187
-             0.22114161049072126
-             0.003443459770906218
-             5.486877056572574
-             3.2429635679748126
-             0.0967411298498974
-             0.06299852278885718
-             4.315666798657558
-             6.505994192089851
-             0.0
-             0.0
-             0.0
-             0.0
-             0.0123167984282587
-             0.9999998268859568
-             0.00010833059621284
-             0.016112012029112062
-             1.0
-             1.0],
+            [
+                -70.0140727673961
+                -70.00177103943689
+                -70.00007589726667
+                1.0
+                3.48177628683147
+                0.11706193391209137
+                0.0
+                19.902059159951726
+                0.04813075789246737
+                0.0033156783870759324
+                1.3058864642411135e-5
+                19.473469645955362
+                0.5265303542539336
+                49.658388018645105
+                0.39979810740476907
+                0.005987535794514187
+                0.22114161049072126
+                0.003443459770906218
+                5.486877056572574
+                3.2429635679748126
+                0.0967411298498974
+                0.06299852278885718
+                4.315666798657558
+                6.505994192089851
+                0.0
+                0.0
+                0.0
+                0.0
+                0.0123167984282587
+                0.9999998268859568
+                0.00010833059621284
+                0.016112012029112062
+                1.0
+                1.0
+            ],
         )
     end
     if temp_rates > 30
         return vec(
-            [-70.02953996060384
-             -70.00364683510847
-             -70.0013995913228
-             1.0
-             3.3989773357494646
-             0.11430174346528181
-             0.0
-             25.14694054430742
-             0.048232611580821316
-             0.004340152415081933
-             6.8123069384392556e-6
-             19.865575695641734
-             0.13442430463415694
-             62.32357049746406
-             0.8459878113145832
-             0.009234347120412881
-             0.3607751119415231
-             0.003937688645035126
-             2.3440067259757305
-             1.0593952833042108
-             0.02913354160885602
-             0.013585064852268125
-             1.6677561415335218
-             1.3426177862569586
-             0.0
-             0.0
-             0.0
-             0.0
-             0.012314741437834478
-             0.999999826986425
-             0.00010831999489540837
-             0.03393795777123425
-             1.0
-             1.0],
+            [
+                -70.02953996060384
+                -70.00364683510847
+                -70.0013995913228
+                1.0
+                3.3989773357494646
+                0.11430174346528181
+                0.0
+                25.14694054430742
+                0.048232611580821316
+                0.004340152415081933
+                6.8123069384392556e-6
+                19.865575695641734
+                0.13442430463415694
+                62.32357049746406
+                0.8459878113145832
+                0.009234347120412881
+                0.3607751119415231
+                0.003937688645035126
+                2.3440067259757305
+                1.0593952833042108
+                0.02913354160885602
+                0.013585064852268125
+                1.6677561415335218
+                1.3426177862569586
+                0.0
+                0.0
+                0.0
+                0.0
+                0.012314741437834478
+                0.999999826986425
+                0.00010831999489540837
+                0.03393795777123425
+                1.0
+                1.0
+            ],
         )
     end
 end
@@ -852,58 +927,60 @@ end
 function initial_conditions_discrete(param_synapse)
     @unpack_SynapseParams param_synapse
 
-    return vec([
-        N_ampa, # AMPA 1-16
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        N_N2A,  # NMDA 17-23
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0, # Print 24
-        0, # R-type 25-28
-        0,
-        N_caR,
-        0,
-        0, # T-type 29-32
-        0,
-        N_caT,
-        0,
-        N_caL, # L-type 33-35
-        0,
-        0,
-        rest_plstcty, # GLUN2B
-        0,
-        0,
-        N_N2B,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        N_GABA, # GABA
-        0,
-        0,
-        0,
-        0
-    ])
+    return vec(
+        [
+            N_ampa, # AMPA 1-16
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            N_N2A,  # NMDA 17-23
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0, # Print 24
+            0, # R-type 25-28
+            0,
+            N_caR,
+            0,
+            0, # T-type 29-32
+            0,
+            N_caT,
+            0,
+            N_caL, # L-type 33-35
+            0,
+            0,
+            rest_plstcty, # GLUN2B
+            0,
+            0,
+            N_N2B,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            N_GABA, # GABA
+            0,
+            0,
+            0,
+            0,
+        ]
+    )
 end
 
 
@@ -935,10 +1012,10 @@ end
 @inline SK_chnnl(Ca) = Ca^6 / (Ca^6 + 0.333^6) # 0.333
 # adapted from SynapseElife/src/UtilsDynamics.jl
 @inline function mollifier(t, duration::T; pw = 20) where {T}
-    if abs(t/duration) > 10
+    if abs(t / duration) > 10
         return zero(T)
     else
-        return one(T) / (one(T) + (t/duration)^pw)
+        return one(T) / (one(T) + (t / duration)^pw)
     end
 end
 # adapted from SynapseElife/src/UtilsDynamics.jl
@@ -979,39 +1056,39 @@ function F_synapse(dxc, xc, xd, p_synapse::SynapseParams, t, events_bap, bap_by_
 
     # Continuous variables
     Vsp,
-    Vdend,
-    Vsoma,
-    λ,
-    ImbufCa,
-    Ca,
-    Dye,
-    CaM0,
-    CaM2C,
-    CaM2N,
-    CaM4,
-    mCaN,
-    CaN4,
-    mKCaM,
-    KCaM0,
-    KCaM2N,
-    KCaM2C,
-    KCaM4,
-    PCaM0,
-    PCaM2C,
-    PCaM2N,
-    PCaM4,
-    P,
-    P2,
-    LTD,
-    LTP,
-    act_D,
-    act_P,
-    m,
-    h,
-    n,
-    SK,
-    λ_age,
-    λ_aux = xc
+        Vdend,
+        Vsoma,
+        λ,
+        ImbufCa,
+        Ca,
+        Dye,
+        CaM0,
+        CaM2C,
+        CaM2N,
+        CaM4,
+        mCaN,
+        CaN4,
+        mKCaM,
+        KCaM0,
+        KCaM2N,
+        KCaM2C,
+        KCaM4,
+        PCaM0,
+        PCaM2C,
+        PCaM2N,
+        PCaM4,
+        P,
+        P2,
+        LTD,
+        LTP,
+        act_D,
+        act_P,
+        m,
+        h,
+        n,
+        SK,
+        λ_age,
+        λ_aux = xc
 
     # Plasticity prediction regions
     CaMKII = KCaM0 + KCaM2C + KCaM2N + KCaM4 + PCaM0 + PCaM2C + PCaM2N + PCaM4 + P + P2
@@ -1044,7 +1121,7 @@ function F_synapse(dxc, xc, xd, p_synapse::SynapseParams, t, events_bap, bap_by_
 
     # AMPA
     Iampa = (Erev_ampa - Vsp) *
-            (gamma_ampa1 * n1_ampa + gamma_ampa2 * n2_ampa + gamma_ampa3 * n3_ampa) # current ampa
+        (gamma_ampa1 * n1_ampa + gamma_ampa2 * n2_ampa + gamma_ampa3 * n3_ampa) # current ampa
 
     # GABA
     Igaba = (n_gaba1 + n_gaba2) * (Erev_Cl - Vdend) * gamma_GABA
@@ -1063,7 +1140,7 @@ function F_synapse(dxc, xc, xd, p_synapse::SynapseParams, t, events_bap, bap_by_
     # Backpropgation
     # Post input - for experimentally induced BaPs and those induced by EPSPs
     I_BaP = inputBaP(t, bap_by_epsp, injbap, I_clamp) +
-            inputBaP(t, events_bap, injbap, I_clamp)
+        inputBaP(t, events_bap, injbap, I_clamp)
     # Bap decay/attenuation - two component for adaptation in the Bap
     ∂λ = (1 - λ) / trec - delta_decay * (1 / λ_aux) * λ * I_BaP
     ∂λ_aux = (1 - λ_aux) / trec - delta_aux * λ_aux * I_BaP
@@ -1076,27 +1153,27 @@ function F_synapse(dxc, xc, xd, p_synapse::SynapseParams, t, events_bap, bap_by_
     # Spine
     ∂Vsp = (
         Isk +
-        Inmda +
-        Iampa +
-        Icat +
-        Icar +
-        Ical +
-        g_neck * (Vdend - Vsp) +
-        g_leak * (E_leak - Vsp)
+            Inmda +
+            Iampa +
+            Icat +
+            Icar +
+            Ical +
+            g_neck * (Vdend - Vsp) +
+            g_leak * (E_leak - Vsp)
     ) / (Csp)
     # Dendrite
     ∂Vdend = (
         g_neck * (Vsp - Vdend) +
-        Igaba +
-        g_leakdend * (E_leak - Vdend) +
-        gadapt * (Vsoma - Vdend)
+            Igaba +
+            g_leakdend * (E_leak - Vdend) +
+            gadapt * (Vsoma - Vdend)
     ) / Cdend
     # Soma
     ∂Vsoma = (
         (I_BaP + I_Na) * λ_age +
-        I_K +
-        g_leaksoma * (E_leak - Vsoma) +
-        gadapt * (Vdend - Vsoma)
+            I_K +
+            g_leaksoma * (E_leak - Vsoma) +
+            gadapt * (Vdend - Vsoma)
     ) / Csoma
 
     # Buffer and dye (spine only - no neck diffusion)
@@ -1116,56 +1193,56 @@ function F_synapse(dxc, xc, xd, p_synapse::SynapseParams, t, events_bap, bap_by_
     F = CaMKII / mKCaM_con
 
     ∂CaM0 = k2 * PCaM0 +
-            kb_2C * CaM2C +
-            kb_2N * CaM2N +
-            kb_CaM0 * KCaM0 +
-            -(1 // 2) * kf_2C * (Ca^2) * CaM0 - (1 // 2) * kf_2N * (Ca^2) * CaM0 +
-            -kf_CaM0 * CaM0 * mKCaM
+        kb_2C * CaM2C +
+        kb_2N * CaM2N +
+        kb_CaM0 * KCaM0 +
+        -(1 // 2) * kf_2C * (Ca^2) * CaM0 - (1 // 2) * kf_2N * (Ca^2) * CaM0 +
+        -kf_CaM0 * CaM0 * mKCaM
 
     ∂CaM2C = kb_2N * CaM4 + kb_CaM2C * KCaM2C + k2 * PCaM2C +
-             +(1 // 2) * kf_2C * (Ca^2) * CaM0 -
-             kb_2C * CaM2C - (1 // 2) * kf_2N * (Ca^2) * CaM2C + -kf_CaM2C * CaM2C * mKCaM
+        +(1 // 2) * kf_2C * (Ca^2) * CaM0 -
+        kb_2C * CaM2C - (1 // 2) * kf_2N * (Ca^2) * CaM2C + -kf_CaM2C * CaM2C * mKCaM
 
     ∂CaM2N = kb_2C * CaM4 + kb_CaM2N * KCaM2N + k2 * PCaM2N +
-             +(1 // 2) * kf_2N * (Ca^2) * CaM0 -
-             kb_2N * CaM2N - (1 // 2) * kf_2C * (Ca^2) * CaM2N + -kf_CaM2N * CaM2N * mKCaM
+        +(1 // 2) * kf_2N * (Ca^2) * CaM0 -
+        kb_2N * CaM2N - (1 // 2) * kf_2C * (Ca^2) * CaM2N + -kf_CaM2N * CaM2N * mKCaM
 
     ∂CaM4 = k2 * PCaM4 +
-            kcanb * CaN4 +
-            kb_CaM4 * KCaM4 +
-            +(1 // 2) * kf_2N * (Ca^2) * CaM2C +
-            (1 // 2) * kf_2C * (Ca^2) * CaM2N - kb_2C * CaM4 + -kb_2N * CaM4 -
-            kcanf * CaM4 * mCaN - kf_CaM4 * CaM4 * mKCaM
+        kcanb * CaN4 +
+        kb_CaM4 * KCaM4 +
+        +(1 // 2) * kf_2N * (Ca^2) * CaM2C +
+        (1 // 2) * kf_2C * (Ca^2) * CaM2N - kb_2C * CaM4 + -kb_2N * CaM4 -
+        kcanf * CaM4 * mCaN - kf_CaM4 * CaM4 * mKCaM
 
     ∂mCaN = kcanb * CaN4 - kcanf * CaM4 * mCaN
 
     ∂CaN4 = kcanf * CaM4 * mCaN - kcanb * CaN4
 
     ∂mKCaM = kb_CaM0 * KCaM0 +
-             k3 * P +
-             kb_CaM2C * KCaM2C +
-             kb_CaM2N * KCaM2N +
-             +kb_CaM4 * KCaM4 - kf_CaM0 * CaM0 * mKCaM - kf_CaM2C * CaM2C * mKCaM +
-             -kf_CaM2N * CaM2N * mKCaM - kf_CaM4 * CaM4 * mKCaM
+        k3 * P +
+        kb_CaM2C * KCaM2C +
+        kb_CaM2N * KCaM2N +
+        +kb_CaM4 * KCaM4 - kf_CaM0 * CaM0 * mKCaM - kf_CaM2C * CaM2C * mKCaM +
+        -kf_CaM2N * CaM2N * mKCaM - kf_CaM4 * CaM4 * mKCaM
 
     ∂KCaM0 = kb_K2C * KCaM2C + kb_K2N * KCaM2N + kf_CaM0 * CaM0 * mKCaM + -kb_CaM0 * KCaM0 -
-             (1 // 2) * kf_K2C * (Ca^2) * KCaM0 - F * k1 * KCaM0 +
-             -(1 // 2) * kf_K2N * (Ca^2) * KCaM0
+        (1 // 2) * kf_K2C * (Ca^2) * KCaM0 - F * k1 * KCaM0 +
+        -(1 // 2) * kf_K2N * (Ca^2) * KCaM0
 
     ∂KCaM2N = kb_K2C * KCaM4 + kf_CaM2N * CaM2N * mKCaM +
-              +(1 // 2) * kf_K2N * (Ca^2) * KCaM0 -
-              kb_CaM2N * KCaM2N - kb_K2N * KCaM2N + -(1 // 2) * kf_K2C * (Ca^2) * KCaM2N -
-              F * k1 * KCaM2N
+        +(1 // 2) * kf_K2N * (Ca^2) * KCaM0 -
+        kb_CaM2N * KCaM2N - kb_K2N * KCaM2N + -(1 // 2) * kf_K2C * (Ca^2) * KCaM2N -
+        F * k1 * KCaM2N
 
     ∂KCaM2C = kb_K2N * KCaM4 + kf_CaM2C * CaM2C * mKCaM +
-              +(1 // 2) * kf_K2C * (Ca^2) * KCaM0 -
-              kb_CaM2C * KCaM2C - kb_K2C * KCaM2C + -F * k1 * KCaM2C -
-              (1 // 2) * kf_K2N * (Ca^2) * KCaM2C
+        +(1 // 2) * kf_K2C * (Ca^2) * KCaM0 -
+        kb_CaM2C * KCaM2C - kb_K2C * KCaM2C + -F * k1 * KCaM2C -
+        (1 // 2) * kf_K2N * (Ca^2) * KCaM2C
 
     ∂KCaM4 = kf_CaM4 * CaM4 * mKCaM +
-             (1 // 2) * kf_K2C * (Ca^2) * KCaM2N +
-             +(1 // 2) * kf_K2N * (Ca^2) * KCaM2C - kb_CaM4 * KCaM4 - kb_K2C * KCaM4 +
-             -kb_K2N * KCaM4 - F * k1 * KCaM4
+        (1 // 2) * kf_K2C * (Ca^2) * KCaM2N +
+        +(1 // 2) * kf_K2N * (Ca^2) * KCaM2C - kb_CaM4 * KCaM4 - kb_K2C * KCaM4 +
+        -kb_K2N * KCaM4 - F * k1 * KCaM4
 
     ∂PCaM0 = F * k1 * KCaM0 - k2 * PCaM0
 
@@ -1181,21 +1258,21 @@ function F_synapse(dxc, xc, xd, p_synapse::SynapseParams, t, events_bap, bap_by_
 
     # Postsynaptic Ca
     ∂Ca = (Ca_infty - Ca) / tau_ca +
-          +(Ica_nmda + Icar + Ical + Icat) / (2 * faraday * A_sp) +
-          +(max(Ca_infty, Ca / 3) - Ca) / tau_diff +
-          -∂ImbufCa +
-          -∂Dye +
-          +2kb_2C * CaM2C +
-          2kb_2C * CaM4 +
-          2kb_2N * CaM2N +
-          2kb_2N * CaM4 +
-          +2kb_K2C * KCaM2C +
-          2kb_K2N * KCaM2N +
-          2kb_K2C * KCaM4 +
-          2kb_K2N * KCaM4 +
-          -kf_2C * (Ca^2) * CaM0 - kf_2N * (Ca^2) * CaM0 - kf_2N * (Ca^2) * CaM2C +
-          -kf_2C * (Ca^2) * CaM2N - kf_K2C * (Ca^2) * KCaM0 - kf_K2C * (Ca^2) * KCaM2N +
-          -kf_K2N * (Ca^2) * KCaM0 - kf_K2N * (Ca^2) * KCaM2C
+        +(Ica_nmda + Icar + Ical + Icat) / (2 * faraday * A_sp) +
+        +(max(Ca_infty, Ca / 3) - Ca) / tau_diff +
+        -∂ImbufCa +
+        -∂Dye +
+        +2kb_2C * CaM2C +
+        2kb_2C * CaM4 +
+        2kb_2N * CaM2N +
+        2kb_2N * CaM4 +
+        +2kb_K2C * KCaM2C +
+        2kb_K2N * KCaM2N +
+        2kb_K2C * KCaM4 +
+        2kb_K2N * KCaM4 +
+        -kf_2C * (Ca^2) * CaM0 - kf_2N * (Ca^2) * CaM0 - kf_2N * (Ca^2) * CaM2C +
+        -kf_2C * (Ca^2) * CaM2N - kf_K2C * (Ca^2) * KCaM0 - kf_K2C * (Ca^2) * KCaM2N +
+        -kf_K2N * (Ca^2) * KCaM0 - kf_K2N * (Ca^2) * KCaM2C
 
     # dxc update
     dxc[1] = ∂Vsp
@@ -1231,13 +1308,13 @@ function F_synapse(dxc, xc, xd, p_synapse::SynapseParams, t, events_bap, bap_by_
     dxc[31] = ∂n
     dxc[32] = ∂SK
     dxc[33] = ∂λ_age
-    dxc[34] = ∂λ_aux
+    return dxc[34] = ∂λ_aux
 end
 
 
 # adapted from SynapseElife/src/UtilsDynamics.jl
 @inline function rates_m_r(Vsp)
-    beta_m_r_star = 1 / (4e-1) # /ms
+    beta_m_r_star = 1 / (4.0e-1) # /ms
     minf_m_r_star = 1 / (1 + exp((3 - 10) / 8))
     alpha_m_r_star = beta_m_r_star * minf_m_r_star / (1 - minf_m_r_star)
     tau_m_r = 1 / (alpha_m_r_star + beta_m_r_star)
@@ -1276,8 +1353,8 @@ end
 # adapted from SynapseElife/src/UtilsDynamics.jl
 @inline function rates_l(Vsp)
     return 0.83 / (1 + exp((13.7 - Vsp) / 6.1)),
-    0.53 / (1 + exp((Vsp - 11.5) / 6.4)),
-    1.86 / (1 + exp((Vsp - 18.8) / 6.17))
+        0.53 / (1 + exp((Vsp - 11.5) / 6.4)),
+        1.86 / (1 + exp((Vsp - 18.8) / 6.17))
 end
 # adapted from SynapseElife/src/UtilsDynamics.jl
 @inline function plasticityRate(p, nhill, K)
@@ -1493,8 +1570,8 @@ macro j_jump(i, p_synapse, nu, rate_ex, urate_ex = nothing, rateinterval_ex = no
         end
 
         if "alpha_l" in alpha_beta_matches ||
-           "beta_1_l" in alpha_beta_matches ||
-           "beta_2_l" in alpha_beta_matches
+                "beta_1_l" in alpha_beta_matches ||
+                "beta_2_l" in alpha_beta_matches
             push!(assignments, :((alpha_l, beta_1_l, beta_2_l) = rates_l(Vsp)))
         end
     end
@@ -1526,20 +1603,22 @@ macro j_jump(i, p_synapse, nu, rate_ex, urate_ex = nothing, rateinterval_ex = no
     )
 
     if !isnothing(urate_ex)
-        push!(ex, quote
-            max_m_r = rates_m_r(1_000.0)[1]
-            max_h_r = rates_h_r(1_000.0)[2]
-            max_m_t = rates_m_t(1_000.0)[1]
-            max_h_t = rates_h_t(1_000.0)[2]
-            max_alpha_l = rates_l(1_000)[1]
-            max_beta_1_l, max_beta_2_l = rates_l(-1_000)[2:3]
-            @inline @inbounds function urate(u, p, t)
-                return $urate_ex
+        push!(
+            ex, quote
+                max_m_r = rates_m_r(1_000.0)[1]
+                max_h_r = rates_h_r(1_000.0)[2]
+                max_m_t = rates_m_t(1_000.0)[1]
+                max_h_t = rates_h_t(1_000.0)[2]
+                max_alpha_l = rates_l(1_000)[1]
+                max_beta_1_l, max_beta_2_l = rates_l(-1_000)[2:3]
+                @inline @inbounds function urate(u, p, t)
+                    return $urate_ex
+                end
+                @inline @inbounds function rateinterval(u, p, t)
+                    return $rateinterval_ex
+                end
             end
-            @inline @inbounds function rateinterval(u, p, t)
-                return $rateinterval_ex
-            end
-        end)
+        )
     end
 
     if isnothing(urate_ex)
@@ -1551,7 +1630,7 @@ macro j_jump(i, p_synapse, nu, rate_ex, urate_ex = nothing, rateinterval_ex = no
         )
     end
 
-    quote
+    return quote
         $(ex...)
     end
 end
@@ -1664,130 +1743,170 @@ function J_synapse(p_synapse::SynapseParams, nu)
         ),
         variable_jumps = (
             # R-type VGCC
-            @j_jump(56,
+            @j_jump(
+                56,
                 p_synapse,
                 nu,
                 p.xd[25] * alpha_m_r * frwd_VGCC,
                 p.xd[25] * max_m_r * frwd_VGCC,
-                typemax(Float64)), # 56
-            @j_jump(57,
+                typemax(Float64)
+            ), # 56
+            @j_jump(
+                57,
                 p_synapse,
                 nu,
                 p.xd[26] * beta_m_r * bcwd_VGCC,
                 p.xd[26] * max_m_r * frwd_VGCC,
-                typemax(Float64)), # 57
-            @j_jump(58,
+                typemax(Float64)
+            ), # 57
+            @j_jump(
+                58,
                 p_synapse,
                 nu,
                 p.xd[25] * alpha_h_r * frwd_VGCC,
                 p.xd[25] * max_h_r * frwd_VGCC,
-                typemax(Float64)), # 58
-            @j_jump(59,
+                typemax(Float64)
+            ), # 58
+            @j_jump(
+                59,
                 p_synapse,
                 nu,
                 p.xd[27] * beta_h_r * bcwd_VGCC,
                 p.xd[27] * max_h_r * bcwd_VGCC,
-                typemax(Float64)), # 59
-            @j_jump(60,
+                typemax(Float64)
+            ), # 59
+            @j_jump(
+                60,
                 p_synapse,
                 nu,
                 p.xd[26] * alpha_h_r * frwd_VGCC,
                 p.xd[26] * max_h_r * frwd_VGCC,
-                typemax(Float64)), # 60
-            @j_jump(61,
+                typemax(Float64)
+            ), # 60
+            @j_jump(
+                61,
                 p_synapse,
                 nu,
                 p.xd[28] * beta_h_r * bcwd_VGCC,
                 p.xd[28] * max_h_r * bcwd_VGCC,
-                typemax(Float64)), # 61
-            @j_jump(62,
+                typemax(Float64)
+            ), # 61
+            @j_jump(
+                62,
                 p_synapse,
                 nu,
                 p.xd[27] * alpha_m_r * frwd_VGCC,
                 p.xd[27] * max_m_r * frwd_VGCC,
-                typemax(Float64)), # 62
-            @j_jump(63,
+                typemax(Float64)
+            ), # 62
+            @j_jump(
+                63,
                 p_synapse,
                 nu,
                 p.xd[28] * beta_m_r * bcwd_VGCC,
                 p.xd[28] * max_m_r * bcwd_VGCC,
-                typemax(Float64)), # 63
+                typemax(Float64)
+            ), # 63
 
             # T-type VGCC
-            @j_jump(64,
+            @j_jump(
+                64,
                 p_synapse,
                 nu,
                 p.xd[29] * alpha_m_t * frwd_VGCC,
                 p.xd[29] * max_m_t * frwd_VGCC,
-                typemax(Float64)), # 64
-            @j_jump(65,
+                typemax(Float64)
+            ), # 64
+            @j_jump(
+                65,
                 p_synapse,
                 nu,
                 p.xd[30] * beta_m_t * bcwd_VGCC,
                 p.xd[30] * max_m_t * bcwd_VGCC,
-                typemax(Float64)), # 65 this one can have a high rate
-            @j_jump(66,
+                typemax(Float64)
+            ), # 65 this one can have a high rate
+            @j_jump(
+                66,
                 p_synapse,
                 nu,
                 p.xd[29] * alpha_h_t * frwd_VGCC,
                 p.xd[29] * max_h_t * frwd_VGCC,
-                typemax(Float64)), # 66
-            @j_jump(67,
+                typemax(Float64)
+            ), # 66
+            @j_jump(
+                67,
                 p_synapse,
                 nu,
                 p.xd[31] * beta_h_t * bcwd_VGCC,
                 p.xd[31] * max_h_t * bcwd_VGCC,
-                typemax(Float64)), # 67
-            @j_jump(68,
+                typemax(Float64)
+            ), # 67
+            @j_jump(
+                68,
                 p_synapse,
                 nu,
                 p.xd[30] * alpha_h_t * frwd_VGCC,
                 p.xd[30] * max_h_t * frwd_VGCC,
-                typemax(Float64)), # 68
-            @j_jump(69,
+                typemax(Float64)
+            ), # 68
+            @j_jump(
+                69,
                 p_synapse,
                 nu,
                 p.xd[32] * beta_h_t * bcwd_VGCC,
                 p.xd[32] * max_h_t * bcwd_VGCC,
-                typemax(Float64)), # 69
-            @j_jump(70,
+                typemax(Float64)
+            ), # 69
+            @j_jump(
+                70,
                 p_synapse,
                 nu,
                 p.xd[31] * alpha_m_t * frwd_VGCC,
                 p.xd[31] * max_m_t * frwd_VGCC,
-                typemax(Float64)), # 70
-            @j_jump(71,
+                typemax(Float64)
+            ), # 70
+            @j_jump(
+                71,
                 p_synapse,
                 nu,
                 p.xd[32] * beta_m_t * bcwd_VGCC,
                 p.xd[32] * max_m_t * bcwd_VGCC,
-                typemax(Float64)), # 71, this one can have a high rate
+                typemax(Float64)
+            ), # 71, this one can have a high rate
 
             # L-type VGCC
-            @j_jump(72,
+            @j_jump(
+                72,
                 p_synapse,
                 nu,
                 p.xd[33] * alpha_l * frwd_VGCC,
                 p.xd[33] * max_alpha_l * frwd_VGCC,
-                typemax(Float64)), # 72
-            @j_jump(73,
+                typemax(Float64)
+            ), # 72
+            @j_jump(
+                73,
                 p_synapse,
                 nu,
                 p.xd[34] * beta_1_l * bcwd_VGCC,
                 p.xd[34] * max_beta_1_l * bcwd_VGCC,
-                typemax(Float64)), # 73
-            @j_jump(74,
+                typemax(Float64)
+            ), # 73
+            @j_jump(
+                74,
                 p_synapse,
                 nu,
                 p.xd[33] * alpha_l * frwd_VGCC,
                 p.xd[33] * max_alpha_l * frwd_VGCC,
-                typemax(Float64)), # 74
-            @j_jump(75,
+                typemax(Float64)
+            ), # 74
+            @j_jump(
+                75,
                 p_synapse,
                 nu,
                 p.xd[35] * beta_2_l * bcwd_VGCC,
                 p.xd[35] * max_beta_2_l * bcwd_VGCC,
-                typemax(Float64)), # 75
+                typemax(Float64)
+            ), # 75
 
             # LTD/LTP
             @j_jump(76, p_synapse, nu, p.xd[36] * D_rate, 1, typemax(Float64)), # 76
@@ -1802,22 +1921,22 @@ end
 
 
 function SynapseProblem(
-    xc,
-    xd,
-    t1,
-    t2,
-    events_bap,
-    bap_by_epsp,
-    glu,
-    p_synapse,
-    nu,
-    algo::T,
-    agg = nothing;
-    vr_agg = VR_FRM(),
-    saveat = [],
-    save_everystep = isempty(saveat),
-    kwargs...,
-) where {T<:CHV}
+        xc,
+        xd,
+        t1,
+        t2,
+        events_bap,
+        bap_by_epsp,
+        glu,
+        p_synapse,
+        nu,
+        algo::T,
+        agg = nothing;
+        vr_agg = VR_FRM(),
+        saveat = [],
+        save_everystep = isempty(saveat),
+        kwargs...,
+    ) where {T <: CHV}
     problem = PDMP.PDMPProblem(
         (dxc, xc, xd, p, t) -> F_synapse(dxc, xc, xd, p, t, events_bap, bap_by_epsp),
         (rate, xc, xd, p, t, sum_rate) -> R_synapse(rate, xc, xd, p, t, sum_rate, glu),
@@ -1841,7 +1960,7 @@ function (affect!::SavingAffect)(integrator, force_save = false)
     just_saved = false
     # see OrdinaryDiffEq.jl -> integrator_utils.jl, function savevalues!
     while !isempty(affect!.saveat) &&
-        integrator.tdir * first(affect!.saveat) <= integrator.tdir * integrator.t # Perform saveat
+            integrator.tdir * first(affect!.saveat) <= integrator.tdir * integrator.t # Perform saveat
         affect!.saveiter += 1
         curt = pop!(affect!.saveat) # current time
         if curt != integrator.t # If <t, interpolate
@@ -1856,24 +1975,28 @@ function (affect!::SavingAffect)(integrator, force_save = false)
                 integrator(curu, curt) # inplace since save_func allocates
             end
             copyat_or_push!(affect!.saved_values.t, affect!.saveiter, curt)
-            copyat_or_push!(affect!.saved_values.saveval, affect!.saveiter,
-                affect!.save_func(curu, curt, integrator), Val{false})
+            copyat_or_push!(
+                affect!.saved_values.saveval, affect!.saveiter,
+                affect!.save_func(curu, curt, integrator), Val{false}
+            )
         else # ==t, just save
             just_saved = true
             copyat_or_push!(affect!.saved_values.t, affect!.saveiter, integrator.t)
-            copyat_or_push!(affect!.saved_values.saveval, affect!.saveiter,
+            copyat_or_push!(
+                affect!.saved_values.saveval, affect!.saveiter,
                 affect!.save_func(integrator.u, integrator.t, integrator),
-                Val{false})
+                Val{false}
+            )
         end
     end
     if !just_saved && affect!.save_everystep ||
-       force_save ||
-       (
-           affect!.save_end &&
-           # ensures we don't save twice; this the only difference from the original source
-           affect!.saved_values.t[affect!.saveiter] != integrator.t &&
-           integrator.t == integrator.sol.prob.tspan[end]
-       )
+            force_save ||
+            (
+            affect!.save_end &&
+                # ensures we don't save twice; this the only difference from the original source
+                affect!.saved_values.t[affect!.saveiter] != integrator.t &&
+                integrator.t == integrator.sol.prob.tspan[end]
+        )
         affect!.saveiter += 1
         copyat_or_push!(affect!.saved_values.t, affect!.saveiter, integrator.t)
         copyat_or_push!(
@@ -1980,33 +2103,35 @@ function buildRxDependencyGraph(nu)
 end
 
 function SynapseProblem(
-    xc,
-    xd,
-    t1,
-    t2,
-    events_bap,
-    bap_by_epsp,
-    glu,
-    p_synapse,
-    nu,
-    algo,
-    agg;
-    vr_agg = VR_FRM(),
-    jumps = nothing,
-    save_positions = (false, true),
-    saveat = [],
-    save_everystep = isempty(saveat),
-    kwargs...,
-)
+        xc,
+        xd,
+        t1,
+        t2,
+        events_bap,
+        bap_by_epsp,
+        glu,
+        p_synapse,
+        nu,
+        algo,
+        agg;
+        vr_agg = VR_FRM(),
+        jumps = nothing,
+        save_positions = (false, true),
+        saveat = [],
+        save_everystep = isempty(saveat),
+        kwargs...,
+    )
     p = (
         xd0 = copy(xd),
         xd = copy(xd),
         Glu = p_synapse.glu_amp * glu,
-        p_synapse = p_synapse
+        p_synapse = p_synapse,
     )
     oprob = ODEProblem(
-        (dxc, xc, p,
-            t) -> F_synapse(dxc, xc, p.xd, p.p_synapse, t, events_bap, bap_by_epsp),
+        (
+            dxc, xc, p,
+            t
+        ) -> F_synapse(dxc, xc, p.xd, p.p_synapse, t, events_bap, bap_by_epsp),
         xc,
         (t1, t2),
         p
@@ -2036,26 +2161,26 @@ end
 
 # adapted from SynapseElife/src/SynapseModel.jl
 function evolveSynapse(
-    xc0::Vector{T},
-    xd0,
-    p_synapse::SynapseParams,
-    events_sorted_times,
-    is_pre_or_post_event,
-    bap_by_epsp,
-    is_glu_released,
-    nu,
-    algos,
-    agg = nothing;
-    vr_agg,
-    progress = false,
-    abstol = 1e-8,
-    reltol = 1e-7,
-    save_positions = (false, true),
-    saveat = [],
-    kwargs...,
-) where {T}
+        xc0::Vector{T},
+        xd0,
+        p_synapse::SynapseParams,
+        events_sorted_times,
+        is_pre_or_post_event,
+        bap_by_epsp,
+        is_glu_released,
+        nu,
+        algos,
+        agg = nothing;
+        vr_agg,
+        progress = false,
+        abstol = 1.0e-8,
+        reltol = 1.0e-7,
+        save_positions = (false, true),
+        saveat = [],
+        kwargs...,
+    ) where {T}
     tt, XC,
-    XD = evolveSynapse_noformat(
+        XD = evolveSynapse_noformat(
         xc0,
         xd0,
         p_synapse,
@@ -2075,29 +2200,29 @@ function evolveSynapse(
         kwargs...
     )
 
-    out = formatSynapseResult(tt, XC, XD)
+    return out = formatSynapseResult(tt, XC, XD)
 end
 
 # adapted from SynapseElife/src/SynapseModel.jl
 function evolveSynapse_noformat(
-    xc0::Vector{T},
-    xd0,
-    p_synapse::SynapseParams,
-    events_sorted_times,
-    is_pre_or_post_event,
-    bap_by_epsp,
-    is_glu_released,
-    nu,
-    algos,
-    agg = nothing;
-    vr_agg,
-    progress = false,
-    abstol = 1e-8,
-    reltol = 1e-7,
-    save_positions = (false, true),
-    saveat = [],
-    kwargs...,
-) where {T}
+        xc0::Vector{T},
+        xd0,
+        p_synapse::SynapseParams,
+        events_sorted_times,
+        is_pre_or_post_event,
+        bap_by_epsp,
+        is_glu_released,
+        nu,
+        algos,
+        agg = nothing;
+        vr_agg,
+        progress = false,
+        abstol = 1.0e-8,
+        reltol = 1.0e-7,
+        save_positions = (false, true),
+        saveat = [],
+        kwargs...,
+    ) where {T}
     if save_positions isa Tuple{Bool, Bool}
         save_positionsON = save_positions
         save_positionsOFF = save_positions
@@ -2125,48 +2250,48 @@ function evolveSynapse_noformat(
     # function to simulate the synapse when Glutamate is ON
     SimGluON =
         (xc, xd, t1, t2, glu) -> SynapseProblem(
-            xc,
-            xd,
-            t1,
-            t2,
-            events_bap,
-            bap_by_epsp,
-            glu,
-            p_synapse,
-            nu,
-            algos[1],
-            agg;
-            vr_agg,
-            jumps,
-            reltol,
-            abstol,
-            saveat,
-            save_positions = save_positionsON,
-            kwargs...,
-        )
+        xc,
+        xd,
+        t1,
+        t2,
+        events_bap,
+        bap_by_epsp,
+        glu,
+        p_synapse,
+        nu,
+        algos[1],
+        agg;
+        vr_agg,
+        jumps,
+        reltol,
+        abstol,
+        saveat,
+        save_positions = save_positionsON,
+        kwargs...,
+    )
 
     # function to simulate the synapse when Glutamate is OFF
     SimGluOFF =
         (xc, xd, t1, t2) -> SynapseProblem(
-            xc,
-            xd,
-            t1,
-            t2,
-            events_bap,
-            bap_by_epsp,
-            zero(T),
-            p_synapse,
-            nu,
-            algos[2],
-            agg;
-            vr_agg,
-            jumps,
-            reltol,
-            abstol,
-            saveat,
-            save_positions = save_positionsOFF,
-            kwargs...,
-        )
+        xc,
+        xd,
+        t1,
+        t2,
+        events_bap,
+        bap_by_epsp,
+        zero(T),
+        p_synapse,
+        nu,
+        algos[2],
+        agg;
+        vr_agg,
+        jumps,
+        reltol,
+        abstol,
+        saveat,
+        save_positions = save_positionsOFF,
+        kwargs...,
+    )
 
     # random variable for Glutamate concentration
     gluDist = Gamma(1 / p_synapse.glu_cv^2, p_synapse.glu_cv^2)
@@ -2216,14 +2341,14 @@ function formatSimResult!(res::PDMP.PDMPResult, XC, XD, tt)
     append!(XC, res.xc)
     append!(XD, res.xd)
     append!(tt, res.time)
-    nothing
+    return nothing
 end
 
 function formatSimResult!(res::NamedTuple, XC, XD, tt)
     append!(XC, VectorOfArray(res.xcsol.u))
     append!(XD, VectorOfArray(res.xdsol.saveval))
     append!(tt, res.xcsol.t)
-    nothing
+    return nothing
 end
 
 # adapted from SynapseElife/src/SynapseModel.jl
@@ -2262,7 +2387,7 @@ function formatSynapseResult(tt, XC, XD)
         :n,
         :SK,
         :λ_age,
-        :λ_aux
+        :λ_aux,
     )
     values = (XC[i, :] for i in 1:length(namesC))
     return (t = tt, XD = XD, XC = XC, zip(namesC, values)...)
@@ -2357,7 +2482,8 @@ bs = Vector{BenchmarkTools.Trial}()
 for algo in algorithms
     push!(
         bs,
-        @benchmark(evolveSynapse(
+        @benchmark(
+            evolveSynapse(
                 xc0,
                 xd0,
                 p_synapse,
@@ -2373,24 +2499,29 @@ for algo in algorithms
                 saveat = $(algo).saveat,
                 save_everystep = false
             ),
-            samples=50,
-            evals=1,
-            seconds=500,)
+            samples = 50,
+            evals = 1,
+            seconds = 500,
+        )
     )
 end
 
 
 labels = [a.label for a in algorithms]
-medtimes = [text(string(round(median(b).time/1e9, digits = 3), "s"), :center, 12)
-            for b in bs]
+medtimes = [
+    text(string(round(median(b).time / 1.0e9, digits = 3), "s"), :center, 12)
+        for b in bs
+]
 relmedtimes = [median(b).time for b in bs]
 relmedtimes ./= relmedtimes[1]
 bar(labels, relmedtimes, markeralpha = 0, series_annotation = medtimes, fmt = fmt)
 title!("evolveSynapse (Median time)")
 
 
-medmem = [text(string(round(median(b).memory/1e6, digits = 3), "Mb"), :center, 12)
-          for b in bs]
+medmem = [
+    text(string(round(median(b).memory / 1.0e6, digits = 3), "Mb"), :center, 12)
+        for b in bs
+]
 relmedmem = Float64[median(b).memory for b in bs]
 relmedmem ./= relmedmem[1]
 bar(labels, relmedmem, markeralpha = 0, series_annotation = medmem, fmt = fmt)
@@ -2399,4 +2530,3 @@ title!("evolveSynapse (Median memory)")
 
 using SciMLBenchmarks
 SciMLBenchmarks.bench_footer(WEAVE_ARGS[:folder], WEAVE_ARGS[:file])
-

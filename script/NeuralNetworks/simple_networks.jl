@@ -1,4 +1,3 @@
-
 ENV["XLA_REACTANT_GPU_MEM_FRACTION"] = "0.25"
 ENV["XLA_REACTANT_GPU_PREALLOCATE"] = "false"
 ENV["XLA_PYTHON_CLIENT_PREALLOCATE"] = "false"
@@ -9,7 +8,8 @@ python_env = copy(ENV)
 delete!(python_env, "LD_LIBRARY_PATH")
 python_script = joinpath(@__DIR__, "nn_benchmark_utils.py")
 python_output = read(
-    setenv(`$(PythonCall.python_executable_path()) $python_script`, python_env), String)
+    setenv(`$(PythonCall.python_executable_path()) $python_script`, python_env), String
+)
 
 const python_timings = Dict{Tuple{String, String, String, Int}, Float64}()
 const python_metadata = Dict{String, String}()
@@ -55,10 +55,10 @@ println("PyTorch device: ", python_metadata["PyTorch device"])
 
 
 function append_timing!(results, key, time_s)
-    if haskey(results, key)
-        results[key] = (; timings=vcat(results[key].timings, time_s))
+    return if haskey(results, key)
+        results[key] = (; timings = vcat(results[key].timings, time_s))
     else
-        results[key] = (; timings=[time_s])
+        results[key] = (; timings = [time_s])
     end
 end
 
@@ -81,38 +81,44 @@ const FRAMEWORK_STYLES = Dict(
 )
 
 function plot_results(results, batch_sizes, name)
-    fig = Figure(; size=(WIDTH, HEIGHT))
-    ax = Axis(fig[1, 1]; xlabel="Batch Size (log2 scale)", ylabel="Time (s) (log2 scale)",
-        xscale=log2, yscale=log2, xlabelsize=22, ylabelsize=22,
-        xticklabelsize=20, yticklabelsize=20, xtickwidth=STROKEWIDTH,
-        ytickwidth=STROKEWIDTH, spinewidth=STROKEWIDTH)
+    fig = Figure(; size = (WIDTH, HEIGHT))
+    ax = Axis(
+        fig[1, 1]; xlabel = "Batch Size (log2 scale)", ylabel = "Time (s) (log2 scale)",
+        xscale = log2, yscale = log2, xlabelsize = 22, ylabelsize = 22,
+        xticklabelsize = 20, yticklabelsize = 20, xtickwidth = STROKEWIDTH,
+        ytickwidth = STROKEWIDTH, spinewidth = STROKEWIDTH
+    )
 
     handles, labels = [], String[]
-    for (key, val) in sort(collect(results); by=first)
+    for (key, val) in sort(collect(results); by = first)
         timings = val.timings
         any(>(0), timings) || continue
         color = get(FRAMEWORK_COLORS, key, :gray)
         style = get(FRAMEWORK_STYLES, key, :solid)
-        l = lines!(ax, batch_sizes, timings; color, linewidth=3, linestyle=style)
-        sc = scatter!(ax, batch_sizes, timings; color, markersize=20)
+        l = lines!(ax, batch_sizes, timings; color, linewidth = 3, linestyle = style)
+        sc = scatter!(ax, batch_sizes, timings; color, markersize = 20)
         push!(handles, [l, sc])
         push!(labels, key)
     end
 
-    axislegend(ax, handles, labels; framevisible=true, framewidth=STROKEWIDTH,
-        labelsize=16, position=:lt, patchsize=(60.0f0, 20.0f0))
-    fig[0, :] = Label(fig, "$name", fontsize=24, tellwidth=false, font=:bold)
+    axislegend(
+        ax, handles, labels; framevisible = true, framewidth = STROKEWIDTH,
+        labelsize = 16, position = :lt, patchsize = (60.0f0, 20.0f0)
+    )
+    fig[0, :] = Label(fig, "$name", fontsize = 24, tellwidth = false, font = :bold)
     return fig
 end
 
 
 lux_mlp_relu = Chain(
-    Dense(32, 256, relu), [Dense(256, 256, relu) for _ in 1:5]..., Dense(256, 10))
+    Dense(32, 256, relu), [Dense(256, 256, relu) for _ in 1:5]..., Dense(256, 10)
+)
 ps_lux, st_lux = Lux.setup(rng, lux_mlp_relu)
 ps_lux_gpu, st_lux_gpu = ps_lux |> gpud, st_lux |> gpud
 
 flux_mlp_relu = Flux.Chain(
-    Flux.Dense(32, 256, relu), [Flux.Dense(256, 256, relu) for _ in 1:5]..., Flux.Dense(256, 10)) |> gpud
+    Flux.Dense(32, 256, relu), [Flux.Dense(256, 256, relu) for _ in 1:5]..., Flux.Dense(256, 10)
+) |> gpud
 
 batch_sizes = [2, 8, 32, 128, 512, 2048]
 
@@ -131,27 +137,29 @@ for bs in batch_sizes
 
     # Lux
     t = @benchmark CUDA.@sync($lux_mlp_relu($x_gpu, $ps_lux_gpu, $st_lux_test))
-    append_timing!(results, "Lux", median(t).time / 1e9)
+    append_timing!(results, "Lux", median(t).time / 1.0e9)
 
     # Flux
     t = @benchmark CUDA.@sync($flux_mlp_relu($x_gpu))
-    append_timing!(results, "Flux", median(t).time / 1e9)
+    append_timing!(results, "Flux", median(t).time / 1.0e9)
 
     # SimpleChains stays on CPU
     sc_model = ToSimpleChainsAdaptor((32,))(lux_mlp_relu)
     ps_sc, st_sc = Lux.setup(rng, sc_model)
     t = @benchmark $sc_model($x_host, $ps_sc, $st_sc)
-    append_timing!(results, "SimpleChains", median(t).time / 1e9)
+    append_timing!(results, "SimpleChains", median(t).time / 1.0e9)
 
     # Reactant
     x_ra = Reactant.ConcreteRArray(x_host)
     compiled_fn = @compile lux_mlp_relu(x_ra, ps_ra, st_ra)
     t = @benchmark $compiled_fn($x_ra, $ps_ra, $st_ra)
-    append_timing!(results, "Reactant", median(t).time / 1e9)
+    append_timing!(results, "Reactant", median(t).time / 1.0e9)
 
     append_timing!(results, "JAX", python_time("JAX", "mlp_relu", "inference", bs))
-    append_timing!(results, "PyTorch",
-        python_time("PyTorch", "mlp_relu", "inference", bs))
+    append_timing!(
+        results, "PyTorch",
+        python_time("PyTorch", "mlp_relu", "inference", bs)
+    )
 
     @info "Batch $bs done"
 end
@@ -171,17 +179,19 @@ for bs in train_batch_sizes
     # Lux + Zygote
     opt_state = Optimisers.setup(Adam(1.0f-3), ps_lux_gpu)
     function lux_zygote_step(model, ps, st, opt_state, x, y)
-        (loss, st_new), back = Zygote.pullback(p -> begin
-            ypred, st_ = model(x, p, st)
-            sum(abs2, ypred .- y), st_
-        end, ps)
+        (loss, st_new), back = Zygote.pullback(
+            p -> begin
+                ypred, st_ = model(x, p, st)
+                sum(abs2, ypred .- y), st_
+            end, ps
+        )
         gs = back((one(loss), nothing))[1]
         opt_state_new, ps_new = Optimisers.update(opt_state, ps, gs)
-        ps_new, st_new, opt_state_new, loss
+        return ps_new, st_new, opt_state_new, loss
     end
     lux_zygote_step(lux_mlp_relu, ps_lux_gpu, st_lux_gpu, opt_state, x_gpu, y_gpu)
     t = @benchmark CUDA.@sync($lux_zygote_step($lux_mlp_relu, $ps_lux_gpu, $st_lux_gpu, $opt_state, $x_gpu, $y_gpu))
-    append_timing!(train_results, "Lux+Zygote", median(t).time / 1e9)
+    append_timing!(train_results, "Lux+Zygote", median(t).time / 1.0e9)
 
     # Flux + Zygote
     flux_opt = Flux.setup(Adam(1.0f-3), flux_mlp_relu)
@@ -189,28 +199,32 @@ for bs in train_batch_sizes
     function flux_step(model, opt_state, x, y)
         loss, grads = Flux.withgradient(m -> sum(abs2, m(x) .- y), model)
         Flux.update!(opt_state, model, grads[1])
-        loss
+        return loss
     end
     flux_step(flux_mlp_relu, flux_opt, x_gpu, y_gpu)
     t = @benchmark CUDA.@sync($flux_step($flux_mlp_relu, $flux_opt, $x_gpu, $y_gpu))
-    append_timing!(train_results, "Flux+Zygote", median(t).time / 1e9)
+    append_timing!(train_results, "Flux+Zygote", median(t).time / 1.0e9)
 
     # Reactant
     x_ra = Reactant.ConcreteRArray(x_host)
     y_ra = Reactant.ConcreteRArray(y_host)
     ts = Training.TrainState(lux_mlp_relu, ps_ra, st_ra, Adam(1.0f-3))
     function reactant_step(ts, x, y)
-        _, loss, _, ts_new = Training.single_train_step!(AutoEnzyme(), MSELoss(), (x, y), ts;
-            sync=true)
-        ts_new, loss
+        _, loss, _, ts_new = Training.single_train_step!(
+            AutoEnzyme(), MSELoss(), (x, y), ts;
+            sync = true
+        )
+        return ts_new, loss
     end
     ts, _ = reactant_step(ts, x_ra, y_ra)
     t = @benchmark $reactant_step($ts, $x_ra, $y_ra)
-    append_timing!(train_results, "Reactant", median(t).time / 1e9)
+    append_timing!(train_results, "Reactant", median(t).time / 1.0e9)
 
     append_timing!(train_results, "JAX", python_time("JAX", "mlp_relu", "training", bs))
-    append_timing!(train_results, "PyTorch",
-        python_time("PyTorch", "mlp_relu", "training", bs))
+    append_timing!(
+        train_results, "PyTorch",
+        python_time("PyTorch", "mlp_relu", "training", bs)
+    )
 
     @info "Training batch $bs done"
 end
@@ -219,12 +233,14 @@ plot_results(train_results, train_batch_sizes, "Training Step: 7 Layer MLP (relu
 
 
 lux_mlp_gelu = Chain(
-    Dense(32, 256, gelu), [Dense(256, 256, gelu) for _ in 1:5]..., Dense(256, 10))
+    Dense(32, 256, gelu), [Dense(256, 256, gelu) for _ in 1:5]..., Dense(256, 10)
+)
 ps_gelu, st_gelu = Lux.setup(rng, lux_mlp_gelu)
 ps_gelu_gpu, st_gelu_gpu = ps_gelu |> gpud, st_gelu |> gpud
 
 flux_mlp_gelu = Flux.Chain(
-    Flux.Dense(32, 256, gelu), [Flux.Dense(256, 256, gelu) for _ in 1:5]..., Flux.Dense(256, 10)) |> gpud
+    Flux.Dense(32, 256, gelu), [Flux.Dense(256, 256, gelu) for _ in 1:5]..., Flux.Dense(256, 10)
+) |> gpud
 
 
 st_gelu_test = Lux.testmode(st_gelu_gpu)
@@ -239,24 +255,26 @@ for bs in batch_sizes
     x_gpu = x_host |> gpud
 
     t = @benchmark CUDA.@sync($lux_mlp_gelu($x_gpu, $ps_gelu_gpu, $st_gelu_test))
-    append_timing!(gelu_results, "Lux", median(t).time / 1e9)
+    append_timing!(gelu_results, "Lux", median(t).time / 1.0e9)
 
     t = @benchmark CUDA.@sync($flux_mlp_gelu($x_gpu))
-    append_timing!(gelu_results, "Flux", median(t).time / 1e9)
+    append_timing!(gelu_results, "Flux", median(t).time / 1.0e9)
 
     sc_model = ToSimpleChainsAdaptor((32,))(lux_mlp_gelu)
     ps_sc, st_sc = Lux.setup(rng, sc_model)
     t = @benchmark $sc_model($x_host, $ps_sc, $st_sc)
-    append_timing!(gelu_results, "SimpleChains", median(t).time / 1e9)
+    append_timing!(gelu_results, "SimpleChains", median(t).time / 1.0e9)
 
     x_ra = Reactant.ConcreteRArray(x_host)
     compiled_fn = @compile lux_mlp_gelu(x_ra, ps_gelu_ra, st_gelu_ra)
     t = @benchmark $compiled_fn($x_ra, $ps_gelu_ra, $st_gelu_ra)
-    append_timing!(gelu_results, "Reactant", median(t).time / 1e9)
+    append_timing!(gelu_results, "Reactant", median(t).time / 1.0e9)
 
     append_timing!(gelu_results, "JAX", python_time("JAX", "mlp_gelu", "inference", bs))
-    append_timing!(gelu_results, "PyTorch",
-        python_time("PyTorch", "mlp_gelu", "inference", bs))
+    append_timing!(
+        gelu_results, "PyTorch",
+        python_time("PyTorch", "mlp_gelu", "inference", bs)
+    )
 
     @info "Batch $bs done"
 end
@@ -274,44 +292,50 @@ for bs in train_batch_sizes
 
     opt_state = Optimisers.setup(Adam(1.0f-3), ps_gelu_gpu)
     function lux_gelu_step(model, ps, st, opt_state, x, y)
-        (loss, st_new), back = Zygote.pullback(p -> begin
-            ypred, st_ = model(x, p, st)
-            sum(abs2, ypred .- y), st_
-        end, ps)
+        (loss, st_new), back = Zygote.pullback(
+            p -> begin
+                ypred, st_ = model(x, p, st)
+                sum(abs2, ypred .- y), st_
+            end, ps
+        )
         gs = back((one(loss), nothing))[1]
         opt_state_new, ps_new = Optimisers.update(opt_state, ps, gs)
-        ps_new, st_new, opt_state_new, loss
+        return ps_new, st_new, opt_state_new, loss
     end
     lux_gelu_step(lux_mlp_gelu, ps_gelu_gpu, st_gelu_gpu, opt_state, x_gpu, y_gpu)
     t = @benchmark CUDA.@sync($lux_gelu_step($lux_mlp_gelu, $ps_gelu_gpu, $st_gelu_gpu, $opt_state, $x_gpu, $y_gpu))
-    append_timing!(gelu_train_results, "Lux+Zygote", median(t).time / 1e9)
+    append_timing!(gelu_train_results, "Lux+Zygote", median(t).time / 1.0e9)
 
     flux_opt = Flux.setup(Adam(1.0f-3), flux_mlp_gelu)
     Flux.trainmode!(flux_mlp_gelu)
     function flux_gelu_step(model, opt_state, x, y)
         loss, grads = Flux.withgradient(m -> sum(abs2, m(x) .- y), model)
         Flux.update!(opt_state, model, grads[1])
-        loss
+        return loss
     end
     flux_gelu_step(flux_mlp_gelu, flux_opt, x_gpu, y_gpu)
     t = @benchmark CUDA.@sync($flux_gelu_step($flux_mlp_gelu, $flux_opt, $x_gpu, $y_gpu))
-    append_timing!(gelu_train_results, "Flux+Zygote", median(t).time / 1e9)
+    append_timing!(gelu_train_results, "Flux+Zygote", median(t).time / 1.0e9)
 
     x_ra = Reactant.ConcreteRArray(x_host)
     y_ra = Reactant.ConcreteRArray(y_host)
     ts_gelu = Training.TrainState(lux_mlp_gelu, ps_gelu_ra, st_gelu_ra, Adam(1.0f-3))
     function reactant_gelu_step(ts, x, y)
-        _, loss, _, ts_new = Training.single_train_step!(AutoEnzyme(), MSELoss(), (x, y), ts;
-            sync=true)
-        ts_new, loss
+        _, loss, _, ts_new = Training.single_train_step!(
+            AutoEnzyme(), MSELoss(), (x, y), ts;
+            sync = true
+        )
+        return ts_new, loss
     end
     ts_gelu, _ = reactant_gelu_step(ts_gelu, x_ra, y_ra)
     t = @benchmark $reactant_gelu_step($ts_gelu, $x_ra, $y_ra)
-    append_timing!(gelu_train_results, "Reactant", median(t).time / 1e9)
+    append_timing!(gelu_train_results, "Reactant", median(t).time / 1.0e9)
 
     append_timing!(gelu_train_results, "JAX", python_time("JAX", "mlp_gelu", "training", bs))
-    append_timing!(gelu_train_results, "PyTorch",
-        python_time("PyTorch", "mlp_gelu", "training", bs))
+    append_timing!(
+        gelu_train_results, "PyTorch",
+        python_time("PyTorch", "mlp_gelu", "training", bs)
+    )
 
     @info "Training batch $bs done"
 end
@@ -322,14 +346,16 @@ plot_results(gelu_train_results, train_batch_sizes, "Training Step: 7 Layer MLP 
 lux_mlp_bn = Chain(
     Dense(32, 256), BatchNorm(256, relu),
     [Chain(Dense(256, 256), BatchNorm(256, relu)) for _ in 1:5]...,
-    Dense(256, 10))
+    Dense(256, 10)
+)
 ps_bn, st_bn = Lux.setup(rng, lux_mlp_bn)
 ps_bn_gpu, st_bn_gpu = ps_bn |> gpud, st_bn |> gpud
 
 flux_mlp_bn = Flux.Chain(
     Flux.Dense(32, 256), Flux.BatchNorm(256, relu),
     [Flux.Chain(Flux.Dense(256, 256), Flux.BatchNorm(256, relu)) for _ in 1:5]...,
-    Flux.Dense(256, 10)) |> gpud
+    Flux.Dense(256, 10)
+) |> gpud
 
 
 st_bn_test = Lux.testmode(st_bn_gpu)
@@ -345,19 +371,21 @@ for bs in bn_batch_sizes
     x_gpu = x_host |> gpud
 
     t = @benchmark CUDA.@sync($lux_mlp_bn($x_gpu, $ps_bn_gpu, $st_bn_test))
-    append_timing!(bn_results, "Lux", median(t).time / 1e9)
+    append_timing!(bn_results, "Lux", median(t).time / 1.0e9)
 
     t = @benchmark CUDA.@sync($flux_mlp_bn($x_gpu))
-    append_timing!(bn_results, "Flux", median(t).time / 1e9)
+    append_timing!(bn_results, "Flux", median(t).time / 1.0e9)
 
     x_ra = Reactant.ConcreteRArray(x_host)
     compiled_fn = @compile lux_mlp_bn(x_ra, ps_bn_ra, st_bn_test_ra)
     t = @benchmark $compiled_fn($x_ra, $ps_bn_ra, $st_bn_test_ra)
-    append_timing!(bn_results, "Reactant", median(t).time / 1e9)
+    append_timing!(bn_results, "Reactant", median(t).time / 1.0e9)
 
     # JAX lacks a simple functional BatchNorm.
-    append_timing!(bn_results, "PyTorch",
-        python_time("PyTorch", "mlp_batchnorm", "inference", bs))
+    append_timing!(
+        bn_results, "PyTorch",
+        python_time("PyTorch", "mlp_batchnorm", "inference", bs)
+    )
 
     @info "Batch $bs done"
 end
@@ -376,43 +404,49 @@ for bs in train_batch_sizes
 
     opt_state = Optimisers.setup(Adam(1.0f-3), ps_bn_gpu)
     function lux_bn_step(model, ps, st, opt_state, x, y)
-        (loss, st_new), back = Zygote.pullback(p -> begin
-            ypred, st_ = model(x, p, st)
-            sum(abs2, ypred .- y), st_
-        end, ps)
+        (loss, st_new), back = Zygote.pullback(
+            p -> begin
+                ypred, st_ = model(x, p, st)
+                sum(abs2, ypred .- y), st_
+            end, ps
+        )
         gs = back((one(loss), nothing))[1]
         opt_state_new, ps_new = Optimisers.update(opt_state, ps, gs)
-        ps_new, st_new, opt_state_new, loss
+        return ps_new, st_new, opt_state_new, loss
     end
     lux_bn_step(lux_mlp_bn, ps_bn_gpu, st_bn_gpu, opt_state, x_gpu, y_gpu)
     t = @benchmark CUDA.@sync($lux_bn_step($lux_mlp_bn, $ps_bn_gpu, $st_bn_gpu, $opt_state, $x_gpu, $y_gpu))
-    append_timing!(bn_train_results, "Lux+Zygote", median(t).time / 1e9)
+    append_timing!(bn_train_results, "Lux+Zygote", median(t).time / 1.0e9)
 
     flux_opt = Flux.setup(Adam(1.0f-3), flux_mlp_bn)
     Flux.trainmode!(flux_mlp_bn)
     function flux_bn_step(model, opt_state, x, y)
         loss, grads = Flux.withgradient(m -> sum(abs2, m(x) .- y), model)
         Flux.update!(opt_state, model, grads[1])
-        loss
+        return loss
     end
     flux_bn_step(flux_mlp_bn, flux_opt, x_gpu, y_gpu)
     t = @benchmark CUDA.@sync($flux_bn_step($flux_mlp_bn, $flux_opt, $x_gpu, $y_gpu))
-    append_timing!(bn_train_results, "Flux+Zygote", median(t).time / 1e9)
+    append_timing!(bn_train_results, "Flux+Zygote", median(t).time / 1.0e9)
 
     x_ra = Reactant.ConcreteRArray(x_host)
     y_ra = Reactant.ConcreteRArray(y_host)
     ts_bn = Training.TrainState(lux_mlp_bn, ps_bn_ra, st_bn_train_ra, Adam(1.0f-3))
     function reactant_bn_step(ts, x, y)
-        _, loss, _, ts_new = Training.single_train_step!(AutoEnzyme(), MSELoss(), (x, y), ts;
-            sync=true)
-        ts_new, loss
+        _, loss, _, ts_new = Training.single_train_step!(
+            AutoEnzyme(), MSELoss(), (x, y), ts;
+            sync = true
+        )
+        return ts_new, loss
     end
     ts_bn, _ = reactant_bn_step(ts_bn, x_ra, y_ra)
     t = @benchmark $reactant_bn_step($ts_bn, $x_ra, $y_ra)
-    append_timing!(bn_train_results, "Reactant", median(t).time / 1e9)
+    append_timing!(bn_train_results, "Reactant", median(t).time / 1.0e9)
 
-    append_timing!(bn_train_results, "PyTorch",
-        python_time("PyTorch", "mlp_batchnorm", "training", bs))
+    append_timing!(
+        bn_train_results, "PyTorch",
+        python_time("PyTorch", "mlp_batchnorm", "training", bs)
+    )
 
     @info "Training batch $bs done"
 end
@@ -423,14 +457,16 @@ plot_results(bn_train_results, train_batch_sizes, "Training Step: 7 Layer MLP + 
 lux_lenet = Chain(
     Conv((5, 5), 1 => 6, relu), MaxPool((2, 2)),
     Conv((5, 5), 6 => 16, relu), MaxPool((2, 2)),
-    FlattenLayer(), Dense(256, 120, relu), Dense(120, 84, relu), Dense(84, 10))
+    FlattenLayer(), Dense(256, 120, relu), Dense(120, 84, relu), Dense(84, 10)
+)
 ps_lenet, st_lenet = Lux.setup(rng, lux_lenet)
 ps_lenet_gpu, st_lenet_gpu = ps_lenet |> gpud, st_lenet |> gpud
 
 flux_lenet = Flux.Chain(
     Flux.Conv((5, 5), 1 => 6, relu), Flux.MaxPool((2, 2)),
     Flux.Conv((5, 5), 6 => 16, relu), Flux.MaxPool((2, 2)),
-    Flux.flatten, Flux.Dense(256, 120, relu), Flux.Dense(120, 84, relu), Flux.Dense(84, 10)) |> gpud
+    Flux.flatten, Flux.Dense(256, 120, relu), Flux.Dense(120, 84, relu), Flux.Dense(84, 10)
+) |> gpud
 
 lenet_batch_sizes = [2, 8, 32, 128]
 
@@ -447,19 +483,21 @@ for bs in lenet_batch_sizes
     x_gpu = x_host |> gpud
 
     t = @benchmark CUDA.@sync($lux_lenet($x_gpu, $ps_lenet_gpu, $st_lenet_test))
-    append_timing!(lenet_results, "Lux", median(t).time / 1e9)
+    append_timing!(lenet_results, "Lux", median(t).time / 1.0e9)
 
     t = @benchmark CUDA.@sync($flux_lenet($x_gpu))
-    append_timing!(lenet_results, "Flux", median(t).time / 1e9)
+    append_timing!(lenet_results, "Flux", median(t).time / 1.0e9)
 
     x_ra = Reactant.ConcreteRArray(x_host)
     compiled_fn = @compile lux_lenet(x_ra, ps_lenet_ra, st_lenet_ra)
     t = @benchmark $compiled_fn($x_ra, $ps_lenet_ra, $st_lenet_ra)
-    append_timing!(lenet_results, "Reactant", median(t).time / 1e9)
+    append_timing!(lenet_results, "Reactant", median(t).time / 1.0e9)
 
     append_timing!(lenet_results, "JAX", python_time("JAX", "lenet", "inference", bs))
-    append_timing!(lenet_results, "PyTorch",
-        python_time("PyTorch", "lenet", "inference", bs))
+    append_timing!(
+        lenet_results, "PyTorch",
+        python_time("PyTorch", "lenet", "inference", bs)
+    )
 
     @info "Batch $bs done"
 end
@@ -478,44 +516,50 @@ for bs in lenet_train_batch_sizes
 
     opt_state = Optimisers.setup(Adam(1.0f-3), ps_lenet_gpu)
     function lux_lenet_step(model, ps, st, opt_state, x, y)
-        (loss, st_new), back = Zygote.pullback(p -> begin
-            ypred, st_ = model(x, p, st)
-            sum(abs2, ypred .- y), st_
-        end, ps)
+        (loss, st_new), back = Zygote.pullback(
+            p -> begin
+                ypred, st_ = model(x, p, st)
+                sum(abs2, ypred .- y), st_
+            end, ps
+        )
         gs = back((one(loss), nothing))[1]
         opt_state_new, ps_new = Optimisers.update(opt_state, ps, gs)
-        ps_new, st_new, opt_state_new, loss
+        return ps_new, st_new, opt_state_new, loss
     end
     lux_lenet_step(lux_lenet, ps_lenet_gpu, st_lenet_gpu, opt_state, x_gpu, y_gpu)
     t = @benchmark CUDA.@sync($lux_lenet_step($lux_lenet, $ps_lenet_gpu, $st_lenet_gpu, $opt_state, $x_gpu, $y_gpu))
-    append_timing!(lenet_train_results, "Lux+Zygote", median(t).time / 1e9)
+    append_timing!(lenet_train_results, "Lux+Zygote", median(t).time / 1.0e9)
 
     flux_opt = Flux.setup(Adam(1.0f-3), flux_lenet)
     Flux.trainmode!(flux_lenet)
     function flux_lenet_step(model, opt_state, x, y)
         loss, grads = Flux.withgradient(m -> sum(abs2, m(x) .- y), model)
         Flux.update!(opt_state, model, grads[1])
-        loss
+        return loss
     end
     flux_lenet_step(flux_lenet, flux_opt, x_gpu, y_gpu)
     t = @benchmark CUDA.@sync($flux_lenet_step($flux_lenet, $flux_opt, $x_gpu, $y_gpu))
-    append_timing!(lenet_train_results, "Flux+Zygote", median(t).time / 1e9)
+    append_timing!(lenet_train_results, "Flux+Zygote", median(t).time / 1.0e9)
 
     x_ra = Reactant.ConcreteRArray(x_host)
     y_ra = Reactant.ConcreteRArray(y_host)
     ts_lenet = Training.TrainState(lux_lenet, ps_lenet_ra, st_lenet_ra, Adam(1.0f-3))
     function reactant_lenet_step(ts, x, y)
-        _, loss, _, ts_new = Training.single_train_step!(AutoEnzyme(), MSELoss(), (x, y), ts;
-            sync=true)
-        ts_new, loss
+        _, loss, _, ts_new = Training.single_train_step!(
+            AutoEnzyme(), MSELoss(), (x, y), ts;
+            sync = true
+        )
+        return ts_new, loss
     end
     ts_lenet, _ = reactant_lenet_step(ts_lenet, x_ra, y_ra)
     t = @benchmark $reactant_lenet_step($ts_lenet, $x_ra, $y_ra)
-    append_timing!(lenet_train_results, "Reactant", median(t).time / 1e9)
+    append_timing!(lenet_train_results, "Reactant", median(t).time / 1.0e9)
 
     append_timing!(lenet_train_results, "JAX", python_time("JAX", "lenet", "training", bs))
-    append_timing!(lenet_train_results, "PyTorch",
-        python_time("PyTorch", "lenet", "training", bs))
+    append_timing!(
+        lenet_train_results, "PyTorch",
+        python_time("PyTorch", "lenet", "training", bs)
+    )
 
     @info "Training batch $bs done"
 end
@@ -525,19 +569,21 @@ plot_results(lenet_train_results, lenet_train_batch_sizes, "Training Step: LeNet
 
 function resnet_block(channels)
     main = Chain(
-        Conv((3, 3), channels => channels; pad=1, use_bias=false),
+        Conv((3, 3), channels => channels; pad = 1, use_bias = false),
         BatchNorm(channels, relu),
-        Conv((3, 3), channels => channels; pad=1, use_bias=false),
-        BatchNorm(channels))
-    Parallel(+, main, NoOpLayer())
+        Conv((3, 3), channels => channels; pad = 1, use_bias = false),
+        BatchNorm(channels)
+    )
+    return Parallel(+, main, NoOpLayer())
 end
 
 lux_resnet = Chain(
-    Conv((3, 3), 3 => 64; pad=1, use_bias=false), BatchNorm(64, relu),
+    Conv((3, 3), 3 => 64; pad = 1, use_bias = false), BatchNorm(64, relu),
     resnet_block(64),
-    Conv((3, 3), 64 => 128; stride=2, pad=1, use_bias=false), BatchNorm(128, relu),
-    Conv((3, 3), 128 => 128; pad=1, use_bias=false), BatchNorm(128),
-    GlobalMeanPool(), FlattenLayer(), Dense(128, 10))
+    Conv((3, 3), 64 => 128; stride = 2, pad = 1, use_bias = false), BatchNorm(128, relu),
+    Conv((3, 3), 128 => 128; pad = 1, use_bias = false), BatchNorm(128),
+    GlobalMeanPool(), FlattenLayer(), Dense(128, 10)
+)
 ps_resnet, st_resnet = Lux.setup(rng, lux_resnet)
 ps_resnet_gpu, st_resnet_gpu = ps_resnet |> gpud, st_resnet |> gpud
 
@@ -555,15 +601,17 @@ for bs in resnet_batch_sizes
     x_gpu = x_host |> gpud
 
     t = @benchmark CUDA.@sync($lux_resnet($x_gpu, $ps_resnet_gpu, $st_resnet_test))
-    append_timing!(resnet_results, "Lux", median(t).time / 1e9)
+    append_timing!(resnet_results, "Lux", median(t).time / 1.0e9)
 
     x_ra = Reactant.ConcreteRArray(x_host)
     compiled_fn = @compile lux_resnet(x_ra, ps_resnet_ra, st_resnet_test_ra)
     t = @benchmark $compiled_fn($x_ra, $ps_resnet_ra, $st_resnet_test_ra)
-    append_timing!(resnet_results, "Reactant", median(t).time / 1e9)
+    append_timing!(resnet_results, "Reactant", median(t).time / 1.0e9)
 
-    append_timing!(resnet_results, "PyTorch",
-        python_time("PyTorch", "resnet", "inference", bs))
+    append_timing!(
+        resnet_results, "PyTorch",
+        python_time("PyTorch", "resnet", "inference", bs)
+    )
 
     @info "Batch $bs done"
 end
@@ -583,17 +631,19 @@ for bs in resnet_train_batch_sizes
 
     opt_state = Optimisers.setup(Adam(1.0f-3), ps_resnet_gpu)
     function lux_resnet_step(model, ps, st, opt_state, x, y)
-        (loss, st_new), back = Zygote.pullback(p -> begin
-            ypred, st_ = model(x, p, st)
-            sum(abs2, ypred .- y), st_
-        end, ps)
+        (loss, st_new), back = Zygote.pullback(
+            p -> begin
+                ypred, st_ = model(x, p, st)
+                sum(abs2, ypred .- y), st_
+            end, ps
+        )
         gs = back((one(loss), nothing))[1]
         opt_state_new, ps_new = Optimisers.update(opt_state, ps, gs)
-        ps_new, st_new, opt_state_new, loss
+        return ps_new, st_new, opt_state_new, loss
     end
     lux_resnet_step(lux_resnet, ps_resnet_gpu, st_resnet_gpu, opt_state, x_gpu, y_gpu)
     t = @benchmark CUDA.@sync($lux_resnet_step($lux_resnet, $ps_resnet_gpu, $st_resnet_gpu, $opt_state, $x_gpu, $y_gpu))
-    append_timing!(resnet_train_results, "Lux+Zygote", median(t).time / 1e9)
+    append_timing!(resnet_train_results, "Lux+Zygote", median(t).time / 1.0e9)
 
     x_ra = Reactant.ConcreteRArray(x_host)
     y_ra = Reactant.ConcreteRArray(y_host)
@@ -601,16 +651,20 @@ for bs in resnet_train_batch_sizes
         lux_resnet, ps_resnet_ra, st_resnet_train_ra, Adam(1.0f-3)
     )
     function reactant_resnet_step(ts, x, y)
-        _, loss, _, ts_new = Training.single_train_step!(AutoEnzyme(), MSELoss(), (x, y), ts;
-            sync=true)
-        ts_new, loss
+        _, loss, _, ts_new = Training.single_train_step!(
+            AutoEnzyme(), MSELoss(), (x, y), ts;
+            sync = true
+        )
+        return ts_new, loss
     end
     ts_resnet, _ = reactant_resnet_step(ts_resnet, x_ra, y_ra)
     t = @benchmark $reactant_resnet_step($ts_resnet, $x_ra, $y_ra)
-    append_timing!(resnet_train_results, "Reactant", median(t).time / 1e9)
+    append_timing!(resnet_train_results, "Reactant", median(t).time / 1.0e9)
 
-    append_timing!(resnet_train_results, "PyTorch",
-        python_time("PyTorch", "resnet", "training", bs))
+    append_timing!(
+        resnet_train_results, "PyTorch",
+        python_time("PyTorch", "resnet", "training", bs)
+    )
 
     @info "Training batch $bs done"
 end
@@ -627,4 +681,3 @@ println("  JAX: ", python_metadata["JAX version"])
 println("  PyTorch: ", python_metadata["PyTorch version"])
 println("  PyTorch device: ", python_metadata["PyTorch device"])
 println("  JAX device: ", python_metadata["JAX device"])
-

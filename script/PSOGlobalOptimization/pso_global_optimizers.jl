@@ -1,4 +1,3 @@
-
 using Random; Random.seed!(42)
 using BlackBoxOptimizationBenchmarking, CairoMakie, Optimization, Memoize, Statistics
 using StaticArrays, LinearAlgebra, ForwardDiff, KernelAbstractions, CUDA
@@ -300,4 +299,3 @@ fig
 
 using SciMLBenchmarks
 SciMLBenchmarks.bench_footer(WEAVE_ARGS[:folder], WEAVE_ARGS[:file])
-

@@ -1,4 +1,3 @@
-
 using JumpProcesses, Gillespie
 using Random, Statistics, DataFrames, StatsPlots
 fmt = :png
@@ -14,7 +13,7 @@ function F(x, params)
     (β, γ) = params
     infection = β * S * I
     recovery = γ * I
-    [infection, recovery]
+    return [infection, recovery]
 end
 
 nu = [[-1 1 0]; [0 -1 1]]
@@ -29,14 +28,14 @@ first(data, 5)
 rate1(u, p, t) = p.β * u[1] * u[2]
 function affect1!(integrator)
     integrator.u[1] -= 1
-    integrator.u[2] += 1
+    return integrator.u[2] += 1
 end
 jump1 = ConstantRateJump(rate1, affect1!)
 
 rate2(u, p, t) = p.γ * u[2]
 function affect2!(integrator)
     integrator.u[2] -= 1
-    integrator.u[3] += 1
+    return integrator.u[3] += 1
 end
 jump2 = ConstantRateJump(rate2, affect2!)
 
@@ -50,7 +49,7 @@ labels = vcat(["Gillespie.jl"], shortlabels)
 
 function run_benchmark!(t, f)
     f()
-    @inbounds for i in 1:length(t)
+    return @inbounds for i in 1:length(t)
         t[i] = @elapsed f()
     end
 end
@@ -66,7 +65,8 @@ push!(benchmarks, t)
 for method in methods
     local t
     jump_prob = JumpProblem(
-        dprob, method, jump1, jump2; save_positions = (false, false))
+        dprob, method, jump1, jump2; save_positions = (false, false)
+    )
     stepper = SSAStepper()
     t = Vector{Float64}(undef, nsims)
     run_benchmark!(t, () -> solve(jump_prob, stepper))
@@ -87,15 +87,17 @@ medtimes / medtimes[1]
 
 df = DataFrame(
     names = labels, medtimes = medtimes, relmedtimes = (medtimes / medtimes[1]),
-    avgtimes = avgtimes, std = stdtimes, cv = stdtimes ./ avgtimes)
+    avgtimes = avgtimes, std = stdtimes, cv = stdtimes ./ avgtimes
+)
 sa = [text(string(round(mt * 1000, sigdigits = 3), "ms"), :center, 10) for mt in df.medtimes]
 bar(df.names, df.medtimes * 1000, legend = false, fmt = fmt)
-scatter!(df.names, 0.05 .+ df.medtimes * 1000, markeralpha = 0,
-    series_annotations = sa, fmt = fmt)
+scatter!(
+    df.names, 0.05 .+ df.medtimes * 1000, markeralpha = 0,
+    series_annotations = sa, fmt = fmt
+)
 ylabel!("median time (ms)")
 title!("SIR Model: JumpProcesses.jl vs Gillespie.jl")
 
 
 using SciMLBenchmarks
 SciMLBenchmarks.bench_footer(WEAVE_ARGS[:folder], WEAVE_ARGS[:file])
-

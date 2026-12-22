@@ -1,4 +1,3 @@
-
 using Catalyst
 using SciMLLogging
 using OrdinaryDiffEq
@@ -13,18 +12,18 @@ using RecursiveFactorization
 # Some basic astrochemistry constants:
 # u_vec = [H2 O C O⁺ OH⁺ H H2O⁺ H3O⁺ E H2O OH C⁺ CO CO⁺ H⁺ HCO⁺ T]
 # println(u_vec)
-# @species 
+# @species
 kboltzmann = 1.38064852e-16  # erg / K
 pmass = 1.6726219e-24  # g
 # dust2gas = 1e-2 # ratio
 mu = 2.34
 seconds_per_year = 3600 * 24 * 365
 gamma_ad = 1.4
-gnot = 1e1
+gnot = 1.0e1
 # Simulation parameters:
-number_density = 1e5
+number_density = 1.0e5
 # dust2gas = 0.01
-minimum_fractional_density = 1e-30 * number_density
+minimum_fractional_density = 1.0e-30 * number_density
 
 # @register_symbolic get_heating(H, H2, E, tgas, ntot, dust2gas)
 function get_heating(H, H2, E, tgas, ntot, dust2gas)
@@ -51,7 +50,7 @@ function get_heating(H, H2, E, tgas, ntot, dust2gas)
     heats = [
         cosmic_ionisation_rate * (5.5e-12 * H + 2.5e-11 * H2),
         get_photoelectric_heating(H, E, tgas, gnot, ntot, dust2gas),
-        6.4e-13 * rate_H2 * H2
+        6.4e-13 * rate_H2 * H2,
     ]
 
     return sum(heats)
@@ -77,12 +76,12 @@ function get_photoelectric_heating(H, E, tgas, gnot, ntot, dust2gas)
     """
     # ntot = sum(x)
     bet = 0.735 * tgas^(-0.068)
-    psi = (E>0) * gnot * sqrt(tgas) / E
+    psi = (E > 0) * gnot * sqrt(tgas) / E
 
     # grains recombination cooling
     recomb_cool = 4.65e-30 * tgas^0.94 * psi^bet * E * H
 
-    eps = 4.9e-2 / (1 + 4e-3 * psi^0.73) + 3.7e-2 * (tgas * 1e-4)^0.7 / (1 + 2e-4 * psi)
+    eps = 4.9e-2 / (1 + 4.0e-3 * psi^0.73) + 3.7e-2 * (tgas * 1.0e-4)^0.7 / (1 + 2.0e-4 * psi)
 
     # net photoelectric heating
     return (1.3e-24 * eps * gnot * ntot - recomb_cool) * dust2gas
@@ -129,7 +128,7 @@ function cooling_H2(H, H2, temp)
     ## Returns
     - Float64 — Cooling rate due to molecular hydrogen (H2) dissociation and recombination processes.
     """
-    t3 = temp * 1e-3  # (T/1000)
+    t3 = temp * 1.0e-3  # (T/1000)
     logt3 = log10(t3)
 
     logt32 = logt3 * logt3
@@ -140,69 +139,69 @@ function cooling_H2(H, H2, temp)
     logt37 = logt36 * logt3
     logt38 = logt37 * logt3
 
-    if temp < 2e3
+    if temp < 2.0e3
         HDLR = (9.5e-22 * t3^3.76) / (1.0 + 0.12 * t3^2.1) * exp(-((0.13 / t3)^3)) +
-               3.0e-24 * exp(-0.51 / t3)
+            3.0e-24 * exp(-0.51 / t3)
         HDLV = 6.7e-19 * exp(-5.86 / t3) + 1.6e-18 * exp(-11.7 / t3)
         HDL = HDLR + HDLV
-    elseif 2e3 <= temp <= 1e4
-        HDL = 1e1^(
+    elseif 2.0e3 <= temp <= 1.0e4
+        HDL = 1.0e1^(
             -2.0584225e1
-            +
-            5.0194035 * logt3
-            -
-            1.5738805 * logt32
-            -
-            4.7155769 * logt33
-            + 2.4714161 * logt34
-            + 5.4710750 * logt35
-            -
-            3.9467356 * logt36
-            -
-            2.2148338 * logt37
-            +
-            1.8161874 * logt38
+                +
+                5.0194035 * logt3
+                -
+                1.5738805 * logt32
+                -
+                4.7155769 * logt33
+                + 2.4714161 * logt34
+                + 5.471075 * logt35
+                -
+                3.9467356 * logt36
+                -
+                2.2148338 * logt37
+                +
+                1.8161874 * logt38
         )
     else
         HDL = 5.531333679406485e-19
     end
 
-    if temp <= 1e2
-        f = 1e1^(
+    if temp <= 1.0e2
+        f = 1.0e1^(
             -16.818342e0
-            + 3.7383713e1 * logt3
-            + 5.8145166e1 * logt32
-            + 4.8656103e1 * logt33
-            + 2.0159831e1 * logt34
-            + 3.8479610e0 * logt35
+                + 3.7383713e1 * logt3
+                + 5.8145166e1 * logt32
+                + 4.8656103e1 * logt33
+                + 2.0159831e1 * logt34
+                + 3.847961e0 * logt35
         )
-    elseif 1e2 < temp <= 1e3
-        f = 1e1^(
+    elseif 1.0e2 < temp <= 1.0e3
+        f = 1.0e1^(
             -2.4311209e1
-            +
-            3.5692468e0 * logt3
-            -
-            1.1332860e1 * logt32
-            -
-            2.7850082e1 * logt33
-            -
-            2.1328264e1 * logt34
-            -
-            4.2519023e0 * logt35
+                +
+                3.5692468e0 * logt3
+                -
+                1.133286e1 * logt32
+                -
+                2.7850082e1 * logt33
+                -
+                2.1328264e1 * logt34
+                -
+                4.2519023e0 * logt35
         )
-    elseif 1e3 < temp <= 6e3
-        f = 1e1^(
+    elseif 1.0e3 < temp <= 6.0e3
+        f = 1.0e1^(
             -2.4311209e1
-            +
-            4.6450521e0 * logt3
-            -
-            3.7209846e0 * logt32
-            +
-            5.9369081e0 * logt33
-            -
-            5.5108049e0 * logt34
-            +
-            1.5538288e0 * logt35
+                +
+                4.6450521e0 * logt3
+                -
+                3.7209846e0 * logt32
+                +
+                5.9369081e0 * logt33
+                -
+                5.5108049e0 * logt34
+                +
+                1.5538288e0 * logt35
         )
     else
         f = 1.862314467912518e-22
@@ -220,18 +219,19 @@ function cooling_H2(H, H2, temp)
 end
 
 function get_heating_cooling(
-        T, H2, O, C, O⁺, OH⁺, H, H2O⁺, H3O⁺, E, H2O, OH, C⁺, CO, CO⁺, H⁺, HCO⁺, dust2gas)
+        T, H2, O, C, O⁺, OH⁺, H, H2O⁺, H3O⁺, E, H2O, OH, C⁺, CO, CO⁺, H⁺, HCO⁺, dust2gas
+    )
     ntot = get_ntot(H2, O, C, O⁺, OH⁺, H, H2O⁺, H3O⁺, E, H2O, OH, C⁺, CO, CO⁺, H⁺, HCO⁺)
-    return (gamma_ad - 1e0) *
-           (get_heating(H, H2, E, T, ntot, dust2gas) - get_cooling(H, H2, O, E, T)) /
-           kboltzmann / ntot
+    return (gamma_ad - 1.0e0) *
+        (get_heating(H, H2, E, T, ntot, dust2gas) - get_cooling(H, H2, O, E, T)) /
+        kboltzmann / ntot
 end
 
 function get_ntot(H2, O, C, O⁺, OH⁺, H, H2O⁺, H3O⁺, E, H2O, OH, C⁺, CO, CO⁺, H⁺, HCO⁺)
     return sum([H2 O C O⁺ OH⁺ H H2O⁺ H3O⁺ E H2O OH C⁺ CO CO⁺ H⁺ HCO⁺])
 end
 
-ka_reaction(Tgas, α = 1.0, β = 1.0, γ = 0.0) = α*(Tgas/300)^β*exp(−γ / Tgas)
+ka_reaction(Tgas, α = 1.0, β = 1.0, γ = 0.0) = α * (Tgas / 300)^β * exp(−γ / Tgas)
 
 # CONTINUE HERE
 # Try this: https://docs.sciml.ai/Catalyst/stable/catalyst_functionality/constraint_equations/#Coupling-ODE-constraints-via-directly-building-a-ReactionSystem
@@ -244,11 +244,11 @@ ka_reaction(Tgas, α = 1.0, β = 1.0, γ = 0.0) = α*(Tgas/300)^β*exp(−γ / T
 D = Differential(t)
 reaction_equations = [
     (@reaction 1.6e-9, $O⁺ + $H2 --> $OH⁺ + $H),
-    (@reaction 1e-9, $OH⁺ + $H2 --> $H2O⁺ + $H),
+    (@reaction 1.0e-9, $OH⁺ + $H2 --> $H2O⁺ + $H),
     (@reaction 6.1e-10, $H2O⁺ + $H2 --> $H3O⁺ + $H),
-    (@reaction ka_reaction(T, 1.1e-7, -1/2), $H3O⁺ + $E --> $H2O + $H),
-    (@reaction ka_reaction(T, 8.6e-8, -1/2), $H2O⁺ + $E --> $OH + $H),
-    (@reaction ka_reaction(T, 3.9e-8, -1/2), $H2O⁺ + $E --> $O + $H2),
+    (@reaction ka_reaction(T, 1.1e-7, -1 / 2), $H3O⁺ + $E --> $H2O + $H),
+    (@reaction ka_reaction(T, 8.6e-8, -1 / 2), $H2O⁺ + $E --> $OH + $H),
+    (@reaction ka_reaction(T, 3.9e-8, -1 / 2), $H2O⁺ + $E --> $O + $H2),
     (@reaction ka_reaction(T, 6.3e-9, -0.48), $OH⁺ + $E --> $O + $H),
     (@reaction ka_reaction(T, 3.4e-12, -0.63), $O⁺ + $E --> $O),
     (@reaction 2.8 * cosmic_ionisation_rate, $O --> $O⁺ + $E),
@@ -257,31 +257,33 @@ reaction_equations = [
     (@reaction ka_reaction(T, 4.4e-12, -0.61), $C⁺ + $E --> $C),
     (@reaction ka_reaction(T, 1.15e-10, -0.339), $C⁺ + $OH --> CO + $H),
     (@reaction 9.15e-10 * (0.62 + 0.4767 * 5.5 * sqrt(300 / T)), $C⁺ + $OH --> $CO⁺ + $H),
-    (@reaction 4e-10, $CO⁺ + $H --> $CO + $H⁺),
+    (@reaction 4.0e-10, $CO⁺ + $H --> $CO + $H⁺),
     (@reaction 7.28e-10, $CO⁺ + $H2 --> $HCO⁺ + $H),
     (@reaction ka_reaction(T, 2.8e-7, -0.69), $HCO⁺ + $E --> $CO + $H),
     (@reaction ka_reaction(T, 3.5e-12, -0.7), $H⁺ + $E --> $H),
-    (@reaction 2.121e-17 * dust2gas / 1e-2, $H + $H --> $H2),
-    (@reaction 1e-1 * cosmic_ionisation_rate, $H2 --> $H + $H),
+    (@reaction 2.121e-17 * dust2gas / 1.0e-2, $H + $H --> $H2),
+    (@reaction 1.0e-1 * cosmic_ionisation_rate, $H2 --> $H + $H),
     (@reaction 3.39e-10 * radiation_field, $C --> $C⁺ + $E),
     (@reaction 2.43e-10 * radiation_field, $CO --> $C + $O),
-    (@reaction 7.72e-10 * radiation_field, $H2O --> $OH + $H)    # (D(T) ~ get_heating_cooling(T, H2, O, C, O⁺, OH⁺, H, H2O⁺, H3O⁺, E, H2O, OH, C⁺, CO, CO⁺, H⁺, HCO⁺, dust2gas)) 
+    (@reaction 7.72e-10 * radiation_field, $H2O --> $OH + $H)    # (D(T) ~ get_heating_cooling(T, H2, O, C, O⁺, OH⁺, H, H2O⁺, H3O⁺, E, H2O, OH, C⁺, CO, CO⁺, H⁺, HCO⁺, dust2gas))
 ]
 
 @named system = ReactionSystem(reaction_equations, t)
 
-u0 = [:H2 => number_density, :O => number_density*2e-4, :C => number_density*1e-4,
-    :O⁺=>minimum_fractional_density, :OH⁺=>minimum_fractional_density,
+u0 = [
+    :H2 => number_density, :O => number_density * 2.0e-4, :C => number_density * 1.0e-4,
+    :O⁺ => minimum_fractional_density, :OH⁺ => minimum_fractional_density,
     :H => minimum_fractional_density, :H2O⁺ => minimum_fractional_density,
-    :H3O⁺=>minimum_fractional_density, :E=>minimum_fractional_density,
-    :H2O=>minimum_fractional_density, :OH=>minimum_fractional_density,
-    :C⁺=>minimum_fractional_density, :CO=>minimum_fractional_density,
-    :CO⁺=>minimum_fractional_density, :H⁺=>minimum_fractional_density,
-    :HCO⁺ => minimum_fractional_density, :T => 100.0]
+    :H3O⁺ => minimum_fractional_density, :E => minimum_fractional_density,
+    :H2O => minimum_fractional_density, :OH => minimum_fractional_density,
+    :C⁺ => minimum_fractional_density, :CO => minimum_fractional_density,
+    :CO⁺ => minimum_fractional_density, :H⁺ => minimum_fractional_density,
+    :HCO⁺ => minimum_fractional_density, :T => 100.0,
+]
 
-tspan = (0.0, 1e6*seconds_per_year)
+tspan = (0.0, 1.0e6 * seconds_per_year)
 
-params = [dust2gas => 0.01, radiation_field => 1e-1, cosmic_ionisation_rate => 1e-17]
+params = [dust2gas => 0.01, radiation_field => 1.0e-1, cosmic_ionisation_rate => 1.0e-17]
 
 println("Attempting to solve the ODE...")
 
@@ -296,7 +298,7 @@ println("ODEProblem created successfully.")
 sol = solve(oprob, Rodas5()) # Rodas5()) # Tsit5()
 
 # Generate a tight-tolerance reference solution
-refsol = solve(oprob, Rodas5P(), abstol = 1e-14, reltol = 1e-14)
+refsol = solve(oprob, Rodas5P(), abstol = 1.0e-14, reltol = 1.0e-14)
 
 
 abstols = 1.0 ./ 10.0 .^ (7:13)
@@ -313,7 +315,7 @@ profile = StiffODE(
     exclude = [:lsoda],
     abstols = abstols,
     reltols = reltols,
-    maxiters = Int(1e5),
+    maxiters = Int(1.0e5),
     numruns = 10,
     timeout = 120.0,
 )
@@ -336,9 +338,9 @@ Base.Text(report_summary_markdown(report))
 @variables T(t) = 100.0
 D = Differential(t)
 # Interpolate T-dependent rates so @reaction does not also treat T as a parameter.
-k_H3O_E = ka_reaction(T, 1.1e-7, -1/2)
-k_H2O_E_OH = ka_reaction(T, 8.6e-8, -1/2)
-k_H2O_E_O = ka_reaction(T, 3.9e-8, -1/2)
+k_H3O_E = ka_reaction(T, 1.1e-7, -1 / 2)
+k_H2O_E_OH = ka_reaction(T, 8.6e-8, -1 / 2)
+k_H2O_E_O = ka_reaction(T, 3.9e-8, -1 / 2)
 k_OH_E = ka_reaction(T, 6.3e-9, -0.48)
 k_O_E = ka_reaction(T, 3.4e-12, -0.63)
 k_Cp_E = ka_reaction(T, 4.4e-12, -0.61)
@@ -348,7 +350,7 @@ k_HCO_E = ka_reaction(T, 2.8e-7, -0.69)
 k_Hp_E = ka_reaction(T, 3.5e-12, -0.7)
 reaction_equations = [
     (@reaction 1.6e-9, $O⁺ + $H2 --> $OH⁺ + $H),
-    (@reaction 1e-9, $OH⁺ + $H2 --> $H2O⁺ + $H),
+    (@reaction 1.0e-9, $OH⁺ + $H2 --> $H2O⁺ + $H),
     (@reaction 6.1e-10, $H2O⁺ + $H2 --> $H3O⁺ + $H),
     (@reaction $k_H3O_E, $H3O⁺ + $E --> $H2O + $H),
     (@reaction $k_H2O_E_OH, $H2O⁺ + $E --> $OH + $H),
@@ -361,33 +363,38 @@ reaction_equations = [
     (@reaction $k_Cp_E, $C⁺ + $E --> $C),
     (@reaction $k_Cp_OH_CO, $C⁺ + $OH --> CO + $H),
     (@reaction $k_Cp_OH_COp, $C⁺ + $OH --> $CO⁺ + $H),
-    (@reaction 4e-10, $CO⁺ + $H --> $CO + $H⁺),
+    (@reaction 4.0e-10, $CO⁺ + $H --> $CO + $H⁺),
     (@reaction 7.28e-10, $CO⁺ + $H2 --> $HCO⁺ + $H),
     (@reaction $k_HCO_E, $HCO⁺ + $E --> $CO + $H),
     (@reaction $k_Hp_E, $H⁺ + $E --> $H),
-    (@reaction 2.121e-17 * dust2gas / 1e-2, $H + $H --> $H2),
-    (@reaction 1e-1 * cosmic_ionisation_rate, $H2 --> $H + $H),
+    (@reaction 2.121e-17 * dust2gas / 1.0e-2, $H + $H --> $H2),
+    (@reaction 1.0e-1 * cosmic_ionisation_rate, $H2 --> $H + $H),
     (@reaction 3.39e-10 * radiation_field, $C --> $C⁺ + $E),
     (@reaction 2.43e-10 * radiation_field, $CO --> $C + $O),
     (@reaction 7.72e-10 * radiation_field, $H2O --> $OH + $H),
-    (D(T) ~ get_heating_cooling(
-        T, H2, O, C, O⁺, OH⁺, H, H2O⁺, H3O⁺, E, H2O, OH, C⁺, CO, CO⁺, H⁺, HCO⁺, dust2gas))
+    (
+        D(T) ~ get_heating_cooling(
+            T, H2, O, C, O⁺, OH⁺, H, H2O⁺, H3O⁺, E, H2O, OH, C⁺, CO, CO⁺, H⁺, HCO⁺, dust2gas
+        )
+    ),
 ]
 
 @named system = ReactionSystem(reaction_equations, t)
 
-u0 = [:H2 => number_density, :O => number_density*2e-4, :C => number_density*1e-4,
-    :O⁺=>minimum_fractional_density, :OH⁺=>minimum_fractional_density,
+u0 = [
+    :H2 => number_density, :O => number_density * 2.0e-4, :C => number_density * 1.0e-4,
+    :O⁺ => minimum_fractional_density, :OH⁺ => minimum_fractional_density,
     :H => minimum_fractional_density, :H2O⁺ => minimum_fractional_density,
-    :H3O⁺=>minimum_fractional_density, :E=>minimum_fractional_density,
-    :H2O=>minimum_fractional_density, :OH=>minimum_fractional_density,
-    :C⁺=>minimum_fractional_density, :CO=>minimum_fractional_density,
-    :CO⁺=>minimum_fractional_density, :H⁺=>minimum_fractional_density,
-    :HCO⁺ => minimum_fractional_density, :T => 100.0]
+    :H3O⁺ => minimum_fractional_density, :E => minimum_fractional_density,
+    :H2O => minimum_fractional_density, :OH => minimum_fractional_density,
+    :C⁺ => minimum_fractional_density, :CO => minimum_fractional_density,
+    :CO⁺ => minimum_fractional_density, :H⁺ => minimum_fractional_density,
+    :HCO⁺ => minimum_fractional_density, :T => 100.0,
+]
 
-tspan = (0.0, 1e6*seconds_per_year)
+tspan = (0.0, 1.0e6 * seconds_per_year)
 
-params = [dust2gas => 0.01, radiation_field => 1e-1, cosmic_ionisation_rate => 1e-17]
+params = [dust2gas => 0.01, radiation_field => 1.0e-1, cosmic_ionisation_rate => 1.0e-17]
 
 println("Attempting to solve the ODE...")
 
@@ -398,10 +405,10 @@ ssys = structural_simplify(sys)
 
 oprob = ODEProblem(ssys, merge(Dict{Any, Any}(u0), Dict{Any, Any}(params)), tspan)
 println("ODEProblem created successfully.")
-refsol = solve(oprob, Rodas5P(), abstol = 1e-14, reltol = 1e-14)
+refsol = solve(oprob, Rodas5P(), abstol = 1.0e-14, reltol = 1.0e-14)
 
 
-refsol = solve(oprob, Rodas5P(), abstol = 1e-13, reltol = 1e-13)
+refsol = solve(oprob, Rodas5P(), abstol = 1.0e-13, reltol = 1.0e-13)
 
 abstols = 1.0 ./ 10.0 .^ (9:10)
 reltols = 1.0 ./ 10.0 .^ (9:10)
@@ -417,7 +424,7 @@ profile_temp = StiffODE(
     exclude = [:lsoda, :seulex, :implicit_euler_extrapolation],
     abstols = abstols,
     reltols = reltols,
-    maxiters = Int(1e5),
+    maxiters = Int(1.0e5),
     numruns = 10,
     timeout = 120.0,
 )
@@ -439,4 +446,3 @@ Base.Text(report_summary_markdown(report_temp))
 
 using SciMLBenchmarks
 SciMLBenchmarks.bench_footer(WEAVE_ARGS[:folder], WEAVE_ARGS[:file])
-

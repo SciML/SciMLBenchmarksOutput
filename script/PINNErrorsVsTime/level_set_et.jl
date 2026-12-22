@@ -1,4 +1,3 @@
-
 using NeuralPDE
 using Integrals
 using ModelingToolkit, Optimization, OptimizationOptimJL
@@ -50,9 +49,11 @@ function level_set(strategy, minimizer, maxIters)
     dy = ywidth / yMeshNum
     dt = tmax / tMeshNum
 
-    domains = [t ∈ Interval(0.0, tmax),
+    domains = [
+        t ∈ Interval(0.0, tmax),
         x ∈ Interval(0.0, xwidth),
-        y ∈ Interval(0.0, ywidth)]
+        y ∈ Interval(0.0, ywidth),
+    ]
 
     xs = 0.0:dx:xwidth
     ys = 0.0:dy:ywidth
@@ -70,7 +71,7 @@ function level_set(strategy, minimizer, maxIters)
     #U    = ((Uwind[1]*n[1] + Uwind[2]*n[2])^2)^0.5 #inner product between wind and normal vector
 
     R0 = 0.112471
-    ϕw = 0#0.156927*max((0.44*U)^0.04086,1.447799)
+    ϕw = 0 #0.156927*max((0.44*U)^0.04086,1.447799)
     ϕs = 0
     S = R0 * (1 + ϕw + ϕs)
 
@@ -108,7 +109,7 @@ function level_set(strategy, minimizer, maxIters)
     cb_ = function (p, l)
         deltaT_s = time_ns() # Start a clock when the callback begins
         ctime = deltaT_s - startTime - timeCounter # Training time, without the error evaluations
-        push!(times, ctime / 1e9)
+        push!(times, ctime / 1.0e9)
         push!(losses, l)
         push!(error, loss_function_(p.u))
         timeCounter += time_ns() - deltaT_s # Sum all delays due to the error evaluations
@@ -119,8 +120,10 @@ function level_set(strategy, minimizer, maxIters)
 
     @named pde_system = PDESystem(eq, bcs, domains, indvars, depvars)
 
-    discretization = NeuralPDE.PhysicsInformedNN(chain, strategy;
-        eval_points = 11)  # per variable; the default 100 is too many here
+    discretization = NeuralPDE.PhysicsInformedNN(
+        chain, strategy;
+        eval_points = 11
+    )  # per variable; the default 100 is too many here
     prob = to_gpu(discretize(pde_system, discretization; adtype = AutoZygote()))
     metadata = pinn_metadata(prob)
 
@@ -141,16 +144,21 @@ named_strategies = [
     "GaussLegendre(n = 6)" => QuadratureTraining(quadrature_alg = GaussLegendre(n = 6)),
     "GridTraining(0.1)" => GridTraining(0.1),
     "StochasticTraining" => StochasticTraining(400; bcs_points = 50),
-    "QuasiRandomTraining" => QuasiRandomTraining(400; bcs_points = 50)]
+    "QuasiRandomTraining" => QuasiRandomTraining(400; bcs_points = 50),
+]
 strategies_short_name = first.(named_strategies)
 strategies = last.(named_strategies)
 
-minimizers = [Optimisers.ADAM(0.005),
+minimizers = [
+    Optimisers.ADAM(0.005),
     #BFGS()]
-    LBFGS()]
+    LBFGS(),
+]
 
-minimizers_short_name = ["ADAM",
-    "LBFGS"]
+minimizers_short_name = [
+    "ADAM",
+    "LBFGS",
+]
 # "BFGS"]
 
 # Run models
@@ -173,16 +181,19 @@ for min in 1:length(minimizers) # minimizer
 end
 
 
-error = Plots.plot(yaxis = :log10, title = "Level Set convergence ADAM/LBFGS",
-    ylabel = "log(error)", xlabel = "t", legend = :outerright)
+error = Plots.plot(
+    yaxis = :log10, title = "Level Set convergence ADAM/LBFGS",
+    ylabel = "log(error)", xlabel = "t", legend = :outerright
+)
 for min in eachindex(minimizers), strat in eachindex(strategies)
     key = string(strat, min)
-    plot!(error, times[key], error_res[key],
-        label = string(strategies_short_name[strat], " + ", minimizers_short_name[min]))
+    plot!(
+        error, times[key], error_res[key],
+        label = string(strategies_short_name[strat], " + ", minimizers_short_name[min])
+    )
 end
 error
 
 
 using SciMLBenchmarks
 SciMLBenchmarks.bench_footer(WEAVE_ARGS[:folder], WEAVE_ARGS[:file])
-
