@@ -4,7 +4,7 @@ title: "OREGO Differential-Algebraic Equation (DAE) Work-Precision Diagrams"
 ---
 ```julia
 using OrdinaryDiffEq, DiffEqDevTools, Sundials, ModelingToolkit, ODEInterfaceDiffEq,
-      Plots, DASSL, DASKR
+      Plots, DASSL, DASKR, SciMLLogging
 using OrdinaryDiffEqBDF, OrdinaryDiffEqFIRK, OrdinaryDiffEqRosenbrock, OrdinaryDiffEqSDIRK
 using LinearAlgebra
 using ModelingToolkit: t_nounits as t, D_nounits as D
@@ -24,10 +24,55 @@ daeprob = DAEProblem(
 odaeprob = ODEProblem(sys, [], (0.0, 30.0); warn_initialize_determined = false)
 
 ode_ref_sol = solve(odaeprob, CVODE_BDF(), abstol = 1/10^14, reltol = 1/10^14)
-
-probs = [mtkprob, daeprob, odaeprob]
-refs = [ode_ref_sol, ode_ref_sol, ode_ref_sol];
 ```
+
+```
+retcode: Success
+Interpolation: 3rd order Hermite
+t: 11544-element Vector{Float64}:
+  0.0
+  1.7032070989092917e-9
+  3.4064141978185834e-9
+  8.054353802502667e-9
+  1.2702293407186751e-8
+  1.7350233011870834e-8
+  2.1998172616554916e-8
+  3.135471019528817e-8
+  4.8116876445071755e-8
+  7.754813036406728e-8
+  ⋮
+ 29.872341149439613
+ 29.883782254180137
+ 29.89522335892066
+ 29.913075662663818
+ 29.930927966406976
+ 29.948780270150134
+ 29.966632573893293
+ 29.98448487763645
+ 30.0
+u: 11544-element Vector{Vector{Float64}}:
+ [3.0, 2.0, 1.0]
+ [2.999999999451567, 1.9999999999779576, 1.000000131605693]
+ [2.9999999989031343, 1.9999999999559153, 1.0000002632113687]
+ [2.999999997406498, 1.9999999998957634, 1.0000006223544737]
+ [2.999999995909862, 1.9999999998356113, 1.000000981497464]
+ [2.9999999944132263, 1.9999999997754592, 1.00000134064033]
+ [2.999999992916591, 1.999999999715307, 1.0000016997830687]
+ [2.999999989903789, 1.9999999995942177, 1.0000024227551811]
+ [2.99999998450638, 1.9999999993772866, 1.0000037179529417]
+ [2.999999975029539, 1.9999999989963944, 1.0000059920758437]
+ ⋮
+ [10573.625201724713, 1500.4683719176248, 1.0006668978129671]
+ [10554.168164076875, 1501.5878790934194, 1.000666400275073]
+ [10534.74693365014, 1502.704176936129, 1.0006659049021256]
+ [10504.51408869355, 1504.4396134356653, 1.0006651362384316]
+ [10474.36801485016, 1506.167274922644, 1.0006643727790958]
+ [10444.30846307887, 1507.8871850028781, 1.0006636144840038]
+ [10414.33518505329, 1509.5993672138377, 1.0006628613134625]
+ [10384.447933159596, 1511.3038450248578, 1.0006621132281919]
+ [10358.543127635445, 1512.7789373495268, 1.0006614671804959]
+```
+
 
 
 
@@ -64,168 +109,600 @@ plot(ode_ref_sol)
 
 
 
-## High Tolerances
+The benchmark suite is generated automatically via `DiffEqDevTools.autobenchmark`
+with the `DAE` profile, pairing the `ODEProblem` (`mtkprob`) with the fully
+implicit `DAEProblem` (`daeprob`) against `ode_ref_sol`.
 
 ```julia
-abstols = 1.0 ./ 10.0 .^ (6:9)
-reltols = 1.0 ./ 10.0 .^ (2:5);
-setups = [Dict(:prob_choice => 1, :alg=>Rosenbrock23()),
-    Dict(:prob_choice => 1, :alg=>Rodas4()),
-    Dict(:prob_choice => 1, :alg=>FBDF()),
-    Dict(:prob_choice => 1, :alg=>QNDF()),
-    Dict(:prob_choice => 1, :alg=>NordsieckBDF()),
-    Dict(:prob_choice => 1, :alg=>rodas()),
-    Dict(:prob_choice => 1, :alg=>radau()),
-    Dict(:prob_choice => 1, :alg=>RadauIIA5()),
-    Dict(:prob_choice => 2, :alg=>DFBDF()),
-    Dict(:prob_choice => 2, :alg=>DNordsieckBDF()),
-    Dict(:prob_choice => 2, :alg=>IDA())
-]
+abstols = 1.0 ./ 10.0 .^ (6:12)
+reltols = 1.0 ./ 10.0 .^ (2:8)
 
-wp = WorkPrecisionSet(probs, abstols, reltols, setups; print_names = true,
-    save_everystep = false, appxsol = refs, maxiters = Int(1e5), numruns = 10)
-plot(wp)
+profile = DAE(
+    coverage = :comprehensive,
+    outputs = (:endpoint, :dense),
+    external = :available,
+    abstols = abstols,
+    reltols = reltols,
+    numruns = 10,
+    maxiters = Int(1e5),
+    timeout = 60.0,
+)
+report = autobenchmark(
+    mtkprob, profile;
+    dae_prob = daeprob,
+    reference = [ode_ref_sol, ode_ref_sol],
+    env = @__MODULE__,
+    best_ranking = :pareto,
+    problem_name = "OregoDAE",
+    verbose = SciMLLogging.None(),
+)
 ```
 
 ```
-Rosenbrock23
-Rodas4
-FBDF
-QNDF
-NordsieckBDF
-rodas
-radau
-RadauIIA5
-DFBDF
-DNordsieckBDF
-IDA
+DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2349178895256D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2349178895256D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2349178895256D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2349178895256D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2349178895256D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2349178895256D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2349178895256D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2349178895256D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2349178895256D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2349178895256D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2349178895256D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2349178895256D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2310251194847D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2310251194847D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2310251194847D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2310251194847D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2310251194847D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2310251194847D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2310251194847D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2310251194847D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2310251194847D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2310251194847D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2310251194847D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2310251194847D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2044397327022D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2363384262339D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2044397327022D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2363384262339D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2044397327022D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2363384262339D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2044397327022D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2363384262339D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2044397327022D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2363384262339D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2044397327022D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2363384262339D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2044397327022D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2363384262339D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2044397327022D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2363384262339D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2044397327022D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2363384262339D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2044397327022D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2363384262339D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2044397327022D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2363384262339D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2044397327022D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2363384262339D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2029045293597D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2283282589801D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2360220581203D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2029045293597D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2283282589801D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2360220581203D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2029045293597D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2283282589801D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2360220581203D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2029045293597D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2283282589801D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2360220581203D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2029045293597D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2283282589801D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2360220581203D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2029045293597D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2283282589801D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2360220581203D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2029045293597D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2283282589801D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2360220581203D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2029045293597D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2283282589801D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2360220581203D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2029045293597D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2283282589801D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2360220581203D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2029045293597D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2283282589801D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2360220581203D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2029045293597D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2283282589801D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2360220581203D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2029045293597D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2283282589801D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+ DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
+      
+      In above message,  R1 =  0.2360220581203D+02
+ DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
+      
+BenchmarkReport("OregoDAE", lanes=[:endpoint, :dense_output], failures=4, s
+kipped=5, fingerprint=6029501bf3f4...)
+  :endpoint -> 29 series (default :final)
+  :dense_output -> 24 series (default :L2)
 ```
 
 
-![](figures/OregoDAE_4_1.png)
+
+
+
+## Endpoint Work-Precision
 
 ```julia
-setups = [Dict(:prob_choice => 1, :alg=>Rosenbrock23()),
-    Dict(:prob_choice => 1, :alg=>Rodas4()),
-    Dict(:prob_choice => 2, :alg=>IDA()),
-    Dict(:prob_choice => 3, :alg=>Rosenbrock23()),
-    Dict(:prob_choice => 3, :alg=>Rodas4()),
-    Dict(:prob_choice => 3, :alg=>CVODE_BDF()),
-    Dict(:prob_choice => 3, :alg=>TRBDF2()),
-    Dict(:prob_choice => 3, :alg=>KenCarp4())
-]
-wp = WorkPrecisionSet(probs, abstols, reltols, setups;
-    save_everystep = false, appxsol = refs, maxiters = Int(1e5), numruns = 10)
-plot(wp)
+for view in plot_views(report; lanes = (:endpoint,))
+    display(plot(view))
+end
 ```
 
 ![](figures/OregoDAE_5_1.png)
+![](figures/OregoDAE_5_2.png)
+![](figures/OregoDAE_5_3.png)
+![](figures/OregoDAE_5_4.png)
+![](figures/OregoDAE_5_5.png)
+![](figures/OregoDAE_5_6.png)
+![](figures/OregoDAE_5_7.png)
+![](figures/OregoDAE_5_8.png)
+![](figures/OregoDAE_5_9.png)
+
+
+
+## Dense Interpolation Work-Precision
+
+Continuous $L^2$ error tests each solver interpolant over the integration
+interval.
 
 ```julia
-abstols = 1.0 ./ 10.0 .^ (6:8)
-reltols = 1.0 ./ 10.0 .^ (2:4);
-setups = [Dict(:prob_choice => 3, :alg=>Rosenbrock23()),
-    Dict(:prob_choice => 3, :alg=>Rodas4()),
-    Dict(:prob_choice => 2, :alg=>IDA()),
-    Dict(:prob_choice => 2, :alg=>DASSL.dassl()),
-    Dict(:prob_choice => 2, :alg=>DASKR.daskr())
-]
-wp = WorkPrecisionSet(probs, abstols, reltols, setups;
-    save_everystep = false, appxsol = refs, maxiters = Int(1e5), numruns = 10)
-plot(wp)
+for view in plot_views(report; lanes = (:dense_output,))
+    display(plot(view))
+end
 ```
 
 ![](figures/OregoDAE_6_1.png)
+![](figures/OregoDAE_6_2.png)
+![](figures/OregoDAE_6_3.png)
+![](figures/OregoDAE_6_4.png)
+![](figures/OregoDAE_6_5.png)
+![](figures/OregoDAE_6_6.png)
+![](figures/OregoDAE_6_7.png)
+![](figures/OregoDAE_6_8.png)
 
 
 
-### Timeseries Errors
-
-```julia
-abstols = 1.0 ./ 10.0 .^ (6:9)
-reltols = 1.0 ./ 10.0 .^ (2:5);
-setups = [Dict(:prob_choice => 1, :alg=>Rosenbrock23()),
-    Dict(:prob_choice => 1, :alg=>Rodas4()),
-    Dict(:prob_choice => 1, :alg=>FBDF()),
-    Dict(:prob_choice => 1, :alg=>QNDF()),
-    Dict(:prob_choice => 1, :alg=>NordsieckBDF()),
-    Dict(:prob_choice => 1, :alg=>rodas()),
-    Dict(:prob_choice => 1, :alg=>radau()),
-    Dict(:prob_choice => 1, :alg=>RadauIIA5()),
-    Dict(:prob_choice => 2, :alg=>DFBDF()),
-    Dict(:prob_choice => 2, :alg=>DNordsieckBDF()),
-    Dict(:prob_choice => 2, :alg=>IDA())
-]
-gr()
-wp = WorkPrecisionSet(probs, abstols, reltols, setups; error_estimate = :l2,
-    save_everystep = false, appxsol = refs, maxiters = Int(1e5), numruns = 10)
-plot(wp)
-```
-
-![](figures/OregoDAE_7_1.png)
+## Summary
 
 ```julia
-abstols = 1.0 ./ 10.0 .^ (6:9)
-reltols = 1.0 ./ 10.0 .^ (2:5);
-setups = [Dict(:prob_choice => 1, :alg=>Rosenbrock23()),
-    Dict(:prob_choice => 1, :alg=>Rodas4()),
-    Dict(:prob_choice => 2, :alg=>IDA()),
-    Dict(:prob_choice => 3, :alg=>Rosenbrock23()),
-    Dict(:prob_choice => 3, :alg=>Rodas4()),
-    Dict(:prob_choice => 3, :alg=>CVODE_BDF()),
-    Dict(:prob_choice => 3, :alg=>TRBDF2()),
-    Dict(:prob_choice => 3, :alg=>KenCarp4())
-]
-wp = WorkPrecisionSet(probs, abstols, reltols, setups; error_estimate = :l2,
-    save_everystep = false, appxsol = refs, maxiters = Int(1e5), numruns = 10)
-plot(wp)
+Base.Text(report_summary_markdown(report; error_floor = 1e-13))
 ```
 
-![](figures/OregoDAE_8_1.png)
+# Benchmark Report: OregoDAE
+
+## Lane: `:endpoint` (`:final`)
+
+| Algorithm | Usable points | Best error | Min time (s) | Tags |
+|:--|:--|--:|--:|:--|
+| radau | 7/7 | 1.92e-06 | 0.000512 | order_13, adaptive, firk, odeinterface, stiff, reference, external, mass_matrix |
+| FBDF | 7/7 | 0.000655 | 0.000385 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, recommended, reference, mass_matrix |
+| RadauIIA5 | 7/7 | 1.19e-05 | 0.000303 | order_5, adaptive, implicit, ordinarydiffeq, firk, stiff, recommended, mass_matrix |
+| Rodas5P | 7/7 | 4.34e-06 | 0.000262 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, recommended, reference, mass_matrix |
+| Rosenbrock23 | 7/7 | 0.00204 | 0.000212 | order_2, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, reference, mass_matrix |
+| TRBDF2 | 7/7 | 0.229 | 0.00036 | order_2, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, reference, mass_matrix |
+| rodas | 7/7 | 2.3e-06 | 0.000362 | order_4, adaptive, rosenbrock, odeinterface, stiff, external, mass_matrix |
+| KenCarp4 | 7/7 | 0.00389 | 0.000489 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
+| QNDF | 7/7 | 0.000426 | 0.000409 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, mass_matrix |
+| Rodas4P | 7/7 | 7.16e-07 | 0.000253 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
+| seulex | 7/7 | 8.71e-06 | 0.000471 | order_12, adaptive, extrapolation, odeinterface, stiff, external, mass_matrix |
+| KenCarp3 | 7/7 | 0.0104 | 0.000363 | order_3, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
+| KenCarp47 | 7/7 | 0.0154 | 0.000586 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
+| Kvaerno4 | 7/7 | 0.00117 | 0.000519 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, mass_matrix |
+| Kvaerno5 | 7/7 | 0.000571 | 0.000543 | order_5, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, mass_matrix |
+| NordsieckBDF | 7/7 | 0.000709 | 0.000276 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, mass_matrix |
+| RadauIIA3 | 7/7 | 1.01e-06 | 0.000528 | order_3, adaptive, implicit, ordinarydiffeq, firk, stiff, mass_matrix |
+| RadauIIA9 | 7/7 | 2.63e-06 | 0.000477 | order_9, adaptive, implicit, ordinarydiffeq, firk, stiff, mass_matrix |
+| Rodas4 | 7/7 | 1.45e-07 | 0.000233 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
+| Rodas5 | 7/7 | 4.96e-06 | 0.000254 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
+| Rosenbrock32 | 7/7 | 2.79e-07 | 0.0558 | order_3, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
+| SDIRK2 | 7/7 | 0.000563 | 0.000466 | order_2, adaptive, implicit, ordinarydiffeq, sdirk, stiff, mass_matrix |
+| DFBDF | 7/7 | 0.000176 | 0.000616 | order_1, adaptive, dae, implicit, ordinarydiffeq, bdf, multistep, recommended, reference, dae_residual |
+| DABDF2 | 7/7 | 0.0188 | 0.000585 | order_2, adaptive, dae, implicit, ordinarydiffeq, bdf, multistep, dae_residual |
+| DImplicitEuler | 5/7 | 2.11 | 0.00142 | order_1, adaptive, dae, implicit, ordinarydiffeq, bdf, multistep, dae_residual |
+| DNordsieckBDF | 7/7 | 0.000683 | 0.000483 | order_1, adaptive, dae, implicit, ordinarydiffeq, bdf, multistep, dae_residual |
+| IDA | 7/7 | 5.08e-05 | 0.000497 | order_5, adaptive, bdf, sundials, dae, reference, external, dae_residual |
+| DASKR | 7/7 | 0.000456 | 0.000679 | adaptive, bdf, daskr, dae, external, dae_residual |
+| DASSL | 7/7 | 0.000411 | 0.000954 | adaptive, bdf, dassl, dae, external, dae_residual |
+
+## Lane: `:dense_output` (`:L2`)
+
+| Algorithm | Usable points | Best error | Min time (s) | Tags |
+|:--|:--|--:|--:|:--|
+| radau | 7/7 | 22.1 | 0.000753 | order_13, adaptive, firk, odeinterface, stiff, reference, external, mass_matrix |
+| FBDF | 7/7 | 0.0083 | 0.000469 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, recommended, reference, mass_matrix |
+| RadauIIA5 | 7/7 | 0.00162 | 0.00038 | order_5, adaptive, implicit, ordinarydiffeq, firk, stiff, recommended, mass_matrix |
+| Rodas5P | 7/7 | 6.03e-05 | 0.000304 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, recommended, reference, mass_matrix |
+| Rosenbrock23 | 7/7 | 0.00131 | 0.000283 | order_2, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, reference, mass_matrix |
+| TRBDF2 | 7/7 | 1.97 | 0.000394 | order_2, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, reference, mass_matrix |
+| KenCarp4 | 7/7 | 0.0731 | 0.000561 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
+| QNDF | 7/7 | 0.0058 | 0.00049 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, mass_matrix |
+| Rodas4P | 7/7 | 4.86e-06 | 0.000306 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
+| KenCarp3 | 7/7 | 0.102 | 0.00043 | order_3, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
+| KenCarp47 | 7/7 | 0.17 | 0.000638 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
+| Kvaerno4 | 7/7 | 0.00891 | 0.000627 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, mass_matrix |
+| Kvaerno5 | 7/7 | 0.0202 | 0.000606 | order_5, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, mass_matrix |
+| NordsieckBDF | 7/7 | 0.00786 | 0.000348 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, mass_matrix |
+| RadauIIA3 | 7/7 | 9.44e-06 | 0.000628 | order_3, adaptive, implicit, ordinarydiffeq, firk, stiff, mass_matrix |
+| RadauIIA9 | 7/7 | 0.000813 | 0.000523 | order_9, adaptive, implicit, ordinarydiffeq, firk, stiff, mass_matrix |
+| Rodas4 | 7/7 | 1.26e-05 | 0.000313 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
+| Rodas5 | 7/7 | 6.95e-05 | 0.000343 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
+| Rosenbrock32 | 7/7 | 4.87e-06 | 0.0592 | order_3, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
+| SDIRK2 | 7/7 | 0.0101 | 0.000582 | order_2, adaptive, implicit, ordinarydiffeq, sdirk, stiff, mass_matrix |
+| DFBDF | 7/7 | 0.00204 | 0.000723 | order_1, adaptive, dae, implicit, ordinarydiffeq, bdf, multistep, recommended, reference, dae_residual |
+| DABDF2 | 7/7 | 1.52 | 0.000643 | order_2, adaptive, dae, implicit, ordinarydiffeq, bdf, multistep, dae_residual |
+| DImplicitEuler | 5/7 | 7.63 | 0.00145 | order_1, adaptive, dae, implicit, ordinarydiffeq, bdf, multistep, dae_residual |
+| DNordsieckBDF | 7/7 | 0.00769 | 0.00049 | order_1, adaptive, dae, implicit, ordinarydiffeq, bdf, multistep, dae_residual |
+
+## Failures and Timeouts
+
+| Lane | Algorithm | abstol | reltol | Status | Detail |
+|:--|:--|--:|--:|:--|:--|
+| endpoint | DImplicitEuler | 1e-11 | 1e-07 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
+| endpoint | DImplicitEuler | 1e-12 | 1e-08 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
+| dense_output | DImplicitEuler | 1e-11 | 1e-07 | failed_or_timed_out | Non-finite result (time=NaN, L2=NaN) |
+| dense_output | DImplicitEuler | 1e-12 | 1e-08 | failed_or_timed_out | Non-finite result (time=NaN, L2=NaN) |
+
+## Skipped / Unavailable Candidates
+
+| Candidate | Provider | Reason |
+|:--|:--|:--|
+| rodas | odeinterface | dense_output lane skipped: specification marks supports_dense = false |
+| seulex | odeinterface | dense_output lane skipped: specification marks supports_dense = false |
+| IDA | sundials | dense_output lane skipped: specification marks supports_dense = false |
+| DASKR | daskr | dense_output lane skipped: specification marks supports_dense = false |
+| DASSL | dassl | dense_output lane skipped: specification marks supports_dense = false |
 
 
 
-### Low Tolerances
-
-This is the speed at lower tolerances, measuring what's good when accuracy is needed.
-
-```julia
-abstols = 1.0 ./ 10.0 .^ (7:12)
-reltols = 1.0 ./ 10.0 .^ (4:9)
-
-setups = [Dict(:prob_choice => 1, :alg=>Rodas5()),
-    Dict(:prob_choice => 3, :alg=>Rodas5()),
-    Dict(:prob_choice => 1, :alg=>Rodas4()),
-    Dict(:prob_choice => 3, :alg=>Rodas4()),
-    Dict(:prob_choice => 1, :alg=>FBDF()),
-    Dict(:prob_choice => 1, :alg=>QNDF()),
-    Dict(:prob_choice => 1, :alg=>NordsieckBDF()),
-    Dict(:prob_choice => 1, :alg=>rodas()),
-    Dict(:prob_choice => 1, :alg=>radau()),
-    Dict(:prob_choice => 1, :alg=>RadauIIA5()),
-    Dict(:prob_choice => 2, :alg=>DFBDF()),
-    Dict(:prob_choice => 2, :alg=>DNordsieckBDF()),
-    Dict(:prob_choice => 2, :alg=>IDA())
-]
-gr()
-wp = WorkPrecisionSet(probs, abstols, reltols, setups;
-    save_everystep = false, appxsol = refs, maxiters = Int(1e5), numruns = 10)
-plot(wp)
-```
-
-![](figures/OregoDAE_9_1.png)
-
-```julia
-wp = WorkPrecisionSet(probs, abstols, reltols, setups; error_estimate = :l2,
-    save_everystep = false, appxsol = refs, maxiters = Int(1e5), numruns = 10)
-plot(wp)
-```
-
-![](figures/OregoDAE_10_1.png)
-
-
-
-### Conclusion
 
 
 ## Appendix
@@ -247,11 +724,11 @@ Build Info:
   Official https://julialang.org release
 Platform Info:
   OS: Linux (x86_64-linux-gnu)
-  CPU: 28 × AMD Ryzen 9 5950X 16-Core Processor
+  CPU: 10 × Intel(R) Core(TM) i7-8700 CPU @ 3.20GHz
   WORD_SIZE: 64
-  LLVM: libLLVM-18.1.7 (ORCJIT, znver3)
+  LLVM: libLLVM-18.1.7 (ORCJIT, skylake)
   GC: Built with stock GC
-Threads: 28 default, 1 interactive, 28 GC (on 28 virtual cores)
+Threads: 10 default, 1 interactive, 10 GC (on 10 virtual cores)
 Environment:
   JULIA_NUM_THREADS = auto
 
@@ -261,31 +738,33 @@ Package Information:
 
 ```
 Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/DAE/Project.toml`
-  [165a45c3] DASKR v3.2.2
-  [e993076c] DASSL v3.2.0
-  [f3b72e0c] DiffEqDevTools v3.7.0
-  [961ee093] ModelingToolkit v11.48.0
-  [09606e27] ODEInterfaceDiffEq v5.5.0
-  [1dea7af3] OrdinaryDiffEq v7.8.2
-  [6ad6398a] OrdinaryDiffEqBDF v2.4.17
-  [5960d6e9] OrdinaryDiffEqFIRK v2.8.9
-  [43230ef6] OrdinaryDiffEqRosenbrock v2.7.5
-  [2d112036] OrdinaryDiffEqSDIRK v2.9.11
+  [165a45c3] DASKR v3.2.3
+  [e993076c] DASSL v3.2.1
+  [f3b72e0c] DiffEqDevTools v3.13.0
+  [961ee093] ModelingToolkit v11.49.0
+  [09606e27] ODEInterfaceDiffEq v5.5.1
+  [1dea7af3] OrdinaryDiffEq v7.8.3
+⌃ [6ad6398a] OrdinaryDiffEqBDF v2.6.2
+  [5960d6e9] OrdinaryDiffEqFIRK v2.10.1
+  [43230ef6] OrdinaryDiffEqRosenbrock v2.9.3
+  [2d112036] OrdinaryDiffEqSDIRK v2.11.1
   [91a5bcdd] Plots v1.41.11
-  [731186ca] RecursiveArrayTools v4.6.2
-  [31c91b34] SciMLBenchmarks v0.2.2
+  [731186ca] RecursiveArrayTools v4.7.0
+  [31c91b34] SciMLBenchmarks v0.2.3
+  [a6db7da4] SciMLLogging v2.1.1
   [90137ffa] StaticArrays v1.9.26
   [10745b16] Statistics v1.11.5
-  [c3572dad] Sundials v6.10.0
-  [2efcf032] SymbolicIndexingInterface v0.3.57
-  [0c5d862f] Symbolics v7.53.4
+  [c3572dad] Sundials v6.12.0
+  [2efcf032] SymbolicIndexingInterface v0.3.58
+⌃ [0c5d862f] Symbolics v7.53.6
+Info Packages marked with ⌃ have new versions available and may be upgradable.
 ```
 
 And the full manifest:
 
 ```
 Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/DAE/Manifest.toml`
-  [47edcb42] ADTypes v1.25.0
+  [47edcb42] ADTypes v1.25.1
   [14f7f29c] AMD v0.5.4
   [6e696c72] AbstractPlutoDingetjes v1.4.1
   [1520ce14] AbstractTrees v0.4.5
@@ -298,11 +777,11 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [aae01518] BandedMatrices v1.15.0
   [e2ed5e7c] Bijections v0.2.2
   [b2a6c25c] BinaryHeaps v1.1.0
-  [caf10ac8] BipartiteGraphs v0.1.15
+  [caf10ac8] BipartiteGraphs v0.1.16
   [62783981] BitTwiddlingConvenienceFunctions v0.1.6
   [8e7c35d0] BlockArrays v1.11.0
-  [70df07ce] BracketingNonlinearSolve v1.15.0
-⌅ [fa961155] CEnum v0.5.0
+  [70df07ce] BracketingNonlinearSolve v1.15.1
+  [fa961155] CEnum v1.0.0
   [2a0fbf3d] CPUSummary v0.2.7
   [fb6a15b2] CloseOpenIntervals v0.1.13
   [35d6a980] ColorSchemes v3.32.0
@@ -312,26 +791,26 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌅ [861a8166] Combinatorics v1.0.2
   [38540f10] CommonSolve v0.2.14
   [bbf7d656] CommonSubexpressions v0.3.1
-  [f70d9fcc] CommonWorldInvalidations v1.2.2
+  [f70d9fcc] CommonWorldInvalidations v1.2.3
   [34da2185] Compat v4.18.1
   [b152e2b5] CompositeTypes v0.1.4
   [a33af91c] CompositionsBase v0.1.2
-  [2569d6c7] ConcreteStructs v0.2.8
+  [2569d6c7] ConcreteStructs v0.2.9
   [187b0558] ConstructionBase v1.6.1
   [d38c429a] Contour v0.6.3
   [adafc99b] CpuId v0.3.3
   [a8cc5b0e] Crayons v4.2.0
-  [165a45c3] DASKR v3.2.2
-  [e993076c] DASSL v3.2.0
+  [165a45c3] DASKR v3.2.3
+  [e993076c] DASSL v3.2.1
   [9a962f9c] DataAPI v1.16.0
   [a93c6f00] DataFrames v1.8.3
   [864edb3b] DataStructures v0.19.7
   [e2d170a0] DataValueInterfaces v1.0.0
   [8bb1440f] DelimitedFiles v1.9.1
-  [2b5f629d] DiffEqBase v7.23.2
-  [459566f4] DiffEqCallbacks v4.20.0
-  [f3b72e0c] DiffEqDevTools v3.7.0
-  [77a26b50] DiffEqNoiseProcess v5.36.6
+  [2b5f629d] DiffEqBase v7.23.3
+  [459566f4] DiffEqCallbacks v4.20.1
+  [f3b72e0c] DiffEqDevTools v3.13.0
+  [77a26b50] DiffEqNoiseProcess v5.36.7
   [163ba53b] DiffResults v1.1.0
   [b552c78f] DiffRules v1.18.1
   [a0c0ee7d] DifferentiationInterface v0.7.22
@@ -340,28 +819,29 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [5b8099bc] DomainSets v0.8.3
   [7c1d4256] DynamicPolynomials v0.7.1
   [4e289a0a] EnumX v1.0.7
-  [f151be2c] EnzymeCore v0.8.29
+  [f151be2c] EnzymeCore v0.8.30
   [e2ba6199] ExprTools v0.1.11
   [21656369] ExpressionExplorer v1.1.6
   [55351af7] ExproniconLite v0.10.16
   [c87230d0] FFMPEG v0.4.6
-  [7034ab61] FastBroadcast v1.5.2
+  [7034ab61] FastBroadcast v2.0.0
   [9aa1b823] FastClosures v0.3.2
   [442a2c76] FastGaussQuadrature v1.3.0
-  [a4df4552] FastPower v1.5.2
+  [a4df4552] FastPower v1.5.3
   [1a297f60] FillArrays v1.19.0
-  [64ca27bc] FindFirstFunctions v3.4.1
-  [6a86dc24] FiniteDiff v2.33.0
+  [64ca27bc] FindFirstFunctions v3.4.2
+  [6a86dc24] FiniteDiff v2.33.1
   [53c48c17] FixedPointNumbers v0.9.4
   [1fa38f19] Format v1.3.7
   [f6369f11] ForwardDiff v1.5.1
   [a85aefff] FunctionMaps v0.1.2
   [069b7b12] FunctionWrappers v1.1.3
-  [77dc65aa] FunctionWrappersWrappers v1.13.0
+  [77dc65aa] FunctionWrappersWrappers v1.13.1
   [46192b85] GPUArraysCore v0.2.2
   [28b8d3ca] GR v0.73.30
   [a0844989] Gamma v1.2.2
   [86223c79] Graphs v1.15.0
+  [076d061b] HashArrayMappedTries v0.2.0
 ⌅ [eafb193a] Highlights v0.5.3
   [34004b35] HypergeometricFunctions v0.3.31
   [615f187c] IfElse v0.1.1
@@ -378,109 +858,110 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [692b3bcd] JLLWrappers v1.8.0
 ⌅ [682c06a0] JSON v0.21.4
   [ae98c720] Jieko v0.2.1
-  [ccbc3e58] JumpProcesses v10.2.1
+  [ccbc3e58] JumpProcesses v10.3.0
   [ba0b0d4f] Krylov v0.10.13
-  [2faa5264] LHLFactorization v2.2.3
+⌃ [2faa5264] LHLFactorization v2.5.1
   [b964fa9f] LaTeXStrings v1.4.1
 ⌅ [23fbe1c1] Latexify v0.16.18
   [10f19ff3] LayoutPointers v0.1.17
   [21706172] LazyJLLWrappers v1.2.7
-  [87fe0de2] LineSearch v0.1.21
-  [7ed4a6bd] LinearSolve v5.21.0
+  [87fe0de2] LineSearch v0.1.22
+⌃ [7ed4a6bd] LinearSolve v5.23.0
   [2ab3a3ac] LogExpFunctions v1.0.6
   [e6f89c97] LoggingExtras v1.3.0
   [1914dd2f] MacroTools v0.5.17
   [d125e4d3] ManualMemory v0.1.8
   [a3da1e36] MatchMaker v1.3.3
-  [bb5d69b7] MaybeInplace v0.1.8
+  [bb5d69b7] MaybeInplace v0.1.9
   [442fdcdd] Measures v0.3.3
   [e1d29d7a] Missings v1.2.1
-  [961ee093] ModelingToolkit v11.48.0
-⌃ [7771a370] ModelingToolkitBase v1.84.0
+  [961ee093] ModelingToolkit v11.49.0
+⌃ [7771a370] ModelingToolkitBase v1.85.2
   [6bb917b9] ModelingToolkitTearing v1.20.10
   [2e0e35c7] Moshi v0.3.13
-  [46d2c3a1] MuladdMacro v0.2.7
-  [102ac46a] MultivariatePolynomials v0.6.6
+  [46d2c3a1] MuladdMacro v0.2.8
+  [102ac46a] MultivariatePolynomials v0.6.7
   [ffc61752] Mustache v1.1.0
   [d8a4904e] MutableArithmetics v1.9.5
   [77ba4419] NaNMath v1.2.0
-  [8913a72c] NonlinearSolve v4.33.0
-  [be0214bd] NonlinearSolveBase v2.56.0
-⌃ [5959db7a] NonlinearSolveFirstOrder v2.10.0
-⌃ [9a2c21bd] NonlinearSolveQuasiNewton v1.16.1
-  [26075421] NonlinearSolveSpectralMethods v1.9.0
+  [8913a72c] NonlinearSolve v4.34.0
+  [be0214bd] NonlinearSolveBase v2.58.2
+  [5959db7a] NonlinearSolveFirstOrder v2.11.2
+  [9a2c21bd] NonlinearSolveQuasiNewton v1.17.2
+  [26075421] NonlinearSolveSpectralMethods v1.9.1
   [54ca160b] ODEInterface v0.5.2
-  [09606e27] ODEInterfaceDiffEq v5.5.0
+  [09606e27] ODEInterfaceDiffEq v5.5.1
   [6fe1bfb0] OffsetArrays v1.18.0
   [bac558e1] OrderedCollections v2.0.3
-  [1dea7af3] OrdinaryDiffEq v7.8.2
-  [6ad6398a] OrdinaryDiffEqBDF v2.4.17
-  [bbf590c4] OrdinaryDiffEqCore v4.22.0
+  [1dea7af3] OrdinaryDiffEq v7.8.3
+⌃ [6ad6398a] OrdinaryDiffEqBDF v2.6.2
+  [bbf590c4] OrdinaryDiffEqCore v4.23.1
   [50262376] OrdinaryDiffEqDefault v2.6.3
-  [4302a76b] OrdinaryDiffEqDifferentiation v3.13.1
-  [5960d6e9] OrdinaryDiffEqFIRK v2.8.9
-⌃ [127b3ac7] OrdinaryDiffEqNonlinearSolve v2.10.0
-  [43230ef6] OrdinaryDiffEqRosenbrock v2.7.5
+  [4302a76b] OrdinaryDiffEqDifferentiation v3.16.2
+  [5960d6e9] OrdinaryDiffEqFIRK v2.10.1
+  [127b3ac7] OrdinaryDiffEqNonlinearSolve v2.13.0
+  [43230ef6] OrdinaryDiffEqRosenbrock v2.9.3
   [b4bd8bb3] OrdinaryDiffEqRosenbrockTableaus v2.4.2
-  [2d112036] OrdinaryDiffEqSDIRK v2.9.11
-  [b1df2697] OrdinaryDiffEqTsit5 v2.1.6
-  [79d7bb75] OrdinaryDiffEqVerner v2.4.3
+  [2d112036] OrdinaryDiffEqSDIRK v2.11.1
+  [b1df2697] OrdinaryDiffEqTsit5 v2.2.1
+  [79d7bb75] OrdinaryDiffEqVerner v2.5.3
   [90014a1f] PDMats v0.11.41
 ⌅ [69de0a69] Parsers v2.8.11
   [ccf2f8ad] PlotThemes v3.3.0
   [995b91a9] PlotUtils v1.5.1
   [91a5bcdd] Plots v1.41.11
-  [e409e4f3] PoissonRandom v0.4.15
+  [e409e4f3] PoissonRandom v0.4.16
   [f517fe37] Polyester v0.7.19
   [1d0040c9] PolyesterWeave v0.2.2
   [2dfb63ee] PooledArrays v1.4.3
-  [d236fae5] PreallocationTools v1.7.2
+  [d236fae5] PreallocationTools v1.7.3
   [aea7be01] PrecompileTools v1.4.0
   [21216c6a] Preferences v1.6.1
   [08abe8d2] PrettyTables v3.5.1
   [27ebfcd6] Primes v0.5.7
   [43287f4e] PtrArrays v1.4.0
-  [0c0d3e7f] PureKLU v1.7.0
+  [0c0d3e7f] PureKLU v1.8.0
   [1fd47b50] QuadGK v2.11.3
   [a3311ec8] ReactantCore v0.1.28
   [988b38a3] ReadOnlyArrays v0.2.0
   [795d4caa] ReadOnlyDicts v1.0.1
   [3cdcf5f2] RecipesBase v1.4.0
   [01d81517] RecipesPipeline v0.6.12
-  [731186ca] RecursiveArrayTools v4.6.2
+  [731186ca] RecursiveArrayTools v4.7.0
   [189a3867] Reexport v1.2.2
   [05181044] RelocatableFolders v1.0.1
   [ae029012] Requires v1.3.1
-  [ae5879a3] ResettableStacks v1.4.0
-  [9fe22ead] RespecializeParams v1.3.0
+  [ae5879a3] ResettableStacks v1.4.1
+  [9fe22ead] RespecializeParams v1.3.1
   [79098fc4] Rmath v0.9.0
-  [47965b36] RootedTrees v2.27.0
-  [f2b01f46] Roots v3.0.17
-  [7e49a35a] RuntimeGeneratedFunctions v0.5.27
-  [9dfe8606] SCCNonlinearSolve v1.16.0
+  [47965b36] RootedTrees v2.27.1
+  [f2b01f46] Roots v3.0.18
+  [7e49a35a] RuntimeGeneratedFunctions v0.5.28
+⌃ [9dfe8606] SCCNonlinearSolve v1.17.0
   [94e857df] SIMDTypes v0.1.0
-  [0bca4576] SciMLBase v3.61.1
-  [31c91b34] SciMLBenchmarks v0.2.2
-  [19f34311] SciMLJacobianOperators v0.1.20
-  [a6db7da4] SciMLLogging v2.1.0
-  [c0aeaf25] SciMLOperators v1.30.5
-  [431bcebd] SciMLPublic v1.3.0
-  [53ae85a6] SciMLStructures v1.10.6
+  [0bca4576] SciMLBase v3.63.1
+  [31c91b34] SciMLBenchmarks v0.2.3
+  [19f34311] SciMLJacobianOperators v0.1.21
+  [a6db7da4] SciMLLogging v2.1.1
+  [c0aeaf25] SciMLOperators v1.30.7
+  [431bcebd] SciMLPublic v1.3.1
+  [53ae85a6] SciMLStructures v1.10.7
+  [7e506255] ScopedValues v1.6.2
   [6c6a2e73] Scratch v1.3.0
   [91c51154] SentinelArrays v1.4.11
   [efcf1570] Setfield v1.2.0
   [992d4aef] Showoff v1.1.1
-  [727e6d20] SimpleNonlinearSolve v2.15.0
+  [727e6d20] SimpleNonlinearSolve v2.15.1
   [699a6c99] SimpleTraits v0.9.6
   [ed01d8cd] Sobol v1.5.0
   [a2af1166] SortingAlgorithms v1.2.3
-  [a57abbd0] SparseColumnPivotedQR v2.2.0
+  [a57abbd0] SparseColumnPivotedQR v2.2.1
   [0a514795] SparseMatrixColorings v0.4.30
   [276daf66] SpecialFunctions v2.9.2
-⌅ [d9f839d0] SpecializedDeepcopy v0.2.2
-  [0c0c59c1] StarAlgebras v0.4.6
+⌅ [d9f839d0] SpecializedDeepcopy v0.2.3
+  [0c0c59c1] StarAlgebras v0.4.7
   [64909d44] StateSelection v1.11.1
-  [aedffcd0] Static v1.4.6
+  [aedffcd0] Static v1.4.7
   [0d7ed370] StaticArrayInterface v1.10.0
   [90137ffa] StaticArrays v1.9.26
   [1e83bf80] StaticArraysCore v1.4.5
@@ -492,17 +973,17 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [69024149] StringEncodings v0.3.7
   [892a3eda] StringManipulation v0.6.1
   [09ab397b] StructArrays v0.7.5
-  [c3572dad] Sundials v6.10.0
-  [2efcf032] SymbolicIndexingInterface v0.3.57
-  [19f23fe9] SymbolicLimits v1.2.3
-  [d1185830] SymbolicUtils v4.57.2
-  [0c5d862f] Symbolics v7.53.4
+  [c3572dad] Sundials v6.12.0
+  [2efcf032] SymbolicIndexingInterface v0.3.58
+  [19f23fe9] SymbolicLimits v1.3.3
+  [d1185830] SymbolicUtils v4.58.1
+⌃ [0c5d862f] Symbolics v7.53.6
   [3783bdb8] TableTraits v1.0.1
   [bd369af6] Tables v1.14.0
   [ed4db957] TaskLocalValues v0.1.3
   [62fd8b95] TensorCore v0.1.1
   [8ea1fca8] TermInterface v2.0.1
-  [8290d209] ThreadingUtilities v0.5.7
+  [8290d209] ThreadingUtilities v0.5.8
   [a759f4b9] TimerOutputs v1.2.3
   [781d530d] TruncatedStacktraces v1.4.0
   [3a884ed6] UnPack v1.0.2
@@ -511,7 +992,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [d30d5f5c] WeakCacheSets v0.1.1
   [44d3d7a6] Weave v0.10.12
   [ddb6d928] YAML v0.4.18
-  [6e34b625] Bzip2_jll v1.0.10
+  [6e34b625] Bzip2_jll v1.0.11
   [83423d85] Cairo_jll v1.18.8+1
   [655fdf9c] DASKR_jll v1.0.1+0
   [ee1fde0b] Dbus_jll v1.16.2+0
@@ -525,17 +1006,17 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [d2c73de3] GR_jll v0.73.30+0
 ⌅ [b0724c58] GettextRuntime_jll v0.22.4+0
   [61579ee1] Ghostscript_jll v10.8.0+0
-  [7746bdde] Glib_jll v2.90.2+0
+  [7746bdde] Glib_jll v2.90.3+0
   [3b182d85] Graphite2_jll v1.3.16+0
   [2e76f6c2] HarfBuzz_jll v100.15002.0+0
   [1d5cc7b8] IntelOpenMP_jll v2025.2.0+0
-  [aacddb02] JpegTurbo_jll v3.2.1+0
+  [aacddb02] JpegTurbo_jll v3.2.2
   [c1c5ebd0] LAME_jll v4.1.0
   [88015f11] LERC_jll v4.3.1
   [1d63c593] LLVMOpenMP_jll v23.1.1+0
 ⌅ [e9f186c6] Libffi_jll v3.4.7+0
   [7e76a0d4] Libglvnd_jll v1.7.2+0
-  [94ce4f54] Libiconv_jll v1.18.1
+  [94ce4f54] Libiconv_jll v1.18.2
   [4b2f31a3] Libmount_jll v2.42.4+0
   [89763e89] Libtiff_jll v4.7.3+0
   [38a345b3] Libuuid_jll v2.42.4+0
@@ -633,14 +1114,14 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [8dfed614] Test v1.11.0
   [cf7118a7] UUIDs v1.11.0
   [4ec0a83e] Unicode v1.11.0
-  [e66e0078] CompilerSupportLibraries_jll v1.3.1+2
+  [e66e0078] CompilerSupportLibraries_jll v1.3.0+1
   [deac9b47] LibCURL_jll v8.15.0+0
   [e37daf67] LibGit2_jll v1.9.0+0
   [29816b5a] LibSSH2_jll v1.11.3+1
   [14a3606d] MozillaCACerts_jll v2025.11.4
   [4536629a] OpenBLAS_jll v0.3.29+0
   [05823500] OpenLibm_jll v0.8.7+0
-  [458c3c95] OpenSSL_jll v3.5.6+0
+  [458c3c95] OpenSSL_jll v3.5.4+0
   [efcefdf7] PCRE2_jll v10.44.0+1
   [bea87d4a] SuiteSparse_jll v7.8.3+2
   [83775a58] Zlib_jll v1.3.1+2
