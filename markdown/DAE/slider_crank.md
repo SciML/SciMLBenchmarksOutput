@@ -617,7 +617,7 @@ println("MTK reference: retcode = $(mtk_ref.retcode), ",
 
 ```
 Reference solution: retcode = Success, npoints = 11147, t_final = 0.1
-MTK reference: retcode = Success, npoints = 31537, t_final = 0.1
+MTK reference: retcode = Success, npoints = 31564, t_final = 0.1
 ```
 
 
@@ -729,11 +729,11 @@ g, SciMLBase.ReturnCode.T} where {P, IType}}:
 895095276836 382.4589986510299 … -164.00518193329773 -163.79219761516478; -
 4.635937824773128e-9 -0.026958434748704376 … 25.37971669143179 25.298585767
 82705]
- [-2.68938672e-6 -2.4797784941619587e-6 … 0.0011049024730136463 0.001105559
-971989532; -1.78591076e-6 -6.0541695731460455e-6 … 0.000498321516238818 0.0
-004974111661797888; … ; 0.20983366885334526 0.20908491082953787 … 1.0609447
-421039273 1.0039465016255178; -0.0013445415767203137 1.2644137075390698 … 6
-489.78417363434 6488.737541405874]
+ [-2.68938672e-6 -2.479778494161977e-6 … 0.0011028137118366363 0.0011055599
+719864099; -1.78591076e-6 -6.054169573145859e-6 … 0.0005009853348321198 0.0
+004974111661791303; … ; 0.20983366885304827 0.20908491083014882 … 1.2226164
+510448736 1.0039465013008084; -0.0013445415767203137 1.2644137075390702 … 6
+492.788140575864 6488.737541405503]
  [0.0 0.00014999999999999985 … 14.998402219541305 14.999999999998275; 0.0 -
 7.499576682940684e-5 … -0.33181494246591936 -0.3311734988240578; … ; 382.45
 895095276836 382.4589986510299 … -164.00518193329773 -163.79219761516478; -
@@ -879,7 +879,7 @@ q₄       | -8.363313279112129e-6 |   -8.3633127e-6 |   7.28e-8 |   -8.36331
 λ₁       |    -62.32935833287916 |      -62.329403 |   7.12e-7 |      -62.3
 29359 | 1.52e-8
 λ₂       |    -163.7920993367306 |       -163.7922 |    6.0e-7 |       -163
-.7921 | 3.63e-11
+.7921 | 3.62e-11
 λ₃       |     25.29857947066878 |       25.298586 |   2.49e-7 |       25.2
 98579 | 6.77e-10
 ```
@@ -932,31 +932,33 @@ Package Information:
 
 ```
 Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/DAE/Project.toml`
-  [165a45c3] DASKR v3.2.2
-  [e993076c] DASSL v3.2.0
-  [f3b72e0c] DiffEqDevTools v3.7.0
-  [961ee093] ModelingToolkit v11.48.0
-  [09606e27] ODEInterfaceDiffEq v5.5.0
-  [1dea7af3] OrdinaryDiffEq v7.8.2
-  [6ad6398a] OrdinaryDiffEqBDF v2.4.17
-  [5960d6e9] OrdinaryDiffEqFIRK v2.8.9
-  [43230ef6] OrdinaryDiffEqRosenbrock v2.7.5
-  [2d112036] OrdinaryDiffEqSDIRK v2.9.11
+  [165a45c3] DASKR v3.2.3
+  [e993076c] DASSL v3.2.1
+  [f3b72e0c] DiffEqDevTools v3.13.0
+  [961ee093] ModelingToolkit v11.49.0
+  [09606e27] ODEInterfaceDiffEq v5.5.1
+  [1dea7af3] OrdinaryDiffEq v7.8.3
+⌃ [6ad6398a] OrdinaryDiffEqBDF v2.6.2
+  [5960d6e9] OrdinaryDiffEqFIRK v2.10.1
+  [43230ef6] OrdinaryDiffEqRosenbrock v2.9.3
+  [2d112036] OrdinaryDiffEqSDIRK v2.11.1
   [91a5bcdd] Plots v1.41.11
-  [731186ca] RecursiveArrayTools v4.6.2
-  [31c91b34] SciMLBenchmarks v0.2.2
+  [731186ca] RecursiveArrayTools v4.7.0
+  [31c91b34] SciMLBenchmarks v0.2.3
+  [a6db7da4] SciMLLogging v2.1.1
   [90137ffa] StaticArrays v1.9.26
   [10745b16] Statistics v1.11.5
-  [c3572dad] Sundials v6.10.0
-  [2efcf032] SymbolicIndexingInterface v0.3.57
-  [0c5d862f] Symbolics v7.53.4
+  [c3572dad] Sundials v6.12.0
+  [2efcf032] SymbolicIndexingInterface v0.3.58
+⌃ [0c5d862f] Symbolics v7.53.6
+Info Packages marked with ⌃ have new versions available and may be upgradable.
 ```
 
 And the full manifest:
 
 ```
 Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/DAE/Manifest.toml`
-  [47edcb42] ADTypes v1.25.0
+  [47edcb42] ADTypes v1.25.1
   [14f7f29c] AMD v0.5.4
   [6e696c72] AbstractPlutoDingetjes v1.4.1
   [1520ce14] AbstractTrees v0.4.5
@@ -969,11 +971,11 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [aae01518] BandedMatrices v1.15.0
   [e2ed5e7c] Bijections v0.2.2
   [b2a6c25c] BinaryHeaps v1.1.0
-  [caf10ac8] BipartiteGraphs v0.1.15
+  [caf10ac8] BipartiteGraphs v0.1.16
   [62783981] BitTwiddlingConvenienceFunctions v0.1.6
   [8e7c35d0] BlockArrays v1.11.0
-  [70df07ce] BracketingNonlinearSolve v1.15.0
-⌅ [fa961155] CEnum v0.5.0
+  [70df07ce] BracketingNonlinearSolve v1.15.1
+  [fa961155] CEnum v1.0.0
   [2a0fbf3d] CPUSummary v0.2.7
   [fb6a15b2] CloseOpenIntervals v0.1.13
   [35d6a980] ColorSchemes v3.32.0
@@ -983,26 +985,26 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌅ [861a8166] Combinatorics v1.0.2
   [38540f10] CommonSolve v0.2.14
   [bbf7d656] CommonSubexpressions v0.3.1
-  [f70d9fcc] CommonWorldInvalidations v1.2.2
+  [f70d9fcc] CommonWorldInvalidations v1.2.3
   [34da2185] Compat v4.18.1
   [b152e2b5] CompositeTypes v0.1.4
   [a33af91c] CompositionsBase v0.1.2
-  [2569d6c7] ConcreteStructs v0.2.8
+  [2569d6c7] ConcreteStructs v0.2.9
   [187b0558] ConstructionBase v1.6.1
   [d38c429a] Contour v0.6.3
   [adafc99b] CpuId v0.3.3
   [a8cc5b0e] Crayons v4.2.0
-  [165a45c3] DASKR v3.2.2
-  [e993076c] DASSL v3.2.0
+  [165a45c3] DASKR v3.2.3
+  [e993076c] DASSL v3.2.1
   [9a962f9c] DataAPI v1.16.0
   [a93c6f00] DataFrames v1.8.3
   [864edb3b] DataStructures v0.19.7
   [e2d170a0] DataValueInterfaces v1.0.0
   [8bb1440f] DelimitedFiles v1.9.1
-  [2b5f629d] DiffEqBase v7.23.2
-  [459566f4] DiffEqCallbacks v4.20.0
-  [f3b72e0c] DiffEqDevTools v3.7.0
-  [77a26b50] DiffEqNoiseProcess v5.36.6
+  [2b5f629d] DiffEqBase v7.23.3
+  [459566f4] DiffEqCallbacks v4.20.1
+  [f3b72e0c] DiffEqDevTools v3.13.0
+  [77a26b50] DiffEqNoiseProcess v5.36.7
   [163ba53b] DiffResults v1.1.0
   [b552c78f] DiffRules v1.18.1
   [a0c0ee7d] DifferentiationInterface v0.7.22
@@ -1011,28 +1013,29 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [5b8099bc] DomainSets v0.8.3
   [7c1d4256] DynamicPolynomials v0.7.1
   [4e289a0a] EnumX v1.0.7
-  [f151be2c] EnzymeCore v0.8.29
+  [f151be2c] EnzymeCore v0.8.30
   [e2ba6199] ExprTools v0.1.11
   [21656369] ExpressionExplorer v1.1.6
   [55351af7] ExproniconLite v0.10.16
   [c87230d0] FFMPEG v0.4.6
-  [7034ab61] FastBroadcast v1.5.2
+  [7034ab61] FastBroadcast v2.0.0
   [9aa1b823] FastClosures v0.3.2
   [442a2c76] FastGaussQuadrature v1.3.0
-  [a4df4552] FastPower v1.5.2
+  [a4df4552] FastPower v1.5.3
   [1a297f60] FillArrays v1.19.0
-  [64ca27bc] FindFirstFunctions v3.4.1
-  [6a86dc24] FiniteDiff v2.33.0
+  [64ca27bc] FindFirstFunctions v3.4.2
+  [6a86dc24] FiniteDiff v2.33.1
   [53c48c17] FixedPointNumbers v0.9.4
   [1fa38f19] Format v1.3.7
   [f6369f11] ForwardDiff v1.5.1
   [a85aefff] FunctionMaps v0.1.2
   [069b7b12] FunctionWrappers v1.1.3
-  [77dc65aa] FunctionWrappersWrappers v1.13.0
+  [77dc65aa] FunctionWrappersWrappers v1.13.1
   [46192b85] GPUArraysCore v0.2.2
   [28b8d3ca] GR v0.73.30
   [a0844989] Gamma v1.2.2
   [86223c79] Graphs v1.15.0
+  [076d061b] HashArrayMappedTries v0.2.0
 ⌅ [eafb193a] Highlights v0.5.3
   [34004b35] HypergeometricFunctions v0.3.31
   [615f187c] IfElse v0.1.1
@@ -1049,109 +1052,110 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [692b3bcd] JLLWrappers v1.8.0
 ⌅ [682c06a0] JSON v0.21.4
   [ae98c720] Jieko v0.2.1
-  [ccbc3e58] JumpProcesses v10.2.1
+  [ccbc3e58] JumpProcesses v10.3.0
   [ba0b0d4f] Krylov v0.10.13
-  [2faa5264] LHLFactorization v2.2.3
+⌃ [2faa5264] LHLFactorization v2.5.1
   [b964fa9f] LaTeXStrings v1.4.1
 ⌅ [23fbe1c1] Latexify v0.16.18
   [10f19ff3] LayoutPointers v0.1.17
   [21706172] LazyJLLWrappers v1.2.7
-  [87fe0de2] LineSearch v0.1.21
-  [7ed4a6bd] LinearSolve v5.21.0
+  [87fe0de2] LineSearch v0.1.22
+⌃ [7ed4a6bd] LinearSolve v5.23.0
   [2ab3a3ac] LogExpFunctions v1.0.6
   [e6f89c97] LoggingExtras v1.3.0
   [1914dd2f] MacroTools v0.5.17
   [d125e4d3] ManualMemory v0.1.8
   [a3da1e36] MatchMaker v1.3.3
-  [bb5d69b7] MaybeInplace v0.1.8
+  [bb5d69b7] MaybeInplace v0.1.9
   [442fdcdd] Measures v0.3.3
   [e1d29d7a] Missings v1.2.1
-  [961ee093] ModelingToolkit v11.48.0
-⌃ [7771a370] ModelingToolkitBase v1.84.0
+  [961ee093] ModelingToolkit v11.49.0
+⌃ [7771a370] ModelingToolkitBase v1.85.2
   [6bb917b9] ModelingToolkitTearing v1.20.10
   [2e0e35c7] Moshi v0.3.13
-  [46d2c3a1] MuladdMacro v0.2.7
-  [102ac46a] MultivariatePolynomials v0.6.6
+  [46d2c3a1] MuladdMacro v0.2.8
+  [102ac46a] MultivariatePolynomials v0.6.7
   [ffc61752] Mustache v1.1.0
   [d8a4904e] MutableArithmetics v1.9.5
   [77ba4419] NaNMath v1.2.0
-  [8913a72c] NonlinearSolve v4.33.0
-  [be0214bd] NonlinearSolveBase v2.56.0
-⌃ [5959db7a] NonlinearSolveFirstOrder v2.10.0
-⌃ [9a2c21bd] NonlinearSolveQuasiNewton v1.16.1
-  [26075421] NonlinearSolveSpectralMethods v1.9.0
+  [8913a72c] NonlinearSolve v4.34.0
+  [be0214bd] NonlinearSolveBase v2.58.2
+  [5959db7a] NonlinearSolveFirstOrder v2.11.2
+  [9a2c21bd] NonlinearSolveQuasiNewton v1.17.2
+  [26075421] NonlinearSolveSpectralMethods v1.9.1
   [54ca160b] ODEInterface v0.5.2
-  [09606e27] ODEInterfaceDiffEq v5.5.0
+  [09606e27] ODEInterfaceDiffEq v5.5.1
   [6fe1bfb0] OffsetArrays v1.18.0
   [bac558e1] OrderedCollections v2.0.3
-  [1dea7af3] OrdinaryDiffEq v7.8.2
-  [6ad6398a] OrdinaryDiffEqBDF v2.4.17
-  [bbf590c4] OrdinaryDiffEqCore v4.22.0
+  [1dea7af3] OrdinaryDiffEq v7.8.3
+⌃ [6ad6398a] OrdinaryDiffEqBDF v2.6.2
+  [bbf590c4] OrdinaryDiffEqCore v4.23.1
   [50262376] OrdinaryDiffEqDefault v2.6.3
-  [4302a76b] OrdinaryDiffEqDifferentiation v3.13.1
-  [5960d6e9] OrdinaryDiffEqFIRK v2.8.9
-⌃ [127b3ac7] OrdinaryDiffEqNonlinearSolve v2.10.0
-  [43230ef6] OrdinaryDiffEqRosenbrock v2.7.5
+  [4302a76b] OrdinaryDiffEqDifferentiation v3.16.2
+  [5960d6e9] OrdinaryDiffEqFIRK v2.10.1
+  [127b3ac7] OrdinaryDiffEqNonlinearSolve v2.13.0
+  [43230ef6] OrdinaryDiffEqRosenbrock v2.9.3
   [b4bd8bb3] OrdinaryDiffEqRosenbrockTableaus v2.4.2
-  [2d112036] OrdinaryDiffEqSDIRK v2.9.11
-  [b1df2697] OrdinaryDiffEqTsit5 v2.1.6
-  [79d7bb75] OrdinaryDiffEqVerner v2.4.3
+  [2d112036] OrdinaryDiffEqSDIRK v2.11.1
+  [b1df2697] OrdinaryDiffEqTsit5 v2.2.1
+  [79d7bb75] OrdinaryDiffEqVerner v2.5.3
   [90014a1f] PDMats v0.11.41
 ⌅ [69de0a69] Parsers v2.8.11
   [ccf2f8ad] PlotThemes v3.3.0
   [995b91a9] PlotUtils v1.5.1
   [91a5bcdd] Plots v1.41.11
-  [e409e4f3] PoissonRandom v0.4.15
+  [e409e4f3] PoissonRandom v0.4.16
   [f517fe37] Polyester v0.7.19
   [1d0040c9] PolyesterWeave v0.2.2
   [2dfb63ee] PooledArrays v1.4.3
-  [d236fae5] PreallocationTools v1.7.2
+  [d236fae5] PreallocationTools v1.7.3
   [aea7be01] PrecompileTools v1.4.0
   [21216c6a] Preferences v1.6.1
   [08abe8d2] PrettyTables v3.5.1
   [27ebfcd6] Primes v0.5.7
   [43287f4e] PtrArrays v1.4.0
-  [0c0d3e7f] PureKLU v1.7.0
+  [0c0d3e7f] PureKLU v1.8.0
   [1fd47b50] QuadGK v2.11.3
   [a3311ec8] ReactantCore v0.1.28
   [988b38a3] ReadOnlyArrays v0.2.0
   [795d4caa] ReadOnlyDicts v1.0.1
   [3cdcf5f2] RecipesBase v1.4.0
   [01d81517] RecipesPipeline v0.6.12
-  [731186ca] RecursiveArrayTools v4.6.2
+  [731186ca] RecursiveArrayTools v4.7.0
   [189a3867] Reexport v1.2.2
   [05181044] RelocatableFolders v1.0.1
   [ae029012] Requires v1.3.1
-  [ae5879a3] ResettableStacks v1.4.0
-  [9fe22ead] RespecializeParams v1.3.0
+  [ae5879a3] ResettableStacks v1.4.1
+  [9fe22ead] RespecializeParams v1.3.1
   [79098fc4] Rmath v0.9.0
-  [47965b36] RootedTrees v2.27.0
-  [f2b01f46] Roots v3.0.17
-  [7e49a35a] RuntimeGeneratedFunctions v0.5.27
-  [9dfe8606] SCCNonlinearSolve v1.16.0
+  [47965b36] RootedTrees v2.27.1
+  [f2b01f46] Roots v3.0.18
+  [7e49a35a] RuntimeGeneratedFunctions v0.5.28
+⌃ [9dfe8606] SCCNonlinearSolve v1.17.0
   [94e857df] SIMDTypes v0.1.0
-  [0bca4576] SciMLBase v3.61.1
-  [31c91b34] SciMLBenchmarks v0.2.2
-  [19f34311] SciMLJacobianOperators v0.1.20
-  [a6db7da4] SciMLLogging v2.1.0
-  [c0aeaf25] SciMLOperators v1.30.5
-  [431bcebd] SciMLPublic v1.3.0
-  [53ae85a6] SciMLStructures v1.10.6
+  [0bca4576] SciMLBase v3.63.1
+  [31c91b34] SciMLBenchmarks v0.2.3
+  [19f34311] SciMLJacobianOperators v0.1.21
+  [a6db7da4] SciMLLogging v2.1.1
+  [c0aeaf25] SciMLOperators v1.30.7
+  [431bcebd] SciMLPublic v1.3.1
+  [53ae85a6] SciMLStructures v1.10.7
+  [7e506255] ScopedValues v1.6.2
   [6c6a2e73] Scratch v1.3.0
   [91c51154] SentinelArrays v1.4.11
   [efcf1570] Setfield v1.2.0
   [992d4aef] Showoff v1.1.1
-  [727e6d20] SimpleNonlinearSolve v2.15.0
+  [727e6d20] SimpleNonlinearSolve v2.15.1
   [699a6c99] SimpleTraits v0.9.6
   [ed01d8cd] Sobol v1.5.0
   [a2af1166] SortingAlgorithms v1.2.3
-  [a57abbd0] SparseColumnPivotedQR v2.2.0
+  [a57abbd0] SparseColumnPivotedQR v2.2.1
   [0a514795] SparseMatrixColorings v0.4.30
   [276daf66] SpecialFunctions v2.9.2
-⌅ [d9f839d0] SpecializedDeepcopy v0.2.2
-  [0c0c59c1] StarAlgebras v0.4.6
+⌅ [d9f839d0] SpecializedDeepcopy v0.2.3
+  [0c0c59c1] StarAlgebras v0.4.7
   [64909d44] StateSelection v1.11.1
-  [aedffcd0] Static v1.4.6
+  [aedffcd0] Static v1.4.7
   [0d7ed370] StaticArrayInterface v1.10.0
   [90137ffa] StaticArrays v1.9.26
   [1e83bf80] StaticArraysCore v1.4.5
@@ -1163,17 +1167,17 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [69024149] StringEncodings v0.3.7
   [892a3eda] StringManipulation v0.6.1
   [09ab397b] StructArrays v0.7.5
-  [c3572dad] Sundials v6.10.0
-  [2efcf032] SymbolicIndexingInterface v0.3.57
-  [19f23fe9] SymbolicLimits v1.2.3
-  [d1185830] SymbolicUtils v4.57.2
-  [0c5d862f] Symbolics v7.53.4
+  [c3572dad] Sundials v6.12.0
+  [2efcf032] SymbolicIndexingInterface v0.3.58
+  [19f23fe9] SymbolicLimits v1.3.3
+  [d1185830] SymbolicUtils v4.58.1
+⌃ [0c5d862f] Symbolics v7.53.6
   [3783bdb8] TableTraits v1.0.1
   [bd369af6] Tables v1.14.0
   [ed4db957] TaskLocalValues v0.1.3
   [62fd8b95] TensorCore v0.1.1
   [8ea1fca8] TermInterface v2.0.1
-  [8290d209] ThreadingUtilities v0.5.7
+  [8290d209] ThreadingUtilities v0.5.8
   [a759f4b9] TimerOutputs v1.2.3
   [781d530d] TruncatedStacktraces v1.4.0
   [3a884ed6] UnPack v1.0.2
@@ -1182,7 +1186,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [d30d5f5c] WeakCacheSets v0.1.1
   [44d3d7a6] Weave v0.10.12
   [ddb6d928] YAML v0.4.18
-  [6e34b625] Bzip2_jll v1.0.10
+  [6e34b625] Bzip2_jll v1.0.11
   [83423d85] Cairo_jll v1.18.8+1
   [655fdf9c] DASKR_jll v1.0.1+0
   [ee1fde0b] Dbus_jll v1.16.2+0
@@ -1196,17 +1200,17 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [d2c73de3] GR_jll v0.73.30+0
 ⌅ [b0724c58] GettextRuntime_jll v0.22.4+0
   [61579ee1] Ghostscript_jll v10.8.0+0
-  [7746bdde] Glib_jll v2.90.2+0
+  [7746bdde] Glib_jll v2.90.3+0
   [3b182d85] Graphite2_jll v1.3.16+0
   [2e76f6c2] HarfBuzz_jll v100.15002.0+0
   [1d5cc7b8] IntelOpenMP_jll v2025.2.0+0
-  [aacddb02] JpegTurbo_jll v3.2.1+0
+  [aacddb02] JpegTurbo_jll v3.2.2
   [c1c5ebd0] LAME_jll v4.1.0
   [88015f11] LERC_jll v4.3.1
   [1d63c593] LLVMOpenMP_jll v23.1.1+0
 ⌅ [e9f186c6] Libffi_jll v3.4.7+0
   [7e76a0d4] Libglvnd_jll v1.7.2+0
-  [94ce4f54] Libiconv_jll v1.18.1
+  [94ce4f54] Libiconv_jll v1.18.2
   [4b2f31a3] Libmount_jll v2.42.4+0
   [89763e89] Libtiff_jll v4.7.3+0
   [38a345b3] Libuuid_jll v2.42.4+0
@@ -1304,14 +1308,14 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [8dfed614] Test v1.11.0
   [cf7118a7] UUIDs v1.11.0
   [4ec0a83e] Unicode v1.11.0
-  [e66e0078] CompilerSupportLibraries_jll v1.3.1+2
+  [e66e0078] CompilerSupportLibraries_jll v1.3.0+1
   [deac9b47] LibCURL_jll v8.15.0+0
   [e37daf67] LibGit2_jll v1.9.0+0
   [29816b5a] LibSSH2_jll v1.11.3+1
   [14a3606d] MozillaCACerts_jll v2025.11.4
   [4536629a] OpenBLAS_jll v0.3.29+0
   [05823500] OpenLibm_jll v0.8.7+0
-  [458c3c95] OpenSSL_jll v3.5.6+0
+  [458c3c95] OpenSSL_jll v3.5.4+0
   [efcefdf7] PCRE2_jll v10.44.0+1
   [bea87d4a] SuiteSparse_jll v7.8.3+2
   [83775a58] Zlib_jll v1.3.1+2
