@@ -1,3 +1,4 @@
+
 using BenchmarkTools, Random, VectorizationBase
 using LinearAlgebra, LinearSolve, RecursiveFactorization, MKL_jll
 # FastLapackInterface backs FastLUFactorization: its `init_cacheval`/`solve!` live in
@@ -10,7 +11,7 @@ BLAS.set_num_threads(nc)
 BenchmarkTools.DEFAULT_PARAMETERS.seconds = 0.5
 
 function luflop(m, n = m; innerflop = 2)
-    return sum(1:min(m, n)) do k
+    sum(1:min(m, n)) do k
         invflop = 1
         scaleflop = max(m - k, 0)
         updateflop = innerflop * max(m - k, 0) * max(n - k, 0)
@@ -31,17 +32,13 @@ mkl_works = try
 catch
     false
 end
-mkl_works || println(
-    "MKLLUFactorization excluded: MKL failed to load in this ",
-    "environment even with LoadMKL_JLL = true (see SciML/LinearSolve.jl#518)."
-)
+mkl_works || println("MKLLUFactorization excluded: MKL failed to load in this ",
+    "environment even with LoadMKL_JLL = true (see SciML/LinearSolve.jl#518).")
 
-algs = [
-    LUFactorization(), GenericLUFactorization(), RFLUFactorization(),
+algs = [LUFactorization(), GenericLUFactorization(), RFLUFactorization(),
     (mkl_works ? [MKLLUFactorization()] : [])...,
     FastLUFactorization(), SimpleLUFactorization(),
-    ButterflyFactorization(Val(true)),
-]
+    ButterflyFactorization(Val(true))]
 res = [Float64[] for i in 1:length(algs)]
 
 ns = 4:8:500
@@ -54,13 +51,10 @@ for i in 1:length(ns)
     global u0 = rand(rng, n)
 
     for j in 1:length(algs)
-        bt = @belapsed solve(prob, $(algs[j])).u setup = (
-            prob = LinearProblem(
-                copy(A), copy(b); u0 = copy(u0),
-                alias = LinearAliasSpecifier(alias_A = true, alias_b = true)
-            )
-        )
-        push!(res[j], luflop(n) / bt / 1.0e9)
+        bt = @belapsed solve(prob, $(algs[j])).u setup=(prob = LinearProblem(
+            copy(A), copy(b); u0 = copy(u0),
+            alias = LinearAliasSpecifier(alias_A = true, alias_b = true)))
+        push!(res[j], luflop(n) / bt / 1e9)
     end
 end
 
@@ -71,13 +65,42 @@ parameterless_type(::Type{T}) where {T} = __parameterless_type(T)
 
 p = plot(
     ns, res[1]; ylabel = "GFLOPs", xlabel = "N", title = "GFLOPs for NxN LU Factorization",
-    label = string(Symbol(parameterless_type(algs[1]))), legend = :outertopright
-)
+    label = string(Symbol(parameterless_type(algs[1]))), legend = :outertopright)
 for i in 2:length(res)
     plot!(p, ns, res[i]; label = string(Symbol(parameterless_type(algs[i]))))
 end
 p
 
 
+using SciMLBenchmarkTools
+
+rng_wp = MersenneTwister(123)
+A_dense = rand(rng_wp, 500, 500)
+b_dense = rand(rng_wp, 500)
+prob_dense = LinearProblem(A_dense, b_dense)
+
+dense_profile = DenseLinearSolve(
+    coverage = :comprehensive,
+    outputs = (:factorize, :resolve),
+    include_cache_reuse = true,
+    exclude = mkl_works ? Symbol[] : [:mkl_lu],
+    numruns = 20,
+    timeout = 30.0,
+)
+dense_report = autobenchmark(
+    prob_dense, dense_profile;
+    env = @__MODULE__,
+    best_ranking = :pareto,
+    problem_name = "DenseLU500",
+)
+for view in plot_views(dense_report; lanes = (:factorize, :resolve))
+    display(plot(view))
+end
+
+
+Base.Text(report_summary_markdown(dense_report))
+
+
 using SciMLBenchmarks
 SciMLBenchmarks.bench_footer(WEAVE_ARGS[:folder], WEAVE_ARGS[:file])
+
