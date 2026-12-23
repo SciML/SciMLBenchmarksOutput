@@ -32,9 +32,9 @@ or building work-precision diagrams for direct comparison of speed at given erro
 
 ## Results
 
-To view the results of the SciML Benchmarks, go to [benchmarks.sciml.ai](https://benchmarks.sciml.ai/stable/). By default, this
+To view the results of the SciML Benchmarks, go to [docs.sciml.ai/SciMLBenchmarksOutput](https://docs.sciml.ai/SciMLBenchmarksOutput/stable/). By default, this
 will lead to the latest tagged version of the benchmarks. To see the in-development version of the benchmarks, go to
-[https://benchmarks.sciml.ai/dev/](https://benchmarks.sciml.ai/dev/).
+[https://docs.sciml.ai/SciMLBenchmarksOutput/dev/](https://docs.sciml.ai/SciMLBenchmarksOutput/dev/).
 
 Static outputs in pdf, markdown, and html reside in [SciMLBenchmarksOutput](https://github.com/SciML/SciMLBenchmarksOutput).
 
@@ -62,7 +62,7 @@ To cite the SciML Benchmarks, please cite the following:
  number = {1},
  pages = {},
  title = {DifferentialEquations.jl – A Performant and Feature-Rich Ecosystem for Solving Differential Equations in Julia},
- url = {https://app.dimensions.ai/details/publication/pub.1085583166 and http://openresearchsoftware.metajnl.com/articles/10.5334/jors.151/galley/245/download/},
+ url = {https://app.dimensions.ai/details/publication/pub.1085583166 and https://openresearchsoftware.metajnl.com/articles/10.5334/jors.151},
  volume = {5},
  year = {2017}
 }
