@@ -1,3 +1,4 @@
+
 using BenchmarkTools, Random
 using LinearAlgebra, SparseArrays, LinearSolve, Sparspak
 # PureUMFPACK backs PureUMFPACKFactorization via LinearSolvePureUMFPACKExt.
@@ -21,7 +22,7 @@ function lattice(n; Tv = Float64)
     d = fill(2 * one(Tv), n)
     d[1] = one(Tv)
     d[end] = one(Tv)
-    return spdiagm(1 => -ones(Tv, n - 1), 0 => d, -1 => -ones(Tv, n - 1))
+    spdiagm(1 => -ones(Tv, n - 1), 0 => d, -1 => -ones(Tv, n - 1))
 end
 
 lattice(L...; Tv = Float64) = lattice(L[1]; Tv) ⊕ lattice(L[2:end]...; Tv)
@@ -33,7 +34,7 @@ lattice(L...; Tv = Float64) = lattice(L[1]; Tv) ⊕ lattice(L[2:end]...; Tv)
 #
 function fdmatrix(N; dim = 2, Tv = Float64, δ = 1.0e-2)
     n = N^(1 / dim) |> ceil |> Int
-    return lattice([n for i in 1:dim]...; Tv) + Tv(δ) * I
+    lattice([n for i in 1:dim]...; Tv) + Tv(δ) * I
 end
 
 # `nothing` = LinearSolve's automatic default selection.
@@ -67,12 +68,12 @@ function bench_alg(A, b, alg)
     cache = mk()
     sol = solve!(cache)
     res = norm(A * sol.u - b) / norm(b)
-    if !(res < 1.0e-8)
+    if !(res < 1e-8)
         @warn "correctness gate failed — omitting from plot" alg res
         return (first = NaN, resolve = NaN)
     end
 
-    t_first = @belapsed solve!(c) setup = (c = $mk()) evals = 1
+    t_first = @belapsed solve!(c) setup=(c = $mk()) evals=1
     # `cache` is factorized above; repeated solve! reuses the factorization.
     t_resolve = @belapsed solve!($cache)
 
@@ -99,7 +100,7 @@ function sweep(dim; kmax = 12)
                 tfirst[i, j] = r.first
                 tresolve[i, j] = r.resolve
             catch e
-                @warn "$(name) failed at n=$(n)" exception = (e,)
+                @warn "$(name) failed at n=$(n)" exception=(e,)
             end
         end
     end
@@ -111,17 +112,14 @@ function plot_sweep(sizes, times, dim, phase)
         ylabel = "Time / s", xlabel = "N",
         yscale = :log10, xscale = :log10,
         title = "$(phase), $(dim)D FD matrix",
-        legend = :outertopright
-    )
+        legend = :outertopright)
     for j in 1:length(algs)
         mask = .!isnan.(times[:, j])
-        any(mask) && plot!(
-            p, sizes[mask], times[mask, j];
+        any(mask) && plot!(p, sizes[mask], times[mask, j];
             linecolor = cols[j], marker = :circle, markersize = 2,
-            label = algnames[j]
-        )
+            label = algnames[j])
     end
-    return p
+    p
 end
 
 
@@ -162,5 +160,35 @@ for (dim, r) in ((1, r1), (2, r2), (3, r3))
 end
 
 
+using SciMLBenchmarkTools
+
+rng_wp = MersenneTwister(123)
+A_sparse = fdmatrix(10_000; dim = 2)
+b_sparse = rand(rng_wp, size(A_sparse, 1))
+prob_sparse = LinearProblem(A_sparse, b_sparse)
+
+sparse_profile = SparseLinearSolve(
+    coverage = :comprehensive,
+    outputs = (:factorize, :resolve),
+    include_cache_reuse = true,
+    exclude = [:paru],
+    numruns = 10,
+    timeout = 60.0,
+)
+sparse_report = autobenchmark(
+    prob_sparse, sparse_profile;
+    env = @__MODULE__,
+    best_ranking = :pareto,
+    problem_name = "SparseFD2D",
+)
+for view in plot_views(sparse_report; lanes = (:factorize, :resolve))
+    display(plot(view))
+end
+
+
+Base.Text(report_summary_markdown(sparse_report))
+
+
 using SciMLBenchmarks
 SciMLBenchmarks.bench_footer(WEAVE_ARGS[:folder], WEAVE_ARGS[:file])
+
