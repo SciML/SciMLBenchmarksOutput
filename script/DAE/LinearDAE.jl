@@ -1,5 +1,6 @@
+
 using OrdinaryDiffEq, DiffEqDevTools, Sundials, ModelingToolkit, ODEInterfaceDiffEq,
-    Plots, DASSL, DASKR, StaticArrays
+      Plots, DASSL, DASKR, StaticArrays, SciMLLogging
 using OrdinaryDiffEqBDF, OrdinaryDiffEqRosenbrock
 using LinearAlgebra, SparseArrays
 using SymbolicIndexingInterface: getsym, remake_buffer
@@ -7,27 +8,23 @@ using ModelingToolkit: t_nounits as t, D_nounits as D
 const SA = StaticArrays.SA
 
 # Common tolerances for reference solutions
-abstol_ref = 1.0e-12
-reltol_ref = 1.0e-12
+abstol_ref = 1e-12
+reltol_ref = 1e-12
 
 
 # RLC Circuit Parameters
-L_rlc, C_rlc, R_rlc = 1.0e-3, 1.0e-6, 1.0e3
+L_rlc, C_rlc, R_rlc = 1e-3, 1e-6, 1e3
 
 # System matrices from DAEV repository
-E_rlc = [
-    L_rlc 0 0 0
-    0 0 1 0
-    0 0 0 0
-    0 0 0 0
-]
+E_rlc = [L_rlc 0 0 0
+         0 0 1 0
+         0 0 0 0
+         0 0 0 0]
 
-A_rlc = [
-    0 1 0 0
-    1 / C_rlc 0 0 0
-    -R_rlc 0 0 1
-    0 1 1 1
-]
+A_rlc = [0 1 0 0
+         1/C_rlc 0 0 0
+         -R_rlc 0 0 1
+         0 1 1 1]
 
 B_rlc = [0; 0; 0; -1]
 C_rlc = [1 0 0 0; 0 0 1 0]
@@ -48,27 +45,23 @@ rlc_eqs = E_rlc * Dx ~ A_rlc * x + B_rlc .* u(t)
 @mtkcompile rlc_sys = System(rlc_eqs, t)
 
 # Problems using constant voltage input
-rlc_prob = ODEProblem(rlc_sys, [i_L => 0.0, i_R => 0.0], (0.0, 1.0e-3))
-rlc_static_prob = ODEProblem{false}(rlc_sys, SA[i_L => 0.0, i_R => 0.0], (0.0, 1.0e-3))
+rlc_prob = ODEProblem(rlc_sys, [i_L => 0.0, i_R => 0.0], (0.0, 1e-3))
+rlc_static_prob = ODEProblem{false}(rlc_sys, SA[i_L => 0.0, i_R => 0.0], (0.0, 1e-3))
 
 
-# Two Masses Parameters
+# Two Masses Parameters  
 J1_masses, J2_masses = 1.0, 1.0
 
 # System matrices from DAEV repository
-E_masses = [
-    J1_masses 0 0 0
-    0 J2_masses 0 0
-    0 0 0 0
-    0 0 0 0
-]
+E_masses = [J1_masses 0 0 0
+            0 J2_masses 0 0
+            0 0 0 0
+            0 0 0 0]
 
-A_masses = [
-    0 0 1 0
-    0 0 0 1
-    0 0 -1 -1
-    -1 1 0 0
-]
+A_masses = [0 0 1 0
+            0 0 0 1
+            0 0 -1 -1
+            -1 1 0 0]
 
 B_masses = [1 0; 0 1; 0 0; 0 0]
 C_masses = [1 0 0 0; 0 0 1 0]
@@ -82,7 +75,7 @@ Dx = D.(x)
 
 # Input functions: torque on first mass, sine wave on second
 u1(t) = 1.0  # Constant torque on first mass
-u2(t) = 0.5 * sin(2π * t)  # Sinusoidal torque on second mass
+u2(t) = 0.5*sin(2π*t)  # Sinusoidal torque on second mass
 u(t) = [u1(t), u2(t)]
 
 # E*Dx = A*x + B*u
@@ -98,18 +91,14 @@ masses_static_prob = ODEProblem{false}(masses_sys, SA[θ1 => 0.0], (0.0, 1.0))
 # RL Network Parameters
 R_rl, L_rl = 1.0, 1.0
 
-# System matrices from DAEV repository
-E_rl = [
-    0 0 0
-    0 0 0
-    0 0 L_rl
-]
+# System matrices from DAEV repository  
+E_rl = [0 0 0
+        0 0 0
+        0 0 L_rl]
 
-A_rl = [
-    -R_rl R_rl 0
-    R_rl -R_rl -1
-    0 1 0
-]
+A_rl = [-R_rl R_rl 0
+        R_rl -R_rl -1
+        0 1 0]
 
 B_rl = [1; 0; 0]
 C_rl = [1 0 0]
@@ -138,30 +127,26 @@ rl_static_prob = ODEProblem{false}(rl_sys, SA[v_L => 1.0], (0.0, 1.0))
 m1_cart, m2_cart, L_cart, g_cart = 1.0, 1.0, 1.0, 9.81
 
 # System matrices (linearized around equilibrium)
-E_cart = [
-    1.0 0 0 0 0 0 0
-    0 1.0 0 0 0 0 0
-    0 0 1.0 0 0 0 0
-    0 0 0 m1_cart 0 0 0
-    0 0 0 0 m2_cart 0 0
-    0 0 0 0 0 0 0
-    0 0 0 0 0 0 0
-]
+E_cart = [1.0 0 0 0 0 0 0
+          0 1.0 0 0 0 0 0
+          0 0 1.0 0 0 0 0
+          0 0 0 m1_cart 0 0 0
+          0 0 0 0 m2_cart 0 0
+          0 0 0 0 0 0 0
+          0 0 0 0 0 0 0]
 
-A_cart = [
-    0 0 0 1 0 0 0
-    0 0 0 0 1 0 0
-    0 0 0 0 0 1 0
-    0 0 0 0 0 0 1
-    0 0 0 0 0 0 1
-    0 0 -g_cart / L_cart 0 0 0 0
-    1 0 -L_cart 0 0 0 0
-]
+A_cart = [0 0 0 1 0 0 0
+          0 0 0 0 1 0 0
+          0 0 0 0 0 1 0
+          0 0 0 0 0 0 1
+          0 0 0 0 0 0 1
+          0 0 -g_cart/L_cart 0 0 0 0
+          1 0 -L_cart 0 0 0 0]
 
 B_cart = [0; 0; 0; 1; 0; 0; 0]
 C_cart = [1 0 0 0 0 0 0; 0 0 1 0 0 0 0]
 
-# ModelingToolkit formulation using E*Dx = A*x + B*u
+# ModelingToolkit formulation using E*Dx = A*x + B*u  
 @variables x_cart(t) [guess = 0.0] y_cart(t) [guess = 0.0] φ_cart(t) [guess = 0.0]
 @variables dx_cart(t) [guess = 0.0] dy_cart(t) [guess = 0.0] dφ_cart(t) [guess = 0.0] λ_cart(t) [guess = 0.0]
 
@@ -179,11 +164,8 @@ cart_eqs = E_cart * Dx ~ A_cart * x + B_cart .* u(t)
 
 # Problems using force input
 cart_prob = ODEProblem(cart_sys, [dy_cart => 0.0, y_cart => 0.0], (0.0, 1.0))
-cart_static_prob = ODEProblem{false}(
-    cart_sys, SA[dy_cart => 0.0, y_cart => 0.0], (
-        0.0, 1.0,
-    )
-)
+cart_static_prob = ODEProblem{false}(cart_sys, SA[dy_cart => 0.0, y_cart => 0.0], (
+    0.0, 1.0))
 
 
 # Electric Generator Parameters
@@ -198,19 +180,15 @@ k_gen = 1.0    # back-EMF / torque constant
 # Row 2  (algebraic):    0 = k*ω - v_emf
 # Row 3  (algebraic):    0 = v_emf - R1*i - v_load
 # Row 4  (algebraic):    0 = v_load - R2*i
-E_gen = [
-    J_gen 0 0 0
-    0 0 0 0
-    0 0 0 0
-    0 0 0 0
-]
+E_gen = [J_gen 0 0 0
+         0 0 0 0
+         0 0 0 0
+         0 0 0 0]
 
-A_gen = [
-    0      -k_gen  0   0
-    k_gen   0     -1   0
-    0      -R1_gen 1  -1
-    0      -R2_gen 0   1
-]
+A_gen = [0      -k_gen  0   0
+         k_gen   0     -1   0
+         0      -R1_gen 1  -1
+         0      -R2_gen 0   1]
 
 B_gen = [1; 0; 0; 0]
 C_gen = [1 0 0 0; 0 0 0 1]
@@ -223,7 +201,7 @@ x = [ω_gen, i_gen, v1_gen, v2_gen]
 Dx = D.(x)
 
 # Input function: variable torque input
-u(t) = 1.0 + 0.5 * cos(2π * t)  # Oscillating torque
+u(t) = 1.0 + 0.5*cos(2π*t)  # Oscillating torque
 
 # E*Dx = A*x + B*u
 gen_eqs = E_gen * Dx ~ A_gen * x + B_gen .* u(t)
@@ -239,45 +217,37 @@ gen_static_prob = ODEProblem{false}(gen_sys, SA[ω_gen => 1.0], (0.0, 1.0))
 m_spring, k_spring, d_spring = 100.0, 2.0, 5.0
 
 # System matrices
-E_spring = [
-    m_spring 0 0 0 0 0 0
-    0 m_spring 0 0 0 0 0
-    0 0 m_spring 0 0 0 0
-    0 0 0 0 0 0 0
-    0 0 0 0 0 0 0
-    0 0 0 0 0 0 0
-    0 0 0 0 0 0 0
-]
+E_spring = [m_spring 0 0 0 0 0 0
+            0 m_spring 0 0 0 0 0
+            0 0 m_spring 0 0 0 0
+            0 0 0 0 0 0 0
+            0 0 0 0 0 0 0
+            0 0 0 0 0 0 0
+            0 0 0 0 0 0 0]
 
-A_spring = [
-    0 0 0 1 0 0 0
-    0 0 0 0 1 0 0
-    0 0 0 0 0 1 0
-    -k_spring k_spring 0 -d_spring d_spring 0 1
-    k_spring -2 * k_spring k_spring d_spring -2 * d_spring d_spring 0
-    0 k_spring -k_spring 0 d_spring -d_spring 1
-    1 0 -1 0 0 0 0
-]
+A_spring = [0 0 0 1 0 0 0
+            0 0 0 0 1 0 0
+            0 0 0 0 0 1 0
+            -k_spring k_spring 0 -d_spring d_spring 0 1
+            k_spring -2*k_spring k_spring d_spring -2*d_spring d_spring 0
+            0 k_spring -k_spring 0 d_spring -d_spring 1
+            1 0 -1 0 0 0 0]
 
 B_spring = [0; 0; 0; 1; 0; 0; 0]
 C_spring = [1 0 0 0 0 0 0; 0 0 1 0 0 0 0]
 
 # Simplified 5x5 system matrices (2 masses + constraint)
-E_spring_5 = [
-    1.0 0 0 0 0
-    0 1.0 0 0 0
-    0 0 m_spring 0 0
-    0 0 0 m_spring 0
-    0 0 0 0 0
-]
+E_spring_5 = [1.0 0 0 0 0
+              0 1.0 0 0 0
+              0 0 m_spring 0 0
+              0 0 0 m_spring 0
+              0 0 0 0 0]
 
-A_spring_5 = [
-    0 0 1 0 0
-    0 0 0 1 0
-    -k_spring 0 -d_spring 0 1
-    k_spring -k_spring d_spring -d_spring -1
-    1 -1 0 0 0
-]
+A_spring_5 = [0 0 1 0 0
+              0 0 0 1 0
+              -k_spring 0 -d_spring 0 1
+              k_spring -k_spring d_spring -d_spring -1
+              1 -1 0 0 0]
 
 B_spring_5 = [0; 0; 1; 0; 0]
 C_spring_5 = [1 0 0 0 0; 0 1 0 0 0]
@@ -300,34 +270,26 @@ spring_eqs = E_spring_5 * Dx ~ A_spring_5 * x + B_spring_5 .* u_spring
 
 # λ enters the algebraic equation linearly, so its consistent value after the switch
 # is the symbolic solution of that equation.
-λ_consistent = getsym(
-    spring_sys,
-    Symbolics.symbolic_linear_solve(only(alg_equations(spring_sys)), λ_spring)
-)
+λ_consistent = getsym(spring_sys,
+    Symbolics.symbolic_linear_solve(only(alg_equations(spring_sys)), λ_spring))
 λ_idx = findfirst(isequal(λ_spring), unknowns(spring_sys))
 function end_impulse!(integ)
     integ.p = remake_buffer(spring_sys, integ.p, (impulse_on,), (0.0,))
     λ = λ_consistent(integ)
-    return if integ.u isa SVector
+    if integ.u isa SVector
         integ.u = Base.setindex(integ.u, λ, λ_idx)
     else
         integ.u[λ_idx] = λ
     end
 end
-impulse_end(save) = DiscreteCallback(
-    (u, t, integ) -> t == 0.1, end_impulse!;
-    save_positions = (save, save), initializealg = SciMLBase.NoInit()
-)
+impulse_end(save) = DiscreteCallback((u, t, integ) -> t == 0.1, end_impulse!;
+    save_positions = (save, save), initializealg = SciMLBase.NoInit())
 
 # Problems using force input
-spring_prob = ODEProblem(
-    spring_sys, [x1_spring => 0.0, v1_spring => 1.0], (0.0, 20.0);
-    callback = impulse_end(false), tstops = [0.1]
-)
-spring_static_prob = ODEProblem{false}(
-    spring_sys, SA[x1_spring => 0.0, v1_spring => 1.0],
-    (0.0, 20.0); callback = impulse_end(false), tstops = [0.1]
-)
+spring_prob = ODEProblem(spring_sys, [x1_spring => 0.0, v1_spring => 1.0], (0.0, 20.0);
+    callback = impulse_end(false), tstops = [0.1])
+spring_static_prob = ODEProblem{false}(spring_sys, SA[x1_spring => 0.0, v1_spring => 1.0],
+    (0.0, 20.0); callback = impulse_end(false), tstops = [0.1])
 
 
 # Generate reference solutions for all systems using robust methods
@@ -346,21 +308,15 @@ cart_static_ref = solve(cart_static_prob, Rodas5P(), abstol = abstol_ref, reltol
 gen_ref = solve(gen_prob, Rodas5P(), abstol = abstol_ref, reltol = reltol_ref)
 gen_static_ref = solve(gen_static_prob, Rodas5P(), abstol = abstol_ref, reltol = reltol_ref)
 
-spring_ref = solve(
-    spring_prob, Rodas5P(), abstol = abstol_ref, reltol = reltol_ref,
-    callback = impulse_end(true)
-)
-spring_static_ref = solve(
-    spring_static_prob, Rodas5P(), abstol = abstol_ref,
-    reltol = reltol_ref, callback = impulse_end(true)
-)
+spring_ref = solve(spring_prob, Rodas5P(), abstol = abstol_ref, reltol = reltol_ref,
+    callback = impulse_end(true))
+spring_static_ref = solve(spring_static_prob, Rodas5P(), abstol = abstol_ref,
+    reltol = reltol_ref, callback = impulse_end(true))
 
 # λ on both sides of the input switch in the mass-spring reference
 i_switch = findall(==(0.1), spring_ref.t)
-println(
-    "Mass-spring reference at t = 0.1: λ = ", spring_ref[λ_spring][i_switch],
-    ", retcodes = ", (spring_ref.retcode, spring_static_ref.retcode)
-)
+println("Mass-spring reference at t = 0.1: λ = ", spring_ref[λ_spring][i_switch],
+    ", retcodes = ", (spring_ref.retcode, spring_static_ref.retcode))
 
 # Problem and reference solution arrays
 all_probs = [
@@ -372,7 +328,7 @@ all_probs = [
     # Index-3: Cart and Spring; Index-1: Generator
     [cart_prob, cart_static_prob],
     [gen_prob, gen_static_prob],
-    [spring_prob, spring_static_prob],
+    [spring_prob, spring_static_prob]
 ]
 
 all_refs = [
@@ -381,13 +337,11 @@ all_refs = [
     [rl_ref, rl_static_ref],
     [cart_ref, cart_static_ref],
     [gen_ref, gen_static_ref],
-    [spring_ref, spring_static_ref],
+    [spring_ref, spring_static_ref]
 ]
 
-system_names = [
-    "RLC Circuit (Index-1)", "Two Masses (Index-2)", "RL Network (Index-2)",
-    "Cart Pendulum (Index-3)", "Electric Generator (Index-1)", "Mass-Spring (Index-3)",
-]
+system_names = ["RLC Circuit (Index-1)", "Two Masses (Index-2)", "RL Network (Index-2)",
+    "Cart Pendulum (Index-3)", "Electric Generator (Index-1)", "Mass-Spring (Index-3)"]
 
 
 # Plot solutions for each system
@@ -403,195 +357,62 @@ p6 = plot(spring_ref, title = "Mass-Spring", legend = :topright)
 plot(p4, p5, p6, layout = (1, 3), size = (1200, 400))
 
 
-abstols = 1.0 ./ 10.0 .^ (5:8)
-reltols = 1.0 ./ 10.0 .^ (1:4)
+abstols = 1.0 ./ 10.0 .^ (3:12)
+reltols = 1.0 ./ 10.0 .^ (1:10)
 
-# RLC Circuit Work-Precision
-setups_rlc = [
-    Dict(:prob_choice => 1, :alg => Rosenbrock23()),
-    Dict(:prob_choice => 1, :alg => Rodas5P()),
-    Dict(:prob_choice => 1, :alg => CVODE_BDF()),
-    Dict(:prob_choice => 1, :alg => FBDF()),
-    Dict(:prob_choice => 1, :alg => QNDF()),
-    Dict(:prob_choice => 1, :alg => NordsieckBDF()),
-    Dict(:prob_choice => 2, :alg => Rodas4()),
-    Dict(:prob_choice => 2, :alg => Rodas5P()),
-]
-
-wp_rlc = WorkPrecisionSet(
-    all_probs[1], abstols, reltols, setups_rlc;
-    save_everystep = false, appxsol = all_refs[1], maxiters = Int(1.0e5), numruns = 10
-)
-plot(wp_rlc, title = "RLC Circuit (Index-1) Work-Precision")
-
-
-setups_masses = [
-    #Dict(:prob_choice => 2, :alg=>Rosenbrock23()),
-    Dict(:prob_choice => 1, :alg => Rodas5P()),
-    #Dict(:prob_choice => 1, :alg=>CVODE_BDF()),
-    Dict(:prob_choice => 1, :alg => FBDF()),
-    Dict(:prob_choice => 1, :alg => QNDF()),
-    Dict(:prob_choice => 1, :alg => NordsieckBDF()),
-    Dict(:prob_choice => 2, :alg => Rodas4()),
-    Dict(:prob_choice => 2, :alg => Rodas5P()),
-]
-
-wp_masses = WorkPrecisionSet(
-    all_probs[2], abstols, reltols, setups_masses;
-    save_everystep = false, appxsol = all_refs[2], maxiters = Int(1.0e5), numruns = 10
-)
-plot(wp_masses, title = "Two Masses (Index-2) Work-Precision")
-
-
-#=
-setups_rl = [
-    Dict(:prob_choice => 1, :alg=>Rosenbrock23()),
-    Dict(:prob_choice => 1, :alg=>Rodas5P()),
-    #Dict(:prob_choice => 1, :alg=>CVODE_BDF()),
-    Dict(:prob_choice => 1, :alg=>FBDF()),
-    Dict(:prob_choice => 1, :alg=>QNDF()),
-    Dict(:prob_choice => 1, :alg=>NordsieckBDF()),
-    Dict(:prob_choice => 2, :alg=>Rodas4()),
-    Dict(:prob_choice => 2, :alg=>Rodas5P()),
-]
-
-wp_rl = WorkPrecisionSet(all_probs[3], abstols, reltols, setups_rl;
-                        save_everystep=false, appxsol=all_refs[3], maxiters=Int(1e5), numruns=10)
-plot(wp_rl, title="RL Network (Index-2) Work-Precision")
-=#
-
-
-setups_cart = [
-    Dict(:prob_choice => 1, :alg => Rosenbrock23()),
-    Dict(:prob_choice => 1, :alg => Rodas5P()),
-    #Dict(:prob_choice => 1, :alg=>CVODE_BDF()),
-    Dict(:prob_choice => 1, :alg => FBDF()),
-    Dict(:prob_choice => 1, :alg => QNDF()),
-    Dict(:prob_choice => 1, :alg => NordsieckBDF()),
-    Dict(:prob_choice => 2, :alg => Rodas4()),
-    Dict(:prob_choice => 2, :alg => Rodas5P()),
-]
-
-wp_cart = WorkPrecisionSet(
-    all_probs[4], abstols, reltols, setups_cart;
-    save_everystep = false, appxsol = all_refs[4], maxiters = Int(1.0e5), numruns = 10
-)
-plot(wp_cart, title = "Cart Pendulum (Index-3) Work-Precision")
-
-
-setups_gen = [
-    Dict(:prob_choice => 1, :alg => Rosenbrock23()),
-    Dict(:prob_choice => 1, :alg => Rodas5P()),
-    Dict(:prob_choice => 1, :alg => CVODE_BDF()),
-    Dict(:prob_choice => 1, :alg => FBDF()),
-    Dict(:prob_choice => 1, :alg => QNDF()),
-    Dict(:prob_choice => 1, :alg => NordsieckBDF()),
-    Dict(:prob_choice => 2, :alg => Rodas4()),
-    Dict(:prob_choice => 2, :alg => Rodas5P()),
-]
-
-wp_gen = WorkPrecisionSet(
-    all_probs[5], abstols, reltols, setups_gen;
-    save_everystep = false, appxsol = all_refs[5], maxiters = Int(1.0e5), numruns = 10
-)
-plot(wp_gen, title = "Electric Generator (Index-1) Work-Precision")
-
-
-setups_spring = [
-    Dict(:prob_choice => 1, :alg => Rosenbrock23()),
-    Dict(:prob_choice => 1, :alg => Rodas5P()),
-    #Dict(:prob_choice => 1, :alg=>CVODE_BDF()),
-    Dict(:prob_choice => 1, :alg => FBDF()),
-    Dict(:prob_choice => 1, :alg => QNDF()),
-    Dict(:prob_choice => 1, :alg => NordsieckBDF()),
-    Dict(:prob_choice => 2, :alg => Rodas4()),
-    Dict(:prob_choice => 2, :alg => Rodas5P()),
-]
-
-wp_spring = WorkPrecisionSet(
-    all_probs[6], abstols, reltols, setups_spring;
-    save_everystep = false, appxsol = all_refs[6], maxiters = Int(1.0e5), numruns = 10
-)
-plot(wp_spring, title = "Mass-Spring (Index-3) Work-Precision")
-
-
-abstols_low = 1.0 ./ 10.0 .^ (7:12)
-reltols_low = 1.0 ./ 10.0 .^ (4:9)
-
-all_setups = [
-    Dict(:prob_choice => 1, :alg => Rosenbrock23()),
-    Dict(:prob_choice => 1, :alg => Rodas4()),
-    Dict(:prob_choice => 1, :alg => Rodas5P()),
-    #Dict(:prob_choice => 1, :alg=>CVODE_BDF()),
-    Dict(:prob_choice => 1, :alg => FBDF()),
-    Dict(:prob_choice => 1, :alg => QNDF()),
-    Dict(:prob_choice => 1, :alg => NordsieckBDF()),
-    Dict(:prob_choice => 2, :alg => Rodas5P()),
-]
-
-# Generate work-precision plots for all systems at low tolerances
-for (i, (probs, refs, name)) in enumerate(zip(all_probs, all_refs, system_names))
-    wp = WorkPrecisionSet(
-        probs, abstols_low, reltols_low, all_setups;
-        save_everystep = false, appxsol = refs, maxiters = Int(1.0e5), numruns = 10
+linear_reports = map(zip(all_probs, all_refs, system_names)) do (probs, refs, name)
+    has_cb = haskey(probs[1].kwargs, :callback)
+    ex = has_cb ? [:radau, :rodas, :seulex] : Symbol[]
+    profile = DAE(
+        coverage = :comprehensive,
+        outputs = (:endpoint, :dense),
+        external = :available,
+        include_mass_matrix = true,
+        include_dae_residual = false,
+        exclude = ex,
+        extra_setups = [
+            Dict{Symbol, Any}(
+                :prob_choice => 2,
+                :alg => Rodas5P(),
+                :name => "Rodas5P (Static)",
+                :spec_id => :rodas5p_static,
+            ),
+        ],
+        abstols = abstols,
+        reltols = reltols,
+        numruns = 10,
+        maxiters = Int(1e5),
+        timeout = 60.0,
     )
-    p = plot(wp, title = "$name - Low Tolerances")
-    display(p)
+    autobenchmark(
+        probs[1], profile;
+        static_prob = probs[2],
+        reference = refs,
+        env = @__MODULE__,
+        best_ranking = :pareto,
+        problem_name = name,
+        verbose = SciMLLogging.None(),
+    )
+end;
+
+
+for (name, report) in zip(system_names, linear_reports)
+    for view in plot_views(report; lanes = (:endpoint,))
+        display(plot(view; title = "$name — Endpoint"))
+    end
 end
 
 
-abstols_high = 1.0 ./ 10.0 .^ (3:6)
-reltols_high = 1.0 ./ 10.0 .^ (1:4)
-
-# High tolerance setups - focus on speed
-high_setups = [
-    Dict(:prob_choice => 1, :alg => Rosenbrock23()),
-    Dict(:prob_choice => 1, :alg => Rodas5P()),
-    #Dict(:prob_choice => 1, :alg=>CVODE_BDF()),
-    Dict(:prob_choice => 1, :alg => FBDF()),
-    Dict(:prob_choice => 1, :alg => QNDF()),
-    Dict(:prob_choice => 1, :alg => NordsieckBDF()),
-    Dict(:prob_choice => 2, :alg => Rodas5P()),
-]
-
-for (i, (probs, refs, name)) in enumerate(zip(all_probs, all_refs, system_names))
-    wp = WorkPrecisionSet(
-        probs, abstols_high, reltols_high, high_setups;
-        save_everystep = false, appxsol = refs, maxiters = Int(1.0e5), numruns = 10
-    )
-    p = plot(wp, title = "$name - High Tolerances")
-    display(p)
+for (name, report) in zip(system_names, linear_reports)
+    for view in plot_views(report; lanes = (:dense_output,))
+        display(plot(view; title = "$name — Dense L2"))
+    end
 end
 
 
-# Create summary comparison of all DAE types
-plot_array = []
-for (i, (probs, refs, name)) in enumerate(zip(all_probs, all_refs, system_names))
-    wp = WorkPrecisionSet(
-        probs, abstols, reltols, all_setups;
-        save_everystep = false, appxsol = refs, maxiters = Int(1.0e5), numruns = 10
-    )
-    p = plot(wp, title = name, legend = false, titlefont = font(10))
-    push!(plot_array, p)
-end
-
-plot(plot_array..., layout = (2, 3), size = (1500, 800))
-
-
-# Analyze L2 timeseries errors
-abstols_ts = 1.0 ./ 10.0 .^ (5:8)
-reltols_ts = 1.0 ./ 10.0 .^ (2:5)
-
-for (i, (probs, refs, name)) in enumerate(zip(all_probs, all_refs, system_names))
-    wp = WorkPrecisionSet(
-        probs, abstols_ts, reltols_ts, all_setups;
-        error_estimate = :l2, save_everystep = false, appxsol = refs,
-        maxiters = Int(1.0e5), numruns = 10
-    )
-    p = plot(wp, title = "$name - L2 Timeseries Error")
-    display(p)
-end
+Base.Text(join([report_summary_markdown(r) for r in linear_reports], "\n\n"))
 
 
 using SciMLBenchmarks
 SciMLBenchmarks.bench_footer(WEAVE_ARGS[:folder], WEAVE_ARGS[:file])
+
