@@ -1,6 +1,7 @@
+
 using NonlinearSolve, LinearSolve, StaticArrays, Sundials, Setfield,
-    BenchmarkTools, LinearAlgebra, DiffEqDevTools, NonlinearProblemLibrary, CairoMakie,
-    RecursiveFactorization, Enzyme
+      BenchmarkTools, LinearAlgebra, DiffEqDevTools, NonlinearProblemLibrary, CairoMakie,
+      RecursiveFactorization, Enzyme
 import PolyesterForwardDiff, MINPACK, NLsolve, LineSearches
 
 const RUS = RadiusUpdateSchemes;
@@ -10,136 +11,80 @@ HagerZhang() = LineSearchesJL(; method = LineSearches.HagerZhang())
 MoreThuente() = LineSearchesJL(; method = LineSearches.MoreThuente())
 
 solvers_all = [
-    (;
-        pkg = :nonlinearsolve, type = :general, name = "Default PolyAlg.",
-        solver = Dict(:alg => FastShortcutNonlinearPolyalg(; u0_len = 10, linsolve = \)),
-    ),
-    (;
-        pkg = :nonlinearsolve, type = :NR, name = "Newton Raphson",
-        solver = Dict(:alg => NewtonRaphson(; linsolve = \)),
-    ),
-    (;
-        pkg = :nonlinearsolve, type = :NR, name = "NR (HagerZhang)",
-        solver = Dict(:alg => NewtonRaphson(; linsolve = \, linesearch = HagerZhang())),
-    ),
-    (;
-        pkg = :nonlinearsolve, type = :NR, name = "NR (MoreThuente)",
-        solver = Dict(:alg => NewtonRaphson(; linsolve = \, linesearch = MoreThuente())),
-    ),
-    (;
-        pkg = :nonlinearsolve, type = :NR, name = "NR (BackTracking)",
-        solver = Dict(:alg => NewtonRaphson(; linsolve = \, linesearch = BackTracking())),
-    ),
-    (;
-        pkg = :nonlinearsolve, type = :TR, name = "Trust Region",
-        solver = Dict(:alg => TrustRegion(; linsolve = \)),
-    ),
-    (;
-        pkg = :nonlinearsolve,
+    (; pkg = :nonlinearsolve, type = :general, name = "Default PolyAlg.",
+        solver = Dict(:alg => FastShortcutNonlinearPolyalg(; u0_len = 10, linsolve = \))),
+    (; pkg = :nonlinearsolve, type = :NR, name = "Newton Raphson",
+        solver = Dict(:alg => NewtonRaphson(; linsolve = \))),
+    (; pkg = :nonlinearsolve, type = :NR, name = "NR (HagerZhang)",
+        solver = Dict(:alg => NewtonRaphson(; linsolve = \, linesearch = HagerZhang()))),
+    (; pkg = :nonlinearsolve, type = :NR, name = "NR (MoreThuente)",
+        solver = Dict(:alg => NewtonRaphson(; linsolve = \, linesearch = MoreThuente()))),
+    (; pkg = :nonlinearsolve, type = :NR, name = "NR (BackTracking)",
+        solver = Dict(:alg => NewtonRaphson(; linsolve = \, linesearch = BackTracking()))),
+    (; pkg = :nonlinearsolve, type = :TR, name = "Trust Region",
+        solver = Dict(:alg => TrustRegion(; linsolve = \))),
+    (; pkg = :nonlinearsolve,
         type = :TR,
         name = "TR (NLsolve Update)",
-        solver = Dict(:alg => TrustRegion(; linsolve = \, radius_update_scheme = RUS.NLsolve)),
-    ),
-    (;
-        pkg = :nonlinearsolve,
+        solver = Dict(:alg => TrustRegion(; linsolve = \, radius_update_scheme = RUS.NLsolve))),
+    (; pkg = :nonlinearsolve,
         type = :TR,
         name = "TR (Nocedal Wright)",
-        solver = Dict(:alg => TrustRegion(; linsolve = \, radius_update_scheme = RUS.NocedalWright)),
-    ),
-    (;
-        pkg = :nonlinearsolve,
+        solver = Dict(:alg => TrustRegion(; linsolve = \, radius_update_scheme = RUS.NocedalWright))),
+    (; pkg = :nonlinearsolve,
         type = :TR,
         name = "TR (Hei)",
-        solver = Dict(:alg => TrustRegion(; linsolve = \, radius_update_scheme = RUS.Hei)),
-    ),
-    (;
-        pkg = :nonlinearsolve,
+        solver = Dict(:alg => TrustRegion(; linsolve = \, radius_update_scheme = RUS.Hei))),
+    (; pkg = :nonlinearsolve,
         type = :TR,
         name = "TR (Yuan)",
-        solver = Dict(:alg => TrustRegion(; linsolve = \, radius_update_scheme = RUS.Yuan)),
-    ),
-    (;
-        pkg = :nonlinearsolve,
+        solver = Dict(:alg => TrustRegion(; linsolve = \, radius_update_scheme = RUS.Yuan))),
+    (; pkg = :nonlinearsolve,
         type = :TR,
         name = "TR (Bastin)",
-        solver = Dict(:alg => TrustRegion(; linsolve = \, radius_update_scheme = RUS.Bastin)),
-    ),
-    (;
-        pkg = :nonlinearsolve,
+        solver = Dict(:alg => TrustRegion(; linsolve = \, radius_update_scheme = RUS.Bastin))),
+    (; pkg = :nonlinearsolve,
         type = :TR,
         name = "TR (Fan)",
-        solver = Dict(:alg => TrustRegion(; linsolve = \, radius_update_scheme = RUS.Fan)),
-    ),
-    (;
-        pkg = :nonlinearsolve, type = :LM, name = "Levenberg-Marquardt",
-        solver = Dict(:alg => LevenbergMarquardt(; linsolve = QRFactorization())),
-    ),
-    (;
-        pkg = :nonlinearsolve, type = :LM, name = "LM with Cholesky",
-        solver = Dict(:alg => LevenbergMarquardt(; linsolve = CholeskyFactorization())),
-    ),
-    (;
-        pkg = :nonlinearsolve,
+        solver = Dict(:alg => TrustRegion(; linsolve = \, radius_update_scheme = RUS.Fan))),
+    (; pkg = :nonlinearsolve, type = :LM, name = "Levenberg-Marquardt",
+        solver = Dict(:alg => LevenbergMarquardt(; linsolve = QRFactorization()))),
+    (; pkg = :nonlinearsolve, type = :LM, name = "LM with Cholesky",
+        solver = Dict(:alg => LevenbergMarquardt(; linsolve = CholeskyFactorization()))),
+    (; pkg = :nonlinearsolve,
         type = :LM,
         name = "LM (α_geodesic=0.5)",
-        solver = Dict(:alg => LevenbergMarquardt(; linsolve = QRFactorization(), α_geodesic = 0.5)),
-    ),
-    (;
-        pkg = :nonlinearsolve,
+        solver = Dict(:alg => LevenbergMarquardt(; linsolve = QRFactorization(), α_geodesic = 0.5))),
+    (; pkg = :nonlinearsolve,
         type = :LM,
         name = "LM (α_geodesic=0.5) Chol.",
-        solver = Dict(:alg => LevenbergMarquardt(; linsolve = CholeskyFactorization(), α_geodesic = 0.5)),
-    ),
-    (;
-        pkg = :nonlinearsolve,
+        solver = Dict(:alg => LevenbergMarquardt(; linsolve = CholeskyFactorization(), α_geodesic = 0.5))),
+    (; pkg = :nonlinearsolve,
         type = :LM,
         name = "LM (no Accln.)",
-        solver = Dict(:alg => LevenbergMarquardt(; linsolve = QRFactorization(), disable_geodesic = Val(true))),
-    ),
-    (;
-        pkg = :nonlinearsolve,
+        solver = Dict(:alg => LevenbergMarquardt(; linsolve = QRFactorization(), disable_geodesic = Val(true)))),
+    (; pkg = :nonlinearsolve,
         type = :LM,
         name = "LM (no Accln.) Chol.",
-        solver = Dict(
-            :alg => LevenbergMarquardt(;
-                linsolve = CholeskyFactorization(), disable_geodesic = Val(true)
-            )
-        ),
-    ),
-    (;
-        pkg = :nonlinearsolve, type = :general, name = "Pseudo Transient",
-        solver = Dict(:alg => PseudoTransient(; linsolve = \, alpha_initial = 10.0)),
-    ),
-    (;
-        pkg = :wrapper, type = :general, name = "Powell [MINPACK]",
-        solver = Dict(:alg => CMINPACK(; method = :hybr)),
-    ),
-    (;
-        pkg = :wrapper, type = :LM, name = "LM [MINPACK]",
-        solver = Dict(:alg => CMINPACK(; method = :lm)),
-    ),
-    (;
-        pkg = :wrapper, type = :NR, name = "NR [NLsolve.jl]",
-        solver = Dict(:alg => NLsolveJL(; method = :newton)),
-    ),
-    (;
-        pkg = :wrapper, type = :TR, name = "TR [NLsolve.jl]",
-        solver = Dict(:alg => NLsolveJL()),
-    ),
-    (;
-        pkg = :wrapper, type = :NR, name = "NR [Sundials]",
-        solver = Dict(:alg => KINSOL(; linear_solver = :LapackDense, maxsetupcalls = 1)),
-    ),
-    (;
-        pkg = :wrapper,
+        solver = Dict(:alg => LevenbergMarquardt(;
+            linsolve = CholeskyFactorization(), disable_geodesic = Val(true)))),
+    (; pkg = :nonlinearsolve, type = :general, name = "Pseudo Transient",
+        solver = Dict(:alg => PseudoTransient(; linsolve = \, alpha_initial = 10.0))),
+    (; pkg = :wrapper, type = :general, name = "Powell [MINPACK]",
+        solver = Dict(:alg => CMINPACK(; method = :hybr))),
+    (; pkg = :wrapper, type = :LM, name = "LM [MINPACK]",
+        solver = Dict(:alg => CMINPACK(; method = :lm))),
+    (; pkg = :wrapper, type = :NR, name = "NR [NLsolve.jl]",
+        solver = Dict(:alg => NLsolveJL(; method = :newton))),
+    (; pkg = :wrapper, type = :TR, name = "TR [NLsolve.jl]",
+        solver = Dict(:alg => NLsolveJL())),
+    (; pkg = :wrapper, type = :NR, name = "NR [Sundials]",
+        solver = Dict(:alg => KINSOL(; linear_solver = :LapackDense, maxsetupcalls = 1))),
+    (; pkg = :wrapper,
         type = :NR,
         name = "NR LineSearch [Sundials]",
-        solver = Dict(
-            :alg => KINSOL(;
-                linear_solver = :LapackDense, globalization_strategy = :LineSearch, maxsetupcalls = 1
-            )
-        ),
-    ),
+        solver = Dict(:alg => KINSOL(;
+            linear_solver = :LapackDense, globalization_strategy = :LineSearch, maxsetupcalls = 1)))
 ];
 
 solver_tracker = [];
@@ -164,11 +109,9 @@ function __set_ad_chunksize(solver::GeneralizedFirstOrderAlgorithm, ck, N)
     else
         ad = AutoForwardDiff(; chunksize = ck)
     end
-    return GeneralizedFirstOrderAlgorithm(;
-        solver.descent, solver.linesearch,
+    return GeneralizedFirstOrderAlgorithm(; solver.descent, solver.linesearch,
         solver.trustregion, jvp_autodiff = ad, solver.max_shrink_times, solver.vjp_autodiff,
-        concrete_jac = solver.concrete_jac, name = solver.name, autodiff = ad
-    )
+        concrete_jac = solver.concrete_jac, name = solver.name, autodiff = ad)
 end
 function __set_ad_chunksize(solver::NonlinearSolvePolyAlgorithm, ck, N)
     algs = [__set_ad_chunksize(alg, ck, N) for alg in solver.algs]
@@ -182,45 +125,37 @@ function benchmark_problem!(prob_name; solver_tracker = solver_tracker)
     prob = nlprob_23_testcases[prob_name]
 
     # Finds the solvers that can solve the problem
-    solvers_concrete = set_ad_chunksize(solvers_all, prob.prob.u0)
-    successful_solvers = filter(solver -> check_solver(prob, solver), solvers_concrete)
-    push!(solver_tracker, prob_name => successful_solvers)
+    solvers_concrete = set_ad_chunksize(solvers_all, prob.prob.u0);
+    successful_solvers = filter(solver -> check_solver(prob, solver), solvers_concrete);
+    push!(solver_tracker, prob_name => successful_solvers);
 
     # Handles the non-general cases.
-    solvers_NR = filter(s -> s.type == :NR, successful_solvers)
-    solvers_TR = filter(s -> s.type == :TR, successful_solvers)
-    solvers_LM = filter(s -> s.type == :LM, successful_solvers)
-    wp_NR = WorkPrecisionSet(
-        prob.prob, abstols, reltols, getfield.(solvers_NR, :solver);
+    solvers_NR = filter(s -> s.type==:NR, successful_solvers)
+    solvers_TR = filter(s -> s.type==:TR, successful_solvers)
+    solvers_LM = filter(s -> s.type==:LM, successful_solvers)
+    wp_NR = WorkPrecisionSet(prob.prob, abstols, reltols, getfield.(solvers_NR, :solver);
         names = getfield.(solvers_NR, :name), numruns = 100, error_estimate = :l∞,
         maxiters = 1000,
-        termination_condition = AbsNormTerminationMode(Base.Fix1(maximum, abs))
-    )
-    wp_TR = WorkPrecisionSet(
-        prob.prob, abstols, reltols, getfield.(solvers_TR, :solver);
+        termination_condition = AbsNormTerminationMode(Base.Fix1(maximum, abs)))
+    wp_TR = WorkPrecisionSet(prob.prob, abstols, reltols, getfield.(solvers_TR, :solver);
         names = getfield.(solvers_TR, :name), numruns = 100, error_estimate = :l∞,
         maxiters = 1000,
-        termination_condition = AbsNormTerminationMode(Base.Fix1(maximum, abs))
-    )
-    wp_LM = WorkPrecisionSet(
-        prob.prob, abstols, reltols, getfield.(solvers_LM, :solver);
+        termination_condition = AbsNormTerminationMode(Base.Fix1(maximum, abs)))
+    wp_LM = WorkPrecisionSet(prob.prob, abstols, reltols, getfield.(solvers_LM, :solver);
         names = getfield.(solvers_LM, :name), numruns = 100, error_estimate = :l∞,
         maxiters = 1000,
-        termination_condition = AbsNormTerminationMode(Base.Fix1(maximum, abs))
-    )
+        termination_condition = AbsNormTerminationMode(Base.Fix1(maximum, abs)))
 
     # Handles the general case
-    solvers_general = filter(s -> s.type == :general, successful_solvers)
+    solvers_general = filter(s -> s.type==:general, successful_solvers)
     add_solver!(solvers_general, nothing, solvers_TR, wp_TR)
     add_solver!(solvers_general, nothing, solvers_LM, wp_LM)
     add_solver!(solvers_general, nothing, solvers_NR, wp_NR)
 
-    wp_general = WorkPrecisionSet(
-        prob.prob, abstols, reltols,
+    wp_general = WorkPrecisionSet(prob.prob, abstols, reltols,
         getfield.(solvers_general, :solver); names = getfield.(solvers_general, :name),
         numruns = 100, error_estimate = :l∞, maxiters = 1000,
-        termination_condition = AbsNormTerminationMode(Base.Fix1(maximum, abs))
-    )
+        termination_condition = AbsNormTerminationMode(Base.Fix1(maximum, abs)))
 
     push!(wp_general_tracker, prob_name => wp_general)
 
@@ -234,29 +169,23 @@ end
 # Checks if a solver can successfully solve a given problem.
 function check_solver(prob, solver)
     try
-        sol = solve(
-            prob.prob, solver.solver[:alg]; abstol = 1.0e-8, reltol = 1.0e-8,
+        sol = solve(prob.prob, solver.solver[:alg]; abstol = 1e-8, reltol = 1e-8,
             maxiters = 1000000,
-            termination_condition = AbsNormTerminationMode(Base.Fix1(maximum, abs))
-        )
-        if norm(sol.resid, Inf) < 1.0e-6
+            termination_condition = AbsNormTerminationMode(Base.Fix1(maximum, abs)))
+        if norm(sol.resid, Inf) < 1e-6
             Base.printstyled(
                 "[Info] Solver $(solver.name) returned retcode $(sol.retcode) \
    with an residual norm = $(norm(sol.resid, Inf)).\n";
-                color = :green
-            )
+                color = :green)
             return true
         else
             Base.printstyled(
                 "[Warn] Solver $(solver.name) had a very large residual \
-   (norm = $(norm(sol.resid, Inf))).\n"; color = :red
-            )
+   (norm = $(norm(sol.resid, Inf))).\n"; color = :red)
             return false
         end
-        WorkPrecisionSet(
-            prob.prob, [1.0e-4, 1.0e-12], [1.0e-4, 1.0e-12], [solver.solver];
-            names = [solver.name], numruns = 5, error_estimate = :l∞, maxiters = 1000
-        )
+        WorkPrecisionSet(prob.prob, [1e-4, 1e-12], [1e-4, 1e-12], [solver.solver];
+            names = [solver.name], numruns = 5, error_estimate = :l∞, maxiters = 1000)
     catch e
         Base.printstyled("[Warn] Solver $(solver.name) threw an error: $e.\n"; color = :red)
         return false
@@ -270,12 +199,12 @@ function add_solver!(solvers_general, selected_solver_name, additional_solver_se
         isempty(wp.wps) && return
         selected_idx = argmin(median.(getfield.(wp.wps, :times)))
     else
-        selected_idx = findfirst(s -> s.name == selected_solver_name, additional_solver_set)
+        selected_idx = findfirst(s -> s.name==selected_solver_name, additional_solver_set)
         isnothing(selected_solver) && error("The $(selected_solver_name) was designated to \
             be added to the general solver set, however, it seemed to fail on this \
             problem.")
     end
-    return isnothing(selected_idx) ||
+    isnothing(selected_idx) ||
         pushfirst!(solvers_general, additional_solver_set[selected_idx])
 end;
 
@@ -283,29 +212,27 @@ end;
 __log10_zero(x) = ifelse(iszero(x), -100, log10(x))
 Makie.inverse_transform(::typeof(__log10_zero)) = exp10
 Makie.defaultlimits(::typeof(__log10_zero)) = Makie.defaultlimits(log10)
-Makie.defined_interval(::typeof(__log10_zero)) = 0.0 .. Inf
+Makie.defined_interval(::typeof(__log10_zero)) = 0.0..Inf
 
 # Skip minor ticks for __log10_zero scale
-function Makie.get_minor_tickvalues(
-        i::IntervalsBetween, scale::typeof(__log10_zero),
-        tickvalues, vmin, vmax
-    )
+function Makie.get_minor_tickvalues(i::IntervalsBetween, scale::typeof(__log10_zero),
+        tickvalues, vmin, vmax)
     return []
 end
 
 tickformatter(values) =
     map(values) do v
-    e = log10(v)
-    if isinteger(e) && e == -100
-        return rich("10", superscript("-∞"))
+        e = log10(v)
+        if isinteger(e) && e == -100
+            return rich("10", superscript("-∞"))
+        end
+        sup = isinteger(e) ? Int(e) : round(e; digits = 2)
+        return rich("10", superscript(string(sup)))
     end
-    sup = isinteger(e) ? Int(e) : round(e; digits = 2)
-    return rich("10", superscript(string(sup)))
-end
 
 function __filter_nearzero((ticks, ticklabels))
-    if first(ticks) ≈ 1.0e-100
-        idxs = findall(x -> x ≈ 1.0e-100 || x ≥ 10^-40, ticks)
+    if first(ticks) ≈ 1e-100
+        idxs = findall(x -> x ≈ 1e-100 || x ≥ 10^-40, ticks)
         return ticks[idxs], ticklabels[idxs]
     end
     return ticks, ticklabels
@@ -313,10 +240,8 @@ end
 
 # Plots a work-precision diagram.
 function plot_collective_benchmark(prob_name, wp_general, wp_NR, wp_TR, wp_LM)
-    LINESTYLES = Dict(
-        :nonlinearsolve => :solid, :simplenonlinearsolve => :dash,
-        :wrapper => :dot
-    )
+    LINESTYLES = Dict(:nonlinearsolve => :solid, :simplenonlinearsolve => :dash,
+        :wrapper => :dot)
     ASPECT_RATIO = 0.7
     WIDTH = 1400
     HEIGHT = round(Int, WIDTH * ASPECT_RATIO)
@@ -336,8 +261,7 @@ function plot_collective_benchmark(prob_name, wp_general, wp_NR, wp_TR, wp_LM)
 
             wp = (wp_general, wp_NR, wp_TR, wp_LM)[2 * (i - 1) + j]
 
-            ax = Axis(
-                fig[i + 1, j], ylabel = j == 1 ? L"Time $\mathbf{(s)}$" : "",
+            ax = Axis(fig[i + 1, j], ylabel = j == 1 ? L"Time $\mathbf{(s)}$" : "",
                 xlabelsize = 22, ylabelsize = 22,
                 xlabel = i == 2 ? L"Error: $\mathbf{||f(u^\ast)||_\infty}$" : "",
                 xscale = __log10_zero, yscale = __log10_zero,
@@ -345,8 +269,7 @@ function plot_collective_benchmark(prob_name, wp_general, wp_NR, wp_TR, wp_LM)
                 ytickwidth = STROKEWIDTH, spinewidth = STROKEWIDTH,
                 xticklabelsize = 20, yticklabelsize = 20,
                 xticklabelsvisible = i == 2, yticklabelsvisible = j == 1,
-                xticksvisible = i == 2, yticksvisible = j == 1
-            )
+                xticksvisible = i == 2, yticksvisible = j == 1)
             push!(axs, ax)
 
             ls = []
@@ -364,56 +287,40 @@ function plot_collective_benchmark(prob_name, wp_general, wp_NR, wp_TR, wp_LM)
                 tmin < ymin && (ymin = tmin)
                 tmax > ymax && (ymax = tmax)
 
-                l = lines!(
-                    ax, errs, times; color = colors[idx], linewidth = 5,
+                l = lines!(ax, errs, times; color = colors[idx], linewidth = 5,
                     linestyle = LINESTYLES[solvers_all[idx].pkg], alpha = 0.8,
-                    label = wpᵢ.name
-                )
-                sc = scatter!(
-                    ax, errs, times; color = colors[idx], markersize = 16,
-                    strokewidth = 2, marker = Cycled(idx), alpha = 0.8, label = wpᵢ.name
-                )
+                    label = wpᵢ.name)
+                sc = scatter!(ax, errs, times; color = colors[idx], markersize = 16,
+                    strokewidth = 2, marker = Cycled(idx), alpha = 0.8, label = wpᵢ.name)
                 push!(ls, l)
                 push!(scs, sc)
             end
 
             legend_title = ("", "Newton Raphson", "Trust Region", "Levenberg-Marquardt")[2 * (i - 1) + j]
 
-            Legend(
-                fig[ifelse(i == 1, 1, 4), j], [[l, sc] for (l, sc) in zip(ls, scs)],
+            Legend(fig[ifelse(i == 1, 1, 4), j], [[l, sc] for (l, sc) in zip(ls, scs)],
                 [wpᵢ.name for wpᵢ in wp.wps], legend_title;
                 framevisible = true, framewidth = STROKEWIDTH,
                 nbanks = 3, labelsize = 16, titlesize = 16,
-                tellheight = true, tellwidth = false, patchsize = (40.0f0, 20.0f0)
-            )
+                tellheight = true, tellwidth = false, patchsize = (40.0f0, 20.0f0))
         end
 
         linkaxes!(axs...)
 
         xmin = max(xmin, 10^-100)
 
-        xticks = __filter_nearzero(
-            Makie.get_ticks(
-                LogTicks(WilkinsonTicks(10; k_min = 5)),
-                __log10_zero, tickformatter, xmin, xmax
-            )
-        )
-        yticks = __filter_nearzero(
-            Makie.get_ticks(
-                LogTicks(WilkinsonTicks(10; k_min = 5)),
-                __log10_zero, tickformatter, ymin, ymax
-            )
-        )
+        xticks = __filter_nearzero(Makie.get_ticks(LogTicks(WilkinsonTicks(10; k_min = 5)),
+            __log10_zero, tickformatter, xmin, xmax))
+        yticks = __filter_nearzero(Makie.get_ticks(LogTicks(WilkinsonTicks(10; k_min = 5)),
+            __log10_zero, tickformatter, ymin, ymax))
 
         foreach(axs) do ax
             ax.xticks = xticks
             ax.yticks = yticks
         end
 
-        fig[0, :] = Label(
-            fig, "Work-Precision Diagram for $(prob_name)",
-            fontsize = 24, tellwidth = false, font = :bold
-        )
+        fig[0, :] = Label(fig, "Work-Precision Diagram for $(prob_name)",
+            fontsize = 24, tellwidth = false, font = :bold)
 
         fig
     end
@@ -491,10 +398,8 @@ benchmark_problem!("Boggs function")
 benchmark_problem!("Chandrasekhar function")
 
 
-solver_successes = [
-    (solver.name in getfield.(prob[2], :name)) ? "O" : "X"
-        for prob in solver_tracker, solver in solvers_all
-]
+solver_successes = [(solver.name in getfield.(prob[2], :name)) ? "O" : "X"
+                    for prob in solver_tracker, solver in solvers_all]
 total_successes = [sum(solver_successes[:, i] .== "O") for i in 1:length(solvers_all)]
 solver_outcomes = vcat(total_successes', solver_successes);
 
@@ -502,19 +407,15 @@ solver_outcomes = vcat(total_successes', solver_successes);
 using PrettyTables
 io = IOBuffer()
 println(io, "```@raw html")
-pretty_table(
-    io, solver_outcomes; backend = :html,
-    column_labels = getfield.(solvers_all, :name), alignment = :c
-)
+pretty_table(io, solver_outcomes; backend = :html,
+    column_labels = getfield.(solvers_all, :name), alignment = :c)
 println(io, "```")
 Base.Text(String(take!(io)))
 
 
 fig = begin
-    LINESTYLES = Dict(
-        :nonlinearsolve => :solid, :simplenonlinearsolve => :dash,
-        :wrapper => :dot
-    )
+    LINESTYLES = Dict(:nonlinearsolve => :solid, :simplenonlinearsolve => :dash,
+        :wrapper => :dot)
     ASPECT_RATIO = 1
     WIDTH = 1800
     HEIGHT = round(Int, WIDTH * ASPECT_RATIO)
@@ -542,14 +443,12 @@ fig = begin
 
             prob_name, wp = wp_general_tracker[idx]
 
-            ax = Axis(
-                fig[i, j],
+            ax = Axis(fig[i, j],
                 xscale = __log10_zero, yscale = __log10_zero,
                 xtickwidth = STROKEWIDTH,
                 ytickwidth = STROKEWIDTH, spinewidth = STROKEWIDTH,
                 title = prob_name, titlegap = 10,
-                xticklabelsize = 16, yticklabelsize = 16
-            )
+                xticklabelsize = 16, yticklabelsize = 16)
 
             xmin, xmax, ymin, ymax = Inf, -Inf, Inf, -Inf
 
@@ -565,15 +464,11 @@ fig = begin
                 tmin < ymin && (ymin = tmin)
                 tmax > ymax && (ymax = tmax)
 
-                l = lines!(
-                    ax, errs, times; color = colors[idx], linewidth = 5,
+                l = lines!(ax, errs, times; color = colors[idx], linewidth = 5,
                     linestyle = LINESTYLES[solvers_all[idx].pkg], alpha = 0.8,
-                    label = wpᵢ.name
-                )
-                sc = scatter!(
-                    ax, errs, times; color = colors[idx], markersize = 16,
-                    strokewidth = 2, marker = Cycled(idx), alpha = 0.8, label = wpᵢ.name
-                )
+                    label = wpᵢ.name)
+                sc = scatter!(ax, errs, times; color = colors[idx], markersize = 16,
+                    strokewidth = 2, marker = Cycled(idx), alpha = 0.8, label = wpᵢ.name)
 
                 if wpᵢ.name ∉ labels
                     push!(ls, l)
@@ -591,18 +486,12 @@ fig = begin
 
             xmin = max(xmin, 10^-100)
 
-            xticks = __filter_nearzero(
-                Makie.get_ticks(
-                    LogTicks(WilkinsonTicks(5; k_min = 3)),
-                    __log10_zero, tickformatter, xmin, xmax
-                )
-            )
-            yticks = __filter_nearzero(
-                Makie.get_ticks(
-                    LogTicks(WilkinsonTicks(5; k_min = 3)),
-                    __log10_zero, tickformatter, ymin, ymax
-                )
-            )
+            xticks = __filter_nearzero(Makie.get_ticks(
+                LogTicks(WilkinsonTicks(5; k_min = 3)),
+                __log10_zero, tickformatter, xmin, xmax))
+            yticks = __filter_nearzero(Makie.get_ticks(
+                LogTicks(WilkinsonTicks(5; k_min = 3)),
+                __log10_zero, tickformatter, ymin, ymax))
 
             ax.xticks = xticks
             ax.yticks = yticks
@@ -610,28 +499,20 @@ fig = begin
 
         ordering = sortperm(median.(last.(solver_times)))
 
-        fig[0, :] = Label(
-            fig, "Work-Precision Diagram for 23 Test Problems",
-            fontsize = 24, tellwidth = false, font = :bold
-        )
+        fig[0, :] = Label(fig, "Work-Precision Diagram for 23 Test Problems",
+            fontsize = 24, tellwidth = false, font = :bold)
 
-        fig[:, 0] = Label(
-            fig, "Time (s)", fontsize = 20, tellheight = false, font = :bold,
-            rotation = π / 2
-        )
-        fig[end + 1, :] = Label(
-            fig,
+        fig[:, 0] = Label(fig, "Time (s)", fontsize = 20, tellheight = false, font = :bold,
+            rotation = π / 2)
+        fig[end + 1, :] = Label(fig,
             L"Error: $\mathbf{||f(u^\ast)||_\infty}$",
-            fontsize = 20, tellwidth = false, font = :bold
-        )
+            fontsize = 20, tellwidth = false, font = :bold)
 
-        Legend(
-            fig[5, 4:5], [[l, sc] for (l, sc) in zip(ls[ordering], scs[ordering])],
+        Legend(fig[5, 4:5], [[l, sc] for (l, sc) in zip(ls[ordering], scs[ordering])],
             labels[ordering], "Solvers";
             framevisible = true, framewidth = STROKEWIDTH, orientation = :horizontal,
             titlesize = 20, nbanks = 9, labelsize = 20, halign = :center,
-            tellheight = false, tellwidth = false, patchsize = (40.0f0, 20.0f0)
-        )
+            tellheight = false, tellwidth = false, patchsize = (40.0f0, 20.0f0))
 
         return fig
     end
@@ -643,3 +524,4 @@ save("summary_wp_23test_problems.svg", fig)
 
 using SciMLBenchmarks
 SciMLBenchmarks.bench_footer(WEAVE_ARGS[:folder], WEAVE_ARGS[:file])
+
