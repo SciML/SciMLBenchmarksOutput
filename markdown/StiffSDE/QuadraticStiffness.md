@@ -15,6 +15,7 @@ This is a scalar SDE with two parameters. The first controls the deterministic s
 
 ```julia
 using SDEProblemLibrary, StochasticDiffEq, DiffEqDevTools
+using SciMLLogging
 import SDEProblemLibrary: prob_sde_stiffquadito
 using Plots; gr()
 const N = 10
@@ -59,12 +60,12 @@ prob = remake(prob_sde_stiffquadito,p=(50.0,1.0))
 ```
 
 ```
-0.000117 seconds (2.02 k allocations: 79.039 KiB)
-  0.162015 seconds (855.62 k allocations: 50.947 MiB, 99.86% compilation ti
+0.000121 seconds (1.95 k allocations: 77.539 KiB)
+  0.144818 seconds (859.15 k allocations: 51.167 MiB, 99.86% compilation ti
 me)
-  1.309878 seconds (5.97 M allocations: 328.151 MiB, 10.56% gc time, 99.98%
- compilation time)
-  0.925084 seconds (4.00 M allocations: 224.818 MiB, 2.75% gc time, 99.98% 
+  1.066086 seconds (6.12 M allocations: 336.276 MiB, 1.76% gc time, 99.98% 
+compilation time)
+  0.831212 seconds (4.10 M allocations: 229.972 MiB, 2.65% gc time, 99.98% 
 compilation time)
 ```
 
@@ -83,10 +84,10 @@ prob = remake(prob_sde_stiffquadito,p=(500.0,1.0))
 ```
 
 ```
-0.000414 seconds (13.97 k allocations: 587.586 KiB)
-  0.000245 seconds (10.68 k allocations: 441.359 KiB)
-  0.000086 seconds (617 allocations: 31.609 KiB)
-  0.000218 seconds (9.17 k allocations: 409.078 KiB)
+0.000362 seconds (14.30 k allocations: 595.477 KiB)
+  0.000190 seconds (10.68 k allocations: 441.359 KiB)
+  0.000084 seconds (558 allocations: 30.406 KiB)
+  0.000190 seconds (9.17 k allocations: 409.078 KiB)
 ```
 
 
@@ -104,11 +105,11 @@ prob = remake(prob_sde_stiffquadito,p=(5000.0,70.0))
 ```
 
 ```
-0.062027 seconds (450.07 k allocations: 23.255 MiB, 98.43% compilation ti
-me: 29% of which was recompilation)
-  0.060710 seconds (2.10 M allocations: 87.593 MiB, 27.41% gc time)
-  0.273656 seconds (450 allocations: 128.550 MiB, 51.30% gc time)
-  0.037137 seconds (1.80 M allocations: 75.990 MiB)
+0.054230 seconds (447.07 k allocations: 23.301 MiB, 98.73% compilation ti
+me: 28% of which was recompilation)
+  0.073343 seconds (2.10 M allocations: 87.593 MiB, 50.53% gc time)
+  0.206723 seconds (450 allocations: 128.547 MiB, 34.18% gc time)
+  0.051243 seconds (1.80 M allocations: 75.990 MiB, 54.50% gc time)
 ```
 
 
@@ -120,38 +121,166 @@ Notice that in this problem, the stiffness in the noise term still prevents the 
 ## Work-Precision Diagrams
 
 ```julia
-prob = remake(prob_sde_stiffquadito,p=(50.0,1.0))
-
+prob_mild = remake(prob_sde_stiffquadito, p = (50.0, 1.0))
 reltols = 1.0 ./ 10.0 .^ (3:5)
-abstols = reltols#[0.0 for i in eachindex(reltols)]
-setups = [Dict(:alg=>SRIW1()),
-          Dict(:alg=>EM(),:dts=>1.0./8.0.^((1:length(reltols)) .+ 1)),
-          Dict(:alg=>SRIW1(),:dts=>1.0./8.0.^((1:length(reltols)) .+ 1),:adaptive=>false)
-          #Dict(:alg=>RKMil(),:dts=>1.0./8.0.^((1:length(reltols)) .+ 1),:adaptive=>false),
-          ]
-names = ["SRIW1","EM","SRIW1 Fixed"] #"RKMil",
-wp = WorkPrecisionSet(prob,abstols,reltols,setups;numruns=N,names=names,error_estimate=:l2)
-plot(wp)
+abstols = reltols
+dts_mild = 1.0 ./ 8.0 .^ ((1:length(reltols)) .+ 1)
+
+profile_mild = StiffSDE(
+    coverage = :comprehensive,
+    include_explicit = true,
+    outputs = (:l2,),
+    # SciMLBase 3.63.1 handles aborted RKMilGeneral trajectories without BoundsError,
+    # but DiffEqDevTools 3.13.0 _dicts_to_structarray crashes on all-empty error dicts.
+    exclude = [:rkmil_general],
+    abstols = abstols,
+    reltols = reltols,
+    dts = dts_mild,
+    numruns = N,
+    numruns_error = N,
+    maxiters = Int(1e7),
+    timeout = 60.0,
+)
+report_mild = autobenchmark(
+    prob_mild, profile_mild;
+    env = @__MODULE__,
+    best_ranking = :pareto,
+    problem_name = "Quadratic Stiffness (50, 1)",
+    verbose = SciMLLogging.None(),
+)
+for view in plot_views(report_mild; lanes = (:l2,))
+    display(plot(view))
+end
 ```
 
 ![](figures/QuadraticStiffness_7_1.png)
+![](figures/QuadraticStiffness_7_2.png)
+![](figures/QuadraticStiffness_7_3.png)
+![](figures/QuadraticStiffness_7_4.png)
+![](figures/QuadraticStiffness_7_5.png)
+![](figures/QuadraticStiffness_7_6.png)
 
 ```julia
-prob = remake(prob_sde_stiffquadito,p=(500.0,1.0))
-
-reltols = 1.0 ./ 10.0 .^ (3:5)
-abstols = reltols#[0.0 for i in eachindex(reltols)]
-setups = [Dict(:alg=>SRIW1()),
-          Dict(:alg=>EM(),:dts=>1.0./8.0.^((1:length(reltols)) .+ 2)),
-          Dict(:alg=>SRIW1(),:dts=>1.0./8.0.^((1:length(reltols)) .+ 2),:adaptive=>false)
-          #Dict(:alg=>RKMil(),:dts=>1.0./8.0.^((1:length(reltols)) .+ 2),:adaptive=>false),
-          ]
-names = ["SRIW1","EM","SRIW1 Fixed"] #"RKMil",
-wp = WorkPrecisionSet(prob,abstols,reltols,setups;numruns=N,names=names,error_estimate=:l2,print_names=true)
-plot(wp)
+Base.Text(report_summary_markdown(report_mild))
 ```
 
-![](figures/QuadraticStiffness_8_1.png)
+# Benchmark Report: Quadratic Stiffness (50, 1)
+
+## Lane: `:l2` (`:l2`)
+
+| Algorithm | Usable points | Best error | Min time (s) | Tags |
+|:--|:--|--:|--:|:--|
+| EM | 3/3 | 0.000203 | 5.5e-05 | order_1_2, fixed_step, sde, euler_maruyama, stochasticdiffeq, nonstiff, stiff, weak, reference |
+| ImplicitEM | 3/3 | 0.000179 | 6.07e-05 | order_1_2, adaptive, sde, implicit_sde, stochasticdiffeq, stiff, reference |
+| ImplicitRKMil | 3/3 | 0.00312 | 4.1e-05 | order_1_1, adaptive, sde, implicit_sde, stochasticdiffeq, stiff, diagonal_only |
+| RKMil | 3/3 | 0.00055 | 5.69e-05 | order_1_1, adaptive, sde, milstein, stochasticdiffeq, nonstiff, stiff, diagonal_only |
+| SROCK1 | 3/3 | 9.22e-05 | 7e-05 | order_1_2, fixed_step, sde, srock, stochasticdiffeq, stiff, reference |
+| ISSEM | 3/3 | 0.000238 | 5.66e-05 | order_1_2, adaptive, sde, implicit_sde, stochasticdiffeq, stiff |
+| SKSROCK | 3/3 | 0.000145 | 6.4e-05 | order_1_2, fixed_step, sde, srock, stochasticdiffeq, stiff |
+| SROCKEM | 3/3 | 8.95e-05 | 6.41e-05 | order_1_1, fixed_step, sde, srock, stochasticdiffeq, stiff |
+| TangXiaoSROCK2 | 3/3 | 2.73e-05 | 6.59e-05 | order_1_1, fixed_step, sde, srock, stochasticdiffeq, stiff |
+| SOSRI | 3/3 | 2e-09 | 0.00108 | order_3_2, adaptive, sde, sri, stochasticdiffeq, nonstiff, recommended, reference, diagonal_only |
+| SRIW1 | 3/3 | 2.12e-06 | 0.000218 | order_3_2, adaptive, sde, sri, stochasticdiffeq, nonstiff, recommended, reference, diagonal_only |
+| LambaEM | 3/3 | 0.000211 | 6.75e-05 | order_1_2, adaptive, sde, euler_maruyama, stochasticdiffeq, nonstiff |
+| RKMilCommute | 3/3 | 0.000526 | 5.52e-05 | order_1_1, adaptive, sde, milstein, stochasticdiffeq, nonstiff |
+| SOSRI2 | 3/3 | 2.48e-09 | 0.00115 | order_3_2, adaptive, sde, sri, stochasticdiffeq, nonstiff, diagonal_only |
+| SRIW2 | 3/3 | 2.3e-08 | 0.00113 | order_3_2, adaptive, sde, sri, stochasticdiffeq, nonstiff, diagonal_only |
+| SRI | 3/3 | 1.04e-06 | 0.00129 | order_3_2, adaptive, sde, sri, stochasticdiffeq, nonstiff, diagonal_only |
+
+## Failures and Timeouts
+
+_No solver failures or timeouts recorded._
+
+## Skipped / Unavailable Candidates
+
+| Candidate | Provider | Reason |
+|:--|:--|:--|
+| RKMilGeneral | stochasticdiffeq | excluded by profile/caller |
+| EulerHeun | stochasticdiffeq | interpretation :ito skips Stratonovich specification |
+| LambaEulerHeun | stochasticdiffeq | interpretation :ito skips Stratonovich specification |
+
+
+
+
+```julia
+prob_high = remake(prob_sde_stiffquadito, p = (500.0, 1.0))
+dts_high = 1.0 ./ 8.0 .^ ((1:length(reltols)) .+ 2)
+
+profile_high = StiffSDE(
+    coverage = :comprehensive,
+    include_explicit = true,
+    outputs = (:l2,),
+    # SciMLBase 3.63.1 handles aborted RKMilGeneral trajectories without BoundsError,
+    # but DiffEqDevTools 3.13.0 _dicts_to_structarray crashes on all-empty error dicts.
+    exclude = [:rkmil_general],
+    abstols = abstols,
+    reltols = reltols,
+    dts = dts_high,
+    numruns = N,
+    numruns_error = N,
+    maxiters = Int(1e7),
+    timeout = 60.0,
+)
+report_high = autobenchmark(
+    prob_high, profile_high;
+    env = @__MODULE__,
+    best_ranking = :pareto,
+    problem_name = "Quadratic Stiffness (500, 1)",
+    verbose = SciMLLogging.None(),
+)
+for view in plot_views(report_high; lanes = (:l2,))
+    display(plot(view))
+end
+```
+
+![](figures/QuadraticStiffness_9_1.png)
+![](figures/QuadraticStiffness_9_2.png)
+![](figures/QuadraticStiffness_9_3.png)
+![](figures/QuadraticStiffness_9_4.png)
+![](figures/QuadraticStiffness_9_5.png)
+![](figures/QuadraticStiffness_9_6.png)
+
+```julia
+Base.Text(report_summary_markdown(report_high))
+```
+
+# Benchmark Report: Quadratic Stiffness (500, 1)
+
+## Lane: `:l2` (`:l2`)
+
+| Algorithm | Usable points | Best error | Min time (s) | Tags |
+|:--|:--|--:|--:|:--|
+| EM | 3/3 | 6.98e-05 | 0.000163 | order_1_2, fixed_step, sde, euler_maruyama, stochasticdiffeq, nonstiff, stiff, weak, reference |
+| ImplicitEM | 3/3 | 0.000491 | 5.73e-05 | order_1_2, adaptive, sde, implicit_sde, stochasticdiffeq, stiff, reference |
+| ImplicitRKMil | 3/3 | 0.00241 | 4.29e-05 | order_1_1, adaptive, sde, implicit_sde, stochasticdiffeq, stiff, diagonal_only |
+| RKMil | 3/3 | 0.000278 | 0.00024 | order_1_1, adaptive, sde, milstein, stochasticdiffeq, nonstiff, stiff, diagonal_only |
+| SROCK1 | 3/3 | 3.57e-05 | 0.000285 | order_1_2, fixed_step, sde, srock, stochasticdiffeq, stiff, reference |
+| ISSEM | 3/3 | 0.00037 | 5.87e-05 | order_1_2, adaptive, sde, implicit_sde, stochasticdiffeq, stiff |
+| SKSROCK | 3/3 | 4.81e-05 | 0.000289 | order_1_2, fixed_step, sde, srock, stochasticdiffeq, stiff |
+| SROCKEM | 3/3 | 3.57e-05 | 0.000298 | order_1_1, fixed_step, sde, srock, stochasticdiffeq, stiff |
+| TangXiaoSROCK2 | 3/3 | 3.16e-06 | 0.000279 | order_1_1, fixed_step, sde, srock, stochasticdiffeq, stiff |
+| SOSRI | 3/3 | 7.21e-10 | 0.0012 | order_3_2, adaptive, sde, sri, stochasticdiffeq, nonstiff, recommended, reference, diagonal_only |
+| SRIW1 | 3/3 | 1.94e-05 | 0.000444 | order_3_2, adaptive, sde, sri, stochasticdiffeq, nonstiff, recommended, reference, diagonal_only |
+| LambaEM | 3/3 | 0.000182 | 0.000247 | order_1_2, adaptive, sde, euler_maruyama, stochasticdiffeq, nonstiff |
+| RKMilCommute | 3/3 | 0.000275 | 0.000277 | order_1_1, adaptive, sde, milstein, stochasticdiffeq, nonstiff |
+| SOSRI2 | 3/3 | 1.97e-08 | 0.00139 | order_3_2, adaptive, sde, sri, stochasticdiffeq, nonstiff, diagonal_only |
+| SRIW2 | 3/3 | 6.8e-08 | 0.00134 | order_3_2, adaptive, sde, sri, stochasticdiffeq, nonstiff, diagonal_only |
+| SRI | 3/3 | 5.58e-06 | 0.00177 | order_3_2, adaptive, sde, sri, stochasticdiffeq, nonstiff, diagonal_only |
+
+## Failures and Timeouts
+
+_No solver failures or timeouts recorded._
+
+## Skipped / Unavailable Candidates
+
+| Candidate | Provider | Reason |
+|:--|:--|:--|
+| RKMilGeneral | stochasticdiffeq | excluded by profile/caller |
+| EulerHeun | stochasticdiffeq | interpretation :ito skips Stratonovich specification |
+| LambaEulerHeun | stochasticdiffeq | interpretation :ito skips Stratonovich specification |
+
+
+
 
 
 
@@ -179,9 +308,9 @@ Build Info:
   Official https://julialang.org release
 Platform Info:
   OS: Linux (x86_64-linux-gnu)
-  CPU: 10 × 12th Gen Intel(R) Core(TM) i5-12600
+  CPU: 10 × AMD Ryzen 5 9600X 6-Core Processor
   WORD_SIZE: 64
-  LLVM: libLLVM-18.1.7 (ORCJIT, alderlake)
+  LLVM: libLLVM-18.1.7 (ORCJIT, znver5)
   GC: Built with stock GC
 Threads: 10 default, 1 interactive, 10 GC (on 10 virtual cores)
 Environment:
@@ -193,26 +322,27 @@ Package Information:
 
 ```
 Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/StiffSDE/Project.toml`
-  [f3b72e0c] DiffEqDevTools v3.7.0
-  [77a26b50] DiffEqNoiseProcess v5.36.6
+  [f3b72e0c] DiffEqDevTools v3.13.0
+  [77a26b50] DiffEqNoiseProcess v5.36.7
   [b964fa9f] LaTeXStrings v1.4.1
-  [bbf590c4] OrdinaryDiffEqCore v4.22.0
+⌃ [bbf590c4] OrdinaryDiffEqCore v4.23.1
   [91a5bcdd] Plots v1.41.11
-  [c72e72a9] SDEProblemLibrary v1.2.4
-  [0bca4576] SciMLBase v3.61.1
-  [31c91b34] SciMLBenchmarks v0.2.2
-  [a6db7da4] SciMLLogging v2.1.0
+  [c72e72a9] SDEProblemLibrary v1.2.5
+⌃ [0bca4576] SciMLBase v3.63.1
+  [31c91b34] SciMLBenchmarks v0.2.3
+  [a6db7da4] SciMLLogging v2.1.1
   [10745b16] Statistics v1.11.5
   [789caeaf] StochasticDiffEq v7.2.1
   [37e2e46d] LinearAlgebra v1.12.0
   [9a3f8284] Random v1.11.0
+Info Packages marked with ⌃ have new versions available and may be upgradable.
 ```
 
 And the full manifest:
 
 ```
 Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/StiffSDE/Manifest.toml`
-  [47edcb42] ADTypes v1.25.0
+  [47edcb42] ADTypes v1.25.1
   [14f7f29c] AMD v0.5.4
   [7d9f7c33] Accessors v0.1.46
   [79e6a3ab] Adapt v4.8.1
@@ -220,7 +350,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [ec485272] ArnoldiMethod v0.4.0
   [4fba245c] ArrayInterface v7.31.0
   [b2a6c25c] BinaryHeaps v1.1.0
-  [70df07ce] BracketingNonlinearSolve v1.15.0
+⌃ [70df07ce] BracketingNonlinearSolve v1.15.1
   [35d6a980] ColorSchemes v3.32.0
   [3da002f7] ColorTypes v0.12.5
   [c3611d14] ColorVectorSpace v0.11.3
@@ -229,7 +359,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [bbf7d656] CommonSubexpressions v0.3.1
   [34da2185] Compat v4.18.1
   [a33af91c] CompositionsBase v0.1.2
-  [2569d6c7] ConcreteStructs v0.2.8
+⌃ [2569d6c7] ConcreteStructs v0.2.9
   [187b0558] ConstructionBase v1.6.1
   [d38c429a] Contour v0.6.3
   [a8cc5b0e] Crayons v4.2.0
@@ -238,30 +368,30 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [864edb3b] DataStructures v0.19.7
   [e2d170a0] DataValueInterfaces v1.0.0
   [8bb1440f] DelimitedFiles v1.9.1
-  [2b5f629d] DiffEqBase v7.23.2
-  [f3b72e0c] DiffEqDevTools v3.7.0
-  [77a26b50] DiffEqNoiseProcess v5.36.6
+  [2b5f629d] DiffEqBase v7.23.3
+  [f3b72e0c] DiffEqDevTools v3.13.0
+  [77a26b50] DiffEqNoiseProcess v5.36.7
   [163ba53b] DiffResults v1.1.0
   [b552c78f] DiffRules v1.18.1
   [a0c0ee7d] DifferentiationInterface v0.7.22
   [31c24e10] Distributions v0.25.136
 ⌅ [ffbed154] DocStringExtensions v0.9.5
   [4e289a0a] EnumX v1.0.7
-  [f151be2c] EnzymeCore v0.8.29
+  [f151be2c] EnzymeCore v0.8.30
   [e2ba6199] ExprTools v0.1.11
   [21656369] ExpressionExplorer v1.1.6
   [c87230d0] FFMPEG v0.4.6
-  [7034ab61] FastBroadcast v1.5.2
+  [7034ab61] FastBroadcast v2.0.0
   [9aa1b823] FastClosures v0.3.2
-  [a4df4552] FastPower v1.5.2
+  [a4df4552] FastPower v1.5.3
   [1a297f60] FillArrays v1.19.0
-  [64ca27bc] FindFirstFunctions v3.4.1
-  [6a86dc24] FiniteDiff v2.33.0
+  [64ca27bc] FindFirstFunctions v3.4.2
+  [6a86dc24] FiniteDiff v2.33.1
   [53c48c17] FixedPointNumbers v0.9.4
   [1fa38f19] Format v1.3.7
   [f6369f11] ForwardDiff v1.5.1
   [069b7b12] FunctionWrappers v1.1.3
-  [77dc65aa] FunctionWrappersWrappers v1.13.0
+  [77dc65aa] FunctionWrappersWrappers v1.13.1
   [46192b85] GPUArraysCore v0.2.2
   [28b8d3ca] GR v0.73.30
   [a0844989] Gamma v1.2.2
@@ -277,79 +407,79 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [1019f520] JLFzf v0.1.11
   [692b3bcd] JLLWrappers v1.8.0
 ⌅ [682c06a0] JSON v0.21.4
-  [ccbc3e58] JumpProcesses v10.2.1
-  [ba0b0d4f] Krylov v0.10.13
-  [2faa5264] LHLFactorization v2.2.3
+  [ccbc3e58] JumpProcesses v10.3.0
+⌃ [ba0b0d4f] Krylov v0.10.13
+  [2faa5264] LHLFactorization v2.6.0
   [b964fa9f] LaTeXStrings v1.4.1
 ⌅ [23fbe1c1] Latexify v0.16.18
   [21706172] LazyJLLWrappers v1.2.7
-  [87fe0de2] LineSearch v0.1.21
-  [7ed4a6bd] LinearSolve v5.21.0
+  [87fe0de2] LineSearch v0.1.22
+⌃ [7ed4a6bd] LinearSolve v5.23.0
   [2ab3a3ac] LogExpFunctions v1.0.6
   [e6f89c97] LoggingExtras v1.3.0
   [1914dd2f] MacroTools v0.5.17
-  [bb5d69b7] MaybeInplace v0.1.8
+  [bb5d69b7] MaybeInplace v0.1.9
   [442fdcdd] Measures v0.3.3
   [e1d29d7a] Missings v1.2.1
-  [46d2c3a1] MuladdMacro v0.2.7
+  [46d2c3a1] MuladdMacro v0.2.8
   [ffc61752] Mustache v1.1.0
   [77ba4419] NaNMath v1.2.0
-  [8913a72c] NonlinearSolve v4.33.0
-  [be0214bd] NonlinearSolveBase v2.56.0
-⌃ [5959db7a] NonlinearSolveFirstOrder v2.10.0
-⌃ [9a2c21bd] NonlinearSolveQuasiNewton v1.16.1
-  [26075421] NonlinearSolveSpectralMethods v1.9.0
+  [8913a72c] NonlinearSolve v4.34.0
+⌃ [be0214bd] NonlinearSolveBase v2.58.2
+⌃ [5959db7a] NonlinearSolveFirstOrder v2.11.2
+  [9a2c21bd] NonlinearSolveQuasiNewton v1.17.2
+  [26075421] NonlinearSolveSpectralMethods v1.9.1
   [bac558e1] OrderedCollections v2.0.3
-  [bbf590c4] OrdinaryDiffEqCore v4.22.0
-  [4302a76b] OrdinaryDiffEqDifferentiation v3.13.1
-⌃ [127b3ac7] OrdinaryDiffEqNonlinearSolve v2.10.0
+⌃ [bbf590c4] OrdinaryDiffEqCore v4.23.1
+⌃ [4302a76b] OrdinaryDiffEqDifferentiation v3.16.2
+⌃ [127b3ac7] OrdinaryDiffEqNonlinearSolve v2.13.0
   [90014a1f] PDMats v0.11.41
 ⌅ [69de0a69] Parsers v2.8.11
   [ccf2f8ad] PlotThemes v3.3.0
   [995b91a9] PlotUtils v1.5.1
   [91a5bcdd] Plots v1.41.11
-  [e409e4f3] PoissonRandom v0.4.15
+  [e409e4f3] PoissonRandom v0.4.16
   [2dfb63ee] PooledArrays v1.4.3
-  [d236fae5] PreallocationTools v1.7.2
+  [d236fae5] PreallocationTools v1.7.3
   [aea7be01] PrecompileTools v1.4.0
   [21216c6a] Preferences v1.6.1
   [08abe8d2] PrettyTables v3.5.1
   [43287f4e] PtrArrays v1.4.0
-  [0c0d3e7f] PureKLU v1.7.0
+  [0c0d3e7f] PureKLU v1.8.0
   [1fd47b50] QuadGK v2.11.3
   [a3311ec8] ReactantCore v0.1.28
   [3cdcf5f2] RecipesBase v1.4.0
   [01d81517] RecipesPipeline v0.6.12
-  [731186ca] RecursiveArrayTools v4.6.2
+⌃ [731186ca] RecursiveArrayTools v4.7.0
   [189a3867] Reexport v1.2.2
   [05181044] RelocatableFolders v1.0.1
   [ae029012] Requires v1.3.1
-  [ae5879a3] ResettableStacks v1.4.0
-  [9fe22ead] RespecializeParams v1.3.0
+  [ae5879a3] ResettableStacks v1.4.1
+  [9fe22ead] RespecializeParams v1.3.1
   [79098fc4] Rmath v0.9.0
-  [47965b36] RootedTrees v2.27.0
-  [f2b01f46] Roots v3.0.17
-  [7e49a35a] RuntimeGeneratedFunctions v0.5.27
-  [c72e72a9] SDEProblemLibrary v1.2.4
-  [0bca4576] SciMLBase v3.61.1
-  [31c91b34] SciMLBenchmarks v0.2.2
-  [19f34311] SciMLJacobianOperators v0.1.20
-  [a6db7da4] SciMLLogging v2.1.0
-  [c0aeaf25] SciMLOperators v1.30.5
-  [431bcebd] SciMLPublic v1.3.0
-  [53ae85a6] SciMLStructures v1.10.6
+⌃ [47965b36] RootedTrees v2.27.1
+  [f2b01f46] Roots v3.0.18
+  [7e49a35a] RuntimeGeneratedFunctions v0.5.28
+  [c72e72a9] SDEProblemLibrary v1.2.5
+⌃ [0bca4576] SciMLBase v3.63.1
+  [31c91b34] SciMLBenchmarks v0.2.3
+  [19f34311] SciMLJacobianOperators v0.1.21
+  [a6db7da4] SciMLLogging v2.1.1
+⌃ [c0aeaf25] SciMLOperators v1.30.7
+  [431bcebd] SciMLPublic v1.3.1
+  [53ae85a6] SciMLStructures v1.10.7
   [6c6a2e73] Scratch v1.3.0
   [91c51154] SentinelArrays v1.4.11
   [efcf1570] Setfield v1.2.0
   [992d4aef] Showoff v1.1.1
-  [727e6d20] SimpleNonlinearSolve v2.15.0
+⌃ [727e6d20] SimpleNonlinearSolve v2.15.1
   [699a6c99] SimpleTraits v0.9.6
   [ed01d8cd] Sobol v1.5.0
   [a2af1166] SortingAlgorithms v1.2.3
-  [a57abbd0] SparseColumnPivotedQR v2.2.0
+  [a57abbd0] SparseColumnPivotedQR v2.2.1
   [0a514795] SparseMatrixColorings v0.4.30
   [276daf66] SpecialFunctions v2.9.2
-⌅ [d9f839d0] SpecializedDeepcopy v0.2.2
+⌅ [d9f839d0] SpecializedDeepcopy v0.2.3
   [90137ffa] StaticArrays v1.9.26
   [1e83bf80] StaticArraysCore v1.4.5
   [10745b16] Statistics v1.11.5
@@ -357,21 +487,21 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [2913bbd2] StatsBase v0.34.14
   [4c63d2b9] StatsFuns v2.3.1
   [789caeaf] StochasticDiffEq v7.2.1
-  [19c5a474] StochasticDiffEqCore v2.2.7
-  [0520c28c] StochasticDiffEqHighOrder v2.2.1
-  [ebf54054] StochasticDiffEqIIF v2.1.0
-  [5080b986] StochasticDiffEqImplicit v2.3.0
+  [19c5a474] StochasticDiffEqCore v2.2.8
+  [0520c28c] StochasticDiffEqHighOrder v2.3.0
+  [ebf54054] StochasticDiffEqIIF v2.1.2
+  [5080b986] StochasticDiffEqImplicit v2.4.0
   [aefaaa88] StochasticDiffEqLeaping v2.1.2
   [90dbc90e] StochasticDiffEqLevyArea v2.1.1
-  [d15fe365] StochasticDiffEqLowOrder v2.0.7
-  [8c95a807] StochasticDiffEqMilstein v2.1.3
-  [db241ea8] StochasticDiffEqROCK v2.1.2
-  [49714585] StochasticDiffEqRODE v2.2.2
-  [af2a2fcd] StochasticDiffEqWeak v2.2.1
+  [d15fe365] StochasticDiffEqLowOrder v2.1.0
+  [8c95a807] StochasticDiffEqMilstein v2.2.0
+  [db241ea8] StochasticDiffEqROCK v2.2.0
+  [49714585] StochasticDiffEqRODE v2.2.3
+  [af2a2fcd] StochasticDiffEqWeak v2.3.1
   [69024149] StringEncodings v0.3.7
   [892a3eda] StringManipulation v0.6.1
   [09ab397b] StructArrays v0.7.5
-  [2efcf032] SymbolicIndexingInterface v0.3.57
+⌃ [2efcf032] SymbolicIndexingInterface v0.3.58
   [3783bdb8] TableTraits v1.0.1
   [bd369af6] Tables v1.14.0
   [62fd8b95] TensorCore v0.1.1
@@ -381,7 +511,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [41fe7b60] Unzip v0.2.0
   [44d3d7a6] Weave v0.10.12
   [ddb6d928] YAML v0.4.18
-  [6e34b625] Bzip2_jll v1.0.10
+  [6e34b625] Bzip2_jll v1.0.11
   [83423d85] Cairo_jll v1.18.8+1
   [ee1fde0b] Dbus_jll v1.16.2+0
   [2702e6a9] EpollShim_jll v0.0.20230411+1
@@ -394,17 +524,17 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [d2c73de3] GR_jll v0.73.30+0
 ⌅ [b0724c58] GettextRuntime_jll v0.22.4+0
   [61579ee1] Ghostscript_jll v10.8.0+0
-  [7746bdde] Glib_jll v2.90.2+0
+  [7746bdde] Glib_jll v2.90.3+0
   [3b182d85] Graphite2_jll v1.3.16+0
   [2e76f6c2] HarfBuzz_jll v100.15002.0+0
   [1d5cc7b8] IntelOpenMP_jll v2025.2.0+0
-  [aacddb02] JpegTurbo_jll v3.2.1+0
+  [aacddb02] JpegTurbo_jll v3.2.2
   [c1c5ebd0] LAME_jll v4.1.0
   [88015f11] LERC_jll v4.3.1
   [1d63c593] LLVMOpenMP_jll v23.1.1+0
 ⌅ [e9f186c6] Libffi_jll v3.4.7+0
   [7e76a0d4] Libglvnd_jll v1.7.2+0
-  [94ce4f54] Libiconv_jll v1.18.1
+  [94ce4f54] Libiconv_jll v1.18.2
   [4b2f31a3] Libmount_jll v2.42.4+0
   [89763e89] Libtiff_jll v4.7.3+0
   [38a345b3] Libuuid_jll v2.42.4+0

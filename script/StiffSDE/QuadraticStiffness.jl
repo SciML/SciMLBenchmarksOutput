@@ -1,69 +1,110 @@
+
 using SDEProblemLibrary, StochasticDiffEq, DiffEqDevTools
+using SciMLLogging
 import SDEProblemLibrary: prob_sde_stiffquadito
 using Plots; gr()
 const N = 10
 
 
-prob = remake(prob_sde_stiffquadito, p = (50.0, 1.0))
-sol = solve(prob, SRIW1())
+prob = remake(prob_sde_stiffquadito,p=(50.0,1.0))
+sol = solve(prob,SRIW1())
 plot(sol)
 
 
-prob = remake(prob_sde_stiffquadito, p = (500.0, 1.0))
-sol = solve(prob, SRIW1())
+prob = remake(prob_sde_stiffquadito,p=(500.0,1.0))
+sol = solve(prob,SRIW1())
 plot(sol)
 
 
-prob = remake(prob_sde_stiffquadito, p = (50.0, 1.0))
-@time sol = solve(prob, SRIW1())
-@time sol = solve(prob, SRIW1(), adaptive = false, dt = 0.01)
-@time sol = solve(prob, ImplicitRKMil(), dt = 0.005)
-@time sol = solve(prob, EM(), dt = 0.01);
+prob = remake(prob_sde_stiffquadito,p=(50.0,1.0))
+@time sol = solve(prob,SRIW1())
+@time sol = solve(prob,SRIW1(),adaptive=false,dt=0.01)
+@time sol = solve(prob,ImplicitRKMil(),dt=0.005)
+@time sol = solve(prob,EM(),dt=0.01);
 
 
-prob = remake(prob_sde_stiffquadito, p = (500.0, 1.0))
-@time sol = solve(prob, SRIW1())
-@time sol = solve(prob, SRIW1(), adaptive = false, dt = 0.002)
-@time sol = solve(prob, ImplicitRKMil(), dt = 0.001)
-@time sol = solve(prob, EM(), dt = 0.002);
+prob = remake(prob_sde_stiffquadito,p=(500.0,1.0))
+@time sol = solve(prob,SRIW1())
+@time sol = solve(prob,SRIW1(),adaptive=false,dt=0.002)
+@time sol = solve(prob,ImplicitRKMil(),dt=0.001)
+@time sol = solve(prob,EM(),dt=0.002);
 
 
-prob = remake(prob_sde_stiffquadito, p = (5000.0, 70.0))
-@time sol = solve(prob, SRIW1(), dt = 0.0001)
-@time sol = solve(prob, SRIW1(), adaptive = false, dt = 0.00001)
-@time sol = solve(prob, ImplicitRKMil(), dt = 0.00001)
-@time sol = solve(prob, EM(), dt = 0.00001);
+prob = remake(prob_sde_stiffquadito,p=(5000.0,70.0))
+@time sol = solve(prob,SRIW1(),dt=0.0001)
+@time sol = solve(prob,SRIW1(),adaptive=false,dt=0.00001)
+@time sol = solve(prob,ImplicitRKMil(),dt=0.00001)
+@time sol = solve(prob,EM(),dt=0.00001);
 
 
-prob = remake(prob_sde_stiffquadito, p = (50.0, 1.0))
-
+prob_mild = remake(prob_sde_stiffquadito, p = (50.0, 1.0))
 reltols = 1.0 ./ 10.0 .^ (3:5)
-abstols = reltols #[0.0 for i in eachindex(reltols)]
-setups = [
-    Dict(:alg => SRIW1()),
-    Dict(:alg => EM(), :dts => 1.0 ./ 8.0 .^ ((1:length(reltols)) .+ 1)),
-    Dict(:alg => SRIW1(), :dts => 1.0 ./ 8.0 .^ ((1:length(reltols)) .+ 1), :adaptive => false),
-    #Dict(:alg=>RKMil(),:dts=>1.0./8.0.^((1:length(reltols)) .+ 1),:adaptive=>false),
-]
-names = ["SRIW1", "EM", "SRIW1 Fixed"] #"RKMil",
-wp = WorkPrecisionSet(prob, abstols, reltols, setups; numruns = N, names = names, error_estimate = :l2)
-plot(wp)
+abstols = reltols
+dts_mild = 1.0 ./ 8.0 .^ ((1:length(reltols)) .+ 1)
+
+profile_mild = StiffSDE(
+    coverage = :comprehensive,
+    include_explicit = true,
+    outputs = (:l2,),
+    # SciMLBase 3.63.1 handles aborted RKMilGeneral trajectories without BoundsError,
+    # but DiffEqDevTools 3.13.0 _dicts_to_structarray crashes on all-empty error dicts.
+    exclude = [:rkmil_general],
+    abstols = abstols,
+    reltols = reltols,
+    dts = dts_mild,
+    numruns = N,
+    numruns_error = N,
+    maxiters = Int(1e7),
+    timeout = 60.0,
+)
+report_mild = autobenchmark(
+    prob_mild, profile_mild;
+    env = @__MODULE__,
+    best_ranking = :pareto,
+    problem_name = "Quadratic Stiffness (50, 1)",
+    verbose = SciMLLogging.None(),
+)
+for view in plot_views(report_mild; lanes = (:l2,))
+    display(plot(view))
+end
 
 
-prob = remake(prob_sde_stiffquadito, p = (500.0, 1.0))
+Base.Text(report_summary_markdown(report_mild))
 
-reltols = 1.0 ./ 10.0 .^ (3:5)
-abstols = reltols #[0.0 for i in eachindex(reltols)]
-setups = [
-    Dict(:alg => SRIW1()),
-    Dict(:alg => EM(), :dts => 1.0 ./ 8.0 .^ ((1:length(reltols)) .+ 2)),
-    Dict(:alg => SRIW1(), :dts => 1.0 ./ 8.0 .^ ((1:length(reltols)) .+ 2), :adaptive => false),
-    #Dict(:alg=>RKMil(),:dts=>1.0./8.0.^((1:length(reltols)) .+ 2),:adaptive=>false),
-]
-names = ["SRIW1", "EM", "SRIW1 Fixed"] #"RKMil",
-wp = WorkPrecisionSet(prob, abstols, reltols, setups; numruns = N, names = names, error_estimate = :l2, print_names = true)
-plot(wp)
+
+prob_high = remake(prob_sde_stiffquadito, p = (500.0, 1.0))
+dts_high = 1.0 ./ 8.0 .^ ((1:length(reltols)) .+ 2)
+
+profile_high = StiffSDE(
+    coverage = :comprehensive,
+    include_explicit = true,
+    outputs = (:l2,),
+    # SciMLBase 3.63.1 handles aborted RKMilGeneral trajectories without BoundsError,
+    # but DiffEqDevTools 3.13.0 _dicts_to_structarray crashes on all-empty error dicts.
+    exclude = [:rkmil_general],
+    abstols = abstols,
+    reltols = reltols,
+    dts = dts_high,
+    numruns = N,
+    numruns_error = N,
+    maxiters = Int(1e7),
+    timeout = 60.0,
+)
+report_high = autobenchmark(
+    prob_high, profile_high;
+    env = @__MODULE__,
+    best_ranking = :pareto,
+    problem_name = "Quadratic Stiffness (500, 1)",
+    verbose = SciMLLogging.None(),
+)
+for view in plot_views(report_high; lanes = (:l2,))
+    display(plot(view))
+end
+
+
+Base.Text(report_summary_markdown(report_high))
 
 
 using SciMLBenchmarks
-SciMLBenchmarks.bench_footer(WEAVE_ARGS[:folder], WEAVE_ARGS[:file])
+SciMLBenchmarks.bench_footer(WEAVE_ARGS[:folder],WEAVE_ARGS[:file])
+
