@@ -1,6 +1,7 @@
+
 using NonlinearSolve, LinearAlgebra, SparseArrays, DiffEqDevTools,
-    CairoMakie, Symbolics, BenchmarkTools, PolyesterForwardDiff, LinearSolve, Sundials,
-    Enzyme, SparseConnectivityTracer, DifferentiationInterface, SparseMatrixColorings
+      CairoMakie, Symbolics, BenchmarkTools, PolyesterForwardDiff, LinearSolve, Sundials,
+      Enzyme, SparseConnectivityTracer, DifferentiationInterface, SparseMatrixColorings
 import NLsolve, MINPACK, PETSc, RecursiveFactorization
 
 const RUS = RadiusUpdateSchemes;
@@ -50,7 +51,7 @@ function get_ordering(x::AbstractMatrix)
 end
 
 
-brusselator_f(x, y) = (((x - 3 // 10)^2 + (y - 6 // 10)^2) ≤ 0.01) * 5
+brusselator_f(x, y) = (((x - 3 // 10) ^ 2 + (y - 6 // 10) ^ 2) ≤ 0.01) * 5
 
 limit(a, N) = ifelse(a == N + 1, 1, ifelse(a == 0, N, a))
 
@@ -71,7 +72,7 @@ function generate_brusselator_problem(N::Int; sparsity = nothing, kwargs...)
 
     function brusselator_2d_loop(du_, u_, p)
         A, B, α, δx = p
-        α = α / δx^2
+        α = α / δx ^ 2
 
         du = reshape(du_, N, N, 2)
         u = reshape(u_, N, N, 2)
@@ -82,18 +83,14 @@ function generate_brusselator_problem(N::Int; sparsity = nothing, kwargs...)
             ip1, im1 = limit(i + 1, N), limit(i - 1, N)
             jp1, jm1 = limit(j + 1, N), limit(j - 1, N)
 
-            du[i, j, 1] = α * (
-                u[im1, j, 1] + u[ip1, j, 1] + u[i, jp1, 1] + u[i, jm1, 1] -
-                    4u[i, j, 1]
-            ) +
-                B + u[i, j, 1]^2 * u[i, j, 2] - (A + 1) * u[i, j, 1] +
-                brusselator_f(x, y)
+            du[i, j, 1] = α * (u[im1, j, 1] + u[ip1, j, 1] + u[i, jp1, 1] + u[i, jm1, 1] -
+                           4u[i, j, 1]) +
+                          B + u[i, j, 1] ^ 2 * u[i, j, 2] - (A + 1) * u[i, j, 1] +
+                          brusselator_f(x, y)
 
-            du[i, j, 2] = α * (
-                u[im1, j, 2] + u[ip1, j, 2] + u[i, jp1, 2] + u[i, jm1, 2] -
-                    4u[i, j, 2]
-            ) +
-                A * u[i, j, 1] - u[i, j, 1]^2 * u[i, j, 2]
+            du[i, j, 2] = α * (u[im1, j, 2] + u[ip1, j, 2] + u[i, jp1, 2] + u[i, jm1, 2] -
+                           4u[i, j, 2]) +
+                          A * u[i, j, 1] - u[i, j, 1] ^ 2 * u[i, j, 2]
         end
         return nothing
     end
@@ -120,13 +117,11 @@ function algebraicmultigrid_jacobi(W, p = nothing)
     Dinv = 1.0 ./ diag(A)  # PETSc-style Jacobi: inverse of diagonal
     smoother = AlgebraicMultigrid.Jacobi(Dinv)
 
-    Pl = aspreconditioner(
-        AlgebraicMultigrid.ruge_stuben(
-            A,
-            presmoother = smoother,
-            postsmoother = smoother
-        )
-    )
+    Pl = aspreconditioner(AlgebraicMultigrid.ruge_stuben(
+        A,
+        presmoother = smoother,
+        postsmoother = smoother
+    ))
     return Pl, LinearAlgebra.I
 end
 
@@ -134,115 +129,67 @@ Ns = 2 .^ (2:7)
 krylov_dim = 1000
 
 solvers_scaling_jacobian_free = [
-    (;
-        pkg = :nonlinearsolve, name = "Newton Krylov",
-        alg = NewtonRaphson(; linsolve = KrylovJL_GMRES()),
-    ),
-    (;
-        pkg = :nonlinearsolve,
+    (; pkg = :nonlinearsolve, name = "Newton Krylov",
+        alg = NewtonRaphson(; linsolve = KrylovJL_GMRES())),
+    (; pkg = :nonlinearsolve,
         name = "Newton Krylov (ILU)",
-        alg = NewtonRaphson(; linsolve = KrylovJL_GMRES(; precs = incompletelu), concrete_jac = true),
-    ),
-    (;
-        pkg = :nonlinearsolve,
+        alg = NewtonRaphson(; linsolve = KrylovJL_GMRES(; precs = incompletelu), concrete_jac = true)),
+    (; pkg = :nonlinearsolve,
         name = "Newton Krylov (AMG)",
-        alg = NewtonRaphson(; linsolve = KrylovJL_GMRES(; precs = algebraicmultigrid), concrete_jac = true),
-    ),
-    (;
-        pkg = :nonlinearsolve,
+        alg = NewtonRaphson(; linsolve = KrylovJL_GMRES(; precs = algebraicmultigrid), concrete_jac = true)),
+    (; pkg = :nonlinearsolve,
         name = "Newton Krylov (AMG Jacobi)",
         alg = NewtonRaphson(;
             linsolve = KrylovJL_GMRES(; precs = algebraicmultigrid_jacobi),
-            concrete_jac = true
-        ),
-    ), (;
-        pkg = :nonlinearsolve, name = "TR Krylov",
-        alg = TrustRegion(; linsolve = KrylovJL_GMRES()),
-    ),
-    (;
-        pkg = :nonlinearsolve,
+            concrete_jac = true)), (; pkg = :nonlinearsolve, name = "TR Krylov",
+        alg = TrustRegion(; linsolve = KrylovJL_GMRES())),
+    (; pkg = :nonlinearsolve,
         name = "TR Krylov (ILU)",
-        alg = TrustRegion(; linsolve = KrylovJL_GMRES(; precs = incompletelu), concrete_jac = true),
-    ),
-    (;
-        pkg = :nonlinearsolve,
+        alg = TrustRegion(; linsolve = KrylovJL_GMRES(; precs = incompletelu), concrete_jac = true)),
+    (; pkg = :nonlinearsolve,
         name = "TR Krylov (AMG)",
-        alg = TrustRegion(; linsolve = KrylovJL_GMRES(; precs = algebraicmultigrid), concrete_jac = true),
-    ),
-    (;
-        pkg = :nonlinearsolve,
+        alg = TrustRegion(; linsolve = KrylovJL_GMRES(; precs = algebraicmultigrid), concrete_jac = true)),
+    (; pkg = :nonlinearsolve,
         name = "TR Krylov (AMG Jacobi)",
         alg = TrustRegion(;
-            linsolve = KrylovJL_GMRES(; precs = algebraicmultigrid_jacobi), concrete_jac = true
-        ),
-    ), (;
+            linsolve = KrylovJL_GMRES(; precs = algebraicmultigrid_jacobi), concrete_jac = true)), (;
         pkg = :wrapper, name = "Newton Krylov [Sundials]",
-        alg = KINSOL(; linear_solver = :GMRES, maxsetupcalls = 1, krylov_dim),
-    ),
-    (;
-        pkg = :wrapper,
+        alg = KINSOL(; linear_solver = :GMRES, maxsetupcalls = 1, krylov_dim)),
+    (; pkg = :wrapper,
         name = "Newton Krylov [PETSc]",
-        alg = PETScSNES(;
-            snes_type = "newtonls", snes_linesearch_type = "basic",
-            ksp_type = "gmres", snes_mf = true, ksp_gmres_restart = krylov_dim
-        ),
-    ),
-    (;
-        pkg = :wrapper,
+        alg = PETScSNES(; snes_type = "newtonls", snes_linesearch_type = "basic",
+            ksp_type = "gmres", snes_mf = true, ksp_gmres_restart = krylov_dim)),
+    (; pkg = :wrapper,
         name = "Newton Krylov (ILU) [PETSc]",
-        alg = PETScSNES(;
-            snes_type = "newtonls", snes_linesearch_type = "basic",
+        alg = PETScSNES(; snes_type = "newtonls", snes_linesearch_type = "basic",
             ksp_type = "gmres", pc_type = "ilu", ksp_gmres_restart = krylov_dim,
-            pc_factor_levels = 0, pc_factor_drop_tolerance = 50.0
-        ),
-    ),
-    (;
-        pkg = :wrapper,
+            pc_factor_levels = 0, pc_factor_drop_tolerance = 50.0)),
+    (; pkg = :wrapper,
         name = "Newton Krylov (AMG) [PETSc]",
-        alg = PETScSNES(;
-            snes_type = "newtonls", snes_linesearch_type = "basic",
-            ksp_type = "gmres", pc_type = "gamg", ksp_gmres_restart = krylov_dim
-        ),
-    ),
-    (;
-        pkg = :wrapper,
+        alg = PETScSNES(; snes_type = "newtonls", snes_linesearch_type = "basic",
+            ksp_type = "gmres", pc_type = "gamg", ksp_gmres_restart = krylov_dim)),
+    (; pkg = :wrapper,
         name = "Newton Krylov (AMG Jacobi) [PETSc]",
-        alg = PETScSNES(;
-            snes_type = "newtonls", snes_linesearch_type = "basic",
+        alg = PETScSNES(; snes_type = "newtonls", snes_linesearch_type = "basic",
             ksp_type = "gmres", pc_type = "gamg", mg_levels_ksp_type = "richardson",
-            mg_levels_pc_type = "jacobi", ksp_gmres_restart = krylov_dim
-        ),
-    ), (;
+            mg_levels_pc_type = "jacobi", ksp_gmres_restart = krylov_dim)), (;
         pkg = :wrapper,
         name = "TR Krylov (Not Matrix Free) [PETSc]",
-        alg = PETScSNES(; snes_type = "newtontr", ksp_type = "gmres", ksp_gmres_restart = krylov_dim),
-    ),
-    (;
-        pkg = :wrapper,
+        alg = PETScSNES(; snes_type = "newtontr", ksp_type = "gmres", ksp_gmres_restart = krylov_dim)),
+    (; pkg = :wrapper,
         name = "TR Krylov (ILU) [PETSc]",
-        alg = PETScSNES(;
-            snes_type = "newtontr", ksp_type = "gmres",
+        alg = PETScSNES(; snes_type = "newtontr", ksp_type = "gmres",
             pc_type = "ilu", ksp_gmres_restart = krylov_dim,
-            pc_factor_levels = 0, pc_factor_drop_tolerance = 50.0
-        ),
-    ),
-    (;
-        pkg = :wrapper,
+            pc_factor_levels = 0, pc_factor_drop_tolerance = 50.0)),
+    (; pkg = :wrapper,
         name = "TR Krylov (AMG) [PETSc]",
-        alg = PETScSNES(;
-            snes_type = "newtontr", ksp_type = "gmres",
-            pc_type = "gamg", ksp_gmres_restart = krylov_dim
-        ),
-    ),
-    (;
-        pkg = :wrapper,
+        alg = PETScSNES(; snes_type = "newtontr", ksp_type = "gmres",
+            pc_type = "gamg", ksp_gmres_restart = krylov_dim)),
+    (; pkg = :wrapper,
         name = "TR Krylov (AMG Jacobi) [PETSc]",
-        alg = PETScSNES(;
-            snes_type = "newtontr", ksp_type = "gmres",
+        alg = PETScSNES(; snes_type = "newtontr", ksp_type = "gmres",
             pc_type = "gamg", mg_levels_ksp_type = "richardson",
-            mg_levels_pc_type = "jacobi", ksp_gmres_restart = krylov_dim
-        ),
-    ),
+            mg_levels_pc_type = "jacobi", ksp_gmres_restart = krylov_dim))
 ]
 
 gc_disabled = false
@@ -268,26 +215,22 @@ for (j, solver) in enumerate(solvers_scaling_jacobian_free)
         else
             function benchmark_function()
                 termination_condition = (alg isa PETScSNES || alg isa KINSOL) ?
-                    nothing :
-                    AbsNormTerminationMode(Base.Fix1(maximum, abs))
+                                        nothing :
+                                        AbsNormTerminationMode(Base.Fix1(maximum, abs))
                 # PETSc doesn't converge properly
-                tol = alg isa PETScSNES ? 1.0e-6 : 1.0e-4
-                sol = solve(
-                    prob, alg; abstol = tol, reltol = tol,
-                    linsolve_kwargs = (; abstol = 1.0e-8, reltol = 1.0e-8),
-                    termination_condition
-                )
-                if SciMLBase.successful_retcode(sol) || norm(sol.resid, Inf) ≤ 1.0e-4
-                    runtimes_scaling[j, i] = @belapsed solve(
-                        $prob, $alg;
+                tol = alg isa PETScSNES ? 1e-6 : 1e-4
+                sol = solve(prob, alg; abstol = tol, reltol = tol,
+                    linsolve_kwargs = (; abstol = 1e-8, reltol = 1e-8),
+                    termination_condition)
+                if SciMLBase.successful_retcode(sol) || norm(sol.resid, Inf) ≤ 1e-4
+                    runtimes_scaling[j, i] = @belapsed solve($prob, $alg;
                         abstol = $tol, reltol = $tol,
-                        linsolve_kwargs = (; abstol = 1.0e-8, reltol = 1.0e-8),
-                        termination_condition = $termination_condition
-                    )
+                        linsolve_kwargs = (; abstol = 1e-8, reltol = 1e-8),
+                        termination_condition = $termination_condition)
                 else
                     runtimes_scaling[j, i] = NaN
                 end
-                return @info "$(name): $(runtimes_scaling[j, i]) | $(norm(sol.resid, Inf)) | $(sol.retcode)"
+                @info "$(name): $(runtimes_scaling[j, i]) | $(norm(sol.resid, Inf)) | $(sol.retcode)"
             end
 
             timeout(benchmark_function, 600)
@@ -336,12 +279,10 @@ fig = begin
     with_theme(theme) do
         fig = Figure(; size = (WIDTH, HEIGHT))
 
-        ax = Axis(
-            fig[1, 1:2], ylabel = L"Time ($s$)", xlabel = L"Problem Size ($N$)",
+        ax = Axis(fig[1, 1:2], ylabel = L"Time ($s$)", xlabel = L"Problem Size ($N$)",
             xscale = log2, yscale = log2, xlabelsize = 22, ylabelsize = 22,
             xticklabelsize = 20, yticklabelsize = 20, xtickwidth = STROKEWIDTH,
-            ytickwidth = STROKEWIDTH, spinewidth = STROKEWIDTH
-        )
+            ytickwidth = STROKEWIDTH, spinewidth = STROKEWIDTH)
 
         idxs = get_ordering(runtimes_scaling)
 
@@ -349,50 +290,40 @@ fig = begin
         for (i, solver) in zip(idxs, solvers_scaling_jacobian_free[idxs])
             all(isnan, runtimes_scaling[i, :]) && continue
             precon = occursin("AMG Jacobi", solver.name) ? :amg_jacobi :
-                occursin("AMG", solver.name) ? :amg :
-                occursin("ILU", solver.name) ? :ilu : :none
+                     occursin("AMG", solver.name) ? :amg :
+                     occursin("ILU", solver.name) ? :ilu : :none
             linestyle = LINESTYLES[precon]
-            l = lines!(
-                Ns_, runtimes_scaling[i, :]; linewidth = 5, color = colors[i],
-                linestyle
-            )
-            sc = scatter!(
-                Ns_, runtimes_scaling[i, :]; markersize = 16, strokewidth = 2,
-                color = colors[i]
-            )
+            l = lines!(Ns_, runtimes_scaling[i, :]; linewidth = 5, color = colors[i],
+                linestyle)
+            sc = scatter!(Ns_, runtimes_scaling[i, :]; markersize = 16, strokewidth = 2,
+                color = colors[i])
             push!(ls, l)
             push!(scs, sc)
             push!(labels, solver.name)
         end
 
-        axislegend(
-            ax, [[l, sc] for (l, sc) in zip(ls, scs)], labels,
+        axislegend(ax, [[l, sc] for (l, sc) in zip(ls, scs)], labels,
             "Successful Solvers";
             framevisible = true, framewidth = STROKEWIDTH, orientation = :vertical,
             titlesize = 20, labelsize = 16, position = :lt, nbanks = 2,
-            tellheight = true, tellwidth = false, patchsize = (40.0f0, 20.0f0)
-        )
+            tellheight = true, tellwidth = false, patchsize = (40.0f0, 20.0f0))
 
-        axislegend(
-            ax,
+        axislegend(ax,
             [
                 LineElement(; linestyle = :solid, linewidth = 5),
                 LineElement(; linestyle = :dot, linewidth = 5),
                 LineElement(; linestyle = :dash, linewidth = 5),
-                LineElement(; linestyle = :dashdot, linewidth = 5),
+                LineElement(; linestyle = :dashdot, linewidth = 5)
             ],
             ["No Preconditioning", "AMG", "AMG Jacobi", "Incomplete LU"],
             "Preconditioning"; framevisible = true, framewidth = STROKEWIDTH,
             orientation = :vertical, titlesize = 20, labelsize = 16,
             tellheight = true, tellwidth = true, patchsize = (40.0f0, 20.0f0),
-            position = :rb
-        )
+            position = :rb)
 
-        fig[0, :] = Label(
-            fig,
+        fig[0, :] = Label(fig,
             "Brusselator 2D: Scaling of Jacobian-Free Nonlinear Solvers with Problem Size",
-            fontsize = 24, tellwidth = false, font = :bold
-        )
+            fontsize = 24, tellwidth = false, font = :bold)
 
         return fig
     end
@@ -404,3 +335,4 @@ save("brusselator_krylov_methods_scaling.svg", fig)
 
 using SciMLBenchmarks
 SciMLBenchmarks.bench_footer(WEAVE_ARGS[:folder], WEAVE_ARGS[:file])
+
