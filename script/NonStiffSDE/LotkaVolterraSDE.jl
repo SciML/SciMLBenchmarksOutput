@@ -1,92 +1,115 @@
+
 using StochasticDiffEq, DiffEqDevTools, ParameterizedFunctions
 using SciMLLogging
-using Plots;
+using Plots
 gr()
 const N = 100
 
 f = @ode_def LotkaVolterraTest begin
-    dx = a * x - b * x * y
-    dy = -c * y + d * x * y
+    dx = a*x - b*x*y
+    dy = -c*y + d*x*y
 end a b c d
 
 p = [1.5, 1.0, 3.0, 1.0]
 
 function g(du, u, p, t)
-    return du .= 0.1u
+    du .= 0.1u
 end
 u0 = [1.0; 1.0]
 tspan = (0.0, 10.0)
 prob = SDEProblem(f, g, u0, tspan, p);
 
 
-sol = solve(prob, SRIW1(), abstol = 1.0e-4, reltol = 1.0e-4)
+sol = solve(prob, SRIW1(), abstol = 1e-4, reltol = 1e-4)
 plot(sol)
 
 
 reltols = 1.0 ./ 4.0 .^ (2:4)
-abstols = reltols #[0.0 for i in eachindex(reltols)]
-setups = [
-    Dict(:alg => SRIW1())
-    Dict(:alg => EM(), :dts => 1.0 ./ 12.0 .^ ((1:length(reltols)) .+ 1.5))
-    Dict(:alg => RKMil(), :dts => 1.0 ./ 12.0 .^ ((1:length(reltols)) .+ 1.5), :adaptive => false)
-    Dict(:alg => SRIW1(), :dts => 1.0 ./ 4.0 .^ ((1:length(reltols)) .+ 5), :adaptive => false)
-    Dict(:alg => SRIW2())
-    Dict(:alg => SOSRI())
-    Dict(:alg => SOSRI2())
-]
+abstols = reltols
+dts = 1.0 ./ 12.0 .^ ((1:length(reltols)) .+ 1.5)
 test_dt = 1 / 10^2
-appxsol_setup = Dict(:alg => SRIW1(), :abstol => 1.0e-4, :reltol => 1.0e-4)
-wp = WorkPrecisionSet(
-    prob, abstols, reltols, setups, test_dt;
-    maxiters = 1.0e7,
-    verbose = SciMLLogging.None(), save_everystep = false,
+appxsol_setup = Dict(:alg => SRIW1(), :abstol => 1e-4, :reltol => 1e-4)
+
+profile_strong = NonstiffSDE(
+    coverage = :comprehensive,
+    error_mode = :strong,
+    abstols = abstols,
+    reltols = reltols,
+    dts = dts,
+    test_dt = test_dt,
+    appxsol_setup = appxsol_setup,
+    numruns = 20,
+    numruns_error = N,
     parallel_type = :threads,
-    appxsol_setup = appxsol_setup,
-    numruns_error = N, error_estimate = :final
+    maxiters = Int(1e6),
+    timeout = 60.0,
 )
-plot(wp)
+report_strong = autobenchmark(
+    prob, profile_strong;
+    env = @__MODULE__,
+    best_ranking = :pareto,
+    problem_name = "Lotka-Volterra SDE (Strong)",
+    verbose = SciMLLogging.None(),
+)
+for view in plot_views(report_strong; lanes = (:strong,))
+    display(plot(view))
+end
 
 
-reltols = 1.0 ./ 4.0 .^ (2:4)
-abstols = reltols #[0.0 for i in eachindex(reltols)]
-setups = [
-    Dict(:alg => SRIW1())
-    Dict(:alg => EM(), :dts => 1.0 ./ 12.0 .^ ((1:length(reltols)) .+ 1.5))
-    Dict(:alg => RKMil(), :dts => 1.0 ./ 12.0 .^ ((1:length(reltols)) .+ 1.5), :adaptive => false)
-    Dict(:alg => SRIW1(), :dts => 1.0 ./ 4.0 .^ ((1:length(reltols)) .+ 5), :adaptive => false)
-    Dict(:alg => SRIW2())
-    Dict(:alg => SOSRI())
-    Dict(:alg => SOSRI2())
-]
-test_dt = 1.0e-2
-appxsol_setup = Dict(:alg => SRIW1(), :abstol => 1.0e-4, :reltol => 1.0e-4)
-wp = WorkPrecisionSet(
-    prob, abstols, reltols, setups, test_dt;
-    maxiters = 1.0e7,
-    verbose = SciMLLogging.None(), save_everystep = false,
+Base.Text(report_summary_markdown(report_strong))
+
+
+profile_weak = NonstiffSDE(
+    coverage = :comprehensive,
+    error_mode = :weak,
+    # PL1WM hits Unstable (NaN/Inf) and RI5 hits MaxIters (saving full trajectories
+    # until exhausting memory) on this nonlinear problem.
+    exclude = [:pl1wm, :ri5],
+    abstols = abstols,
+    reltols = reltols,
+    dts = dts,
+    test_dt = 1e-2,
+    appxsol_setup = appxsol_setup,
+    numruns = 20,
+    numruns_error = N,
     parallel_type = :none,
+    maxiters = Int(1e6),
+    timeout = 60.0,
+)
+report_weak = autobenchmark(
+    prob, profile_weak;
+    env = @__MODULE__,
+    best_ranking = :pareto,
+    problem_name = "Lotka-Volterra SDE (Weak)",
+    verbose = SciMLLogging.None(),
+)
+for view in plot_views(report_weak; lanes = (:weak,))
+    display(plot(view; legend = :topleft))
+end
+
+
+Base.Text(report_summary_markdown(report_weak))
+
+
+sample_size = Int[10; 1e2; 1e3]
+se = get_sample_errors(prob, Dict(:alg => SOSRI()), 1e-2, numruns = sample_size,
     appxsol_setup = appxsol_setup,
-    numruns_error = N, error_estimate = :weak_final
-)
-plot(wp; legend = :topleft)
+    save_everystep = false, parallel_type = :threads,
+    sample_error_runs = 100_000, solution_runs = 20)
 
 
-sample_size = Int[10; 1.0e2; 1.0e3]
-se = get_sample_errors(
-    prob, setups[6], test_dt, numruns = sample_size,
-    appxsol_setup = appxsol_setup,
-    sample_error_runs = 100_000, solution_runs = 20
-)
-
-
-plot(wp; legend = :topleft)
-times = [wp[i].times for i in 1:length(wp)]
-times = [minimum(minimum(t) for t in times), maximum(maximum(t) for t in times)]
-plot!(
-    [se[end]; se[end]], times, color = :orange,
-    linestyle = :dash, label = "Sample Error: 1000", lw = 3
-)
+for view in plot_views(report_weak; lanes = (:weak,))
+    p_weak = plot(view; legend = :topleft)
+    wp_set = last(view)
+    finite_times = [t for wp in wp_set.wps for t in wp.times if isfinite(t) && t > 0]
+    if !isempty(finite_times) && isfinite(se[end]) && se[end] > 0
+        plot!(p_weak, [se[end]; se[end]], [minimum(finite_times), maximum(finite_times)],
+            color = :orange, linestyle = :dash, label = "Sample Error: 1000", lw = 3)
+    end
+    display(p_weak)
+end
 
 
 using SciMLBenchmarks
 SciMLBenchmarks.bench_footer(WEAVE_ARGS[:folder], WEAVE_ARGS[:file])
+
