@@ -1,106 +1,80 @@
+
 using StochasticDiffEq, SDEProblemLibrary, Random
 import OrdinaryDiffEqCore: PIController
-prob = SDEProblemLibrary.oval2ModelExample(largeFluctuations = true, useBigs = false)
+prob = SDEProblemLibrary.oval2ModelExample(largeFluctuations=true,useBigs=false)
 
 
 Random.seed!(250)
-prob = remake(prob, tspan = (0.0, 500.0))
-sol = solve(
-    prob, SOSRI(), dt = (1 / 2)^(18), progress = true,
-    saveat = 0.1, abstol = 1.0e-5, reltol = 1.0e-3, maxiters = 1.0e7, force_dtmin = true,
-    controller = PIController(SOSRI(); qmax = 1.125)
-);
+prob = remake(prob,tspan = (0.0,500.0))
+sol = solve(prob,SOSRI(),dt=(1/2)^(18),progress=true,
+          saveat=0.1,abstol=1e-5,reltol=1e-3,maxiters=1e7,force_dtmin=true,
+          controller=PIController(SOSRI(); qmax=1.125));
 Random.seed!(250)
-prob = remake(prob, tspan = (0.0, 500.0))
-@time sol = solve(
-    prob, SOSRI(), dt = (1 / 2)^(18), progress = true,
-    saveat = 0.1, abstol = 1.0e-5, reltol = 1.0e-3, maxiters = 1.0e7, force_dtmin = true,
-    controller = PIController(SOSRI(); qmax = 1.125)
-);
+prob = remake(prob,tspan = (0.0,500.0))
+@time sol = solve(prob,SOSRI(),dt=(1/2)^(18),progress=true,
+    saveat=0.1,abstol=1e-5,reltol=1e-3,maxiters=1e7,force_dtmin=true,
+    controller=PIController(SOSRI(); qmax=1.125));
 
 
 println(maximum(@view sol[2, :]))
 using Plots; gr()
 lw = 2
 lw2 = 3
-p1 = plot(
-    sol, idxs = (0, 16),
-    title = "(A) Timeseries of Ecad Concentration", xguide = "Time (s)",
-    yguide = "Concentration", guidefont = font(16), tickfont = font(16),
-    linewidth = lw, leg = false
-)
+p1 = plot(sol,idxs=(0,16),
+          title="(A) Timeseries of Ecad Concentration",xguide="Time (s)",
+          yguide="Concentration",guidefont=font(16),tickfont=font(16),
+          linewidth=lw,leg=false)
 
 
-p2 = plot(
-    sol, idxs = (0, 17),
-    title = "(B) Timeseries of Vim Concentration", xguide = "Time (s)",
-    yguide = "Concentration", guidefont = font(16),
-    tickfont = font(16), linewidth = lw, leg = false
-)
+p2 = plot(sol,idxs=(0,17),
+          title="(B) Timeseries of Vim Concentration",xguide="Time (s)",
+          yguide="Concentration",guidefont=font(16),
+          tickfont=font(16),linewidth=lw,leg=false)
 
 
-prob = remake(prob, tspan = (0.0, 1.0))
+prob = remake(prob,tspan = (0.0,1.0))
 ## Little Run
-sol = solve(
-    prob, EM(), dt = (1 / 2)^(20),
-    progress = true, saveat = 0.1
-)
+sol = solve(prob,EM(),dt=(1/2)^(20),
+          progress=true,saveat=0.1)
 println("EM")
-@time sol = solve(
-    prob, EM(), dt = (1 / 2)^(20),
-    progress = true, saveat = 0.1
-)
+@time sol = solve(prob,EM(),dt=(1/2)^(20),
+          progress=true,saveat=0.1)
 
-sol = solve(
-    prob, SRI(), dt = (1 / 2)^(18), adaptive = false,
-    progress = true, save_everystep = false
-)
+sol = solve(prob,SRI(),dt=(1/2)^(18),adaptive=false,
+            progress=true,save_everystep=false)
 println("SRI")
-@time sol = solve(
-    prob, SRI(), dt = (1 / 2)^(18), adaptive = false,
-    progress = true, save_everystep = false
-)
+@time sol = solve(prob,SRI(),dt=(1/2)^(18),adaptive=false,
+          progress=true,save_everystep=false)
 
-sol = solve(
-    prob, SRIW1(), dt = (1 / 2)^(18), adaptive = false,
-    progress = false, saveat = 0.1
-)
+sol = solve(prob,SRIW1(),dt=(1/2)^(18),adaptive=false,
+          progress=false,saveat=0.1)
 println("SRIW1")
-@time sol = solve(
-    prob, SRIW1(), dt = (1 / 2)^(18), adaptive = false,
-    progress = false, saveat = 0.1
-)
+@time sol = solve(prob,SRIW1(),dt=(1/2)^(18),adaptive=false,
+          progress=false,saveat=0.1)
 
-sol = solve(
-    prob, SRI(), dt = (1 / 2)^(18),
-    progress = false, force_dtmin = true,
-    saveat = 0.1, abstol = 1.0e-6, reltol = 1.0e-4,
-    controller = PIController(SRI(); qmax = 1.125)
-)
+sol = solve(prob,SRI(),dt=(1/2)^(18),
+          progress=false,force_dtmin=true,
+          saveat=0.1,abstol=1e-6,reltol=1e-4,
+          controller=PIController(SRI(); qmax=1.125))
 println("SRI Adaptive")
-@time sol = solve(
-    prob, SRI(), dt = (1 / 2)^(18),
-    progress = false, force_dtmin = true,
-    saveat = 0.1, abstol = 1.0e-6, reltol = 1.0e-4,
-    controller = PIController(SRI(); qmax = 1.125)
-)
+@time sol = solve(prob,SRI(),dt=(1/2)^(18),
+          progress=false,force_dtmin=true,
+          saveat=0.1,abstol=1e-6,reltol=1e-4,
+          controller=PIController(SRI(); qmax=1.125))
 @show length(sol.t)
 
-sol = solve(
-    prob, SRIW1(), dt = (1 / 2)^(18),
-    progress = false, force_dtmin = true,
-    saveat = 0.1, abstol = 1.0e-6, reltol = 1.0e-4,
-    controller = PIController(SRIW1(); qmax = 1.125)
-)
+sol = solve(prob,SRIW1(),dt=(1/2)^(18),
+          progress=false,force_dtmin=true,
+          saveat=0.1,abstol=1e-6,reltol=1e-4,
+          controller=PIController(SRIW1(); qmax=1.125))
 println("SRIW1 Adaptive")
-@time sol = solve(
-    prob, SRIW1(), dt = (1 / 2)^(18),
-    progress = false, force_dtmin = true,
-    saveat = 0.1, abstol = 1.0e-6, reltol = 1.0e-4,
-    controller = PIController(SRIW1(); qmax = 1.125)
-)
+@time sol = solve(prob,SRIW1(),dt=(1/2)^(18),
+          progress=false,force_dtmin=true,
+          saveat=0.1,abstol=1e-6,reltol=1e-4,
+          controller=PIController(SRIW1(); qmax=1.125))
 @show length(sol.t)
 
 
 using SciMLBenchmarks
-SciMLBenchmarks.bench_footer(WEAVE_ARGS[:folder], WEAVE_ARGS[:file])
+SciMLBenchmarks.bench_footer(WEAVE_ARGS[:folder],WEAVE_ARGS[:file])
+
