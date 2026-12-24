@@ -1,79 +1,80 @@
+
 using StochasticDiffEq, SDEProblemLibrary, Random, Base.Threads
 import OrdinaryDiffEqCore: PIController
 using SciMLLogging
-prob = SDEProblemLibrary.oval2ModelExample(largeFluctuations = true, useBigs = false)
+prob = SDEProblemLibrary.oval2ModelExample(largeFluctuations=true,useBigs=false)
 prob_func(prob, ctx) = remake(prob, seed = ctx.sim_id)
-prob = EnsembleProblem(remake(prob, tspan = (0.0, 1.0)), prob_func = prob_func)
+prob = EnsembleProblem(remake(prob,tspan=(0.0,1.0)),prob_func=prob_func)
 js = 16:21
 dts = 1.0 ./ 2.0 .^ (js)
 trajectories = 1000
 fails = fill(-1, length(dts), 3)
 times = fill(NaN, length(dts), 3)
-adaptive_runs = NamedTuple{(:label, :time, :numfails), Tuple{String, Float64, Int}}[]
+adaptive_runs = NamedTuple{(:label, :time, :numfails),Tuple{String,Float64,Int}}[]
 function time_adaptive!(label, alg; abstol, reltol)
-    solve(prob, alg, EnsembleThreads(), abstol = abstol, reltol = reltol, maxiters = Int(1.0e11), controller = PIController(alg; qmax = 1.125), save_everystep = false, trajectories = Threads.nthreads())
-    adaptive_time = @elapsed sol = solve(prob, alg, EnsembleThreads(), abstol = abstol, reltol = reltol, maxiters = Int(1.0e11), controller = PIController(alg; qmax = 1.125), save_everystep = false, trajectories = trajectories)
-    numfails = sum([Int(any(isnan, sol.u[i]) || sol.u[i].t[end] != 1) for i in 1:trajectories])
-    push!(adaptive_runs, (; label, time = adaptive_time, numfails))
-    return println("The number of Adaptive Fails is $numfails. Elapsed time was $adaptive_time")
+  solve(prob,alg,EnsembleThreads(),abstol=abstol,reltol=reltol,maxiters=Int(1e11),controller=PIController(alg; qmax=1.125),save_everystep=false,trajectories=Threads.nthreads())
+  adaptive_time = @elapsed sol = solve(prob,alg,EnsembleThreads(),abstol=abstol,reltol=reltol,maxiters=Int(1e11),controller=PIController(alg; qmax=1.125),save_everystep=false,trajectories=trajectories)
+  numfails = sum([Int(any(isnan,sol.u[i]) || sol.u[i].t[end] != 1) for i in 1:trajectories])
+  push!(adaptive_runs, (; label, time = adaptive_time, numfails))
+  println("The number of Adaptive Fails is $numfails. Elapsed time was $adaptive_time")
 end
 
 
-time_adaptive!("SRIW1 (abstol = 2^-13, reltol = 2^-7)", SRIW1(); abstol = 2.0^(-13), reltol = 2.0^(-7))
+time_adaptive!("SRIW1 (abstol = 2^-13, reltol = 2^-7)", SRIW1(); abstol=2.0^(-13), reltol=2.0^(-7))
 
 
-time_adaptive!("SRI(error_terms = 2) (abstol = 2^-13, reltol = 2^-7)", SRI(error_terms = 2); abstol = 2.0^(-13), reltol = 2.0^(-7))
+time_adaptive!("SRI(error_terms = 2) (abstol = 2^-13, reltol = 2^-7)", SRI(error_terms=2); abstol=2.0^(-13), reltol=2.0^(-7))
 
 
-time_adaptive!("SRI (abstol = 2^-14, reltol = 2^-18)", SRI(); abstol = 2.0^(-14), reltol = 2.0^(-18))
+time_adaptive!("SRI (abstol = 2^-14, reltol = 2^-18)", SRI(); abstol=2.0^(-14), reltol=2.0^(-18))
 
 
-time_adaptive!("SRI(tableau = constructSRIOpt1()) (abstol = 2^-7, reltol = 2^-4)", SRI(tableau = StochasticDiffEq.constructSRIOpt1()); abstol = 2.0^(-7), reltol = 2.0^(-4))
+time_adaptive!("SRI(tableau = constructSRIOpt1()) (abstol = 2^-7, reltol = 2^-4)", SRI(tableau=StochasticDiffEq.constructSRIOpt1()); abstol=2.0^(-7), reltol=2.0^(-4))
 
 
-time_adaptive!("SOSRI (abstol = 2^-7, reltol = 2^-4)", SOSRI(); abstol = 2.0^(-7), reltol = 2.0^(-4))
+time_adaptive!("SOSRI (abstol = 2^-7, reltol = 2^-4)", SOSRI(); abstol=2.0^(-7), reltol=2.0^(-4))
 
 
-time_adaptive!("SOSRI (abstol = 2^-7, reltol = 2^-6)", SOSRI(); abstol = 2.0^(-7), reltol = 2.0^(-6))
+time_adaptive!("SOSRI (abstol = 2^-7, reltol = 2^-6)", SOSRI(); abstol=2.0^(-7), reltol=2.0^(-6))
 
 
-time_adaptive!("SOSRI (abstol = 2^-12, reltol = 2^-15)", SOSRI(); abstol = 2.0^(-12), reltol = 2.0^(-15))
+time_adaptive!("SOSRI (abstol = 2^-12, reltol = 2^-15)", SOSRI(); abstol=2.0^(-12), reltol=2.0^(-15))
 
 
-time_adaptive!("SOSRI (abstol = 2^-13, reltol = 2^-7)", SOSRI(); abstol = 2.0^(-13), reltol = 2.0^(-7))
+time_adaptive!("SOSRI (abstol = 2^-13, reltol = 2^-7)", SOSRI(); abstol=2.0^(-13), reltol=2.0^(-7))
 
 
-time_adaptive!("SOSRI (abstol = 2^-12, reltol = 2^-15)", SOSRI(); abstol = 2.0^(-12), reltol = 2.0^(-15))
+time_adaptive!("SOSRI (abstol = 2^-12, reltol = 2^-15)", SOSRI(); abstol=2.0^(-12), reltol=2.0^(-15))
 
 
-time_adaptive!("SOSRI2 (abstol = 2^-12, reltol = 2^-15)", SOSRI2(); abstol = 2.0^(-12), reltol = 2.0^(-15))
+time_adaptive!("SOSRI2 (abstol = 2^-12, reltol = 2^-15)", SOSRI2(); abstol=2.0^(-12), reltol=2.0^(-15))
 
 
-time_adaptive!("SOSRI2 (abstol = 2^-13, reltol = 2^-11)", SOSRI2(); abstol = 2.0^(-13), reltol = 2.0^(-11))
+time_adaptive!("SOSRI2 (abstol = 2^-13, reltol = 2^-11)", SOSRI2(); abstol=2.0^(-13), reltol=2.0^(-11))
 
 
-time_adaptive!("SOSRI2 (abstol = 2^-13, reltol = 2^-11)", SOSRI2(); abstol = 2.0^(-13), reltol = 2.0^(-11))
+time_adaptive!("SOSRI2 (abstol = 2^-13, reltol = 2^-11)", SOSRI2(); abstol=2.0^(-13), reltol=2.0^(-11))
 
 
 for j in eachindex(js)
-    println("j = $j")
-    sol = solve(prob, EM(), EnsembleThreads(), dt = dts[j], maxiters = Int(1.0e11), save_everystep = false, verbose = SciMLLogging.None(), trajectories = Threads.nthreads())
-    t1 = @elapsed sol = solve(prob, EM(), EnsembleThreads(), dt = dts[j], maxiters = Int(1.0e11), save_everystep = false, verbose = SciMLLogging.None(), trajectories = trajectories)
-    numfails = sum([Int(any(isnan, sol.u[i]) || sol.u[i].t[end] != 1) for i in 1:trajectories])
-    println("The number of Euler-Maruyama Fails is $numfails. Elapsed time was $t1")
-    fails[j, 1] = numfails
-    times[j, 1] = t1
+  println("j = $j")
+  sol =solve(prob,EM(),EnsembleThreads(),dt=dts[j],maxiters=Int(1e11),save_everystep=false,verbose=SciMLLogging.None(),trajectories=Threads.nthreads())
+  t1 = @elapsed sol = solve(prob,EM(),EnsembleThreads(),dt=dts[j],maxiters=Int(1e11),save_everystep=false,verbose=SciMLLogging.None(),trajectories=trajectories)
+  numfails = sum([Int(any(isnan,sol.u[i]) || sol.u[i].t[end] != 1) for i in 1:trajectories])
+  println("The number of Euler-Maruyama Fails is $numfails. Elapsed time was $t1")
+  fails[j,1] = numfails
+  times[j,1] = t1
 end
 
 
 for j in 1:4
-    println("j = $j")
-    sol = solve(prob, SRIW1(), EnsembleThreads(), dt = dts[j], adaptive = false, maxiters = Int(1.0e11), save_everystep = false, verbose = SciMLLogging.None(), trajectories = Threads.nthreads())
-    t1 = @elapsed sol = solve(prob, SRIW1(), EnsembleThreads(), dt = dts[j], adaptive = false, maxiters = Int(1.0e11), save_everystep = false, verbose = SciMLLogging.None(), trajectories = trajectories)
-    numfails = sum([Int(any(isnan, sol.u[i]) || sol.u[i].t[end] != 1) for i in 1:trajectories])
-    println("The number of SRIW1 Fails is $numfails. Elapsed time was $t1")
-    fails[j, 3] = numfails
-    times[j, 3] = t1
+  println("j = $j")
+  sol =solve(prob,SRIW1(),EnsembleThreads(),dt=dts[j],adaptive=false,maxiters=Int(1e11),save_everystep=false,verbose=SciMLLogging.None(),trajectories=Threads.nthreads())
+  t1 = @elapsed sol = solve(prob,SRIW1(),EnsembleThreads(),dt=dts[j],adaptive=false,maxiters=Int(1e11),save_everystep=false,verbose=SciMLLogging.None(),trajectories=trajectories)
+  numfails = sum([Int(any(isnan,sol.u[i]) || sol.u[i].t[end] != 1) for i in 1:trajectories])
+  println("The number of SRIW1 Fails is $numfails. Elapsed time was $t1")
+  fails[j,3] = numfails
+  times[j,3] = t1
 end
 
 
@@ -82,35 +83,35 @@ dts_imp = 1.0 ./ 2.0 .^ (js_imp)
 fails_imp = fill(-1, length(dts_imp), 2)
 times_imp = fill(NaN, length(dts_imp), 2)
 for j in eachindex(dts_imp)
-    println("j = $j")
-    sol = solve(prob, ImplicitEM(), EnsembleThreads(), dt = dts_imp[j], adaptive = false, maxiters = Int(1.0e11), save_everystep = false, verbose = SciMLLogging.None(), trajectories = Threads.nthreads())
-    t1 = @elapsed sol = solve(prob, ImplicitEM(), EnsembleThreads(), dt = dts_imp[j], adaptive = false, maxiters = Int(1.0e11), save_everystep = false, verbose = SciMLLogging.None(), trajectories = trajectories)
-    numfails = sum([Int(any(isnan, sol.u[i]) || sol.u[i].t[end] != 1) for i in 1:trajectories])
-    println("The number of Implicit-EM Fails is $numfails. Elapsed time was $t1")
-    fails_imp[j, 1] = numfails
-    times_imp[j, 1] = t1
+  println("j = $j")
+  sol =solve(prob,ImplicitEM(),EnsembleThreads(),dt=dts_imp[j],adaptive=false,maxiters=Int(1e11),save_everystep=false,verbose=SciMLLogging.None(),trajectories=Threads.nthreads())
+  t1 = @elapsed sol = solve(prob,ImplicitEM(),EnsembleThreads(),dt=dts_imp[j],adaptive=false,maxiters=Int(1e11),save_everystep=false,verbose=SciMLLogging.None(),trajectories=trajectories)
+  numfails = sum([Int(any(isnan,sol.u[i]) || sol.u[i].t[end] != 1) for i in 1:trajectories])
+  println("The number of Implicit-EM Fails is $numfails. Elapsed time was $t1")
+  fails_imp[j,1] = numfails
+  times_imp[j,1] = t1
 end
 
 
 for j in eachindex(dts_imp)
-    println("j = $j")
-    sol = solve(prob, ImplicitRKMil(), EnsembleThreads(), dt = dts_imp[j], adaptive = false, maxiters = Int(1.0e11), save_everystep = false, verbose = SciMLLogging.None(), trajectories = Threads.nthreads())
-    t1 = @elapsed sol = solve(prob, ImplicitRKMil(), EnsembleThreads(), dt = dts_imp[j], adaptive = false, maxiters = Int(1.0e11), save_everystep = false, verbose = SciMLLogging.None(), trajectories = trajectories)
-    numfails = sum([Int(any(isnan, sol.u[i]) || sol.u[i].t[end] != 1) for i in 1:trajectories])
-    println("The number of Implicit-RKMil Fails is $numfails. Elapsed time was $t1")
-    fails_imp[j, 2] = numfails
-    times_imp[j, 2] = t1
+  println("j = $j")
+  sol =solve(prob,ImplicitRKMil(),EnsembleThreads(),dt=dts_imp[j],adaptive=false,maxiters=Int(1e11),save_everystep=false,verbose=SciMLLogging.None(),trajectories=Threads.nthreads())
+  t1 = @elapsed sol = solve(prob,ImplicitRKMil(),EnsembleThreads(),dt=dts_imp[j],adaptive=false,maxiters=Int(1e11),save_everystep=false,verbose=SciMLLogging.None(),trajectories=trajectories)
+  numfails = sum([Int(any(isnan,sol.u[i]) || sol.u[i].t[end] != 1) for i in 1:trajectories])
+  println("The number of Implicit-RKMil Fails is $numfails. Elapsed time was $t1")
+  fails_imp[j,2] = numfails
+  times_imp[j,2] = t1
 end
 
 
 for j in eachindex(dts)
-    println("j = $j")
-    sol = solve(prob, RKMil(), EnsembleThreads(), dt = dts[j], adaptive = false, maxiters = Int(1.0e11), save_everystep = false, verbose = SciMLLogging.None(), trajectories = Threads.nthreads())
-    t1 = @elapsed sol = solve(prob, RKMil(), EnsembleThreads(), dt = dts[j], adaptive = false, maxiters = Int(1.0e11), save_everystep = false, verbose = SciMLLogging.None(), trajectories = trajectories)
-    numfails = sum([Int(any(isnan, sol.u[i]) || sol.u[i].t[end] != 1) for i in 1:trajectories])
-    println("The number of RKMil Fails is $numfails. Elapsed time was $t1")
-    fails[j, 2] = numfails
-    times[j, 2] = t1
+  println("j = $j")
+  sol =solve(prob,RKMil(),EnsembleThreads(),dt=dts[j],adaptive=false,maxiters=Int(1e11),save_everystep=false,verbose=SciMLLogging.None(),trajectories=Threads.nthreads())
+  t1 = @elapsed sol = solve(prob,RKMil(),EnsembleThreads(),dt=dts[j],adaptive=false,maxiters=Int(1e11),save_everystep=false,verbose=SciMLLogging.None(),trajectories=trajectories)
+  numfails = sum([Int(any(isnan,sol.u[i]) || sol.u[i].t[end] != 1) for i in 1:trajectories])
+  println("The number of RKMil Fails is $numfails. Elapsed time was $t1")
+  fails[j,2] = numfails
+  times[j,2] = t1
 end
 
 
@@ -118,15 +119,15 @@ using Plots, LaTeXStrings
 best_adaptive_time, best_adaptive_idx = findmin(r -> r.numfails == 0 ? r.time : Inf, adaptive_runs)
 best_adaptive_run = isfinite(best_adaptive_time) ? adaptive_runs[best_adaptive_idx].label : "no failure-free adaptive run"
 lw = 3
-p2 = plot(dts, times, xscale = :log2, yscale = :log2, guidefont = font(16), tickfont = font(14), yguide = "Elapsed Time (s)", xguide = L"Chosen $\Delta t$", linewidth = lw, lab = ["Euler-Maruyama" "RK-Mil" "RosslerSRI"], legendfont = font(14))
-plot!(dts, fill(best_adaptive_time, length(dts)), linewidth = lw, line = :dash, lab = best_adaptive_run)
+p2 = plot(dts,times,xscale=:log2,yscale=:log2,guidefont=font(16),tickfont=font(14),yguide="Elapsed Time (s)",xguide=L"Chosen $\Delta t$",linewidth=lw,lab=["Euler-Maruyama" "RK-Mil" "RosslerSRI"],legendfont=font(14))
+plot!(dts,fill(best_adaptive_time, length(dts)),linewidth=lw,line=:dash,lab=best_adaptive_run)
 stable = map(1:3) do i
     ok = findall(==(0), fails[:, i])
     isempty(ok) ? nothing : ok[argmax(dts[ok])]
 end
-stable_idxs = [(j, i) for (i, j) in enumerate(stable) if j !== nothing]
-scatter!(Float64[dts[j] for (j, i) in stable_idxs], Float64[times[j, i] for (j, i) in stable_idxs], markersize = 20, c = :red, lab = "")
-plot(p2, size = (800, 800))
+stable_idxs = [(j,i) for (i,j) in enumerate(stable) if j !== nothing]
+scatter!(Float64[dts[j] for (j,i) in stable_idxs],Float64[times[j,i] for (j,i) in stable_idxs],markersize=20,c=:red,lab="")
+plot(p2,size=(800,800))
 
 
 method_names = ["Euler-Maruyama", "RKMil", "SRIW1"]
@@ -150,7 +151,7 @@ for i in 1:2
     fastest = isempty(clean_imp) ? "none" : "$(round(minimum(times_imp[clean_imp, i]); sigdigits = 3)) s"
     println("  $(imp_names[i]): $(sum(fails_imp[:, i])) failed trajectories over all $(length(dts_imp)) tested Δt; fastest failure-free run = $fastest")
 end
-fixed_successes = NamedTuple{(:label, :dt, :time), Tuple{String, Float64, Float64}}[]
+fixed_successes = NamedTuple{(:label, :dt, :time),Tuple{String,Float64,Float64}}[]
 for i in 1:3, j in eachindex(dts)
     fails[j, i] == 0 && push!(fixed_successes, (; label = method_names[i], dt = dts[j], time = times[j, i]))
 end
@@ -178,4 +179,5 @@ end
 
 
 using SciMLBenchmarks
-SciMLBenchmarks.bench_footer(WEAVE_ARGS[:folder], WEAVE_ARGS[:file])
+SciMLBenchmarks.bench_footer(WEAVE_ARGS[:folder],WEAVE_ARGS[:file])
+
