@@ -74,12 +74,6 @@ end
 ![](figures/2drosenbrock_2_3.png)
 ![](figures/2drosenbrock_2_4.png)
 ![](figures/2drosenbrock_2_5.png)
-![](figures/2drosenbrock_2_6.png)
-![](figures/2drosenbrock_2_7.png)
-![](figures/2drosenbrock_2_8.png)
-![](figures/2drosenbrock_2_9.png)
-![](figures/2drosenbrock_2_10.png)
-![](figures/2drosenbrock_2_11.png)
 
 ```julia
 Base.Text(report_summary_markdown(report_local))
@@ -91,79 +85,21 @@ Base.Text(report_summary_markdown(report_local))
 
 | Algorithm | Usable points | Best error | Min time (s) | Tags |
 |:--|:--|--:|--:|:--|
-| NLopt LD_LBFGS | 8/8 | 3.25e-21 | 2.57e-05 | quasi_newton, nlopt, optimization, reference, local_optimization, unconstrained, external |
-| BFGS | 8/8 | 4.7e-21 | 1.6e-05 | quasi_newton, optim, optimization, reference, local_optimization, unconstrained |
-| LBFGS | 8/8 | 1.41e-15 | 2.69e-05 | quasi_newton, optim, optimization, reference, local_optimization, unconstrained |
-| NelderMead | 8/8 | 3.53e-09 | 1.66e-05 | simplex, optim, optimization, local_optimization, derivative_free, unconstrained |
-| NLopt AUGLAG (LD_LBFGS) | 8/8 | 3.25e-21 | 5.84e-05 | augmented_lagrangian, nlopt, optimization, local_optimization, unconstrained, external |
-| NLopt LD_SLSQP | 8/8 | 3.42e-16 | 2.78e-05 | sqp, nlopt, optimization, local_optimization, unconstrained, external |
-| NLopt LN_BOBYQA | 8/8 | 7.06e-11 | 4.87e-05 | trust_region, nlopt, optimization, local_optimization, derivative_free, unconstrained, external |
-| ConjugateGradient | 8/8 | 1.64e-12 | 2.1e-05 | conjugate_gradient, optim, optimization, local_optimization, unconstrained |
-| IPNewton | 0/8 | — | — | interior_point, optim, optimization, local_optimization, unconstrained |
-| Newton | 8/8 | 9.47e-18 | 4.57e-05 | newton, optim, optimization, local_optimization, unconstrained |
-| NewtonTrustRegion | 8/8 | 8.32e-24 | 5.19e-05 | newton, trust_region, optim, optimization, local_optimization, unconstrained |
-| KrylovTrustRegion | 8/8 | 9.13e-25 | 4.05e-05 | newton, trust_region, krylov, optim, optimization, local_optimization, unconstrained |
+| NLopt LD_LBFGS | 8/8 | 3.25e-21 | 3.6e-05 | quasi_newton, nlopt, optimization, reference, local_optimization, unconstrained, external |
+| BFGS | 8/8 | 4.7e-21 | 2.53e-05 | quasi_newton, optim, optimization, reference, local_optimization, unconstrained |
+| LBFGS | 8/8 | 1.41e-15 | 3.71e-05 | quasi_newton, optim, optimization, reference, local_optimization, unconstrained |
+| NelderMead | 8/8 | 3.53e-09 | 2.54e-05 | simplex, optim, optimization, local_optimization, derivative_free, unconstrained |
+| NLopt AUGLAG (LD_LBFGS) | 8/8 | 3.25e-21 | 0.000116 | augmented_lagrangian, nlopt, optimization, local_optimization, unconstrained, external |
+| NLopt LD_SLSQP | 8/8 | 3.42e-16 | 3.95e-05 | sqp, nlopt, optimization, local_optimization, unconstrained, external |
+| NLopt LN_BOBYQA | 8/8 | 7.06e-11 | 6.57e-05 | trust_region, nlopt, optimization, local_optimization, derivative_free, unconstrained, external |
+| ConjugateGradient | 8/8 | 1.63e-12 | 3.32e-05 | conjugate_gradient, optim, optimization, local_optimization, unconstrained |
+| Newton | 8/8 | 9.47e-18 | 0.000104 | newton, optim, optimization, local_optimization, unconstrained |
+| NewtonTrustRegion | 8/8 | 8.32e-24 | 0.000116 | newton, trust_region, optim, optimization, local_optimization, unconstrained |
+| KrylovTrustRegion | 8/8 | 9.13e-25 | 0.000101 | newton, trust_region, krylov, optim, optimization, local_optimization, unconstrained |
 
 ## Failures and Timeouts
 
-| Lane | Algorithm | abstol | reltol | Status | Detail |
-|:--|:--|--:|--:|:--|:--|
-| optimization | IPNewton | 0.001 | 0.001 | exception | MethodError: no method matching Optim.BarrierLineSearchGrad(::Vector{Float64}, ::Matrix{Float64}, ::Optim.BarrierStateVars{Union{}}, ::Optim.BarrierStateVars{Union{}})
-The type `Optim.BarrierLineSearchGrad` exists, but no method is defined for this combination of argument types when trying to construct it.
-
-Closest candidates are:
-  Optim.BarrierLineSearchGrad(::Vector{T}, ::Matrix{T}, !Matched::Optim.BarrierStateVars{T}, !Matched::Optim.BarrierStateVars{T}) where T
-   @ Optim ~/.julia/packages/Optim/z6105/src/multivariate/solvers/constrained/ipnewton/interior.jl:163
- |
-| optimization | IPNewton | 0.0001 | 0.0001 | exception | MethodError: no method matching Optim.BarrierLineSearchGrad(::Vector{Float64}, ::Matrix{Float64}, ::Optim.BarrierStateVars{Union{}}, ::Optim.BarrierStateVars{Union{}})
-The type `Optim.BarrierLineSearchGrad` exists, but no method is defined for this combination of argument types when trying to construct it.
-
-Closest candidates are:
-  Optim.BarrierLineSearchGrad(::Vector{T}, ::Matrix{T}, !Matched::Optim.BarrierStateVars{T}, !Matched::Optim.BarrierStateVars{T}) where T
-   @ Optim ~/.julia/packages/Optim/z6105/src/multivariate/solvers/constrained/ipnewton/interior.jl:163
- |
-| optimization | IPNewton | 1e-05 | 1e-05 | exception | MethodError: no method matching Optim.BarrierLineSearchGrad(::Vector{Float64}, ::Matrix{Float64}, ::Optim.BarrierStateVars{Union{}}, ::Optim.BarrierStateVars{Union{}})
-The type `Optim.BarrierLineSearchGrad` exists, but no method is defined for this combination of argument types when trying to construct it.
-
-Closest candidates are:
-  Optim.BarrierLineSearchGrad(::Vector{T}, ::Matrix{T}, !Matched::Optim.BarrierStateVars{T}, !Matched::Optim.BarrierStateVars{T}) where T
-   @ Optim ~/.julia/packages/Optim/z6105/src/multivariate/solvers/constrained/ipnewton/interior.jl:163
- |
-| optimization | IPNewton | 1e-06 | 1e-06 | exception | MethodError: no method matching Optim.BarrierLineSearchGrad(::Vector{Float64}, ::Matrix{Float64}, ::Optim.BarrierStateVars{Union{}}, ::Optim.BarrierStateVars{Union{}})
-The type `Optim.BarrierLineSearchGrad` exists, but no method is defined for this combination of argument types when trying to construct it.
-
-Closest candidates are:
-  Optim.BarrierLineSearchGrad(::Vector{T}, ::Matrix{T}, !Matched::Optim.BarrierStateVars{T}, !Matched::Optim.BarrierStateVars{T}) where T
-   @ Optim ~/.julia/packages/Optim/z6105/src/multivariate/solvers/constrained/ipnewton/interior.jl:163
- |
-| optimization | IPNewton | 1e-07 | 1e-07 | exception | MethodError: no method matching Optim.BarrierLineSearchGrad(::Vector{Float64}, ::Matrix{Float64}, ::Optim.BarrierStateVars{Union{}}, ::Optim.BarrierStateVars{Union{}})
-The type `Optim.BarrierLineSearchGrad` exists, but no method is defined for this combination of argument types when trying to construct it.
-
-Closest candidates are:
-  Optim.BarrierLineSearchGrad(::Vector{T}, ::Matrix{T}, !Matched::Optim.BarrierStateVars{T}, !Matched::Optim.BarrierStateVars{T}) where T
-   @ Optim ~/.julia/packages/Optim/z6105/src/multivariate/solvers/constrained/ipnewton/interior.jl:163
- |
-| optimization | IPNewton | 1e-08 | 1e-08 | exception | MethodError: no method matching Optim.BarrierLineSearchGrad(::Vector{Float64}, ::Matrix{Float64}, ::Optim.BarrierStateVars{Union{}}, ::Optim.BarrierStateVars{Union{}})
-The type `Optim.BarrierLineSearchGrad` exists, but no method is defined for this combination of argument types when trying to construct it.
-
-Closest candidates are:
-  Optim.BarrierLineSearchGrad(::Vector{T}, ::Matrix{T}, !Matched::Optim.BarrierStateVars{T}, !Matched::Optim.BarrierStateVars{T}) where T
-   @ Optim ~/.julia/packages/Optim/z6105/src/multivariate/solvers/constrained/ipnewton/interior.jl:163
- |
-| optimization | IPNewton | 1e-09 | 1e-09 | exception | MethodError: no method matching Optim.BarrierLineSearchGrad(::Vector{Float64}, ::Matrix{Float64}, ::Optim.BarrierStateVars{Union{}}, ::Optim.BarrierStateVars{Union{}})
-The type `Optim.BarrierLineSearchGrad` exists, but no method is defined for this combination of argument types when trying to construct it.
-
-Closest candidates are:
-  Optim.BarrierLineSearchGrad(::Vector{T}, ::Matrix{T}, !Matched::Optim.BarrierStateVars{T}, !Matched::Optim.BarrierStateVars{T}) where T
-   @ Optim ~/.julia/packages/Optim/z6105/src/multivariate/solvers/constrained/ipnewton/interior.jl:163
- |
-| optimization | IPNewton | 1e-10 | 1e-10 | exception | MethodError: no method matching Optim.BarrierLineSearchGrad(::Vector{Float64}, ::Matrix{Float64}, ::Optim.BarrierStateVars{Union{}}, ::Optim.BarrierStateVars{Union{}})
-The type `Optim.BarrierLineSearchGrad` exists, but no method is defined for this combination of argument types when trying to construct it.
-
-Closest candidates are:
-  Optim.BarrierLineSearchGrad(::Vector{T}, ::Matrix{T}, !Matched::Optim.BarrierStateVars{T}, !Matched::Optim.BarrierStateVars{T}) where T
-   @ Optim ~/.julia/packages/Optim/z6105/src/multivariate/solvers/constrained/ipnewton/interior.jl:163
- |
+_No solver failures or timeouts recorded._
 
 ## Skipped / Unavailable Candidates
 
@@ -181,6 +117,7 @@ Closest candidates are:
 | Evolutionary GA | evolutionary | global optimization solvers disabled on LocalOptimization profile |
 | NLopt GN_CRS2_LM | nlopt | global optimization solvers disabled on LocalOptimization profile |
 | NLopt GN_DIRECT | nlopt | global optimization solvers disabled on LocalOptimization profile |
+| IPNewton | optim | algorithm requires box bounds or nonlinear constraints |
 | ParticleSwarm | optim | global optimization solvers disabled on LocalOptimization profile |
 | SAMIN | optim | global optimization solvers disabled on LocalOptimization profile |
 | SimulatedAnnealing | optim | global optimization solvers disabled on LocalOptimization profile |
@@ -235,10 +172,6 @@ end
 ![](figures/2drosenbrock_4_3.png)
 ![](figures/2drosenbrock_4_4.png)
 ![](figures/2drosenbrock_4_5.png)
-![](figures/2drosenbrock_4_6.png)
-![](figures/2drosenbrock_4_7.png)
-![](figures/2drosenbrock_4_8.png)
-![](figures/2drosenbrock_4_9.png)
 
 ```julia
 Base.Text(report_summary_markdown(report_global))
@@ -250,43 +183,37 @@ Base.Text(report_summary_markdown(report_global))
 
 | Algorithm | Usable points | Best error | Min time (s) | Tags |
 |:--|:--|--:|--:|:--|
-| BBO_adaptive_de_rand_1_bin | 6/6 | 2.6e-05 | 0.000102 | evolutionary, blackboxoptim, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, reference, external |
-| BBO_adaptive_de_rand_1_bin_radiuslimited | 6/6 | 1.5e-06 | 0.000107 | evolutionary, blackboxoptim, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, external |
-| BBO_de_rand_2_bin | 6/6 | 7.94e-05 | 9.39e-05 | evolutionary, blackboxoptim, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, external |
-| BBO_separable_nes | 6/6 | 0.0186 | 6.86e-05 | evolutionary, blackboxoptim, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, external |
-| CMAEvolutionStrategyOpt | 6/6 | 8.63e-16 | 0.000186 | evolutionary, cmaes, optimization, global_optimization, global_opt, derivative_free, stochastic, bounded, external |
-| Evolutionary CMAES | 5/6 | 1.06e-16 | 0.000382 | evolutionary, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, external |
-| Evolutionary DE | 6/6 | 0.00236 | 0.000184 | evolutionary, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, external |
-| Evolutionary ES | 6/6 | 1.76 | 2.25e-05 | evolutionary, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, external |
-| Evolutionary GA | 6/6 | 0.323 | 6.3e-05 | evolutionary, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, external |
-| NLopt GN_CRS2_LM | 6/6 | 1.96e-08 | 3.66e-05 | global_search, nlopt, optimization, global_optimization, global_opt, derivative_free, stochastic, bounded, external |
-| NLopt GN_DIRECT | 6/6 | 0.000107 | 3.53e-05 | global_search, nlopt, optimization, global_optimization, global_opt, derivative_free, bounded, external |
-| ParticleSwarm | 6/6 | 1.48e-05 | 6.02e-05 | swarm, optim, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, reference |
-| SAMIN | 6/6 | 0.000209 | 1.65e-05 | metaheuristic, optim, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, reference |
-| BBO_de_rand_1_bin | 6/6 | 1.45e-07 | 9.61e-05 | evolutionary, blackboxoptim, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, external |
-| BBO_de_rand_1_bin_radiuslimited | 6/6 | 6.3e-09 | 9.22e-05 | evolutionary, blackboxoptim, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, external |
-| BBO_de_rand_2_bin_radiuslimited | 6/6 | 7.29e-06 | 9.85e-05 | evolutionary, blackboxoptim, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, external |
-| BBO_dxnes | 6/6 | 0 | 0.000104 | evolutionary, blackboxoptim, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, external |
-| BBO_generating_set_search | 6/6 | 0.00021 | 2.92e-05 | direct_search, blackboxoptim, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, external |
-| BBO_probabilistic_descent | 6/6 | 0.00035 | 3.23e-05 | direct_search, blackboxoptim, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, external |
-| BBO_random_search | 0/6 | — | — | random_search, blackboxoptim, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, external |
-| BBO_resampling_inheritance_memetic_search | 6/6 | 3.05e-11 | 0.0116 | evolutionary, blackboxoptim, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, external |
-| BBO_resampling_memetic_search | 6/6 | 2.09e-07 | 0.000816 | evolutionary, blackboxoptim, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, external |
-| BBO_simultaneous_perturbation_stochastic_approximation | 6/6 | 1.98 | 5.24e-05 | stochastic_approximation, blackboxoptim, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, external |
-| BBO_xnes | 6/6 | 0 | 0.000106 | evolutionary, blackboxoptim, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, external |
-| NLopt GN_ESCH | 6/6 | 0.105 | 4.9e-05 | evolutionary, nlopt, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, external |
+| BBO_adaptive_de_rand_1_bin | 6/6 | 1.18e-05 | 0.000186 | evolutionary, blackboxoptim, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, reference, external |
+| BBO_adaptive_de_rand_1_bin_radiuslimited | 6/6 | 3.4e-06 | 0.000175 | evolutionary, blackboxoptim, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, external |
+| BBO_de_rand_2_bin | 6/6 | 1.36e-05 | 0.000164 | evolutionary, blackboxoptim, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, external |
+| BBO_separable_nes | 6/6 | 0.021 | 0.000133 | evolutionary, blackboxoptim, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, external |
+| CMAEvolutionStrategyOpt | 6/6 | 8.31e-15 | 0.0002 | evolutionary, cmaes, optimization, global_optimization, global_opt, derivative_free, stochastic, bounded, external |
+| Evolutionary CMAES | 5/6 | 3.03e-17 | 0.000467 | evolutionary, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, external |
+| Evolutionary DE | 6/6 | 0.000743 | 0.000293 | evolutionary, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, external |
+| Evolutionary ES | 6/6 | 0.433 | 3.51e-05 | evolutionary, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, external |
+| Evolutionary GA | 6/6 | 0.0988 | 8.14e-05 | evolutionary, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, external |
+| NLopt GN_CRS2_LM | 6/6 | 5.32e-23 | 4.79e-05 | global_search, nlopt, optimization, global_optimization, global_opt, derivative_free, stochastic, bounded, external |
+| NLopt GN_DIRECT | 6/6 | 0.000107 | 4.83e-05 | global_search, nlopt, optimization, global_optimization, global_opt, derivative_free, bounded, external |
+| ParticleSwarm | 6/6 | 0.0136 | 8.04e-05 | swarm, optim, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, reference |
+| SAMIN | 6/6 | 0.000169 | 2.24e-05 | metaheuristic, optim, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, reference |
+| BBO_de_rand_1_bin | 6/6 | 2.7e-06 | 0.000164 | evolutionary, blackboxoptim, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, external |
+| BBO_de_rand_1_bin_radiuslimited | 6/6 | 2.39e-09 | 0.000166 | evolutionary, blackboxoptim, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, external |
+| BBO_de_rand_2_bin_radiuslimited | 6/6 | 6.49e-06 | 0.000158 | evolutionary, blackboxoptim, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, external |
+| BBO_dxnes | 6/6 | 0 | 0.000203 | evolutionary, blackboxoptim, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, external |
+| BBO_generating_set_search | 6/6 | 0.00021 | 5.41e-05 | direct_search, blackboxoptim, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, external |
+| BBO_probabilistic_descent | 6/6 | 0.000558 | 5.64e-05 | direct_search, blackboxoptim, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, external |
+| BBO_random_search | 6/6 | 0.00253 | 8e-05 | random_search, blackboxoptim, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, external |
+| BBO_resampling_inheritance_memetic_search | 6/6 | 2.53e-12 | 0.0351 | evolutionary, blackboxoptim, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, external |
+| BBO_resampling_memetic_search | 6/6 | 6.58e-07 | 0.00929 | evolutionary, blackboxoptim, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, external |
+| BBO_simultaneous_perturbation_stochastic_approximation | 6/6 | 0.39 | 7.81e-05 | stochastic_approximation, blackboxoptim, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, external |
+| BBO_xnes | 6/6 | 0 | 0.000189 | evolutionary, blackboxoptim, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, external |
+| NLopt GN_ESCH | 6/6 | 0.113 | 6.13e-05 | evolutionary, nlopt, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, external |
 
 ## Failures and Timeouts
 
 | Lane | Algorithm | abstol | reltol | Status | Detail |
 |:--|:--|--:|--:|:--|:--|
 | optimization | Evolutionary CMAES | NaN | NaN | failed_or_timed_out | Non-finite result (time=NaN, objective_gap=NaN) |
-| optimization | BBO_random_search | NaN | NaN | exception | No set_candidate! method defined for BlackBoxOptim.RandomSearcher{BlackBoxOptim.ContinuousRectSearchSpace} |
-| optimization | BBO_random_search | NaN | NaN | exception | No set_candidate! method defined for BlackBoxOptim.RandomSearcher{BlackBoxOptim.ContinuousRectSearchSpace} |
-| optimization | BBO_random_search | NaN | NaN | exception | No set_candidate! method defined for BlackBoxOptim.RandomSearcher{BlackBoxOptim.ContinuousRectSearchSpace} |
-| optimization | BBO_random_search | NaN | NaN | exception | No set_candidate! method defined for BlackBoxOptim.RandomSearcher{BlackBoxOptim.ContinuousRectSearchSpace} |
-| optimization | BBO_random_search | NaN | NaN | exception | No set_candidate! method defined for BlackBoxOptim.RandomSearcher{BlackBoxOptim.ContinuousRectSearchSpace} |
-| optimization | BBO_random_search | NaN | NaN | exception | No set_candidate! method defined for BlackBoxOptim.RandomSearcher{BlackBoxOptim.ContinuousRectSearchSpace} |
 
 ## Skipped / Unavailable Candidates
 
@@ -327,7 +254,7 @@ prob_cons = OptimizationProblem(optf_cons, x0, _p, lcons = [-Inf], ucons = [Inf]
 ```
 
 ```
-182.667 μs (8326 allocations: 369.44 KiB)
+348.019 μs (8326 allocations: 369.44 KiB)
 retcode: Success
 u: 2-element Vector{Float64}:
  0.9999999992619217
@@ -342,7 +269,7 @@ prob_cons = OptimizationProblem(optf_cons, x0, _p, lcons = [-5.0], ucons = [10.0
 ```
 
 ```
-204.128 μs (9589 allocations: 425.64 KiB)
+381.462 μs (9589 allocations: 425.64 KiB)
 retcode: Success
 u: 2-element Vector{Float64}:
  0.9999999992669327
@@ -358,7 +285,7 @@ prob_cons = OptimizationProblem(optf_cons, x0, _p, lcons = [-Inf], ucons = [Inf]
 ```
 
 ```
-200.271 μs (8640 allocations: 393.80 KiB)
+361.063 μs (8640 allocations: 393.80 KiB)
 retcode: Success
 u: 2-element Vector{Float64}:
  0.9999999992541948
@@ -374,7 +301,7 @@ prob_cons = OptimizationProblem(optf_cons, x0, _p, lcons = [0.5], ucons = [0.5],
 ```
 
 ```
-300.291 μs (13504 allocations: 578.20 KiB)
+519.729 μs (13504 allocations: 578.20 KiB)
 retcode: Success
 u: 2-element Vector{Float64}:
  0.6054802051930538
@@ -389,7 +316,7 @@ prob_cons = OptimizationProblem(optf_cons, x0, _p, lcons = [-Inf], ucons = [0.25
 ```
 
 ```
-179.241 μs (8542 allocations: 374.02 KiB)
+350.584 μs (8542 allocations: 374.02 KiB)
 retcode: Success
 u: 2-element Vector{Float64}:
  0.24327905408863862
@@ -409,7 +336,7 @@ prob_cons2 = OptimizationProblem(optf_cons2, x0, _p, lcons = [-Inf, -Inf], ucons
 ```
 
 ```
-201.824 μs (8416 allocations: 402.42 KiB)
+373.236 μs (8416 allocations: 402.42 KiB)
 retcode: Success
 u: 2-element Vector{Float64}:
  0.9999999992619217
@@ -525,17 +452,17 @@ end
 
 ```
       Start Target     Solver  Retcode Met?       f(x)      ‖∇f‖∞
- (0.0, 0.0)  1e-06 SimpleBFGS  Success  yes  9.912e-16  6.789e-08
+ (0.0, 0.0)  1e-06 SimpleBFGS  Success  yes  7.988e-14  3.741e-07
  (0.0, 0.0)  1e-06       BFGS  Success  yes  1.127e-16  2.927e-07
- (0.0, 0.0)  1e-10 SimpleBFGS  Success  yes  8.702e-26  6.788e-13
+ (0.0, 0.0)  1e-10 SimpleBFGS  Success  yes  4.718e-22  5.179e-11
  (0.0, 0.0)  1e-10       BFGS  Success  yes  8.777e-27  2.720e-12
-(-1.2, 1.0)  1e-06 SimpleBFGS  Success  yes  7.146e-16  6.286e-08
+(-1.2, 1.0)  1e-06 SimpleBFGS  Success  yes  3.671e-13  8.745e-07
 (-1.2, 1.0)  1e-06       BFGS  Success  yes  5.438e-19  2.346e-08
-(-1.2, 1.0)  1e-10 SimpleBFGS  Success  yes  2.865e-26  5.160e-13
+(-1.2, 1.0)  1e-10 SimpleBFGS  Success  yes  2.438e-25  1.520e-12
 (-1.2, 1.0)  1e-10       BFGS  Success  yes  5.374e-30  8.749e-14
-(0.8, 0.64)  1e-06 SimpleBFGS  Success  yes  2.363e-16  3.607e-08
+(0.8, 0.64)  1e-06 SimpleBFGS MaxIters   no  5.339e+01  1.450e+02
 (0.8, 0.64)  1e-06       BFGS  Success  yes  9.973e-21  1.801e-09
-(0.8, 0.64)  1e-10 SimpleBFGS  Success  yes  1.647e-24  2.922e-12
+(0.8, 0.64)  1e-10 SimpleBFGS MaxIters   no  5.339e+01  1.450e+02
 (0.8, 0.64)  1e-10       BFGS  Success  yes  2.569e-29  1.728e-13
  (1.2, 1.2)  1e-06 SimpleBFGS  Success  yes  1.433e-14  2.624e-07
  (1.2, 1.2)  1e-06       BFGS  Success  yes  1.545e-18  2.652e-09
@@ -543,22 +470,22 @@ end
  (1.2, 1.2)  1e-10       BFGS  Success  yes  2.444e-28  6.251e-13
 
       Start Target     Solver Iters f eval ∇f eval Median μs Allocs  Bytes
- (0.0, 0.0)  1e-06 SimpleBFGS   894    896     895   387.797  11752 392288
- (0.0, 0.0)  1e-06       BFGS    20     33      33    18.044    448  24432
- (0.0, 0.0)  1e-10 SimpleBFGS   897    899     898   384.305  11791 393584
- (0.0, 0.0)  1e-10       BFGS    22     35      35    18.565    474  25360
-(-1.2, 1.0)  1e-06 SimpleBFGS   205    207     206    94.600   2795  94640
-(-1.2, 1.0)  1e-06       BFGS    40     56      56    26.530    715  33712
-(-1.2, 1.0)  1e-10 SimpleBFGS   208    210     209    97.245   2834  95936
-(-1.2, 1.0)  1e-10       BFGS    41     57      57    27.271    728  34176
-(0.8, 0.64)  1e-06 SimpleBFGS   485    487     486   213.135   6435 215600
-(0.8, 0.64)  1e-06       BFGS    13     17      17    15.029    310  19600
-(0.8, 0.64)  1e-10 SimpleBFGS   487    489     488   214.052   6461 216464
-(0.8, 0.64)  1e-10       BFGS    14     18      18    15.649    323  20064
- (1.2, 1.2)  1e-06 SimpleBFGS    20     22      21    20.629    390  14720
- (1.2, 1.2)  1e-06       BFGS    15     19      19    15.740    337  20576
- (1.2, 1.2)  1e-10 SimpleBFGS    23     25      24    21.862    429  16016
- (1.2, 1.2)  1e-10       BFGS    17     21      21    16.331    363  21504
+ (0.0, 0.0)  1e-06 SimpleBFGS   619    621     620   478.161   8177 273488
+ (0.0, 0.0)  1e-06       BFGS    20     33      33    27.066    448  24432
+ (0.0, 0.0)  1e-10 SimpleBFGS   623    625     624   478.051   8229 275216
+ (0.0, 0.0)  1e-10       BFGS    22     35      35    27.782    474  25360
+(-1.2, 1.0)  1e-06 SimpleBFGS   636    638     637   482.630   8398 280832
+(-1.2, 1.0)  1e-06       BFGS    40     56      56    35.877    715  33712
+(-1.2, 1.0)  1e-10 SimpleBFGS   640    642     641   479.669   8450 282560
+(-1.2, 1.0)  1e-10       BFGS    41     57      57    36.348    728  34176
+(0.8, 0.64)  1e-06 SimpleBFGS  1000   1002    1001   742.514  13133 438144
+(0.8, 0.64)  1e-06       BFGS    13     17      17    22.622    310  19600
+(0.8, 0.64)  1e-10 SimpleBFGS  1000   1002    1001   735.170  13133 438144
+(0.8, 0.64)  1e-10       BFGS    14     18      18    22.813    323  20064
+ (1.2, 1.2)  1e-06 SimpleBFGS    20     22      21    33.663    390  14720
+ (1.2, 1.2)  1e-06       BFGS    15     19      19    23.494    337  20576
+ (1.2, 1.2)  1e-10 SimpleBFGS    23     25      24    35.426    429  16016
+ (1.2, 1.2)  1e-10       BFGS    17     21      21    24.054    363  21504
 ```
 
 
@@ -592,7 +519,7 @@ Threads.nthreads()
 ```
 
 ```
-10
+28
 ```
 
 
@@ -621,11 +548,11 @@ Build Info:
   Official https://julialang.org release
 Platform Info:
   OS: Linux (x86_64-linux-gnu)
-  CPU: 10 × AMD Ryzen 5 9600X 6-Core Processor
+  CPU: 28 × AMD Ryzen 9 5950X 16-Core Processor
   WORD_SIZE: 64
-  LLVM: libLLVM-18.1.7 (ORCJIT, znver5)
+  LLVM: libLLVM-18.1.7 (ORCJIT, znver3)
   GC: Built with stock GC
-Threads: 10 default, 1 interactive, 10 GC (on 10 virtual cores)
+Threads: 28 default, 1 interactive, 28 GC (on 28 virtual cores)
 Environment:
   JULIA_NUM_THREADS = auto
 
@@ -637,16 +564,16 @@ Package Information:
 Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/Optimization/Project.toml`
   [6e4b80f9] BenchmarkTools v1.8.0
   [f6369f11] ForwardDiff v1.5.1
-  [961ee093] ModelingToolkit v11.49.0
+⌃ [961ee093] ModelingToolkit v11.49.0
   [7f7a1694] Optimization v5.9.2
-⌃ [3e6eede4] OptimizationBBO v0.4.17
+  [3e6eede4] OptimizationBBO v0.4.18
   [bd407f91] OptimizationCMAEvolutionStrategy v0.3.18
   [cb963754] OptimizationEvolutionary v0.4.19
   [4e6fcdb7] OptimizationNLopt v0.3.23
-⌃ [36348300] OptimizationOptimJL v0.4.26
+  [36348300] OptimizationOptimJL v0.4.27
   [42dfb2eb] OptimizationOptimisers v0.3.29
   [91a5bcdd] Plots v1.41.11
-  [b3e5b1b7] SciMLBenchmarkTools v1.0.0 `https://github.com/SciML/SciMLBenchmarkTools.jl#d6de373`
+  [b3e5b1b7] SciMLBenchmarkTools v1.0.0 `https://github.com/SciML/SciMLBenchmarkTools.jl#41c45c7`
   [31c91b34] SciMLBenchmarks v0.2.3
   [510db2f7] SimpleOptimization v2.0.4
 ⌃ [e88e6eb3] Zygote v0.7.22
@@ -679,7 +606,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [fa961155] CEnum v1.0.0
   [8d3b24bd] CMAEvolutionStrategy v0.2.6
   [082447d4] ChainRules v1.74.15
-  [d360d2e6] ChainRulesCore v1.27.0
+⌃ [d360d2e6] ChainRulesCore v1.27.0
   [35d6a980] ColorSchemes v3.32.0
   [3da002f7] ColorTypes v0.12.5
   [c3611d14] ColorVectorSpace v0.11.3
@@ -691,7 +618,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [34da2185] Compat v4.18.1
   [b152e2b5] CompositeTypes v0.1.4
   [a33af91c] CompositionsBase v0.1.2
-  [2569d6c7] ConcreteStructs v0.2.9
+⌃ [2569d6c7] ConcreteStructs v0.2.9
   [88cd18e8] ConsoleProgressMonitor v0.1.2
   [187b0558] ConstructionBase v1.6.1
   [d38c429a] Contour v0.6.3
@@ -711,7 +638,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [5b8099bc] DomainSets v0.8.3
   [7c1d4256] DynamicPolynomials v0.7.1
   [4e289a0a] EnumX v1.0.7
-  [f151be2c] EnzymeCore v0.8.30
+⌃ [f151be2c] EnzymeCore v0.8.30
   [86b6b26d] Evolutionary v0.12.5
   [e2ba6199] ExprTools v0.1.11
   [21656369] ExpressionExplorer v1.1.6
@@ -737,7 +664,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [076d061b] HashArrayMappedTries v0.2.0
 ⌅ [eafb193a] Highlights v0.5.3
   [34004b35] HypergeometricFunctions v0.3.31
-  [7869d1d1] IRTools v0.4.25
+⌃ [7869d1d1] IRTools v0.4.25
   [3263718b] ImplicitDiscreteSolve v2.3.1
   [d25df0c9] Inflate v0.1.5
   [842dd82b] InlineStrings v2.0.1
@@ -752,7 +679,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌅ [682c06a0] JSON v0.21.4
   [ae98c720] Jieko v0.2.1
   [ccbc3e58] JumpProcesses v10.3.0
-  [ba0b0d4f] Krylov v0.10.13
+⌃ [ba0b0d4f] Krylov v0.10.13
 ⌃ [2faa5264] LHLFactorization v2.5.0
   [b964fa9f] LaTeXStrings v1.4.1
 ⌅ [23fbe1c1] Latexify v0.16.18
@@ -768,7 +695,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [bb5d69b7] MaybeInplace v0.1.9
   [442fdcdd] Measures v0.3.3
   [e1d29d7a] Missings v1.2.1
-  [961ee093] ModelingToolkit v11.49.0
+⌃ [961ee093] ModelingToolkit v11.49.0
 ⌃ [7771a370] ModelingToolkitBase v1.85.2
   [6bb917b9] ModelingToolkitTearing v1.20.10
   [2e0e35c7] Moshi v0.3.13
@@ -780,17 +707,17 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [76087f3c] NLopt v1.3.0
   [77ba4419] NaNMath v1.2.0
 ⌃ [be0214bd] NonlinearSolveBase v2.58.1
-  [5959db7a] NonlinearSolveFirstOrder v2.11.2
+⌃ [5959db7a] NonlinearSolveFirstOrder v2.11.2
   [6fe1bfb0] OffsetArrays v1.18.0
   [429524aa] Optim v2.3.2
   [3bd65402] Optimisers v0.4.14
   [7f7a1694] Optimization v5.9.2
-⌃ [3e6eede4] OptimizationBBO v0.4.17
-  [bca83a33] OptimizationBase v5.10.5
+  [3e6eede4] OptimizationBBO v0.4.18
+⌃ [bca83a33] OptimizationBase v5.10.5
   [bd407f91] OptimizationCMAEvolutionStrategy v0.3.18
   [cb963754] OptimizationEvolutionary v0.4.19
   [4e6fcdb7] OptimizationNLopt v0.3.23
-⌃ [36348300] OptimizationOptimJL v0.4.26
+  [36348300] OptimizationOptimJL v0.4.27
   [42dfb2eb] OptimizationOptimisers v0.3.29
   [bac558e1] OrderedCollections v2.0.3
 ⌃ [bbf590c4] OrdinaryDiffEqCore v4.23.1
@@ -818,7 +745,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [c1ae055f] RealDot v0.1.0
   [3cdcf5f2] RecipesBase v1.4.0
   [01d81517] RecipesPipeline v0.6.12
-  [731186ca] RecursiveArrayTools v4.7.0
+⌃ [731186ca] RecursiveArrayTools v4.7.0
   [189a3867] Reexport v1.2.2
   [05181044] RelocatableFolders v1.0.1
   [ae029012] Requires v1.3.1
@@ -828,7 +755,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [7e49a35a] RuntimeGeneratedFunctions v0.5.28
 ⌃ [9dfe8606] SCCNonlinearSolve v1.17.0
 ⌃ [0bca4576] SciMLBase v3.63.0
-  [b3e5b1b7] SciMLBenchmarkTools v1.0.0 `https://github.com/SciML/SciMLBenchmarkTools.jl#d6de373`
+  [b3e5b1b7] SciMLBenchmarkTools v1.0.0 `https://github.com/SciML/SciMLBenchmarkTools.jl#41c45c7`
   [31c91b34] SciMLBenchmarks v0.2.3
   [19f34311] SciMLJacobianOperators v0.1.21
   [a6db7da4] SciMLLogging v2.1.1
@@ -840,7 +767,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [91c51154] SentinelArrays v1.4.11
   [efcf1570] Setfield v1.2.0
   [992d4aef] Showoff v1.1.1
-  [727e6d20] SimpleNonlinearSolve v2.15.1
+⌃ [727e6d20] SimpleNonlinearSolve v2.15.1
   [510db2f7] SimpleOptimization v2.0.4
   [699a6c99] SimpleTraits v0.9.6
   [ed01d8cd] Sobol v1.5.0
@@ -863,7 +790,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [69024149] StringEncodings v0.3.7
   [892a3eda] StringManipulation v0.6.1
   [09ab397b] StructArrays v0.7.5
-  [2efcf032] SymbolicIndexingInterface v0.3.58
+⌃ [2efcf032] SymbolicIndexingInterface v0.3.58
 ⌃ [19f23fe9] SymbolicLimits v1.3.2
 ⌃ [d1185830] SymbolicUtils v4.58.1
 ⌃ [0c5d862f] Symbolics v7.53.6
