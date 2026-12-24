@@ -1,198 +1,166 @@
+
 using StochasticDiffEq, Plots, DiffEqDevTools, SDEProblemLibrary
+using SciMLLogging
 import SDEProblemLibrary: prob_sde_additivesystem,
-    prob_sde_additive, prob_sde_2Dlinear, prob_sde_linear,
-    prob_sde_wave
+                          prob_sde_additive, prob_sde_2Dlinear, prob_sde_linear,
+                          prob_sde_wave
 gr()
 const N = 1000
+const RELTOLS = 1.0 ./ 10.0 .^ (1:5)
+const ABSTOLS = RELTOLS
+const DTS = 1.0 ./ 5.0 .^ ((1:length(RELTOLS)) .+ 1)
 
 
-prob = prob_sde_additivesystem
-prob = remake(prob, tspan = (0.0, 1.0))
+prob_add_sys = remake(prob_sde_additivesystem, tspan = (0.0, 1.0))
 
-reltols = 1.0 ./ 10.0 .^ (1:5)
-abstols = reltols #[0.0 for i in eachindex(reltols)]
-setups = [
-    Dict(:alg => SRIW1())
-    Dict(:alg => EM(), :dts => 1.0 ./ 5.0 .^ ((1:length(reltols)) .+ 1))
-    Dict(:alg => RKMil(), :dts => 1.0 ./ 5.0 .^ ((1:length(reltols)) .+ 1), :adaptive => false)
-    Dict(:alg => SRIW1(), :dts => 1.0 ./ 5.0 .^ ((1:length(reltols)) .+ 1), :adaptive => false)
-    Dict(:alg => SRA1(), :dts => 1.0 ./ 5.0 .^ ((1:length(reltols)) .+ 1), :adaptive => false)
-    Dict(:alg => SRA1())
-]
-names = ["SRIW1", "EM", "RKMil", "SRIW1 Fixed", "SRA1 Fixed", "SRA1"]
-wp = WorkPrecisionSet(
-    prob, abstols, reltols, setups; numruns = N,
-    names = names, maxiters = 1.0e7, error_estimate = :l2
+profile_add_sys = NonstiffSDE(
+    coverage = :comprehensive,
+    error_mode = :strong,
+    noise_type = :additive,
+    abstols = ABSTOLS,
+    reltols = RELTOLS,
+    dts = DTS,
+    numruns = 20,
+    numruns_error = N,
+    parallel_type = :threads,
+    maxiters = Int(1e7),
+    timeout = 60.0,
 )
-plot(wp)
-
-
-prob = prob_sde_additivesystem
-prob = remake(prob, tspan = (0.0, 1.0))
-
-reltols = 1.0 ./ 10.0 .^ (1:5)
-abstols = reltols #[0.0 for i in eachindex(reltols)]
-setups = [
-    Dict(:alg => SRA1())
-    Dict(:alg => SRA2())
-    Dict(:alg => SRA3())
-    Dict(:alg => SOSRA())
-    Dict(:alg => SOSRA2())
-]
-wp = WorkPrecisionSet(
-    prob, abstols, reltols, setups; numruns = N, maxiters = 1.0e7, error_estimate = :l2
+report_add_sys = autobenchmark(
+    prob_add_sys, profile_add_sys;
+    env = @__MODULE__,
+    best_ranking = :pareto,
+    problem_name = "Additive Noise System SDE",
+    verbose = SciMLLogging.None(),
 )
-plot(wp)
+for view in plot_views(report_add_sys; lanes = (:strong,))
+    display(plot(view))
+end
 
 
-prob = prob_sde_additive
-prob = remake(prob, tspan = (0.0, 1.0))
+Base.Text(report_summary_markdown(report_add_sys))
 
-reltols = 1.0 ./ 10.0 .^ (1:5)
-abstols = reltols #[0.0 for i in eachindex(reltols)]
 
-setups = [
-    Dict(:alg => SRIW1())
-    Dict(:alg => EM(), :dts => 1.0 ./ 5.0 .^ ((1:length(reltols)) .+ 1))
-    Dict(:alg => RKMil(), :dts => 1.0 ./ 5.0 .^ ((1:length(reltols)) .+ 1), :adaptive => false)
-    Dict(:alg => SRIW1(), :dts => 1.0 ./ 5.0 .^ ((1:length(reltols)) .+ 1), :adaptive => false)
-    Dict(:alg => SRA1(), :dts => 1.0 ./ 5.0 .^ ((1:length(reltols)) .+ 1), :adaptive => false)
-    Dict(:alg => SRA1())
-]
-names = ["SRIW1", "EM", "RKMil", "SRIW1 Fixed", "SRA1 Fixed", "SRA1"]
-wp = WorkPrecisionSet(
-    prob, abstols, reltols, setups; numruns = N,
-    names = names, maxiters = 1.0e7, error_estimate = :l2
+prob_add = remake(prob_sde_additive, tspan = (0.0, 1.0))
+
+profile_add = NonstiffSDE(
+    coverage = :comprehensive,
+    error_mode = :strong,
+    noise_type = :additive,
+    abstols = ABSTOLS,
+    reltols = RELTOLS,
+    dts = DTS,
+    numruns = 20,
+    numruns_error = N,
+    parallel_type = :threads,
+    maxiters = Int(1e7),
+    timeout = 60.0,
 )
-plot(wp)
-
-
-prob = prob_sde_additive
-prob = remake(prob, tspan = (0.0, 1.0))
-
-reltols = 1.0 ./ 10.0 .^ (1:5)
-abstols = reltols #[0.0 for i in eachindex(reltols)]
-setups = [
-    Dict(:alg => SRA1())
-    Dict(:alg => SRA2())
-    Dict(:alg => SRA3())
-    Dict(:alg => SOSRA())
-    Dict(:alg => SOSRA2())
-]
-wp = WorkPrecisionSet(prob, abstols, reltols, setups; numruns = N, error_estimate = :l2)
-plot(wp)
-
-
-prob = prob_sde_2Dlinear
-prob = remake(prob, tspan = (0.0, 1.0))
-
-reltols = 1.0 ./ 10.0 .^ (1:5)
-abstols = reltols #[0.0 for i in eachindex(reltols)]
-
-setups = [
-    Dict(:alg => SRIW1())
-    Dict(:alg => EM(), :dts => 1.0 ./ 5.0 .^ ((1:length(reltols)) .+ 1))
-    Dict(:alg => RKMil(), :dts => 1.0 ./ 5.0 .^ ((1:length(reltols)) .+ 1), :adaptive => false)
-    Dict(:alg => SRIW1(), :dts => 1.0 ./ 5.0 .^ ((1:length(reltols)) .+ 1), :adaptive => false)
-]
-names = ["SRIW1", "EM", "RKMil", "SRIW1 Fixed"]
-wp = WorkPrecisionSet(
-    prob, abstols, reltols, setups; numruns = N,
-    names = names, maxiters = 1.0e7, error_estimate = :l2
+report_add = autobenchmark(
+    prob_add, profile_add;
+    env = @__MODULE__,
+    best_ranking = :pareto,
+    problem_name = "Additive Noise Scalar SDE",
+    verbose = SciMLLogging.None(),
 )
-plot(wp)
+for view in plot_views(report_add; lanes = (:strong,))
+    display(plot(view))
+end
 
 
-prob = prob_sde_2Dlinear
-prob = remake(prob, tspan = (0.0, 1.0))
+Base.Text(report_summary_markdown(report_add))
 
-reltols = 1.0 ./ 10.0 .^ (1:5)
-abstols = reltols #[0.0 for i in eachindex(reltols)]
 
-setups = [
-    Dict(:alg => EM(), :dts => 1.0 ./ 5.0 .^ ((1:length(reltols)) .+ 2))
-    Dict(:alg => RKMil(), :dts => 1.0 ./ 5.0 .^ ((1:length(reltols)) .+ 2), :adaptive => false)
-    Dict(:alg => SRI())
-    Dict(:alg => SRIW1())
-    Dict(:alg => SRIW2())
-    Dict(:alg => SOSRI())
-    Dict(:alg => SOSRI2())
-]
-wp = WorkPrecisionSet(
-    prob, abstols, reltols, setups; numruns = N, maxiters = 1.0e7, error_estimate = :l2
+prob_2dlin = remake(prob_sde_2Dlinear, tspan = (0.0, 1.0))
+
+profile_2dlin = NonstiffSDE(
+    coverage = :comprehensive,
+    error_mode = :strong,
+    noise_type = :diagonal,
+    abstols = ABSTOLS,
+    reltols = RELTOLS,
+    dts = DTS,
+    numruns = 20,
+    numruns_error = N,
+    parallel_type = :threads,
+    maxiters = Int(1e7),
+    timeout = 60.0,
 )
-plot(wp)
-
-
-prob = prob_sde_linear
-prob = remake(prob, tspan = (0.0, 1.0))
-
-reltols = 1.0 ./ 10.0 .^ (1:5)
-abstols = reltols #[0.0 for i in eachindex(reltols)]
-
-setups = [
-    Dict(:alg => SRIW1())
-    Dict(:alg => EM(), :dts => 1.0 ./ 5.0 .^ ((1:length(reltols)) .+ 1))
-    Dict(:alg => RKMil(), :dts => 1.0 ./ 5.0 .^ ((1:length(reltols)) .+ 1), :adaptive => false)
-    Dict(:alg => SRIW1(), :dts => 1.0 ./ 5.0 .^ ((1:length(reltols)) .+ 1), :adaptive => false)
-]
-names = ["SRIW1", "EM", "RKMil", "SRIW1 Fixed"]
-wp = WorkPrecisionSet(
-    prob, abstols, reltols, setups; numruns = N,
-    names = names, maxiters = 1.0e7, error_estimate = :l2
+report_2dlin = autobenchmark(
+    prob_2dlin, profile_2dlin;
+    env = @__MODULE__,
+    best_ranking = :pareto,
+    problem_name = "2D Linear Diagonal SDE",
+    verbose = SciMLLogging.None(),
 )
-plot(wp)
+for view in plot_views(report_2dlin; lanes = (:strong,))
+    display(plot(view))
+end
 
 
-setups = [
-    Dict(:alg => EM(), :dts => 1.0 ./ 5.0 .^ ((1:length(reltols)) .+ 2))
-    Dict(:alg => RKMil(), :dts => 1.0 ./ 5.0 .^ ((1:length(reltols)) .+ 2), :adaptive => false)
-    Dict(:alg => SRI())
-    Dict(:alg => SRIW1())
-    Dict(:alg => SRIW2())
-    Dict(:alg => SOSRI())
-    Dict(:alg => SOSRI2())
-]
-wp = WorkPrecisionSet(
-    prob, abstols, reltols, setups; numruns = N, maxiters = 1.0e7, error_estimate = :l2
+Base.Text(report_summary_markdown(report_2dlin))
+
+
+prob_lin = remake(prob_sde_linear, tspan = (0.0, 1.0))
+
+profile_lin = NonstiffSDE(
+    coverage = :comprehensive,
+    error_mode = :strong,
+    noise_type = :diagonal,
+    abstols = ABSTOLS,
+    reltols = RELTOLS,
+    dts = DTS,
+    numruns = 20,
+    numruns_error = N,
+    parallel_type = :threads,
+    maxiters = Int(1e7),
+    timeout = 60.0,
 )
-plot(wp)
-
-
-prob = prob_sde_wave
-prob = remake(prob, tspan = (0.0, 1.0))
-
-reltols = 1.0 ./ 10.0 .^ (1:5)
-abstols = reltols #[0.0 for i in eachindex(reltols)]
-
-setups = [
-    Dict(:alg => SRIW1())
-    Dict(:alg => EM(), :dts => 1.0 ./ 5.0 .^ ((1:length(reltols)) .+ 1))
-    Dict(:alg => RKMil(), :dts => 1.0 ./ 5.0 .^ ((1:length(reltols)) .+ 1), :adaptive => false)
-    Dict(:alg => SRIW1(), :dts => 1.0 ./ 5.0 .^ ((1:length(reltols)) .+ 1), :adaptive => false)
-]
-names = ["SRIW1", "EM", "RKMil", "SRIW1 Fixed"]
-wp = WorkPrecisionSet(
-    prob, abstols, reltols, setups; numruns = N,
-    names = names, maxiters = 1.0e7, error_estimate = :l2
+report_lin = autobenchmark(
+    prob_lin, profile_lin;
+    env = @__MODULE__,
+    best_ranking = :pareto,
+    problem_name = "Linear Scalar SDE",
+    verbose = SciMLLogging.None(),
 )
-plot(wp)
+for view in plot_views(report_lin; lanes = (:strong,))
+    display(plot(view))
+end
 
 
-setups = [
-    Dict(:alg => EM(), :dts => 1.0 ./ 5.0 .^ ((1:length(reltols)) .+ 2))
-    Dict(:alg => RKMil(), :dts => 1.0 ./ 5.0 .^ ((1:length(reltols)) .+ 2), :adaptive => false)
-    Dict(:alg => SRI())
-    Dict(:alg => SRIW1())
-    Dict(:alg => SRIW2())
-    Dict(:alg => SOSRI())
-    Dict(:alg => SOSRI2())
-]
-wp = WorkPrecisionSet(
-    prob, abstols, reltols, setups; numruns = N, maxiters = 1.0e7, error_estimate = :l2
+Base.Text(report_summary_markdown(report_lin))
+
+
+prob_wave = remake(prob_sde_wave, tspan = (0.0, 1.0))
+
+profile_wave = NonstiffSDE(
+    coverage = :comprehensive,
+    error_mode = :strong,
+    noise_type = :diagonal,
+    abstols = ABSTOLS,
+    reltols = RELTOLS,
+    dts = DTS,
+    numruns = 20,
+    numruns_error = N,
+    parallel_type = :threads,
+    maxiters = Int(1e7),
+    timeout = 60.0,
 )
-plot(wp)
+report_wave = autobenchmark(
+    prob_wave, profile_wave;
+    env = @__MODULE__,
+    best_ranking = :pareto,
+    problem_name = "Wave Scalar SDE",
+    verbose = SciMLLogging.None(),
+)
+for view in plot_views(report_wave; lanes = (:strong,))
+    display(plot(view))
+end
+
+
+Base.Text(report_summary_markdown(report_wave))
 
 
 using SciMLBenchmarks
 SciMLBenchmarks.bench_footer(WEAVE_ARGS[:folder], WEAVE_ARGS[:file])
+
