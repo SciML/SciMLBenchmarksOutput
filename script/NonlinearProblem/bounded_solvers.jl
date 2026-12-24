@@ -1,3 +1,4 @@
+
 using NonlinearSolve, SciMLBase, LinearAlgebra, SparseArrays
 using BenchmarkTools, LinearSolve, ADTypes, Statistics
 using PrettyTables, CairoMakie, ForwardDiff, Test
@@ -619,11 +620,9 @@ profile_configs = [
     "legacy_default" => "Previous default (transformed)",
 ]
 by = Dict((r.case, r.algorithm) => r for r in rows)
-pcases = sort!(
-    unique(
-        r.case for r in rows if all(n -> haskey(by, (r.case, n)), first.(profile_configs))
-    )
-)
+pcases = sort!(unique(
+    r.case for r in rows if all(n -> haskey(by, (r.case, n)), first.(profile_configs))
+))
 families = Dict{String, Int}()
 for case in pcases
     family = by[case, first(first(profile_configs))].family
@@ -631,7 +630,7 @@ for case in pcases
 end
 weights = Dict(
     case => 1 / (length(families) * families[by[case, first(first(profile_configs))].family])
-        for case in pcases
+    for case in pcases
 )
 fastest = Dict(
     case => minimum(
@@ -652,7 +651,7 @@ for (name, label) in profile_configs
     fractions = [
         sum(
             weights[case] for case in pcases if by[case, name].passed &&
-                by[case, name].time_ns <= tau * fastest[case]; init = 0.0,
+            by[case, name].time_ns <= tau * fastest[case]; init = 0.0,
         ) for tau in thresholds
     ]
     lines!(ax, thresholds, fractions; label, linewidth = name == "bounded_default" ? 2.5 : 1.6)
@@ -684,12 +683,10 @@ end
 
 
 pby = Dict((r.case, r.algorithm) => r for r in paired_rows)
-common = sort!(
-    unique(
-        r.case for r in paired_rows if pby[r.case, "bounded_trust_region"].passed &&
-            pby[r.case, "gn_linesearch"].passed
-    )
-)
+common = sort!(unique(
+    r.case for r in paired_rows if pby[r.case, "bounded_trust_region"].passed &&
+    pby[r.case, "gn_linesearch"].passed
+))
 pfamilies = Dict{String, Int}()
 for case in common
     pfamilies[pby[case, "bounded_trust_region"].family] =
@@ -697,11 +694,11 @@ for case in common
 end
 pweights = Dict(
     case => 1 / (length(pfamilies) * pfamilies[pby[case, "bounded_trust_region"].family])
-        for case in common
+    for case in common
 )
 ratios = Dict(
     case => pby[case, "gn_linesearch"].time_ns / pby[case, "bounded_trust_region"].time_ns
-        for case in common
+    for case in common
 )
 tr_faster = count(
     case -> pby[case, "bounded_trust_region"].time_ns < pby[case, "gn_linesearch"].time_ns,
@@ -709,23 +706,22 @@ tr_faster = count(
 )
 weighted_ratio = exp(
     sum(pweights[case] * log(ratios[case]) for case in common) /
-        sum(pweights[case] for case in common),
+    sum(pweights[case] for case in common),
 )
 operator = filter(
     case -> pby[case, "bounded_trust_region"].representation == :operator, common,
 )
 operator_ratio = exp(mean(log(ratios[case]) for case in operator))
 
-pretty_table(
-    [
-        (; Metric = "Cases solved by both", Value = length(common)),
-        (; Metric = "Cases where trust region was faster", Value = "$(tr_faster)/$(length(common))"),
-        (; Metric = "Family-weighted GN/TR time ratio", Value = round(weighted_ratio; digits = 3)),
-        (; Metric = "Operator cases", Value = length(operator)),
-        (; Metric = "Operator GN/TR time ratio", Value = round(operator_ratio; digits = 3)),
-    ]
-)
+pretty_table([
+    (; Metric = "Cases solved by both", Value = length(common)),
+    (; Metric = "Cases where trust region was faster", Value = "$(tr_faster)/$(length(common))"),
+    (; Metric = "Family-weighted GN/TR time ratio", Value = round(weighted_ratio; digits = 3)),
+    (; Metric = "Operator cases", Value = length(operator)),
+    (; Metric = "Operator GN/TR time ratio", Value = round(operator_ratio; digits = 3)),
+])
 
 
 using SciMLBenchmarks
 SciMLBenchmarks.bench_footer(WEAVE_ARGS[:folder], WEAVE_ARGS[:file])
+
