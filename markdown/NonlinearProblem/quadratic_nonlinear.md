@@ -4,15 +4,15 @@ title: "Quadratic Nonlinear Rootfinding Benchmark"
 ---
 
 
-This is a test of a simple small nonlinear rootfinding problem.
+This is a test of a simple small nonlinear rootfinding problem. The work-precision
+suites below are generated automatically via `SciMLBenchmarkTools.autobenchmark` with
+`NonlinearRootfind`, discovering loaded solvers from `SciMLBase.NonlinearAlgSpec`
+metadata and ranking methods by Pareto frontier (`best_ranking = :pareto`).
 
 ```julia
-using NonlinearSolve, StaticArrays, DiffEqDevTools, Sundials, CairoMakie, LinearSolve,
-      LinearAlgebra, StableRNGs, BenchmarkTools, Setfield, RecursiveFactorization
+using NonlinearSolve, StaticArrays, Sundials, LinearSolve, LinearAlgebra,
+      StableRNGs, BenchmarkTools, Plots, SciMLBenchmarkTools, RecursiveFactorization
 import PolyesterForwardDiff, MINPACK, NLsolve, SpeedMapping
-
-const RUS = RadiusUpdateSchemes;
-BenchmarkTools.DEFAULT_PARAMETERS.seconds = 0.5;
 
 f_oop(u, p) = u .* u .- p
 f_iip(du, u, p) = @. du = u * u - p
@@ -25,638 +25,299 @@ function generate_prob(::Val{N}, ::Val{static}) where {N, static}
            NonlinearProblem{true}(f_iip, u0, 2.0)
     return prob
 end
-```
 
-```
-generate_prob (generic function with 1 method)
-```
-
-
-
-
-
-List of Solvers to Benchmark:
-
-```julia
-solvers = [
-    (; pkg = :nonlinearsolve, full_pkgname = "NonlinearSolve.jl",
-        name = "Default PolyAlgorithm", solver = Dict(:alg => nothing)), (;
-        pkg = :simplenonlinearsolve, full_pkgname = "SimpleNonlinearSolve.jl",
-        name = "Simple Newton Raphson", solver = Dict(:alg => SimpleNewtonRaphson())),
-    (; pkg = :simplenonlinearsolve, full_pkgname = "SimpleNonlinearSolve.jl",
-        name = "Simple DFSane", solver = Dict(:alg => SimpleDFSane())),
-    (; pkg = :simplenonlinearsolve, full_pkgname = "SimpleNonlinearSolve.jl",
-        name = "Simple Trust Region",
-        solver = Dict(:alg => SimpleTrustRegion(; nlsolve_update_rule = Val(true)))),
-    (; pkg = :simplenonlinearsolve, full_pkgname = "SimpleNonlinearSolve.jl",
-        name = "Simple Broyden", solver = Dict(:alg => SimpleBroyden())),
-    (; pkg = :simplenonlinearsolve, full_pkgname = "SimpleNonlinearSolve.jl",
-        name = "Simple Klement", solver = Dict(:alg => SimpleKlement())), (;
-        pkg = :nonlinearsolve, full_pkgname = "NonlinearSolve.jl",
-        name = "Newton Raphson", solver = Dict(:alg => NewtonRaphson(; linsolve = \))),
-    (; pkg = :nonlinearsolve, full_pkgname = "NonlinearSolve.jl",
-        name = "DFSane", solver = Dict(:alg => DFSane())),
-    (; pkg = :nonlinearsolve,
-        full_pkgname = "NonlinearSolve.jl",
-        name = "Trust Region",
-        solver = Dict(:alg => TrustRegion(; linsolve = \, radius_update_scheme = RUS.NLsolve))),
-    (; pkg = :nonlinearsolve, full_pkgname = "NonlinearSolve.jl",
-        name = "Broyden", solver = Dict(:alg => Broyden())),
-    (; pkg = :nonlinearsolve, full_pkgname = "NonlinearSolve.jl",
-        name = "Klement", solver = Dict(:alg => Klement(; linsolve = \))), (;
-        pkg = :wrapper, full_pkgname = "NLsolve.jl", name = "Newton Raphson (NLsolve.jl)",
-        solver = Dict(:alg => NLsolveJL(; method = :newton, autodiff = :forward))),
-    (; pkg = :wrapper, full_pkgname = "NLsolve.jl", name = "Trust Region (NLsolve.jl)",
-        solver = Dict(:alg => NLsolveJL(; autodiff = :forward))),
-    (; pkg = :wrapper, full_pkgname = "Sundials",
-        name = "Newton Raphson (Sundials)", solver = Dict(:alg => KINSOL())),
-    (; pkg = :wrapper, full_pkgname = "SpeedMapping.jl",
-        name = "Speed Mapping (SpeedMapping.jl)", solver = Dict(:alg => SpeedMappingJL()))
-];
-```
-
-
-
-
-Configurations:
-
-```julia
 abstols = 1.0 ./ 10.0 .^ (3:2:12)
 reltols = 1.0 ./ 10.0 .^ (3:2:12)
+
+profile_reg = NonlinearRootfind(
+    coverage = :comprehensive,
+    external = :available,
+    abstols = abstols,
+    reltols = reltols,
+    maxiters = 10000,
+    numruns = 20,
+    timeout = 30.0,
+)
+
+profile_static = NonlinearRootfind(
+    coverage = :comprehensive,
+    external = :none,
+    abstols = abstols,
+    reltols = reltols,
+    maxiters = 10000,
+    numruns = 20,
+    timeout = 30.0,
+)
 ```
 
 ```
-5-element Vector{Float64}:
- 0.001
- 1.0e-5
- 1.0e-7
- 1.0e-9
- 1.0e-11
+SciMLBenchmarkTools.NonlinearRootfind(:comprehensive, (:standard,), (:endpo
+int,), :none, true, false, false, false, false, nothing, (:l2, :l∞), :l∞, [
+0.001, 1.0e-5, 1.0e-7, 1.0e-9, 1.0e-11], [0.001, 1.0e-5, 1.0e-7, 1.0e-9, 1.
+0e-11], 20, 10000, 30.0, (:newton_raphson, :trust_region), Symbol[], Dict{S
+ymbol, Any}[])
 ```
 
 
 
 
 
-Helper Functions:
+## Regular and Static Arrays (`N = 4`)
+
+Benchmarks both mutable in-place `Vector` and out-of-place `SVector` variants at
+`N = 4`, discovering native and external rootfinding solvers across loaded packages
+and automatically emitting a static-vs-mutable comparison view.
 
 ```julia
-function check_solver(prob, solver)
-    prob.u0 isa StaticArray && solver.pkg === :wrapper && return false
-    try
-        sol = solve(prob, solver.solver[:alg]; abstol = 1e-5, reltol = 1e-5,
-            maxiters = 10000)
-        err = norm(sol.resid)
-        if !SciMLBase.successful_retcode(sol.retcode)
-            Base.printstyled(
-                "[Warn] Solver $(solver.name) returned retcode $(sol.retcode) \
-                 with an residual norm = $(norm(sol.resid)).\n"; color = :red)
-            return false
-        elseif err > 1e3
-            Base.printstyled(
-                "[Warn] Solver $(solver.name) had a very large residual (norm \
-                 = $(norm(sol.resid))).\n"; color = :red)
-            return false
-        elseif isinf(err) || isnan(err)
-            Base.printstyled("[Warn] Solver $(solver.name) had a residual of $(err).\n";
-                color = :red)
-            return false
-        end
-        Base.printstyled(
-            "[Info] Solver $(solver.name) successfully solved the problem \
-             (norm = $(norm(sol.resid))).\n"; color = :green)
-    catch e
-        Base.printstyled("[Warn] Solver $(solver.name) threw an error: $e.\n"; color = :red)
-        return false
-    end
-    return true
-end
+prob_reg_4 = generate_prob(Val(4), Val(false))
+prob_sa_4 = generate_prob(Val(4), Val(true))
 
-function generate_wpset(prob, solvers)
-    successful_solvers = filter(solver -> check_solver(prob, solver), solvers)
-    return WorkPrecisionSet(prob, abstols, reltols, getfield.(successful_solvers, :solver);
-        numruns = 50, error_estimate = :l∞, names = getfield.(successful_solvers, :name),
-        maxiters = 10000),
-    successful_solvers
+report_n4 = autobenchmark(
+    prob_reg_4, profile_reg;
+    static_prob = prob_sa_4,
+    env = @__MODULE__,
+    best_ranking = :pareto,
+    problem_name = "QuadraticNonlinear4",
+)
+for view in plot_views(report_n4)
+    display(plot(view))
 end
 ```
 
-```
-generate_wpset (generic function with 1 method)
-```
-
-
-
-
-
-Plotting Functions:
+![](figures/quadratic_nonlinear_2_1.png)
+![](figures/quadratic_nonlinear_2_2.png)
+![](figures/quadratic_nonlinear_2_3.png)
+![](figures/quadratic_nonlinear_2_4.png)
+![](figures/quadratic_nonlinear_2_5.png)
+![](figures/quadratic_nonlinear_2_6.png)
+![](figures/quadratic_nonlinear_2_7.png)
+![](figures/quadratic_nonlinear_2_8.png)
 
 ```julia
-# This is hardcoded for 4 input length
-function plot_all_wpsets(wpset_list, solver_all, titles, suptitle)
-    @assert length(wpset_list) == length(titles) == 4
-    LINESTYLES = Dict(:nonlinearsolve => :solid, :simplenonlinearsolve => :dash,
-        :wrapper => :dot)
-    ASPECT_RATIO = 0.7
-    WIDTH = 1400
-    HEIGHT = round(Int, WIDTH * ASPECT_RATIO)
-    STROKEWIDTH = 2.5
+Base.Text(report_summary_markdown(report_n4))
+```
 
-    colors = cgrad(:tableau_20, length(solver_all); categorical = true)
-    cycle = Cycle([:marker], covary = true)
-    plot_theme = Theme(Lines = (; cycle,), Scatter = (; cycle,))
+# Benchmark Report: QuadraticNonlinear4
 
-    fig = with_theme(plot_theme) do
-        fig = Figure(; size = (WIDTH, HEIGHT))
-        # `textbf` doesn't work
-        axs = Matrix{Any}(undef, 2, 2)
+## Lane: `:endpoint` (`:l∞`)
 
-        for i in 1:2, j in 1:2
+| Algorithm | Usable points | Best error | Min time (s) | Tags |
+|:--|:--|--:|--:|:--|
+| NewtonRaphson | 5/5 | 8.37e-12 | 1.26e-06 | newton, nonlinearsolve, nonlinear, reference |
+| NewtonRaphson Static | 5/5 | 8.37e-12 | 3.3e-07 | newton, nonlinearsolve, nonlinear, static |
+| TrustRegion | 5/5 | 8.37e-12 | 2.12e-06 | trust_region, nonlinearsolve, nonlinear, nlls, reference |
+| TrustRegion Static | 5/5 | 8.37e-12 | 5.91e-07 | trust_region, nonlinearsolve, nonlinear, nlls, static |
+| CMINPACK | 5/5 | 8.88e-16 | 2.92e-06 | trust_region, least_squares, minpack, nonlinear, nlls, external |
+| NLsolveJL (Newton) | 5/5 | 8.37e-12 | 4.47e-06 | newton, nlsolve, nonlinear, external |
+| NLsolveJL (TrustRegion) | 5/5 | 8.37e-12 | 5e-06 | trust_region, nlsolve, nonlinear, external |
+| DFSane | 5/5 | 8.88e-16 | 1.25e-06 | spectral, nonlinearsolve, nonlinear |
+| DFSane Static | 5/5 | 8.88e-16 | 3.21e-07 | spectral, nonlinearsolve, nonlinear, static |
+| LevenbergMarquardt | 5/5 | 3.24e-14 | 1.5e-05 | trust_region, least_squares, nonlinearsolve, nonlinear, nlls, reference |
+| LevenbergMarquardt Static | 5/5 | 1.73e-14 | 1.4e-05 | trust_region, least_squares, nonlinearsolve, nonlinear, nlls, static |
+| SimpleBroyden | 5/5 | 4.44e-16 | 4.81e-07 | quasi_newton, simplenonlinearsolve, nonlinear |
+| SimpleBroyden Static | 5/5 | 4.44e-16 | 8e-08 | quasi_newton, simplenonlinearsolve, nonlinear, static |
+| SimpleDFSane | 5/5 | 2.77e-12 | 3.1e-07 | spectral, simplenonlinearsolve, nonlinear |
+| SimpleDFSane Static | 5/5 | 2.77e-12 | 1.41e-07 | spectral, simplenonlinearsolve, nonlinear, static |
+| SimpleKlement | 5/5 | 8.88e-16 | 2.4e-07 | quasi_newton, simplenonlinearsolve, nonlinear |
+| SimpleKlement Static | 5/5 | 8.88e-16 | 7e-08 | quasi_newton, simplenonlinearsolve, nonlinear, static |
+| SimpleNewtonRaphson | 5/5 | 8.37e-12 | 7.52e-07 | newton, simplenonlinearsolve, nonlinear, nlls, reference |
+| SimpleNewtonRaphson Static | 5/5 | 8.37e-12 | 2.7e-07 | newton, simplenonlinearsolve, nonlinear, nlls, static |
+| SimpleTrustRegion | 5/5 | 4.44e-16 | 3.69e-06 | trust_region, simplenonlinearsolve, nonlinear, nlls |
+| SimpleTrustRegion Static | 5/5 | 4.44e-16 | 3.7e-07 | trust_region, simplenonlinearsolve, nonlinear, nlls, static |
+| KINSOL (Dense) | 5/5 | 8.42e-12 | 3.57e-06 | newton, sundials, nonlinear, external |
+| KINSOL (GMRES) | 5/5 | 5.18e-12 | 3.79e-06 | newton, krylov, sundials, nonlinear, external |
+| PseudoTransient | 4/5 | 7.75e-14 | 0.000134 | newton, pseudo_transient, nonlinearsolve, nonlinear |
+| PseudoTransient Static | 4/5 | 7.75e-14 | 7.27e-05 | newton, pseudo_transient, nonlinearsolve, nonlinear, static |
+| SimpleHalley | 5/5 | 4.44e-16 | 3.09e-06 | higher_order, simplenonlinearsolve, nonlinear |
+| SimpleHalley Static | 5/5 | 4.44e-16 | 4e-07 | higher_order, simplenonlinearsolve, nonlinear, static |
+| SimpleLimitedMemoryBroyden | 5/5 | 4.44e-16 | 4.91e-07 | quasi_newton, simplenonlinearsolve, nonlinear |
+| SimpleLimitedMemoryBroyden Static | 0/5 | — | — | quasi_newton, simplenonlinearsolve, nonlinear, static |
+| SpeedMappingJL | 5/5 | 4.44e-16 | 2.96e-06 | fixed_point, speedmapping, nonlinear, external |
 
-            ylabel = j == 1 ? L"$\mathrm{\mathbf{Time}}$ $\mathbf{(s)}$" : ""
-            xlabel = i == 2 ? L"Error: $\mathbf{||f(u^\ast)||_\infty}$" : ""
-            ax = Axis(fig[i, j]; ylabel = ylabel, title = titles[2 * (i - 1) + j],
-                titlegap = 10, titlesize = 22, xlabelsize = 22, ylabelsize = 22,
-                xticklabelsize = 20, yticklabelsize = 20,
-                xlabel = xlabel, xticksvisible = i == 2, yticksvisible = j == 1,
-                xticklabelsvisible = i == 2, yticklabelsvisible = j == 1,
-                xscale = log10, yscale = log10, xtickwidth = STROKEWIDTH,
-                ytickwidth = STROKEWIDTH, spinewidth = STROKEWIDTH)
-            axs[i, j] = ax
-        end
+## Failures and Timeouts
 
-        ls, scs = [], []
-        label_list = []
+| Lane | Algorithm | abstol | reltol | Status | Detail |
+|:--|:--|--:|--:|:--|:--|
+| endpoint | PseudoTransient | 0.001 | 0.001 | failed_or_timed_out | Non-finite result (time=NaN, l∞=NaN) |
+| endpoint | PseudoTransient Static | 0.001 | 0.001 | failed_or_timed_out | Non-finite result (time=NaN, l∞=NaN) |
+| endpoint | SimpleLimitedMemoryBroyden Static | 0.001 | 0.001 | failed_or_timed_out | Non-finite result (time=NaN, l∞=NaN) |
+| endpoint | SimpleLimitedMemoryBroyden Static | 1e-05 | 1e-05 | failed_or_timed_out | Non-finite result (time=NaN, l∞=NaN) |
+| endpoint | SimpleLimitedMemoryBroyden Static | 1e-07 | 1e-07 | failed_or_timed_out | Non-finite result (time=NaN, l∞=NaN) |
+| endpoint | SimpleLimitedMemoryBroyden Static | 1e-09 | 1e-09 | failed_or_timed_out | Non-finite result (time=NaN, l∞=NaN) |
+| endpoint | SimpleLimitedMemoryBroyden Static | 1e-11 | 1e-11 | failed_or_timed_out | Non-finite result (time=NaN, l∞=NaN) |
 
-        for (idx_solver, solver) in enumerate(reverse(solver_all))
-            first_success = true
-            for i in 1:2, j in 1:2
+## Skipped / Unavailable Candidates
 
-                wpset, successful_solvers = wpset_list[2 * (i - 1) + j]
+| Candidate | Provider | Reason |
+|:--|:--|:--|
+| BoundedGaussNewton | nonlinearsolve | bounded solver skipped on unbounded problem (set include_bounded = true to include) |
+| BoundedLevenbergMarquardt | nonlinearsolve | bounded solver skipped on unbounded problem (set include_bounded = true to include) |
+| BoundedTrustRegion | nonlinearsolve | bounded solver skipped on unbounded problem (set include_bounded = true to include) |
+| TrustRegionReflective | nonlinearsolve | bounded solver skipped on unbounded problem (set include_bounded = true to include) |
+| PETScSNES (newtonls) | petsc | inapplicable to benchmark context |
+| PETScSNES (newtontr) | petsc | inapplicable to benchmark context |
+| FixedPointAccelerationJL | fixedpoint_acceleration | inapplicable to benchmark context |
+| Dogbox | nonlinearsolve | bounded solver skipped on unbounded problem (set include_bounded = true to include) |
+| SIAMFANLEquationsJL | siamfanlequations | inapplicable to benchmark context |
 
-                idx = findfirst(==(solver.name), [solver.name
-                                                  for solver in successful_solvers])
-                idx === nothing && continue
 
-                (; name, times, errors) = wpset.wps[idx]
-                errors = [err.l∞ for err in errors]
-                l = lines!(axs[i, j], errors, times; linestyle = LINESTYLES[solver.pkg],
-                    label = name, linewidth = 3, color = colors[idx_solver])
-                sc = scatter!(axs[i, j], errors, times; label = name, markersize = 16,
-                    strokewidth = 1, marker = Cycled(idx_solver),
-                    color = colors[idx_solver])
 
-                if first_success
-                    push!(ls, l)
-                    push!(scs, sc)
-                    push!(label_list, solver.name)
-                    first_success = false
-                end
-            end
-        end
 
-        linkaxes!(axs...)
 
-        Legend(fig[3, :], collect(reverse([[l, sc] for (l, sc) in zip(ls, scs)])),
-            collect(reverse(label_list)),
-            "Successful Solvers"; framevisible = true, framewidth = STROKEWIDTH,
-            orientation = :horizontal,
-            titlesize = 16, nbanks = 3, labelsize = 16,
-            tellheight = true, tellwidth = false, patchsize = (40.0f0, 20.0f0))
 
-        fig[0, :] = Label(fig, "Quadratic Problem with $(suptitle): Work Precision Diagram",
-            fontsize = 24, tellwidth = false, font = :bold)
+## Static Arrays (`N = 12`)
 
-        fig
-    end
+Standalone `SVector` benchmark at `N = 12` with `external = :none`, since external
+wrappers (`MINPACK`, `NLsolve`, `Sundials`, `SpeedMapping`) declare
+`supports_static = false` and expect mutable `Vector` inputs.
 
-    return fig
+```julia
+prob_sa_12 = generate_prob(Val(12), Val(true))
+
+report_sa12 = autobenchmark(
+    prob_sa_12, profile_static;
+    env = @__MODULE__,
+    best_ranking = :pareto,
+    problem_name = "QuadraticNonlinearStatic12",
+)
+for view in plot_views(report_sa12)
+    display(plot(view))
 end
 ```
 
-```
-plot_all_wpsets (generic function with 1 method)
-```
-
-
-
-
-
-## Static Array Versions
+![](figures/quadratic_nonlinear_4_1.png)
+![](figures/quadratic_nonlinear_4_2.png)
+![](figures/quadratic_nonlinear_4_3.png)
+![](figures/quadratic_nonlinear_4_4.png)
+![](figures/quadratic_nonlinear_4_5.png)
 
 ```julia
-probs = [generate_prob(Val(N), Val(true)) for N in [2, 4, 8, 12]];
-wpsets = [generate_wpset(prob, solvers) for prob in probs];
-titles = ["N = 2", "N = 4", "N = 8", "N = 12"];
-
-fig = plot_all_wpsets(wpsets, solvers, titles, "Static Arrays")
+Base.Text(report_summary_markdown(report_sa12))
 ```
 
-```
-[Info] Solver Default PolyAlgorithm successfully solved the problem (norm =
- 8.903708005997684e-6).
-[Info] Solver Simple Newton Raphson successfully solved the problem (norm =
- 8.903708005997684e-6).
-[Info] Solver Simple DFSane successfully solved the problem (norm = 2.21391
-17217408527e-7).
-[Info] Solver Simple Trust Region successfully solved the problem (norm = 8
-.903708005997684e-6).
-[Info] Solver Simple Broyden successfully solved the problem (norm = 7.7435
-50661734637e-6).
-[Info] Solver Simple Klement successfully solved the problem (norm = 8.7705
-08340460738e-6).
-[Info] Solver Newton Raphson successfully solved the problem (norm = 8.9037
-08005997684e-6).
-[Info] Solver DFSane successfully solved the problem (norm = 8.925226244970
-55e-6).
-[Info] Solver Trust Region successfully solved the problem (norm = 8.903708
-005997684e-6).
-[Info] Solver Broyden successfully solved the problem (norm = 7.74355066173
-4637e-6).
-[Info] Solver Klement successfully solved the problem (norm = 7.74279203948
-5169e-6).
-[Info] Solver Default PolyAlgorithm successfully solved the problem (norm =
- 1.3175515250018797e-5).
-[Info] Solver Simple Newton Raphson successfully solved the problem (norm =
- 1.3175515250018797e-5).
-[Info] Solver Simple DFSane successfully solved the problem (norm = 3.21318
-9867783094e-7).
-[Info] Solver Simple Trust Region successfully solved the problem (norm = 1
-.3175515250018797e-5).
-[Info] Solver Simple Broyden successfully solved the problem (norm = 1.0524
-944462494045e-5).
-[Info] Solver Simple Klement successfully solved the problem (norm = 1.2719
-355158575668e-5).
-[Info] Solver Newton Raphson successfully solved the problem (norm = 1.3175
-515250018797e-5).
-[Info] Solver DFSane successfully solved the problem (norm = 1.367124759680
-58e-5).
-[Info] Solver Trust Region successfully solved the problem (norm = 1.317551
-5250018797e-5).
-[Info] Solver Broyden successfully solved the problem (norm = 1.05249444624
-94045e-5).
-[Info] Solver Klement successfully solved the problem (norm = 1.04709031908
-2685e-5).
-[Info] Solver Default PolyAlgorithm successfully solved the problem (norm =
- 1.9046552208413456e-5).
-[Info] Solver Simple Newton Raphson successfully solved the problem (norm =
- 1.9046552208413456e-5).
-[Info] Solver Simple DFSane successfully solved the problem (norm = 4.64939
-18801382363e-7).
-[Info] Solver Simple Trust Region successfully solved the problem (norm = 1
-.9046552208413456e-5).
-[Info] Solver Simple Broyden successfully solved the problem (norm = 1.4246
-490327013533e-5).
-[Info] Solver Simple Klement successfully solved the problem (norm = 1.8259
-373704793516e-5).
-[Info] Solver Newton Raphson successfully solved the problem (norm = 1.9046
-552208413456e-5).
-[Info] Solver DFSane successfully solved the problem (norm = 1.973829931575
-864e-5).
-[Info] Solver Trust Region successfully solved the problem (norm = 1.904655
-2208413456e-5).
-[Info] Solver Broyden successfully solved the problem (norm = 1.42464903270
-13533e-5).
-[Info] Solver Klement successfully solved the problem (norm = 1.41180265390
-8467e-5).
-[Info] Solver Default PolyAlgorithm successfully solved the problem (norm =
- 2.2187014239665903e-5).
-[Info] Solver Simple Newton Raphson successfully solved the problem (norm =
- 2.2187014239665903e-5).
-[Info] Solver Simple DFSane successfully solved the problem (norm = 5.40467
-1405346579e-7).
-[Info] Solver Simple Trust Region successfully solved the problem (norm = 2
-.2187014239665903e-5).
-[Info] Solver Simple Broyden successfully solved the problem (norm = 1.9287
-85498427112e-5).
-[Info] Solver Simple Klement successfully solved the problem (norm = 2.1607
-111134434963e-5).
-[Info] Solver Newton Raphson successfully solved the problem (norm = 2.2187
-014239665903e-5).
-[Info] Solver DFSane successfully solved the problem (norm = 2.295755366158
-96e-5).
-[Info] Solver Trust Region successfully solved the problem (norm = 2.218701
-4239665903e-5).
-[Info] Solver Broyden successfully solved the problem (norm = 1.92878549841
-49875e-5).
-[Info] Solver Klement successfully solved the problem (norm = 1.92365300994
-5377e-5).
-```
+# Benchmark Report: QuadraticNonlinearStatic12
 
+## Lane: `:endpoint` (`:l∞`)
+
+| Algorithm | Usable points | Best error | Min time (s) | Tags |
+|:--|:--|--:|--:|:--|
+| NewtonRaphson | 5/5 | 9.25e-12 | 2.79e-06 | newton, nonlinearsolve, nonlinear, reference |
+| TrustRegion | 5/5 | 9.25e-12 | 3.71e-06 | trust_region, nonlinearsolve, nonlinear, nlls, reference |
+| DFSane | 5/5 | 8.88e-16 | 7.81e-07 | spectral, nonlinearsolve, nonlinear |
+| LevenbergMarquardt | 5/5 | 5.13e-14 | 3.29e-05 | trust_region, least_squares, nonlinearsolve, nonlinear, nlls, reference |
+| SimpleBroyden | 5/5 | 4.44e-16 | 2.7e-07 | quasi_newton, simplenonlinearsolve, nonlinear |
+| SimpleDFSane | 5/5 | 2.66e-12 | 2.7e-07 | spectral, simplenonlinearsolve, nonlinear |
+| SimpleKlement | 5/5 | 1.33e-15 | 1.1e-07 | quasi_newton, simplenonlinearsolve, nonlinear |
+| SimpleNewtonRaphson | 5/5 | 9.25e-12 | 2.29e-06 | newton, simplenonlinearsolve, nonlinear, nlls, reference |
+| SimpleTrustRegion | 5/5 | 4.44e-16 | 3.89e-06 | trust_region, simplenonlinearsolve, nonlinear, nlls |
+| PseudoTransient | 3/5 | 1.55e-15 | 0.000329 | newton, pseudo_transient, nonlinearsolve, nonlinear |
+| SimpleHalley | 5/5 | 4.44e-16 | 2.53e-06 | higher_order, simplenonlinearsolve, nonlinear |
+| SimpleLimitedMemoryBroyden | 0/5 | — | — | quasi_newton, simplenonlinearsolve, nonlinear |
+
+## Failures and Timeouts
+
+| Lane | Algorithm | abstol | reltol | Status | Detail |
+|:--|:--|--:|--:|:--|:--|
+| endpoint | PseudoTransient | 0.001 | 0.001 | failed_or_timed_out | Non-finite result (time=NaN, l∞=NaN) |
+| endpoint | PseudoTransient | 1e-09 | 1e-09 | failed_or_timed_out | Non-finite result (time=NaN, l∞=NaN) |
+| endpoint | SimpleLimitedMemoryBroyden | 0.001 | 0.001 | failed_or_timed_out | Non-finite result (time=NaN, l∞=NaN) |
+| endpoint | SimpleLimitedMemoryBroyden | 1e-05 | 1e-05 | failed_or_timed_out | Non-finite result (time=NaN, l∞=NaN) |
+| endpoint | SimpleLimitedMemoryBroyden | 1e-07 | 1e-07 | failed_or_timed_out | Non-finite result (time=NaN, l∞=NaN) |
+| endpoint | SimpleLimitedMemoryBroyden | 1e-09 | 1e-09 | failed_or_timed_out | Non-finite result (time=NaN, l∞=NaN) |
+| endpoint | SimpleLimitedMemoryBroyden | 1e-11 | 1e-11 | failed_or_timed_out | Non-finite result (time=NaN, l∞=NaN) |
+
+## Skipped / Unavailable Candidates
+
+| Candidate | Provider | Reason |
+|:--|:--|:--|
+| BoundedGaussNewton | nonlinearsolve | bounded solver skipped on unbounded problem (set include_bounded = true to include) |
+| BoundedLevenbergMarquardt | nonlinearsolve | bounded solver skipped on unbounded problem (set include_bounded = true to include) |
+| BoundedTrustRegion | nonlinearsolve | bounded solver skipped on unbounded problem (set include_bounded = true to include) |
+| TrustRegionReflective | nonlinearsolve | bounded solver skipped on unbounded problem (set include_bounded = true to include) |
+| Dogbox | nonlinearsolve | bounded solver skipped on unbounded problem (set include_bounded = true to include) |
+
+
+
+
+
+
+## Regular Julia Arrays (`N = 128`)
+
+Mutable in-place `Vector` benchmark at `N = 128` across all discovered native and
+external solvers.
+
+```julia
+prob_reg_128 = generate_prob(Val(128), Val(false))
+
+report_reg128 = autobenchmark(
+    prob_reg_128, profile_reg;
+    env = @__MODULE__,
+    best_ranking = :pareto,
+    problem_name = "QuadraticNonlinear128",
+)
+for view in plot_views(report_reg128)
+    display(plot(view))
+end
+```
 
 ![](figures/quadratic_nonlinear_6_1.png)
+![](figures/quadratic_nonlinear_6_2.png)
+![](figures/quadratic_nonlinear_6_3.png)
+![](figures/quadratic_nonlinear_6_4.png)
+![](figures/quadratic_nonlinear_6_5.png)
+![](figures/quadratic_nonlinear_6_6.png)
+![](figures/quadratic_nonlinear_6_7.png)
 
 ```julia
-save("static_arrays_quadratic.svg", fig)
+Base.Text(report_summary_markdown(report_reg128))
 ```
 
-```
-CairoMakie.Screen{SVG}
-```
+# Benchmark Report: QuadraticNonlinear128
 
+## Lane: `:endpoint` (`:l∞`)
 
+| Algorithm | Usable points | Best error | Min time (s) | Tags |
+|:--|:--|--:|--:|:--|
+| NewtonRaphson | 5/5 | 2.72e-12 | 8.88e-05 | newton, nonlinearsolve, nonlinear, reference |
+| TrustRegion | 5/5 | 2.72e-12 | 0.00105 | trust_region, nonlinearsolve, nonlinear, nlls, reference |
+| CMINPACK | 4/5 | 4.22e-13 | 0.000855 | trust_region, least_squares, minpack, nonlinear, nlls, external |
+| NLsolveJL (Newton) | 5/5 | 4.44e-16 | 0.000209 | newton, nlsolve, nonlinear, external |
+| NLsolveJL (TrustRegion) | 5/5 | 4.44e-16 | 0.000188 | trust_region, nlsolve, nonlinear, external |
+| DFSane | 5/5 | 8.88e-16 | 4.15e-06 | spectral, nonlinearsolve, nonlinear |
+| LevenbergMarquardt | 5/5 | 8.44e-13 | 0.00145 | trust_region, least_squares, nonlinearsolve, nonlinear, nlls, reference |
+| SimpleBroyden | 5/5 | 1.33e-15 | 3.5e-05 | quasi_newton, simplenonlinearsolve, nonlinear |
+| SimpleDFSane | 5/5 | 2.62e-12 | 1.64e-06 | spectral, simplenonlinearsolve, nonlinear |
+| SimpleKlement | 5/5 | 1.33e-15 | 2.41e-06 | quasi_newton, simplenonlinearsolve, nonlinear |
+| SimpleNewtonRaphson | 5/5 | 4.44e-16 | 8.38e-05 | newton, simplenonlinearsolve, nonlinear, nlls, reference |
+| SimpleTrustRegion | 5/5 | 4.44e-16 | 0.016 | trust_region, simplenonlinearsolve, nonlinear, nlls |
+| KINSOL (Dense) | 5/5 | 4.44e-16 | 0.000162 | newton, sundials, nonlinear, external |
+| KINSOL (GMRES) | 5/5 | 4.79e-12 | 8.78e-06 | newton, krylov, sundials, nonlinear, external |
+| PseudoTransient | 4/5 | 1.11e-14 | 0.0165 | newton, pseudo_transient, nonlinearsolve, nonlinear |
+| SimpleHalley | 5/5 | 4.44e-16 | 0.000265 | higher_order, simplenonlinearsolve, nonlinear |
+| SimpleLimitedMemoryBroyden | 5/5 | 3.75e-12 | 1.07e-05 | quasi_newton, simplenonlinearsolve, nonlinear |
+| SpeedMappingJL | 5/5 | 4.44e-16 | 4.85e-06 | fixed_point, speedmapping, nonlinear, external |
 
+## Failures and Timeouts
 
+| Lane | Algorithm | abstol | reltol | Status | Detail |
+|:--|:--|--:|--:|:--|:--|
+| endpoint | CMINPACK | 0.001 | 0.001 | failed_or_timed_out | Non-finite result (time=NaN, l∞=NaN) |
+| endpoint | PseudoTransient | 0.001 | 0.001 | failed_or_timed_out | Non-finite result (time=NaN, l∞=NaN) |
 
-## Regular Julia Arrays
+## Skipped / Unavailable Candidates
 
-```julia
-probs = [generate_prob(Val(N), Val(false)) for N in [4, 16, 128, 1024]]
-wpsets = [(@show length(prob.u0); generate_wpset(prob, solvers))
-          for prob in probs]
-titles = ["N = 4", "N = 16", "N = 128", "N = 1024"]
+| Candidate | Provider | Reason |
+|:--|:--|:--|
+| BoundedGaussNewton | nonlinearsolve | bounded solver skipped on unbounded problem (set include_bounded = true to include) |
+| BoundedLevenbergMarquardt | nonlinearsolve | bounded solver skipped on unbounded problem (set include_bounded = true to include) |
+| BoundedTrustRegion | nonlinearsolve | bounded solver skipped on unbounded problem (set include_bounded = true to include) |
+| TrustRegionReflective | nonlinearsolve | bounded solver skipped on unbounded problem (set include_bounded = true to include) |
+| PETScSNES (newtonls) | petsc | inapplicable to benchmark context |
+| PETScSNES (newtontr) | petsc | inapplicable to benchmark context |
+| FixedPointAccelerationJL | fixedpoint_acceleration | inapplicable to benchmark context |
+| Dogbox | nonlinearsolve | bounded solver skipped on unbounded problem (set include_bounded = true to include) |
+| SIAMFANLEquationsJL | siamfanlequations | inapplicable to benchmark context |
 
-fig = plot_all_wpsets(wpsets, solvers, titles, "Regular Julia Arrays")
-```
-
-```
-length(prob.u0) = 4
-[Info] Solver Default PolyAlgorithm successfully solved the problem (norm =
- 1.3175515250018797e-5).
-[Info] Solver Simple Newton Raphson successfully solved the problem (norm =
- 1.3175515250018797e-5).
-[Info] Solver Simple DFSane successfully solved the problem (norm = 3.21318
-9867783094e-7).
-[Info] Solver Simple Trust Region successfully solved the problem (norm = 1
-.3175515250018797e-5).
-[Info] Solver Simple Broyden successfully solved the problem (norm = 1.0524
-944462889887e-5).
-[Info] Solver Simple Klement successfully solved the problem (norm = 1.2719
-355158575668e-5).
-[Info] Solver Newton Raphson successfully solved the problem (norm = 1.3175
-515250018797e-5).
-[Info] Solver DFSane successfully solved the problem (norm = 1.367124759680
-58e-5).
-[Info] Solver Trust Region successfully solved the problem (norm = 1.317551
-5250018797e-5).
-[Info] Solver Broyden successfully solved the problem (norm = 1.05249444628
-89887e-5).
-[Info] Solver Klement successfully solved the problem (norm = 1.04709031908
-2685e-5).
-[Info] Solver Newton Raphson (NLsolve.jl) successfully solved the problem (
-norm = 1.3175515250018797e-5).
-[Info] Solver Trust Region (NLsolve.jl) successfully solved the problem (no
-rm = 1.3175515250018797e-5).
-[Info] Solver Newton Raphson (Sundials) successfully solved the problem (no
-rm = 3.507854466145342e-9).
-[Info] Solver Speed Mapping (SpeedMapping.jl) successfully solved the probl
-em (norm = 1.0720403155111692e-5).
-length(prob.u0) = 16
-[Info] Solver Default PolyAlgorithm successfully solved the problem (norm =
- 5.416198774029886e-6).
-[Info] Solver Simple Newton Raphson successfully solved the problem (norm =
- 2.5044494662558595e-5).
-[Info] Solver Simple DFSane successfully solved the problem (norm = 6.11269
-711700824e-7).
-[Info] Solver Simple Trust Region successfully solved the problem (norm = 2
-.5044494662558595e-5).
-[Info] Solver Simple Broyden successfully solved the problem (norm = 2.3141
-389150698733e-5).
-[Info] Solver Simple Klement successfully solved the problem (norm = 2.4583
-675020896853e-5).
-[Info] Solver Newton Raphson successfully solved the problem (norm = 5.4161
-98774029886e-6).
-[Info] Solver DFSane successfully solved the problem (norm = 2.578212922891
-9075e-5).
-[Info] Solver Trust Region successfully solved the problem (norm = 5.416198
-774029886e-6).
-[Info] Solver Broyden successfully solved the problem (norm = 2.31413891506
-98733e-5).
-[Info] Solver Klement successfully solved the problem (norm = 2.31146141902
-84395e-5).
-[Info] Solver Newton Raphson (NLsolve.jl) successfully solved the problem (
-norm = 2.5044494662558595e-5).
-[Info] Solver Trust Region (NLsolve.jl) successfully solved the problem (no
-rm = 2.5044494662558595e-5).
-[Info] Solver Newton Raphson (Sundials) successfully solved the problem (no
-rm = 6.033406020887388e-9).
-[Info] Solver Speed Mapping (SpeedMapping.jl) successfully solved the probl
-em (norm = 2.850642788343916e-5).
-length(prob.u0) = 128
-[Info] Solver Default PolyAlgorithm successfully solved the problem (norm =
- 6.54536109212656e-5).
-[Info] Solver Simple Newton Raphson successfully solved the problem (norm =
- 6.283767496044401e-11).
-[Info] Solver Simple DFSane successfully solved the problem (norm = 1.73578
-10548996058e-6).
-[Info] Solver Simple Trust Region successfully solved the problem (norm = 6
-.283767496044401e-11).
-[Info] Solver Simple Broyden successfully solved the problem (norm = 6.5453
-6109212656e-5).
-[Info] Solver Simple Klement successfully solved the problem (norm = 7.0177
-89716845796e-5).
-[Info] Solver Newton Raphson successfully solved the problem (norm = 1.5772
-968247447308e-5).
-[Info] Solver DFSane successfully solved the problem (norm = 7.685980582924
-317e-5).
-[Info] Solver Trust Region successfully solved the problem (norm = 1.577296
-8247447308e-5).
-[Info] Solver Broyden successfully solved the problem (norm = 6.54536109212
-656e-5).
-[Info] Solver Klement successfully solved the problem (norm = 6.53197265210
-3389e-5).
-[Info] Solver Newton Raphson (NLsolve.jl) successfully solved the problem (
-norm = 6.283767496044401e-11).
-[Info] Solver Trust Region (NLsolve.jl) successfully solved the problem (no
-rm = 6.283767496044401e-11).
-[Info] Solver Newton Raphson (Sundials) successfully solved the problem (no
-rm = 2.0068313703523284e-8).
-[Info] Solver Speed Mapping (SpeedMapping.jl) successfully solved the probl
-em (norm = 3.036117846470209e-10).
-length(prob.u0) = 1024
-[Info] Solver Default PolyAlgorithm successfully solved the problem (norm =
- 0.00019052993535281174).
-[Info] Solver Simple Newton Raphson successfully solved the problem (norm =
- 1.7311553941286643e-10).
-[Info] Solver Simple DFSane successfully solved the problem (norm = 4.84115
-0649485893e-6).
-[Info] Solver Simple Trust Region successfully solved the problem (norm = 1
-.7311553941286643e-10).
-[Info] Solver Simple Broyden successfully solved the problem (norm = 0.0001
-9052993535281174).
-[Info] Solver Simple Klement successfully solved the problem (norm = 0.0001
-967925659287559).
-[Info] Solver Newton Raphson successfully solved the problem (norm = 4.3939
-78338871547e-5).
-[Info] Solver DFSane successfully solved the problem (norm = 0.000216303516
-2367517).
-[Info] Solver Trust Region successfully solved the problem (norm = 4.393978
-3388649605e-5).
-[Info] Solver Broyden successfully solved the problem (norm = 0.00019052993
-535281174).
-[Info] Solver Klement successfully solved the problem (norm = 0.00019007289
-321538545).
-[Info] Solver Newton Raphson (NLsolve.jl) successfully solved the problem (
-norm = 1.7311553941286643e-10).
-[Info] Solver Trust Region (NLsolve.jl) successfully solved the problem (no
-rm = 1.7311553941286643e-10).
-[Info] Solver Newton Raphson (Sundials) successfully solved the problem (no
-rm = 5.408987237602836e-8).
-[Info] Solver Speed Mapping (SpeedMapping.jl) successfully solved the probl
-em (norm = 1.0990421694883945e-9).
-```
-
-
-![](figures/quadratic_nonlinear_8_1.png)
-
-```julia
-save("regular_arrays_quadratic.svg", fig)
-```
-
-```
-CairoMakie.Screen{SVG}
-```
-
-
-
-
-
-## Comparison against SimpleNonlinearSolve
-
-```julia
-function benchmark_combinations(solvers, probs)
-    return map(Iterators.product(solvers, probs)) do (solver, prob)
-        try
-            solver_concrete = solver.solver[:alg]
-            termination_condition = AbsNormTerminationMode(
-                Base.Fix1(maximum, abs))
-            sol = solve(prob, solver_concrete; abstol = 1e-10, reltol = 1e-10,
-                maxiters = 1000, termination_condition)
-            @info "Solver $(solver.name) successfully solved the problem with norm = \
-                $(norm(sol.resid, Inf))."
-
-            if norm(sol.resid, Inf) ≤ 1e-10
-                tt = @belapsed solve($prob, $solver_concrete; abstol = 1e-10,
-                    reltol = 1e-10, maxiters = 1000,
-                    termination_condition = $termination_condition)
-                @info "Solver $(solver.name) took $(tt) seconds."
-                return tt
-            else
-                return NaN
-            end
-        catch e
-            @error "Solver $(solver.name) threw an error $(e)."
-            return NaN
-        end
-    end
-end
-
-probs_sa = [generate_prob(Val(N), Val(true)) for N in [2, 4, 8, 12]];
-solve_timings_sa = benchmark_combinations(solvers, probs_sa)
-
-probs_reg = [generate_prob(Val(N), Val(false)) for N in [4, 16, 128, 1024]];
-solve_timings_reg = benchmark_combinations(solvers, probs_reg)
-
-function create_structure_data(solve_timings)
-    df = []
-    for (i, solver_setup) in enumerate(solvers)
-        if solver_setup.pkg === :simplenonlinearsolve
-            alg_name = string(solver_setup.name[8:end])
-            timings = solve_timings[i, :]
-            list = []
-            for (j, other_solver) in enumerate(solvers)
-                if other_solver.pkg !== :simplenonlinearsolve &&
-                   contains(other_solver.name, alg_name)
-                    this_timings = solve_timings[j, :]
-                    push!(list, other_solver.name => this_timings ./ timings)
-                end
-            end
-            push!(df, alg_name => list)
-        end
-    end
-    return df
-end
-
-df_sa = create_structure_data(solve_timings_sa)
-df_reg = create_structure_data(solve_timings_reg)
-
-fig = begin
-    ASPECT_RATIO = 0.7
-    WIDTH = 1200
-    HEIGHT = round(Int, WIDTH * ASPECT_RATIO)
-    STROKEWIDTH = 2.5
-
-    fig = Figure(; size = (WIDTH, HEIGHT))
-
-    axs = Matrix{Any}(undef, 1, 4)
-
-    xs = reduce(vcat, [fill(i, length(dfᵢ.second)) for (i, dfᵢ) in enumerate(df_sa)])
-    dodge = reduce(vcat, [collect(1:length(dfᵢ.second)) for (i, dfᵢ) in enumerate(df_sa)])
-
-    for i in 1:4
-        ys = reduce(vcat, [[xx.second[i] for xx in dfᵢ.second] for dfᵢ in df_sa])
-
-        ax = Axis(fig[1, i];
-            ylabel = "",
-            title = L"$N = %$(length(probs_sa[i].u0))$",
-            titlegap = 10, xticksvisible = false, yticksvisible = true,
-            xticklabelsvisible = false, yticklabelsvisible = true, titlesize = 22,
-            spinewidth = STROKEWIDTH, xlabelsize = 22, ylabelsize = 22,
-            xticklabelrotation = π / 4, xticklabelsize = 20, yticklabelsize = 20)
-        axs[1, i] = ax
-
-        barplot!(ax, xs, ys; color = dodge, colormap = :tableau_20, strokewidth = 2)
-
-        hlines!(ax, [1.0], color = :black, linestyle = :dash, linewidth = 2)
-    end
-
-    linkaxes!(axs...)
-
-    axs = Matrix{Any}(undef, 1, 4)
-
-    xs = reduce(vcat, [fill(i, length(dfᵢ.second)) for (i, dfᵢ) in enumerate(df_reg)])
-    dodge = reduce(vcat, [collect(1:length(dfᵢ.second)) for (i, dfᵢ) in enumerate(df_reg)])
-
-    for i in 1:4
-        ys = reduce(vcat, [[xx.second[i] for xx in dfᵢ.second] for dfᵢ in df_reg])
-
-        ax = Axis(fig[2, i];
-            ylabel = "",
-            title = L"$N = %$(length(probs_reg[i].u0))$",
-            titlegap = 10, xticksvisible = true, yticksvisible = true,
-            xticklabelsvisible = true, yticklabelsvisible = true, titlesize = 22,
-            spinewidth = STROKEWIDTH, xlabelsize = 22, ylabelsize = 22,
-            xticks = (1:length(df_sa), [d.first for d in df_sa]),
-            xticklabelrotation = π / 4, xticklabelsize = 20, yticklabelsize = 20)
-        axs[1, i] = ax
-
-        barplot!(ax, xs, ys; color = dodge, dodge = dodge, colormap = :tableau_20,
-            strokewidth = 3)
-
-        hlines!(ax, [1.0], color = :black, linestyle = :dash, linewidth = 3)
-    end
-
-    linkaxes!(axs...)
-
-    fig[0, :] = Label(fig, "Simple Algorithms on Quadratic Root-Finding Problem",
-        fontsize = 24, font = :bold)
-    fig[1, 0] = Label(fig, "Static Arrays",
-        fontsize = 24, rotation = π / 2, tellheight = false)
-    fig[2, 0] = Label(fig, "Regular Julia Arrays",
-        fontsize = 24, rotation = π / 2, tellheight = false)
-    fig[1:2, end + 1] = Label(
-        fig, "Relative to SimpleNonlinearSolve.jl (Higher is Better)",
-        fontsize = 22, tellheight = false, rotation = π / 2)
-
-    labels = ["NonlinearSolve.jl", "NLsolve.jl", "Sundials"]
-    colors = cgrad(:tableau_20, length(labels); categorical = true)
-    elements = [PolyElement(; polycolor = colors[i], strokewidth = 3) for i in 1:3]
-    axislegend(axs[1, 4], elements, labels, "Package", patchsize = (20, 20),
-        labelsize = 16, titlesize = 20, framewidth = STROKEWIDTH, rowgap = 5)
-
-    fig
-end
-```
-
-![](figures/quadratic_nonlinear_10_1.png)
-
-```julia
-save("summary_plot_simplenonlinearsolve.svg", fig)
-```
-
-```
-CairoMakie.Screen{SVG}
-```
 
 
 
@@ -694,11 +355,11 @@ Package Information:
 
 ```
 Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/NonlinearProblem/Project.toml`
-  [47edcb42] ADTypes v1.25.0
+⌃ [47edcb42] ADTypes v1.25.0
   [2169fc97] AlgebraicMultigrid v2.0.2
   [6e4b80f9] BenchmarkTools v1.8.0
   [13f3f980] CairoMakie v0.15.17
-  [2b5f629d] DiffEqBase v7.23.2
+⌃ [2b5f629d] DiffEqBase v7.23.2
 ⌃ [f3b72e0c] DiffEqDevTools v3.7.0
   [a0c0ee7d] DifferentiationInterface v0.7.22
 ⌃ [7da242da] Enzyme v0.13.225
@@ -709,19 +370,21 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [7ed4a6bd] LinearSolve v5.21.0
   [4854310b] MINPACK v1.3.0
   [2774e3e8] NLsolve v5.0.2
-  [b7050fa9] NonlinearProblemLibrary v0.1.8
+⌃ [b7050fa9] NonlinearProblemLibrary v0.1.8
 ⌃ [8913a72c] NonlinearSolve v4.33.0
-⌃ [be0214bd] NonlinearSolveBase v2.56.0
-⌃ [5959db7a] NonlinearSolveFirstOrder v2.10.0
+  [be0214bd] NonlinearSolveBase v2.59.0
+  [5959db7a] NonlinearSolveFirstOrder v2.11.3
 ⌅ [ace2c81b] PETSc v0.4.14
+  [91a5bcdd] Plots v1.41.11
   [98d1487c] PolyesterForwardDiff v0.1.5
   [08abe8d2] PrettyTables v3.5.1
   [f2c3362d] RecursiveFactorization v0.2.30
 ⌃ [0bca4576] SciMLBase v3.61.1
+  [b3e5b1b7] SciMLBenchmarkTools v1.0.0 `https://github.com/SciML/SciMLBenchmarkTools.jl#41c45c7`
 ⌃ [31c91b34] SciMLBenchmarks v0.2.2
 ⌃ [a6db7da4] SciMLLogging v2.1.0
   [efcf1570] Setfield v1.2.0
-  [727e6d20] SimpleNonlinearSolve v2.15.0
+  [727e6d20] SimpleNonlinearSolve v2.15.2
   [9f842d2f] SparseConnectivityTracer v1.2.5
   [0a514795] SparseMatrixColorings v0.4.30
   [f1835b91] SpeedMapping v0.4.1
@@ -729,7 +392,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [90137ffa] StaticArrays v1.9.26
   [10745b16] Statistics v1.11.5
 ⌃ [c3572dad] Sundials v6.10.0
-  [0c5d862f] Symbolics v7.53.4
+⌃ [0c5d862f] Symbolics v7.53.4
   [37e2e46d] LinearAlgebra v1.12.0
   [2f01184e] SparseArrays v1.12.0
   [8dfed614] Test v1.11.0
@@ -740,7 +403,7 @@ And the full manifest:
 
 ```
 Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/NonlinearProblem/Manifest.toml`
-  [47edcb42] ADTypes v1.25.0
+⌃ [47edcb42] ADTypes v1.25.0
   [14f7f29c] AMD v0.5.4
   [621f4979] AbstractFFTs v1.5.0
   [6e696c72] AbstractPlutoDingetjes v1.4.1
@@ -761,7 +424,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [6e4b80f9] BenchmarkTools v1.8.0
   [e2ed5e7c] Bijections v0.2.2
   [62783981] BitTwiddlingConvenienceFunctions v0.1.6
-  [70df07ce] BracketingNonlinearSolve v1.15.0
+  [70df07ce] BracketingNonlinearSolve v1.16.0
 ⌅ [fa961155] CEnum v0.5.0
   [2a0fbf3d] CPUSummary v0.2.7
   [96374032] CRlibm v1.2.0
@@ -778,7 +441,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌅ [861a8166] Combinatorics v1.0.2
   [38540f10] CommonSolve v0.2.14
   [bbf7d656] CommonSubexpressions v0.3.1
-  [f70d9fcc] CommonWorldInvalidations v1.2.2
+⌃ [f70d9fcc] CommonWorldInvalidations v1.2.2
   [34da2185] Compat v4.18.1
   [b152e2b5] CompositeTypes v0.1.4
   [a33af91c] CompositionsBase v0.1.2
@@ -795,9 +458,9 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [e2d170a0] DataValueInterfaces v1.0.0
   [927a84f5] DelaunayTriangulation v1.7.0
   [8bb1440f] DelimitedFiles v1.9.1
-  [2b5f629d] DiffEqBase v7.23.2
+⌃ [2b5f629d] DiffEqBase v7.23.2
 ⌃ [f3b72e0c] DiffEqDevTools v3.7.0
-  [77a26b50] DiffEqNoiseProcess v5.36.6
+⌃ [77a26b50] DiffEqNoiseProcess v5.36.6
   [163ba53b] DiffResults v1.1.0
   [b552c78f] DiffRules v1.18.1
   [a0c0ee7d] DifferentiationInterface v0.7.22
@@ -813,17 +476,18 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [e2ba6199] ExprTools v0.1.11
   [21656369] ExpressionExplorer v1.1.6
   [55351af7] ExproniconLite v0.10.16
+  [c87230d0] FFMPEG v0.4.6
   [b86e33f2] FFTA v0.3.3
-  [7034ab61] FastBroadcast v1.5.2
+⌅ [7034ab61] FastBroadcast v1.5.2
   [9aa1b823] FastClosures v0.3.2
   [9ea80cae] FastInterpolations v0.4.20
-  [a4df4552] FastPower v1.5.2
+⌃ [a4df4552] FastPower v1.5.2
   [5789e2e9] FileIO v1.20.0
   [8fc22ac5] FilePaths v0.9.0
 ⌃ [48062228] FilePathsBase v0.9.24
   [1a297f60] FillArrays v1.19.0
-  [64ca27bc] FindFirstFunctions v3.4.1
-  [6a86dc24] FiniteDiff v2.33.0
+⌃ [64ca27bc] FindFirstFunctions v3.4.1
+⌃ [6a86dc24] FiniteDiff v2.33.0
 ⌅ [53c48c17] FixedPointNumbers v0.8.6
   [1fa38f19] Format v1.3.7
   [f6369f11] ForwardDiff v1.5.1
@@ -834,6 +498,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [77dc65aa] FunctionWrappersWrappers v1.13.0
   [46192b85] GPUArraysCore v0.2.2
 ⌃ [61eb1bfa] GPUCompiler v1.23.1
+  [28b8d3ca] GR v0.73.30
   [a0844989] Gamma v1.2.2
   [5c1252a2] GeometryBasics v0.5.13
   [a2bd30eb] Graphics v1.1.3
@@ -856,7 +521,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [842dd82b] InlineStrings v2.0.1
   [18e54dd8] IntegerMathUtils v0.1.4
   [a98d9a8b] Interpolations v0.16.3
-  [d1acc4aa] IntervalArithmetic v1.0.15
+⌃ [d1acc4aa] IntervalArithmetic v1.0.15
   [8197267c] IntervalSets v0.7.15
   [3587e190] InverseFunctions v0.1.18
   [41ab1584] InvertedIndices v1.3.1
@@ -864,20 +529,21 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [f1662d9f] Isoband v0.1.1
   [c8e1da08] IterTools v1.11.0
   [82899510] IteratorInterfaceExtensions v1.0.0
+  [1019f520] JLFzf v0.1.11
   [692b3bcd] JLLWrappers v1.8.0
 ⌅ [682c06a0] JSON v0.21.4
   [ae98c720] Jieko v0.2.1
   [b835a17e] JpegTurbo v0.1.6
   [5ab0869b] KernelDensity v0.6.13
-  [ba0b0d4f] Krylov v0.10.13
+⌃ [ba0b0d4f] Krylov v0.10.13
 ⌃ [2faa5264] LHLFactorization v2.2.3
-  [929cbde3] LLVM v10.12.0
+⌃ [929cbde3] LLVM v10.12.0
   [b964fa9f] LaTeXStrings v1.4.1
 ⌅ [23fbe1c1] Latexify v0.16.18
   [10f19ff3] LayoutPointers v0.1.17
   [21706172] LazyJLLWrappers v1.2.7
   [8cdb02fc] LazyModules v0.3.1
-  [87fe0de2] LineSearch v0.1.21
+⌃ [87fe0de2] LineSearch v0.1.21
   [d3d80556] LineSearches v7.8.2
 ⌃ [7ed4a6bd] LinearSolve v5.21.0
   [2ab3a3ac] LogExpFunctions v1.0.6
@@ -893,7 +559,8 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [299715c1] MarchingCubes v0.1.11
   [a3da1e36] MatchMaker v1.3.3
   [0a4f8689] MathTeXEngine v0.6.9
-  [bb5d69b7] MaybeInplace v0.1.8
+⌃ [bb5d69b7] MaybeInplace v0.1.8
+  [442fdcdd] Measures v0.3.3
   [e1d29d7a] Missings v1.2.1
   [e94cdb99] MosaicViews v0.3.4
   [2e0e35c7] Moshi v0.3.13
@@ -905,12 +572,12 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [2774e3e8] NLsolve v5.0.2
   [77ba4419] NaNMath v1.2.0
   [f09324ee] Netpbm v1.1.1
-  [b7050fa9] NonlinearProblemLibrary v0.1.8
+⌃ [b7050fa9] NonlinearProblemLibrary v0.1.8
 ⌃ [8913a72c] NonlinearSolve v4.33.0
-⌃ [be0214bd] NonlinearSolveBase v2.56.0
-⌃ [5959db7a] NonlinearSolveFirstOrder v2.10.0
+  [be0214bd] NonlinearSolveBase v2.59.0
+  [5959db7a] NonlinearSolveFirstOrder v2.11.3
 ⌃ [9a2c21bd] NonlinearSolveQuasiNewton v1.16.1
-  [26075421] NonlinearSolveSpectralMethods v1.9.0
+⌃ [26075421] NonlinearSolveSpectralMethods v1.9.0
 ⌅ [d8793406] ObjectFile v0.5.1
   [510215fc] Observables v0.5.7
   [6fe1bfb0] OffsetArrays v1.18.0
@@ -923,14 +590,16 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [5432bcbf] PaddedViews v0.5.12
 ⌅ [69de0a69] Parsers v2.8.11
   [eebad327] PkgVersion v0.3.4
+  [ccf2f8ad] PlotThemes v3.3.0
   [995b91a9] PlotUtils v1.5.1
+  [91a5bcdd] Plots v1.41.11
 ⌃ [e409e4f3] PoissonRandom v0.4.15
   [f517fe37] Polyester v0.7.19
   [98d1487c] PolyesterForwardDiff v0.1.5
   [1d0040c9] PolyesterWeave v0.2.2
   [647866c9] PolygonOps v0.1.2
   [2dfb63ee] PooledArrays v1.4.3
-  [d236fae5] PreallocationTools v1.7.2
+⌃ [d236fae5] PreallocationTools v1.7.2
   [aea7be01] PrecompileTools v1.4.0
   [21216c6a] Preferences v1.6.1
   [08abe8d2] PrettyTables v3.5.1
@@ -945,7 +614,8 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [a3311ec8] ReactantCore v0.1.28
   [988b38a3] ReadOnlyArrays v0.2.0
   [3cdcf5f2] RecipesBase v1.4.0
-  [731186ca] RecursiveArrayTools v4.6.2
+  [01d81517] RecipesPipeline v0.6.12
+⌃ [731186ca] RecursiveArrayTools v4.6.2
   [f2c3362d] RecursiveFactorization v0.2.30
   [189a3867] Reexport v1.2.2
   [05181044] RelocatableFolders v1.0.1
@@ -953,33 +623,35 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [ae5879a3] ResettableStacks v1.4.0
 ⌃ [9fe22ead] RespecializeParams v1.3.0
   [79098fc4] Rmath v0.9.0
-  [47965b36] RootedTrees v2.27.0
+⌃ [47965b36] RootedTrees v2.27.0
 ⌃ [f2b01f46] Roots v3.0.17
-  [5eaf0fd0] RoundingEmulator v0.2.1
-  [7e49a35a] RuntimeGeneratedFunctions v0.5.27
+⌃ [5eaf0fd0] RoundingEmulator v0.2.1
+⌃ [7e49a35a] RuntimeGeneratedFunctions v0.5.27
   [fdea26ae] SIMD v3.10.1
   [94e857df] SIMDTypes v0.1.0
   [476501e8] SLEEFPirates v0.6.46
 ⌃ [0bca4576] SciMLBase v3.61.1
+  [b3e5b1b7] SciMLBenchmarkTools v1.0.0 `https://github.com/SciML/SciMLBenchmarkTools.jl#41c45c7`
 ⌃ [31c91b34] SciMLBenchmarks v0.2.2
-  [19f34311] SciMLJacobianOperators v0.1.20
+⌃ [19f34311] SciMLJacobianOperators v0.1.20
 ⌃ [a6db7da4] SciMLLogging v2.1.0
-  [c0aeaf25] SciMLOperators v1.30.5
+⌃ [c0aeaf25] SciMLOperators v1.30.5
 ⌃ [431bcebd] SciMLPublic v1.3.0
-  [53ae85a6] SciMLStructures v1.10.6
+⌃ [53ae85a6] SciMLStructures v1.10.6
   [7e506255] ScopedValues v1.6.2
   [6c6a2e73] Scratch v1.3.0
   [91c51154] SentinelArrays v1.4.11
   [efcf1570] Setfield v1.2.0
   [65257c39] ShaderAbstractions v0.5.2
+  [992d4aef] Showoff v1.1.1
   [73760f76] SignedDistanceFields v0.4.1
-  [727e6d20] SimpleNonlinearSolve v2.15.0
+  [727e6d20] SimpleNonlinearSolve v2.15.2
   [699a6c99] SimpleTraits v0.9.6
   [45858cf5] Sixel v0.1.7
   [ed01d8cd] Sobol v1.5.0
   [a2af1166] SortingAlgorithms v1.2.3
-  [bd59d7e1] SparseBandedMatrices v1.4.1
-  [a57abbd0] SparseColumnPivotedQR v2.2.0
+⌃ [bd59d7e1] SparseBandedMatrices v1.4.1
+⌃ [a57abbd0] SparseColumnPivotedQR v2.2.0
   [9f842d2f] SparseConnectivityTracer v1.2.5
   [0a514795] SparseMatrixColorings v0.4.30
   [276daf66] SpecialFunctions v2.9.2
@@ -1002,10 +674,10 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [09ab397b] StructArrays v0.7.5
   [53d494c1] StructIO v0.3.1
 ⌃ [c3572dad] Sundials v6.10.0
-  [2efcf032] SymbolicIndexingInterface v0.3.57
+⌃ [2efcf032] SymbolicIndexingInterface v0.3.57
 ⌃ [19f23fe9] SymbolicLimits v1.2.3
 ⌃ [d1185830] SymbolicUtils v4.57.2
-  [0c5d862f] Symbolics v7.53.4
+⌃ [0c5d862f] Symbolics v7.53.4
   [3783bdb8] TableTraits v1.0.1
   [bd369af6] Tables v1.14.0
   [ed4db957] TaskLocalValues v0.1.3
@@ -1023,6 +695,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [1cfade01] UnicodeFun v0.4.1
   [b8865327] UnicodePlots v3.9.0
   [1986cc42] Unitful v1.29.0
+  [41fe7b60] Unzip v0.2.0
   [3d5dd08c] VectorizationBase v0.21.74
   [33b4df10] VectorizedRNG v0.2.26
   [d30d5f5c] WeakCacheSets v0.1.1
@@ -1030,17 +703,21 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [e3aaa7dc] WebP v0.1.3
   [efce3f68] WoodburyMatrices v1.1.0
   [ddb6d928] YAML v0.4.18
-  [6e34b625] Bzip2_jll v1.0.10
+⌃ [6e34b625] Bzip2_jll v1.0.10
   [4e9b3aee] CRlibm_jll v1.0.3+0
   [83423d85] Cairo_jll v1.18.8+1
   [a38c48d9] CoreMath_jll v0.1.0+0
+  [ee1fde0b] Dbus_jll v1.16.2+0
 ⌅ [5ae413db] EarCut_jll v2.2.4+0
 ⌅ [7cc45869] Enzyme_jll v0.0.318+0
+  [2702e6a9] EpollShim_jll v0.0.20230411+1
   [2e619515] Expat_jll v2.11.0+0
   [b22a6f82] FFMPEG_jll v9.1.0+0
   [a3f928ae] Fontconfig_jll v2.18.4+0
 ⌅ [d7e528f0] FreeType2_jll v2.14.3+1
   [559328eb] FriBidi_jll v1.0.19+0
+  [0656b61e] GLFW_jll v3.5.1+0
+  [d2c73de3] GR_jll v0.73.30+0
 ⌅ [b0724c58] GettextRuntime_jll v0.22.4+0
   [61579ee1] Ghostscript_jll v10.8.0+0
   [59f7168a] Giflib_jll v6.1.3+0
@@ -1062,7 +739,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [ad6e5548] LibTracyClient_jll v0.13.1+0
 ⌅ [e9f186c6] Libffi_jll v3.4.7+0
   [7e76a0d4] Libglvnd_jll v1.7.2+0
-  [94ce4f54] Libiconv_jll v1.18.1
+⌃ [94ce4f54] Libiconv_jll v1.18.1
   [4b2f31a3] Libmount_jll v2.42.4+0
   [89763e89] Libtiff_jll v4.7.3+0
   [38a345b3] Libuuid_jll v2.42.4+0
@@ -1086,6 +763,11 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [8fa3689e] PETSc_jll v3.25.8+0
   [36c8627f] Pango_jll v1.58.3+0
   [30392449] Pixman_jll v0.46.4+0
+  [c0090381] Qt6Base_jll v6.10.2+2
+  [629bc702] Qt6Declarative_jll v6.10.2+2
+  [ce943373] Qt6ShaderTools_jll v6.10.2+1
+  [6de9746b] Qt6Svg_jll v6.10.2+0
+  [e99dba38] Qt6Wayland_jll v6.10.2+1
   [f50d1b31] Rmath_jll v0.5.2+0
   [aabda75e] SCALAPACK32_jll v2.2.302+0
   [a8d0f55d] SCOTCH_jll v7.0.11+0
@@ -1093,16 +775,33 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [9a1356b0] SuperLU_DIST_jll v9.3.2+0
 ⌃ [b47fdcd6] TetGen_jll v1.6.2+0
   [5639c1d2] Triangle_jll v1.6.3+2
-  [02c8fc9c] XML2_jll v2.15.6
+  [a44049a8] Vulkan_Loader_jll v1.3.243+0
+  [a2964d1f] Wayland_jll v1.24.0+0
+⌃ [02c8fc9c] XML2_jll v2.15.6
   [ffd25f8a] XZ_jll v5.8.5+0
+  [f67eecfb] Xorg_libICE_jll v1.1.2+0
+  [c834827a] Xorg_libSM_jll v1.2.6+0
   [4f6342f7] Xorg_libX11_jll v1.8.14+1
   [0c0b7dd1] Xorg_libXau_jll v1.0.13+0
+  [935fb764] Xorg_libXcursor_jll v1.2.4+1
   [a3789734] Xorg_libXdmcp_jll v1.1.6+0
   [1082639a] Xorg_libXext_jll v1.3.8+0
   [d091e8ba] Xorg_libXfixes_jll v6.0.2+0
+  [a51aa0fd] Xorg_libXi_jll v1.8.5+0
+  [d1454406] Xorg_libXinerama_jll v1.1.7+0
+  [ec84b674] Xorg_libXrandr_jll v1.5.6+0
   [ea2f1a96] Xorg_libXrender_jll v0.9.13+0
   [a65dc6b1] Xorg_libpciaccess_jll v0.19.1+0
   [c7cfdc94] Xorg_libxcb_jll v1.17.1+0
+  [cc61e674] Xorg_libxkbfile_jll v1.2.0+0
+  [e920d4aa] Xorg_xcb_util_cursor_jll v0.1.6+0
+  [12413925] Xorg_xcb_util_image_jll v0.4.1+0
+  [2def613f] Xorg_xcb_util_jll v0.4.1+0
+  [975044d2] Xorg_xcb_util_keysyms_jll v0.4.1+0
+  [0d47668e] Xorg_xcb_util_renderutil_jll v0.3.10+0
+  [c22f9ab0] Xorg_xcb_util_wm_jll v0.4.2+0
+  [35661453] Xorg_xkbcomp_jll v1.5.0+0
+  [33bec58e] Xorg_xkeyboard_config_jll v2.48.0+0
   [c5fb5394] Xorg_xtrans_jll v1.6.0+0
   [3161d3a3] Zstd_jll v1.6.0+1
   [2b3700d1] aws_c_auth_jll v1.0.1+0
@@ -1116,13 +815,18 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [b2a88e68] aws_checksums_jll v1.0.1+1
   [b792d7bf] cminpack_jll v1.3.12+0
   [c4b69c83] dlfcn_win32_jll v1.4.3
+  [35ca27e7] eudev_jll v3.2.14+0
+⌅ [214eeab7] fzf_jll v0.61.1+0
   [9a68df92] isoband_jll v0.2.4+0
   [477f73a3] libaec_jll v1.1.8+0
   [a4ae2306] libaom_jll v3.15.3+0
   [0ac62f75] libass_jll v0.17.5+0
+  [1183f4f0] libdecor_jll v0.2.2+0
   [46979653] libdeflate_jll v1.27.0+0
   [8e53e030] libdrm_jll v2.4.134+0
+  [2db6ffa8] libevdev_jll v1.13.4+0
   [f638f0a6] libfdk_aac_jll v3.0.0+0
+  [36db933b] libinput_jll v1.30.4+0
   [b53b4c65] libpng_jll v1.6.59+1
   [075b6546] libsixel_jll v1.80.702+0
   [9a156e7d] libva_jll v2.24.1+0
@@ -1130,10 +834,12 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [c5f90fcd] libwebp_jll v1.6.1+0
   [3205ef68] mpg123_jll v1.34.0
   [9aeb927a] mpif_jll v1.0.1+0
+  [009596ad] mtdev_jll v1.1.7+0
   [1317d2d5] oneTBB_jll v2023.1.0+0
   [cddc5d3d] s2n_tls_jll v1.7.12+0
   [1270edf5] x264_jll v10165.0.0+0
   [dfaa095f] x265_jll v4.2.0+0
+  [d8fb68d0] xkbcommon_jll v1.13.0+0
   [0dad84c5] ArgTools v1.1.2
   [56f22d72] Artifacts v1.11.0
   [2a0f44e3] Base64 v1.11.0
@@ -1171,14 +877,14 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [8dfed614] Test v1.11.0
   [cf7118a7] UUIDs v1.11.0
   [4ec0a83e] Unicode v1.11.0
-  [e66e0078] CompilerSupportLibraries_jll v1.3.1+2
+  [e66e0078] CompilerSupportLibraries_jll v1.3.0+1
   [deac9b47] LibCURL_jll v8.15.0+0
   [e37daf67] LibGit2_jll v1.9.0+0
   [29816b5a] LibSSH2_jll v1.11.3+1
   [14a3606d] MozillaCACerts_jll v2025.11.4
   [4536629a] OpenBLAS_jll v0.3.29+0
   [05823500] OpenLibm_jll v0.8.7+0
-  [458c3c95] OpenSSL_jll v3.5.6+0
+  [458c3c95] OpenSSL_jll v3.5.4+0
   [efcefdf7] PCRE2_jll v10.44.0+1
   [bea87d4a] SuiteSparse_jll v7.8.3+2
   [83775a58] Zlib_jll v1.3.1+2
