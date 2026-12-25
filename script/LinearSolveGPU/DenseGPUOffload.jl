@@ -1,3 +1,4 @@
+
 using BenchmarkTools, Random, Printf
 using LinearAlgebra, LinearSolve, RecursiveFactorization, MKL_jll
 using CUDA
@@ -9,21 +10,19 @@ BenchmarkTools.DEFAULT_PARAMETERS.samples = 5
 
 @assert CUDA.functional() "This benchmark requires a functional CUDA GPU"
 println("GPU: ", CUDA.name(CUDA.device()))
-println(
-    "CPU: ", Sys.cpu_info()[1].model, " — ", Sys.CPU_THREADS,
+println("CPU: ", Sys.cpu_info()[1].model, " — ", Sys.CPU_THREADS,
     " hardware threads, ", BLAS.get_num_threads(), " BLAS threads, ",
-    Threads.nthreads(), " Julia threads"
-)
+    Threads.nthreads(), " Julia threads")
 
 # (name, algorithm, gate tolerance, device class); `nothing` is LinearSolve's
 # default algorithm choice for the problem — the baseline a non-expert gets.
 algs = Any[
-    ("CPU OpenBLAS LU", LUFactorization(), 1.0e-10, :cpu),
-    ("CPU RFLU", RFLUFactorization(), 1.0e-10, :cpu),
-    ("CPU default choice", nothing, 1.0e-10, :cpu),
-    ("GPU LU offload", CudaOffloadLUFactorization(), 1.0e-10, :gpu),
-    ("GPU QR offload", CudaOffloadQRFactorization(), 1.0e-10, :gpu),
-    ("GPU 32-mixed LU", CUDAOffload32MixedLUFactorization(), 1.0e-4, :gpu),
+    ("CPU OpenBLAS LU", LUFactorization(), 1e-10, :cpu),
+    ("CPU RFLU", RFLUFactorization(), 1e-10, :cpu),
+    ("CPU default choice", nothing, 1e-10, :cpu),
+    ("GPU LU offload", CudaOffloadLUFactorization(), 1e-10, :gpu),
+    ("GPU QR offload", CudaOffloadQRFactorization(), 1e-10, :gpu),
+    ("GPU 32-mixed LU", CUDAOffload32MixedLUFactorization(), 1e-4, :gpu),
 ]
 
 # LinearSolve deliberately does not load MKL on CPUs where it defaults away
@@ -38,12 +37,10 @@ catch
     false
 end
 if mkl_works
-    insert!(algs, 2, ("CPU MKL LU", MKLLUFactorization(), 1.0e-10, :cpu))
+    insert!(algs, 2, ("CPU MKL LU", MKLLUFactorization(), 1e-10, :cpu))
 else
-    println(
-        "MKL LU excluded: LinearSolve does not load MKL_jll on this CPU ",
-        "by default (LoadMKL_JLL preference; see LinearSolve.jl#518)."
-    )
+    println("MKL LU excluded: LinearSolve does not load MKL_jll on this CPU ",
+        "by default (LoadMKL_JLL preference; see LinearSolve.jl#518).")
 end
 cpu_idx = findall(a -> a[4] == :cpu, algs)
 gpu_idx = findall(a -> a[4] == :gpu, algs)
@@ -69,9 +66,9 @@ for (i, n) in enumerate(ns)
                 @warn "correctness gate failed — omitted" name n err
                 continue
             end
-            res_time[i, j] = @belapsed solve(LinearProblem($A, $b), $alg).u evals = 1
+            res_time[i, j] = @belapsed solve(LinearProblem($A, $b), $alg).u evals=1
         catch e
-            @warn "$name failed at n=$n" exception = (e,)
+            @warn "$name failed at n=$n" exception=(e,)
         end
     end
 
@@ -81,26 +78,20 @@ for (i, n) in enumerate(ns)
         bg = CuArray($b)
         CUDA.@sync Ag
         Array(bg)
-    end evals = 1
+    end evals=1
 end
 
 
 using Plots
-p = plot(;
-    xlabel = "N", ylabel = "time / s", xscale = :log2, yscale = :log10,
-    title = "Dense solve: CPU vs GPU offload", legend = :topleft
-)
+p = plot(; xlabel = "N", ylabel = "time / s", xscale = :log2, yscale = :log10,
+    title = "Dense solve: CPU vs GPU offload", legend = :topleft)
 for (j, (name, _, _, class)) in enumerate(algs)
     mask = .!isnan.(res_time[:, j])
-    any(mask) && plot!(
-        p, ns[mask], res_time[mask, j];
-        marker = class == :cpu ? :circle : :diamond, label = name
-    )
+    any(mask) && plot!(p, ns[mask], res_time[mask, j];
+        marker = class == :cpu ? :circle : :diamond, label = name)
 end
-plot!(
-    p, ns, res_xfer; linestyle = :dash, color = :gray,
-    label = "transfer round-trip only"
-)
+plot!(p, ns, res_xfer; linestyle = :dash, color = :gray,
+    label = "transfer round-trip only")
 p
 
 
@@ -139,3 +130,4 @@ println(
 
 using SciMLBenchmarks
 SciMLBenchmarks.bench_footer(WEAVE_ARGS[:folder], WEAVE_ARGS[:file])
+
