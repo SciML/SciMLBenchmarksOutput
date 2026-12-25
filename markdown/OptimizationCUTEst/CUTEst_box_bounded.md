@@ -203,21 +203,21 @@ lia/artifacts/447005f21c5764d18f6ace9915318fb802f6c548/optrove-sif-0b335a4b
 1a3c
       From worker 2:	[ Info: Call set_mastsif() if you want to use the full
  SIF collection.
-Benchmark worker 2 ready (startup 16.2s)
+Benchmark worker 2 ready (startup 20.2s)
 
 Warming up solvers (JIT), results are not benchmarked:
-  Ipopt              ROSENBR                  OK Success first 4.141s compi
-le 4.121s clean 0.012s (total 6.517s)
-  MadNLP             ROSENBR                  OK Success first 7.366s compi
-le 7.359s clean 0.005s (total 7.509s)
-  NLopt LD_LBFGS     ROSENBR                  OK Success first 0.260s compi
-le 0.258s clean 0.000s (total 0.501s)
-  BFGS               ROSENBR                  OK Success first 1.357s compi
-le 1.356s clean 0.000s (total 2.004s)
-  LBFGS              ROSENBR                  OK Success first 0.730s compi
-le 0.729s clean 0.000s (total 1.002s)
-  NelderMead         ROSENBR                  OK Success first 0.578s compi
-le 0.578s clean 0.000s (total 1.001s)
+  Ipopt              ROSENBR                  OK Success first 4.830s compi
+le 4.807s clean 0.013s (total 7.069s)
+  MadNLP             ROSENBR                  OK Success first 8.695s compi
+le 8.688s clean 0.005s (total 9.012s)
+  NLopt LD_LBFGS     ROSENBR                  OK Success first 0.315s compi
+le 0.313s clean 0.000s (total 0.501s)
+  BFGS               ROSENBR                  OK Success first 1.609s compi
+le 1.609s clean 0.000s (total 2.003s)
+  LBFGS              ROSENBR                  OK Success first 0.889s compi
+le 0.889s clean 0.000s (total 1.503s)
+  NelderMead         ROSENBR                  OK Success first 0.718s compi
+le 0.718s clean 0.000s (total 1.002s)
   LBFGSB             ROSENBR                       From worker 2:	┌ Info: V
 erbosity toggle: unsupported_kwargs 
       From worker 2:	└  common maxtime is currently not used by LBFGSB(10, 
@@ -225,7 +225,7 @@ erbosity toggle: unsupported_kwargs
       From worker 2:	┌ Info: Verbosity toggle: unsupported_kwargs 
       From worker 2:	└  common maxtime is currently not used by LBFGSB(10, 
 0.5, 10.0, -1.0e20, 1.0e20, 0.0, 1.0e20, 1.0e-8)
- OK Success first 0.589s compile 0.587s clean 0.000s (total 1.002s)
+ OK Success first 0.680s compile 0.679s clean 0.000s (total 1.003s)
   NLopt AUGLAG (LD_LBFGS) HS35                          From worker 2:	CUTE
 st solve skipped for HS35 with NLopt AUGLAG (LD_LBFGS): constraint bounds a
 re not of the cons(x) <= 0 / cons(x) == 0 form that OptimizationNLopt passe
@@ -234,11 +234,11 @@ s to NLopt
   NLopt LD_SLSQP     HS35                          From worker 2:	CUTEst so
 lve skipped for HS35 with NLopt LD_SLSQP: constraint bounds are not of the 
 cons(x) <= 0 / cons(x) == 0 form that OptimizationNLopt passes to NLopt
- SKIPPED SKIPPED first 0.000s compile 0.000s clean 0.000s (total 0.501s)
+ SKIPPED SKIPPED first 0.000s compile 0.000s clean 0.000s (total 0.502s)
   NLopt LN_BOBYQA    ROSENBR                  OK Success first 0.000s compi
 le 0.000s clean 0.000s (total 0.501s)
-  ConjugateGradient  ROSENBR                  OK Success first 0.559s compi
-le 0.559s clean 0.000s (total 1.002s)
+  ConjugateGradient  ROSENBR                  OK Success first 0.683s compi
+le 0.683s clean 0.000s (total 1.002s)
   IPNewton           HS35                          From worker 2:	CUTEst so
 lve skipped for HS35 with IPNewton: requires constraint Hessians (cons_h) n
 ot supplied by OptimizationNLPModels
@@ -250,12 +250,12 @@ Solvers: Ipopt, MadNLP, NLopt LD_LBFGS, BFGS, LBFGS, NelderMead, LBFGSB, NL
 opt AUGLAG (LD_LBFGS), NLopt LD_SLSQP, NLopt LN_BOBYQA, ConjugateGradient, 
 IPNewton
 Per-solve time cap: 30.0 s
-  Ipopt              AIRCRFTB                 OK Success 0.013s (first 0.31
-3s, compile 0.300s, decode 0.109s)
-  MadNLP             AIRCRFTB                 OK Success 0.012s (first 4.86
-1s, compile 4.848s, decode 0.107s)
-  NLopt LD_LBFGS     AIRCRFTB                 OK Success 0.000s (first 0.16
-3s, compile 0.161s, decode 0.109s)
+  Ipopt              AIRCRFTB                 OK Success 0.017s (first 0.36
+8s, compile 0.351s, decode 0.103s)
+  MadNLP             AIRCRFTB                 OK Success 0.014s (first 5.73
+4s, compile 5.720s, decode 0.099s)
+  NLopt LD_LBFGS     AIRCRFTB                 OK Success 0.000s (first 0.19
+3s, compile 0.191s, decode 0.100s)
   BFGS               AIRCRFTB                      From worker 2:	┌ Warning
 : Initial position cannot be on the boundary of the box. Moving elements to
  the interior.
@@ -267,7 +267,7 @@ of the box. Moving elements to the interior.
       From worker 2:	│ Element indices affected: [6, 7, 8]
       From worker 2:	└ @ Optim ~/.julia/packages/Optim/z6105/src/multivaria
 te/solvers/constrained/fminbox.jl:459
- OK Success 0.000s (first 1.927s, compile 1.927s, decode 0.113s)
+ OK Success 0.000s (first 2.076s, compile 2.076s, decode 0.100s)
   LBFGS              AIRCRFTB                      From worker 2:	┌ Warning
 : Initial position cannot be on the boundary of the box. Moving elements to
  the interior.
@@ -279,7 +279,7 @@ of the box. Moving elements to the interior.
       From worker 2:	│ Element indices affected: [6, 7, 8]
       From worker 2:	└ @ Optim ~/.julia/packages/Optim/z6105/src/multivaria
 te/solvers/constrained/fminbox.jl:459
- OK Success 0.000s (first 0.869s, compile 0.868s, decode 0.109s)
+ OK Success 0.000s (first 1.146s, compile 1.146s, decode 0.100s)
   NelderMead         AIRCRFTB                      From worker 2:	┌ Warning
 : Initial position cannot be on the boundary of the box. Moving elements to
  the interior.
@@ -470,7 +470,7 @@ rc/process_messages.jl:70
       From worker 2:	    @ Distributed ~/.local/share/fleet/sciml-benchmark
 -runner/_work/_tool/julia/1.12.7/x64/share/julia/stdlib/v1.12/Distributed/s
 rc/process_messages.jl:287
- FAILED FAILED 1.062s (first 0.506s, compile 0.506s, decode 0.118s)
+ FAILED FAILED 1.354s (first 0.617s, compile 0.616s, decode 0.099s)
   LBFGSB             AIRCRFTB                      From worker 2:	┌ Info: V
 erbosity toggle: unsupported_kwargs 
       From worker 2:	└  common maxtime is currently not used by LBFGSB(10, 
@@ -478,13 +478,13 @@ erbosity toggle: unsupported_kwargs
       From worker 2:	┌ Info: Verbosity toggle: unsupported_kwargs 
       From worker 2:	└  common maxtime is currently not used by LBFGSB(10, 
 0.5, 10.0, -1.0e20, 1.0e20, 0.0, 1.0e20, 1.0e-8)
- OK Success 0.001s (first 0.255s, compile 0.254s, decode 0.119s)
+ OK Success 0.001s (first 0.327s, compile 0.326s, decode 0.100s)
   NLopt AUGLAG (LD_LBFGS) AIRCRFTB                 OK Success 0.000s (first
- 0.074s, compile 0.074s, decode 0.106s)
+ 0.092s, compile 0.092s, decode 0.103s)
   NLopt LD_SLSQP     AIRCRFTB                 OK Success 0.000s (first 0.00
-0s, compile 0.000s, decode 0.116s)
+0s, compile 0.000s, decode 0.099s)
   NLopt LN_BOBYQA    AIRCRFTB                 OK MaxIters 0.002s (first 0.0
-02s, compile 0.000s, decode 0.119s)
+02s, compile 0.000s, decode 0.098s)
   ConjugateGradient  AIRCRFTB                      From worker 2:	┌ Warning
 : Initial position cannot be on the boundary of the box. Moving elements to
  the interior.
@@ -496,7 +496,7 @@ of the box. Moving elements to the interior.
       From worker 2:	│ Element indices affected: [6, 7, 8]
       From worker 2:	└ @ Optim ~/.julia/packages/Optim/z6105/src/multivaria
 te/solvers/constrained/fminbox.jl:459
- OK Success 0.000s (first 1.077s, compile 1.076s, decode 0.121s)
+ OK Success 0.000s (first 1.392s, compile 1.392s, decode 0.099s)
   IPNewton           AIRCRFTB                      From worker 2:	┌ Warning
 : Verbosity toggle: missing_second_order_ad 
       From worker 2:	│  The selected optimization algorithm requires second
@@ -514,19 +514,19 @@ boptimal and not work in some cases so an explicit `SecondOrder` ADtype is
 recommended.
       From worker 2:	└ @ OptimizationBase ~/.julia/packages/OptimizationBas
 e/J4LzV/src/cache.jl:140
- OK Success 0.001s (first 3.021s, compile 3.016s, decode 0.107s)
-  Ipopt              DGOSPEC                  OK Success 0.009s (first 0.00
-8s, compile 0.000s, decode 0.117s)
-  MadNLP             DGOSPEC                  OK Success 0.007s (first 2.92
-4s, compile 2.917s, decode 0.115s)
+ OK Success 0.001s (first 3.549s, compile 3.543s, decode 0.101s)
+  Ipopt              DGOSPEC                  OK Success 0.011s (first 0.01
+2s, compile 0.000s, decode 0.101s)
+  MadNLP             DGOSPEC                  OK Success 0.007s (first 3.47
+3s, compile 3.466s, decode 0.100s)
   NLopt LD_LBFGS     DGOSPEC                  OK Success 0.000s (first 0.00
-0s, compile 0.000s, decode 0.110s)
-  BFGS               DGOSPEC                  OK Success 0.005s (first 0.01
-3s, compile 0.008s, decode 0.121s)
-  LBFGS              DGOSPEC                  OK Success 0.000s (first 0.24
-2s, compile 0.241s, decode 0.126s)
-  NelderMead         DGOSPEC                  OK Success 0.000s (first 0.33
-5s, compile 0.335s, decode 0.109s)
+0s, compile 0.000s, decode 0.102s)
+  BFGS               DGOSPEC                  OK Success 0.006s (first 0.01
+3s, compile 0.008s, decode 0.101s)
+  LBFGS              DGOSPEC                  OK Success 0.000s (first 0.25
+4s, compile 0.253s, decode 0.102s)
+  NelderMead         DGOSPEC                  OK Success 0.000s (first 0.41
+2s, compile 0.412s, decode 0.102s)
   LBFGSB             DGOSPEC                       From worker 2:	┌ Info: V
 erbosity toggle: unsupported_kwargs 
       From worker 2:	└  common maxtime is currently not used by LBFGSB(10, 
@@ -534,15 +534,15 @@ erbosity toggle: unsupported_kwargs
       From worker 2:	┌ Info: Verbosity toggle: unsupported_kwargs 
       From worker 2:	└  common maxtime is currently not used by LBFGSB(10, 
 0.5, 10.0, -1.0e20, 1.0e20, 0.0, 1.0e20, 1.0e-8)
- OK Success 0.000s (first 0.000s, compile 0.000s, decode 0.107s)
+ OK Success 0.000s (first 0.000s, compile 0.000s, decode 0.103s)
   NLopt AUGLAG (LD_LBFGS) DGOSPEC                  OK Success 0.000s (first
- 0.000s, compile 0.000s, decode 0.108s)
+ 0.000s, compile 0.000s, decode 0.106s)
   NLopt LD_SLSQP     DGOSPEC                  OK Success 0.000s (first 0.00
-0s, compile 0.000s, decode 0.107s)
+0s, compile 0.000s, decode 0.102s)
   NLopt LN_BOBYQA    DGOSPEC                  OK Success 0.000s (first 0.00
-0s, compile 0.000s, decode 0.120s)
-  ConjugateGradient  DGOSPEC                  OK Success 0.002s (first 0.15
-1s, compile 0.148s, decode 0.119s)
+0s, compile 0.000s, decode 0.132s)
+  ConjugateGradient  DGOSPEC                  OK Success 0.003s (first 0.20
+9s, compile 0.206s, decode 0.116s)
   IPNewton           DGOSPEC                       From worker 2:	┌ Warning
 : Verbosity toggle: missing_second_order_ad 
       From worker 2:	│  The selected optimization algorithm requires second
@@ -560,19 +560,19 @@ boptimal and not work in some cases so an explicit `SecondOrder` ADtype is
 recommended.
       From worker 2:	└ @ OptimizationBase ~/.julia/packages/OptimizationBas
 e/J4LzV/src/cache.jl:140
- OK Success 0.000s (first 0.001s, compile 0.000s, decode 0.119s)
-  Ipopt              HATFLDB                  OK Success 0.005s (first 0.00
-6s, compile 0.000s, decode 0.122s)
+ OK Success 0.000s (first 0.001s, compile 0.000s, decode 0.110s)
+  Ipopt              HATFLDB                  OK Success 0.007s (first 0.00
+9s, compile 0.000s, decode 0.103s)
   MadNLP             HATFLDB                  OK Success 0.002s (first 0.00
-3s, compile 0.000s, decode 0.117s)
+2s, compile 0.000s, decode 0.100s)
   NLopt LD_LBFGS     HATFLDB                  OK Success 0.000s (first 0.00
-0s, compile 0.000s, decode 0.120s)
+0s, compile 0.000s, decode 0.098s)
   BFGS               HATFLDB                  OK Success 0.000s (first 0.00
-0s, compile 0.000s, decode 0.119s)
+0s, compile 0.000s, decode 0.103s)
   LBFGS              HATFLDB                  OK Success 0.000s (first 0.00
-0s, compile 0.000s, decode 0.106s)
+0s, compile 0.000s, decode 0.098s)
   NelderMead         HATFLDB                  OK Success 0.000s (first 0.00
-0s, compile 0.000s, decode 0.105s)
+0s, compile 0.000s, decode 0.099s)
   LBFGSB             HATFLDB                       From worker 2:	┌ Info: V
 erbosity toggle: unsupported_kwargs 
       From worker 2:	└  common maxtime is currently not used by LBFGSB(10, 
@@ -580,15 +580,15 @@ erbosity toggle: unsupported_kwargs
       From worker 2:	┌ Info: Verbosity toggle: unsupported_kwargs 
       From worker 2:	└  common maxtime is currently not used by LBFGSB(10, 
 0.5, 10.0, -1.0e20, 1.0e20, 0.0, 1.0e20, 1.0e-8)
- OK Success 0.000s (first 0.000s, compile 0.000s, decode 0.123s)
+ OK Success 0.000s (first 0.000s, compile 0.000s, decode 0.097s)
   NLopt AUGLAG (LD_LBFGS) HATFLDB                  OK Success 0.000s (first
- 0.000s, compile 0.000s, decode 0.118s)
+ 0.000s, compile 0.000s, decode 0.098s)
   NLopt LD_SLSQP     HATFLDB                  OK Success 0.000s (first 0.00
-0s, compile 0.000s, decode 0.118s)
+0s, compile 0.000s, decode 0.098s)
   NLopt LN_BOBYQA    HATFLDB                  OK Success 0.000s (first 0.00
-0s, compile 0.000s, decode 0.119s)
+0s, compile 0.000s, decode 0.100s)
   ConjugateGradient  HATFLDB                  OK Success 0.000s (first 0.00
-0s, compile 0.000s, decode 0.117s)
+0s, compile 0.000s, decode 0.098s)
   IPNewton           HATFLDB                       From worker 2:	┌ Warning
 : Verbosity toggle: missing_second_order_ad 
       From worker 2:	│  The selected optimization algorithm requires second
@@ -606,19 +606,19 @@ boptimal and not work in some cases so an explicit `SecondOrder` ADtype is
 recommended.
       From worker 2:	└ @ OptimizationBase ~/.julia/packages/OptimizationBas
 e/J4LzV/src/cache.jl:140
- OK Success 0.000s (first 0.001s, compile 0.000s, decode 0.107s)
-  Ipopt              HS4                      OK Success 0.001s (first 0.00
-3s, compile 0.000s, decode 0.097s)
-  MadNLP             HS4                      OK Success 0.001s (first 0.00
-2s, compile 0.000s, decode 0.105s)
+ OK Success 0.000s (first 0.001s, compile 0.000s, decode 0.101s)
+  Ipopt              HS4                      OK Success 0.002s (first 0.00
+3s, compile 0.000s, decode 0.086s)
+  MadNLP             HS4                      OK Success 0.002s (first 0.00
+2s, compile 0.000s, decode 0.086s)
   NLopt LD_LBFGS     HS4                      OK Success 0.000s (first 0.00
-0s, compile 0.000s, decode 0.106s)
+0s, compile 0.000s, decode 0.087s)
   BFGS               HS4                      OK Success 0.000s (first 0.00
-0s, compile 0.000s, decode 0.108s)
+0s, compile 0.000s, decode 0.086s)
   LBFGS              HS4                      OK Success 0.000s (first 0.00
-0s, compile 0.000s, decode 0.105s)
+0s, compile 0.000s, decode 0.090s)
   NelderMead         HS4                      OK Success 0.000s (first 0.00
-0s, compile 0.000s, decode 0.105s)
+0s, compile 0.000s, decode 0.086s)
   LBFGSB             HS4                           From worker 2:	┌ Info: V
 erbosity toggle: unsupported_kwargs 
       From worker 2:	└  common maxtime is currently not used by LBFGSB(10, 
@@ -626,15 +626,15 @@ erbosity toggle: unsupported_kwargs
       From worker 2:	┌ Info: Verbosity toggle: unsupported_kwargs 
       From worker 2:	└  common maxtime is currently not used by LBFGSB(10, 
 0.5, 10.0, -1.0e20, 1.0e20, 0.0, 1.0e20, 1.0e-8)
- OK Success 0.000s (first 0.000s, compile 0.000s, decode 0.109s)
+ OK Success 0.000s (first 0.000s, compile 0.000s, decode 0.085s)
   NLopt AUGLAG (LD_LBFGS) HS4                      OK Success 0.000s (first
- 0.000s, compile 0.000s, decode 0.108s)
+ 0.000s, compile 0.000s, decode 0.085s)
   NLopt LD_SLSQP     HS4                      OK Success 0.000s (first 0.00
 0s, compile 0.000s, decode 0.107s)
   NLopt LN_BOBYQA    HS4                      OK Success 0.000s (first 0.00
-0s, compile 0.000s, decode 0.105s)
+0s, compile 0.000s, decode 0.103s)
   ConjugateGradient  HS4                      OK Success 0.000s (first 0.00
-0s, compile 0.000s, decode 0.107s)
+0s, compile 0.000s, decode 0.086s)
   IPNewton           HS4                           From worker 2:	┌ Warning
 : Verbosity toggle: missing_second_order_ad 
       From worker 2:	│  The selected optimization algorithm requires second
@@ -652,19 +652,19 @@ boptimal and not work in some cases so an explicit `SecondOrder` ADtype is
 recommended.
       From worker 2:	└ @ OptimizationBase ~/.julia/packages/OptimizationBas
 e/J4LzV/src/cache.jl:140
- OK Success 0.000s (first 0.001s, compile 0.000s, decode 0.109s)
-  Ipopt              LEVYMONT9                OK Success 0.006s (first 0.00
-7s, compile 0.000s, decode 0.133s)
-  MadNLP             LEVYMONT9                OK Success 0.004s (first 0.00
-5s, compile 0.000s, decode 0.128s)
+ OK Success 0.000s (first 0.001s, compile 0.000s, decode 0.087s)
+  Ipopt              LEVYMONT9                OK Success 0.009s (first 0.00
+9s, compile 0.000s, decode 0.108s)
+  MadNLP             LEVYMONT9                OK Infeasible 0.007s (first 0
+.007s, compile 0.000s, decode 0.107s)
   NLopt LD_LBFGS     LEVYMONT9                OK Success 0.000s (first 0.00
-0s, compile 0.000s, decode 0.126s)
+0s, compile 0.000s, decode 0.116s)
   BFGS               LEVYMONT9                OK Success 0.000s (first 0.00
-0s, compile 0.000s, decode 0.131s)
+0s, compile 0.000s, decode 0.118s)
   LBFGS              LEVYMONT9                OK Success 0.000s (first 0.00
-0s, compile 0.000s, decode 0.129s)
+0s, compile 0.000s, decode 0.109s)
   NelderMead         LEVYMONT9                OK Success 0.000s (first 0.00
-0s, compile 0.000s, decode 0.127s)
+0s, compile 0.000s, decode 0.107s)
   LBFGSB             LEVYMONT9                     From worker 2:	┌ Info: V
 erbosity toggle: unsupported_kwargs 
       From worker 2:	└  common maxtime is currently not used by LBFGSB(10, 
@@ -672,15 +672,15 @@ erbosity toggle: unsupported_kwargs
       From worker 2:	┌ Info: Verbosity toggle: unsupported_kwargs 
       From worker 2:	└  common maxtime is currently not used by LBFGSB(10, 
 0.5, 10.0, -1.0e20, 1.0e20, 0.0, 1.0e20, 1.0e-8)
- OK Success 0.000s (first 0.000s, compile 0.000s, decode 0.128s)
+ OK Success 0.000s (first 0.000s, compile 0.000s, decode 0.109s)
   NLopt AUGLAG (LD_LBFGS) LEVYMONT9                OK Success 0.000s (first
- 0.000s, compile 0.000s, decode 0.135s)
+ 0.000s, compile 0.000s, decode 0.107s)
   NLopt LD_SLSQP     LEVYMONT9                OK Success 0.000s (first 0.00
-0s, compile 0.000s, decode 0.127s)
+0s, compile 0.000s, decode 0.107s)
   NLopt LN_BOBYQA    LEVYMONT9                OK Success 0.000s (first 0.00
-1s, compile 0.000s, decode 0.127s)
+1s, compile 0.000s, decode 0.111s)
   ConjugateGradient  LEVYMONT9                OK Success 0.000s (first 0.00
-0s, compile 0.000s, decode 0.130s)
+0s, compile 0.000s, decode 0.119s)
   IPNewton           LEVYMONT9                     From worker 2:	┌ Warning
 : Verbosity toggle: missing_second_order_ad 
       From worker 2:	│  The selected optimization algorithm requires second
@@ -698,19 +698,19 @@ boptimal and not work in some cases so an explicit `SecondOrder` ADtype is
 recommended.
       From worker 2:	└ @ OptimizationBase ~/.julia/packages/OptimizationBas
 e/J4LzV/src/cache.jl:140
- OK Success 0.001s (first 0.001s, compile 0.000s, decode 0.127s)
-  Ipopt              PALMER2A                 OK Success 0.073s (first 0.07
-4s, compile 0.000s, decode 0.115s)
-  MadNLP             PALMER2A                 OK Infeasible 0.162s (first 0
-.150s, compile 0.000s, decode 0.108s)
+ OK Success 0.001s (first 0.001s, compile 0.000s, decode 0.108s)
+  Ipopt              PALMER2A                 OK Success 0.107s (first 0.11
+1s, compile 0.000s, decode 0.102s)
+  MadNLP             PALMER2A                 OK Success 0.101s (first 0.10
+9s, compile 0.000s, decode 0.101s)
   NLopt LD_LBFGS     PALMER2A                 OK Success 0.000s (first 0.00
-0s, compile 0.000s, decode 0.112s)
+0s, compile 0.000s, decode 0.102s)
   BFGS               PALMER2A                 OK Success 0.000s (first 0.00
-0s, compile 0.000s, decode 0.109s)
-  LBFGS              PALMER2A                 OK Success 0.063s (first 0.05
-5s, compile 0.000s, decode 0.123s)
-  NelderMead         PALMER2A                 OK Success 0.007s (first 0.00
-7s, compile 0.000s, decode 0.113s)
+0s, compile 0.000s, decode 0.102s)
+  LBFGS              PALMER2A                 OK Success 0.080s (first 0.05
+5s, compile 0.000s, decode 0.102s)
+  NelderMead         PALMER2A                 OK Success 0.010s (first 0.01
+3s, compile 0.000s, decode 0.116s)
   LBFGSB             PALMER2A                      From worker 2:	┌ Info: V
 erbosity toggle: unsupported_kwargs 
       From worker 2:	└  common maxtime is currently not used by LBFGSB(10, 
@@ -718,15 +718,15 @@ erbosity toggle: unsupported_kwargs
       From worker 2:	┌ Info: Verbosity toggle: unsupported_kwargs 
       From worker 2:	└  common maxtime is currently not used by LBFGSB(10, 
 0.5, 10.0, -1.0e20, 1.0e20, 0.0, 1.0e20, 1.0e-8)
- OK Success 0.001s (first 0.001s, compile 0.000s, decode 0.109s)
+ OK Success 0.001s (first 0.001s, compile 0.000s, decode 0.102s)
   NLopt AUGLAG (LD_LBFGS) PALMER2A                 OK Success 0.000s (first
- 0.000s, compile 0.000s, decode 0.123s)
+ 0.000s, compile 0.000s, decode 0.102s)
   NLopt LD_SLSQP     PALMER2A                 OK Success 0.000s (first 0.00
-0s, compile 0.000s, decode 0.122s)
+0s, compile 0.000s, decode 0.103s)
   NLopt LN_BOBYQA    PALMER2A                 OK MaxIters 0.003s (first 0.0
-03s, compile 0.000s, decode 0.123s)
-  ConjugateGradient  PALMER2A                 OK Success 0.063s (first 0.06
-4s, compile 0.000s, decode 0.124s)
+03s, compile 0.000s, decode 0.102s)
+  ConjugateGradient  PALMER2A                 OK Success 0.111s (first 0.09
+0s, compile 0.000s, decode 0.101s)
   IPNewton           PALMER2A                      From worker 2:	┌ Warning
 : Verbosity toggle: missing_second_order_ad 
       From worker 2:	│  The selected optimization algorithm requires second
@@ -744,19 +744,19 @@ boptimal and not work in some cases so an explicit `SecondOrder` ADtype is
 recommended.
       From worker 2:	└ @ OptimizationBase ~/.julia/packages/OptimizationBas
 e/J4LzV/src/cache.jl:140
- OK Success 0.001s (first 0.001s, compile 0.000s, decode 0.121s)
-  Ipopt              PALMER4E                 OK Success 0.038s (first 0.04
-0s, compile 0.000s, decode 0.127s)
-  MadNLP             PALMER4E                 OK Success 0.116s (first 0.11
-8s, compile 0.000s, decode 0.125s)
+ OK Success 0.001s (first 0.001s, compile 0.000s, decode 0.103s)
+  Ipopt              PALMER4E                 OK Success 0.039s (first 0.04
+0s, compile 0.000s, decode 0.104s)
+  MadNLP             PALMER4E                 OK Success 0.153s (first 0.15
+0s, compile 0.000s, decode 0.103s)
   NLopt LD_LBFGS     PALMER4E                 OK Success 0.000s (first 0.00
-0s, compile 0.000s, decode 0.112s)
+0s, compile 0.000s, decode 0.104s)
   BFGS               PALMER4E                 OK Success 0.001s (first 0.00
-2s, compile 0.000s, decode 0.114s)
-  LBFGS              PALMER4E                 OK Success 0.003s (first 0.00
-4s, compile 0.000s, decode 0.118s)
+2s, compile 0.000s, decode 0.121s)
+  LBFGS              PALMER4E                 OK Success 0.004s (first 0.00
+4s, compile 0.000s, decode 0.128s)
   NelderMead         PALMER4E                 OK Success 0.005s (first 0.00
-5s, compile 0.000s, decode 0.127s)
+5s, compile 0.000s, decode 0.104s)
   LBFGSB             PALMER4E                      From worker 2:	┌ Info: V
 erbosity toggle: unsupported_kwargs 
       From worker 2:	└  common maxtime is currently not used by LBFGSB(10, 
@@ -764,7 +764,7 @@ erbosity toggle: unsupported_kwargs
       From worker 2:	┌ Info: Verbosity toggle: unsupported_kwargs 
       From worker 2:	└  common maxtime is currently not used by LBFGSB(10, 
 0.5, 10.0, -1.0e20, 1.0e20, 0.0, 1.0e20, 1.0e-8)
- OK Success 0.001s (first 0.001s, compile 0.000s, decode 0.123s)
+ OK Success 0.001s (first 0.001s, compile 0.000s, decode 0.104s)
   NLopt AUGLAG (LD_LBFGS) PALMER4E                      From worker 2:	┌ Wa
 rning: Verbosity toggle: convergence_failure 
       From worker 2:	│  NLopt failed to converge: FAILURE
@@ -774,13 +774,13 @@ opt/ah6Sq/src/OptimizationNLopt.jl:285
       From worker 2:	│  NLopt failed to converge: FAILURE
       From worker 2:	└ @ OptimizationNLopt ~/.julia/packages/OptimizationNL
 opt/ah6Sq/src/OptimizationNLopt.jl:285
- OK Failure 0.000s (first 0.005s, compile 0.005s, decode 0.127s)
-  NLopt LD_SLSQP     PALMER4E                 OK Success 0.000s (first 0.00
-1s, compile 0.000s, decode 0.122s)
+ OK Failure 0.001s (first 0.005s, compile 0.004s, decode 0.104s)
+  NLopt LD_SLSQP     PALMER4E                 OK Success 0.001s (first 0.00
+1s, compile 0.000s, decode 0.116s)
   NLopt LN_BOBYQA    PALMER4E                 OK MaxIters 0.004s (first 0.0
-04s, compile 0.000s, decode 0.125s)
-  ConjugateGradient  PALMER4E                 OK Success 0.976s (first 0.98
-2s, compile 0.000s, decode 0.122s)
+04s, compile 0.000s, decode 0.107s)
+  ConjugateGradient  PALMER4E                 OK Success 1.641s (first 1.63
+6s, compile 0.000s, decode 0.104s)
   IPNewton           PALMER4E                      From worker 2:	┌ Warning
 : Verbosity toggle: missing_second_order_ad 
       From worker 2:	│  The selected optimization algorithm requires second
@@ -798,19 +798,19 @@ boptimal and not work in some cases so an explicit `SecondOrder` ADtype is
 recommended.
       From worker 2:	└ @ OptimizationBase ~/.julia/packages/OptimizationBas
 e/J4LzV/src/cache.jl:140
- OK Success 0.002s (first 0.002s, compile 0.000s, decode 0.109s)
-  Ipopt              PALMER8E                 OK Failure 0.223s (first 0.19
-1s, compile 0.000s, decode 0.111s)
-  MadNLP             PALMER8E                 OK Success 0.236s (first 0.24
-9s, compile 0.000s, decode 0.119s)
+ OK Success 0.002s (first 0.002s, compile 0.000s, decode 0.106s)
+  Ipopt              PALMER8E                 OK Failure 0.279s (first 0.31
+2s, compile 0.000s, decode 0.104s)
+  MadNLP             PALMER8E                 OK Success 0.212s (first 0.23
+6s, compile 0.000s, decode 0.119s)
   NLopt LD_LBFGS     PALMER8E                 OK Success 0.000s (first 0.00
-0s, compile 0.000s, decode 0.111s)
+0s, compile 0.000s, decode 0.122s)
   BFGS               PALMER8E                 OK Success 0.001s (first 0.00
-1s, compile 0.000s, decode 0.111s)
-  LBFGS              PALMER8E                 OK Success 0.002s (first 0.00
-3s, compile 0.000s, decode 0.112s)
-  NelderMead         PALMER8E                 OK Success 0.006s (first 0.00
-6s, compile 0.000s, decode 0.111s)
+1s, compile 0.000s, decode 0.113s)
+  LBFGS              PALMER8E                 OK Success 0.003s (first 0.00
+3s, compile 0.000s, decode 0.103s)
+  NelderMead         PALMER8E                 OK Success 0.008s (first 0.00
+8s, compile 0.000s, decode 0.102s)
   LBFGSB             PALMER8E                      From worker 2:	┌ Info: V
 erbosity toggle: unsupported_kwargs 
       From worker 2:	└  common maxtime is currently not used by LBFGSB(10, 
@@ -818,15 +818,15 @@ erbosity toggle: unsupported_kwargs
       From worker 2:	┌ Info: Verbosity toggle: unsupported_kwargs 
       From worker 2:	└  common maxtime is currently not used by LBFGSB(10, 
 0.5, 10.0, -1.0e20, 1.0e20, 0.0, 1.0e20, 1.0e-8)
- OK Success 0.003s (first 0.003s, compile 0.000s, decode 0.123s)
+ OK Success 0.003s (first 0.003s, compile 0.000s, decode 0.103s)
   NLopt AUGLAG (LD_LBFGS) PALMER8E                 OK Success 0.000s (first
- 0.000s, compile 0.000s, decode 0.123s)
+ 0.000s, compile 0.000s, decode 0.102s)
   NLopt LD_SLSQP     PALMER8E                 OK Success 0.000s (first 0.00
-0s, compile 0.000s, decode 0.109s)
-  NLopt LN_BOBYQA    PALMER8E                 OK MaxIters 0.003s (first 0.0
-03s, compile 0.000s, decode 0.108s)
-  ConjugateGradient  PALMER8E                 OK Success 0.074s (first 0.07
-7s, compile 0.000s, decode 0.125s)
+0s, compile 0.000s, decode 0.103s)
+  NLopt LN_BOBYQA    PALMER8E                 OK MaxIters 0.004s (first 0.0
+04s, compile 0.000s, decode 0.103s)
+  ConjugateGradient  PALMER8E                 OK Success 0.144s (first 0.15
+0s, compile 0.000s, decode 0.107s)
   IPNewton           PALMER8E                      From worker 2:	┌ Warning
 : Verbosity toggle: missing_second_order_ad 
       From worker 2:	│  The selected optimization algorithm requires second
@@ -844,19 +844,19 @@ boptimal and not work in some cases so an explicit `SecondOrder` ADtype is
 recommended.
       From worker 2:	└ @ OptimizationBase ~/.julia/packages/OptimizationBas
 e/J4LzV/src/cache.jl:140
- OK Success 0.001s (first 0.001s, compile 0.000s, decode 0.110s)
-  Ipopt              S368                     OK Success 0.003s (first 0.00
-4s, compile 0.000s, decode 0.124s)
+ OK Success 0.001s (first 0.001s, compile 0.000s, decode 0.111s)
+  Ipopt              S368                     OK Success 0.004s (first 0.00
+5s, compile 0.000s, decode 0.100s)
   MadNLP             S368                     OK Success 0.001s (first 0.00
-2s, compile 0.000s, decode 0.118s)
+1s, compile 0.000s, decode 0.100s)
   NLopt LD_LBFGS     S368                     OK Success 0.000s (first 0.00
-0s, compile 0.000s, decode 0.119s)
-  BFGS               S368                     OK Success 0.001s (first 0.00
-1s, compile 0.000s, decode 0.120s)
+0s, compile 0.000s, decode 0.100s)
+  BFGS               S368                     OK Success 0.218s (first 0.24
+9s, compile 0.000s, decode 0.115s)
   LBFGS              S368                     OK Success 0.003s (first 0.00
-3s, compile 0.000s, decode 0.120s)
+3s, compile 0.000s, decode 0.101s)
   NelderMead         S368                     OK Success 0.000s (first 0.00
-0s, compile 0.000s, decode 0.119s)
+0s, compile 0.000s, decode 0.121s)
   LBFGSB             S368                          From worker 2:	┌ Info: V
 erbosity toggle: unsupported_kwargs 
       From worker 2:	└  common maxtime is currently not used by LBFGSB(10, 
@@ -864,15 +864,15 @@ erbosity toggle: unsupported_kwargs
       From worker 2:	┌ Info: Verbosity toggle: unsupported_kwargs 
       From worker 2:	└  common maxtime is currently not used by LBFGSB(10, 
 0.5, 10.0, -1.0e20, 1.0e20, 0.0, 1.0e20, 1.0e-8)
- OK Success 0.000s (first 0.000s, compile 0.000s, decode 0.120s)
+ OK Success 0.000s (first 0.000s, compile 0.000s, decode 0.102s)
   NLopt AUGLAG (LD_LBFGS) S368                     OK Success 0.000s (first
- 0.000s, compile 0.000s, decode 0.120s)
+ 0.000s, compile 0.000s, decode 0.104s)
   NLopt LD_SLSQP     S368                     OK Success 0.000s (first 0.00
-0s, compile 0.000s, decode 0.121s)
+0s, compile 0.000s, decode 0.101s)
   NLopt LN_BOBYQA    S368                     OK Success 0.000s (first 0.00
-1s, compile 0.000s, decode 0.118s)
+0s, compile 0.000s, decode 0.100s)
   ConjugateGradient  S368                     OK Success 0.000s (first 0.00
-1s, compile 0.000s, decode 0.122s)
+1s, compile 0.000s, decode 0.100s)
   IPNewton           S368                          From worker 2:	┌ Warning
 : Verbosity toggle: missing_second_order_ad 
       From worker 2:	│  The selected optimization algorithm requires second
@@ -890,19 +890,19 @@ boptimal and not work in some cases so an explicit `SecondOrder` ADtype is
 recommended.
       From worker 2:	└ @ OptimizationBase ~/.julia/packages/OptimizationBas
 e/J4LzV/src/cache.jl:140
- OK Success 0.001s (first 0.001s, compile 0.000s, decode 0.121s)
-  Ipopt              YFIT                     OK Success 0.032s (first 0.03
-3s, compile 0.000s, decode 0.131s)
-  MadNLP             YFIT                     OK Success 0.053s (first 0.06
-1s, compile 0.000s, decode 0.124s)
+ OK Success 0.001s (first 0.001s, compile 0.000s, decode 0.101s)
+  Ipopt              YFIT                     OK Success 0.065s (first 0.05
+9s, compile 0.000s, decode 0.119s)
+  MadNLP             YFIT                     OK Success 0.073s (first 0.08
+1s, compile 0.000s, decode 0.108s)
   NLopt LD_LBFGS     YFIT                     OK Success 0.000s (first 0.00
-0s, compile 0.000s, decode 0.130s)
-  BFGS               YFIT                     OK Success 0.049s (first 0.05
-5s, compile 0.000s, decode 0.130s)
-  LBFGS              YFIT                     OK Success 0.005s (first 0.00
-6s, compile 0.000s, decode 0.130s)
+0s, compile 0.000s, decode 0.109s)
+  BFGS               YFIT                     OK Success 0.002s (first 0.00
+3s, compile 0.000s, decode 0.108s)
+  LBFGS              YFIT                     OK Failure 0.063s (first 0.05
+8s, compile 0.000s, decode 0.111s)
   NelderMead         YFIT                     OK Success 0.001s (first 0.00
-2s, compile 0.000s, decode 0.127s)
+2s, compile 0.000s, decode 0.108s)
   LBFGSB             YFIT                          From worker 2:	┌ Info: V
 erbosity toggle: unsupported_kwargs 
       From worker 2:	└  common maxtime is currently not used by LBFGSB(10, 
@@ -910,15 +910,15 @@ erbosity toggle: unsupported_kwargs
       From worker 2:	┌ Info: Verbosity toggle: unsupported_kwargs 
       From worker 2:	└  common maxtime is currently not used by LBFGSB(10, 
 0.5, 10.0, -1.0e20, 1.0e20, 0.0, 1.0e20, 1.0e-8)
- OK Success 0.001s (first 0.001s, compile 0.000s, decode 0.129s)
+ OK Success 0.001s (first 0.001s, compile 0.000s, decode 0.107s)
   NLopt AUGLAG (LD_LBFGS) YFIT                     OK Success 0.000s (first
- 0.001s, compile 0.000s, decode 0.129s)
+ 0.000s, compile 0.000s, decode 0.108s)
   NLopt LD_SLSQP     YFIT                     OK Success 0.000s (first 0.00
-0s, compile 0.000s, decode 0.129s)
+0s, compile 0.000s, decode 0.108s)
   NLopt LN_BOBYQA    YFIT                     OK Success 0.001s (first 0.00
-1s, compile 0.000s, decode 0.128s)
-  ConjugateGradient  YFIT                     OK Success 0.003s (first 0.00
-3s, compile 0.000s, decode 0.126s)
+1s, compile 0.000s, decode 0.108s)
+  ConjugateGradient  YFIT                     OK Success 0.022s (first 0.02
+1s, compile 0.000s, decode 0.110s)
   IPNewton           YFIT                          From worker 2:	┌ Warning
 : Verbosity toggle: missing_second_order_ad 
       From worker 2:	│  The selected optimization algorithm requires second
@@ -936,19 +936,19 @@ boptimal and not work in some cases so an explicit `SecondOrder` ADtype is
 recommended.
       From worker 2:	└ @ OptimizationBase ~/.julia/packages/OptimizationBas
 e/J4LzV/src/cache.jl:140
- OK Success 0.001s (first 0.001s, compile 0.000s, decode 0.127s)
-  Ipopt              3PK                      OK MaxIters 0.357s (first 0.3
-73s, compile 0.000s, decode 0.112s)
-  MadNLP             3PK                      OK MaxIters 0.703s (first 0.6
-50s, compile 0.000s, decode 0.098s)
+ OK Success 0.001s (first 0.001s, compile 0.000s, decode 0.108s)
+  Ipopt              3PK                      OK MaxIters 0.550s (first 0.5
+41s, compile 0.000s, decode 0.088s)
+  MadNLP             3PK                      OK MaxIters 0.706s (first 0.7
+00s, compile 0.000s, decode 0.088s)
   NLopt LD_LBFGS     3PK                      OK Success 0.002s (first 0.00
-2s, compile 0.000s, decode 0.101s)
-  BFGS               3PK                      OK Success 0.001s (first 0.00
-2s, compile 0.000s, decode 0.098s)
-  LBFGS              3PK                      OK Success 0.072s (first 0.07
-3s, compile 0.000s, decode 0.098s)
-  NelderMead         3PK                      OK Success 0.418s (first 0.41
-9s, compile 0.000s, decode 0.099s)
+2s, compile 0.000s, decode 0.089s)
+  BFGS               3PK                      OK Success 0.002s (first 0.00
+2s, compile 0.000s, decode 0.087s)
+  LBFGS              3PK                      OK Success 0.094s (first 0.09
+0s, compile 0.000s, decode 0.088s)
+  NelderMead         3PK                      OK Success 0.477s (first 0.47
+6s, compile 0.000s, decode 0.087s)
   LBFGSB             3PK                           From worker 2:	┌ Info: V
 erbosity toggle: unsupported_kwargs 
       From worker 2:	└  common maxtime is currently not used by LBFGSB(10, 
@@ -956,15 +956,15 @@ erbosity toggle: unsupported_kwargs
       From worker 2:	┌ Info: Verbosity toggle: unsupported_kwargs 
       From worker 2:	└  common maxtime is currently not used by LBFGSB(10, 
 0.5, 10.0, -1.0e20, 1.0e20, 0.0, 1.0e20, 1.0e-8)
- OK MaxIters 0.009s (first 0.009s, compile 0.000s, decode 0.102s)
+ OK MaxIters 0.010s (first 0.012s, compile 0.000s, decode 0.093s)
   NLopt AUGLAG (LD_LBFGS) 3PK                      OK Success 0.002s (first
- 0.002s, compile 0.000s, decode 0.099s)
-  NLopt LD_SLSQP     3PK                      OK Success 0.003s (first 0.00
-3s, compile 0.000s, decode 0.107s)
-  NLopt LN_BOBYQA    3PK                      OK MaxIters 0.023s (first 0.0
-24s, compile 0.000s, decode 0.108s)
-  ConjugateGradient  3PK                      OK Success 0.176s (first 0.17
-7s, compile 0.000s, decode 0.110s)
+ 0.002s, compile 0.000s, decode 0.097s)
+  NLopt LD_SLSQP     3PK                      OK Success 0.004s (first 0.00
+4s, compile 0.000s, decode 0.102s)
+  NLopt LN_BOBYQA    3PK                      OK MaxIters 0.029s (first 0.0
+29s, compile 0.000s, decode 0.088s)
+  ConjugateGradient  3PK                      OK Success 0.224s (first 0.23
+6s, compile 0.000s, decode 0.087s)
   IPNewton           3PK                           From worker 2:	┌ Warning
 : Verbosity toggle: missing_second_order_ad 
       From worker 2:	│  The selected optimization algorithm requires second
@@ -982,7 +982,7 @@ boptimal and not work in some cases so an explicit `SecondOrder` ADtype is
 recommended.
       From worker 2:	└ @ OptimizationBase ~/.julia/packages/OptimizationBas
 e/J4LzV/src/cache.jl:140
- OK Success 0.001s (first 0.001s, compile 0.000s, decode 0.096s)
+ OK Success 0.001s (first 0.006s, compile 0.000s, decode 0.092s)
   Ipopt              BLEACHNG                      From worker 2:	EXTER_BLE
 ACHNG.f:1652:72:
       From worker 2:	
@@ -1463,7 +1463,7 @@ statement which is not END DO or CONTINUE with label 30 at (1)
                          1
       From worker 2:	Warning: Fortran 2018 deleted feature: DO termination 
 statement which is not END DO or CONTINUE with label 40 at (1)
- OK MaxTime 30.031s (first 30.031s, compile 0.000s, decode 0.834s)
+ OK MaxTime 32.648s (first 32.648s, compile 0.000s, decode 1.023s)
   MadNLP             BLEACHNG                      From worker 2:	 [rerun s
 kipped: first run ended with MaxTime]EXTER_BLEACHNG.f:1652:72:
       From worker 2:	
@@ -1944,7 +1944,7 @@ statement which is not END DO or CONTINUE with label 30 at (1)
                          1
       From worker 2:	Warning: Fortran 2018 deleted feature: DO termination 
 statement which is not END DO or CONTINUE with label 40 at (1)
- OK Infeasible 14.117s (first 14.120s, compile 0.000s, decode 0.831s)
+ OK Infeasible 21.892s (first 21.789s, compile 0.000s, decode 1.008s)
   NLopt LD_LBFGS     BLEACHNG                      From worker 2:	EXTER_BLE
 ACHNG.f:1652:72:
       From worker 2:	
@@ -2433,7 +2433,7 @@ opt/ah6Sq/src/OptimizationNLopt.jl:285
       From worker 2:	│  NLopt failed to converge: FAILURE
       From worker 2:	└ @ OptimizationNLopt ~/.julia/packages/OptimizationNL
 opt/ah6Sq/src/OptimizationNLopt.jl:285
- OK Failure 9.429s (first 9.417s, compile 0.000s, decode 0.834s)
+ OK Failure 9.339s (first 9.376s, compile 0.000s, decode 0.981s)
   BFGS               BLEACHNG                      From worker 2:	EXTER_BLE
 ACHNG.f:1652:72:
       From worker 2:	
@@ -2924,7 +2924,7 @@ of the box. Moving elements to the interior.
       From worker 2:	│ Element indices affected: [1, 2, 3, 4, 5, 6, 7, 8]
       From worker 2:	└ @ Optim ~/.julia/packages/Optim/z6105/src/multivaria
 te/solvers/constrained/fminbox.jl:459
- OK Success 0.293s (first 0.293s, compile 0.000s, decode 0.853s)
+ OK Success 0.288s (first 0.285s, compile 0.000s, decode 0.984s)
   LBFGS              BLEACHNG                      From worker 2:	EXTER_BLE
 ACHNG.f:1652:72:
       From worker 2:	
@@ -3415,7 +3415,7 @@ of the box. Moving elements to the interior.
       From worker 2:	│ Element indices affected: [1, 2, 3, 4, 5, 6, 7, 8]
       From worker 2:	└ @ Optim ~/.julia/packages/Optim/z6105/src/multivaria
 te/solvers/constrained/fminbox.jl:459
- OK Success 0.292s (first 0.292s, compile 0.000s, decode 0.834s)
+ OK Success 0.286s (first 0.283s, compile 0.000s, decode 0.981s)
   NelderMead         BLEACHNG                      From worker 2:	EXTER_BLE
 ACHNG.f:1652:72:
       From worker 2:	
@@ -4085,7 +4085,7 @@ rc/process_messages.jl:70
       From worker 2:	    @ Distributed ~/.local/share/fleet/sciml-benchmark
 -runner/_work/_tool/julia/1.12.7/x64/share/julia/stdlib/v1.12/Distributed/s
 rc/process_messages.jl:287
- FAILED FAILED 1.027s (first 1.018s, compile 0.000s, decode 0.834s)
+ FAILED FAILED 1.052s (first 1.040s, compile 0.000s, decode 0.983s)
   LBFGSB             BLEACHNG                      From worker 2:	EXTER_BLE
 ACHNG.f:1652:72:
       From worker 2:	
@@ -4572,7 +4572,7 @@ statement which is not END DO or CONTINUE with label 40 at (1)
       From worker 2:	┌ Info: Verbosity toggle: unsupported_kwargs 
       From worker 2:	└  common maxtime is currently not used by LBFGSB(10, 
 0.5, 10.0, -1.0e20, 1.0e20, 0.0, 1.0e20, 1.0e-8)
- OK Success 18.658s (first 18.568s, compile 0.000s, decode 0.832s)
+ OK Success 19.318s (first 19.756s, compile 0.000s, decode 0.993s)
   NLopt AUGLAG (LD_LBFGS) BLEACHNG                      From worker 2:	EXTE
 R_BLEACHNG.f:1652:72:
       From worker 2:	
@@ -5061,7 +5061,7 @@ opt/ah6Sq/src/OptimizationNLopt.jl:285
       From worker 2:	│  NLopt failed to converge: FAILURE
       From worker 2:	└ @ OptimizationNLopt ~/.julia/packages/OptimizationNL
 opt/ah6Sq/src/OptimizationNLopt.jl:285
- OK Failure 9.717s (first 9.757s, compile 0.000s, decode 0.903s)
+ OK Failure 9.122s (first 9.205s, compile 0.000s, decode 1.027s)
   NLopt LD_SLSQP     BLEACHNG                      From worker 2:	EXTER_BLE
 ACHNG.f:1652:72:
       From worker 2:	
@@ -5542,7 +5542,7 @@ statement which is not END DO or CONTINUE with label 30 at (1)
                          1
       From worker 2:	Warning: Fortran 2018 deleted feature: DO termination 
 statement which is not END DO or CONTINUE with label 40 at (1)
- OK Success 20.976s (first 21.143s, compile 0.000s, decode 1.170s)
+ OK Success 20.673s (first 20.642s, compile 0.000s, decode 0.982s)
   NLopt LN_BOBYQA    BLEACHNG                      From worker 2:	EXTER_BLE
 ACHNG.f:1652:72:
       From worker 2:	
@@ -6023,7 +6023,7 @@ statement which is not END DO or CONTINUE with label 30 at (1)
                          1
       From worker 2:	Warning: Fortran 2018 deleted feature: DO termination 
 statement which is not END DO or CONTINUE with label 40 at (1)
- OK Success 12.230s (first 12.247s, compile 0.000s, decode 0.862s)
+ OK Success 12.684s (first 12.559s, compile 0.000s, decode 0.991s)
   ConjugateGradient  BLEACHNG                      From worker 2:	EXTER_BLE
 ACHNG.f:1652:72:
       From worker 2:	
@@ -6514,7 +6514,7 @@ of the box. Moving elements to the interior.
       From worker 2:	│ Element indices affected: [1, 2, 3, 4, 5, 6, 7, 8]
       From worker 2:	└ @ Optim ~/.julia/packages/Optim/z6105/src/multivaria
 te/solvers/constrained/fminbox.jl:459
- OK Success 0.292s (first 0.293s, compile 0.000s, decode 0.839s)
+ OK Success 0.289s (first 0.284s, compile 0.000s, decode 1.008s)
   IPNewton           BLEACHNG                      From worker 2:	EXTER_BLE
 ACHNG.f:1652:72:
       From worker 2:	
@@ -7011,13 +7011,13 @@ boptimal and not work in some cases so an explicit `SecondOrder` ADtype is
 recommended.
       From worker 2:	└ @ OptimizationBase ~/.julia/packages/OptimizationBas
 e/J4LzV/src/cache.jl:140
- OK Success 19.042s (first 19.038s, compile 0.000s, decode 0.832s)
-  Ipopt              BQPGABIM                 OK Success 0.032s (first 0.03
-4s, compile 0.000s, decode 0.108s)
-  MadNLP             BQPGABIM                 OK Success 0.042s (first 0.04
-3s, compile 0.000s, decode 0.103s)
+ OK Success 18.865s (first 18.725s, compile 0.000s, decode 0.986s)
+  Ipopt              BQPGABIM                 OK Success 0.048s (first 0.04
+9s, compile 0.000s, decode 0.105s)
+  MadNLP             BQPGABIM                 OK Success 0.048s (first 0.04
+8s, compile 0.000s, decode 0.097s)
   NLopt LD_LBFGS     BQPGABIM                 OK Success 0.000s (first 0.00
-0s, compile 0.000s, decode 0.109s)
+0s, compile 0.000s, decode 0.095s)
   BFGS               BQPGABIM                      From worker 2:	┌ Warning
 : Initial position cannot be on the boundary of the box. Moving elements to
  the interior.
@@ -7029,7 +7029,7 @@ of the box. Moving elements to the interior.
       From worker 2:	│ Element indices affected: [1, 15, 42, 50]
       From worker 2:	└ @ Optim ~/.julia/packages/Optim/z6105/src/multivaria
 te/solvers/constrained/fminbox.jl:459
- OK Success 0.000s (first 0.000s, compile 0.000s, decode 0.139s)
+ OK Success 0.000s (first 0.000s, compile 0.000s, decode 0.095s)
   LBFGS              BQPGABIM                      From worker 2:	┌ Warning
 : Initial position cannot be on the boundary of the box. Moving elements to
  the interior.
@@ -7041,7 +7041,7 @@ of the box. Moving elements to the interior.
       From worker 2:	│ Element indices affected: [1, 15, 42, 50]
       From worker 2:	└ @ Optim ~/.julia/packages/Optim/z6105/src/multivaria
 te/solvers/constrained/fminbox.jl:459
- OK Success 0.000s (first 0.000s, compile 0.000s, decode 0.102s)
+ OK Success 0.000s (first 0.000s, compile 0.000s, decode 0.111s)
   NelderMead         BQPGABIM                      From worker 2:	┌ Warning
 : Initial position cannot be on the boundary of the box. Moving elements to
  the interior.
@@ -7232,7 +7232,7 @@ rc/process_messages.jl:70
       From worker 2:	    @ Distributed ~/.local/share/fleet/sciml-benchmark
 -runner/_work/_tool/julia/1.12.7/x64/share/julia/stdlib/v1.12/Distributed/s
 rc/process_messages.jl:287
- FAILED FAILED 0.010s (first 0.000s, compile 0.000s, decode 0.101s)
+ FAILED FAILED 0.013s (first 0.000s, compile 0.000s, decode 0.110s)
   LBFGSB             BQPGABIM                      From worker 2:	┌ Info: V
 erbosity toggle: unsupported_kwargs 
       From worker 2:	└  common maxtime is currently not used by LBFGSB(10, 
@@ -7240,13 +7240,13 @@ erbosity toggle: unsupported_kwargs
       From worker 2:	┌ Info: Verbosity toggle: unsupported_kwargs 
       From worker 2:	└  common maxtime is currently not used by LBFGSB(10, 
 0.5, 10.0, -1.0e20, 1.0e20, 0.0, 1.0e20, 1.0e-8)
- OK Success 0.000s (first 0.000s, compile 0.000s, decode 0.132s)
+ OK Success 0.000s (first 0.000s, compile 0.000s, decode 0.098s)
   NLopt AUGLAG (LD_LBFGS) BQPGABIM                 OK Success 0.000s (first
- 0.000s, compile 0.000s, decode 0.110s)
-  NLopt LD_SLSQP     BQPGABIM                 OK Success 0.007s (first 0.00
-7s, compile 0.000s, decode 0.113s)
-  NLopt LN_BOBYQA    BQPGABIM                 OK MaxIters 0.054s (first 0.0
-59s, compile 0.000s, decode 0.115s)
+ 0.000s, compile 0.000s, decode 0.095s)
+  NLopt LD_SLSQP     BQPGABIM                 OK Success 0.008s (first 0.00
+8s, compile 0.000s, decode 0.096s)
+  NLopt LN_BOBYQA    BQPGABIM                 OK MaxIters 0.070s (first 0.0
+68s, compile 0.000s, decode 0.107s)
   ConjugateGradient  BQPGABIM                      From worker 2:	┌ Warning
 : Initial position cannot be on the boundary of the box. Moving elements to
  the interior.
@@ -7258,7 +7258,7 @@ of the box. Moving elements to the interior.
       From worker 2:	│ Element indices affected: [1, 15, 42, 50]
       From worker 2:	└ @ Optim ~/.julia/packages/Optim/z6105/src/multivaria
 te/solvers/constrained/fminbox.jl:459
- OK Success 0.000s (first 0.000s, compile 0.000s, decode 0.107s)
+ OK Success 0.000s (first 0.000s, compile 0.000s, decode 0.096s)
   IPNewton           BQPGABIM                      From worker 2:	┌ Warning
 : Verbosity toggle: missing_second_order_ad 
       From worker 2:	│  The selected optimization algorithm requires second
@@ -7276,19 +7276,19 @@ boptimal and not work in some cases so an explicit `SecondOrder` ADtype is
 recommended.
       From worker 2:	└ @ OptimizationBase ~/.julia/packages/OptimizationBas
 e/J4LzV/src/cache.jl:140
- OK Success 0.003s (first 0.012s, compile 0.000s, decode 0.117s)
-  Ipopt              CHEBYQAD                 OK MaxIters 2.682s (first 2.6
-93s, compile 0.000s, decode 0.167s)
-  MadNLP             CHEBYQAD                 OK MaxIters 3.699s (first 3.6
-79s, compile 0.000s, decode 0.142s)
-  NLopt LD_LBFGS     CHEBYQAD                 OK Success 0.173s (first 0.17
-3s, compile 0.000s, decode 0.147s)
-  BFGS               CHEBYQAD                 OK Success 0.535s (first 0.53
-5s, compile 0.000s, decode 0.146s)
-  LBFGS              CHEBYQAD                 OK Success 15.583s (first 15.
-562s, compile 0.000s, decode 0.149s)
-  NelderMead         CHEBYQAD                 OK Success 0.031s (first 0.03
-2s, compile 0.000s, decode 0.143s)
+ OK Success 0.004s (first 0.008s, compile 0.000s, decode 0.100s)
+  Ipopt              CHEBYQAD                 OK MaxIters 3.399s (first 3.3
+96s, compile 0.000s, decode 0.147s)
+  MadNLP             CHEBYQAD                 OK MaxIters 4.413s (first 4.4
+21s, compile 0.000s, decode 0.147s)
+  NLopt LD_LBFGS     CHEBYQAD                 OK Success 0.242s (first 0.23
+7s, compile 0.000s, decode 0.151s)
+  BFGS               CHEBYQAD                 OK Success 0.830s (first 0.81
+7s, compile 0.000s, decode 0.157s)
+  LBFGS              CHEBYQAD                 OK Success 8.012s (first 8.03
+5s, compile 0.000s, decode 0.149s)
+  NelderMead         CHEBYQAD                 OK Success 0.050s (first 0.05
+1s, compile 0.000s, decode 0.149s)
   LBFGSB             CHEBYQAD                      From worker 2:	┌ Info: V
 erbosity toggle: unsupported_kwargs 
       From worker 2:	└  common maxtime is currently not used by LBFGSB(10, 
@@ -7310,15 +7310,15 @@ ed from the initial point. Consider using bounds that exclude singularities
 .
       From worker 2:	└ @ OptimizationLBFGSB ~/.julia/packages/OptimizationL
 BFGSB/tcxZH/src/OptimizationLBFGSB.jl:278
- OK Failure 0.002s (first 0.002s, compile 0.000s, decode 0.143s)
-  NLopt AUGLAG (LD_LBFGS) CHEBYQAD                 OK Success 0.437s (first
- 0.437s, compile 0.000s, decode 0.144s)
-  NLopt LD_SLSQP     CHEBYQAD                 OK Success 0.535s (first 0.53
-7s, compile 0.000s, decode 0.147s)
-  NLopt LN_BOBYQA    CHEBYQAD                 OK MaxIters 0.345s (first 0.3
-46s, compile 0.000s, decode 0.166s)
-  ConjugateGradient  CHEBYQAD                 OK Success 2.931s (first 2.93
-2s, compile 0.000s, decode 0.143s)
+ OK Failure 0.003s (first 0.003s, compile 0.000s, decode 0.148s)
+  NLopt AUGLAG (LD_LBFGS) CHEBYQAD                 OK Success 0.612s (first
+ 0.621s, compile 0.000s, decode 0.147s)
+  NLopt LD_SLSQP     CHEBYQAD                 OK Success 0.665s (first 0.66
+6s, compile 0.000s, decode 0.148s)
+  NLopt LN_BOBYQA    CHEBYQAD                 OK MaxIters 0.469s (first 0.4
+57s, compile 0.000s, decode 0.147s)
+  ConjugateGradient  CHEBYQAD                 OK Success 14.537s (first 14.
+427s, compile 0.000s, decode 0.157s)
   IPNewton           CHEBYQAD                      From worker 2:	┌ Warning
 : Verbosity toggle: missing_second_order_ad 
       From worker 2:	│  The selected optimization algorithm requires second
@@ -7336,13 +7336,13 @@ boptimal and not work in some cases so an explicit `SecondOrder` ADtype is
 recommended.
       From worker 2:	└ @ OptimizationBase ~/.julia/packages/OptimizationBas
 e/J4LzV/src/cache.jl:140
- OK Success 0.718s (first 0.720s, compile 0.000s, decode 0.143s)
-  Ipopt              DECONVB                  OK MaxIters 0.473s (first 0.5
-30s, compile 0.000s, decode 0.119s)
-  MadNLP             DECONVB                  OK Infeasible 0.190s (first 0
-.191s, compile 0.000s, decode 0.111s)
+ OK Success 1.030s (first 1.040s, compile 0.000s, decode 0.149s)
+  Ipopt              DECONVB                  OK MaxIters 0.733s (first 0.6
+26s, compile 0.000s, decode 0.105s)
+  MadNLP             DECONVB                  OK Infeasible 0.286s (first 0
+.313s, compile 0.000s, decode 0.131s)
   NLopt LD_LBFGS     DECONVB                  OK Success 0.001s (first 0.00
-1s, compile 0.000s, decode 0.115s)
+2s, compile 0.000s, decode 0.105s)
   BFGS               DECONVB                       From worker 2:	┌ Warning
 : Initial position cannot be on the boundary of the box. Moving elements to
  the interior.
@@ -7508,7 +7508,7 @@ rc/process_messages.jl:70
       From worker 2:	    @ Distributed ~/.local/share/fleet/sciml-benchmark
 -runner/_work/_tool/julia/1.12.7/x64/share/julia/stdlib/v1.12/Distributed/s
 rc/process_messages.jl:287
- FAILED FAILED 0.011s (first 0.000s, compile 0.000s, decode 0.114s)
+ FAILED FAILED 0.015s (first 0.000s, compile 0.000s, decode 0.114s)
   LBFGS              DECONVB                       From worker 2:	┌ Warning
 : Initial position cannot be on the boundary of the box. Moving elements to
  the interior.
@@ -7707,7 +7707,7 @@ rc/process_messages.jl:70
       From worker 2:	    @ Distributed ~/.local/share/fleet/sciml-benchmark
 -runner/_work/_tool/julia/1.12.7/x64/share/julia/stdlib/v1.12/Distributed/s
 rc/process_messages.jl:287
- FAILED FAILED 0.016s (first 0.000s, compile 0.000s, decode 0.112s)
+ FAILED FAILED 0.015s (first 0.000s, compile 0.000s, decode 0.103s)
   NelderMead         DECONVB                       From worker 2:	┌ Warning
 : Initial position cannot be on the boundary of the box. Moving elements to
  the interior.
@@ -7901,7 +7901,7 @@ rc/process_messages.jl:70
       From worker 2:	    @ Distributed ~/.local/share/fleet/sciml-benchmark
 -runner/_work/_tool/julia/1.12.7/x64/share/julia/stdlib/v1.12/Distributed/s
 rc/process_messages.jl:287
- FAILED FAILED 0.010s (first 0.000s, compile 0.000s, decode 0.122s)
+ FAILED FAILED 0.012s (first 0.000s, compile 0.000s, decode 0.105s)
   LBFGSB             DECONVB                       From worker 2:	┌ Info: V
 erbosity toggle: unsupported_kwargs 
       From worker 2:	└  common maxtime is currently not used by LBFGSB(10, 
@@ -7909,13 +7909,13 @@ erbosity toggle: unsupported_kwargs
       From worker 2:	┌ Info: Verbosity toggle: unsupported_kwargs 
       From worker 2:	└  common maxtime is currently not used by LBFGSB(10, 
 0.5, 10.0, -1.0e20, 1.0e20, 0.0, 1.0e20, 1.0e-8)
- OK Success 0.001s (first 0.001s, compile 0.000s, decode 0.123s)
+ OK Success 0.001s (first 0.001s, compile 0.000s, decode 0.106s)
   NLopt AUGLAG (LD_LBFGS) DECONVB                  OK Success 0.001s (first
- 0.001s, compile 0.000s, decode 0.124s)
-  NLopt LD_SLSQP     DECONVB                  OK Success 0.022s (first 0.02
-2s, compile 0.000s, decode 0.126s)
-  NLopt LN_BOBYQA    DECONVB                  OK MaxIters 0.067s (first 0.0
-67s, compile 0.000s, decode 0.124s)
+ 0.002s, compile 0.000s, decode 0.104s)
+  NLopt LD_SLSQP     DECONVB                  OK Success 0.027s (first 0.02
+7s, compile 0.000s, decode 0.106s)
+  NLopt LN_BOBYQA    DECONVB                  OK MaxIters 0.083s (first 0.0
+84s, compile 0.000s, decode 0.104s)
   ConjugateGradient  DECONVB                       From worker 2:	┌ Warning
 : Initial position cannot be on the boundary of the box. Moving elements to
  the interior.
@@ -8082,7 +8082,7 @@ rc/process_messages.jl:70
       From worker 2:	    @ Distributed ~/.local/share/fleet/sciml-benchmark
 -runner/_work/_tool/julia/1.12.7/x64/share/julia/stdlib/v1.12/Distributed/s
 rc/process_messages.jl:287
- FAILED FAILED 0.011s (first 0.000s, compile 0.000s, decode 0.117s)
+ FAILED FAILED 0.021s (first 0.000s, compile 0.000s, decode 0.122s)
   IPNewton           DECONVB                       From worker 2:	┌ Warning
 : Verbosity toggle: missing_second_order_ad 
       From worker 2:	│  The selected optimization algorithm requires second
@@ -8482,13 +8482,13 @@ rc/process_messages.jl:70
       From worker 2:	    @ Distributed ~/.local/share/fleet/sciml-benchmark
 -runner/_work/_tool/julia/1.12.7/x64/share/julia/stdlib/v1.12/Distributed/s
 rc/process_messages.jl:287
- OK MaxIters 0.267s (first 1.068s, compile 0.798s, decode 0.114s)
-  Ipopt              DECONVU                  OK MaxIters 0.415s (first 0.4
-19s, compile 0.000s, decode 0.121s)
-  MadNLP             DECONVU                  OK MaxIters 0.815s (first 0.8
-20s, compile 0.000s, decode 0.111s)
-  NLopt LD_LBFGS     DECONVU                  OK Success 0.001s (first 0.00
-1s, compile 0.000s, decode 0.111s)
+ OK MaxIters 0.568s (first 1.419s, compile 1.047s, decode 0.132s)
+  Ipopt              DECONVU                  OK MaxIters 0.608s (first 0.6
+10s, compile 0.000s, decode 0.106s)
+  MadNLP             DECONVU                  OK MaxIters 1.165s (first 0.9
+48s, compile 0.000s, decode 0.111s)
+  NLopt LD_LBFGS     DECONVU                  OK Success 0.002s (first 0.00
+2s, compile 0.000s, decode 0.105s)
   BFGS               DECONVU                       From worker 2:	┌ Warning
 : Initial position cannot be on the boundary of the box. Moving elements to
  the interior.
@@ -8502,7 +8502,7 @@ of the box. Moving elements to the interior.
 , 10, 11, 12]
       From worker 2:	└ @ Optim ~/.julia/packages/Optim/z6105/src/multivaria
 te/solvers/constrained/fminbox.jl:459
- OK Success 0.000s (first 0.000s, compile 0.000s, decode 0.110s)
+ OK Success 0.000s (first 0.000s, compile 0.000s, decode 0.107s)
   LBFGS              DECONVU                       From worker 2:	┌ Warning
 : Initial position cannot be on the boundary of the box. Moving elements to
  the interior.
@@ -8516,7 +8516,7 @@ of the box. Moving elements to the interior.
 , 10, 11, 12]
       From worker 2:	└ @ Optim ~/.julia/packages/Optim/z6105/src/multivaria
 te/solvers/constrained/fminbox.jl:459
- OK Success 0.000s (first 0.000s, compile 0.000s, decode 0.113s)
+ OK Success 0.000s (first 0.000s, compile 0.000s, decode 0.114s)
   NelderMead         DECONVU                       From worker 2:	┌ Warning
 : Initial position cannot be on the boundary of the box. Moving elements to
  the interior.
@@ -8708,7 +8708,7 @@ rc/process_messages.jl:70
       From worker 2:	    @ Distributed ~/.local/share/fleet/sciml-benchmark
 -runner/_work/_tool/julia/1.12.7/x64/share/julia/stdlib/v1.12/Distributed/s
 rc/process_messages.jl:287
- FAILED FAILED 0.010s (first 0.000s, compile 0.000s, decode 0.125s)
+ FAILED FAILED 0.012s (first 0.000s, compile 0.000s, decode 0.107s)
   LBFGSB             DECONVU                       From worker 2:	┌ Info: V
 erbosity toggle: unsupported_kwargs 
       From worker 2:	└  common maxtime is currently not used by LBFGSB(10, 
@@ -8716,13 +8716,13 @@ erbosity toggle: unsupported_kwargs
       From worker 2:	┌ Info: Verbosity toggle: unsupported_kwargs 
       From worker 2:	└  common maxtime is currently not used by LBFGSB(10, 
 0.5, 10.0, -1.0e20, 1.0e20, 0.0, 1.0e20, 1.0e-8)
- OK Success 0.001s (first 0.001s, compile 0.000s, decode 0.114s)
-  NLopt AUGLAG (LD_LBFGS) DECONVU                  OK Success 0.001s (first
- 0.001s, compile 0.000s, decode 0.111s)
-  NLopt LD_SLSQP     DECONVU                  OK Success 0.018s (first 0.01
-9s, compile 0.000s, decode 0.110s)
-  NLopt LN_BOBYQA    DECONVU                  OK MaxIters 0.060s (first 0.0
-60s, compile 0.000s, decode 0.126s)
+ OK Success 0.001s (first 0.001s, compile 0.000s, decode 0.105s)
+  NLopt AUGLAG (LD_LBFGS) DECONVU                  OK Success 0.002s (first
+ 0.002s, compile 0.000s, decode 0.104s)
+  NLopt LD_SLSQP     DECONVU                  OK Success 0.023s (first 0.02
+3s, compile 0.000s, decode 0.105s)
+  NLopt LN_BOBYQA    DECONVU                  OK MaxIters 0.075s (first 0.0
+76s, compile 0.000s, decode 0.104s)
   ConjugateGradient  DECONVU                       From worker 2:	┌ Warning
 : Initial position cannot be on the boundary of the box. Moving elements to
  the interior.
@@ -8736,7 +8736,7 @@ of the box. Moving elements to the interior.
 , 10, 11, 12]
       From worker 2:	└ @ Optim ~/.julia/packages/Optim/z6105/src/multivaria
 te/solvers/constrained/fminbox.jl:459
- OK Success 0.000s (first 0.000s, compile 0.000s, decode 0.119s)
+ OK Success 0.000s (first 0.000s, compile 0.000s, decode 0.104s)
   IPNewton           DECONVU                       From worker 2:	┌ Warning
 : Verbosity toggle: missing_second_order_ad 
       From worker 2:	│  The selected optimization algorithm requires second
@@ -8754,19 +8754,19 @@ boptimal and not work in some cases so an explicit `SecondOrder` ADtype is
 recommended.
       From worker 2:	└ @ OptimizationBase ~/.julia/packages/OptimizationBas
 e/J4LzV/src/cache.jl:140
- OK MaxIters 0.129s (first 0.134s, compile 0.000s, decode 0.113s)
-  Ipopt              HATFLDC                  OK Success 0.007s (first 0.00
-8s, compile 0.000s, decode 0.108s)
-  MadNLP             HATFLDC                  OK Success 0.007s (first 0.00
-7s, compile 0.000s, decode 0.118s)
+ OK MaxIters 0.163s (first 0.169s, compile 0.000s, decode 0.104s)
+  Ipopt              HATFLDC                  OK Success 0.010s (first 0.01
+1s, compile 0.000s, decode 0.097s)
+  MadNLP             HATFLDC                  OK Success 0.008s (first 0.00
+8s, compile 0.000s, decode 0.098s)
   NLopt LD_LBFGS     HATFLDC                  OK Success 0.000s (first 0.00
-0s, compile 0.000s, decode 0.118s)
+0s, compile 0.000s, decode 0.098s)
   BFGS               HATFLDC                  OK Success 0.000s (first 0.00
-0s, compile 0.000s, decode 0.121s)
+0s, compile 0.000s, decode 0.097s)
   LBFGS              HATFLDC                  OK Success 0.000s (first 0.00
-0s, compile 0.000s, decode 0.111s)
-  NelderMead         HATFLDC                  OK Success 0.004s (first 0.00
-4s, compile 0.000s, decode 0.110s)
+0s, compile 0.000s, decode 0.097s)
+  NelderMead         HATFLDC                  OK Success 0.005s (first 0.00
+5s, compile 0.000s, decode 0.106s)
   LBFGSB             HATFLDC                       From worker 2:	┌ Info: V
 erbosity toggle: unsupported_kwargs 
       From worker 2:	└  common maxtime is currently not used by LBFGSB(10, 
@@ -8774,15 +8774,15 @@ erbosity toggle: unsupported_kwargs
       From worker 2:	┌ Info: Verbosity toggle: unsupported_kwargs 
       From worker 2:	└  common maxtime is currently not used by LBFGSB(10, 
 0.5, 10.0, -1.0e20, 1.0e20, 0.0, 1.0e20, 1.0e-8)
- OK Success 0.000s (first 0.000s, compile 0.000s, decode 0.110s)
+ OK Success 0.000s (first 0.000s, compile 0.000s, decode 0.115s)
   NLopt AUGLAG (LD_LBFGS) HATFLDC                  OK Success 0.000s (first
  0.000s, compile 0.000s, decode 0.121s)
   NLopt LD_SLSQP     HATFLDC                  OK Success 0.001s (first 0.00
-1s, compile 0.000s, decode 0.122s)
-  NLopt LN_BOBYQA    HATFLDC                  OK MaxIters 0.017s (first 0.0
-17s, compile 0.000s, decode 0.122s)
+1s, compile 0.000s, decode 0.119s)
+  NLopt LN_BOBYQA    HATFLDC                  OK MaxIters 0.022s (first 0.0
+25s, compile 0.000s, decode 0.106s)
   ConjugateGradient  HATFLDC                  OK Success 0.000s (first 0.00
-0s, compile 0.000s, decode 0.121s)
+0s, compile 0.000s, decode 0.098s)
   IPNewton           HATFLDC                       From worker 2:	┌ Warning
 : Verbosity toggle: missing_second_order_ad 
       From worker 2:	│  The selected optimization algorithm requires second
@@ -8800,19 +8800,19 @@ boptimal and not work in some cases so an explicit `SecondOrder` ADtype is
 recommended.
       From worker 2:	└ @ OptimizationBase ~/.julia/packages/OptimizationBas
 e/J4LzV/src/cache.jl:140
- OK Success 0.001s (first 0.001s, compile 0.000s, decode 0.122s)
-  Ipopt              LEVYMONT                 OK Success 0.008s (first 0.01
-0s, compile 0.000s, decode 0.130s)
-  MadNLP             LEVYMONT                 OK Infeasible 0.028s (first 0
-.031s, compile 0.000s, decode 0.132s)
+ OK Success 0.001s (first 0.005s, compile 0.000s, decode 0.098s)
+  Ipopt              LEVYMONT                 OK Success 0.009s (first 0.01
+0s, compile 0.000s, decode 0.112s)
+  MadNLP             LEVYMONT                 OK Infeasible 0.032s (first 0
+.031s, compile 0.000s, decode 0.109s)
   NLopt LD_LBFGS     LEVYMONT                 OK Success 0.000s (first 0.00
-0s, compile 0.000s, decode 0.115s)
+0s, compile 0.000s, decode 0.109s)
   BFGS               LEVYMONT                 OK Success 0.001s (first 0.00
-1s, compile 0.000s, decode 0.132s)
-  LBFGS              LEVYMONT                 OK Success 0.000s (first 0.00
-1s, compile 0.000s, decode 0.131s)
+1s, compile 0.000s, decode 0.109s)
+  LBFGS              LEVYMONT                 OK Success 0.001s (first 0.00
+1s, compile 0.000s, decode 0.109s)
   NelderMead         LEVYMONT                 OK Success 0.000s (first 0.00
-0s, compile 0.000s, decode 0.123s)
+0s, compile 0.000s, decode 0.109s)
   LBFGSB             LEVYMONT                      From worker 2:	┌ Info: V
 erbosity toggle: unsupported_kwargs 
       From worker 2:	└  common maxtime is currently not used by LBFGSB(10, 
@@ -8820,15 +8820,15 @@ erbosity toggle: unsupported_kwargs
       From worker 2:	┌ Info: Verbosity toggle: unsupported_kwargs 
       From worker 2:	└  common maxtime is currently not used by LBFGSB(10, 
 0.5, 10.0, -1.0e20, 1.0e20, 0.0, 1.0e20, 1.0e-8)
- OK Success 0.000s (first 0.000s, compile 0.000s, decode 0.120s)
+ OK Success 0.000s (first 0.000s, compile 0.000s, decode 0.109s)
   NLopt AUGLAG (LD_LBFGS) LEVYMONT                 OK Success 0.000s (first
- 0.000s, compile 0.000s, decode 0.117s)
-  NLopt LD_SLSQP     LEVYMONT                 OK Success 0.007s (first 0.00
-7s, compile 0.000s, decode 0.120s)
-  NLopt LN_BOBYQA    LEVYMONT                 OK Success 0.164s (first 0.16
-5s, compile 0.000s, decode 0.119s)
-  ConjugateGradient  LEVYMONT                 OK Success 0.002s (first 0.00
-2s, compile 0.000s, decode 0.119s)
+ 0.000s, compile 0.000s, decode 0.110s)
+  NLopt LD_SLSQP     LEVYMONT                 OK Success 0.008s (first 0.00
+9s, compile 0.000s, decode 0.114s)
+  NLopt LN_BOBYQA    LEVYMONT                 OK Success 0.221s (first 0.21
+3s, compile 0.000s, decode 0.110s)
+  ConjugateGradient  LEVYMONT                 OK Success 0.001s (first 0.00
+1s, compile 0.000s, decode 0.117s)
   IPNewton           LEVYMONT                      From worker 2:	┌ Warning
 : Verbosity toggle: missing_second_order_ad 
       From worker 2:	│  The selected optimization algorithm requires second
@@ -8846,11 +8846,11 @@ boptimal and not work in some cases so an explicit `SecondOrder` ADtype is
 recommended.
       From worker 2:	└ @ OptimizationBase ~/.julia/packages/OptimizationBas
 e/J4LzV/src/cache.jl:140
- OK MaxIters 0.265s (first 0.259s, compile 0.000s, decode 0.118s)
-  Ipopt              MINSURF                  OK Success 0.005s (first 0.00
-6s, compile 0.000s, decode 0.110s)
+ OK MaxIters 0.358s (first 0.357s, compile 0.000s, decode 0.113s)
+  Ipopt              MINSURF                  OK Success 0.007s (first 0.00
+8s, compile 0.000s, decode 0.101s)
   MadNLP             MINSURF                  OK Success 0.005s (first 0.00
-5s, compile 0.000s, decode 0.110s)
+7s, compile 0.000s, decode 0.117s)
   NLopt LD_LBFGS     MINSURF                       From worker 2:	┌ Warning
 : Verbosity toggle: convergence_failure 
       From worker 2:	│  NLopt failed to converge: INVALID_ARGS
@@ -8860,7 +8860,7 @@ opt/ah6Sq/src/OptimizationNLopt.jl:285
       From worker 2:	│  NLopt failed to converge: INVALID_ARGS
       From worker 2:	└ @ OptimizationNLopt ~/.julia/packages/OptimizationNL
 opt/ah6Sq/src/OptimizationNLopt.jl:285
- OK Failure 0.000s (first 0.000s, compile 0.000s, decode 0.108s)
+ OK Failure 0.000s (first 0.000s, compile 0.000s, decode 0.118s)
   BFGS               MINSURF                       From worker 2:	CUTEst so
 lve failed for MINSURF with BFGS: ArgumentError: Initial x[(1,)]=0.0 is out
 side of [1.0, 1.0]
@@ -9010,7 +9010,7 @@ rc/process_messages.jl:70
       From worker 2:	    @ Distributed ~/.local/share/fleet/sciml-benchmark
 -runner/_work/_tool/julia/1.12.7/x64/share/julia/stdlib/v1.12/Distributed/s
 rc/process_messages.jl:287
- FAILED FAILED 0.008s (first 0.000s, compile 0.000s, decode 0.121s)
+ FAILED FAILED 0.011s (first 0.000s, compile 0.000s, decode 0.101s)
   LBFGS              MINSURF                       From worker 2:	CUTEst so
 lve failed for MINSURF with LBFGS: ArgumentError: Initial x[(1,)]=0.0 is ou
 tside of [1.0, 1.0]
@@ -9193,7 +9193,7 @@ rc/process_messages.jl:70
       From worker 2:	    @ Distributed ~/.local/share/fleet/sciml-benchmark
 -runner/_work/_tool/julia/1.12.7/x64/share/julia/stdlib/v1.12/Distributed/s
 rc/process_messages.jl:287
- FAILED FAILED 0.009s (first 0.000s, compile 0.000s, decode 0.111s)
+ FAILED FAILED 0.013s (first 0.000s, compile 0.000s, decode 0.115s)
   NelderMead         MINSURF                       From worker 2:	CUTEst so
 lve failed for MINSURF with NelderMead: ArgumentError: Initial x[(1,)]=0.0 
 is outside of [1.0, 1.0]
@@ -9372,7 +9372,7 @@ rc/process_messages.jl:70
       From worker 2:	    @ Distributed ~/.local/share/fleet/sciml-benchmark
 -runner/_work/_tool/julia/1.12.7/x64/share/julia/stdlib/v1.12/Distributed/s
 rc/process_messages.jl:287
- FAILED FAILED 0.008s (first 0.000s, compile 0.000s, decode 0.111s)
+ FAILED FAILED 0.013s (first 0.000s, compile 0.000s, decode 0.109s)
   LBFGSB             MINSURF                       From worker 2:	┌ Info: V
 erbosity toggle: unsupported_kwargs 
       From worker 2:	└  common maxtime is currently not used by LBFGSB(10, 
@@ -9390,7 +9390,7 @@ opt/ah6Sq/src/OptimizationNLopt.jl:285
       From worker 2:	│  NLopt failed to converge: INVALID_ARGS
       From worker 2:	└ @ OptimizationNLopt ~/.julia/packages/OptimizationNL
 opt/ah6Sq/src/OptimizationNLopt.jl:285
- OK Failure 0.000s (first 0.000s, compile 0.000s, decode 0.122s)
+ OK Failure 0.000s (first 0.000s, compile 0.000s, decode 0.102s)
   NLopt LD_SLSQP     MINSURF                       From worker 2:	┌ Warning
 : Verbosity toggle: convergence_failure 
       From worker 2:	│  NLopt failed to converge: INVALID_ARGS
@@ -9400,9 +9400,9 @@ opt/ah6Sq/src/OptimizationNLopt.jl:285
       From worker 2:	│  NLopt failed to converge: INVALID_ARGS
       From worker 2:	└ @ OptimizationNLopt ~/.julia/packages/OptimizationNL
 opt/ah6Sq/src/OptimizationNLopt.jl:285
- OK Failure 0.000s (first 0.000s, compile 0.000s, decode 0.116s)
-  NLopt LN_BOBYQA    MINSURF                  OK Success 0.017s (first 0.01
-6s, compile 0.000s, decode 0.115s)
+ OK Failure 0.000s (first 0.000s, compile 0.000s, decode 0.101s)
+  NLopt LN_BOBYQA    MINSURF                  OK Success 0.024s (first 0.02
+4s, compile 0.000s, decode 0.108s)
   ConjugateGradient  MINSURF                       From worker 2:	CUTEst so
 lve failed for MINSURF with ConjugateGradient: ArgumentError: Initial x[(1,
 )]=0.0 is outside of [1.0, 1.0]
@@ -9553,7 +9553,7 @@ rc/process_messages.jl:70
       From worker 2:	    @ Distributed ~/.local/share/fleet/sciml-benchmark
 -runner/_work/_tool/julia/1.12.7/x64/share/julia/stdlib/v1.12/Distributed/s
 rc/process_messages.jl:287
- FAILED FAILED 0.008s (first 0.000s, compile 0.000s, decode 0.110s)
+ FAILED FAILED 0.025s (first 0.000s, compile 0.000s, decode 0.211s)
   IPNewton           MINSURF                       From worker 2:	┌ Warning
 : Verbosity toggle: missing_second_order_ad 
       From worker 2:	│  The selected optimization algorithm requires second
@@ -9571,19 +9571,19 @@ boptimal and not work in some cases so an explicit `SecondOrder` ADtype is
 recommended.
       From worker 2:	└ @ OptimizationBase ~/.julia/packages/OptimizationBas
 e/J4LzV/src/cache.jl:140
- OK Success 0.007s (first 0.003s, compile 0.000s, decode 0.119s)
-  Ipopt              SANTALS                  OK Success 0.240s (first 0.24
-6s, compile 0.000s, decode 0.152s)
-  MadNLP             SANTALS                  OK Success 0.200s (first 0.19
-8s, compile 0.000s, decode 0.131s)
-  NLopt LD_LBFGS     SANTALS                  OK Success 0.000s (first 0.00
-1s, compile 0.000s, decode 0.131s)
+ OK Success 0.004s (first 0.004s, compile 0.000s, decode 0.184s)
+  Ipopt              SANTALS                  OK Success 0.649s (first 0.70
+5s, compile 0.000s, decode 0.289s)
+  MadNLP             SANTALS                  OK Success 0.341s (first 0.38
+0s, compile 0.000s, decode 0.148s)
+  NLopt LD_LBFGS     SANTALS                  OK Success 0.001s (first 0.00
+1s, compile 0.000s, decode 0.155s)
   BFGS               SANTALS                  OK Success 0.001s (first 0.00
-1s, compile 0.000s, decode 0.149s)
+1s, compile 0.000s, decode 0.128s)
   LBFGS              SANTALS                  OK Success 0.001s (first 0.00
-2s, compile 0.000s, decode 0.149s)
-  NelderMead         SANTALS                  OK Success 0.217s (first 0.22
-0s, compile 0.000s, decode 0.150s)
+2s, compile 0.000s, decode 0.129s)
+  NelderMead         SANTALS                  OK Success 0.238s (first 0.23
+5s, compile 0.000s, decode 0.128s)
   LBFGSB             SANTALS                       From worker 2:	┌ Info: V
 erbosity toggle: unsupported_kwargs 
       From worker 2:	└  common maxtime is currently not used by LBFGSB(10, 
@@ -9591,15 +9591,15 @@ erbosity toggle: unsupported_kwargs
       From worker 2:	┌ Info: Verbosity toggle: unsupported_kwargs 
       From worker 2:	└  common maxtime is currently not used by LBFGSB(10, 
 0.5, 10.0, -1.0e20, 1.0e20, 0.0, 1.0e20, 1.0e-8)
- OK Success 0.002s (first 0.002s, compile 0.000s, decode 0.133s)
+ OK Success 0.001s (first 0.002s, compile 0.000s, decode 0.128s)
   NLopt AUGLAG (LD_LBFGS) SANTALS                  OK Success 0.001s (first
- 0.001s, compile 0.000s, decode 0.134s)
+ 0.001s, compile 0.000s, decode 0.129s)
   NLopt LD_SLSQP     SANTALS                  OK Success 0.001s (first 0.00
-1s, compile 0.000s, decode 0.135s)
-  NLopt LN_BOBYQA    SANTALS                  OK MaxIters 0.012s (first 0.0
-13s, compile 0.000s, decode 0.150s)
+1s, compile 0.000s, decode 0.128s)
+  NLopt LN_BOBYQA    SANTALS                  OK MaxIters 0.015s (first 0.0
+22s, compile 0.000s, decode 0.129s)
   ConjugateGradient  SANTALS                  OK Success 0.006s (first 0.00
-6s, compile 0.000s, decode 0.148s)
+6s, compile 0.000s, decode 0.128s)
   IPNewton           SANTALS                       From worker 2:	┌ Warning
 : Verbosity toggle: missing_second_order_ad 
       From worker 2:	│  The selected optimization algorithm requires second
@@ -9617,19 +9617,19 @@ boptimal and not work in some cases so an explicit `SecondOrder` ADtype is
 recommended.
       From worker 2:	└ @ OptimizationBase ~/.julia/packages/OptimizationBas
 e/J4LzV/src/cache.jl:140
- OK Success 0.001s (first 0.002s, compile 0.000s, decode 0.147s)
-  Ipopt              DIAGIQE                  OK Success 1.010s (first 1.02
-1s, compile 0.000s, decode 0.124s)
-  MadNLP             DIAGIQE                  OK Infeasible 0.853s (first 0
-.856s, compile 0.000s, decode 0.108s)
-  NLopt LD_LBFGS     DIAGIQE                  OK Success 0.013s (first 0.01
-5s, compile 0.000s, decode 0.104s)
-  BFGS               DIAGIQE                  OK Success 2.659s (first 2.85
-8s, compile 0.000s, decode 0.105s)
-  LBFGS              DIAGIQE                  OK Success 1.947s (first 1.94
-4s, compile 0.000s, decode 0.107s)
-  NelderMead         DIAGIQE                  OK MaxIters 30.002s (first 30
-.002s, compile 0.000s, decode 0.108s)
+ OK Success 0.001s (first 0.002s, compile 0.000s, decode 0.129s)
+  Ipopt              DIAGIQE                  OK Success 1.225s (first 1.21
+5s, compile 0.000s, decode 0.099s)
+  MadNLP             DIAGIQE                  OK Infeasible 0.871s (first 1
+.101s, compile 0.000s, decode 0.097s)
+  NLopt LD_LBFGS     DIAGIQE                  OK Success 0.017s (first 0.01
+8s, compile 0.000s, decode 0.102s)
+  BFGS               DIAGIQE                  OK Success 4.231s (first 4.33
+8s, compile 0.000s, decode 0.095s)
+  LBFGS              DIAGIQE                  OK Success 2.867s (first 2.98
+4s, compile 0.000s, decode 0.111s)
+  NelderMead         DIAGIQE                  OK MaxIters 30.034s (first 30
+.034s, compile 0.000s, decode 0.127s)
   LBFGSB             DIAGIQE                       From worker 2:	 [rerun s
 kipped: first run ended with MaxIters]┌ Info: Verbosity toggle: unsupported
 _kwargs 
@@ -9638,9 +9638,9 @@ _kwargs
       From worker 2:	┌ Info: Verbosity toggle: unsupported_kwargs 
       From worker 2:	└  common maxtime is currently not used by LBFGSB(10, 
 0.5, 10.0, -1.0e20, 1.0e20, 0.0, 1.0e20, 1.0e-8)
- OK Success 0.005s (first 0.006s, compile 0.000s, decode 0.120s)
-  NLopt AUGLAG (LD_LBFGS) DIAGIQE                  OK Success 0.021s (first
- 0.021s, compile 0.000s, decode 0.105s)
+ OK Success 0.007s (first 0.007s, compile 0.000s, decode 0.097s)
+  NLopt AUGLAG (LD_LBFGS) DIAGIQE                  OK Success 0.025s (first
+ 0.025s, compile 0.000s, decode 0.096s)
   NLopt LD_SLSQP     DIAGIQE                       From worker 2:	┌ Warning
 : Verbosity toggle: convergence_failure 
       From worker 2:	│  NLopt failed to converge: FAILURE
@@ -9650,11 +9650,11 @@ opt/ah6Sq/src/OptimizationNLopt.jl:285
       From worker 2:	│  NLopt failed to converge: FAILURE
       From worker 2:	└ @ OptimizationNLopt ~/.julia/packages/OptimizationNL
 opt/ah6Sq/src/OptimizationNLopt.jl:285
- OK Failure 14.651s (first 13.585s, compile 0.000s, decode 0.111s)
-  NLopt LN_BOBYQA    DIAGIQE                  OK MaxIters 0.009s (first 0.0
-10s, compile 0.000s, decode 0.107s)
-  ConjugateGradient  DIAGIQE                  OK Success 0.004s (first 0.00
-5s, compile 0.000s, decode 0.110s)
+ OK Failure 17.168s (first 17.530s, compile 0.000s, decode 0.121s)
+  NLopt LN_BOBYQA    DIAGIQE                  OK MaxIters 0.015s (first 0.0
+16s, compile 0.000s, decode 0.097s)
+  ConjugateGradient  DIAGIQE                  OK Success 0.006s (first 0.00
+6s, compile 0.000s, decode 0.097s)
   IPNewton           DIAGIQE                       From worker 2:	┌ Warning
 : Verbosity toggle: missing_second_order_ad 
       From worker 2:	│  The selected optimization algorithm requires second
@@ -9672,19 +9672,19 @@ boptimal and not work in some cases so an explicit `SecondOrder` ADtype is
 recommended.
       From worker 2:	└ @ OptimizationBase ~/.julia/packages/OptimizationBas
 e/J4LzV/src/cache.jl:140
- OK Success 15.115s (first 16.581s, compile 0.000s, decode 0.109s)
-  Ipopt              DIAGNQB                  OK Success 0.351s (first 0.35
-4s, compile 0.000s, decode 0.103s)
-  MadNLP             DIAGNQB                  OK Success 0.116s (first 0.11
-8s, compile 0.000s, decode 0.110s)
-  NLopt LD_LBFGS     DIAGNQB                  OK MaxIters 0.019s (first 0.0
-19s, compile 0.000s, decode 0.105s)
-  BFGS               DIAGNQB                  OK Success 3.011s (first 3.11
-0s, compile 0.000s, decode 0.103s)
-  LBFGS              DIAGNQB                  OK Success 1.967s (first 1.97
-1s, compile 0.000s, decode 0.106s)
-  NelderMead         DIAGNQB                  OK MaxIters 30.080s (first 30
-.080s, compile 0.000s, decode 0.110s)
+ OK Success 25.540s (first 27.698s, compile 0.000s, decode 0.095s)
+  Ipopt              DIAGNQB                  OK Success 0.363s (first 0.37
+0s, compile 0.000s, decode 0.096s)
+  MadNLP             DIAGNQB                  OK Success 0.125s (first 0.11
+6s, compile 0.000s, decode 0.095s)
+  NLopt LD_LBFGS     DIAGNQB                  OK MaxIters 0.024s (first 0.0
+25s, compile 0.000s, decode 0.111s)
+  BFGS               DIAGNQB                  OK Success 4.883s (first 5.08
+1s, compile 0.000s, decode 0.117s)
+  LBFGS              DIAGNQB                  OK Success 1.892s (first 1.94
+3s, compile 0.000s, decode 0.108s)
+  NelderMead         DIAGNQB                  OK MaxIters 30.062s (first 30
+.062s, compile 0.000s, decode 0.097s)
   LBFGSB             DIAGNQB                       From worker 2:	 [rerun s
 kipped: first run ended with MaxIters]┌ Info: Verbosity toggle: unsupported
 _kwargs 
@@ -9693,9 +9693,9 @@ _kwargs
       From worker 2:	┌ Info: Verbosity toggle: unsupported_kwargs 
       From worker 2:	└  common maxtime is currently not used by LBFGSB(10, 
 0.5, 10.0, -1.0e20, 1.0e20, 0.0, 1.0e20, 1.0e-8)
- OK Success 0.000s (first 0.001s, compile 0.000s, decode 0.112s)
-  NLopt AUGLAG (LD_LBFGS) DIAGNQB                  OK MaxIters 0.019s (firs
-t 0.019s, compile 0.000s, decode 0.106s)
+ OK Success 0.001s (first 0.001s, compile 0.000s, decode 0.099s)
+  NLopt AUGLAG (LD_LBFGS) DIAGNQB                  OK MaxIters 0.023s (firs
+t 0.023s, compile 0.000s, decode 0.099s)
   NLopt LD_SLSQP     DIAGNQB                       From worker 2:	┌ Warning
 : Verbosity toggle: convergence_failure 
       From worker 2:	│  NLopt failed to converge: FAILURE
@@ -9705,11 +9705,11 @@ opt/ah6Sq/src/OptimizationNLopt.jl:285
       From worker 2:	│  NLopt failed to converge: FAILURE
       From worker 2:	└ @ OptimizationNLopt ~/.julia/packages/OptimizationNL
 opt/ah6Sq/src/OptimizationNLopt.jl:285
- OK Failure 11.661s (first 11.658s, compile 0.000s, decode 0.105s)
-  NLopt LN_BOBYQA    DIAGNQB                  OK MaxIters 0.009s (first 0.0
-10s, compile 0.000s, decode 0.106s)
-  ConjugateGradient  DIAGNQB                  OK Success 0.002s (first 0.00
-3s, compile 0.000s, decode 0.104s)
+ OK Failure 16.023s (first 15.995s, compile 0.000s, decode 0.101s)
+  NLopt LN_BOBYQA    DIAGNQB                  OK MaxIters 0.015s (first 0.0
+15s, compile 0.000s, decode 0.105s)
+  ConjugateGradient  DIAGNQB                  OK Success 0.003s (first 0.00
+4s, compile 0.000s, decode 0.099s)
   IPNewton           DIAGNQB                       From worker 2:	┌ Warning
 : Verbosity toggle: missing_second_order_ad 
       From worker 2:	│  The selected optimization algorithm requires second
@@ -9719,19 +9719,19 @@ boptimal and not work in some cases so an explicit `SecondOrder` ADtype is
 recommended.
       From worker 2:	└ @ OptimizationBase ~/.julia/packages/OptimizationBas
 e/J4LzV/src/cache.jl:140
- OK Failure 30.016s (first 30.016s, compile 0.000s, decode 0.104s)
-  Ipopt              DIAGNQE                  OK Success 0.422s (first 0.42
-3s, compile 0.000s, decode 0.105s)
-  MadNLP             DIAGNQE                  OK MaxIters 0.928s (first 0.9
-33s, compile 0.000s, decode 0.107s)
-  NLopt LD_LBFGS     DIAGNQE                  OK MaxIters 0.019s (first 0.0
-20s, compile 0.000s, decode 0.105s)
-  BFGS               DIAGNQE                  OK Success 2.802s (first 2.85
-3s, compile 0.000s, decode 0.122s)
-  LBFGS              DIAGNQE                  OK Success 2.048s (first 2.03
-8s, compile 0.000s, decode 0.106s)
-  NelderMead         DIAGNQE                  OK MaxIters 30.059s (first 30
-.059s, compile 0.000s, decode 0.106s)
+ OK Failure 30.096s (first 30.096s, compile 0.000s, decode 0.098s)
+  Ipopt              DIAGNQE                  OK Success 0.450s (first 0.43
+9s, compile 0.000s, decode 0.100s)
+  MadNLP             DIAGNQE                  OK MaxIters 0.955s (first 0.9
+77s, compile 0.000s, decode 0.098s)
+  NLopt LD_LBFGS     DIAGNQE                  OK MaxIters 0.023s (first 0.0
+24s, compile 0.000s, decode 0.099s)
+  BFGS               DIAGNQE                  OK Success 4.796s (first 4.68
+0s, compile 0.000s, decode 0.096s)
+  LBFGS              DIAGNQE                  OK Success 2.869s (first 2.79
+9s, compile 0.000s, decode 0.097s)
+  NelderMead         DIAGNQE                  OK MaxIters 30.314s (first 30
+.314s, compile 0.000s, decode 0.098s)
   LBFGSB             DIAGNQE                       From worker 2:	 [rerun s
 kipped: first run ended with Failure] [rerun skipped: first run ended with 
 MaxIters]┌ Info: Verbosity toggle: unsupported_kwargs 
@@ -9740,9 +9740,9 @@ MaxIters]┌ Info: Verbosity toggle: unsupported_kwargs
       From worker 2:	┌ Info: Verbosity toggle: unsupported_kwargs 
       From worker 2:	└  common maxtime is currently not used by LBFGSB(10, 
 0.5, 10.0, -1.0e20, 1.0e20, 0.0, 1.0e20, 1.0e-8)
- OK Success 0.000s (first 0.001s, compile 0.000s, decode 0.106s)
-  NLopt AUGLAG (LD_LBFGS) DIAGNQE                  OK MaxIters 0.019s (firs
-t 0.019s, compile 0.000s, decode 0.115s)
+ OK Success 0.000s (first 0.001s, compile 0.000s, decode 0.096s)
+  NLopt AUGLAG (LD_LBFGS) DIAGNQE                  OK MaxIters 0.023s (firs
+t 0.023s, compile 0.000s, decode 0.097s)
   NLopt LD_SLSQP     DIAGNQE                       From worker 2:	┌ Warning
 : Verbosity toggle: convergence_failure 
       From worker 2:	│  NLopt failed to converge: FAILURE
@@ -9752,11 +9752,11 @@ opt/ah6Sq/src/OptimizationNLopt.jl:285
       From worker 2:	│  NLopt failed to converge: FAILURE
       From worker 2:	└ @ OptimizationNLopt ~/.julia/packages/OptimizationNL
 opt/ah6Sq/src/OptimizationNLopt.jl:285
- OK Failure 11.450s (first 11.476s, compile 0.000s, decode 0.117s)
-  NLopt LN_BOBYQA    DIAGNQE                  OK MaxIters 0.010s (first 0.0
-10s, compile 0.000s, decode 0.107s)
-  ConjugateGradient  DIAGNQE                  OK Success 0.449s (first 0.44
-9s, compile 0.000s, decode 0.114s)
+ OK Failure 16.731s (first 16.476s, compile 0.000s, decode 0.097s)
+  NLopt LN_BOBYQA    DIAGNQE                  OK MaxIters 0.016s (first 0.0
+16s, compile 0.000s, decode 0.100s)
+  ConjugateGradient  DIAGNQE                  OK Success 0.619s (first 0.62
+0s, compile 0.000s, decode 0.106s)
   IPNewton           DIAGNQE                       From worker 2:	┌ Warning
 : Verbosity toggle: missing_second_order_ad 
       From worker 2:	│  The selected optimization algorithm requires second
@@ -9766,44 +9766,36 @@ boptimal and not work in some cases so an explicit `SecondOrder` ADtype is
 recommended.
       From worker 2:	└ @ OptimizationBase ~/.julia/packages/OptimizationBas
 e/J4LzV/src/cache.jl:140
-      From worker 2:	┌ Warning: Verbosity toggle: missing_second_order_ad 
-      From worker 2:	│  The selected optimization algorithm requires second
- order derivatives, but `SecondOrder` ADtype was not provided. So a `Second
-Order` with NoAD() for both inner and outer will be created, this can be su
-boptimal and not work in some cases so an explicit `SecondOrder` ADtype is 
-recommended.
-      From worker 2:	└ @ OptimizationBase ~/.julia/packages/OptimizationBas
-e/J4LzV/src/cache.jl:140
- OK Success 19.411s (first 21.126s, compile 0.000s, decode 0.106s)
-  Ipopt              DIAGPQB                  OK MaxIters 3.257s (first 3.2
-53s, compile 0.000s, decode 0.109s)
-  MadNLP             DIAGPQB                  OK MaxIters 9.773s (first 9.7
-29s, compile 0.000s, decode 0.105s)
-  NLopt LD_LBFGS     DIAGPQB                  OK MaxIters 0.854s (first 0.8
-54s, compile 0.000s, decode 0.106s)
-  BFGS               DIAGPQB                  OK Success 0.985s (first 0.99
-8s, compile 0.000s, decode 0.107s)
-  LBFGS              DIAGPQB                  OK Success 0.351s (first 0.35
-0s, compile 0.000s, decode 0.104s)
-  NelderMead         DIAGPQB                  OK MaxIters 30.067s (first 30
-.067s, compile 0.000s, decode 0.105s)
+ OK Failure 30.147s (first 30.147s, compile 0.000s, decode 0.097s)
+  Ipopt              DIAGPQB                  OK MaxIters 3.904s (first 3.9
+39s, compile 0.000s, decode 0.097s)
+  MadNLP             DIAGPQB                  OK MaxIters 11.406s (first 11
+.445s, compile 0.000s, decode 0.099s)
+  NLopt LD_LBFGS     DIAGPQB                  OK MaxIters 1.155s (first 1.2
+03s, compile 0.000s, decode 0.104s)
+  BFGS               DIAGPQB                  OK Success 2.548s (first 2.39
+5s, compile 0.000s, decode 0.097s)
+  LBFGS              DIAGPQB                  OK Success 0.717s (first 0.72
+1s, compile 0.000s, decode 0.098s)
+  NelderMead         DIAGPQB                  OK MaxIters 30.345s (first 30
+.345s, compile 0.000s, decode 0.099s)
   LBFGSB             DIAGPQB                       From worker 2:	 [rerun s
-kipped: first run ended with MaxIters]┌ Info: Verbosity toggle: unsupported
-_kwargs 
+kipped: first run ended with Failure] [rerun skipped: first run ended with 
+MaxIters]┌ Info: Verbosity toggle: unsupported_kwargs 
       From worker 2:	└  common maxtime is currently not used by LBFGSB(10, 
 0.5, 10.0, -1.0e20, 1.0e20, 0.0, 1.0e20, 1.0e-8)
       From worker 2:	┌ Info: Verbosity toggle: unsupported_kwargs 
       From worker 2:	└  common maxtime is currently not used by LBFGSB(10, 
 0.5, 10.0, -1.0e20, 1.0e20, 0.0, 1.0e20, 1.0e-8)
- OK MaxIters 0.070s (first 0.070s, compile 0.000s, decode 0.128s)
-  NLopt AUGLAG (LD_LBFGS) DIAGPQB                  OK MaxIters 0.856s (firs
-t 0.880s, compile 0.000s, decode 0.112s)
-  NLopt LD_SLSQP     DIAGPQB                  OK MaxTime 30.447s (first 30.
-447s, compile 0.000s, decode 0.108s)
-  NLopt LN_BOBYQA    DIAGPQB                  OK MaxIters 0.009s (first 0.0
-10s, compile 0.000s, decode 0.106s)
-  ConjugateGradient  DIAGPQB                  OK Success 1.224s (first 1.22
-4s, compile 0.000s, decode 0.104s)
+ OK MaxIters 0.090s (first 0.090s, compile 0.000s, decode 0.100s)
+  NLopt AUGLAG (LD_LBFGS) DIAGPQB                  OK MaxIters 1.139s (firs
+t 1.157s, compile 0.000s, decode 0.101s)
+  NLopt LD_SLSQP     DIAGPQB                  OK MaxTime 30.846s (first 30.
+846s, compile 0.000s, decode 0.098s)
+  NLopt LN_BOBYQA    DIAGPQB                  OK MaxIters 0.015s (first 0.0
+15s, compile 0.000s, decode 0.116s)
+  ConjugateGradient  DIAGPQB                  OK Success 1.213s (first 1.23
+7s, compile 0.000s, decode 0.097s)
   IPNewton           DIAGPQB                       From worker 2:	 [rerun s
 kipped: first run ended with MaxTime]┌ Warning: Verbosity toggle: missing_s
 econd_order_ad 
@@ -9822,19 +9814,19 @@ boptimal and not work in some cases so an explicit `SecondOrder` ADtype is
 recommended.
       From worker 2:	└ @ OptimizationBase ~/.julia/packages/OptimizationBas
 e/J4LzV/src/cache.jl:140
- OK Success 1.424s (first 1.522s, compile 0.000s, decode 0.105s)
-  Ipopt              DIAGPQT                  OK MaxIters 3.275s (first 3.2
-65s, compile 0.000s, decode 0.143s)
-  MadNLP             DIAGPQT                  OK MaxIters 10.027s (first 9.
-947s, compile 0.000s, decode 0.104s)
-  NLopt LD_LBFGS     DIAGPQT                  OK Success 0.023s (first 0.02
-4s, compile 0.000s, decode 0.107s)
-  BFGS               DIAGPQT                  OK Success 0.169s (first 0.17
-2s, compile 0.000s, decode 0.105s)
-  LBFGS              DIAGPQT                  OK Success 0.036s (first 0.03
-3s, compile 0.000s, decode 0.106s)
-  NelderMead         DIAGPQT                  OK Success 12.376s (first 12.
-667s, compile 0.000s, decode 0.105s)
+ OK Success 2.317s (first 2.748s, compile 0.000s, decode 0.097s)
+  Ipopt              DIAGPQT                  OK MaxIters 4.066s (first 4.1
+75s, compile 0.000s, decode 0.100s)
+  MadNLP             DIAGPQT                  OK MaxIters 11.753s (first 11
+.571s, compile 0.000s, decode 0.099s)
+  NLopt LD_LBFGS     DIAGPQT                  OK Success 0.028s (first 0.02
+8s, compile 0.000s, decode 0.100s)
+  BFGS               DIAGPQT                  OK Success 0.379s (first 0.56
+3s, compile 0.000s, decode 0.097s)
+  LBFGS              DIAGPQT                  OK Success 0.055s (first 0.06
+0s, compile 0.000s, decode 0.099s)
+  NelderMead         DIAGPQT                  OK Success 23.450s (first 23.
+228s, compile 0.000s, decode 0.099s)
   LBFGSB             DIAGPQT                       From worker 2:	┌ Info: V
 erbosity toggle: unsupported_kwargs 
       From worker 2:	└  common maxtime is currently not used by LBFGSB(10, 
@@ -9842,15 +9834,15 @@ erbosity toggle: unsupported_kwargs
       From worker 2:	┌ Info: Verbosity toggle: unsupported_kwargs 
       From worker 2:	└  common maxtime is currently not used by LBFGSB(10, 
 0.5, 10.0, -1.0e20, 1.0e20, 0.0, 1.0e20, 1.0e-8)
- OK Success 0.021s (first 0.021s, compile 0.000s, decode 0.107s)
-  NLopt AUGLAG (LD_LBFGS) DIAGPQT                  OK Success 0.032s (first
- 0.032s, compile 0.000s, decode 0.104s)
-  NLopt LD_SLSQP     DIAGPQT                  OK MaxTime 30.369s (first 30.
-369s, compile 0.000s, decode 0.112s)
-  NLopt LN_BOBYQA    DIAGPQT                  OK MaxIters 0.009s (first 0.0
-10s, compile 0.000s, decode 0.107s)
-  ConjugateGradient  DIAGPQT                  OK Success 0.031s (first 0.03
-1s, compile 0.000s, decode 0.106s)
+ OK Success 0.031s (first 0.030s, compile 0.000s, decode 0.106s)
+  NLopt AUGLAG (LD_LBFGS) DIAGPQT                  OK Success 0.038s (first
+ 0.047s, compile 0.000s, decode 0.100s)
+  NLopt LD_SLSQP     DIAGPQT                  OK MaxTime 30.070s (first 30.
+070s, compile 0.000s, decode 0.096s)
+  NLopt LN_BOBYQA    DIAGPQT                  OK MaxIters 0.016s (first 0.0
+17s, compile 0.000s, decode 0.099s)
+  ConjugateGradient  DIAGPQT                  OK Success 0.046s (first 0.04
+6s, compile 0.000s, decode 0.100s)
   IPNewton           DIAGPQT                       From worker 2:	 [rerun s
 kipped: first run ended with MaxTime]┌ Warning: Verbosity toggle: missing_s
 econd_order_ad 
@@ -9869,11 +9861,11 @@ boptimal and not work in some cases so an explicit `SecondOrder` ADtype is
 recommended.
       From worker 2:	└ @ OptimizationBase ~/.julia/packages/OptimizationBas
 e/J4LzV/src/cache.jl:140
- OK Success 1.416s (first 1.838s, compile 0.000s, decode 0.102s)
-  Ipopt              GENROSEB                 OK Success 0.068s (first 0.07
-0s, compile 0.000s, decode 0.113s)
-  MadNLP             GENROSEB                 OK Success 0.052s (first 0.05
-3s, compile 0.000s, decode 0.126s)
+ OK Success 2.537s (first 3.058s, compile 0.000s, decode 0.098s)
+  Ipopt              GENROSEB                 OK Success 0.080s (first 0.08
+2s, compile 0.000s, decode 0.107s)
+  MadNLP             GENROSEB                 OK Success 0.060s (first 0.06
+2s, compile 0.000s, decode 0.104s)
   NLopt LD_LBFGS     GENROSEB                      From worker 2:	┌ Warning
 : Verbosity toggle: convergence_failure 
       From worker 2:	│  NLopt failed to converge: INVALID_ARGS
@@ -9883,7 +9875,7 @@ opt/ah6Sq/src/OptimizationNLopt.jl:285
       From worker 2:	│  NLopt failed to converge: INVALID_ARGS
       From worker 2:	└ @ OptimizationNLopt ~/.julia/packages/OptimizationNL
 opt/ah6Sq/src/OptimizationNLopt.jl:285
- OK Failure 0.000s (first 0.000s, compile 0.000s, decode 0.111s)
+ OK Failure 0.000s (first 0.000s, compile 0.000s, decode 0.123s)
   BFGS               GENROSEB                      From worker 2:	CUTEst so
 lve failed for GENROSEB with BFGS: ArgumentError: Initial x[(1,)]=0.0019960
 07984 is outside of [0.2, 0.5]
@@ -10033,7 +10025,7 @@ rc/process_messages.jl:70
       From worker 2:	    @ Distributed ~/.local/share/fleet/sciml-benchmark
 -runner/_work/_tool/julia/1.12.7/x64/share/julia/stdlib/v1.12/Distributed/s
 rc/process_messages.jl:287
- FAILED FAILED 0.009s (first 0.000s, compile 0.000s, decode 0.123s)
+ FAILED FAILED 0.010s (first 0.000s, compile 0.000s, decode 0.115s)
   LBFGS              GENROSEB                      From worker 2:	CUTEst so
 lve failed for GENROSEB with LBFGS: ArgumentError: Initial x[(1,)]=0.001996
 007984 is outside of [0.2, 0.5]
@@ -10216,7 +10208,7 @@ rc/process_messages.jl:70
       From worker 2:	    @ Distributed ~/.local/share/fleet/sciml-benchmark
 -runner/_work/_tool/julia/1.12.7/x64/share/julia/stdlib/v1.12/Distributed/s
 rc/process_messages.jl:287
- FAILED FAILED 0.011s (first 0.000s, compile 0.000s, decode 0.124s)
+ FAILED FAILED 0.014s (first 0.000s, compile 0.000s, decode 0.114s)
   NelderMead         GENROSEB                      From worker 2:	CUTEst so
 lve failed for GENROSEB with NelderMead: ArgumentError: Initial x[(1,)]=0.0
 01996007984 is outside of [0.2, 0.5]
@@ -10395,7 +10387,7 @@ rc/process_messages.jl:70
       From worker 2:	    @ Distributed ~/.local/share/fleet/sciml-benchmark
 -runner/_work/_tool/julia/1.12.7/x64/share/julia/stdlib/v1.12/Distributed/s
 rc/process_messages.jl:287
- FAILED FAILED 0.009s (first 0.000s, compile 0.000s, decode 0.124s)
+ FAILED FAILED 0.012s (first 0.000s, compile 0.000s, decode 0.105s)
   LBFGSB             GENROSEB                      From worker 2:	┌ Info: V
 erbosity toggle: unsupported_kwargs 
       From worker 2:	└  common maxtime is currently not used by LBFGSB(10, 
@@ -10403,7 +10395,7 @@ erbosity toggle: unsupported_kwargs
       From worker 2:	┌ Info: Verbosity toggle: unsupported_kwargs 
       From worker 2:	└  common maxtime is currently not used by LBFGSB(10, 
 0.5, 10.0, -1.0e20, 1.0e20, 0.0, 1.0e20, 1.0e-8)
- OK Success 0.005s (first 0.005s, compile 0.000s, decode 0.125s)
+ OK Success 0.006s (first 0.006s, compile 0.000s, decode 0.116s)
   NLopt AUGLAG (LD_LBFGS) GENROSEB                      From worker 2:	┌ Wa
 rning: Verbosity toggle: convergence_failure 
       From worker 2:	│  NLopt failed to converge: INVALID_ARGS
@@ -10413,7 +10405,7 @@ opt/ah6Sq/src/OptimizationNLopt.jl:285
       From worker 2:	│  NLopt failed to converge: INVALID_ARGS
       From worker 2:	└ @ OptimizationNLopt ~/.julia/packages/OptimizationNL
 opt/ah6Sq/src/OptimizationNLopt.jl:285
- OK Failure 0.000s (first 0.000s, compile 0.000s, decode 0.123s)
+ OK Failure 0.000s (first 0.000s, compile 0.000s, decode 0.104s)
   NLopt LD_SLSQP     GENROSEB                      From worker 2:	┌ Warning
 : Verbosity toggle: convergence_failure 
       From worker 2:	│  NLopt failed to converge: INVALID_ARGS
@@ -10423,7 +10415,7 @@ opt/ah6Sq/src/OptimizationNLopt.jl:285
       From worker 2:	│  NLopt failed to converge: INVALID_ARGS
       From worker 2:	└ @ OptimizationNLopt ~/.julia/packages/OptimizationNL
 opt/ah6Sq/src/OptimizationNLopt.jl:285
- OK Failure 0.000s (first 0.000s, compile 0.000s, decode 0.129s)
+ OK Failure 0.000s (first 0.000s, compile 0.000s, decode 0.107s)
   NLopt LN_BOBYQA    GENROSEB                      From worker 2:	┌ Warning
 : Verbosity toggle: convergence_failure 
       From worker 2:	│  NLopt failed to converge: INVALID_ARGS
@@ -10433,7 +10425,7 @@ opt/ah6Sq/src/OptimizationNLopt.jl:285
       From worker 2:	│  NLopt failed to converge: INVALID_ARGS
       From worker 2:	└ @ OptimizationNLopt ~/.julia/packages/OptimizationNL
 opt/ah6Sq/src/OptimizationNLopt.jl:285
- OK Failure 0.000s (first 0.000s, compile 0.000s, decode 0.124s)
+ OK Failure 0.000s (first 0.000s, compile 0.000s, decode 0.107s)
   ConjugateGradient  GENROSEB                      From worker 2:	CUTEst so
 lve failed for GENROSEB with ConjugateGradient: ArgumentError: Initial x[(1
 ,)]=0.001996007984 is outside of [0.2, 0.5]
@@ -10584,7 +10576,7 @@ rc/process_messages.jl:70
       From worker 2:	    @ Distributed ~/.local/share/fleet/sciml-benchmark
 -runner/_work/_tool/julia/1.12.7/x64/share/julia/stdlib/v1.12/Distributed/s
 rc/process_messages.jl:287
- FAILED FAILED 0.009s (first 0.000s, compile 0.000s, decode 0.151s)
+ FAILED FAILED 0.010s (first 0.000s, compile 0.000s, decode 0.108s)
   IPNewton           GENROSEB                      From worker 2:	┌ Warning
 : Verbosity toggle: missing_second_order_ad 
       From worker 2:	│  The selected optimization algorithm requires second
@@ -10984,19 +10976,19 @@ rc/process_messages.jl:70
       From worker 2:	    @ Distributed ~/.local/share/fleet/sciml-benchmark
 -runner/_work/_tool/julia/1.12.7/x64/share/julia/stdlib/v1.12/Distributed/s
 rc/process_messages.jl:287
- OK MaxIters 5.623s (first 5.972s, compile 0.000s, decode 0.128s)
-  Ipopt              HARKERP2                 OK Success 0.236s (first 0.23
-8s, compile 0.000s, decode 2.202s)
-  MadNLP             HARKERP2                 OK Success 0.285s (first 0.37
-7s, compile 0.000s, decode 2.078s)
-  NLopt LD_LBFGS     HARKERP2                 OK MaxIters 1.474s (first 1.4
-80s, compile 0.000s, decode 2.074s)
-  BFGS               HARKERP2                 OK MaxIters 41.409s (first 41
-.409s, compile 0.000s, decode 2.080s)
-  LBFGS              HARKERP2                 OK Success 0.738s (first 0.74
-0s, compile 0.000s, decode 2.089s)
-  NelderMead         HARKERP2                 OK MaxIters 30.180s (first 30
-.180s, compile 0.000s, decode 2.066s)
+ OK MaxIters 10.303s (first 11.277s, compile 0.000s, decode 0.114s)
+  Ipopt              HARKERP2                 OK Success 0.366s (first 0.40
+3s, compile 0.000s, decode 2.702s)
+  MadNLP             HARKERP2                 OK Success 0.408s (first 0.32
+8s, compile 0.000s, decode 2.767s)
+  NLopt LD_LBFGS     HARKERP2                 OK MaxIters 2.378s (first 2.3
+49s, compile 0.000s, decode 3.896s)
+  BFGS               HARKERP2                 OK MaxIters 38.862s (first 38
+.862s, compile 0.000s, decode 2.951s)
+  LBFGS              HARKERP2                 OK Success 0.931s (first 0.99
+3s, compile 0.000s, decode 2.635s)
+  NelderMead         HARKERP2                 OK MaxIters 30.736s (first 30
+.736s, compile 0.000s, decode 2.640s)
   LBFGSB             HARKERP2                      From worker 2:	 [rerun s
 kipped: first run ended with MaxIters] [rerun skipped: first run ended with
  MaxIters]┌ Info: Verbosity toggle: unsupported_kwargs 
@@ -11005,15 +10997,15 @@ kipped: first run ended with MaxIters] [rerun skipped: first run ended with
       From worker 2:	┌ Info: Verbosity toggle: unsupported_kwargs 
       From worker 2:	└  common maxtime is currently not used by LBFGSB(10, 
 0.5, 10.0, -1.0e20, 1.0e20, 0.0, 1.0e20, 1.0e-8)
- OK Success 0.021s (first 0.022s, compile 0.000s, decode 1.891s)
-  NLopt AUGLAG (LD_LBFGS) HARKERP2                 OK MaxIters 1.344s (firs
-t 1.345s, compile 0.000s, decode 1.888s)
-  NLopt LD_SLSQP     HARKERP2                 OK Success 13.117s (first 10.
-957s, compile 0.000s, decode 1.898s)
-  NLopt LN_BOBYQA    HARKERP2                 OK MaxIters 0.190s (first 0.2
-07s, compile 0.000s, decode 2.456s)
-  ConjugateGradient  HARKERP2                 OK Success 0.368s (first 0.37
-2s, compile 0.000s, decode 2.129s)
+ OK Success 0.028s (first 0.030s, compile 0.000s, decode 2.650s)
+  NLopt AUGLAG (LD_LBFGS) HARKERP2                 OK MaxIters 2.336s (firs
+t 2.341s, compile 0.000s, decode 2.662s)
+  NLopt LD_SLSQP     HARKERP2                 OK Success 13.771s (first 13.
+775s, compile 0.000s, decode 2.660s)
+  NLopt LN_BOBYQA    HARKERP2                 OK MaxIters 0.238s (first 0.2
+28s, compile 0.000s, decode 2.613s)
+  ConjugateGradient  HARKERP2                 OK Success 0.489s (first 0.49
+3s, compile 0.000s, decode 2.709s)
   IPNewton           HARKERP2                      From worker 2:	┌ Warning
 : Verbosity toggle: missing_second_order_ad 
       From worker 2:	│  The selected optimization algorithm requires second
@@ -11023,23 +11015,23 @@ boptimal and not work in some cases so an explicit `SecondOrder` ADtype is
 recommended.
       From worker 2:	└ @ OptimizationBase ~/.julia/packages/OptimizationBas
 e/J4LzV/src/cache.jl:140
- OK Failure 31.862s (first 31.862s, compile 0.000s, decode 2.120s)
-  Ipopt              POWELLBC                 OK Failure 0.004s (first 0.00
-5s, compile 0.000s, decode 0.629s)
-  MadNLP             POWELLBC                 OK Failure 0.006s (first 0.01
-1s, compile 0.000s, decode 0.611s)
-  NLopt LD_LBFGS     POWELLBC                 OK MaxIters 2.074s (first 2.0
-70s, compile 0.000s, decode 0.619s)
+ OK Failure 34.128s (first 34.128s, compile 0.000s, decode 2.645s)
+  Ipopt              POWELLBC                 OK Failure 0.005s (first 0.00
+6s, compile 0.000s, decode 0.789s)
+  MadNLP             POWELLBC                 OK Failure 0.006s (first 0.00
+8s, compile 0.000s, decode 0.791s)
+  NLopt LD_LBFGS     POWELLBC                 OK MaxIters 2.605s (first 2.5
+36s, compile 0.000s, decode 0.817s)
   BFGS               POWELLBC                      From worker 2:	 [rerun s
 kipped: first run ended with Failure]┌ Warning: Initial position cannot be 
 on the boundary of the box. Moving elements to the interior.
       From worker 2:	│ Element indices affected: [1000]
       From worker 2:	└ @ Optim ~/.julia/packages/Optim/z6105/src/multivaria
 te/solvers/constrained/fminbox.jl:459
- OK Failure 32.994s (first 32.994s, compile 0.000s, decode 0.613s)
+ OK MaxIters 36.870s (first 36.870s, compile 0.000s, decode 0.838s)
   LBFGS              POWELLBC                      From worker 2:	 [rerun s
-kipped: first run ended with Failure]┌ Warning: Initial position cannot be 
-on the boundary of the box. Moving elements to the interior.
+kipped: first run ended with MaxIters]┌ Warning: Initial position cannot be
+ on the boundary of the box. Moving elements to the interior.
       From worker 2:	│ Element indices affected: [1000]
       From worker 2:	└ @ Optim ~/.julia/packages/Optim/z6105/src/multivaria
 te/solvers/constrained/fminbox.jl:459
@@ -11048,14 +11040,14 @@ of the box. Moving elements to the interior.
       From worker 2:	│ Element indices affected: [1000]
       From worker 2:	└ @ Optim ~/.julia/packages/Optim/z6105/src/multivaria
 te/solvers/constrained/fminbox.jl:459
- OK Success 16.340s (first 16.360s, compile 0.000s, decode 0.610s)
+ OK Success 22.151s (first 22.003s, compile 0.000s, decode 0.804s)
   NelderMead         POWELLBC                      From worker 2:	┌ Warning
 : Initial position cannot be on the boundary of the box. Moving elements to
  the interior.
       From worker 2:	│ Element indices affected: [1000]
       From worker 2:	└ @ Optim ~/.julia/packages/Optim/z6105/src/multivaria
 te/solvers/constrained/fminbox.jl:459
- OK Failure 30.293s (first 30.293s, compile 0.000s, decode 0.613s)
+ OK Failure 30.230s (first 30.230s, compile 0.000s, decode 0.787s)
   LBFGSB             POWELLBC                      From worker 2:	 [rerun s
 kipped: first run ended with Failure]┌ Info: Verbosity toggle: unsupported_
 kwargs 
@@ -11078,9 +11070,9 @@ ed from the initial point. Consider using bounds that exclude singularities
 .
       From worker 2:	└ @ OptimizationLBFGSB ~/.julia/packages/OptimizationL
 BFGSB/tcxZH/src/OptimizationLBFGSB.jl:278
- OK Failure 0.006s (first 0.006s, compile 0.000s, decode 0.612s)
-  NLopt AUGLAG (LD_LBFGS) POWELLBC                 OK MaxIters 2.063s (firs
-t 2.062s, compile 0.000s, decode 0.616s)
+ OK Failure 0.006s (first 0.007s, compile 0.000s, decode 0.822s)
+  NLopt AUGLAG (LD_LBFGS) POWELLBC                 OK MaxIters 3.330s (firs
+t 2.538s, compile 0.000s, decode 0.790s)
   NLopt LD_SLSQP     POWELLBC                      From worker 2:	┌ Warning
 : Verbosity toggle: convergence_failure 
       From worker 2:	│  NLopt failed to converge: FAILURE
@@ -11090,9 +11082,9 @@ opt/ah6Sq/src/OptimizationNLopt.jl:285
       From worker 2:	│  NLopt failed to converge: FAILURE
       From worker 2:	└ @ OptimizationNLopt ~/.julia/packages/OptimizationNL
 opt/ah6Sq/src/OptimizationNLopt.jl:285
- OK Failure 9.570s (first 9.561s, compile 0.000s, decode 0.631s)
-  NLopt LN_BOBYQA    POWELLBC                 OK MaxIters 0.334s (first 0.3
-36s, compile 0.000s, decode 0.611s)
+ OK Failure 12.901s (first 13.296s, compile 0.000s, decode 1.200s)
+  NLopt LN_BOBYQA    POWELLBC                 OK MaxIters 0.359s (first 0.3
+60s, compile 0.000s, decode 0.791s)
   ConjugateGradient  POWELLBC                      From worker 2:	┌ Warning
 : Initial position cannot be on the boundary of the box. Moving elements to
  the interior.
@@ -11104,7 +11096,7 @@ of the box. Moving elements to the interior.
       From worker 2:	│ Element indices affected: [1000]
       From worker 2:	└ @ Optim ~/.julia/packages/Optim/z6105/src/multivaria
 te/solvers/constrained/fminbox.jl:459
- OK Success 12.726s (first 12.692s, compile 0.000s, decode 0.607s)
+ OK Success 18.187s (first 17.971s, compile 0.000s, decode 0.794s)
   IPNewton           POWELLBC                      From worker 2:	┌ Warning
 : Verbosity toggle: missing_second_order_ad 
       From worker 2:	│  The selected optimization algorithm requires second
@@ -11305,19 +11297,19 @@ rc/process_messages.jl:70
       From worker 2:	    @ Distributed ~/.local/share/fleet/sciml-benchmark
 -runner/_work/_tool/julia/1.12.7/x64/share/julia/stdlib/v1.12/Distributed/s
 rc/process_messages.jl:287
- OK Failure 30.282s (first 30.282s, compile 0.000s, decode 0.610s)
-  Ipopt              PROBPENL                 OK Success 0.006s (first 0.00
-8s, compile 0.000s, decode 0.125s)
-  MadNLP             PROBPENL                 OK Success 0.006s (first 0.00
-6s, compile 0.000s, decode 0.119s)
+ OK Failure 30.232s (first 30.232s, compile 0.000s, decode 0.800s)
+  Ipopt              PROBPENL                 OK Success 0.008s (first 0.01
+6s, compile 0.000s, decode 0.113s)
+  MadNLP             PROBPENL                 OK Success 0.007s (first 0.00
+7s, compile 0.000s, decode 0.113s)
   NLopt LD_LBFGS     PROBPENL                 OK Success 0.000s (first 0.00
-0s, compile 0.000s, decode 0.120s)
-  BFGS               PROBPENL                 OK Success 0.456s (first 0.44
-7s, compile 0.000s, decode 0.127s)
-  LBFGS              PROBPENL                 OK Success 0.174s (first 0.17
-5s, compile 0.000s, decode 0.118s)
-  NelderMead         PROBPENL                 OK Success 0.038s (first 0.03
-8s, compile 0.000s, decode 0.115s)
+0s, compile 0.000s, decode 0.112s)
+  BFGS               PROBPENL                 OK Success 0.281s (first 0.27
+0s, compile 0.000s, decode 0.113s)
+  LBFGS              PROBPENL                 OK Success 0.143s (first 0.15
+5s, compile 0.000s, decode 0.112s)
+  NelderMead         PROBPENL                 OK Success 0.057s (first 0.05
+8s, compile 0.000s, decode 0.113s)
   LBFGSB             PROBPENL                      From worker 2:	 [rerun s
 kipped: first run ended with Failure]┌ Info: Verbosity toggle: unsupported_
 kwargs 
@@ -11326,15 +11318,15 @@ kwargs
       From worker 2:	┌ Info: Verbosity toggle: unsupported_kwargs 
       From worker 2:	└  common maxtime is currently not used by LBFGSB(10, 
 0.5, 10.0, -1.0e20, 1.0e20, 0.0, 1.0e20, 1.0e-8)
- OK Success 0.000s (first 0.000s, compile 0.000s, decode 0.119s)
-  NLopt AUGLAG (LD_LBFGS) PROBPENL                 OK Success 0.012s (first
- 0.014s, compile 0.000s, decode 0.124s)
-  NLopt LD_SLSQP     PROBPENL                 OK Success 0.820s (first 0.82
-7s, compile 0.000s, decode 0.130s)
-  NLopt LN_BOBYQA    PROBPENL                 OK MaxIters 0.004s (first 0.0
-06s, compile 0.000s, decode 0.119s)
-  ConjugateGradient  PROBPENL                 OK Success 0.040s (first 0.04
+ OK Success 0.000s (first 0.000s, compile 0.000s, decode 0.114s)
+  NLopt AUGLAG (LD_LBFGS) PROBPENL                 OK Success 0.015s (first
+ 0.015s, compile 0.000s, decode 0.111s)
+  NLopt LD_SLSQP     PROBPENL                 OK Success 0.974s (first 0.96
 6s, compile 0.000s, decode 0.117s)
+  NLopt LN_BOBYQA    PROBPENL                 OK MaxIters 0.013s (first 0.0
+10s, compile 0.000s, decode 0.137s)
+  ConjugateGradient  PROBPENL                 OK Success 0.063s (first 0.06
+8s, compile 0.000s, decode 0.132s)
   IPNewton           PROBPENL                      From worker 2:	┌ Warning
 : Verbosity toggle: missing_second_order_ad 
       From worker 2:	│  The selected optimization algorithm requires second
@@ -11352,19 +11344,19 @@ boptimal and not work in some cases so an explicit `SecondOrder` ADtype is
 recommended.
       From worker 2:	└ @ OptimizationBase ~/.julia/packages/OptimizationBas
 e/J4LzV/src/cache.jl:140
- OK Success 0.627s (first 0.625s, compile 0.000s, decode 0.120s)
-  Ipopt              SINEALI                  OK Success 0.065s (first 0.06
-7s, compile 0.000s, decode 0.115s)
-  MadNLP             SINEALI                  OK Success 0.152s (first 0.15
-2s, compile 0.000s, decode 0.115s)
+ OK MaxIters 13.911s (first 14.200s, compile 0.000s, decode 0.115s)
+  Ipopt              SINEALI                  OK Success 0.076s (first 0.07
+9s, compile 0.000s, decode 0.119s)
+  MadNLP             SINEALI                  OK Success 0.180s (first 0.17
+8s, compile 0.000s, decode 0.110s)
   NLopt LD_LBFGS     SINEALI                  OK Success 0.002s (first 0.00
-2s, compile 0.000s, decode 0.115s)
-  BFGS               SINEALI                  OK Success 0.617s (first 0.62
-7s, compile 0.000s, decode 0.117s)
-  LBFGS              SINEALI                  OK Success 0.107s (first 0.10
-8s, compile 0.000s, decode 0.114s)
-  NelderMead         SINEALI                  OK MaxIters 33.602s (first 33
-.602s, compile 0.000s, decode 0.117s)
+4s, compile 0.000s, decode 0.109s)
+  BFGS               SINEALI                  OK Success 3.259s (first 3.07
+9s, compile 0.000s, decode 0.108s)
+  LBFGS              SINEALI                  OK Success 0.115s (first 0.11
+6s, compile 0.000s, decode 0.108s)
+  NelderMead         SINEALI                  OK MaxIters 38.670s (first 38
+.670s, compile 0.000s, decode 0.112s)
   LBFGSB             SINEALI                       From worker 2:	 [rerun s
 kipped: first run ended with MaxIters]┌ Info: Verbosity toggle: unsupported
 _kwargs 
@@ -11373,17 +11365,18 @@ _kwargs
       From worker 2:	┌ Info: Verbosity toggle: unsupported_kwargs 
       From worker 2:	└  common maxtime is currently not used by LBFGSB(10, 
 0.5, 10.0, -1.0e20, 1.0e20, 0.0, 1.0e20, 1.0e-8)
- OK Success 0.001s (first 0.001s, compile 0.000s, decode 0.116s)
-  NLopt AUGLAG (LD_LBFGS) SINEALI                  OK Success 0.003s (first
- 0.003s, compile 0.000s, decode 0.114s)
-  NLopt LD_SLSQP     SINEALI                  OK Success 22.746s (first 23.
-286s, compile 0.000s, decode 0.118s)
-  NLopt LN_BOBYQA    SINEALI                  OK MaxIters 0.032s (first 0.0
-33s, compile 0.000s, decode 0.124s)
-  ConjugateGradient  SINEALI                  OK Success 0.033s (first 0.03
-1s, compile 0.000s, decode 0.114s)
-  IPNewton           SINEALI                       From worker 2:	┌ Warning
-: Verbosity toggle: missing_second_order_ad 
+ OK Success 0.001s (first 0.002s, compile 0.000s, decode 0.110s)
+  NLopt AUGLAG (LD_LBFGS) SINEALI                  OK Success 0.004s (first
+ 0.004s, compile 0.000s, decode 0.109s)
+  NLopt LD_SLSQP     SINEALI                  OK MaxTime 30.095s (first 30.
+095s, compile 0.000s, decode 0.109s)
+  NLopt LN_BOBYQA    SINEALI                  OK MaxIters 0.017s (first 0.0
+21s, compile 0.000s, decode 0.111s)
+  ConjugateGradient  SINEALI                  OK Success 0.017s (first 0.01
+4s, compile 0.000s, decode 0.111s)
+  IPNewton           SINEALI                       From worker 2:	 [rerun s
+kipped: first run ended with MaxTime]┌ Warning: Verbosity toggle: missing_s
+econd_order_ad 
       From worker 2:	│  The selected optimization algorithm requires second
  order derivatives, but `SecondOrder` ADtype was not provided. So a `Second
 Order` with NoAD() for both inner and outer will be created, this can be su
@@ -11391,7 +11384,15 @@ boptimal and not work in some cases so an explicit `SecondOrder` ADtype is
 recommended.
       From worker 2:	└ @ OptimizationBase ~/.julia/packages/OptimizationBas
 e/J4LzV/src/cache.jl:140
- OK Failure 30.057s (first 30.057s, compile 0.000s, decode 0.119s)
+      From worker 2:	┌ Warning: Verbosity toggle: missing_second_order_ad 
+      From worker 2:	│  The selected optimization algorithm requires second
+ order derivatives, but `SecondOrder` ADtype was not provided. So a `Second
+Order` with NoAD() for both inner and outer will be created, this can be su
+boptimal and not work in some cases so an explicit `SecondOrder` ADtype is 
+recommended.
+      From worker 2:	└ @ OptimizationBase ~/.julia/packages/OptimizationBas
+e/J4LzV/src/cache.jl:140
+ OK Success 5.242s (first 6.454s, compile 0.000s, decode 0.111s)
   box bounded: 344/360 attempted rows completed (95.6%); status: OK=344, FA
 ILED=16
 360×19 DataFrame
@@ -11455,12 +11456,12 @@ plot_work_precision(box_results, "CUTEst box-bounded Optimization.jl work-precis
 
 ```
 Return code distribution:
-  Success: 256
-  MaxIters: 55
+  Success: 253
+  MaxIters: 57
   Failure: 25
   FAILED: 16
   Infeasible: 5
-  MaxTime: 3
+  MaxTime: 4
 
 Summary (local convergence-based solvers; success = return code in FirstOrd
 erOptimal/Success/Terminated):
@@ -11517,9 +11518,9 @@ Build Info:
   Official https://julialang.org release
 Platform Info:
   OS: Linux (x86_64-linux-gnu)
-  CPU: 10 × AMD Ryzen 5 9600X 6-Core Processor
+  CPU: 10 × 12th Gen Intel(R) Core(TM) i5-12600
   WORD_SIZE: 64
-  LLVM: libLLVM-18.1.7 (ORCJIT, znver5)
+  LLVM: libLLVM-18.1.7 (ORCJIT, alderlake)
   GC: Built with stock GC
 Threads: 10 default, 1 interactive, 10 GC (on 10 virtual cores)
 Environment:
@@ -11548,7 +11549,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [42dfb2eb] OptimizationOptimisers v0.3.29
   [500b13db] OptimizationPolyalgorithms v0.3.14
   [91a5bcdd] Plots v1.41.11
-  [b3e5b1b7] SciMLBenchmarkTools v1.0.0 `https://github.com/SciML/SciMLBenchmarkTools.jl#41c45c7`
+  [b3e5b1b7] SciMLBenchmarkTools v1.1.0
   [31c91b34] SciMLBenchmarks v0.2.3
   [10745b16] Statistics v1.11.5
   [2913bbd2] StatsBase v0.34.14
@@ -11686,7 +11687,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [bb5d69b7] MaybeInplace v0.1.9
   [442fdcdd] Measures v0.3.3
   [e1d29d7a] Missings v1.2.1
-  [7771a370] ModelingToolkitBase v1.86.0
+⌃ [7771a370] ModelingToolkitBase v1.86.0
   [2e0e35c7] Moshi v0.3.13
   [46d2c3a1] MuladdMacro v0.2.8
   [102ac46a] MultivariatePolynomials v0.6.7
@@ -11716,7 +11717,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [42dfb2eb] OptimizationOptimisers v0.3.29
   [500b13db] OptimizationPolyalgorithms v0.3.14
   [bac558e1] OrderedCollections v2.0.3
-  [bbf590c4] OrdinaryDiffEqCore v4.23.4
+⌃ [bbf590c4] OrdinaryDiffEqCore v4.23.4
   [90014a1f] PDMats v0.11.41
 ⌅ [69de0a69] Parsers v2.8.11
   [ccf2f8ad] PlotThemes v3.3.0
@@ -11752,7 +11753,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [7e49a35a] RuntimeGeneratedFunctions v0.5.28
   [9dfe8606] SCCNonlinearSolve v1.17.2
 ⌃ [0bca4576] SciMLBase v3.63.5
-  [b3e5b1b7] SciMLBenchmarkTools v1.0.0 `https://github.com/SciML/SciMLBenchmarkTools.jl#41c45c7`
+  [b3e5b1b7] SciMLBenchmarkTools v1.1.0
   [31c91b34] SciMLBenchmarks v0.2.3
   [19f34311] SciMLJacobianOperators v0.1.21
   [a6db7da4] SciMLLogging v2.1.1
