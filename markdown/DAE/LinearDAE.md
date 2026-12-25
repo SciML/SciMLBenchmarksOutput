@@ -753,49 +753,49 @@ Base.Text(join([report_summary_markdown(r) for r in linear_reports], "\n\n"))
 
 | Algorithm | Usable points | Best error | Min time (s) | Tags |
 |:--|:--|--:|--:|:--|
-| radau | 10/10 | 4.49e-16 | 5.19e-05 | order_13, adaptive, firk, odeinterface, stiff, reference, external, mass_matrix |
-| FBDF | 10/10 | 1.99e-12 | 4.14e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, recommended, reference, mass_matrix |
-| Rodas5P | 10/10 | 7.22e-15 | 3.16e-05 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, recommended, reference, mass_matrix |
-| Rosenbrock23 | 10/10 | 8.17e-09 | 3.11e-05 | order_2, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, reference, mass_matrix |
-| TRBDF2 | 10/10 | 1.3e-05 | 3.13e-05 | order_2, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, reference, mass_matrix |
-| rodas | 10/10 | 1.98e-12 | 5.05e-05 | order_4, adaptive, rosenbrock, odeinterface, stiff, external, mass_matrix |
-| KenCarp4 | 10/10 | 1.54e-07 | 3.91e-05 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
-| QNDF | 10/10 | 6.22e-11 | 3.72e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, mass_matrix |
-| Rodas4P | 10/10 | 9.54e-13 | 3.15e-05 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
-| seulex | 10/10 | 1.48e-12 | 5.42e-05 | order_12, adaptive, extrapolation, odeinterface, stiff, external, mass_matrix |
-| KenCarp3 | 10/10 | 7.44e-07 | 3.24e-05 | order_3, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
-| KenCarp47 | 10/10 | 6.01e-09 | 4.3e-05 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
+| radau | 10/10 | 4.49e-16 | 5.62e-05 | order_13, adaptive, firk, odeinterface, stiff, reference, external, mass_matrix |
+| FBDF | 10/10 | 1.99e-12 | 4.03e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, recommended, reference, mass_matrix |
+| Rodas5P | 10/10 | 7.22e-15 | 3.15e-05 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, recommended, reference, mass_matrix |
+| Rosenbrock23 | 10/10 | 8.17e-09 | 3.13e-05 | order_2, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, reference, mass_matrix |
+| TRBDF2 | 10/10 | 1.3e-05 | 3.1e-05 | order_2, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, reference, mass_matrix |
+| rodas | 10/10 | 1.98e-12 | 5.17e-05 | order_4, adaptive, rosenbrock, odeinterface, stiff, external, mass_matrix |
+| KenCarp4 | 10/10 | 1.54e-07 | 3.98e-05 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
+| QNDF | 10/10 | 6.22e-11 | 3.65e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, mass_matrix |
+| Rodas4P | 10/10 | 9.54e-13 | 3.29e-05 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
+| seulex | 10/10 | 1.48e-12 | 5.55e-05 | order_12, adaptive, extrapolation, odeinterface, stiff, external, mass_matrix |
+| KenCarp3 | 10/10 | 7.44e-07 | 3.17e-05 | order_3, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
+| KenCarp47 | 10/10 | 6.01e-09 | 4.36e-05 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
 | Kvaerno4 | 10/10 | 1.16e-08 | 4.05e-05 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, mass_matrix |
-| Kvaerno5 | 10/10 | 6.36e-09 | 4.06e-05 | order_5, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, mass_matrix |
-| NordsieckBDF | 10/10 | 1.52e-10 | 4.03e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, mass_matrix |
+| Kvaerno5 | 10/10 | 6.36e-09 | 4.05e-05 | order_5, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, mass_matrix |
+| NordsieckBDF | 10/10 | 1.52e-10 | 3.68e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, mass_matrix |
 | Rodas4 | 10/10 | 6.61e-13 | 3.43e-05 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
-| Rodas5 | 10/10 | 2.15e-13 | 3.75e-05 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
-| Rosenbrock32 | 10/10 | 1.3e-12 | 5.54e-05 | order_3, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
-| SDIRK2 | 10/10 | 3e-06 | 3.74e-05 | order_2, adaptive, implicit, ordinarydiffeq, sdirk, stiff, mass_matrix |
-| Rodas5P (Static) | 10/10 | 6.67e-15 | 0.000142 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock |
+| Rodas5 | 10/10 | 2.15e-13 | 3.54e-05 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
+| Rosenbrock32 | 10/10 | 1.3e-12 | 5.18e-05 | order_3, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
+| SDIRK2 | 10/10 | 3e-06 | 3.56e-05 | order_2, adaptive, implicit, ordinarydiffeq, sdirk, stiff, mass_matrix |
+| Rodas5P (Static) | 10/10 | 6.67e-15 | 0.000145 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock |
 
 ## Lane: `:dense_output` (`:L2`)
 
 | Algorithm | Usable points | Best error | Min time (s) | Tags |
 |:--|:--|--:|--:|:--|
-| radau | 10/10 | 0.00164 | 0.000142 | order_13, adaptive, firk, odeinterface, stiff, reference, external, mass_matrix |
-| FBDF | 10/10 | 3.91e-12 | 5.38e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, recommended, reference, mass_matrix |
-| Rodas5P | 10/10 | 1.08e-12 | 3.72e-05 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, recommended, reference, mass_matrix |
-| Rosenbrock23 | 10/10 | 6.55e-09 | 3.81e-05 | order_2, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, reference, mass_matrix |
-| TRBDF2 | 10/10 | 1.16e-05 | 4.13e-05 | order_2, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, reference, mass_matrix |
-| KenCarp4 | 10/10 | 7.44e-07 | 4.34e-05 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
-| QNDF | 10/10 | 5.67e-11 | 4.26e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, mass_matrix |
-| Rodas4P | 10/10 | 5.51e-12 | 3.65e-05 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
-| KenCarp3 | 10/10 | 5.72e-07 | 3.8e-05 | order_3, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
-| KenCarp47 | 10/10 | 9.52e-07 | 4.92e-05 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
-| Kvaerno4 | 10/10 | 2.02e-08 | 4.11e-05 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, mass_matrix |
-| Kvaerno5 | 10/10 | 3.22e-07 | 4.66e-05 | order_5, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, mass_matrix |
-| NordsieckBDF | 10/10 | 1.38e-10 | 4.63e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, mass_matrix |
-| Rodas4 | 10/10 | 2.03e-12 | 3.56e-05 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
-| Rodas5 | 10/10 | 5.89e-13 | 3.99e-05 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
-| Rosenbrock32 | 10/10 | 6.21e-12 | 6.32e-05 | order_3, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
-| SDIRK2 | 10/10 | 2.4e-06 | 4.14e-05 | order_2, adaptive, implicit, ordinarydiffeq, sdirk, stiff, mass_matrix |
-| Rodas5P (Static) | 10/10 | 1.09e-12 | 0.000178 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock |
+| radau | 10/10 | 0.00164 | 0.000132 | order_13, adaptive, firk, odeinterface, stiff, reference, external, mass_matrix |
+| FBDF | 10/10 | 3.91e-12 | 4.54e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, recommended, reference, mass_matrix |
+| Rodas5P | 10/10 | 1.08e-12 | 3.33e-05 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, recommended, reference, mass_matrix |
+| Rosenbrock23 | 10/10 | 6.55e-09 | 3.44e-05 | order_2, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, reference, mass_matrix |
+| TRBDF2 | 10/10 | 1.16e-05 | 3.93e-05 | order_2, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, reference, mass_matrix |
+| KenCarp4 | 10/10 | 7.44e-07 | 3.95e-05 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
+| QNDF | 10/10 | 5.67e-11 | 3.77e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, mass_matrix |
+| Rodas4P | 10/10 | 5.51e-12 | 3.2e-05 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
+| KenCarp3 | 10/10 | 5.72e-07 | 3.21e-05 | order_3, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
+| KenCarp47 | 10/10 | 9.52e-07 | 4.54e-05 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
+| Kvaerno4 | 10/10 | 2.02e-08 | 3.55e-05 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, mass_matrix |
+| Kvaerno5 | 10/10 | 3.22e-07 | 4.06e-05 | order_5, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, mass_matrix |
+| NordsieckBDF | 10/10 | 1.38e-10 | 4.37e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, mass_matrix |
+| Rodas4 | 10/10 | 2.03e-12 | 3.34e-05 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
+| Rodas5 | 10/10 | 5.89e-13 | 3.4e-05 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
+| Rosenbrock32 | 10/10 | 6.21e-12 | 5.48e-05 | order_3, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
+| SDIRK2 | 10/10 | 2.4e-06 | 3.67e-05 | order_2, adaptive, implicit, ordinarydiffeq, sdirk, stiff, mass_matrix |
+| Rodas5P (Static) | 10/10 | 1.09e-12 | 0.000156 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock |
 
 ## Failures and Timeouts
 
@@ -816,47 +816,47 @@ _No solver failures or timeouts recorded._
 
 | Algorithm | Usable points | Best error | Min time (s) | Tags |
 |:--|:--|--:|--:|:--|
-| radau | 10/10 | 3.47e-14 | 8.46e-05 | order_13, adaptive, firk, odeinterface, stiff, reference, external, mass_matrix |
-| FBDF | 10/10 | 1.52e-11 | 5.02e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, recommended, reference, mass_matrix |
-| Rodas5P | 10/10 | 7.8e-13 | 4.69e-05 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, recommended, reference, mass_matrix |
-| Rosenbrock23 | 8/10 | 2.16e-13 | 6e-05 | order_2, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, reference, mass_matrix |
-| TRBDF2 | 10/10 | 1.31e-08 | 4.95e-05 | order_2, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, reference, mass_matrix |
-| rodas | 10/10 | 2.76e-13 | 9.41e-05 | order_4, adaptive, rosenbrock, odeinterface, stiff, external, mass_matrix |
-| KenCarp4 | 10/10 | 1.49e-12 | 6.52e-05 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
-| QNDF | 10/10 | 2.57e-10 | 4.77e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, mass_matrix |
-| Rodas4P | 10/10 | 3.35e-12 | 5.35e-05 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
-| seulex | 10/10 | 1.12e-11 | 0.000112 | order_12, adaptive, extrapolation, odeinterface, stiff, external, mass_matrix |
-| KenCarp3 | 10/10 | 1.72e-12 | 3.86e-05 | order_3, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
-| KenCarp47 | 10/10 | 2.04e-12 | 5.47e-05 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
-| Kvaerno4 | 10/10 | 2.86e-10 | 4.4e-05 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, mass_matrix |
-| Kvaerno5 | 10/10 | 1.13e-09 | 4.84e-05 | order_5, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, mass_matrix |
-| NordsieckBDF | 10/10 | 1.18e-11 | 3.53e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, mass_matrix |
-| Rodas4 | 10/10 | 1.06e-13 | 4.08e-05 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
-| Rodas5 | 10/10 | 0.000248 | 3.21e-05 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
-| SDIRK2 | 4/10 | 3.07e-05 | 4.15e-05 | order_2, adaptive, implicit, ordinarydiffeq, sdirk, stiff, mass_matrix |
-| Rodas5P (Static) | 10/10 | 2.24e-12 | 0.000199 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock |
+| radau | 10/10 | 3.47e-14 | 7.66e-05 | order_13, adaptive, firk, odeinterface, stiff, reference, external, mass_matrix |
+| FBDF | 10/10 | 1.52e-11 | 4.56e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, recommended, reference, mass_matrix |
+| Rodas5P | 10/10 | 7.8e-13 | 4.25e-05 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, recommended, reference, mass_matrix |
+| Rosenbrock23 | 8/10 | 2.16e-13 | 4.75e-05 | order_2, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, reference, mass_matrix |
+| TRBDF2 | 10/10 | 1.31e-08 | 5.07e-05 | order_2, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, reference, mass_matrix |
+| rodas | 10/10 | 2.76e-13 | 8.9e-05 | order_4, adaptive, rosenbrock, odeinterface, stiff, external, mass_matrix |
+| KenCarp4 | 10/10 | 1.49e-12 | 5.26e-05 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
+| QNDF | 10/10 | 2.57e-10 | 4.23e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, mass_matrix |
+| Rodas4P | 10/10 | 3.35e-12 | 4.03e-05 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
+| seulex | 10/10 | 1.12e-11 | 6.79e-05 | order_12, adaptive, extrapolation, odeinterface, stiff, external, mass_matrix |
+| KenCarp3 | 10/10 | 1.72e-12 | 3.97e-05 | order_3, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
+| KenCarp47 | 10/10 | 2.04e-12 | 5.44e-05 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
+| Kvaerno4 | 10/10 | 2.86e-10 | 4.38e-05 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, mass_matrix |
+| Kvaerno5 | 10/10 | 1.13e-09 | 4.76e-05 | order_5, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, mass_matrix |
+| NordsieckBDF | 10/10 | 1.18e-11 | 3.72e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, mass_matrix |
+| Rodas4 | 10/10 | 1.06e-13 | 3.89e-05 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
+| Rodas5 | 10/10 | 0.000248 | 3.67e-05 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
+| SDIRK2 | 4/10 | 3.07e-05 | 4.3e-05 | order_2, adaptive, implicit, ordinarydiffeq, sdirk, stiff, mass_matrix |
+| Rodas5P (Static) | 10/10 | 2.24e-12 | 0.000194 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock |
 
 ## Lane: `:dense_output` (`:L2`)
 
 | Algorithm | Usable points | Best error | Min time (s) | Tags |
 |:--|:--|--:|--:|:--|
-| radau | 10/10 | 0.00655 | 0.000127 | order_13, adaptive, firk, odeinterface, stiff, reference, external, mass_matrix |
-| FBDF | 10/10 | 7.03e-11 | 4.86e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, recommended, reference, mass_matrix |
-| Rodas5P | 10/10 | 1.06e-09 | 4.36e-05 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, recommended, reference, mass_matrix |
-| Rosenbrock23 | 8/10 | 8.48e-11 | 5.16e-05 | order_2, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, reference, mass_matrix |
-| TRBDF2 | 10/10 | 1.72e-07 | 4e-05 | order_2, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, reference, mass_matrix |
-| KenCarp4 | 10/10 | 8.79e-07 | 5.1e-05 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
-| QNDF | 10/10 | 2.23e-10 | 4.06e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, mass_matrix |
-| Rodas4P | 10/10 | 2.85e-10 | 4.14e-05 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
-| KenCarp3 | 10/10 | 2.48e-06 | 3.99e-05 | order_3, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
-| KenCarp47 | 10/10 | 4.13e-06 | 5.12e-05 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
-| Kvaerno4 | 10/10 | 8.15e-05 | 4.37e-05 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, mass_matrix |
-| Kvaerno5 | 10/10 | 0.00068 | 5e-05 | order_5, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, mass_matrix |
-| NordsieckBDF | 10/10 | 8.68e-11 | 4.21e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, mass_matrix |
-| Rodas4 | 10/10 | 4.54e-09 | 3.95e-05 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
-| Rodas5 | 10/10 | 0.00504 | 3.63e-05 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
-| SDIRK2 | 4/10 | 0.000218 | 4.22e-05 | order_2, adaptive, implicit, ordinarydiffeq, sdirk, stiff, mass_matrix |
-| Rodas5P (Static) | 10/10 | 9.14e-10 | 0.000234 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock |
+| radau | 10/10 | 0.00655 | 0.000143 | order_13, adaptive, firk, odeinterface, stiff, reference, external, mass_matrix |
+| FBDF | 10/10 | 7.03e-11 | 5.48e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, recommended, reference, mass_matrix |
+| Rodas5P | 10/10 | 1.06e-09 | 4.13e-05 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, recommended, reference, mass_matrix |
+| Rosenbrock23 | 8/10 | 8.48e-11 | 4.96e-05 | order_2, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, reference, mass_matrix |
+| TRBDF2 | 10/10 | 1.72e-07 | 4.08e-05 | order_2, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, reference, mass_matrix |
+| KenCarp4 | 10/10 | 8.79e-07 | 5.69e-05 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
+| QNDF | 10/10 | 2.23e-10 | 4.2e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, mass_matrix |
+| Rodas4P | 10/10 | 2.85e-10 | 4.13e-05 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
+| KenCarp3 | 10/10 | 2.48e-06 | 3.59e-05 | order_3, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
+| KenCarp47 | 10/10 | 4.13e-06 | 5.29e-05 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
+| Kvaerno4 | 10/10 | 8.15e-05 | 4.53e-05 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, mass_matrix |
+| Kvaerno5 | 10/10 | 0.00068 | 4.76e-05 | order_5, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, mass_matrix |
+| NordsieckBDF | 10/10 | 8.68e-11 | 3.98e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, mass_matrix |
+| Rodas4 | 10/10 | 4.54e-09 | 4.03e-05 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
+| Rodas5 | 10/10 | 0.00504 | 3.73e-05 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
+| SDIRK2 | 4/10 | 0.000218 | 4.33e-05 | order_2, adaptive, implicit, ordinarydiffeq, sdirk, stiff, mass_matrix |
+| Rodas5P (Static) | 10/10 | 9.14e-10 | 0.00023 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock |
 
 ## Failures and Timeouts
 
@@ -896,57 +896,57 @@ _No solver failures or timeouts recorded._
 | Algorithm | Usable points | Best error | Min time (s) | Tags |
 |:--|:--|--:|--:|:--|
 | radau | 4/10 | 5.55e-17 | 0.000134 | order_13, adaptive, firk, odeinterface, stiff, reference, external, mass_matrix |
-| FBDF | 6/10 | 0 | 0.000109 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, recommended, reference, mass_matrix |
-| Rodas5P | 10/10 | 0 | 0.000103 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, recommended, reference, mass_matrix |
-| Rosenbrock23 | 10/10 | 5.55e-17 | 9.93e-05 | order_2, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, reference, mass_matrix |
+| FBDF | 6/10 | 0 | 0.000108 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, recommended, reference, mass_matrix |
+| Rodas5P | 10/10 | 0 | 0.000102 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, recommended, reference, mass_matrix |
+| Rosenbrock23 | 10/10 | 5.55e-17 | 9.92e-05 | order_2, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, reference, mass_matrix |
 | TRBDF2 | 0/10 | — | — | order_2, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, reference, mass_matrix |
 | rodas | 10/10 | 0 | 0.000128 | order_4, adaptive, rosenbrock, odeinterface, stiff, external, mass_matrix |
 | KenCarp4 | 0/10 | — | — | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
-| QNDF | 9/10 | 0 | 0.000105 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, mass_matrix |
-| Rodas4P | 10/10 | 0 | 0.0001 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
-| seulex | 10/10 | 0 | 0.000132 | order_12, adaptive, extrapolation, odeinterface, stiff, external, mass_matrix |
+| QNDF | 9/10 | 0 | 0.000108 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, mass_matrix |
+| Rodas4P | 10/10 | 0 | 0.000101 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
+| seulex | 10/10 | 0 | 0.000136 | order_12, adaptive, extrapolation, odeinterface, stiff, external, mass_matrix |
 | KenCarp3 | 0/10 | — | — | order_3, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
 | KenCarp47 | 0/10 | — | — | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
 | Kvaerno4 | 0/10 | — | — | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, mass_matrix |
 | Kvaerno5 | 0/10 | — | — | order_5, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, mass_matrix |
 | NordsieckBDF | 0/10 | — | — | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, mass_matrix |
 | Rodas4 | 10/10 | 0 | 0.000101 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
-| Rodas5 | 10/10 | 0 | 9.93e-05 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
+| Rodas5 | 10/10 | 0 | 0.000103 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
 | SDIRK2 | 0/10 | — | — | order_2, adaptive, implicit, ordinarydiffeq, sdirk, stiff, mass_matrix |
-| Rodas5P (Static) | 10/10 | 0 | 0.0001 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock |
+| Rodas5P (Static) | 10/10 | 0 | 0.000103 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock |
 
 ## Lane: `:dense_output` (`:L2`)
 
 | Algorithm | Usable points | Best error | Min time (s) | Tags |
 |:--|:--|--:|--:|:--|
-| radau | 4/10 | 1e-15 | 0.000288 | order_13, adaptive, firk, odeinterface, stiff, reference, external, mass_matrix |
-| FBDF | 6/10 | 1.15e-14 | 0.00011 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, recommended, reference, mass_matrix |
-| Rodas5P | 10/10 | 0 | 0.000109 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, recommended, reference, mass_matrix |
-| Rosenbrock23 | 10/10 | 1.26e-16 | 0.000101 | order_2, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, reference, mass_matrix |
+| radau | 4/10 | 1e-15 | 0.000292 | order_13, adaptive, firk, odeinterface, stiff, reference, external, mass_matrix |
+| FBDF | 6/10 | 1.15e-14 | 0.000108 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, recommended, reference, mass_matrix |
+| Rodas5P | 10/10 | 0 | 0.000107 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, recommended, reference, mass_matrix |
+| Rosenbrock23 | 10/10 | 1.26e-16 | 0.000103 | order_2, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, reference, mass_matrix |
 | TRBDF2 | 0/10 | — | — | order_2, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, reference, mass_matrix |
 | KenCarp4 | 0/10 | — | — | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
-| QNDF | 9/10 | 3.95e-16 | 0.000106 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, mass_matrix |
-| Rodas4P | 10/10 | 0 | 9.71e-05 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
+| QNDF | 9/10 | 3.95e-16 | 0.000109 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, mass_matrix |
+| Rodas4P | 10/10 | 0 | 0.000104 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
 | KenCarp3 | 0/10 | — | — | order_3, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
 | KenCarp47 | 0/10 | — | — | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
 | Kvaerno4 | 0/10 | — | — | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, mass_matrix |
 | Kvaerno5 | 0/10 | — | — | order_5, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, mass_matrix |
 | NordsieckBDF | 0/10 | — | — | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, mass_matrix |
-| Rodas4 | 10/10 | 0 | 9.91e-05 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
-| Rodas5 | 10/10 | 0 | 0.000101 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
+| Rodas4 | 10/10 | 0 | 0.000101 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
+| Rodas5 | 10/10 | 0 | 0.000102 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
 | SDIRK2 | 0/10 | — | — | order_2, adaptive, implicit, ordinarydiffeq, sdirk, stiff, mass_matrix |
-| Rodas5P (Static) | 10/10 | 0 | 0.000113 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock |
+| Rodas5P (Static) | 10/10 | 0 | 0.000109 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock |
 
 ## Failures and Timeouts
 
 | Lane | Algorithm | abstol | reltol | Status | Detail |
 |:--|:--|--:|--:|:--|:--|
-| endpoint | radau | 1e-07 | 1e-05 | nonfinite_error | Non-finite result (time=0.000728705, final=NaN) |
-| endpoint | radau | 1e-08 | 1e-06 | nonfinite_error | Non-finite result (time=0.000748703, final=NaN) |
-| endpoint | radau | 1e-09 | 1e-07 | nonfinite_error | Non-finite result (time=0.000733134, final=NaN) |
-| endpoint | radau | 1e-10 | 1e-08 | nonfinite_error | Non-finite result (time=0.000843384, final=NaN) |
-| endpoint | radau | 1e-11 | 1e-09 | nonfinite_error | Non-finite result (time=0.000853633, final=NaN) |
-| endpoint | radau | 1e-12 | 1e-10 | nonfinite_error | Non-finite result (time=0.000833024, final=NaN) |
+| endpoint | radau | 1e-07 | 1e-05 | nonfinite_error | Non-finite result (time=0.000751088, final=NaN) |
+| endpoint | radau | 1e-08 | 1e-06 | nonfinite_error | Non-finite result (time=0.000761738, final=NaN) |
+| endpoint | radau | 1e-09 | 1e-07 | nonfinite_error | Non-finite result (time=0.000743254, final=NaN) |
+| endpoint | radau | 1e-10 | 1e-08 | nonfinite_error | Non-finite result (time=0.000903268, final=NaN) |
+| endpoint | radau | 1e-11 | 1e-09 | nonfinite_error | Non-finite result (time=0.000864795, final=NaN) |
+| endpoint | radau | 1e-12 | 1e-10 | nonfinite_error | Non-finite result (time=0.000855747, final=NaN) |
 | endpoint | FBDF | 1e-09 | 1e-07 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
 | endpoint | FBDF | 1e-10 | 1e-08 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
 | endpoint | FBDF | 1e-11 | 1e-09 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
@@ -1032,12 +1032,12 @@ _No solver failures or timeouts recorded._
 | endpoint | SDIRK2 | 1e-10 | 1e-08 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
 | endpoint | SDIRK2 | 1e-11 | 1e-09 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
 | endpoint | SDIRK2 | 1e-12 | 1e-10 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
-| dense_output | radau | 1e-07 | 1e-05 | nonfinite_error | Non-finite result (time=0.000887027, L2=NaN) |
-| dense_output | radau | 1e-08 | 1e-06 | nonfinite_error | Non-finite result (time=0.000876777, L2=NaN) |
-| dense_output | radau | 1e-09 | 1e-07 | nonfinite_error | Non-finite result (time=0.000908487, L2=NaN) |
-| dense_output | radau | 1e-10 | 1e-08 | nonfinite_error | Non-finite result (time=0.001017394, L2=NaN) |
-| dense_output | radau | 1e-11 | 1e-09 | nonfinite_error | Non-finite result (time=0.001013597, L2=NaN) |
-| dense_output | radau | 1e-12 | 1e-10 | nonfinite_error | Non-finite result (time=0.001021172, L2=NaN) |
+| dense_output | radau | 1e-07 | 1e-05 | nonfinite_error | Non-finite result (time=0.000907816, L2=NaN) |
+| dense_output | radau | 1e-08 | 1e-06 | nonfinite_error | Non-finite result (time=0.000902296, L2=NaN) |
+| dense_output | radau | 1e-09 | 1e-07 | nonfinite_error | Non-finite result (time=0.00090503, L2=NaN) |
+| dense_output | radau | 1e-10 | 1e-08 | nonfinite_error | Non-finite result (time=0.000983199, L2=NaN) |
+| dense_output | radau | 1e-11 | 1e-09 | nonfinite_error | Non-finite result (time=0.000999751, L2=NaN) |
+| dense_output | radau | 1e-12 | 1e-10 | nonfinite_error | Non-finite result (time=0.001016823, L2=NaN) |
 | dense_output | FBDF | 1e-09 | 1e-07 | failed_or_timed_out | Non-finite result (time=NaN, L2=NaN) |
 | dense_output | FBDF | 1e-10 | 1e-08 | failed_or_timed_out | Non-finite result (time=NaN, L2=NaN) |
 | dense_output | FBDF | 1e-11 | 1e-09 | failed_or_timed_out | Non-finite result (time=NaN, L2=NaN) |
@@ -1140,49 +1140,49 @@ _No solver failures or timeouts recorded._
 
 | Algorithm | Usable points | Best error | Min time (s) | Tags |
 |:--|:--|--:|--:|:--|
-| radau | 10/10 | 1.63e-14 | 5.74e-05 | order_13, adaptive, firk, odeinterface, stiff, reference, external, mass_matrix |
-| FBDF | 10/10 | 5.83e-12 | 3.86e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, recommended, reference, mass_matrix |
-| Rodas5P | 10/10 | 5.5e-13 | 3.34e-05 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, recommended, reference, mass_matrix |
-| Rosenbrock23 | 10/10 | 1.33e-08 | 3.13e-05 | order_2, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, reference, mass_matrix |
-| TRBDF2 | 10/10 | 5.92e-07 | 3.38e-05 | order_2, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, reference, mass_matrix |
-| rodas | 10/10 | 2.22e-13 | 5.56e-05 | order_4, adaptive, rosenbrock, odeinterface, stiff, external, mass_matrix |
-| KenCarp4 | 10/10 | 6.5e-10 | 3.99e-05 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
-| QNDF | 10/10 | 3.77e-11 | 3.22e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, mass_matrix |
-| Rodas4P | 10/10 | 6.19e-13 | 3.2e-05 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
-| seulex | 10/10 | 1.75e-13 | 5.91e-05 | order_12, adaptive, extrapolation, odeinterface, stiff, external, mass_matrix |
-| KenCarp3 | 10/10 | 3.66e-09 | 3.05e-05 | order_3, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
-| KenCarp47 | 10/10 | 7.86e-10 | 4.24e-05 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
-| Kvaerno4 | 10/10 | 3.15e-11 | 3.78e-05 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, mass_matrix |
-| Kvaerno5 | 10/10 | 5.47e-11 | 4.06e-05 | order_5, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, mass_matrix |
-| NordsieckBDF | 10/10 | 1.39e-10 | 3.31e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, mass_matrix |
-| Rodas4 | 10/10 | 6.58e-14 | 3.22e-05 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
-| Rodas5 | 10/10 | 1.15e-13 | 3.24e-05 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
-| Rosenbrock32 | 10/10 | 7.81e-07 | 3.67e-05 | order_3, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
-| SDIRK2 | 10/10 | 1.56e-05 | 3.94e-05 | order_2, adaptive, implicit, ordinarydiffeq, sdirk, stiff, mass_matrix |
-| Rodas5P (Static) | 10/10 | 5.51e-13 | 0.000152 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock |
+| radau | 10/10 | 1.63e-14 | 5.75e-05 | order_13, adaptive, firk, odeinterface, stiff, reference, external, mass_matrix |
+| FBDF | 10/10 | 5.83e-12 | 4.38e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, recommended, reference, mass_matrix |
+| Rodas5P | 10/10 | 5.5e-13 | 3.33e-05 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, recommended, reference, mass_matrix |
+| Rosenbrock23 | 10/10 | 1.33e-08 | 3.07e-05 | order_2, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, reference, mass_matrix |
+| TRBDF2 | 10/10 | 5.92e-07 | 3.19e-05 | order_2, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, reference, mass_matrix |
+| rodas | 10/10 | 2.22e-13 | 5.54e-05 | order_4, adaptive, rosenbrock, odeinterface, stiff, external, mass_matrix |
+| KenCarp4 | 10/10 | 6.5e-10 | 4.28e-05 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
+| QNDF | 10/10 | 3.77e-11 | 3.11e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, mass_matrix |
+| Rodas4P | 10/10 | 6.19e-13 | 3.18e-05 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
+| seulex | 10/10 | 1.75e-13 | 6.52e-05 | order_12, adaptive, extrapolation, odeinterface, stiff, external, mass_matrix |
+| KenCarp3 | 10/10 | 3.66e-09 | 3.29e-05 | order_3, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
+| KenCarp47 | 10/10 | 7.86e-10 | 4.35e-05 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
+| Kvaerno4 | 10/10 | 3.15e-11 | 3.95e-05 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, mass_matrix |
+| Kvaerno5 | 10/10 | 5.47e-11 | 4.23e-05 | order_5, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, mass_matrix |
+| NordsieckBDF | 10/10 | 1.39e-10 | 3.47e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, mass_matrix |
+| Rodas4 | 10/10 | 6.58e-14 | 3.4e-05 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
+| Rodas5 | 10/10 | 1.15e-13 | 3.49e-05 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
+| Rosenbrock32 | 10/10 | 7.81e-07 | 3.61e-05 | order_3, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
+| SDIRK2 | 10/10 | 1.56e-05 | 3.61e-05 | order_2, adaptive, implicit, ordinarydiffeq, sdirk, stiff, mass_matrix |
+| Rodas5P (Static) | 10/10 | 5.51e-13 | 0.000172 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock |
 
 ## Lane: `:dense_output` (`:L2`)
 
 | Algorithm | Usable points | Best error | Min time (s) | Tags |
 |:--|:--|--:|--:|:--|
-| radau | 10/10 | 0.000667 | 0.000112 | order_13, adaptive, firk, odeinterface, stiff, reference, external, mass_matrix |
+| radau | 10/10 | 0.000667 | 0.000129 | order_13, adaptive, firk, odeinterface, stiff, reference, external, mass_matrix |
 | FBDF | 10/10 | 3.27e-12 | 4.2e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, recommended, reference, mass_matrix |
-| Rodas5P | 10/10 | 8.59e-13 | 3.18e-05 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, recommended, reference, mass_matrix |
-| Rosenbrock23 | 10/10 | 6.15e-09 | 3.03e-05 | order_2, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, reference, mass_matrix |
-| TRBDF2 | 10/10 | 3.2e-07 | 3.33e-05 | order_2, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, reference, mass_matrix |
-| KenCarp4 | 10/10 | 2.56e-09 | 4.01e-05 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
-| QNDF | 10/10 | 6.13e-11 | 3.54e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, mass_matrix |
-| Rodas4P | 10/10 | 2.91e-12 | 3.49e-05 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
-| KenCarp3 | 10/10 | 2.32e-09 | 3.31e-05 | order_3, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
-| KenCarp47 | 10/10 | 1.07e-08 | 4.34e-05 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
-| Kvaerno4 | 10/10 | 4.39e-11 | 3.93e-05 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, mass_matrix |
-| Kvaerno5 | 10/10 | 1.36e-08 | 4.07e-05 | order_5, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, mass_matrix |
-| NordsieckBDF | 10/10 | 5.29e-11 | 3.36e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, mass_matrix |
-| Rodas4 | 10/10 | 3.35e-12 | 3.47e-05 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
-| Rodas5 | 10/10 | 4.75e-13 | 3.45e-05 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
-| Rosenbrock32 | 10/10 | 4.43e-07 | 3.8e-05 | order_3, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
-| SDIRK2 | 10/10 | 1.03e-05 | 3.65e-05 | order_2, adaptive, implicit, ordinarydiffeq, sdirk, stiff, mass_matrix |
-| Rodas5P (Static) | 10/10 | 8.48e-13 | 0.000156 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock |
+| Rodas5P | 10/10 | 8.59e-13 | 3.41e-05 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, recommended, reference, mass_matrix |
+| Rosenbrock23 | 10/10 | 6.15e-09 | 3.24e-05 | order_2, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, reference, mass_matrix |
+| TRBDF2 | 10/10 | 3.2e-07 | 3.52e-05 | order_2, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, reference, mass_matrix |
+| KenCarp4 | 10/10 | 2.56e-09 | 4.24e-05 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
+| QNDF | 10/10 | 6.13e-11 | 3.39e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, mass_matrix |
+| Rodas4P | 10/10 | 2.91e-12 | 3.37e-05 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
+| KenCarp3 | 10/10 | 2.32e-09 | 3.25e-05 | order_3, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
+| KenCarp47 | 10/10 | 1.07e-08 | 4.37e-05 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
+| Kvaerno4 | 10/10 | 4.39e-11 | 3.89e-05 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, mass_matrix |
+| Kvaerno5 | 10/10 | 1.36e-08 | 4.01e-05 | order_5, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, mass_matrix |
+| NordsieckBDF | 10/10 | 5.29e-11 | 3.31e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, mass_matrix |
+| Rodas4 | 10/10 | 3.35e-12 | 3.5e-05 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
+| Rodas5 | 10/10 | 4.75e-13 | 3.42e-05 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
+| Rosenbrock32 | 10/10 | 4.43e-07 | 3.62e-05 | order_3, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
+| SDIRK2 | 10/10 | 1.03e-05 | 3.6e-05 | order_2, adaptive, implicit, ordinarydiffeq, sdirk, stiff, mass_matrix |
+| Rodas5P (Static) | 10/10 | 8.48e-13 | 0.000162 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock |
 
 ## Failures and Timeouts
 
@@ -1203,49 +1203,49 @@ _No solver failures or timeouts recorded._
 
 | Algorithm | Usable points | Best error | Min time (s) | Tags |
 |:--|:--|--:|--:|:--|
-| radau | 10/10 | 1.17e-12 | 5.73e-05 | order_13, adaptive, firk, odeinterface, stiff, reference, external, mass_matrix |
-| FBDF | 10/10 | 2.98e-10 | 3.86e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, recommended, reference, mass_matrix |
-| Rodas5P | 10/10 | 1.07e-11 | 3.24e-05 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, recommended, reference, mass_matrix |
-| Rosenbrock23 | 10/10 | 1.44e-09 | 2.98e-05 | order_2, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, reference, mass_matrix |
+| radau | 10/10 | 1.17e-12 | 5.85e-05 | order_13, adaptive, firk, odeinterface, stiff, reference, external, mass_matrix |
+| FBDF | 10/10 | 2.98e-10 | 3.76e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, recommended, reference, mass_matrix |
+| Rodas5P | 10/10 | 1.07e-11 | 3.52e-05 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, recommended, reference, mass_matrix |
+| Rosenbrock23 | 10/10 | 1.44e-09 | 3.22e-05 | order_2, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, reference, mass_matrix |
 | TRBDF2 | 10/10 | 1.54e-07 | 3.33e-05 | order_2, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, reference, mass_matrix |
-| rodas | 10/10 | 2.58e-14 | 5.73e-05 | order_4, adaptive, rosenbrock, odeinterface, stiff, external, mass_matrix |
-| KenCarp4 | 10/10 | 1.46e-08 | 3.68e-05 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
-| QNDF | 10/10 | 1.38e-09 | 3.05e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, mass_matrix |
-| Rodas4P | 10/10 | 8.6e-12 | 2.99e-05 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
-| seulex | 10/10 | 1.17e-12 | 5.46e-05 | order_12, adaptive, extrapolation, odeinterface, stiff, external, mass_matrix |
-| KenCarp3 | 10/10 | 4.82e-09 | 3.08e-05 | order_3, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
-| KenCarp47 | 10/10 | 3.08e-08 | 4.16e-05 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
-| Kvaerno4 | 10/10 | 5.68e-10 | 3.62e-05 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, mass_matrix |
-| Kvaerno5 | 10/10 | 3.3e-09 | 4e-05 | order_5, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, mass_matrix |
-| NordsieckBDF | 10/10 | 3.77e-09 | 3.17e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, mass_matrix |
+| rodas | 10/10 | 2.58e-14 | 5.85e-05 | order_4, adaptive, rosenbrock, odeinterface, stiff, external, mass_matrix |
+| KenCarp4 | 10/10 | 1.46e-08 | 3.88e-05 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
+| QNDF | 10/10 | 1.38e-09 | 3.16e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, mass_matrix |
+| Rodas4P | 10/10 | 8.6e-12 | 3.04e-05 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
+| seulex | 10/10 | 1.17e-12 | 5.54e-05 | order_12, adaptive, extrapolation, odeinterface, stiff, external, mass_matrix |
+| KenCarp3 | 10/10 | 4.82e-09 | 3.27e-05 | order_3, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
+| KenCarp47 | 10/10 | 3.08e-08 | 4.31e-05 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
+| Kvaerno4 | 10/10 | 5.68e-10 | 3.49e-05 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, mass_matrix |
+| Kvaerno5 | 10/10 | 3.3e-09 | 3.79e-05 | order_5, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, mass_matrix |
+| NordsieckBDF | 10/10 | 3.77e-09 | 3.2e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, mass_matrix |
 | Rodas4 | 10/10 | 5.88e-14 | 3.17e-05 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
-| Rodas5 | 10/10 | 1.03e-10 | 3.2e-05 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
-| Rosenbrock32 | 10/10 | 4.94e-07 | 3.18e-05 | order_3, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
-| SDIRK2 | 10/10 | 1.52e-07 | 3.33e-05 | order_2, adaptive, implicit, ordinarydiffeq, sdirk, stiff, mass_matrix |
-| Rodas5P (Static) | 10/10 | 1.07e-11 | 0.000107 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock |
+| Rodas5 | 10/10 | 1.03e-10 | 3.49e-05 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
+| Rosenbrock32 | 10/10 | 4.94e-07 | 3.08e-05 | order_3, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
+| SDIRK2 | 10/10 | 1.52e-07 | 3.71e-05 | order_2, adaptive, implicit, ordinarydiffeq, sdirk, stiff, mass_matrix |
+| Rodas5P (Static) | 10/10 | 1.07e-11 | 0.00011 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock |
 
 ## Lane: `:dense_output` (`:L2`)
 
 | Algorithm | Usable points | Best error | Min time (s) | Tags |
 |:--|:--|--:|--:|:--|
-| radau | 10/10 | 0.00156 | 0.000152 | order_13, adaptive, firk, odeinterface, stiff, reference, external, mass_matrix |
-| FBDF | 10/10 | 1.88e-10 | 3.68e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, recommended, reference, mass_matrix |
-| Rodas5P | 10/10 | 2.14e-11 | 3.24e-05 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, recommended, reference, mass_matrix |
-| Rosenbrock23 | 10/10 | 2.63e-08 | 3.04e-05 | order_2, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, reference, mass_matrix |
-| TRBDF2 | 10/10 | 2.21e-06 | 3.35e-05 | order_2, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, reference, mass_matrix |
-| KenCarp4 | 10/10 | 5.19e-08 | 3.92e-05 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
-| QNDF | 10/10 | 1.3e-09 | 3.18e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, mass_matrix |
-| Rodas4P | 10/10 | 3.36e-11 | 3.1e-05 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
-| KenCarp3 | 10/10 | 1.45e-08 | 3.22e-05 | order_3, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
-| KenCarp47 | 10/10 | 1.88e-07 | 4.23e-05 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
-| Kvaerno4 | 10/10 | 6.22e-09 | 3.87e-05 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, mass_matrix |
-| Kvaerno5 | 10/10 | 4.62e-07 | 4.18e-05 | order_5, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, mass_matrix |
-| NordsieckBDF | 10/10 | 1.8e-09 | 3.34e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, mass_matrix |
-| Rodas4 | 10/10 | 2.88e-11 | 3.31e-05 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
-| Rodas5 | 10/10 | 7.86e-11 | 3.11e-05 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
-| Rosenbrock32 | 10/10 | 1.12e-06 | 3.21e-05 | order_3, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
-| SDIRK2 | 10/10 | 1.66e-06 | 3.45e-05 | order_2, adaptive, implicit, ordinarydiffeq, sdirk, stiff, mass_matrix |
-| Rodas5P (Static) | 10/10 | 2.14e-11 | 0.000107 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock |
+| radau | 10/10 | 0.00156 | 0.000148 | order_13, adaptive, firk, odeinterface, stiff, reference, external, mass_matrix |
+| FBDF | 10/10 | 1.88e-10 | 3.78e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, recommended, reference, mass_matrix |
+| Rodas5P | 10/10 | 2.14e-11 | 3.22e-05 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, recommended, reference, mass_matrix |
+| Rosenbrock23 | 10/10 | 2.63e-08 | 3.17e-05 | order_2, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, reference, mass_matrix |
+| TRBDF2 | 10/10 | 2.21e-06 | 3.54e-05 | order_2, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, reference, mass_matrix |
+| KenCarp4 | 10/10 | 5.19e-08 | 4.18e-05 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
+| QNDF | 10/10 | 1.3e-09 | 3.32e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, mass_matrix |
+| Rodas4P | 10/10 | 3.36e-11 | 3.15e-05 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
+| KenCarp3 | 10/10 | 1.45e-08 | 3.4e-05 | order_3, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
+| KenCarp47 | 10/10 | 1.88e-07 | 4.22e-05 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
+| Kvaerno4 | 10/10 | 6.22e-09 | 3.64e-05 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, mass_matrix |
+| Kvaerno5 | 10/10 | 4.62e-07 | 3.79e-05 | order_5, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, mass_matrix |
+| NordsieckBDF | 10/10 | 1.8e-09 | 3.09e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, mass_matrix |
+| Rodas4 | 10/10 | 2.88e-11 | 3.19e-05 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
+| Rodas5 | 10/10 | 7.86e-11 | 3.05e-05 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
+| Rosenbrock32 | 10/10 | 1.12e-06 | 3.06e-05 | order_3, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
+| SDIRK2 | 10/10 | 1.66e-06 | 3.51e-05 | order_2, adaptive, implicit, ordinarydiffeq, sdirk, stiff, mass_matrix |
+| Rodas5P (Static) | 10/10 | 2.14e-11 | 0.000111 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock |
 
 ## Failures and Timeouts
 
@@ -1266,43 +1266,43 @@ _No solver failures or timeouts recorded._
 
 | Algorithm | Usable points | Best error | Min time (s) | Tags |
 |:--|:--|--:|--:|:--|
-| FBDF | 10/10 | 6.51e-11 | 5.71e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, recommended, reference, mass_matrix |
-| Rodas5P | 10/10 | 3.17e-11 | 5.2e-05 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, recommended, reference, mass_matrix |
-| Rosenbrock23 | 9/10 | 1.31e-06 | 5.25e-05 | order_2, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, reference, mass_matrix |
-| TRBDF2 | 10/10 | 2.11e-06 | 6.33e-05 | order_2, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, reference, mass_matrix |
-| KenCarp4 | 10/10 | 2.37e-09 | 6.88e-05 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
-| QNDF | 10/10 | 2.39e-09 | 5.57e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, mass_matrix |
-| Rodas4P | 10/10 | 6.34e-11 | 5.21e-05 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
-| KenCarp3 | 10/10 | 9.98e-09 | 5.21e-05 | order_3, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
-| KenCarp47 | 10/10 | 1.7e-09 | 7.22e-05 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
-| Kvaerno4 | 10/10 | 2.75e-10 | 6.72e-05 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, mass_matrix |
-| Kvaerno5 | 10/10 | 2.18e-10 | 6.99e-05 | order_5, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, mass_matrix |
-| NordsieckBDF | 10/10 | 2.57e-09 | 5.11e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, mass_matrix |
-| Rodas4 | 10/10 | 2.5e-11 | 5.53e-05 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
-| Rodas5 | 10/10 | 5.55e-11 | 5.41e-05 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
-| SDIRK2 | 7/10 | 1.08e-07 | 5.84e-05 | order_2, adaptive, implicit, ordinarydiffeq, sdirk, stiff, mass_matrix |
-| Rodas5P (Static) | 10/10 | 2.56e-11 | 0.000439 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock |
+| FBDF | 10/10 | 6.51e-11 | 6.59e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, recommended, reference, mass_matrix |
+| Rodas5P | 10/10 | 3.17e-11 | 5.18e-05 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, recommended, reference, mass_matrix |
+| Rosenbrock23 | 9/10 | 1.31e-06 | 5.11e-05 | order_2, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, reference, mass_matrix |
+| TRBDF2 | 10/10 | 2.11e-06 | 5.61e-05 | order_2, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, reference, mass_matrix |
+| KenCarp4 | 10/10 | 2.37e-09 | 7.07e-05 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
+| QNDF | 10/10 | 2.39e-09 | 5.6e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, mass_matrix |
+| Rodas4P | 10/10 | 6.34e-11 | 5.08e-05 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
+| KenCarp3 | 10/10 | 9.98e-09 | 4.93e-05 | order_3, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
+| KenCarp47 | 10/10 | 1.7e-09 | 6.94e-05 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
+| Kvaerno4 | 10/10 | 2.75e-10 | 6.63e-05 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, mass_matrix |
+| Kvaerno5 | 10/10 | 2.18e-10 | 6.66e-05 | order_5, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, mass_matrix |
+| NordsieckBDF | 10/10 | 2.57e-09 | 5.28e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, mass_matrix |
+| Rodas4 | 10/10 | 2.5e-11 | 5.51e-05 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
+| Rodas5 | 10/10 | 5.55e-11 | 5.1e-05 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
+| SDIRK2 | 7/10 | 1.08e-07 | 5.58e-05 | order_2, adaptive, implicit, ordinarydiffeq, sdirk, stiff, mass_matrix |
+| Rodas5P (Static) | 10/10 | 2.56e-11 | 0.000418 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock |
 
 ## Lane: `:dense_output` (`:L2`)
 
 | Algorithm | Usable points | Best error | Min time (s) | Tags |
 |:--|:--|--:|--:|:--|
-| FBDF | 10/10 | 1.31e-10 | 6.27e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, recommended, reference, mass_matrix |
-| Rodas5P | 10/10 | 8.41e-10 | 5.84e-05 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, recommended, reference, mass_matrix |
-| Rosenbrock23 | 9/10 | 6.01e-07 | 5.65e-05 | order_2, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, reference, mass_matrix |
-| TRBDF2 | 10/10 | 3.3e-06 | 5.99e-05 | order_2, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, reference, mass_matrix |
-| KenCarp4 | 10/10 | 0.000213 | 6.83e-05 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
-| QNDF | 10/10 | 3.76e-09 | 5.78e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, mass_matrix |
-| Rodas4P | 10/10 | 7.3e-10 | 5.6e-05 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
-| KenCarp3 | 10/10 | 7.94e-06 | 5.11e-05 | order_3, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
-| KenCarp47 | 10/10 | 0.000411 | 7.21e-05 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
-| Kvaerno4 | 10/10 | 2.17e-05 | 6.6e-05 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, mass_matrix |
-| Kvaerno5 | 10/10 | 0.00416 | 6.98e-05 | order_5, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, mass_matrix |
-| NordsieckBDF | 10/10 | 3.92e-09 | 5.23e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, mass_matrix |
-| Rodas4 | 10/10 | 6.75e-09 | 5.41e-05 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
-| Rodas5 | 10/10 | 2.98e-09 | 5.96e-05 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
-| SDIRK2 | 7/10 | 5.37e-08 | 6.33e-05 | order_2, adaptive, implicit, ordinarydiffeq, sdirk, stiff, mass_matrix |
-| Rodas5P (Static) | 10/10 | 8.86e-10 | 0.00041 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock |
+| FBDF | 10/10 | 1.31e-10 | 6.38e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, recommended, reference, mass_matrix |
+| Rodas5P | 10/10 | 8.41e-10 | 5.68e-05 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, recommended, reference, mass_matrix |
+| Rosenbrock23 | 9/10 | 6.01e-07 | 5.31e-05 | order_2, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, reference, mass_matrix |
+| TRBDF2 | 10/10 | 3.3e-06 | 6.39e-05 | order_2, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, reference, mass_matrix |
+| KenCarp4 | 10/10 | 0.000213 | 7.8e-05 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
+| QNDF | 10/10 | 3.76e-09 | 5.85e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, mass_matrix |
+| Rodas4P | 10/10 | 7.3e-10 | 5.29e-05 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
+| KenCarp3 | 10/10 | 7.94e-06 | 5.17e-05 | order_3, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
+| KenCarp47 | 10/10 | 0.000411 | 6.99e-05 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
+| Kvaerno4 | 10/10 | 2.17e-05 | 6.52e-05 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, mass_matrix |
+| Kvaerno5 | 10/10 | 0.00416 | 6.52e-05 | order_5, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, mass_matrix |
+| NordsieckBDF | 10/10 | 3.92e-09 | 5.41e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, mass_matrix |
+| Rodas4 | 10/10 | 6.75e-09 | 5.64e-05 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
+| Rodas5 | 10/10 | 2.98e-09 | 6.04e-05 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
+| SDIRK2 | 7/10 | 5.37e-08 | 6.03e-05 | order_2, adaptive, implicit, ordinarydiffeq, sdirk, stiff, mass_matrix |
+| Rodas5P (Static) | 10/10 | 8.86e-10 | 0.000411 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock |
 
 ## Failures and Timeouts
 
@@ -1365,22 +1365,23 @@ Package Information:
 Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/DAE/Project.toml`
   [165a45c3] DASKR v3.2.3
   [e993076c] DASSL v3.2.1
-  [f3b72e0c] DiffEqDevTools v3.13.0
-  [961ee093] ModelingToolkit v11.49.0
+⌃ [f3b72e0c] DiffEqDevTools v3.13.0
+⌃ [961ee093] ModelingToolkit v11.49.0
   [09606e27] ODEInterfaceDiffEq v5.5.1
-  [1dea7af3] OrdinaryDiffEq v7.8.3
+⌃ [1dea7af3] OrdinaryDiffEq v7.8.3
 ⌃ [6ad6398a] OrdinaryDiffEqBDF v2.6.2
   [5960d6e9] OrdinaryDiffEqFIRK v2.10.1
-  [43230ef6] OrdinaryDiffEqRosenbrock v2.9.3
-  [2d112036] OrdinaryDiffEqSDIRK v2.11.1
+⌃ [43230ef6] OrdinaryDiffEqRosenbrock v2.9.3
+⌃ [2d112036] OrdinaryDiffEqSDIRK v2.11.1
+  [0a65194f] PETScDiffEq v0.16.4
   [91a5bcdd] Plots v1.41.11
-  [731186ca] RecursiveArrayTools v4.7.0
+⌃ [731186ca] RecursiveArrayTools v4.7.0
   [31c91b34] SciMLBenchmarks v0.2.3
   [a6db7da4] SciMLLogging v2.1.1
   [90137ffa] StaticArrays v1.9.26
   [10745b16] Statistics v1.11.5
-  [c3572dad] Sundials v6.12.0
-  [2efcf032] SymbolicIndexingInterface v0.3.58
+⌃ [c3572dad] Sundials v6.12.0
+⌃ [2efcf032] SymbolicIndexingInterface v0.3.58
 ⌃ [0c5d862f] Symbolics v7.53.6
 Info Packages marked with ⌃ have new versions available and may be upgradable.
 ```
@@ -1405,7 +1406,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [caf10ac8] BipartiteGraphs v0.1.16
   [62783981] BitTwiddlingConvenienceFunctions v0.1.6
   [8e7c35d0] BlockArrays v1.11.0
-  [70df07ce] BracketingNonlinearSolve v1.15.1
+⌃ [70df07ce] BracketingNonlinearSolve v1.15.1
   [fa961155] CEnum v1.0.0
   [2a0fbf3d] CPUSummary v0.2.7
   [fb6a15b2] CloseOpenIntervals v0.1.13
@@ -1420,7 +1421,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [34da2185] Compat v4.18.1
   [b152e2b5] CompositeTypes v0.1.4
   [a33af91c] CompositionsBase v0.1.2
-  [2569d6c7] ConcreteStructs v0.2.9
+⌃ [2569d6c7] ConcreteStructs v0.2.9
   [187b0558] ConstructionBase v1.6.1
   [d38c429a] Contour v0.6.3
   [adafc99b] CpuId v0.3.3
@@ -1434,7 +1435,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [8bb1440f] DelimitedFiles v1.9.1
   [2b5f629d] DiffEqBase v7.23.3
   [459566f4] DiffEqCallbacks v4.20.1
-  [f3b72e0c] DiffEqDevTools v3.13.0
+⌃ [f3b72e0c] DiffEqDevTools v3.13.0
   [77a26b50] DiffEqNoiseProcess v5.36.7
   [163ba53b] DiffResults v1.1.0
   [b552c78f] DiffRules v1.18.1
@@ -1444,7 +1445,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [5b8099bc] DomainSets v0.8.3
   [7c1d4256] DynamicPolynomials v0.7.1
   [4e289a0a] EnumX v1.0.7
-  [f151be2c] EnzymeCore v0.8.30
+⌃ [f151be2c] EnzymeCore v0.8.30
   [e2ba6199] ExprTools v0.1.11
   [21656369] ExpressionExplorer v1.1.6
   [55351af7] ExproniconLite v0.10.16
@@ -1484,23 +1485,26 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌅ [682c06a0] JSON v0.21.4
   [ae98c720] Jieko v0.2.1
   [ccbc3e58] JumpProcesses v10.3.0
-  [ba0b0d4f] Krylov v0.10.13
+⌃ [ba0b0d4f] Krylov v0.10.13
 ⌃ [2faa5264] LHLFactorization v2.5.1
   [b964fa9f] LaTeXStrings v1.4.1
 ⌅ [23fbe1c1] Latexify v0.16.18
   [10f19ff3] LayoutPointers v0.1.17
   [21706172] LazyJLLWrappers v1.2.7
-  [87fe0de2] LineSearch v0.1.22
+⌃ [87fe0de2] LineSearch v0.1.22
 ⌃ [7ed4a6bd] LinearSolve v5.23.0
   [2ab3a3ac] LogExpFunctions v1.0.6
   [e6f89c97] LoggingExtras v1.3.0
+  [da04e1cc] MPI v0.20.29
+  [3da0fdf6] MPIPreferences v0.1.12
   [1914dd2f] MacroTools v0.5.17
   [d125e4d3] ManualMemory v0.1.8
+  [299715c1] MarchingCubes v0.1.11
   [a3da1e36] MatchMaker v1.3.3
   [bb5d69b7] MaybeInplace v0.1.9
   [442fdcdd] Measures v0.3.3
   [e1d29d7a] Missings v1.2.1
-  [961ee093] ModelingToolkit v11.49.0
+⌃ [961ee093] ModelingToolkit v11.49.0
 ⌃ [7771a370] ModelingToolkitBase v1.85.2
   [6bb917b9] ModelingToolkitTearing v1.20.10
   [2e0e35c7] Moshi v0.3.13
@@ -1509,29 +1513,32 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [ffc61752] Mustache v1.1.0
   [d8a4904e] MutableArithmetics v1.9.5
   [77ba4419] NaNMath v1.2.0
-  [8913a72c] NonlinearSolve v4.34.0
-  [be0214bd] NonlinearSolveBase v2.58.2
-  [5959db7a] NonlinearSolveFirstOrder v2.11.2
+⌃ [8913a72c] NonlinearSolve v4.34.0
+⌃ [be0214bd] NonlinearSolveBase v2.58.2
+⌃ [5959db7a] NonlinearSolveFirstOrder v2.11.2
   [9a2c21bd] NonlinearSolveQuasiNewton v1.17.2
   [26075421] NonlinearSolveSpectralMethods v1.9.1
   [54ca160b] ODEInterface v0.5.2
   [09606e27] ODEInterfaceDiffEq v5.5.1
   [6fe1bfb0] OffsetArrays v1.18.0
   [bac558e1] OrderedCollections v2.0.3
-  [1dea7af3] OrdinaryDiffEq v7.8.3
+⌃ [1dea7af3] OrdinaryDiffEq v7.8.3
 ⌃ [6ad6398a] OrdinaryDiffEqBDF v2.6.2
-  [bbf590c4] OrdinaryDiffEqCore v4.23.1
-  [50262376] OrdinaryDiffEqDefault v2.6.3
-  [4302a76b] OrdinaryDiffEqDifferentiation v3.16.2
+⌃ [bbf590c4] OrdinaryDiffEqCore v4.23.1
+⌃ [50262376] OrdinaryDiffEqDefault v2.6.3
+⌃ [4302a76b] OrdinaryDiffEqDifferentiation v3.16.2
   [5960d6e9] OrdinaryDiffEqFIRK v2.10.1
-  [127b3ac7] OrdinaryDiffEqNonlinearSolve v2.13.0
-  [43230ef6] OrdinaryDiffEqRosenbrock v2.9.3
+⌃ [127b3ac7] OrdinaryDiffEqNonlinearSolve v2.13.0
+⌃ [43230ef6] OrdinaryDiffEqRosenbrock v2.9.3
   [b4bd8bb3] OrdinaryDiffEqRosenbrockTableaus v2.4.2
-  [2d112036] OrdinaryDiffEqSDIRK v2.11.1
+⌃ [2d112036] OrdinaryDiffEqSDIRK v2.11.1
   [b1df2697] OrdinaryDiffEqTsit5 v2.2.1
-  [79d7bb75] OrdinaryDiffEqVerner v2.5.3
+⌃ [79d7bb75] OrdinaryDiffEqVerner v2.5.3
   [90014a1f] PDMats v0.11.41
+⌅ [ace2c81b] PETSc v0.4.14
+  [0a65194f] PETScDiffEq v0.16.4
 ⌅ [69de0a69] Parsers v2.8.11
+  [eebad327] PkgVersion v0.3.4
   [ccf2f8ad] PlotThemes v3.3.0
   [995b91a9] PlotUtils v1.5.1
   [91a5bcdd] Plots v1.41.11
@@ -1552,23 +1559,23 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [795d4caa] ReadOnlyDicts v1.0.1
   [3cdcf5f2] RecipesBase v1.4.0
   [01d81517] RecipesPipeline v0.6.12
-  [731186ca] RecursiveArrayTools v4.7.0
+⌃ [731186ca] RecursiveArrayTools v4.7.0
   [189a3867] Reexport v1.2.2
   [05181044] RelocatableFolders v1.0.1
   [ae029012] Requires v1.3.1
   [ae5879a3] ResettableStacks v1.4.1
   [9fe22ead] RespecializeParams v1.3.1
   [79098fc4] Rmath v0.9.0
-  [47965b36] RootedTrees v2.27.1
+⌃ [47965b36] RootedTrees v2.27.1
   [f2b01f46] Roots v3.0.18
   [7e49a35a] RuntimeGeneratedFunctions v0.5.28
 ⌃ [9dfe8606] SCCNonlinearSolve v1.17.0
   [94e857df] SIMDTypes v0.1.0
-  [0bca4576] SciMLBase v3.63.1
+⌃ [0bca4576] SciMLBase v3.63.1
   [31c91b34] SciMLBenchmarks v0.2.3
   [19f34311] SciMLJacobianOperators v0.1.21
   [a6db7da4] SciMLLogging v2.1.1
-  [c0aeaf25] SciMLOperators v1.30.7
+⌃ [c0aeaf25] SciMLOperators v1.30.7
   [431bcebd] SciMLPublic v1.3.1
   [53ae85a6] SciMLStructures v1.10.7
   [7e506255] ScopedValues v1.6.2
@@ -1576,7 +1583,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [91c51154] SentinelArrays v1.4.11
   [efcf1570] Setfield v1.2.0
   [992d4aef] Showoff v1.1.1
-  [727e6d20] SimpleNonlinearSolve v2.15.1
+⌃ [727e6d20] SimpleNonlinearSolve v2.15.1
   [699a6c99] SimpleTraits v0.9.6
   [ed01d8cd] Sobol v1.5.0
   [a2af1166] SortingAlgorithms v1.2.3
@@ -1598,10 +1605,10 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [69024149] StringEncodings v0.3.7
   [892a3eda] StringManipulation v0.6.1
   [09ab397b] StructArrays v0.7.5
-  [c3572dad] Sundials v6.12.0
-  [2efcf032] SymbolicIndexingInterface v0.3.58
-  [19f23fe9] SymbolicLimits v1.3.3
-  [d1185830] SymbolicUtils v4.58.1
+⌃ [c3572dad] Sundials v6.12.0
+⌃ [2efcf032] SymbolicIndexingInterface v0.3.58
+⌃ [19f23fe9] SymbolicLimits v1.3.3
+⌃ [d1185830] SymbolicUtils v4.58.1
 ⌃ [0c5d862f] Symbolics v7.53.6
   [3783bdb8] TableTraits v1.0.1
   [bd369af6] Tables v1.14.0
@@ -1613,6 +1620,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [781d530d] TruncatedStacktraces v1.4.0
   [3a884ed6] UnPack v1.0.2
   [1cfade01] UnicodeFun v0.4.1
+  [b8865327] UnicodePlots v3.9.0
   [41fe7b60] Unzip v0.2.0
   [d30d5f5c] WeakCacheSets v0.1.1
   [44d3d7a6] Weave v0.10.12
@@ -1633,8 +1641,13 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [61579ee1] Ghostscript_jll v10.8.0+0
   [7746bdde] Glib_jll v2.90.3+0
   [3b182d85] Graphite2_jll v1.3.16+0
+⌃ [0234f1f7] HDF5_jll v2.3.0+0
+⌅ [5bee2580] HYPRE64_jll v3.1.0+3
+⌅ [0a602bbd] HYPRE_jll v3.1.2+0
   [2e76f6c2] HarfBuzz_jll v100.15002.0+0
+  [e33a78d0] Hwloc_jll v2.16.0+0
   [1d5cc7b8] IntelOpenMP_jll v2025.2.0+0
+  [83cbd138] Jansson_jll v2.14.1+0
   [aacddb02] JpegTurbo_jll v3.2.2
   [c1c5ebd0] LAME_jll v4.1.0
   [88015f11] LERC_jll v4.3.1
@@ -1645,11 +1658,22 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [4b2f31a3] Libmount_jll v2.42.4+0
   [89763e89] Libtiff_jll v4.7.3+0
   [38a345b3] Libuuid_jll v2.42.4+0
+  [d00139f3] METIS_jll v5.1.4+1
   [856f044c] MKL_jll v2025.2.0+0
+  [b5ada748] MPIABI_jll v1.0.2+0
+  [7cb0a576] MPICH_jll v5.0.4+0
+  [f1f71cc9] MPItrampoline_jll v5.5.7+0
+  [ca64183c] MUMPS_jll v5.9.6+0
+  [9237b28f] MicrosoftMPI_jll v10.1.5+0
   [c771fb93] ODEInterface_jll v0.0.2+2
   [e7412a2a] Ogg_jll v1.3.6+0
+  [656ef2d0] OpenBLAS32_jll v0.3.34+2
+  [fe0851c0] OpenMPI_jll v5.0.14+0
   [efe28fd5] OpenSpecFun_jll v0.5.6+0
   [91d4177d] Opus_jll v1.6.1+0
+  [6b5a15aa] P4est_jll v2.8.10+0
+  [b247a4be] PARMETIS_jll v4.0.9+0
+  [8fa3689e] PETSc_jll v3.25.8+0
   [36c8627f] Pango_jll v1.58.3+0
   [30392449] Pixman_jll v0.46.4+0
   [c0090381] Qt6Base_jll v6.10.2+2
@@ -1658,9 +1682,15 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [6de9746b] Qt6Svg_jll v6.10.2+0
   [e99dba38] Qt6Wayland_jll v6.10.2+1
   [f50d1b31] Rmath_jll v0.5.2+0
+  [aabda75e] SCALAPACK32_jll v2.2.302+0
+  [a8d0f55d] SCOTCH_jll v7.0.11+0
   [fb77eaff] Sundials_jll v7.9.0+0
+  [9a1356b0] SuperLU_DIST_jll v9.3.2+0
+  [b47fdcd6] TetGen_jll v1.6.3+0
+  [5639c1d2] Triangle_jll v1.6.3+2
   [a44049a8] Vulkan_Loader_jll v1.3.243+0
   [a2964d1f] Wayland_jll v1.24.0+0
+  [02c8fc9c] XML2_jll v2.15.7
   [ffd25f8a] XZ_jll v5.8.5+0
   [f67eecfb] Xorg_libICE_jll v1.1.2+0
   [c834827a] Xorg_libSM_jll v1.2.6+0
@@ -1687,8 +1717,19 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [33bec58e] Xorg_xkeyboard_config_jll v2.48.0+0
   [c5fb5394] Xorg_xtrans_jll v1.6.0+0
   [3161d3a3] Zstd_jll v1.6.0+1
+  [2b3700d1] aws_c_auth_jll v1.0.1+0
+  [70f11efc] aws_c_cal_jll v1.0.0+0
+  [73048d1d] aws_c_common_jll v1.0.3+1
+  [73a04cd5] aws_c_compression_jll v1.0.0+1
+⌅ [3254fc65] aws_c_http_jll v1.0.0+0
+⌅ [13c41daa] aws_c_io_jll v1.0.0+0
+  [bd1f34fb] aws_c_s3_jll v1.3.1+0
+  [1282aa60] aws_c_sdkutils_jll v1.0.0+0
+  [b2a88e68] aws_checksums_jll v1.0.1+1
+  [c4b69c83] dlfcn_win32_jll v1.4.3
   [35ca27e7] eudev_jll v3.2.14+0
 ⌅ [214eeab7] fzf_jll v0.61.1+0
+  [477f73a3] libaec_jll v1.1.8+0
   [a4ae2306] libaom_jll v3.15.3+0
   [0ac62f75] libass_jll v0.17.5+0
   [1183f4f0] libdecor_jll v0.2.2+0
@@ -1700,8 +1741,10 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [9a156e7d] libva_jll v2.24.1+0
   [f27f6e37] libvorbis_jll v1.3.8+0
   [3205ef68] mpg123_jll v1.34.0
+  [9aeb927a] mpif_jll v1.0.1+0
   [009596ad] mtdev_jll v1.1.7+0
   [1317d2d5] oneTBB_jll v2023.1.0+0
+  [cddc5d3d] s2n_tls_jll v1.7.12+0
   [1270edf5] x264_jll v10165.0.0+0
   [dfaa095f] x265_jll v4.2.0+0
   [d8fb68d0] xkbcommon_jll v1.13.0+0
