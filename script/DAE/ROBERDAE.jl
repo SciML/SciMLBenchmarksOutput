@@ -2,7 +2,7 @@
 using OrdinaryDiffEq, DiffEqDevTools, Sundials, ModelingToolkit, ODEInterfaceDiffEq,
       Plots, DASSL, DASKR, SciMLLogging
 using OrdinaryDiffEqBDF, OrdinaryDiffEqFIRK, OrdinaryDiffEqRosenbrock, OrdinaryDiffEqSDIRK
-using LinearAlgebra
+using LinearAlgebra, PETScDiffEq
 using ModelingToolkit: t_nounits as t, D_nounits as D
 
 @variables y₁(t)=1.0 y₂(t)=0.0 y₃(t)=0.0
@@ -74,6 +74,40 @@ end
 
 
 Base.Text(report_summary_markdown(report; error_floor = 1e-13))
+
+
+petsc_probs = [daeprob, mmprob]
+petsc_refs = [ref_sol, mm_refsol]
+petsc_abstols = 1.0 ./ 10.0 .^ (6:8)
+petsc_reltols = 1.0 ./ 10.0 .^ (2:4)
+petsc_setups = [Dict(:prob_choice => 1, :alg=>TSDAE("bdf"; order = 5)),
+    Dict(:prob_choice => 1, :alg=>DFBDF()),
+    Dict(:prob_choice => 1, :alg=>IDA()),
+    Dict(:prob_choice => 2, :alg=>TSImplicit("bdf"; order = 5)),
+    Dict(:prob_choice => 2, :alg=>FBDF()),
+    Dict(:prob_choice => 2, :alg=>TSRosW("ra34pw2")),
+    Dict(:prob_choice => 2, :alg=>ROS34PW2()),
+    Dict(:prob_choice => 2, :alg=>Rodas5P())
+]
+wp = WorkPrecisionSet(petsc_probs, petsc_abstols, petsc_reltols, petsc_setups;
+    save_everystep = false, appxsol = petsc_refs, maxiters = Int(1e5), numruns = 10)
+plot(wp)
+
+
+for (name, alg, prob) in [("TSDAE", TSDAE("bdf"; order = 5), daeprob), ("DFBDF", DFBDF(), daeprob),
+        ("TSRosW", TSRosW("ra34pw2"), mmprob), ("ROS34PW2", ROS34PW2(), mmprob)]
+    short = remake(prob, tspan = (0.0, 1e-6))
+    local sol = solve(short, alg, save_everystep = false)
+    tmin = minimum(@elapsed(solve(short, alg, save_everystep = false)) for _ in 1:100)
+    println(rpad(name, 10), round(1e6 * tmin, sigdigits = 3), " µs, ", sol.stats.naccept, " steps")
+end
+
+
+petsc_abstols_hi = 1.0 ./ 10.0 .^ (7:12)
+petsc_reltols_hi = 1.0 ./ 10.0 .^ (4:9)
+wp = WorkPrecisionSet(petsc_probs, petsc_abstols_hi, petsc_reltols_hi, petsc_setups;
+    save_everystep = false, appxsol = petsc_refs, maxiters = Int(1e5), numruns = 10)
+plot(wp)
 
 
 using SciMLBenchmarks
