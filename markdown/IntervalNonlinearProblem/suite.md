@@ -64,7 +64,7 @@ uspan = (0.0, 2.0)
 ```
 
 ```
-121.971 ms (0 allocations: 0 bytes)
+101.128 ms (0 allocations: 0 bytes)
 ```
 
 
@@ -125,35 +125,35 @@ end
 
 ```
 Benchmark of BracketingNonlinearSolve.Alefeld:
-  77.069 ms (0 allocations: 0 bytes)
-Mean absolute error: 8.182679480589277e-15
+  18.345 ms (0 allocations: 0 bytes)
+Mean absolute error: 8.202528811101855e-15
 
 Benchmark of BracketingNonlinearSolve.Bisection:
-  62.135 ms (0 allocations: 0 bytes)
+  56.393 ms (0 allocations: 0 bytes)
 Mean absolute error: 1.3280442898291502e-13
 
 Benchmark of BracketingNonlinearSolve.Brent:
-  19.778 ms (0 allocations: 0 bytes)
+  22.128 ms (0 allocations: 0 bytes)
 Mean absolute error: 1.4358601046743815e-14
 
 Benchmark of BracketingNonlinearSolve.Falsi:
-  61.311 ms (0 allocations: 0 bytes)
-Mean absolute error: 2.2704001668921334e-12
+  83.273 ms (0 allocations: 0 bytes)
+Mean absolute error: 2.1814867353932614e-12
 
 Benchmark of BracketingNonlinearSolve.ITP:
-  23.602 ms (0 allocations: 0 bytes)
+  22.430 ms (0 allocations: 0 bytes)
 Mean absolute error: 1.6533434955381716e-16
 
 Benchmark of BracketingNonlinearSolve.Muller:
-  14.017 ms (0 allocations: 0 bytes)
+  11.007 ms (0 allocations: 0 bytes)
 Mean absolute error: 2.0138978308733098e-14
 
 Benchmark of BracketingNonlinearSolve.Ridder:
-  19.791 ms (0 allocations: 0 bytes)
-Mean absolute error: 8.267108511975618e-15
+  15.443 ms (0 allocations: 0 bytes)
+Mean absolute error: 7.52994972689873e-17
 
 Benchmark of BracketingNonlinearSolve.ModAB:
-  15.631 ms (0 allocations: 0 bytes)
+  13.996 ms (0 allocations: 0 bytes)
 Mean absolute error: 4.557814981551514e-17
 ```
 
@@ -198,7 +198,7 @@ println("Mean absolute error: $(mean(abs.(g.(out))))")
 ```
 
 ```
-83.824 ms (0 allocations: 0 bytes)
+73.574 ms (0 allocations: 0 bytes)
 Mean absolute error: 1.1832913578315177e-30
 ```
 
@@ -231,35 +231,35 @@ end
 
 ```
 Benchmark of BracketingNonlinearSolve.Alefeld:
-  114.671 ms (0 allocations: 0 bytes)
+  29.267 ms (0 allocations: 0 bytes)
 Mean absolute error: 5.9164567891575885e-30
 
 Benchmark of BracketingNonlinearSolve.Bisection:
-  27.431 ms (0 allocations: 0 bytes)
+  18.983 ms (0 allocations: 0 bytes)
 Mean absolute error: 3.4512664603419266e-29
 
 Benchmark of BracketingNonlinearSolve.Brent:
-  37.854 ms (0 allocations: 0 bytes)
+  44.109 ms (0 allocations: 0 bytes)
 Mean absolute error: 1.1832913578315177e-30
 
 Benchmark of BracketingNonlinearSolve.Falsi:
-  30.111 ms (0 allocations: 0 bytes)
+  28.034 ms (0 allocations: 0 bytes)
 Mean absolute error: 3.4512664603419266e-29
 
 Benchmark of BracketingNonlinearSolve.ITP:
-  63.909 ms (0 allocations: 0 bytes)
+  64.894 ms (0 allocations: 0 bytes)
 Mean absolute error: 1.1832913578315177e-30
 
 Benchmark of BracketingNonlinearSolve.Muller:
-  3.126 ms (0 allocations: 0 bytes)
-Mean absolute error: 9.999998071250149e-16
+  1.936 ms (0 allocations: 0 bytes)
+Mean absolute error: 9.99999807125016e-16
 
 Benchmark of BracketingNonlinearSolve.Ridder:
-  42.096 ms (0 allocations: 0 bytes)
-Mean absolute error: 1.1832913578315177e-30
+  22.182 ms (0 allocations: 0 bytes)
+Mean absolute error: 5.9164567891575885e-30
 
 Benchmark of BracketingNonlinearSolve.ModAB:
-  17.426 ms (0 allocations: 0 bytes)
+  14.220 ms (0 allocations: 0 bytes)
 Mean absolute error: 1.1832913578315177e-30
 ```
 
@@ -441,130 +441,130 @@ end
 === Testing: Wilkinson-like polynomial ===
 Interval: (0.5, 5.5)
 Parameter: 0.05
-Roots.jl: 6.35 ms, Error: 1.87e-15
-Alefeld (BNS): 5.83 ms, Error: 7.79e-15
-Bisection (BNS): 1.85 ms, Error: 4.53e-12
-Brent (BNS): 1.95 ms, Error: 1.12e-14
-Falsi (BNS): 25.33 ms, Error: 2.79e-13
-ITP (BNS): 2.35 ms, Error: 1.22e-15
-Ridder (BNS): 2.61 ms, Error: 6.59e-16
-ModAB (BNS): 1.66 ms, Error: 1.22e-15
-Bisection (SNS): 1.95 ms, Error: 4.53e-12
-Brent (SNS): 2.02 ms, Error: 1.12e-14
-Falsi (SNS): 26.03 ms, Error: 2.79e-13
-Ridders (SNS): 3.21 ms, Error: 6.59e-16
+Roots.jl: 5.74 ms, Error: 1.87e-15
+Alefeld (BNS): 3.23 ms, Error: 1.37e-14
+Bisection (BNS): 1.34 ms, Error: 4.53e-12
+Brent (BNS): 1.9 ms, Error: 1.12e-14
+Falsi (BNS): 32.32 ms, Error: 5.13e-12
+ITP (BNS): 1.97 ms, Error: 1.22e-15
+Ridder (BNS): 1.99 ms, Error: 1.98e-15
+ModAB (BNS): 1.24 ms, Error: 1.22e-15
+Bisection (SNS): 1.34 ms, Error: 4.53e-12
+Brent (SNS): 1.93 ms, Error: 1.12e-14
+Falsi (SNS): 32.35 ms, Error: 5.13e-12
+Ridders (SNS): 1.98 ms, Error: 1.98e-15
 
 === Testing: sin(x) - 0.5x ===
 Interval: (-10.0, 10.0)
 Parameter: 0.3
-Roots.jl: 10.35 ms, Error: 5.55e-17
-Alefeld (BNS): 13.1 ms, Error: 5.55e-17
-Bisection (BNS): 4.77 ms, Error: 1.09e-13
-Brent (BNS): 4.25 ms, Error: 1.74e-14
-Falsi (BNS): 8.42 ms, Error: 9.63e-14
-ITP (BNS): 3.65 ms, Error: 5.55e-17
-Ridder (BNS): 3.28 ms, Error: 9.44e-16
-ModAB (BNS): 2.47 ms, Error: 5.55e-17
-Bisection (SNS): 3.83 ms, Error: 1.09e-13
-Brent (SNS): 3.15 ms, Error: 1.74e-14
-Falsi (SNS): 8.42 ms, Error: 9.63e-14
-Ridders (SNS): 3.15 ms, Error: 9.44e-16
+Roots.jl: 8.05 ms, Error: 5.55e-17
+Alefeld (BNS): 10.53 ms, Error: 4.24e-13
+Bisection (BNS): 2.55 ms, Error: 1.09e-13
+Brent (BNS): 3.17 ms, Error: 1.74e-14
+Falsi (BNS): 8.64 ms, Error: 9.63e-14
+ITP (BNS): 3.26 ms, Error: 5.55e-17
+Ridder (BNS): 2.35 ms, Error: 5.55e-17
+ModAB (BNS): 1.89 ms, Error: 5.55e-17
+Bisection (SNS): 2.56 ms, Error: 1.09e-13
+Brent (SNS): 3.16 ms, Error: 1.74e-14
+Falsi (SNS): 8.54 ms, Error: 9.63e-14
+Ridders (SNS): 2.32 ms, Error: 5.55e-17
 
 === Testing: exp(x) - 1 - x - x²/2 ===
 Interval: (-2.0, 2.0)
 Parameter: 0.005
-Roots.jl: 9.83 ms, Error: 5.12e-17
-Alefeld (BNS): 18.19 ms, Error: 7.89e-17
-Bisection (BNS): 3.46 ms, Error: 9.59e-15
-Brent (BNS): 4.58 ms, Error: 1.82e-17
-Falsi (BNS): 333.26 ms, Error: 2.98e-13
-ITP (BNS): 3.88 ms, Error: 3.21e-17
-Ridder (BNS): 3.66 ms, Error: 6.68e-17
-ModAB (BNS): 2.84 ms, Error: 1.01e-16
-Bisection (SNS): 3.47 ms, Error: 9.59e-15
-Brent (SNS): 4.68 ms, Error: 1.82e-17
-Falsi (SNS): 334.37 ms, Error: 2.98e-13
-Ridders (SNS): 3.66 ms, Error: 6.68e-17
+Roots.jl: 7.72 ms, Error: 5.12e-17
+Alefeld (BNS): 4.01 ms, Error: 1.28e-16
+Bisection (BNS): 2.35 ms, Error: 9.59e-15
+Brent (BNS): 4.73 ms, Error: 1.82e-17
+Falsi (BNS): 426.79 ms, Error: 7.59e-15
+ITP (BNS): 3.53 ms, Error: 3.21e-17
+Ridder (BNS): 2.58 ms, Error: 1.01e-16
+ModAB (BNS): 2.25 ms, Error: 1.01e-16
+Bisection (SNS): 2.33 ms, Error: 9.59e-15
+Brent (SNS): 4.77 ms, Error: 1.82e-17
+Falsi (SNS): 427.02 ms, Error: 7.59e-15
+Ridders (SNS): 2.54 ms, Error: 1.01e-16
 
 === Testing: 1/(x-0.5) - 2 ===
 Interval: (0.6, 2.0)
 Parameter: 0.05
-Roots.jl: 6.13 ms, Error: 2.64e-16
-Alefeld (BNS): 3.6 ms, Error: 6.25e-16
-Bisection (BNS): 1.72 ms, Error: 2.4e-13
-Brent (BNS): 2.89 ms, Error: 2.64e-16
-Falsi (BNS): 48.81 ms, Error: 4.65e-13
-ITP (BNS): 3.3 ms, Error: 2.64e-16
-Ridder (BNS): 2.05 ms, Error: 2.64e-16
-ModAB (BNS): 1.5 ms, Error: 2.64e-16
-Bisection (SNS): 1.65 ms, Error: 2.4e-13
-Brent (SNS): 2.93 ms, Error: 2.64e-16
-Falsi (SNS): 48.86 ms, Error: 4.65e-13
-Ridders (SNS): 2.0 ms, Error: 2.64e-16
+Roots.jl: 5.86 ms, Error: 2.64e-16
+Alefeld (BNS): 2.49 ms, Error: 6.25e-16
+Bisection (BNS): 1.29 ms, Error: 2.4e-13
+Brent (BNS): 2.81 ms, Error: 2.64e-16
+Falsi (BNS): 65.7 ms, Error: 4.65e-13
+ITP (BNS): 2.88 ms, Error: 2.64e-16
+Ridder (BNS): 1.41 ms, Error: 7.08e-16
+ModAB (BNS): 1.08 ms, Error: 2.64e-16
+Bisection (SNS): 1.25 ms, Error: 2.4e-13
+Brent (SNS): 2.82 ms, Error: 2.64e-16
+Falsi (SNS): 65.68 ms, Error: 4.65e-13
+Ridders (SNS): 6.1 ms, Error: 7.08e-16
 
 === Testing: log(x) - x + 2 ===
 Interval: (0.1, 3.0)
 Parameter: 0.05
-Roots.jl: 9.57 ms, Error: 4.16e-17
-Alefeld (BNS): 12.77 ms, Error: 4.16e-17
-Bisection (BNS): 4.76 ms, Error: 6.88e-13
-Brent (BNS): 3.9 ms, Error: 4.16e-17
-Falsi (BNS): 15.88 ms, Error: 1.01e-12
-ITP (BNS): 4.63 ms, Error: 4.16e-17
-Ridder (BNS): 3.96 ms, Error: 2.7e-14
-ModAB (BNS): 2.97 ms, Error: 4.16e-17
-Bisection (SNS): 4.79 ms, Error: 6.88e-13
-Brent (SNS): 3.87 ms, Error: 4.16e-17
-Falsi (SNS): 15.75 ms, Error: 1.01e-12
-Ridders (SNS): 3.85 ms, Error: 2.7e-14
+Roots.jl: 6.72 ms, Error: 4.16e-17
+Alefeld (BNS): 2.64 ms, Error: 4.16e-17
+Bisection (BNS): 2.65 ms, Error: 6.88e-13
+Brent (BNS): 3.8 ms, Error: 4.16e-17
+Falsi (BNS): 16.69 ms, Error: 1.01e-12
+ITP (BNS): 3.91 ms, Error: 4.16e-17
+Ridder (BNS): 1.9 ms, Error: 4.16e-17
+ModAB (BNS): 2.22 ms, Error: 4.16e-17
+Bisection (SNS): 2.61 ms, Error: 6.88e-13
+Brent (SNS): 3.77 ms, Error: 4.16e-17
+Falsi (SNS): 16.57 ms, Error: 1.01e-12
+Ridders (SNS): 1.9 ms, Error: 4.16e-17
 
 === Testing: sin(20x) + sin(x) + x ===
 Interval: (-5.0, 5.0)
 Parameter: 2.0
-Roots.jl: 12.98 ms, Error: 4.44e-16
-Alefeld (BNS): 39.95 ms, Error: 8.88e-16
-Bisection (BNS): 6.29 ms, Error: 1.73e-12
-Brent (BNS): 4.94 ms, Error: 2.66e-15
-Falsi (BNS): 11.83 ms, Error: 2.43e-13
-ITP (BNS): 4.5 ms, Error: 2.66e-15
-Ridder (BNS): 8.7 ms, Error: 3.11e-15
-ModAB (BNS): 3.92 ms, Error: 0.0
-Bisection (SNS): 6.37 ms, Error: 1.73e-12
-Brent (SNS): 4.96 ms, Error: 2.66e-15
-Falsi (SNS): 12.2 ms, Error: 2.43e-13
-Ridders (SNS): 8.66 ms, Error: 3.11e-15
+Roots.jl: 9.57 ms, Error: 4.44e-16
+Alefeld (BNS): 4.58 ms, Error: 8.88e-16
+Bisection (BNS): 4.42 ms, Error: 1.73e-12
+Brent (BNS): 5.25 ms, Error: 2.66e-15
+Falsi (BNS): 17.45 ms, Error: 2.61e-12
+ITP (BNS): 4.07 ms, Error: 2.66e-15
+Ridder (BNS): 3.92 ms, Error: 3.11e-15
+ModAB (BNS): 3.44 ms, Error: 0.0
+Bisection (SNS): 4.74 ms, Error: 1.73e-12
+Brent (SNS): 5.24 ms, Error: 2.66e-15
+Falsi (SNS): 23.03 ms, Error: 2.61e-12
+Ridders (SNS): 3.9 ms, Error: 3.11e-15
 
 === Testing: x³ - 2x² + x ===
 Interval: (-1.0, 2.0)
 Parameter: 0.025
-Roots.jl: 6.82 ms, Error: 0.0
-Alefeld (BNS): 4.18 ms, Error: 9.02e-17
-Bisection (BNS): 1.68 ms, Error: 1.88e-14
-Brent (BNS): 3.14 ms, Error: 3.12e-16
-Falsi (BNS): 54.18 ms, Error: 2.98e-13
-ITP (BNS): 2.67 ms, Error: 3.47e-18
-Ridder (BNS): 2.01 ms, Error: 0.0
-ModAB (BNS): 1.53 ms, Error: 0.0
-Bisection (SNS): 1.61 ms, Error: 1.88e-14
-Brent (SNS): 3.21 ms, Error: 3.12e-16
-Falsi (SNS): 53.82 ms, Error: 2.98e-13
-Ridders (SNS): 2.0 ms, Error: 0.0
+Roots.jl: 6.36 ms, Error: 0.0
+Alefeld (BNS): 2.13 ms, Error: 1.32e-16
+Bisection (BNS): 1.24 ms, Error: 1.88e-14
+Brent (BNS): 3.3 ms, Error: 3.12e-16
+Falsi (BNS): 69.63 ms, Error: 6.36e-14
+ITP (BNS): 2.37 ms, Error: 3.47e-18
+Ridder (BNS): 1.48 ms, Error: 3.47e-18
+ModAB (BNS): 1.13 ms, Error: 0.0
+Bisection (SNS): 1.26 ms, Error: 1.88e-14
+Brent (SNS): 3.29 ms, Error: 3.12e-16
+Falsi (SNS): 74.65 ms, Error: 6.36e-14
+Ridders (SNS): 1.43 ms, Error: 3.47e-18
 
 === Testing: x·sin(1/x) - 0.1 ===
 Interval: (0.01, 1.0)
 Parameter: 0.01
-Roots.jl: 9.8 ms, Error: 8.67e-18
-Alefeld (BNS): 17.51 ms, Error: 8.67e-18
-Bisection (BNS): 4.15 ms, Error: 3.57e-13
-Brent (BNS): 3.83 ms, Error: 1.61e-16
-Falsi (BNS): 8.71 ms, Error: 5.3e-13
-ITP (BNS): 3.69 ms, Error: 8.67e-18
-Ridder (BNS): 2.82 ms, Error: 2.86e-16
-ModAB (BNS): 3.35 ms, Error: 6.42e-17
-Bisection (SNS): 4.11 ms, Error: 3.57e-13
-Brent (SNS): 3.81 ms, Error: 1.61e-16
-Falsi (SNS): 8.6 ms, Error: 5.3e-13
-Ridders (SNS): 2.81 ms, Error: 2.86e-16
+Roots.jl: 7.25 ms, Error: 8.67e-18
+Alefeld (BNS): 5.31 ms, Error: 1.14e-12
+Bisection (BNS): 2.68 ms, Error: 3.57e-13
+Brent (BNS): 3.87 ms, Error: 1.61e-16
+Falsi (BNS): 9.05 ms, Error: 5.3e-13
+ITP (BNS): 3.16 ms, Error: 8.67e-18
+Ridder (BNS): 2.02 ms, Error: 4.68e-17
+ModAB (BNS): 2.76 ms, Error: 6.42e-17
+Bisection (SNS): 2.65 ms, Error: 3.57e-13
+Brent (SNS): 3.86 ms, Error: 1.61e-16
+Falsi (SNS): 14.25 ms, Error: 5.3e-13
+Ridders (SNS): 1.99 ms, Error: 4.68e-17
 ```
 
 
@@ -640,30 +640,30 @@ tion (SNS Brent (SNS)    Falsi (SNS)    Ridders (SNS)
 ---------------------------------------------------------------------------
 ---------------------------------------------------------------------------
 -------------------------------------------------------
-Wilkinson-like polynomia 6.3ms          5.8ms          1.9ms          1.9ms
-          25.3ms         2.4ms          2.6ms          1.7ms          2.0ms
-          2.0ms          26.0ms         3.2ms          
-sin(x) - 0.5x            10.3ms         13.1ms         4.8ms          4.3ms
-          8.4ms          3.6ms          3.3ms          2.5ms          3.8ms
-          3.1ms          8.4ms          3.1ms          
-exp(x) - 1 - x - x²/     9.8ms          18.2ms         3.5ms          4.6ms
-          333.3ms        3.9ms          3.7ms          2.8ms          3.5ms
-          4.7ms          334.4ms        3.7ms          
-1/(x-0.5) - 2            6.1ms          3.6ms          1.7ms          2.9ms
-          48.8ms         3.3ms          2.1ms          1.5ms          1.6ms
-          2.9ms          48.9ms         2.0ms          
-log(x) - x + 2           9.6ms          12.8ms         4.8ms          3.9ms
-          15.9ms         4.6ms          4.0ms          3.0ms          4.8ms
-          3.9ms          15.7ms         3.9ms          
-sin(20x) + sin(x) + x    13.0ms         40.0ms         6.3ms          4.9ms
-          11.8ms         4.5ms          8.7ms          3.9ms          6.4ms
-          5.0ms          12.2ms         8.7ms          
-x³ - 2x² +               6.8ms          4.2ms          1.7ms          3.1ms
-          54.2ms         2.7ms          2.0ms          1.5ms          1.6ms
-          3.2ms          53.8ms         2.0ms          
-x·sin(1/x) - 0.          9.8ms          17.5ms         4.2ms          3.8ms
-          8.7ms          3.7ms          2.8ms          3.4ms          4.1ms
-          3.8ms          8.6ms          2.8ms          
+Wilkinson-like polynomia 5.7ms          3.2ms          1.3ms          1.9ms
+          32.3ms         2.0ms          2.0ms          1.2ms          1.3ms
+          1.9ms          32.3ms         2.0ms          
+sin(x) - 0.5x            8.1ms          10.5ms         2.6ms          3.2ms
+          8.6ms          3.3ms          2.4ms          1.9ms          2.6ms
+          3.2ms          8.5ms          2.3ms          
+exp(x) - 1 - x - x²/     7.7ms          4.0ms          2.3ms          4.7ms
+          426.8ms        3.5ms          2.6ms          2.2ms          2.3ms
+          4.8ms          427.0ms        2.5ms          
+1/(x-0.5) - 2            5.9ms          2.5ms          1.3ms          2.8ms
+          65.7ms         2.9ms          1.4ms          1.1ms          1.3ms
+          2.8ms          65.7ms         6.1ms          
+log(x) - x + 2           6.7ms          2.6ms          2.7ms          3.8ms
+          16.7ms         3.9ms          1.9ms          2.2ms          2.6ms
+          3.8ms          16.6ms         1.9ms          
+sin(20x) + sin(x) + x    9.6ms          4.6ms          4.4ms          5.2ms
+          17.5ms         4.1ms          3.9ms          3.4ms          4.7ms
+          5.2ms          23.0ms         3.9ms          
+x³ - 2x² +               6.4ms          2.1ms          1.2ms          3.3ms
+          69.6ms         2.4ms          1.5ms          1.1ms          1.3ms
+          3.3ms          74.7ms         1.4ms          
+x·sin(1/x) - 0.          7.3ms          5.3ms          2.7ms          3.9ms
+          9.0ms          3.2ms          2.0ms          2.8ms          2.6ms
+          3.9ms          14.3ms         2.0ms          
 
 ===========================================================================
 =====
@@ -739,30 +739,30 @@ tion (SNS Brent (SNS)    Falsi (SNS)    Ridders (SNS)
 ---------------------------------------------------------------------------
 ---------------------------------------------------------------------------
 -------------------------------------------------------
-Wilkinson-like polynomia 1.9e-15        7.8e-15        4.5e-12        1.1e-
-14        2.8e-13        1.2e-15        6.6e-16        1.2e-15        4.5e-
-12        1.1e-14        2.8e-13        6.6e-16        
-sin(x) - 0.5x            5.6e-17        5.6e-17        1.1e-13        1.7e-
-14        9.6e-14        5.6e-17        9.4e-16        5.6e-17        1.1e-
-13        1.7e-14        9.6e-14        9.4e-16        
-exp(x) - 1 - x - x²/     5.1e-17        7.9e-17        9.6e-15        1.8e-
-17        3.0e-13        3.2e-17        6.7e-17        1.0e-16        9.6e-
-15        1.8e-17        3.0e-13        6.7e-17        
+Wilkinson-like polynomia 1.9e-15        1.4e-14        4.5e-12        1.1e-
+14        5.1e-12        1.2e-15        2.0e-15        1.2e-15        4.5e-
+12        1.1e-14        5.1e-12        2.0e-15        
+sin(x) - 0.5x            5.6e-17        4.2e-13        1.1e-13        1.7e-
+14        9.6e-14        5.6e-17        5.6e-17        5.6e-17        1.1e-
+13        1.7e-14        9.6e-14        5.6e-17        
+exp(x) - 1 - x - x²/     5.1e-17        1.3e-16        9.6e-15        1.8e-
+17        7.6e-15        3.2e-17        1.0e-16        1.0e-16        9.6e-
+15        1.8e-17        7.6e-15        1.0e-16        
 1/(x-0.5) - 2            2.6e-16        6.2e-16        2.4e-13        2.6e-
-16        4.6e-13        2.6e-16        2.6e-16        2.6e-16        2.4e-
-13        2.6e-16        4.6e-13        2.6e-16        
+16        4.6e-13        2.6e-16        7.1e-16        2.6e-16        2.4e-
+13        2.6e-16        4.6e-13        7.1e-16        
 log(x) - x + 2           4.2e-17        4.2e-17        6.9e-13        4.2e-
-17        1.0e-12        4.2e-17        2.7e-14        4.2e-17        6.9e-
-13        4.2e-17        1.0e-12        2.7e-14        
+17        1.0e-12        4.2e-17        4.2e-17        4.2e-17        6.9e-
+13        4.2e-17        1.0e-12        4.2e-17        
 sin(20x) + sin(x) + x    4.4e-16        8.9e-16        1.7e-12        2.7e-
-15        2.4e-13        2.7e-15        3.1e-15        0.0            1.7e-
-12        2.7e-15        2.4e-13        3.1e-15        
-x³ - 2x² +               0.0            9.0e-17        1.9e-14        3.1e-
-16        3.0e-13        3.5e-18        0.0            0.0            1.9e-
-14        3.1e-16        3.0e-13        0.0            
-x·sin(1/x) - 0.          8.7e-18        8.7e-18        3.6e-13        1.6e-
-16        5.3e-13        8.7e-18        2.9e-16        6.4e-17        3.6e-
-13        1.6e-16        5.3e-13        2.9e-16        
+15        2.6e-12        2.7e-15        3.1e-15        0.0            1.7e-
+12        2.7e-15        2.6e-12        3.1e-15        
+x³ - 2x² +               0.0            1.3e-16        1.9e-14        3.1e-
+16        6.4e-14        3.5e-18        3.5e-18        0.0            1.9e-
+14        3.1e-16        6.4e-14        3.5e-18        
+x·sin(1/x) - 0.          8.7e-18        1.1e-12        3.6e-13        1.6e-
+16        5.3e-13        8.7e-18        4.7e-17        6.4e-17        3.6e-
+13        1.6e-16        5.3e-13        4.7e-17        
 ===========================================================================
 =====
 ```
@@ -842,18 +842,18 @@ ALGORITHM RANKINGS
 Rank | Algorithm          | Success | Speed | Accuracy | Combined
 ---------------------------------------------------------------------------
 ---
-1    | ModAB (BNS)        |  100.0% | 0.980 |    0.993 |    0.992
-2    | Ridder (BNS)       |  100.0% | 0.732 |    0.964 |    0.909
-3    | Ridders (SNS)      |  100.0% | 0.727 |    0.964 |    0.907
-4    | ITP (BNS)          |  100.0% | 0.677 |    0.985 |    0.899
-5    | Brent (SNS)        |  100.0% | 0.687 |    0.961 |    0.894
-6    | Brent (BNS)        |  100.0% | 0.669 |    0.961 |    0.889
-7    | Bisection (SNS)    |  100.0% | 0.762 |    0.807 |    0.871
-8    | Bisection (BNS)    |  100.0% | 0.743 |    0.807 |    0.865
-9    | Roots.jl           |  100.0% | 0.270 |    0.990 |    0.778
-10   | Alefeld (BNS)      |  100.0% | 0.238 |    0.979 |    0.765
-11   | Falsi (BNS)        |  100.0% | 0.158 |    0.797 |    0.687
-12   | Falsi (SNS)        |  100.0% | 0.158 |    0.797 |    0.686
+1    | ModAB (BNS)        |  100.0% | 0.947 |    0.993 |    0.982
+2    | Ridder (BNS)       |  100.0% | 0.837 |    0.979 |    0.945
+3    | Ridders (SNS)      |  100.0% | 0.771 |    0.979 |    0.925
+4    | Bisection (BNS)    |  100.0% | 0.826 |    0.807 |    0.890
+5    | Bisection (SNS)    |  100.0% | 0.825 |    0.807 |    0.889
+6    | ITP (BNS)          |  100.0% | 0.582 |    0.985 |    0.870
+7    | Brent (BNS)        |  100.0% | 0.515 |    0.961 |    0.843
+8    | Brent (SNS)        |  100.0% | 0.514 |    0.961 |    0.842
+9    | Alefeld (BNS)      |  100.0% | 0.492 |    0.921 |    0.824
+10   | Roots.jl           |  100.0% | 0.253 |    0.990 |    0.773
+11   | Falsi (BNS)        |  100.0% | 0.103 |    0.797 |    0.670
+12   | Falsi (SNS)        |  100.0% | 0.088 |    0.797 |    0.665
 ===========================================================================
 ===
 Combined = 0.4 × success + 0.3 × speed + 0.3 × accuracy (each term in [0, 1
@@ -906,7 +906,7 @@ println("Bottom three: ", join(ranked[(end - 2):end], ", "))
 All methods returned without throwing on all eight cases. See the accuracy 
 table for residuals.
 Top three: ModAB (BNS), Ridder (BNS), Ridders (SNS)
-Bottom three: Alefeld (BNS), Falsi (BNS), Falsi (SNS)
+Bottom three: Roots.jl, Falsi (BNS), Falsi (SNS)
 ```
 
 
@@ -931,11 +931,11 @@ Build Info:
   Official https://julialang.org release
 Platform Info:
   OS: Linux (x86_64-linux-gnu)
-  CPU: 28 × AMD Ryzen 9 5950X 16-Core Processor
+  CPU: 10 × AMD Ryzen 5 9600X 6-Core Processor
   WORD_SIZE: 64
-  LLVM: libLLVM-18.1.7 (ORCJIT, znver3)
+  LLVM: libLLVM-18.1.7 (ORCJIT, znver5)
   GC: Built with stock GC
-Threads: 28 default, 1 interactive, 28 GC (on 28 virtual cores)
+Threads: 10 default, 1 interactive, 10 GC (on 10 virtual cores)
 Environment:
   JULIA_NUM_THREADS = auto
 
@@ -946,31 +946,30 @@ Package Information:
 ```
 Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/IntervalNonlinearProblem/Project.toml`
   [6e4b80f9] BenchmarkTools v1.8.0
-⌃ [70df07ce] BracketingNonlinearSolve v1.12.8
-  [f2b01f46] Roots v3.0.15
-⌃ [31c91b34] SciMLBenchmarks v0.2.1
-  [727e6d20] SimpleNonlinearSolve v2.14.6
+  [70df07ce] BracketingNonlinearSolve v1.17.0
+  [f2b01f46] Roots v3.0.18
+  [31c91b34] SciMLBenchmarks v0.2.3
+  [727e6d20] SimpleNonlinearSolve v2.15.2
   [10745b16] Statistics v1.11.5
   [de0858da] Printf v1.11.0
   [9a3f8284] Random v1.11.0
-Info Packages marked with ⌃ have new versions available and may be upgradable.
 ```
 
 And the full manifest:
 
 ```
 Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/IntervalNonlinearProblem/Manifest.toml`
-  [47edcb42] ADTypes v1.24.0
+  [47edcb42] ADTypes v1.25.1
   [7d9f7c33] Accessors v0.1.46
-⌃ [79e6a3ab] Adapt v4.8.0
-⌃ [4fba245c] ArrayInterface v7.30.2
+  [79e6a3ab] Adapt v4.8.1
+  [4fba245c] ArrayInterface v7.31.0
   [6e4b80f9] BenchmarkTools v1.8.0
-⌃ [70df07ce] BracketingNonlinearSolve v1.12.8
+  [70df07ce] BracketingNonlinearSolve v1.17.0
   [38540f10] CommonSolve v0.2.14
   [bbf7d656] CommonSubexpressions v0.3.1
   [34da2185] Compat v4.18.1
   [a33af91c] CompositionsBase v0.1.2
-  [2569d6c7] ConcreteStructs v0.2.8
+  [2569d6c7] ConcreteStructs v0.2.10
   [187b0558] ConstructionBase v1.6.1
   [a8cc5b0e] Crayons v4.2.0
   [9a962f9c] DataAPI v1.16.0
@@ -978,19 +977,19 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [864edb3b] DataStructures v0.19.7
   [e2d170a0] DataValueInterfaces v1.0.0
   [163ba53b] DiffResults v1.1.0
-  [b552c78f] DiffRules v1.18.0
+  [b552c78f] DiffRules v1.18.1
   [a0c0ee7d] DifferentiationInterface v0.7.22
 ⌅ [ffbed154] DocStringExtensions v0.9.5
   [4e289a0a] EnumX v1.0.7
-  [f151be2c] EnzymeCore v0.8.28
+  [f151be2c] EnzymeCore v0.8.31
   [e2ba6199] ExprTools v0.1.11
   [21656369] ExpressionExplorer v1.1.6
   [9aa1b823] FastClosures v0.3.2
-  [64ca27bc] FindFirstFunctions v3.4.1
-  [6a86dc24] FiniteDiff v2.33.0
-  [f6369f11] ForwardDiff v1.5.0
+  [64ca27bc] FindFirstFunctions v3.4.2
+  [6a86dc24] FiniteDiff v2.33.1
+  [f6369f11] ForwardDiff v1.5.1
   [069b7b12] FunctionWrappers v1.1.3
-  [77dc65aa] FunctionWrappersWrappers v1.13.0
+  [77dc65aa] FunctionWrappersWrappers v1.13.1
   [46192b85] GPUArraysCore v0.2.2
 ⌅ [eafb193a] Highlights v0.5.3
   [842dd82b] InlineStrings v2.0.1
@@ -1002,55 +1001,55 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌅ [682c06a0] JSON v0.21.4
   [b964fa9f] LaTeXStrings v1.4.1
   [21706172] LazyJLLWrappers v1.2.7
-  [87fe0de2] LineSearch v0.1.20
+  [87fe0de2] LineSearch v0.1.22
   [2ab3a3ac] LogExpFunctions v1.0.6
-⌃ [e6f89c97] LoggingExtras v1.2.0
-⌃ [1914dd2f] MacroTools v0.5.16
-  [bb5d69b7] MaybeInplace v0.1.8
+  [e6f89c97] LoggingExtras v1.3.0
+  [1914dd2f] MacroTools v0.5.17
+  [bb5d69b7] MaybeInplace v0.1.9
   [e1d29d7a] Missings v1.2.1
   [ffc61752] Mustache v1.1.0
-  [77ba4419] NaNMath v1.1.5
-⌃ [be0214bd] NonlinearSolveBase v2.55.1
+  [77ba4419] NaNMath v1.2.0
+⌃ [be0214bd] NonlinearSolveBase v2.59.0
   [bac558e1] OrderedCollections v2.0.3
 ⌅ [69de0a69] Parsers v2.8.11
   [2dfb63ee] PooledArrays v1.4.3
-  [d236fae5] PreallocationTools v1.7.1
+  [d236fae5] PreallocationTools v1.7.3
   [aea7be01] PrecompileTools v1.4.0
   [21216c6a] Preferences v1.6.1
   [08abe8d2] PrettyTables v3.5.1
-⌃ [a3311ec8] ReactantCore v0.1.27
+  [a3311ec8] ReactantCore v0.1.28
   [3cdcf5f2] RecipesBase v1.4.0
-  [731186ca] RecursiveArrayTools v4.5.6
+  [731186ca] RecursiveArrayTools v4.8.0
   [189a3867] Reexport v1.2.2
   [05181044] RelocatableFolders v1.0.1
   [ae029012] Requires v1.3.1
-  [9fe22ead] RespecializeParams v1.3.0
-  [f2b01f46] Roots v3.0.15
-  [7e49a35a] RuntimeGeneratedFunctions v0.5.27
-  [0bca4576] SciMLBase v3.58.0
-⌃ [31c91b34] SciMLBenchmarks v0.2.1
-  [19f34311] SciMLJacobianOperators v0.1.20
-  [a6db7da4] SciMLLogging v2.1.0
-  [c0aeaf25] SciMLOperators v1.30.4
-  [431bcebd] SciMLPublic v1.3.0
-  [53ae85a6] SciMLStructures v1.10.6
+  [9fe22ead] RespecializeParams v1.3.1
+  [f2b01f46] Roots v3.0.18
+  [7e49a35a] RuntimeGeneratedFunctions v0.5.28
+⌃ [0bca4576] SciMLBase v3.63.5
+  [31c91b34] SciMLBenchmarks v0.2.3
+  [19f34311] SciMLJacobianOperators v0.1.21
+  [a6db7da4] SciMLLogging v2.1.1
+  [c0aeaf25] SciMLOperators v1.31.0
+  [431bcebd] SciMLPublic v1.3.1
+  [53ae85a6] SciMLStructures v1.10.7
   [6c6a2e73] Scratch v1.3.0
   [91c51154] SentinelArrays v1.4.11
   [efcf1570] Setfield v1.2.0
-  [727e6d20] SimpleNonlinearSolve v2.14.6
+  [727e6d20] SimpleNonlinearSolve v2.15.2
   [a2af1166] SortingAlgorithms v1.2.3
   [276daf66] SpecialFunctions v2.9.2
   [1e83bf80] StaticArraysCore v1.4.5
   [10745b16] Statistics v1.11.5
   [69024149] StringEncodings v0.3.7
   [892a3eda] StringManipulation v0.6.1
-  [2efcf032] SymbolicIndexingInterface v0.3.56
+  [2efcf032] SymbolicIndexingInterface v0.3.59
   [3783bdb8] TableTraits v1.0.1
   [bd369af6] Tables v1.14.0
   [a759f4b9] TimerOutputs v1.2.3
   [44d3d7a6] Weave v0.10.12
   [ddb6d928] YAML v0.4.18
-  [94ce4f54] Libiconv_jll v1.18.1
+  [94ce4f54] Libiconv_jll v1.18.2
   [efe28fd5] OpenSpecFun_jll v0.5.6+0
   [0dad84c5] ArgTools v1.1.2
   [56f22d72] Artifacts v1.11.0
