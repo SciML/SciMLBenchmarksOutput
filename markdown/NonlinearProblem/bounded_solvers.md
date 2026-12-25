@@ -626,14 +626,14 @@ end
 ```
 
 ```
-Test Summary:                | Pass  Total  Time
-Benchmark analytic Jacobians |   79     79  7.8s
+Test Summary:                | Pass  Total   Time
+Benchmark analytic Jacobians |   79     79  11.1s
 Test.DefaultTestSet("Benchmark analytic Jacobians", Any[], 79, false, false
-, true, 1.798134075567891e9, 1.798134083365788e9, false, "/home/fleet/.loca
-l/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmar
-ks.jl/benchmarks/NonlinearProblem/bounded_solvers.jmd", Random.Xoshiro(0x59
-afe7554cd78f29, 0xf31443d908bcf415, 0x40e639f226502843, 0xc661c8b50238c4b4,
- 0xe418518e362c95a3))
+, true, 1.798239587151705e9, 1.79823959825867e9, false, "/home/fleet/.local
+/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmark
+s.jl/benchmarks/NonlinearProblem/bounded_solvers.jmd", Random.Xoshiro(0xcc3
+015f7d6da4445, 0xe529ea5145a522fa, 0xd257b51a9c0e5337, 0x99effdb0d063dcac, 
+0xccf44e4666cc55fa))
 ```
 
 
@@ -684,7 +684,7 @@ rosenbrock_2_true_2 / dogbox: pass (Success)
 rosenbrock_2_true_2 / gn_linesearch: pass (Success)
 rosenbrock_2_true_2 / gn_trustregion: pass (Success)
 rosenbrock_2_true_2 / gn_hybrid: pass (Success)
-rosenbrock_2_true_2 / transformed_lm: pass (StalledSuccess)
+rosenbrock_2_true_2 / transformed_lm: FAIL (MaxIters)
 rosenbrock_2_true_2 / transformed_trust_region: pass (StalledSuccess)
 rosenbrock_2_true_2 / legacy_default: pass (StalledSuccess)
 rosenbrock_20_false_1 / bounded_default: pass (Success)
@@ -1163,7 +1163,7 @@ diffusion_256_true_sparse_0.9 / gn_hybrid: pass (Success)
 diffusion_256_true_sparse_0.9 / transformed_lm: FAIL (MaxIters)
 diffusion_256_true_sparse_0.9 / transformed_trust_region: pass (StalledSucc
 ess)
-diffusion_256_true_sparse_0.9 / legacy_default: FAIL (MaxIters)
+diffusion_256_true_sparse_0.9 / legacy_default: pass (StalledSuccess)
 diffusion_256_true_operator_0.1 / bounded_default: pass (Success)
 diffusion_256_true_operator_0.1 / bounded_trust_region: pass (Success)
 diffusion_256_true_operator_0.1 / reflective: pass (Success)
@@ -1253,8 +1253,8 @@ diffusion_1024_true_sparse_0.9 / gn_linesearch: pass (Success)
 diffusion_1024_true_sparse_0.9 / gn_trustregion: pass (Success)
 diffusion_1024_true_sparse_0.9 / gn_hybrid: pass (Success)
 diffusion_1024_true_sparse_0.9 / transformed_lm: FAIL (MaxIters)
-diffusion_1024_true_sparse_0.9 / transformed_trust_region: FAIL (ShrinkThre
-sholdExceeded)
+diffusion_1024_true_sparse_0.9 / transformed_trust_region: pass (StalledSuc
+cess)
 diffusion_1024_true_sparse_0.9 / legacy_default: FAIL (MaxIters)
 diffusion_1024_true_operator_0.1 / bounded_default: pass (Success)
 diffusion_1024_true_operator_0.1 / bounded_trust_region: pass (Success)
@@ -1529,107 +1529,107 @@ oat64, residual::Float64, stationarity::Float64, feasible::Bool, error::Str
 ing, samples::Int64}}:
  (case = "rosenbrock_2_false_1", family = "rosenbrock", representation = :d
 ense, kind = :root, n = 2, m = 2, algorithm = "bounded_default", passed = 1
-, retcode = :Success, time_ns = 12253.0, memory = 7904, allocs = 153, cost 
+, retcode = :Success, time_ns = 18204.0, memory = 7904, allocs = 153, cost 
 = 0.0, residual = 0.0, stationarity = 0.0, feasible = 1, error = "", sample
 s = 5)
  (case = "rosenbrock_2_false_1", family = "rosenbrock", representation = :d
 ense, kind = :root, n = 2, m = 2, algorithm = "bounded_trust_region", passe
-d = 1, retcode = :Success, time_ns = 12043.0, memory = 7824, allocs = 151, 
+d = 1, retcode = :Success, time_ns = 23424.0, memory = 7824, allocs = 151, 
 cost = 0.0, residual = 0.0, stationarity = 0.0, feasible = 1, error = "", s
 amples = 5)
  (case = "rosenbrock_2_false_1", family = "rosenbrock", representation = :d
 ense, kind = :root, n = 2, m = 2, algorithm = "reflective", passed = 1, ret
-code = :Success, time_ns = 187687.0, memory = 391552, allocs = 12596, cost 
+code = :Success, time_ns = 329965.0, memory = 391552, allocs = 12596, cost 
 = 1.0921158312970838e-24, residual = 1.3911094498553211e-12, stationarity =
  2.7323143747537415e-11, feasible = 1, error = "", samples = 5)
  (case = "rosenbrock_2_false_1", family = "rosenbrock", representation = :d
 ense, kind = :root, n = 2, m = 2, algorithm = "bounded_lm", passed = 1, ret
-code = :Success, time_ns = 63410.0, memory = 84464, allocs = 2257, cost = 6
-.224605580259546e-31, residual = 1.1102230246251565e-15, stationarity = 2.2
-315482794965646e-14, feasible = 1, error = "", samples = 5)
+code = :Success, time_ns = 104715.0, memory = 84464, allocs = 2257, cost = 
+6.224605580259546e-31, residual = 1.1102230246251565e-15, stationarity = 2.
+2315482794965646e-14, feasible = 1, error = "", samples = 5)
  (case = "rosenbrock_2_false_1", family = "rosenbrock", representation = :d
 ense, kind = :root, n = 2, m = 2, algorithm = "dogbox", passed = 1, retcode
- = :Success, time_ns = 41920.0, memory = 70592, allocs = 1782, cost = 0.0, 
+ = :Success, time_ns = 61505.0, memory = 70592, allocs = 1782, cost = 0.0, 
 residual = 0.0, stationarity = 0.0, feasible = 1, error = "", samples = 5)
  (case = "rosenbrock_2_false_1", family = "rosenbrock", representation = :d
 ense, kind = :root, n = 2, m = 2, algorithm = "gn_linesearch", passed = 1, 
-retcode = :Success, time_ns = 22963.0, memory = 34192, allocs = 819, cost =
+retcode = :Success, time_ns = 34495.0, memory = 34192, allocs = 819, cost =
  0.0, residual = 0.0, stationarity = 0.0, feasible = 1, error = "", samples
  = 5)
  (case = "rosenbrock_2_false_1", family = "rosenbrock", representation = :d
 ense, kind = :root, n = 2, m = 2, algorithm = "gn_trustregion", passed = 1,
- retcode = :Success, time_ns = 139114.0, memory = 359968, allocs = 12020, c
+ retcode = :Success, time_ns = 248222.0, memory = 360336, allocs = 12034, c
 ost = 0.0, residual = 0.0, stationarity = 0.0, feasible = 1, error = "", sa
 mples = 5)
  (case = "rosenbrock_2_false_1", family = "rosenbrock", representation = :d
 ense, kind = :root, n = 2, m = 2, algorithm = "gn_hybrid", passed = 1, retc
-ode = :Success, time_ns = 126511.0, memory = 331504, allocs = 11023, cost =
+ode = :Success, time_ns = 233425.0, memory = 331504, allocs = 11023, cost =
  0.0, residual = 0.0, stationarity = 0.0, feasible = 1, error = "", samples
  = 5)
  (case = "rosenbrock_2_false_1", family = "rosenbrock", representation = :d
 ense, kind = :root, n = 2, m = 2, algorithm = "transformed_lm", passed = 1,
- retcode = :Success, time_ns = 59563.0, memory = 29568, allocs = 580, cost 
-= 4.986184624932932e-19, residual = 9.982921156392877e-10, stationarity = 4
-.884777027314158e-10, feasible = 1, error = "", samples = 5)
+ retcode = :Success, time_ns = 99525.0, memory = 29568, allocs = 580, cost 
+= 4.986507610743199e-19, residual = 9.98347626790519e-10, stationarity = 5.
+070073250124096e-10, feasible = 1, error = "", samples = 5)
  (case = "rosenbrock_2_false_1", family = "rosenbrock", representation = :d
 ense, kind = :root, n = 2, m = 2, algorithm = "transformed_trust_region", p
-assed = 1, retcode = :Success, time_ns = 16010.0, memory = 13200, allocs = 
-243, cost = 4.909390646665203e-22, residual = 3.133493464702042e-11, statio
-narity = 6.266986929404084e-10, feasible = 1, error = "", samples = 5)
+assed = 1, retcode = :Success, time_ns = 26199.0, memory = 13200, allocs = 
+243, cost = 4.903826025784079e-22, residual = 3.1317171078626416e-11, stati
+onarity = 6.263425333941086e-10, feasible = 1, error = "", samples = 5)
  ⋮
  (case = "ad_exponential_3.0_1", family = "automatic_jacobian", representat
 ion = :dense, kind = :least_squares, n = 3, m = 40, algorithm = "reflective
-", passed = 1, retcode = :Success, time_ns = 197986.0, memory = 190240, all
-ocs = 2795, cost = 1.194801593078565e-19, residual = 1.7242163252717546e-10
-, stationarity = 6.361389193187961e-10, feasible = 1, error = "", samples =
- 5)
+", passed = 1, retcode = :Success, time_ns = 260927.0, memory = 190240, all
+ocs = 2795, cost = 1.1948021987517315e-19, residual = 1.7242174354947792e-1
+0, stationarity = 6.361370319396542e-10, feasible = 1, error = "", samples 
+= 5)
  (case = "ad_exponential_3.0_1", family = "automatic_jacobian", representat
 ion = :dense, kind = :least_squares, n = 3, m = 40, algorithm = "bounded_lm
-", passed = 1, retcode = :Success, time_ns = 126321.0, memory = 83024, allo
-cs = 1069, cost = 6.633539980169639e-26, residual = 8.548717289613705e-14, 
-stationarity = 2.1611046285840985e-12, feasible = 1, error = "", samples = 
+", passed = 1, retcode = :Success, time_ns = 135543.0, memory = 83024, allo
+cs = 1069, cost = 6.608779608507015e-26, residual = 8.526512829121202e-14, 
+stationarity = 2.1544432904363475e-12, feasible = 1, error = "", samples = 
 5)
  (case = "ad_exponential_3.0_1", family = "automatic_jacobian", representat
 ion = :dense, kind = :least_squares, n = 3, m = 40, algorithm = "dogbox", p
-assed = 1, retcode = :Success, time_ns = 42070.0, memory = 71616, allocs = 
-834, cost = 1.1915588523996833e-19, residual = 9.923706301151469e-11, stati
-onarity = 3.788763747181179e-9, feasible = 1, error = "", samples = 5)
+assed = 1, retcode = :Success, time_ns = 81272.0, memory = 71616, allocs = 
+834, cost = 1.1915596270033452e-19, residual = 9.923706301151469e-11, stati
+onarity = 3.788764524337296e-9, feasible = 1, error = "", samples = 5)
  (case = "ad_exponential_3.0_1", family = "automatic_jacobian", representat
 ion = :dense, kind = :least_squares, n = 3, m = 40, algorithm = "gn_linesea
-rch", passed = 1, retcode = :Success, time_ns = 33083.0, memory = 58400, al
-locs = 628, cost = 2.60526305959655e-26, residual = 5.417888360170764e-14, 
-stationarity = 1.1885492590124613e-12, feasible = 1, error = "", samples = 
-5)
+rch", passed = 1, retcode = :Success, time_ns = 87113.0, memory = 58400, al
+locs = 628, cost = 2.6066090535160834e-26, residual = 5.417888360170764e-14
+, stationarity = 1.1872169913829111e-12, feasible = 1, error = "", samples 
+= 5)
  (case = "ad_exponential_3.0_1", family = "automatic_jacobian", representat
 ion = :dense, kind = :least_squares, n = 3, m = 40, algorithm = "gn_trustre
-gion", passed = 1, retcode = :Success, time_ns = 153692.0, memory = 193024,
- allocs = 4415, cost = 1.5044600413629457e-22, residual = 3.626099420728223
-8e-12, stationarity = 1.3432871481811048e-10, feasible = 1, error = "", sam
+gion", passed = 1, retcode = :Success, time_ns = 183162.0, memory = 192656,
+ allocs = 4401, cost = 1.5044196307304806e-22, residual = 3.626210443030686
+3e-12, stationarity = 1.3432688295011985e-10, feasible = 1, error = "", sam
 ples = 5)
  (case = "ad_exponential_3.0_1", family = "automatic_jacobian", representat
 ion = :dense, kind = :least_squares, n = 3, m = 40, algorithm = "gn_hybrid"
-, passed = 1, retcode = :Success, time_ns = 125098.0, memory = 168688, allo
-cs = 3587, cost = 9.560624392729341e-29, residual = 2.886579864025407e-15, 
-stationarity = 1.0436096431476471e-13, feasible = 1, error = "", samples = 
-5)
+, passed = 1, retcode = :Success, time_ns = 182511.0, memory = 168688, allo
+cs = 3587, cost = 8.94186162019661e-29, residual = 2.886579864025407e-15, s
+tationarity = 1.0091927293842673e-13, feasible = 1, error = "", samples = 5
+)
  (case = "ad_exponential_3.0_1", family = "automatic_jacobian", representat
 ion = :dense, kind = :least_squares, n = 3, m = 40, algorithm = "transforme
-d_lm", passed = 1, retcode = :Success, time_ns = 127733.0, memory = 49456, 
-allocs = 492, cost = 6.072686828483365e-23, residual = 3.628986000592249e-1
-2, stationarity = 5.004885395010206e-12, feasible = 1, error = "", samples 
+d_lm", passed = 1, retcode = :Success, time_ns = 143898.0, memory = 49456, 
+allocs = 492, cost = 6.099264816406602e-23, residual = 3.625322264610986e-1
+2, stationarity = 4.511613305169249e-12, feasible = 1, error = "", samples 
 = 5)
  (case = "ad_exponential_3.0_1", family = "automatic_jacobian", representat
 ion = :dense, kind = :least_squares, n = 3, m = 40, algorithm = "transforme
-d_trust_region", passed = 1, retcode = :Success, time_ns = 69362.0, memory 
+d_trust_region", passed = 1, retcode = :Success, time_ns = 88485.0, memory 
 = 31312, allocs = 330, cost = 1.4312824496650747e-21, residual = 8.45967740
 3038768e-12, stationarity = 3.9456615752442303e-10, feasible = 1, error = "
 ", samples = 5)
  (case = "ad_exponential_3.0_1", family = "automatic_jacobian", representat
 ion = :dense, kind = :least_squares, n = 3, m = 40, algorithm = "legacy_def
-ault", passed = 1, retcode = :Success, time_ns = 43944.0, memory = 38672, a
-llocs = 370, cost = 1.6126608396327374e-20, residual = 2.839617430083763e-1
-1, stationarity = 1.324425791260353e-9, feasible = 1, error = "", samples =
- 5)
+ault", passed = 1, retcode = :Success, time_ns = 113853.0, memory = 38672, 
+allocs = 370, cost = 1.6126119749905737e-20, residual = 2.8395952256232704e
+-11, stationarity = 1.3244012553315088e-9, feasible = 1, error = "", sample
+s = 5)
 ```
 
 
@@ -1737,134 +1737,134 @@ atic_jacobian" => 6, "rank_deficient" => 4, "wood" => 4, "diffusion" => 24,
  "small_dense" => 3, "fixed_variables" => 2, "curve_fit" => 6, "rosenbrock"
  => 12…), individual = [(order = ("bounded_trust_region",), passed = 75, ca
 ses = 79, family_weighted_coverage = 0.9166666666666664, geometric_time_rat
-io = 1.4268038659513842, profile = Dict(5 => 0.8124999999999998, 2 => 0.739
-5833333333331, 10 => 0.8819444444444442, 1 => 0.6631944444444443, 100 => 0.
+io = 1.3438908009634494, profile = Dict(5 => 0.8124999999999998, 2 => 0.763
+8888888888887, 10 => 0.9027777777777776, 1 => 0.7083333333333331, 100 => 0.
 9166666666666664)), (order = ("reflective",), passed = 76, cases = 79, fami
-ly_weighted_coverage = 0.9374999999999998, geometric_time_ratio = 6.1917607
-04175106, profile = Dict(5 => 0.45833333333333304, 2 => 0.08333333333333333
-, 10 => 0.6458333333333331, 1 => 0.0, 100 => 0.9374999999999998)), (order =
- ("bounded_lm",), passed = 74, cases = 79, family_weighted_coverage = 0.923
-6111111111109, geometric_time_ratio = 4.564045007768178, profile = Dict(5 =
-> 0.49652777777777757, 2 => 0.12499999999999999, 10 => 0.8125, 1 => 0.0, 10
-0 => 0.9131944444444443)), (order = ("dogbox",), passed = 74, cases = 79, f
-amily_weighted_coverage = 0.9305555555555554, geometric_time_ratio = 3.0719
-364365442536, profile = Dict(5 => 0.6388888888888887, 2 => 0.36458333333333
-326, 10 => 0.8090277777777777, 1 => 0.05208333333333333, 100 => 0.923611111
-1111109)), (order = ("gn_linesearch",), passed = 76, cases = 79, family_wei
-ghted_coverage = 0.9374999999999998, geometric_time_ratio = 1.6790548663104
-927, profile = Dict(5 => 0.909722222222222, 2 => 0.6493055555555556, 10 => 
-0.9374999999999998, 1 => 0.17708333333333337, 100 => 0.9374999999999998)), 
-(order = ("gn_trustregion",), passed = 75, cases = 79, family_weighted_cove
-rage = 0.9270833333333331, geometric_time_ratio = 4.442782455767982, profil
-e = Dict(5 => 0.5868055555555554, 2 => 0.17013888888888892, 10 => 0.7499999
-999999999, 1 => 0.020833333333333332, 100 => 0.9270833333333331)), (order =
- ("gn_hybrid",), passed = 74, cases = 79, family_weighted_coverage = 0.9166
-666666666665, geometric_time_ratio = 4.3647139240189174, profile = Dict(5 =
-> 0.5868055555555554, 2 => 0.1527777777777778, 10 => 0.7604166666666665, 1 
-=> 0.024305555555555552, 100 => 0.9166666666666665)), (order = ("bounded_de
-fault",), passed = 76, cases = 79, family_weighted_coverage = 0.93749999999
-99998, geometric_time_ratio = 1.565872579141953, profile = Dict(5 => 0.8124
-999999999998, 2 => 0.7499999999999999, 10 => 0.8611111111111108, 1 => 0.302
-0833333333332, 100 => 0.9166666666666664)), (order = ("legacy_default",), p
-assed = 65, cases = 79, family_weighted_coverage = 0.7847222222222222, geom
-etric_time_ratio = 8.020710792840983, profile = Dict(5 => 0.350694444444444
-3, 2 => 0.26736111111111116, 10 => 0.5173611111111109, 1 => 0.0486111111111
-11105, 100 => 0.6874999999999999)), (order = ("transformed_lm",), passed = 
-53, cases = 79, family_weighted_coverage = 0.6805555555555555, geometric_ti
-me_ratio = 6.2068577780019965, profile = Dict(5 => 0.37847222222222204, 2 =
-> 0.041666666666666664, 10 => 0.5520833333333333, 1 => 0.0, 100 => 0.642361
-111111111)), (order = ("transformed_trust_region",), passed = 60, cases = 7
-9, family_weighted_coverage = 0.7569444444444443, geometric_time_ratio = 1.
-7612296014942173, profile = Dict(5 => 0.6979166666666666, 2 => 0.4756944444
-4444436, 10 => 0.7326388888888888, 1 => 0.13194444444444442, 100 => 0.75694
-44444444443))], candidates = NamedTuple{(:order, :passed, :cases, :family_w
-eighted_coverage, :geometric_time_ratio, :profile)}[(order = ("bounded_trus
-t_region", "gn_linesearch"), passed = 76, cases = 79, family_weighted_cover
-age = 0.9374999999999998, geometric_time_ratio = 1.5827701849553695, profil
-e = Dict(5 => 0.8124999999999998, 2 => 0.7395833333333331, 10 => 0.88194444
-44444442, 1 => 0.6631944444444443, 100 => 0.9166666666666664)), (order = ("
-bounded_trust_region", "dogbox"), passed = 76, cases = 79, family_weighted_
-coverage = 0.9374999999999998, geometric_time_ratio = 1.5827759860333004, p
-rofile = Dict(5 => 0.8124999999999998, 2 => 0.7395833333333331, 10 => 0.881
-9444444444442, 1 => 0.6631944444444443, 100 => 0.9166666666666664)), (order
- = ("bounded_trust_region", "reflective"), passed = 76, cases = 79, family_
-weighted_coverage = 0.9374999999999998, geometric_time_ratio = 1.5829476093
-682142, profile = Dict(5 => 0.8124999999999998, 2 => 0.7395833333333331, 10
- => 0.8819444444444442, 1 => 0.6631944444444443, 100 => 0.9166666666666664)
-), (order = ("bounded_trust_region", "bounded_lm"), passed = 76, cases = 79
-, family_weighted_coverage = 0.9374999999999998, geometric_time_ratio = 1.5
-829510710854504, profile = Dict(5 => 0.8124999999999998, 2 => 0.73958333333
-33331, 10 => 0.8819444444444442, 1 => 0.6631944444444443, 100 => 0.91666666
-66666664)), (order = ("bounded_trust_region", "gn_hybrid"), passed = 76, ca
-ses = 79, family_weighted_coverage = 0.9374999999999998, geometric_time_rat
-io = 1.5832359449303333, profile = Dict(5 => 0.8124999999999998, 2 => 0.739
-5833333333331, 10 => 0.8819444444444442, 1 => 0.6631944444444443, 100 => 0.
-9166666666666664)), (order = ("bounded_trust_region", "gn_trustregion"), pa
-ssed = 76, cases = 79, family_weighted_coverage = 0.9374999999999998, geome
-tric_time_ratio = 1.5834248268492706, profile = Dict(5 => 0.812499999999999
-8, 2 => 0.7395833333333331, 10 => 0.8819444444444442, 1 => 0.66319444444444
-43, 100 => 0.9166666666666664)), (order = ("gn_linesearch", "bounded_trust_
-region"), passed = 76, cases = 79, family_weighted_coverage = 0.93749999999
-99998, geometric_time_ratio = 1.6790548663104927, profile = Dict(5 => 0.909
-722222222222, 2 => 0.6493055555555556, 10 => 0.9374999999999998, 1 => 0.177
-08333333333337, 100 => 0.9374999999999998)), (order = ("gn_linesearch", "re
-flective"), passed = 76, cases = 79, family_weighted_coverage = 0.937499999
-9999998, geometric_time_ratio = 1.6790548663104927, profile = Dict(5 => 0.9
-09722222222222, 2 => 0.6493055555555556, 10 => 0.9374999999999998, 1 => 0.1
-7708333333333337, 100 => 0.9374999999999998)), (order = ("gn_linesearch", "
-bounded_lm"), passed = 76, cases = 79, family_weighted_coverage = 0.9374999
-999999998, geometric_time_ratio = 1.6790548663104927, profile = Dict(5 => 0
-.909722222222222, 2 => 0.6493055555555556, 10 => 0.9374999999999998, 1 => 0
-.17708333333333337, 100 => 0.9374999999999998)), (order = ("gn_linesearch",
- "dogbox"), passed = 76, cases = 79, family_weighted_coverage = 0.937499999
-9999998, geometric_time_ratio = 1.6790548663104927, profile = Dict(5 => 0.9
-09722222222222, 2 => 0.6493055555555556, 10 => 0.9374999999999998, 1 => 0.1
-7708333333333337, 100 => 0.9374999999999998))  …  (order = ("bounded_trust_
-region", "gn_linesearch", "reflective", "bounded_lm"), passed = 76, cases =
- 79, family_weighted_coverage = 0.9374999999999998, geometric_time_ratio = 
-1.5827701849553695, profile = Dict(5 => 0.8124999999999998, 2 => 0.73958333
-33333331, 10 => 0.8819444444444442, 1 => 0.6631944444444443, 100 => 0.91666
-66666666664)), (order = ("bounded_trust_region", "gn_linesearch", "reflecti
-ve", "dogbox"), passed = 76, cases = 79, family_weighted_coverage = 0.93749
-99999999998, geometric_time_ratio = 1.5827701849553695, profile = Dict(5 =>
- 0.8124999999999998, 2 => 0.7395833333333331, 10 => 0.8819444444444442, 1 =
-> 0.6631944444444443, 100 => 0.9166666666666664)), (order = ("bounded_trust
-_region", "gn_linesearch", "reflective", "gn_trustregion"), passed = 76, ca
-ses = 79, family_weighted_coverage = 0.9374999999999998, geometric_time_rat
-io = 1.5827701849553695, profile = Dict(5 => 0.8124999999999998, 2 => 0.739
-5833333333331, 10 => 0.8819444444444442, 1 => 0.6631944444444443, 100 => 0.
-9166666666666664)), (order = ("bounded_trust_region", "gn_linesearch", "ref
-lective", "gn_hybrid"), passed = 76, cases = 79, family_weighted_coverage =
- 0.9374999999999998, geometric_time_ratio = 1.5827701849553695, profile = D
-ict(5 => 0.8124999999999998, 2 => 0.7395833333333331, 10 => 0.8819444444444
-442, 1 => 0.6631944444444443, 100 => 0.9166666666666664)), (order = ("bound
-ed_trust_region", "gn_linesearch", "bounded_lm", "reflective"), passed = 76
-, cases = 79, family_weighted_coverage = 0.9374999999999998, geometric_time
-_ratio = 1.5827701849553695, profile = Dict(5 => 0.8124999999999998, 2 => 0
-.7395833333333331, 10 => 0.8819444444444442, 1 => 0.6631944444444443, 100 =
-> 0.9166666666666664)), (order = ("bounded_trust_region", "gn_linesearch", 
-"bounded_lm", "dogbox"), passed = 76, cases = 79, family_weighted_coverage 
-= 0.9374999999999998, geometric_time_ratio = 1.5827701849553695, profile = 
-Dict(5 => 0.8124999999999998, 2 => 0.7395833333333331, 10 => 0.881944444444
-4442, 1 => 0.6631944444444443, 100 => 0.9166666666666664)), (order = ("boun
-ded_trust_region", "gn_linesearch", "bounded_lm", "gn_trustregion"), passed
- = 76, cases = 79, family_weighted_coverage = 0.9374999999999998, geometric
-_time_ratio = 1.5827701849553695, profile = Dict(5 => 0.8124999999999998, 2
- => 0.7395833333333331, 10 => 0.8819444444444442, 1 => 0.6631944444444443, 
-100 => 0.9166666666666664)), (order = ("bounded_trust_region", "gn_linesear
-ch", "bounded_lm", "gn_hybrid"), passed = 76, cases = 79, family_weighted_c
-overage = 0.9374999999999998, geometric_time_ratio = 1.5827701849553695, pr
-ofile = Dict(5 => 0.8124999999999998, 2 => 0.7395833333333331, 10 => 0.8819
-444444444442, 1 => 0.6631944444444443, 100 => 0.9166666666666664)), (order 
-= ("bounded_trust_region", "gn_linesearch", "dogbox", "reflective"), passed
- = 76, cases = 79, family_weighted_coverage = 0.9374999999999998, geometric
-_time_ratio = 1.5827701849553695, profile = Dict(5 => 0.8124999999999998, 2
- => 0.7395833333333331, 10 => 0.8819444444444442, 1 => 0.6631944444444443, 
-100 => 0.9166666666666664)), (order = ("bounded_trust_region", "gn_linesear
-ch", "dogbox", "bounded_lm"), passed = 76, cases = 79, family_weighted_cove
-rage = 0.9374999999999998, geometric_time_ratio = 1.5827701849553695, profi
-le = Dict(5 => 0.8124999999999998, 2 => 0.7395833333333331, 10 => 0.8819444
-444444442, 1 => 0.6631944444444443, 100 => 0.9166666666666664))])
+ly_weighted_coverage = 0.9374999999999998, geometric_time_ratio = 6.8462260
+0758228, profile = Dict(5 => 0.4513888888888886, 2 => 0.08333333333333333, 
+10 => 0.597222222222222, 1 => 0.0, 100 => 0.9374999999999998)), (order = ("
+bounded_lm",), passed = 74, cases = 79, family_weighted_coverage = 0.923611
+1111111109, geometric_time_ratio = 4.971541733558869, profile = Dict(5 => 0
+.5277777777777777, 2 => 0.16319444444444445, 10 => 0.75, 1 => 0.0, 100 => 0
+.9097222222222221)), (order = ("dogbox",), passed = 74, cases = 79, family_
+weighted_coverage = 0.9305555555555554, geometric_time_ratio = 3.1540538452
+8108, profile = Dict(5 => 0.6354166666666665, 2 => 0.4097222222222221, 10 =
+> 0.8090277777777777, 1 => 0.05208333333333333, 100 => 0.9236111111111109))
+, (order = ("gn_linesearch",), passed = 76, cases = 79, family_weighted_cov
+erage = 0.9374999999999998, geometric_time_ratio = 1.8717865193924548, prof
+ile = Dict(5 => 0.909722222222222, 2 => 0.6041666666666666, 10 => 0.9374999
+999999998, 1 => 0.13541666666666669, 100 => 0.9374999999999998)), (order = 
+("gn_trustregion",), passed = 75, cases = 79, family_weighted_coverage = 0.
+9270833333333331, geometric_time_ratio = 4.791355537047237, profile = Dict(
+5 => 0.5138888888888885, 2 => 0.14583333333333334, 10 => 0.7326388888888887
+, 1 => 0.020833333333333332, 100 => 0.9270833333333331)), (order = ("gn_hyb
+rid",), passed = 74, cases = 79, family_weighted_coverage = 0.9166666666666
+665, geometric_time_ratio = 4.796165309758115, profile = Dict(5 => 0.548611
+1111111108, 2 => 0.13194444444444445, 10 => 0.7604166666666665, 1 => 0.0208
+33333333333332, 100 => 0.9166666666666665)), (order = ("bounded_default",),
+ passed = 76, cases = 79, family_weighted_coverage = 0.9374999999999998, ge
+ometric_time_ratio = 1.5025020597732714, profile = Dict(5 => 0.812499999999
+9998, 2 => 0.7534722222222221, 10 => 0.9027777777777776, 1 => 0.34722222222
+22221, 100 => 0.9374999999999998)), (order = ("legacy_default",), passed = 
+66, cases = 79, family_weighted_coverage = 0.7881944444444444, geometric_ti
+me_ratio = 8.528449370761107, profile = Dict(5 => 0.3437499999999999, 2 => 
+0.20486111111111113, 10 => 0.5104166666666665, 1 => 0.048611111111111105, 1
+00 => 0.7013888888888888)), (order = ("transformed_lm",), passed = 52, case
+s = 79, family_weighted_coverage = 0.673611111111111, geometric_time_ratio 
+= 6.368772663699732, profile = Dict(5 => 0.32638888888888884, 2 => 0.055555
+55555555555, 10 => 0.4930555555555554, 1 => 0.0, 100 => 0.642361111111111))
+, (order = ("transformed_trust_region",), passed = 61, cases = 79, family_w
+eighted_coverage = 0.7604166666666665, geometric_time_ratio = 1.79541582629
+57032, profile = Dict(5 => 0.704861111111111, 2 => 0.4826388888888888, 10 =
+> 0.736111111111111, 1 => 0.14583333333333331, 100 => 0.7604166666666665))]
+, candidates = NamedTuple{(:order, :passed, :cases, :family_weighted_covera
+ge, :geometric_time_ratio, :profile)}[(order = ("bounded_trust_region", "gn
+_linesearch"), passed = 76, cases = 79, family_weighted_coverage = 0.937499
+9999999998, geometric_time_ratio = 1.4755970072516111, profile = Dict(5 => 
+0.8124999999999998, 2 => 0.7638888888888887, 10 => 0.9027777777777776, 1 =>
+ 0.7083333333333331, 100 => 0.9374999999999998)), (order = ("bounded_trust_
+region", "dogbox"), passed = 76, cases = 79, family_weighted_coverage = 0.9
+374999999999998, geometric_time_ratio = 1.475617877930353, profile = Dict(5
+ => 0.8124999999999998, 2 => 0.7638888888888887, 10 => 0.9027777777777776, 
+1 => 0.7083333333333331, 100 => 0.9374999999999998)), (order = ("bounded_tr
+ust_region", "bounded_lm"), passed = 76, cases = 79, family_weighted_covera
+ge = 0.9374999999999998, geometric_time_ratio = 1.4758143926560434, profile
+ = Dict(5 => 0.8124999999999998, 2 => 0.7638888888888887, 10 => 0.902777777
+7777776, 1 => 0.7083333333333331, 100 => 0.9374999999999998)), (order = ("b
+ounded_trust_region", "reflective"), passed = 76, cases = 79, family_weight
+ed_coverage = 0.9374999999999998, geometric_time_ratio = 1.4758915401626171
+, profile = Dict(5 => 0.8124999999999998, 2 => 0.7638888888888887, 10 => 0.
+9027777777777776, 1 => 0.7083333333333331, 100 => 0.9374999999999998)), (or
+der = ("bounded_trust_region", "gn_trustregion"), passed = 76, cases = 79, 
+family_weighted_coverage = 0.9374999999999998, geometric_time_ratio = 1.476
+1367169927462, profile = Dict(5 => 0.8124999999999998, 2 => 0.7638888888888
+887, 10 => 0.9027777777777776, 1 => 0.7083333333333331, 100 => 0.9374999999
+999998)), (order = ("bounded_trust_region", "gn_hybrid"), passed = 76, case
+s = 79, family_weighted_coverage = 0.9374999999999998, geometric_time_ratio
+ = 1.4761862221426343, profile = Dict(5 => 0.8124999999999998, 2 => 0.76388
+88888888887, 10 => 0.9027777777777776, 1 => 0.7083333333333331, 100 => 0.93
+74999999999998)), (order = ("gn_linesearch", "bounded_trust_region"), passe
+d = 76, cases = 79, family_weighted_coverage = 0.9374999999999998, geometri
+c_time_ratio = 1.8717865193924548, profile = Dict(5 => 0.909722222222222, 2
+ => 0.6041666666666666, 10 => 0.9374999999999998, 1 => 0.13541666666666669,
+ 100 => 0.9374999999999998)), (order = ("gn_linesearch", "reflective"), pas
+sed = 76, cases = 79, family_weighted_coverage = 0.9374999999999998, geomet
+ric_time_ratio = 1.8717865193924548, profile = Dict(5 => 0.909722222222222,
+ 2 => 0.6041666666666666, 10 => 0.9374999999999998, 1 => 0.1354166666666666
+9, 100 => 0.9374999999999998)), (order = ("gn_linesearch", "bounded_lm"), p
+assed = 76, cases = 79, family_weighted_coverage = 0.9374999999999998, geom
+etric_time_ratio = 1.8717865193924548, profile = Dict(5 => 0.90972222222222
+2, 2 => 0.6041666666666666, 10 => 0.9374999999999998, 1 => 0.13541666666666
+669, 100 => 0.9374999999999998)), (order = ("gn_linesearch", "dogbox"), pas
+sed = 76, cases = 79, family_weighted_coverage = 0.9374999999999998, geomet
+ric_time_ratio = 1.8717865193924548, profile = Dict(5 => 0.909722222222222,
+ 2 => 0.6041666666666666, 10 => 0.9374999999999998, 1 => 0.1354166666666666
+9, 100 => 0.9374999999999998))  …  (order = ("bounded_trust_region", "gn_li
+nesearch", "reflective", "bounded_lm"), passed = 76, cases = 79, family_wei
+ghted_coverage = 0.9374999999999998, geometric_time_ratio = 1.4755970072516
+111, profile = Dict(5 => 0.8124999999999998, 2 => 0.7638888888888887, 10 =>
+ 0.9027777777777776, 1 => 0.7083333333333331, 100 => 0.9374999999999998)), 
+(order = ("bounded_trust_region", "gn_linesearch", "reflective", "dogbox"),
+ passed = 76, cases = 79, family_weighted_coverage = 0.9374999999999998, ge
+ometric_time_ratio = 1.4755970072516111, profile = Dict(5 => 0.812499999999
+9998, 2 => 0.7638888888888887, 10 => 0.9027777777777776, 1 => 0.70833333333
+33331, 100 => 0.9374999999999998)), (order = ("bounded_trust_region", "gn_l
+inesearch", "reflective", "gn_trustregion"), passed = 76, cases = 79, famil
+y_weighted_coverage = 0.9374999999999998, geometric_time_ratio = 1.47559700
+72516111, profile = Dict(5 => 0.8124999999999998, 2 => 0.7638888888888887, 
+10 => 0.9027777777777776, 1 => 0.7083333333333331, 100 => 0.937499999999999
+8)), (order = ("bounded_trust_region", "gn_linesearch", "reflective", "gn_h
+ybrid"), passed = 76, cases = 79, family_weighted_coverage = 0.937499999999
+9998, geometric_time_ratio = 1.4755970072516111, profile = Dict(5 => 0.8124
+999999999998, 2 => 0.7638888888888887, 10 => 0.9027777777777776, 1 => 0.708
+3333333333331, 100 => 0.9374999999999998)), (order = ("bounded_trust_region
+", "gn_linesearch", "bounded_lm", "reflective"), passed = 76, cases = 79, f
+amily_weighted_coverage = 0.9374999999999998, geometric_time_ratio = 1.4755
+970072516111, profile = Dict(5 => 0.8124999999999998, 2 => 0.76388888888888
+87, 10 => 0.9027777777777776, 1 => 0.7083333333333331, 100 => 0.93749999999
+99998)), (order = ("bounded_trust_region", "gn_linesearch", "bounded_lm", "
+dogbox"), passed = 76, cases = 79, family_weighted_coverage = 0.93749999999
+99998, geometric_time_ratio = 1.4755970072516111, profile = Dict(5 => 0.812
+4999999999998, 2 => 0.7638888888888887, 10 => 0.9027777777777776, 1 => 0.70
+83333333333331, 100 => 0.9374999999999998)), (order = ("bounded_trust_regio
+n", "gn_linesearch", "bounded_lm", "gn_trustregion"), passed = 76, cases = 
+79, family_weighted_coverage = 0.9374999999999998, geometric_time_ratio = 1
+.4755970072516111, profile = Dict(5 => 0.8124999999999998, 2 => 0.763888888
+8888887, 10 => 0.9027777777777776, 1 => 0.7083333333333331, 100 => 0.937499
+9999999998)), (order = ("bounded_trust_region", "gn_linesearch", "bounded_l
+m", "gn_hybrid"), passed = 76, cases = 79, family_weighted_coverage = 0.937
+4999999999998, geometric_time_ratio = 1.4755970072516111, profile = Dict(5 
+=> 0.8124999999999998, 2 => 0.7638888888888887, 10 => 0.9027777777777776, 1
+ => 0.7083333333333331, 100 => 0.9374999999999998)), (order = ("bounded_tru
+st_region", "gn_linesearch", "dogbox", "reflective"), passed = 76, cases = 
+79, family_weighted_coverage = 0.9374999999999998, geometric_time_ratio = 1
+.4755970072516111, profile = Dict(5 => 0.8124999999999998, 2 => 0.763888888
+8888887, 10 => 0.9027777777777776, 1 => 0.7083333333333331, 100 => 0.937499
+9999999998)), (order = ("bounded_trust_region", "gn_linesearch", "dogbox", 
+"bounded_lm"), passed = 76, cases = 79, family_weighted_coverage = 0.937499
+9999999998, geometric_time_ratio = 1.4755970072516111, profile = Dict(5 => 
+0.8124999999999998, 2 => 0.7638888888888887, 10 => 0.9027777777777776, 1 =>
+ 0.7083333333333331, 100 => 0.9374999999999998))])
 ```
 
 
@@ -1913,17 +1913,17 @@ Dict{String, Int64} with 12 entries:
 │                   Configuration │ Accepted │ Coverage │ TimeRatio │
 │                          String │   String │  Float64 │   Float64 │
 ├─────────────────────────────────┼──────────┼──────────┼───────────┤
-│            Bounded trust region │    75/79 │    0.917 │      1.43 │
-│         Reflective trust region │    76/79 │    0.937 │      6.19 │
-│     Bounded Levenberg–Marquardt │    74/79 │    0.924 │      4.56 │
-│                          Dogbox │    74/79 │    0.931 │      3.07 │
-│          Projected Gauss–Newton │    76/79 │    0.937 │      1.68 │
-│     Gauss–Newton (trust region) │    75/79 │    0.927 │      4.44 │
-│           Gauss–Newton (hybrid) │    74/79 │    0.917 │      4.36 │
-│                 Bounded default │    76/79 │    0.937 │      1.57 │
-│  Previous default (transformed) │    65/79 │    0.785 │      8.02 │
-│ Transformed Levenberg–Marquardt │    53/79 │    0.681 │      6.21 │
-│        Transformed trust region │    60/79 │    0.757 │      1.76 │
+│            Bounded trust region │    75/79 │    0.917 │      1.34 │
+│         Reflective trust region │    76/79 │    0.937 │      6.85 │
+│     Bounded Levenberg–Marquardt │    74/79 │    0.924 │      4.97 │
+│                          Dogbox │    74/79 │    0.931 │      3.15 │
+│          Projected Gauss–Newton │    76/79 │    0.937 │      1.87 │
+│     Gauss–Newton (trust region) │    75/79 │    0.927 │      4.79 │
+│           Gauss–Newton (hybrid) │    74/79 │    0.917 │       4.8 │
+│                 Bounded default │    76/79 │    0.937 │       1.5 │
+│  Previous default (transformed) │    66/79 │    0.788 │      8.53 │
+│ Transformed Levenberg–Marquardt │    52/79 │    0.674 │      6.37 │
+│        Transformed trust region │    61/79 │     0.76 │       1.8 │
 └─────────────────────────────────┴──────────┴──────────┴───────────┘
 ```
 
@@ -1960,14 +1960,14 @@ ng  ⋯
 on  ⋯
 │                                               Bounded trust region → Dogb
 ox  ⋯
-│                              Bounded trust region → Reflective trust regi
-on  ⋯
 │                          Bounded trust region → Bounded Levenberg–Marquar
 dt  ⋯
-│                                Bounded trust region → Gauss–Newton (hybri
-d)  ⋯
+│                              Bounded trust region → Reflective trust regi
+on  ⋯
 │                          Bounded trust region → Gauss–Newton (trust regio
 n)  ⋯
+│                                Bounded trust region → Gauss–Newton (hybri
+d)  ⋯
 │                               Projected Gauss–Newton → Bounded trust regi
 on  ⋯
 │                            Projected Gauss–Newton → Reflective trust regi
@@ -2253,104 +2253,104 @@ oat64, residual::Float64, stationarity::Float64, feasible::Bool, error::Str
 ing, samples::Int64}}:
  (case = "rosenbrock_2_false_1", family = "rosenbrock", representation = :d
 ense, kind = :root, n = 2, m = 2, algorithm = "bounded_trust_region", passe
-d = 1, retcode = :Success, time_ns = 12364.0, memory = 7824, allocs = 151, 
+d = 1, retcode = :Success, time_ns = 19075.0, memory = 7824, allocs = 151, 
 cost = 0.0, residual = 0.0, stationarity = 0.0, feasible = 1, error = "", s
 amples = 15)
  (case = "rosenbrock_2_false_1", family = "rosenbrock", representation = :d
 ense, kind = :root, n = 2, m = 2, algorithm = "gn_linesearch", passed = 1, 
-retcode = :Success, time_ns = 23295.0, memory = 34192, allocs = 819, cost =
+retcode = :Success, time_ns = 31348.0, memory = 34192, allocs = 819, cost =
  0.0, residual = 0.0, stationarity = 0.0, feasible = 1, error = "", samples
  = 15)
  (case = "rosenbrock_2_false_2", family = "rosenbrock", representation = :d
 ense, kind = :root, n = 2, m = 2, algorithm = "gn_linesearch", passed = 1, 
-retcode = :Success, time_ns = 16682.0, memory = 26224, allocs = 627, cost =
+retcode = :Success, time_ns = 23924.0, memory = 26224, allocs = 627, cost =
  0.0, residual = 0.0, stationarity = 0.0, feasible = 1, error = "", samples
  = 15)
  (case = "rosenbrock_2_false_2", family = "rosenbrock", representation = :d
 ense, kind = :root, n = 2, m = 2, algorithm = "bounded_trust_region", passe
-d = 1, retcode = :Success, time_ns = 8176.0, memory = 7824, allocs = 151, c
-ost = 0.0, residual = 0.0, stationarity = 0.0, feasible = 1, error = "", sa
-mples = 15)
+d = 1, retcode = :Success, time_ns = 12203.0, memory = 7824, allocs = 151, 
+cost = 0.0, residual = 0.0, stationarity = 0.0, feasible = 1, error = "", s
+amples = 15)
  (case = "rosenbrock_2_true_1", family = "rosenbrock", representation = :de
 nse, kind = :least_squares, n = 2, m = 2, algorithm = "bounded_trust_region
-", passed = 1, retcode = :Success, time_ns = 11712.0, memory = 7824, allocs
+", passed = 1, retcode = :Success, time_ns = 17572.0, memory = 7824, allocs
  = 149, cost = 0.125, residual = 0.5, stationarity = 0.0, feasible = 1, err
 or = "", samples = 15)
  (case = "rosenbrock_2_true_1", family = "rosenbrock", representation = :de
 nse, kind = :least_squares, n = 2, m = 2, algorithm = "gn_linesearch", pass
-ed = 1, retcode = :Success, time_ns = 21140.0, memory = 32272, allocs = 764
+ed = 1, retcode = :Success, time_ns = 30277.0, memory = 32272, allocs = 764
 , cost = 0.125, residual = 0.5, stationarity = 0.0, feasible = 1, error = "
 ", samples = 15)
  (case = "rosenbrock_2_true_2", family = "rosenbrock", representation = :de
 nse, kind = :least_squares, n = 2, m = 2, algorithm = "gn_linesearch", pass
-ed = 1, retcode = :Success, time_ns = 11893.0, memory = 18992, allocs = 444
+ed = 1, retcode = :Success, time_ns = 19126.0, memory = 18992, allocs = 444
 , cost = 0.125, residual = 0.5, stationarity = 0.0, feasible = 1, error = "
 ", samples = 15)
  (case = "rosenbrock_2_true_2", family = "rosenbrock", representation = :de
 nse, kind = :least_squares, n = 2, m = 2, algorithm = "bounded_trust_region
-", passed = 1, retcode = :Success, time_ns = 9909.0, memory = 7824, allocs 
-= 149, cost = 0.125, residual = 0.5, stationarity = 0.0, feasible = 1, erro
-r = "", samples = 15)
+", passed = 1, retcode = :Success, time_ns = 15259.0, memory = 7824, allocs
+ = 149, cost = 0.125, residual = 0.5, stationarity = 0.0, feasible = 1, err
+or = "", samples = 15)
  (case = "rosenbrock_20_false_1", family = "rosenbrock", representation = :
 dense, kind = :root, n = 20, m = 20, algorithm = "bounded_trust_region", pa
-ssed = 1, retcode = :Success, time_ns = 46659.0, memory = 21176, allocs = 1
+ssed = 1, retcode = :Success, time_ns = 58659.0, memory = 21176, allocs = 1
 54, cost = 0.0, residual = 0.0, stationarity = 0.0, feasible = 1, error = "
 ", samples = 15)
  (case = "rosenbrock_20_false_1", family = "rosenbrock", representation = :
 dense, kind = :root, n = 20, m = 20, algorithm = "gn_linesearch", passed = 
-1, retcode = :Success, time_ns = 160085.0, memory = 261096, allocs = 864, c
+1, retcode = :Success, time_ns = 239877.0, memory = 261096, allocs = 864, c
 ost = 0.0, residual = 0.0, stationarity = 0.0, feasible = 1, error = "", sa
 mples = 15)
  ⋮
  (case = "ad_rosenbrock_2_true_2", family = "automatic_jacobian", represent
 ation = :dense, kind = :least_squares, n = 2, m = 2, algorithm = "gn_linese
-arch", passed = 1, retcode = :Success, time_ns = 8646.0, memory = 17360, al
-locs = 398, cost = 0.125, residual = 0.5, stationarity = 0.0, feasible = 1,
- error = "", samples = 15)
+arch", passed = 1, retcode = :Success, time_ns = 11512.0, memory = 17360, a
+llocs = 398, cost = 0.125, residual = 0.5, stationarity = 0.0, feasible = 1
+, error = "", samples = 15)
  (case = "ad_rosenbrock_20_false_1", family = "automatic_jacobian", represe
 ntation = :dense, kind = :root, n = 20, m = 20, algorithm = "gn_linesearch"
-, passed = 1, retcode = :Success, time_ns = 171425.0, memory = 260536, allo
+, passed = 1, retcode = :Success, time_ns = 248563.0, memory = 260536, allo
 cs = 819, cost = 0.0, residual = 0.0, stationarity = 0.0, feasible = 1, err
 or = "", samples = 15)
  (case = "ad_rosenbrock_20_false_1", family = "automatic_jacobian", represe
 ntation = :dense, kind = :root, n = 20, m = 20, algorithm = "bounded_trust_
-region", passed = 1, retcode = :Success, time_ns = 64223.0, memory = 21064,
+region", passed = 1, retcode = :Success, time_ns = 83545.0, memory = 21064,
  allocs = 119, cost = 0.0, residual = 0.0, stationarity = 0.0, feasible = 1
 , error = "", samples = 15)
  (case = "ad_rosenbrock_100_false_1", family = "automatic_jacobian", repres
 entation = :dense, kind = :root, n = 100, m = 100, algorithm = "bounded_tru
-st_region", passed = 1, retcode = :Success, time_ns = 950056.0, memory = 27
-9328, allocs = 121, cost = 0.0, residual = 0.0, stationarity = 0.0, feasibl
-e = 1, error = "", samples = 15)
+st_region", passed = 1, retcode = :Success, time_ns = 1.392726e6, memory = 
+279328, allocs = 121, cost = 0.0, residual = 0.0, stationarity = 0.0, feasi
+ble = 1, error = "", samples = 15)
  (case = "ad_rosenbrock_100_false_1", family = "automatic_jacobian", repres
 entation = :dense, kind = :root, n = 100, m = 100, algorithm = "gn_linesear
-ch", passed = 1, retcode = :Success, time_ns = 1.534197e6, memory = 3908768
+ch", passed = 1, retcode = :Success, time_ns = 3.566609e6, memory = 3908768
 , allocs = 821, cost = 0.0, residual = 0.0, stationarity = 0.0, feasible = 
 1, error = "", samples = 15)
  (case = "ad_exponential_0.2_3", family = "automatic_jacobian", representat
 ion = :dense, kind = :least_squares, n = 3, m = 40, algorithm = "gn_linesea
-rch", passed = 1, retcode = :Success, time_ns = 236830.0, memory = 363936, 
-allocs = 3085, cost = 1.2572470676959876e-30, residual = 4.440892098500626e
--16, stationarity = 7.771561172376096e-16, feasible = 1, error = "", sample
-s = 15)
+rch", passed = 1, retcode = :Success, time_ns = 304307.0, memory = 294304, 
+allocs = 3060, cost = 8.628166150854817e-31, residual = 4.440892098500626e-
+16, stationarity = 7.771561172376096e-16, feasible = 1, error = "", samples
+ = 15)
  (case = "ad_exponential_0.2_3", family = "automatic_jacobian", representat
 ion = :dense, kind = :least_squares, n = 3, m = 40, algorithm = "bounded_tr
-ust_region", passed = 1, retcode = :Success, time_ns = 96263.0, memory = 17
-1232, allocs = 393, cost = 1.1093356479670479e-30, residual = 4.44089209850
-0626e-16, stationarity = 5.551115123125783e-15, feasible = 1, error = "", s
+ust_region", passed = 1, retcode = :Success, time_ns = 101950.0, memory = 1
+71232, allocs = 393, cost = 4.437342591868191e-31, residual = 4.44089209850
+0626e-16, stationarity = 2.220446049250313e-15, feasible = 1, error = "", s
 amples = 15)
  (case = "ad_exponential_3.0_1", family = "automatic_jacobian", representat
 ion = :dense, kind = :least_squares, n = 3, m = 40, algorithm = "bounded_tr
-ust_region", passed = 1, retcode = :Success, time_ns = 32912.0, memory = 32
-208, allocs = 344, cost = 3.107742188021464e-28, residual = 5.2180482157382
-36e-15, stationarity = 1.9267920592369592e-13, feasible = 1, error = "", sa
-mples = 15)
+ust_region", passed = 1, retcode = :Success, time_ns = 83566.0, memory = 32
+208, allocs = 344, cost = 3.31327743168647e-28, residual = 5.21804821573823
+6e-15, stationarity = 1.9978463328129692e-13, feasible = 1, error = "", sam
+ples = 15)
  (case = "ad_exponential_3.0_1", family = "automatic_jacobian", representat
 ion = :dense, kind = :least_squares, n = 3, m = 40, algorithm = "gn_linesea
-rch", passed = 1, retcode = :Success, time_ns = 34235.0, memory = 58400, al
-locs = 628, cost = 2.60526305959655e-26, residual = 5.417888360170764e-14, 
-stationarity = 1.1885492590124613e-12, feasible = 1, error = "", samples = 
-15)
+rch", passed = 1, retcode = :Success, time_ns = 81481.0, memory = 58400, al
+locs = 628, cost = 2.6066090535160834e-26, residual = 5.417888360170764e-14
+, stationarity = 1.1872169913829111e-12, feasible = 1, error = "", samples 
+= 15)
 ```
 
 
@@ -2407,10 +2407,10 @@ pretty_table([
 │                              Metric │ Value │
 ├─────────────────────────────────────┼───────┤
 │                Cases solved by both │    75 │
-│ Cases where trust region was faster │ 55/75 │
-│    Family-weighted GN/TR time ratio │ 1.198 │
+│ Cases where trust region was faster │ 54/75 │
+│    Family-weighted GN/TR time ratio │ 1.265 │
 │                      Operator cases │    12 │
-│           Operator GN/TR time ratio │ 0.494 │
+│           Operator GN/TR time ratio │ 0.472 │
 └─────────────────────────────────────┴───────┘
 ```
 
@@ -2447,11 +2447,11 @@ Build Info:
   Official https://julialang.org release
 Platform Info:
   OS: Linux (x86_64-linux-gnu)
-  CPU: 10 × AMD Ryzen 5 9600X 6-Core Processor
+  CPU: 28 × AMD Ryzen 9 5950X 16-Core Processor
   WORD_SIZE: 64
-  LLVM: libLLVM-18.1.7 (ORCJIT, znver5)
+  LLVM: libLLVM-18.1.7 (ORCJIT, znver3)
   GC: Built with stock GC
-Threads: 10 default, 1 interactive, 10 GC (on 10 virtual cores)
+Threads: 28 default, 1 interactive, 28 GC (on 28 virtual cores)
 Environment:
   JULIA_NUM_THREADS = auto
 
@@ -2478,7 +2478,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [2774e3e8] NLsolve v5.0.2
 ⌃ [b7050fa9] NonlinearProblemLibrary v0.1.8
 ⌃ [8913a72c] NonlinearSolve v4.33.0
-  [be0214bd] NonlinearSolveBase v2.59.0
+⌃ [be0214bd] NonlinearSolveBase v2.59.0
   [5959db7a] NonlinearSolveFirstOrder v2.11.3
 ⌅ [ace2c81b] PETSc v0.4.14
   [91a5bcdd] Plots v1.41.11
@@ -2486,7 +2486,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [08abe8d2] PrettyTables v3.5.1
   [f2c3362d] RecursiveFactorization v0.2.30
 ⌃ [0bca4576] SciMLBase v3.61.1
-  [b3e5b1b7] SciMLBenchmarkTools v1.0.0 `https://github.com/SciML/SciMLBenchmarkTools.jl#41c45c7`
+  [b3e5b1b7] SciMLBenchmarkTools v1.1.0
 ⌃ [31c91b34] SciMLBenchmarks v0.2.2
 ⌃ [a6db7da4] SciMLLogging v2.1.0
   [efcf1570] Setfield v1.2.0
@@ -2530,13 +2530,13 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [6e4b80f9] BenchmarkTools v1.8.0
   [e2ed5e7c] Bijections v0.2.2
   [62783981] BitTwiddlingConvenienceFunctions v0.1.6
-  [70df07ce] BracketingNonlinearSolve v1.16.0
+⌃ [70df07ce] BracketingNonlinearSolve v1.16.0
 ⌅ [fa961155] CEnum v0.5.0
   [2a0fbf3d] CPUSummary v0.2.7
   [96374032] CRlibm v1.2.0
   [159f3aea] Cairo v1.1.1
   [13f3f980] CairoMakie v0.15.17
-  [d360d2e6] ChainRulesCore v1.27.0
+⌃ [d360d2e6] ChainRulesCore v1.27.0
   [fb6a15b2] CloseOpenIntervals v0.1.13
   [6b39b394] CodecZstd v0.8.7
   [a2cac450] ColorBrewer v0.4.2
@@ -2680,7 +2680,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [f09324ee] Netpbm v1.1.1
 ⌃ [b7050fa9] NonlinearProblemLibrary v0.1.8
 ⌃ [8913a72c] NonlinearSolve v4.33.0
-  [be0214bd] NonlinearSolveBase v2.59.0
+⌃ [be0214bd] NonlinearSolveBase v2.59.0
   [5959db7a] NonlinearSolveFirstOrder v2.11.3
 ⌃ [9a2c21bd] NonlinearSolveQuasiNewton v1.16.1
 ⌃ [26075421] NonlinearSolveSpectralMethods v1.9.0
@@ -2737,7 +2737,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [94e857df] SIMDTypes v0.1.0
   [476501e8] SLEEFPirates v0.6.46
 ⌃ [0bca4576] SciMLBase v3.61.1
-  [b3e5b1b7] SciMLBenchmarkTools v1.0.0 `https://github.com/SciML/SciMLBenchmarkTools.jl#41c45c7`
+  [b3e5b1b7] SciMLBenchmarkTools v1.1.0
 ⌃ [31c91b34] SciMLBenchmarks v0.2.2
 ⌃ [19f34311] SciMLJacobianOperators v0.1.20
 ⌃ [a6db7da4] SciMLLogging v2.1.0
@@ -2829,7 +2829,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [59f7168a] Giflib_jll v6.1.3+0
 ⌃ [7746bdde] Glib_jll v2.90.2+0
   [3b182d85] Graphite2_jll v1.3.16+0
-  [0234f1f7] HDF5_jll v2.3.0+0
+⌃ [0234f1f7] HDF5_jll v2.3.0+0
 ⌅ [5bee2580] HYPRE64_jll v3.1.0+3
 ⌅ [0a602bbd] HYPRE_jll v3.1.2+0
   [2e76f6c2] HarfBuzz_jll v100.15002.0+0
