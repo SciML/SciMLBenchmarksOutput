@@ -274,18 +274,18 @@ nothing
 ```
 
 ```
-2         5.925e-6       5.1575e-64.893333333333333e-64.6872857142
-85715e-6        3.794e-6        3.436e-64.171285714285715e-6
-         4         2.269e-5       1.9205e-5         1.81e-5       2.0404e-5
-       1.6741e-5       1.4937e-5       1.9097e-5
-         8      0.000100662       8.9621e-5       7.3889e-5     0.000141044
-     0.000121872     0.000104515     0.000158309
-        16      0.000409372     0.000396794     0.000312538     0.001182272
-      0.00127528     0.001105224     0.001618581
-        32      0.001806654     0.001718253     0.001431845     0.016707226
-     0.018264262     0.015464605     0.022982746
-        64      0.009360676     0.009316417     0.007787159             NaN
-             NaN             NaN     0.599572342
+2 5.316833333333333e-64.302428571428572e-6        4.095e-64.325285
+714285715e-6      3.26375e-6      2.99575e-64.638714285714285e-6
+         4        2.0259e-5       1.7914e-5       1.5589e-5       1.8815e-5
+        1.579e-5       1.2704e-5       1.7494e-5
+         8         8.459e-5       7.7096e-5       6.1647e-5     0.000114146
+     0.000114938       8.6344e-5      0.00014263
+        16      0.000346927     0.000336127     0.000265012     0.001008662
+     0.001030593     0.000851293     0.001178402
+        32       0.00149404     0.001718606     0.001098651     0.013930306
+      0.01344651     0.011886584     0.017501801
+        64      0.008759116     0.009891873     0.006960369             NaN
+             NaN             NaN     0.431221398
 ```
 
 
@@ -526,18 +526,18 @@ runtimes_scaling = map(x -> x == -1 ? NaN : x, runtimes_scaling)
 
 ```
 12×9 Matrix{Float64}:
- 1.7897e-5    0.000157869  0.0162565   …  NaN         NaN        NaN
- 5.7805e-5    0.000274709  0.00131237       0.462767    1.07969    1.25578
- 3.9868e-5    0.000383624  0.00892635     NaN         NaN        NaN
- 2.8486e-5    0.000335284  0.00556716     NaN         NaN        NaN
- 0.000355568  0.00169787   0.013307       NaN         NaN        NaN
- 0.000211745  0.000523161  0.00130626  …  NaN         NaN        NaN
- 6.8744e-5    0.0014018    0.0900392      NaN         NaN        NaN
- 0.000126548  0.000892467  0.0108046      NaN         NaN        NaN
- 5.1669e-5    0.000542764  0.00935983     NaN         NaN        NaN
- 0.000888625  0.00414162   0.0473244      NaN         NaN        NaN
- 0.000247715  0.0008689    0.00476134  …  NaN         NaN        NaN
- 3.8353e-5    0.00101202   0.0575909      NaN         NaN        NaN
+ 1.5219e-5    9.7094e-5    0.0296411   …  NaN         NaN         NaN
+ 4.8702e-5    0.000259942  0.0016732        0.481861    0.603186    1.2297
+ 2.9035e-5    0.000427911  0.00965111     NaN         NaN         NaN
+ 2.7932e-5    0.000266776  0.00399252     NaN         NaN         NaN
+ 0.000291934  0.00129562   0.0112506      NaN         NaN         NaN
+ 0.000197394  0.000308314  0.00118993  …  NaN         NaN         NaN
+ 7.3599e-5    0.00128522   0.062019       NaN         NaN         NaN
+ 0.000149393  0.000883794  0.0105981      NaN         NaN         NaN
+ 6.2428e-5    0.000802901  0.0105227      NaN         NaN         NaN
+ 0.000667846  0.00338646   0.0233179      NaN         NaN         NaN
+ 0.00018482   0.000675239  0.00401595  …  NaN         NaN         NaN
+ 3.1189e-5    0.000853858  0.0490985      NaN         NaN         NaN
 ```
 
 
@@ -747,33 +747,33 @@ wp_set, successful_solvers = generate_wpset(prob_wpd, solvers_all);
 
 ```
 [Info] Solver Default PolyAlg successfully solved the problem (norm = 5.293
-203140393933e-5).
+203290111949e-5).
 [Info] Solver RobustMultiNewton (GMRES) successfully solved the problem (no
-rm = 8.717185804455538e-5).
+rm = 8.682500347699164e-5).
 [Info] Solver Newton Raphson successfully solved the problem (norm = 5.2932
-03140393933e-5).
+03290111949e-5).
 [Info] Solver Newton Krylov successfully solved the problem (norm = 9.06169
-4653242178e-5).
+6348937635e-5).
 [Info] Solver Trust Region successfully solved the problem (norm = 5.293102
-867772662e-5).
-[Info] Solver TR Krylov successfully solved the problem (norm = 8.717185804
-455538e-5).
-[Info] Solver NR [NLsolve.jl] successfully solved the problem (norm = 2.636
-035962412601e-9).
-[Info] Solver TR [NLsolve.jl] successfully solved the problem (norm = 2.636
-035962412601e-9).
-[Info] Solver NR [Sundials] successfully solved the problem (norm = 1.22429
-27418774392e-6).
+6972110816e-5).
+[Info] Solver TR Krylov successfully solved the problem (norm = 8.682500347
+699164e-5).
+[Info] Solver NR [NLsolve.jl] successfully solved the problem (norm = 2.629
+7533119621804e-9).
+[Info] Solver TR [NLsolve.jl] successfully solved the problem (norm = 2.629
+7533119621804e-9).
+[Info] Solver NR [Sundials] successfully solved the problem (norm = 1.31023
+69459166701e-6).
 [Info] Solver Newton Krylov [Sundials] successfully solved the problem (nor
 m = 0.0005045549665406284).
 [Info] Solver Mod. Powell [MINPACK] successfully solved the problem (norm =
  1.9629370283177898e-6).
 [Warn] Solver NR [PETSc] returned retcode Failure with an residual norm = 0
-.008282447781882071.
-[Info] Solver TR [PETSc] successfully solved the problem (norm = 0.00111420
-07517926321).
+.008278808524628482.
+[Info] Solver TR [PETSc] successfully solved the problem (norm = 0.00107233
+82264921707).
 [Warn] Solver Newton Krylov [PETSc] returned retcode Failure with an residu
-al norm = 0.02211273511935047.
+al norm = 0.022119536415107218.
 ```
 
 
@@ -869,9 +869,9 @@ Build Info:
   Official https://julialang.org release
 Platform Info:
   OS: Linux (x86_64-linux-gnu)
-  CPU: 10 × 12th Gen Intel(R) Core(TM) i5-12600
+  CPU: 10 × AMD Ryzen 5 9600X 6-Core Processor
   WORD_SIZE: 64
-  LLVM: libLLVM-18.1.7 (ORCJIT, alderlake)
+  LLVM: libLLVM-18.1.7 (ORCJIT, znver5)
   GC: Built with stock GC
 Threads: 10 default, 1 interactive, 10 GC (on 10 virtual cores)
 Environment:
@@ -908,7 +908,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [08abe8d2] PrettyTables v3.5.1
   [f2c3362d] RecursiveFactorization v0.2.30
 ⌃ [0bca4576] SciMLBase v3.61.1
-  [b3e5b1b7] SciMLBenchmarkTools v1.0.0 `https://github.com/SciML/SciMLBenchmarkTools.jl#41c45c7`
+  [b3e5b1b7] SciMLBenchmarkTools v1.1.0
 ⌃ [31c91b34] SciMLBenchmarks v0.2.2
 ⌃ [a6db7da4] SciMLLogging v2.1.0
   [efcf1570] Setfield v1.2.0
@@ -1159,7 +1159,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [94e857df] SIMDTypes v0.1.0
   [476501e8] SLEEFPirates v0.6.46
 ⌃ [0bca4576] SciMLBase v3.61.1
-  [b3e5b1b7] SciMLBenchmarkTools v1.0.0 `https://github.com/SciML/SciMLBenchmarkTools.jl#41c45c7`
+  [b3e5b1b7] SciMLBenchmarkTools v1.1.0
 ⌃ [31c91b34] SciMLBenchmarks v0.2.2
 ⌃ [19f34311] SciMLJacobianOperators v0.1.20
 ⌃ [a6db7da4] SciMLLogging v2.1.0
