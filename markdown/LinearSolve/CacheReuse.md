@@ -166,22 +166,22 @@ alg           | family |  naive (s) | new-b (s) | new-A (s) | b-speedup | A
 -speedup | allocs/solve
 --------------+--------+------------+-----------+-----------+-----------+--
 ---------+-------------
-LU            | dense  |   0.000687 |  2.05e-05 |  0.000699 |     33.5x |  
-   0.98x | 0
-RFLU          | dense  |   0.000403 |  1.52e-05 |  0.000339 |     26.5x |  
-   1.19x | 0
-MKL LU        | dense  |   0.000453 |  2.34e-05 |  0.000416 |     19.3x |  
-   1.09x | 0
-UMFPACK       | sparse |     0.0547 |   0.00142 |    0.0422 |     38.5x |  
-   1.30x | 0
-KLU           | sparse |      0.079 |   0.00205 |    0.0488 |     38.5x |  
-   1.62x | 0
-SupernodalLU  | sparse |      0.035 |   0.00252 |    0.0141 |     13.9x |  
-   2.49x | 0
-Sparspak      | sparse |     0.0309 |   0.00443 |    0.0202 |      7.0x |  
-   1.53x | 965928
-ParU          | sparse |       0.15 |   0.00307 |    0.0601 |     48.8x |  
-   2.49x | 640144
+LU            | dense  |   0.000645 |  2.04e-05 |  0.000694 |     31.6x |  
+   0.93x | 0
+RFLU          | dense  |   0.000375 |  1.49e-05 |  0.000336 |     25.1x |  
+   1.12x | 0
+MKL LU        | dense  |   0.000552 |  2.83e-05 |  0.000411 |     19.5x |  
+   1.34x | 0
+UMFPACK       | sparse |      0.069 |   0.00133 |    0.0384 |     51.8x |  
+   1.79x | 0
+KLU           | sparse |     0.0779 |   0.00208 |    0.0483 |     37.4x |  
+   1.61x | 0
+SupernodalLU  | sparse |     0.0345 |   0.00252 |    0.0143 |     13.7x |  
+   2.40x | 0
+Sparspak      | sparse |     0.0309 |   0.00442 |    0.0197 |      7.0x |  
+   1.57x | 965928
+ParU          | sparse |      0.154 |   0.00319 |    0.0563 |     48.3x |  
+   2.74x | 640144
 ```
 
 
@@ -324,16 +324,6 @@ end
 ![](figures/CacheReuse_6_4.png)
 ![](figures/CacheReuse_6_5.png)
 ![](figures/CacheReuse_6_6.png)
-![](figures/CacheReuse_6_7.png)
-![](figures/CacheReuse_6_8.png)
-![](figures/CacheReuse_6_9.png)
-![](figures/CacheReuse_6_10.png)
-![](figures/CacheReuse_6_11.png)
-![](figures/CacheReuse_6_12.png)
-![](figures/CacheReuse_6_13.png)
-![](figures/CacheReuse_6_14.png)
-![](figures/CacheReuse_6_15.png)
-![](figures/CacheReuse_6_16.png)
 
 ```julia
 Base.Text(report_summary_markdown(dense_report))
@@ -345,78 +335,41 @@ Base.Text(report_summary_markdown(dense_report))
 
 | Algorithm | Usable points | Best error | Min time (s) | Tags |
 |:--|:--|--:|--:|:--|
-| Default | 4/4 | 9.37e-16 | 0.000523 | polyalgorithm, linearsolve, reference, dense, factorize, linear_solver |
-| LUFactorization | 4/4 | 6.25e-16 | 0.000743 | lu, linearsolve, reference, direct, dense, factorize, linear_solver |
-| QRFactorization | 4/4 | 6.14e-16 | 0.00148 | qr, linearsolve, reference, direct, dense, factorize, linear_solver |
-| LHLFactorization | 4/4 | 2.8e-16 | 0.00504 | lu, linearsolve, direct, dense, factorize, linear_solver |
-| MKLLUFactorization | 4/4 | 1.03e-15 | 0.000502 | lu, linearsolve, mkl, direct, dense, factorize, linear_solver |
-| OpenBLASLUFactorization | 4/4 | 6.25e-16 | 0.000684 | lu, linearsolve, direct, dense, factorize, linear_solver |
-| RFLUFactorization | 4/4 | 9.37e-16 | 0.000455 | lu, linearsolve, recursive_factorization, direct, dense, factorize, linear_solver |
-| BunchKaufmanFactorization | 0/4 | — | — | symmetric, linearsolve, direct, dense, factorize, linear_solver |
-| ButterflyFactorization | 0/4 | — | — | lu, linearsolve, direct, dense, factorize, linear_solver |
-| FastLUFactorization | 0/4 | — | — | lu, linearsolve, direct, dense, factorize, linear_solver |
-| GenericLUFactorization | 4/4 | 1.02e-15 | 0.00147 | lu, linearsolve, direct, dense, factorize, linear_solver |
-| LDLtFactorization | 0/4 | — | — | symmetric, linearsolve, direct, dense, factorize, linear_solver |
-| NormalCholeskyFactorization | 4/4 | 6.83e-16 | 0.000858 | cholesky, least_squares, linearsolve, direct, dense, factorize, linear_solver |
-| SimpleLUFactorization | 4/4 | 5.16e-16 | 0.0131 | lu, linearsolve, direct, dense, factorize, linear_solver |
-| SVDFactorization | 4/4 | 2.22e-15 | 0.0208 | svd, linearsolve, direct, dense, factorize, linear_solver |
+| Default | 4/4 | 9.37e-16 | 0.000516 | polyalgorithm, linearsolve, reference, dense, factorize, linear_solver |
+| LUFactorization | 4/4 | 6.25e-16 | 0.000733 | lu, linearsolve, reference, direct, dense, factorize, linear_solver |
+| QRFactorization | 4/4 | 6.14e-16 | 0.00154 | qr, linearsolve, reference, direct, dense, factorize, linear_solver |
+| LHLFactorization | 4/4 | 2.8e-16 | 0.00514 | lu, linearsolve, direct, dense, factorize, linear_solver |
+| MKLLUFactorization | 4/4 | 1.03e-15 | 0.000485 | lu, linearsolve, mkl, direct, dense, factorize, linear_solver |
+| OpenBLASLUFactorization | 4/4 | 6.25e-16 | 0.000689 | lu, linearsolve, direct, dense, factorize, linear_solver |
+| RFLUFactorization | 4/4 | 9.37e-16 | 0.000466 | lu, linearsolve, recursive_factorization, direct, dense, factorize, linear_solver |
+| ButterflyFactorization | 4/4 | 9.97e-16 | 0.000837 | lu, linearsolve, direct, dense, factorize, linear_solver |
+| FastLUFactorization | 4/4 | 6.25e-16 | 0.000715 | lu, linearsolve, direct, dense, factorize, linear_solver |
+| GenericLUFactorization | 4/4 | 1.02e-15 | 0.00145 | lu, linearsolve, direct, dense, factorize, linear_solver |
+| NormalCholeskyFactorization | 4/4 | 6.83e-16 | 0.000835 | cholesky, least_squares, linearsolve, direct, dense, factorize, linear_solver |
+| SimpleLUFactorization | 4/4 | 5.16e-16 | 0.013 | lu, linearsolve, direct, dense, factorize, linear_solver |
+| SVDFactorization | 4/4 | 2.22e-15 | 0.0204 | svd, linearsolve, direct, dense, factorize, linear_solver |
 
 ## Lane: `:resolve` (`:relres`)
 
 | Algorithm | Usable points | Best error | Min time (s) | Tags |
 |:--|:--|--:|--:|:--|
-| Default | 4/4 | 1.17e-15 | 1.7e-05 | polyalgorithm, linearsolve, reference, dense, resolve, cache_reuse, linear_solver |
-| LUFactorization | 4/4 | 7.29e-16 | 2.29e-05 | lu, linearsolve, reference, direct, dense, resolve, cache_reuse, linear_solver |
-| QRFactorization | 4/4 | 7.07e-16 | 3.86e-05 | qr, linearsolve, reference, direct, dense, resolve, cache_reuse, linear_solver |
-| LHLFactorization | 4/4 | 3.85e-16 | 7.06e-05 | lu, linearsolve, direct, dense, resolve, cache_reuse, linear_solver |
-| MKLLUFactorization | 4/4 | 1.27e-15 | 2.38e-05 | lu, linearsolve, mkl, direct, dense, resolve, cache_reuse, linear_solver |
-| OpenBLASLUFactorization | 4/4 | 7.29e-16 | 2.06e-05 | lu, linearsolve, direct, dense, resolve, cache_reuse, linear_solver |
-| RFLUFactorization | 4/4 | 1.17e-15 | 1.64e-05 | lu, linearsolve, recursive_factorization, direct, dense, resolve, cache_reuse, linear_solver |
-| BunchKaufmanFactorization | 0/4 | — | — | symmetric, linearsolve, direct, dense, resolve, cache_reuse, linear_solver |
-| ButterflyFactorization | 0/4 | — | — | lu, linearsolve, direct, dense, resolve, cache_reuse, linear_solver |
-| FastLUFactorization | 0/4 | — | — | lu, linearsolve, direct, dense, resolve, cache_reuse, linear_solver |
+| Default | 4/4 | 1.17e-15 | 1.67e-05 | polyalgorithm, linearsolve, reference, dense, resolve, cache_reuse, linear_solver |
+| LUFactorization | 4/4 | 7.29e-16 | 2.09e-05 | lu, linearsolve, reference, direct, dense, resolve, cache_reuse, linear_solver |
+| QRFactorization | 4/4 | 7.07e-16 | 3.82e-05 | qr, linearsolve, reference, direct, dense, resolve, cache_reuse, linear_solver |
+| LHLFactorization | 4/4 | 3.85e-16 | 6.88e-05 | lu, linearsolve, direct, dense, resolve, cache_reuse, linear_solver |
+| MKLLUFactorization | 4/4 | 1.27e-15 | 2.3e-05 | lu, linearsolve, mkl, direct, dense, resolve, cache_reuse, linear_solver |
+| OpenBLASLUFactorization | 4/4 | 7.29e-16 | 2.09e-05 | lu, linearsolve, direct, dense, resolve, cache_reuse, linear_solver |
+| RFLUFactorization | 4/4 | 1.17e-15 | 1.65e-05 | lu, linearsolve, recursive_factorization, direct, dense, resolve, cache_reuse, linear_solver |
+| ButterflyFactorization | 4/4 | 1.15e-15 | 5.18e-05 | lu, linearsolve, direct, dense, resolve, cache_reuse, linear_solver |
+| FastLUFactorization | 4/4 | 7.29e-16 | 2.11e-05 | lu, linearsolve, direct, dense, resolve, cache_reuse, linear_solver |
 | GenericLUFactorization | 4/4 | 1.27e-15 | 2.33e-05 | lu, linearsolve, direct, dense, resolve, cache_reuse, linear_solver |
-| LDLtFactorization | 0/4 | — | — | symmetric, linearsolve, direct, dense, resolve, cache_reuse, linear_solver |
-| NormalCholeskyFactorization | 4/4 | 7.26e-16 | 6.97e-05 | cholesky, least_squares, linearsolve, direct, dense, resolve, cache_reuse, linear_solver |
-| SimpleLUFactorization | 4/4 | 5.4e-16 | 8.93e-05 | lu, linearsolve, direct, dense, resolve, cache_reuse, linear_solver |
-| SVDFactorization | 4/4 | 2.74e-15 | 3.02e-05 | svd, linearsolve, direct, dense, resolve, cache_reuse, linear_solver |
+| NormalCholeskyFactorization | 4/4 | 7.26e-16 | 7e-05 | cholesky, least_squares, linearsolve, direct, dense, resolve, cache_reuse, linear_solver |
+| SimpleLUFactorization | 4/4 | 5.4e-16 | 9.06e-05 | lu, linearsolve, direct, dense, resolve, cache_reuse, linear_solver |
+| SVDFactorization | 4/4 | 2.74e-15 | 3.1e-05 | svd, linearsolve, direct, dense, resolve, cache_reuse, linear_solver |
 
 ## Failures and Timeouts
 
-| Lane | Algorithm | abstol | reltol | Status | Detail |
-|:--|:--|--:|--:|:--|:--|
-| factorize | BunchKaufmanFactorization | 0.0001 | 0.0001 | failed_or_timed_out | Non-finite result (time=NaN, relres=NaN) |
-| factorize | BunchKaufmanFactorization | 1e-06 | 1e-06 | failed_or_timed_out | Non-finite result (time=NaN, relres=NaN) |
-| factorize | BunchKaufmanFactorization | 1e-08 | 1e-08 | failed_or_timed_out | Non-finite result (time=NaN, relres=NaN) |
-| factorize | BunchKaufmanFactorization | 1e-10 | 1e-10 | failed_or_timed_out | Non-finite result (time=NaN, relres=NaN) |
-| factorize | ButterflyFactorization | 0.0001 | 0.0001 | failed_or_timed_out | Non-finite result (time=NaN, relres=NaN) |
-| factorize | ButterflyFactorization | 1e-06 | 1e-06 | failed_or_timed_out | Non-finite result (time=NaN, relres=NaN) |
-| factorize | ButterflyFactorization | 1e-08 | 1e-08 | failed_or_timed_out | Non-finite result (time=NaN, relres=NaN) |
-| factorize | ButterflyFactorization | 1e-10 | 1e-10 | failed_or_timed_out | Non-finite result (time=NaN, relres=NaN) |
-| factorize | FastLUFactorization | 0.0001 | 0.0001 | failed_or_timed_out | Non-finite result (time=NaN, relres=NaN) |
-| factorize | FastLUFactorization | 1e-06 | 1e-06 | failed_or_timed_out | Non-finite result (time=NaN, relres=NaN) |
-| factorize | FastLUFactorization | 1e-08 | 1e-08 | failed_or_timed_out | Non-finite result (time=NaN, relres=NaN) |
-| factorize | FastLUFactorization | 1e-10 | 1e-10 | failed_or_timed_out | Non-finite result (time=NaN, relres=NaN) |
-| factorize | LDLtFactorization | 0.0001 | 0.0001 | failed_or_timed_out | Non-finite result (time=NaN, relres=NaN) |
-| factorize | LDLtFactorization | 1e-06 | 1e-06 | failed_or_timed_out | Non-finite result (time=NaN, relres=NaN) |
-| factorize | LDLtFactorization | 1e-08 | 1e-08 | failed_or_timed_out | Non-finite result (time=NaN, relres=NaN) |
-| factorize | LDLtFactorization | 1e-10 | 1e-10 | failed_or_timed_out | Non-finite result (time=NaN, relres=NaN) |
-| resolve | BunchKaufmanFactorization | 0.0001 | 0.0001 | failed_or_timed_out | Non-finite result (time=NaN, relres=NaN) |
-| resolve | BunchKaufmanFactorization | 1e-06 | 1e-06 | failed_or_timed_out | Non-finite result (time=NaN, relres=NaN) |
-| resolve | BunchKaufmanFactorization | 1e-08 | 1e-08 | failed_or_timed_out | Non-finite result (time=NaN, relres=NaN) |
-| resolve | BunchKaufmanFactorization | 1e-10 | 1e-10 | failed_or_timed_out | Non-finite result (time=NaN, relres=NaN) |
-| resolve | ButterflyFactorization | 0.0001 | 0.0001 | failed_or_timed_out | Non-finite result (time=NaN, relres=NaN) |
-| resolve | ButterflyFactorization | 1e-06 | 1e-06 | failed_or_timed_out | Non-finite result (time=NaN, relres=NaN) |
-| resolve | ButterflyFactorization | 1e-08 | 1e-08 | failed_or_timed_out | Non-finite result (time=NaN, relres=NaN) |
-| resolve | ButterflyFactorization | 1e-10 | 1e-10 | failed_or_timed_out | Non-finite result (time=NaN, relres=NaN) |
-| resolve | FastLUFactorization | 0.0001 | 0.0001 | failed_or_timed_out | Non-finite result (time=NaN, relres=NaN) |
-| resolve | FastLUFactorization | 1e-06 | 1e-06 | failed_or_timed_out | Non-finite result (time=NaN, relres=NaN) |
-| resolve | FastLUFactorization | 1e-08 | 1e-08 | failed_or_timed_out | Non-finite result (time=NaN, relres=NaN) |
-| resolve | FastLUFactorization | 1e-10 | 1e-10 | failed_or_timed_out | Non-finite result (time=NaN, relres=NaN) |
-| resolve | LDLtFactorization | 0.0001 | 0.0001 | failed_or_timed_out | Non-finite result (time=NaN, relres=NaN) |
-| resolve | LDLtFactorization | 1e-06 | 1e-06 | failed_or_timed_out | Non-finite result (time=NaN, relres=NaN) |
-| resolve | LDLtFactorization | 1e-08 | 1e-08 | failed_or_timed_out | Non-finite result (time=NaN, relres=NaN) |
-| resolve | LDLtFactorization | 1e-10 | 1e-10 | failed_or_timed_out | Non-finite result (time=NaN, relres=NaN) |
+_No solver failures or timeouts recorded._
 
 ## Skipped / Unavailable Candidates
 
@@ -447,6 +400,8 @@ Base.Text(report_summary_markdown(dense_report))
 | KrylovJL_MINARES | krylov | iterative solver disabled (set include_iterative = true) |
 | KrylovJL_MINRES | krylov | iterative solver disabled (set include_iterative = true) |
 | BLISLUFactorization | linearsolve | inapplicable to benchmark context |
+| BunchKaufmanFactorization | linearsolve | symmetric-only solver skipped for non-symmetric matrix |
+| LDLtFactorization | linearsolve | symmetric-only solver skipped for non-symmetric matrix |
 | SimpleGMRES | linearsolve | iterative solver disabled (set include_iterative = true) |
 | SparseColumnPivotedQRFactorization | linearsolve | sparse-only solver skipped on DenseLinearSolve profile |
 | SupernodalLUFactorization (threaded) | linearsolve | sparse-only solver skipped on DenseLinearSolve profile |
@@ -496,10 +451,6 @@ end
 ![](figures/CacheReuse_8_6.png)
 ![](figures/CacheReuse_8_7.png)
 ![](figures/CacheReuse_8_8.png)
-![](figures/CacheReuse_8_9.png)
-![](figures/CacheReuse_8_10.png)
-![](figures/CacheReuse_8_11.png)
-![](figures/CacheReuse_8_12.png)
 
 ```julia
 Base.Text(report_summary_markdown(sparse_report))
@@ -511,52 +462,35 @@ Base.Text(report_summary_markdown(sparse_report))
 
 | Algorithm | Usable points | Best error | Min time (s) | Tags |
 |:--|:--|--:|--:|:--|
-| Default | 4/4 | 4.45e-14 | 0.033 | polyalgorithm, linearsolve, reference, sparse, factorize, linear_solver |
-| KLUFactorization | 4/4 | 8.55e-14 | 0.0775 | sparse_lu, linearsolve, reference, direct, sparse, factorize, linear_solver |
-| QRFactorization | 4/4 | 1.51e-13 | 0.119 | qr, linearsolve, direct, sparse, factorize, linear_solver |
-| UMFPACKFactorization | 4/4 | 5.19e-14 | 0.0445 | sparse_lu, linearsolve, reference, direct, sparse, factorize, linear_solver |
-| PureKLUFactorization | 4/4 | 7.61e-14 | 0.0687 | sparse_lu, linearsolve, pure_julia, direct, sparse, factorize, linear_solver |
-| SupernodalLUFactorization | 4/4 | 4.45e-14 | 0.0327 | sparse_lu, linearsolve, pure_julia, direct, sparse, factorize, linear_solver |
-| MKLPardisoFactorize | 0/4 | — | — | sparse_lu, pardiso, external, direct, sparse, factorize, linear_solver |
-| SparspakFactorization | 0/4 | — | — | sparse_lu, sparspak, external, direct, sparse, factorize, linear_solver |
-| SparseColumnPivotedQRFactorization | 4/4 | 1.15e-13 | 10 | sparse_qr, linearsolve, direct, sparse, factorize, linear_solver |
-| SupernodalLUFactorization (threaded) | 4/4 | 4.45e-14 | 0.0369 | sparse_lu, linearsolve, pure_julia, threaded, direct, sparse, factorize, linear_solver |
+| Default | 4/4 | 9.76e-05 | 0.0147 | polyalgorithm, linearsolve, reference, sparse, factorize, linear_solver |
+| KLUFactorization | 4/4 | 8.55e-14 | 0.0848 | sparse_lu, linearsolve, reference, direct, sparse, factorize, linear_solver |
+| QRFactorization | 4/4 | 1.51e-13 | 0.103 | qr, linearsolve, direct, sparse, factorize, linear_solver |
+| UMFPACKFactorization | 4/4 | 5.19e-14 | 0.0449 | sparse_lu, linearsolve, reference, direct, sparse, factorize, linear_solver |
+| PureKLUFactorization | 4/4 | 7.61e-14 | 0.0688 | sparse_lu, linearsolve, pure_julia, direct, sparse, factorize, linear_solver |
+| SupernodalLUFactorization | 4/4 | 4.45e-14 | 0.0335 | sparse_lu, linearsolve, pure_julia, direct, sparse, factorize, linear_solver |
+| MKLPardisoFactorize | 4/4 | 3.12e-14 | 0.0545 | sparse_lu, pardiso, external, direct, sparse, factorize, linear_solver |
+| SparspakFactorization | 4/4 | 4.04e-14 | 0.0286 | sparse_lu, sparspak, external, direct, sparse, factorize, linear_solver |
+| SparseColumnPivotedQRFactorization | 4/4 | 1.15e-13 | 9.99 | sparse_qr, linearsolve, direct, sparse, factorize, linear_solver |
+| SupernodalLUFactorization (threaded) | 4/4 | 4.45e-14 | 0.0386 | sparse_lu, linearsolve, pure_julia, threaded, direct, sparse, factorize, linear_solver |
 
 ## Lane: `:resolve` (`:relres`)
 
 | Algorithm | Usable points | Best error | Min time (s) | Tags |
 |:--|:--|--:|--:|:--|
-| Default | 4/4 | 3.37e-14 | 0.00284 | polyalgorithm, linearsolve, reference, sparse, resolve, cache_reuse, linear_solver |
-| KLUFactorization | 4/4 | 6.5e-14 | 0.00244 | sparse_lu, linearsolve, reference, direct, sparse, resolve, cache_reuse, linear_solver |
-| QRFactorization | 4/4 | 1.14e-13 | 0.00727 | qr, linearsolve, direct, sparse, resolve, cache_reuse, linear_solver |
-| UMFPACKFactorization | 4/4 | 3.96e-14 | 0.00141 | sparse_lu, linearsolve, reference, direct, sparse, resolve, cache_reuse, linear_solver |
-| PureKLUFactorization | 4/4 | 5.81e-14 | 0.0022 | sparse_lu, linearsolve, pure_julia, direct, sparse, resolve, cache_reuse, linear_solver |
-| SupernodalLUFactorization | 4/4 | 3.37e-14 | 0.00299 | sparse_lu, linearsolve, pure_julia, direct, sparse, resolve, cache_reuse, linear_solver |
-| MKLPardisoFactorize | 0/4 | — | — | sparse_lu, pardiso, external, direct, sparse, resolve, cache_reuse, linear_solver |
-| SparspakFactorization | 0/4 | — | — | sparse_lu, sparspak, external, direct, sparse, resolve, cache_reuse, linear_solver |
-| SparseColumnPivotedQRFactorization | 4/4 | 8.66e-14 | 0.0316 | sparse_qr, linearsolve, direct, sparse, resolve, cache_reuse, linear_solver |
-| SupernodalLUFactorization (threaded) | 4/4 | 3.37e-14 | 0.00301 | sparse_lu, linearsolve, pure_julia, threaded, direct, sparse, resolve, cache_reuse, linear_solver |
+| Default | 4/4 | 9.12e-05 | 0.0126 | polyalgorithm, linearsolve, reference, sparse, resolve, cache_reuse, linear_solver |
+| KLUFactorization | 4/4 | 6.5e-14 | 0.0024 | sparse_lu, linearsolve, reference, direct, sparse, resolve, cache_reuse, linear_solver |
+| QRFactorization | 4/4 | 1.14e-13 | 0.0073 | qr, linearsolve, direct, sparse, resolve, cache_reuse, linear_solver |
+| UMFPACKFactorization | 4/4 | 3.96e-14 | 0.00134 | sparse_lu, linearsolve, reference, direct, sparse, resolve, cache_reuse, linear_solver |
+| PureKLUFactorization | 4/4 | 5.81e-14 | 0.00225 | sparse_lu, linearsolve, pure_julia, direct, sparse, resolve, cache_reuse, linear_solver |
+| SupernodalLUFactorization | 4/4 | 3.37e-14 | 0.00308 | sparse_lu, linearsolve, pure_julia, direct, sparse, resolve, cache_reuse, linear_solver |
+| MKLPardisoFactorize | 4/4 | 2.38e-14 | 0.00251 | sparse_lu, pardiso, external, direct, sparse, resolve, cache_reuse, linear_solver |
+| SparspakFactorization | 4/4 | 3.08e-14 | 0.0045 | sparse_lu, sparspak, external, direct, sparse, resolve, cache_reuse, linear_solver |
+| SparseColumnPivotedQRFactorization | 4/4 | 8.66e-14 | 0.0317 | sparse_qr, linearsolve, direct, sparse, resolve, cache_reuse, linear_solver |
+| SupernodalLUFactorization (threaded) | 4/4 | 3.37e-14 | 0.00359 | sparse_lu, linearsolve, pure_julia, threaded, direct, sparse, resolve, cache_reuse, linear_solver |
 
 ## Failures and Timeouts
 
-| Lane | Algorithm | abstol | reltol | Status | Detail |
-|:--|:--|--:|--:|:--|:--|
-| factorize | MKLPardisoFactorize | 0.0001 | 0.0001 | failed_or_timed_out | Non-finite result (time=NaN, relres=NaN) |
-| factorize | MKLPardisoFactorize | 1e-06 | 1e-06 | failed_or_timed_out | Non-finite result (time=NaN, relres=NaN) |
-| factorize | MKLPardisoFactorize | 1e-08 | 1e-08 | failed_or_timed_out | Non-finite result (time=NaN, relres=NaN) |
-| factorize | MKLPardisoFactorize | 1e-10 | 1e-10 | failed_or_timed_out | Non-finite result (time=NaN, relres=NaN) |
-| factorize | SparspakFactorization | 0.0001 | 0.0001 | failed_or_timed_out | Non-finite result (time=NaN, relres=NaN) |
-| factorize | SparspakFactorization | 1e-06 | 1e-06 | failed_or_timed_out | Non-finite result (time=NaN, relres=NaN) |
-| factorize | SparspakFactorization | 1e-08 | 1e-08 | failed_or_timed_out | Non-finite result (time=NaN, relres=NaN) |
-| factorize | SparspakFactorization | 1e-10 | 1e-10 | failed_or_timed_out | Non-finite result (time=NaN, relres=NaN) |
-| resolve | MKLPardisoFactorize | 0.0001 | 0.0001 | failed_or_timed_out | Non-finite result (time=NaN, relres=NaN) |
-| resolve | MKLPardisoFactorize | 1e-06 | 1e-06 | failed_or_timed_out | Non-finite result (time=NaN, relres=NaN) |
-| resolve | MKLPardisoFactorize | 1e-08 | 1e-08 | failed_or_timed_out | Non-finite result (time=NaN, relres=NaN) |
-| resolve | MKLPardisoFactorize | 1e-10 | 1e-10 | failed_or_timed_out | Non-finite result (time=NaN, relres=NaN) |
-| resolve | SparspakFactorization | 0.0001 | 0.0001 | failed_or_timed_out | Non-finite result (time=NaN, relres=NaN) |
-| resolve | SparspakFactorization | 1e-06 | 1e-06 | failed_or_timed_out | Non-finite result (time=NaN, relres=NaN) |
-| resolve | SparspakFactorization | 1e-08 | 1e-08 | failed_or_timed_out | Non-finite result (time=NaN, relres=NaN) |
-| resolve | SparspakFactorization | 1e-10 | 1e-10 | failed_or_timed_out | Non-finite result (time=NaN, relres=NaN) |
+_No solver failures or timeouts recorded._
 
 ## Skipped / Unavailable Candidates
 
@@ -643,14 +577,14 @@ Package Information:
 Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/LinearSolve/Project.toml`
   [6e4b80f9] BenchmarkTools v1.8.0
   [29a986be] FastLapackInterface v2.1.1
-⌃ [7ed4a6bd] LinearSolve v5.22.0
+⌃ [7ed4a6bd] LinearSolve v5.26.0
   [b51810bb] MatrixDepot v1.1.3
   [46dd5b70] Pardiso v1.1.2
   [91a5bcdd] Plots v1.41.11
   [b7e1f0a2] PureUMFPACK v1.2.1
   [f2c3362d] RecursiveFactorization v0.2.30
 ⌃ [0bca4576] SciMLBase v3.63.0
-  [b3e5b1b7] SciMLBenchmarkTools v1.0.0 `https://github.com/SciML/SciMLBenchmarkTools.jl#d6de373`
+  [b3e5b1b7] SciMLBenchmarkTools v1.0.0 `https://github.com/SciML/SciMLBenchmarkTools.jl#41c45c7`
   [31c91b34] SciMLBenchmarks v0.2.3
   [e56a9233] Sparspak v0.3.15
   [10745b16] Statistics v1.11.5
@@ -729,13 +663,13 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [1019f520] JLFzf v0.1.11
   [692b3bcd] JLLWrappers v1.8.0
 ⌅ [682c06a0] JSON v0.21.4
-  [ba0b0d4f] Krylov v0.10.13
+⌃ [ba0b0d4f] Krylov v0.10.13
 ⌃ [2faa5264] LHLFactorization v2.5.0
   [b964fa9f] LaTeXStrings v1.4.1
 ⌅ [23fbe1c1] Latexify v0.16.18
   [10f19ff3] LayoutPointers v0.1.17
   [21706172] LazyJLLWrappers v1.2.7
-⌃ [7ed4a6bd] LinearSolve v5.22.0
+⌃ [7ed4a6bd] LinearSolve v5.26.0
   [2ab3a3ac] LogExpFunctions v1.0.6
   [e6f89c97] LoggingExtras v1.3.0
   [bdcacae8] LoopVectorization v0.12.178
@@ -767,7 +701,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [b7e1f0a2] PureUMFPACK v1.2.1
   [3cdcf5f2] RecipesBase v1.4.0
   [01d81517] RecipesPipeline v0.6.12
-  [731186ca] RecursiveArrayTools v4.7.0
+⌃ [731186ca] RecursiveArrayTools v4.7.0
   [f2c3362d] RecursiveFactorization v0.2.30
   [189a3867] Reexport v1.2.2
   [05181044] RelocatableFolders v1.0.1
@@ -776,7 +710,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [94e857df] SIMDTypes v0.1.0
   [476501e8] SLEEFPirates v0.6.46
 ⌃ [0bca4576] SciMLBase v3.63.0
-  [b3e5b1b7] SciMLBenchmarkTools v1.0.0 `https://github.com/SciML/SciMLBenchmarkTools.jl#d6de373`
+  [b3e5b1b7] SciMLBenchmarkTools v1.0.0 `https://github.com/SciML/SciMLBenchmarkTools.jl#41c45c7`
   [31c91b34] SciMLBenchmarks v0.2.3
   [a6db7da4] SciMLLogging v2.1.1
 ⌃ [c0aeaf25] SciMLOperators v1.30.7
@@ -791,7 +725,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [bd59d7e1] SparseBandedMatrices v1.4.2
   [a57abbd0] SparseColumnPivotedQR v2.2.1
   [e56a9233] Sparspak v0.3.15
-⌅ [d9f839d0] SpecializedDeepcopy v0.2.2
+⌃ [d9f839d0] SpecializedDeepcopy v0.2.2
   [aedffcd0] Static v1.4.7
   [0d7ed370] StaticArrayInterface v1.10.0
   [90137ffa] StaticArrays v1.9.26
@@ -804,7 +738,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [892a3eda] StringManipulation v0.6.1
   [09ab397b] StructArrays v0.7.5
   [ec057cc2] StructUtils v2.12.1
-  [2efcf032] SymbolicIndexingInterface v0.3.58
+⌃ [2efcf032] SymbolicIndexingInterface v0.3.58
   [3783bdb8] TableTraits v1.0.1
   [bd369af6] Tables v1.14.0
   [62fd8b95] TensorCore v0.1.1
@@ -833,7 +767,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [61579ee1] Ghostscript_jll v10.8.0+0
   [7746bdde] Glib_jll v2.90.3+0
   [3b182d85] Graphite2_jll v1.3.16+0
-  [0234f1f7] HDF5_jll v2.3.0+0
+⌃ [0234f1f7] HDF5_jll v2.3.0+0
   [2e76f6c2] HarfBuzz_jll v100.15002.0+0
   [e33a78d0] Hwloc_jll v2.16.0+0
   [1d5cc7b8] IntelOpenMP_jll v2025.2.0+0
