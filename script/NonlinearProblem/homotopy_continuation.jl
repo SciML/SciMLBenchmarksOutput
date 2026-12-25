@@ -57,9 +57,17 @@ u0_ramp = [100.0]
 uref_ramp = [2.0]
 
 
+# Match predictor, initial continuation increment, and default tolerances between
+# HomotopySweep and KantorovichHomotopy with a single NewtonRaphson corrector
+# (HomotopySweep defaults to :secant; KantorovichHomotopy defaults to :constant).
 homotopy_solvers = [
     (; name = "HomotopySweep (default inner)", alg = HomotopySweep()),
-    (; name = "HomotopySweep (NewtonRaphson)", alg = HomotopySweep(inner = NewtonRaphson())),
+    (; name = "HomotopySweep (NewtonRaphson)",
+        alg = HomotopySweep(inner = NewtonRaphson(), predictor = :secant,
+            initial_step_factor = 0.1)),
+    (; name = "KantorovichHomotopy (NewtonRaphson)",
+        alg = KantorovichHomotopy(inner = NewtonRaphson(), predictor = :secant,
+            initial_step_factor = 0.1)),
     (; name = "ArcLengthContinuation (secant)", alg = ArcLengthContinuation()),
     (; name = "ArcLengthContinuation (tangent)",
         alg = ArcLengthContinuation(predictor = :tangent)),
@@ -75,7 +83,17 @@ direct_solvers = [
 ];
 
 
-function run_solver(prob, alg, uref)
+function endpoint_residual(prob, u)
+    if SciMLBase.isinplace(prob)
+        du = similar(u)
+        prob.f(du, u, prob.p)
+        return norm(du, Inf)
+    else
+        return norm(prob.f(u, prob.p), Inf)
+    end
+end
+
+function run_solver(prob, alg, uref; target = prob)
     reset_calls!()
     local sol
     try
@@ -83,23 +101,36 @@ function run_solver(prob, alg, uref)
     catch err
         Base.printstyled("[Warn] Solver threw $(typeof(err)).\n"; color = :red)
         return (; retcode = "exception", success = false, correct = false,
-            calls = CALLS[], err = NaN, time = NaN)
+            outcome = "no", calls = CALLS[], resid = NaN, err = NaN, time = NaN)
     end
     calls = CALLS[]
     success = SciMLBase.successful_retcode(sol.retcode)
+    resid = endpoint_residual(target, sol.u)
     err = norm(sol.u .- uref, Inf)
     correct = success && err < 1e-6
+    outcome = if correct
+        "yes"
+    elseif resid < 1e-6 && err >= 1e-6
+        "other branch"
+    else
+        "no"
+    end
     time = alg === nothing ? (@belapsed solve($prob)) : (@belapsed solve($prob, $alg))
-    return (; retcode = string(sol.retcode), success, correct, calls, err, time)
+    return (; retcode = string(sol.retcode), success, correct, outcome, calls, resid, err,
+        time)
 end
 
 function benchmark_case(hprob, dprob, uref)
     results = []
     for s in homotopy_solvers
-        push!(results, (; s.name, kind = "homotopy", run_solver(hprob, s.alg, uref)...))
+        push!(results,
+            (; s.name, kind = "homotopy",
+                run_solver(hprob, s.alg, uref; target = dprob)...))
     end
     for s in direct_solvers
-        push!(results, (; s.name, kind = "direct", run_solver(dprob, s.alg, uref)...))
+        push!(results,
+            (; s.name, kind = "direct",
+                run_solver(dprob, s.alg, uref; target = dprob)...))
     end
     return results
 end
@@ -110,13 +141,13 @@ fmt_err(e) = isnan(e) ? "—" : string(round(e; sigdigits = 3))
 
 function result_table(results)
     data = permutedims(reduce(hcat,
-        [[r.name, r.kind, r.retcode, r.correct ? "yes" : "no", r.calls,
-             fmt_err(r.err), fmt_time(r.time)] for r in results]))
+        [[r.name, r.kind, r.retcode, r.outcome, r.calls,
+             fmt_err(r.resid), fmt_err(r.err), fmt_time(r.time)] for r in results]))
     io = IOBuffer()
     println(io, "```@raw html")
     pretty_table(io, data; backend = :html, alignment = :c,
-        column_labels = ["Solver", "Kind", "Return Code", "Correct Root",
-            "Residual Calls", "‖u - u*‖∞", "Time"])
+        column_labels = ["Solver", "Kind", "Return Code", "Target Root",
+            "Residual Calls", "‖f(u)‖∞", "‖u - u*‖∞", "Time"])
     println(io, "```")
     return Base.Text(String(take!(io)))
 end
