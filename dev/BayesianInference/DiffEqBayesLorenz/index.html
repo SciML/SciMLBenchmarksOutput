@@ -64,100 +64,100 @@ p = [10.0, 28.0, 2.66]</code></pre><pre><code class="nohighlight hljs">3-element
   2.66</code></pre><pre><code class="language-julia hljs">prob = ODEProblem(g1, r0, tspan, p)
 sol = solve(prob, Tsit5())</code></pre><pre><code class="nohighlight hljs">retcode: Success
 Interpolation: specialized 4th order &quot;free&quot; interpolation
-t: 355-element Vector{Float64}:
+t: 364-element Vector{Float64}:
   0.0
   3.5678604836301404e-5
-  0.0012320942519312387
-  0.00556932465348067
-  0.012366524722957406
-  0.021160814850103675
-  0.033296251971569796
-  0.04900115478366526
-  0.06936892249678134
-  0.09517047537763844
+  0.0011574260051710587
+  0.005405095833270574
+  0.01214106034537999
+  0.020876928125863524
+  0.03292477173073332
+  0.0485317093926232
+  0.06877405101922185
+  0.09442447614750488
   ⋮
- 29.383016799571845
- 29.460494075076628
- 29.540306930513268
- 29.625471076888655
- 29.723135438241798
- 29.805484193360808
- 29.910086909807717
- 29.99928302640111
+ 29.511920897334736
+ 29.591078208121246
+ 29.663970123528035
+ 29.72931148055473
+ 29.789230625469727
+ 29.8485619808039
+ 29.915123991015587
+ 29.985337289203805
  30.0
-u: 355-element Vector{Vector{Float64}}:
+u: 364-element Vector{Vector{Float64}}:
  [1.0, 0.0, 0.0]
  [0.9996434557625105, 0.0009988049817849054, 1.7814349300524496e-8]
- [0.9879653604576064, 0.03426824324278913, 2.0964175442932688e-5]
- [0.9500089426818266, 0.1514709435028955, 0.00040920017142123774]
- [0.9033877560315204, 0.32596836188271083, 0.001892216392693151]
- [0.8639680997970994, 0.5392700815038988, 0.005168731067070007]
- [0.8433235120785849, 0.8199540219704273, 0.0119181078390778]
- [0.8665761894886946, 1.178060982280894, 0.024523932292864075]
- [0.9699424017971061, 1.6684270372332624, 0.04902023715188545]
- [1.2120261198364632, 2.3949595105940595, 0.10071541720535906]
+ [0.9886785058957208, 0.032204431321533396, 1.85153755068939e-5]
+ [0.9513250201902371, 0.14712397451336104, 0.0003860645094758697]
+ [0.9046974540581714, 0.32033438524753954, 0.0018274640639723697]
+ [0.8649007261955263, 0.5325522463639134, 0.005041072708505225]
+ [0.8434262277539093, 0.8114884520234666, 0.011674201316627738]
+ [0.8651359412551674, 1.1672401875501848, 0.02407762844660424]
+ [0.9658199660078175, 1.6533217027941867, 0.048140838941492174]
+ [1.203255847467135, 2.3716023465261054, 0.09876625737773014]
  ⋮
- [-11.953731623976742, -8.724911172152208, 34.75350663343156]
- [-8.414218124478245, -3.3997394618081014, 32.42494675534079]
- [-5.095020000229003, -2.072653537110552, 27.39746410268826]
- [-3.578767653386599, -2.916342234602008, 22.594599695010295]
- [-3.9132937007923942, -5.183232333060949, 18.662230583885023]
- [-5.62219113490472, -8.549611643866369, 17.379536103765123]
- [-9.796979599919887, -14.53093015590858, 21.494882238678578]
- [-13.15432518607142, -14.732570431860434, 31.42586687218547]
- [-13.165446107264613, -14.689326774867084, 31.504660801755886]</code></pre><pre><code class="language-julia hljs">sr0 = SA[1.0; 0.0; 0.0]
+ [7.205934757736707, 13.334809365488345, 11.559464677346016]
+ [13.135714213585466, 21.08454105008175, 22.43279600673866]
+ [16.58370951547727, 15.96762191479641, 38.85133250585032]
+ [12.577367264592544, 2.3599707126822347, 40.882962820171684]
+ [6.284853001776383, -3.2797321042618686, 34.4032283085869]
+ [1.7570225985541275, -3.945813204468602, 28.605297899043194]
+ [-0.9462779754968406, -3.7309586307430447, 23.912595244037586]
+ [-2.4474820334842096, -4.228004116051015, 20.287097684796063]
+ [-2.7064945657227133, -4.467745609761166, 19.67221588151316]</code></pre><pre><code class="language-julia hljs">sr0 = SA[1.0; 0.0; 0.0]
 tspan = (0.0, 30.0)
 sp = SA[10.0, 28.0, 2.66]
 sprob = ODEProblem{false, SciMLBase.FullSpecialize}(g1, sr0, tspan, sp)
 sol = solve(sprob, Tsit5())</code></pre><pre><code class="nohighlight hljs">retcode: Success
 Interpolation: specialized 4th order &quot;free&quot; interpolation
-t: 355-element Vector{Float64}:
+t: 364-element Vector{Float64}:
   0.0
   3.5678604836301404e-5
-  0.0012320942519312387
-  0.00556932465348067
-  0.012366524722957406
-  0.021160814850103675
-  0.033296251971569796
-  0.04900115478366526
-  0.06936892249678134
-  0.09517047537763844
+  0.0011574260051710587
+  0.005405095833270574
+  0.01214106034537999
+  0.020876928125863524
+  0.03292477173073332
+  0.0485317093926232
+  0.06877405101922185
+  0.09442447614750488
   ⋮
- 29.383016896164897
- 29.460494173696
- 29.540307024777988
- 29.62547117109964
- 29.72313561053084
- 29.805484348246978
- 29.91008712510907
- 29.99928320804487
+ 29.511920897334736
+ 29.591078208121246
+ 29.663970123528035
+ 29.72931148055473
+ 29.789230625469727
+ 29.8485619808039
+ 29.915123991015587
+ 29.985337289203805
  30.0
-u: 355-element Vector{StaticArraysCore.SVector{3, Float64}}:
+u: 364-element Vector{StaticArraysCore.SVector{3, Float64}}:
  [1.0, 0.0, 0.0]
  [0.9996434557625105, 0.0009988049817849054, 1.7814349300524496e-8]
- [0.9879653604576064, 0.03426824324278913, 2.0964175442932688e-5]
- [0.9500089426818266, 0.1514709435028955, 0.00040920017142123774]
- [0.9033877560315204, 0.32596836188271083, 0.001892216392693151]
- [0.8639680997970994, 0.5392700815038988, 0.005168731067070007]
- [0.8433235120785849, 0.8199540219704273, 0.0119181078390778]
- [0.8665761894886946, 1.178060982280894, 0.024523932292864075]
- [0.9699424017971061, 1.6684270372332624, 0.04902023715188545]
- [1.2120261198364632, 2.3949595105940595, 0.10071541720535906]
+ [0.9886785058957208, 0.032204431321533396, 1.85153755068939e-5]
+ [0.9513250201902371, 0.14712397451336104, 0.0003860645094758697]
+ [0.9046974540581714, 0.32033438524753954, 0.0018274640639723697]
+ [0.8649007261955263, 0.5325522463639134, 0.005041072708505225]
+ [0.8434262277539093, 0.8114884520234666, 0.011674201316627738]
+ [0.8651359412551674, 1.1672401875501848, 0.02407762844660424]
+ [0.9658199660078175, 1.6533217027941867, 0.048140838941492174]
+ [1.203255847467135, 2.3716023465261054, 0.09876625737773014]
  ⋮
- [-11.953728707099234, -8.724903559414773, 34.75350730511037]
- [-8.414213772728967, -3.399736204270524, 32.42494152319427]
- [-5.0950176680667125, -2.0726539133804285, 27.39745893707636]
- [-3.5787673480301443, -2.9163438983419585, 22.594595712232938]
- [-3.9132960668681473, -5.183237769500962, 18.66222616103544]
- [-5.622195731286272, -8.549619474241986, 17.379536947095986]
- [-9.796989656834683, -14.530940358320164, 21.4949007487875]
- [-13.154327787595237, -14.732559461298061, 31.42588636022459]
- [-13.165445843155602, -14.689326671922553, 31.50466026912453]</code></pre><h4 id="Generating-data-for-bayesian-estimation-of-parameters-from-the-obtained-solutions-using-the-Tsit5-algorithm-by-adding-random-noise-to-it."><a class="docs-heading-anchor" href="#Generating-data-for-bayesian-estimation-of-parameters-from-the-obtained-solutions-using-the-Tsit5-algorithm-by-adding-random-noise-to-it.">Generating data for bayesian estimation of parameters from the obtained solutions using the <code>Tsit5</code> algorithm by adding random noise to it.</a><a id="Generating-data-for-bayesian-estimation-of-parameters-from-the-obtained-solutions-using-the-Tsit5-algorithm-by-adding-random-noise-to-it.-1"></a><a class="docs-heading-anchor-permalink" href="#Generating-data-for-bayesian-estimation-of-parameters-from-the-obtained-solutions-using-the-Tsit5-algorithm-by-adding-random-noise-to-it." title="Permalink"></a></h4><pre><code class="language-julia hljs">t = collect(range(1, stop = 30, length = 30))
+ [7.205934757736707, 13.334809365488345, 11.559464677346016]
+ [13.135714213585466, 21.08454105008175, 22.43279600673866]
+ [16.58370951547727, 15.96762191479641, 38.85133250585032]
+ [12.577367264592544, 2.3599707126822347, 40.882962820171684]
+ [6.284853001776383, -3.2797321042618686, 34.4032283085869]
+ [1.7570225985541275, -3.945813204468602, 28.605297899043194]
+ [-0.9462779754968406, -3.7309586307430447, 23.912595244037586]
+ [-2.4474820334842096, -4.228004116051015, 20.287097684796063]
+ [-2.7064945657227133, -4.467745609761166, 19.67221588151316]</code></pre><h4 id="Generating-data-for-bayesian-estimation-of-parameters-from-the-obtained-solutions-using-the-Tsit5-algorithm-by-adding-random-noise-to-it."><a class="docs-heading-anchor" href="#Generating-data-for-bayesian-estimation-of-parameters-from-the-obtained-solutions-using-the-Tsit5-algorithm-by-adding-random-noise-to-it.">Generating data for bayesian estimation of parameters from the obtained solutions using the <code>Tsit5</code> algorithm by adding random noise to it.</a><a id="Generating-data-for-bayesian-estimation-of-parameters-from-the-obtained-solutions-using-the-Tsit5-algorithm-by-adding-random-noise-to-it.-1"></a><a class="docs-heading-anchor-permalink" href="#Generating-data-for-bayesian-estimation-of-parameters-from-the-obtained-solutions-using-the-Tsit5-algorithm-by-adding-random-noise-to-it." title="Permalink"></a></h4><pre><code class="language-julia hljs">t = collect(range(1, stop = 30, length = 30))
 sig = 0.49
 data = convert(Array, VectorOfArray([(sol(t[i]) + sig*randn(3)) for i in 1:length(t)]))</code></pre><pre><code class="nohighlight hljs">3×30 Matrix{Float64}:
- -9.69271  -8.02846  -8.40063   -9.39594  …  16.5353  -4.45959  -13.5884
- -9.58049  -8.91238  -7.65649  -11.2989      23.1859  -4.72553  -14.5461
- 28.4096   25.3779   28.2925    26.6266      30.1962  22.253     30.6405</code></pre><h4 id="Plots-of-the-generated-data-and-the-actual-data."><a class="docs-heading-anchor" href="#Plots-of-the-generated-data-and-the-actual-data.">Plots of the generated data and the actual data.</a><a id="Plots-of-the-generated-data-and-the-actual-data.-1"></a><a class="docs-heading-anchor-permalink" href="#Plots-of-the-generated-data-and-the-actual-data." title="Permalink"></a></h4><pre><code class="language-julia hljs">Plots.scatter(t, data[1, :], markersize = 4, color = :purple)
+ -9.22895  -7.90992  -7.62157   -9.40279  …  14.2803  -2.04154  -3.0877
+ -8.61496  -8.9242   -7.94721  -11.0493      19.4398   1.5978   -4.47139
+ 28.9578   25.4304   28.4083    27.2604      30.7011  27.2198   19.7793</code></pre><h4 id="Plots-of-the-generated-data-and-the-actual-data."><a class="docs-heading-anchor" href="#Plots-of-the-generated-data-and-the-actual-data.">Plots of the generated data and the actual data.</a><a id="Plots-of-the-generated-data-and-the-actual-data.-1"></a><a class="docs-heading-anchor-permalink" href="#Plots-of-the-generated-data-and-the-actual-data." title="Permalink"></a></h4><pre><code class="language-julia hljs">Plots.scatter(t, data[1, :], markersize = 4, color = :purple)
 Plots.scatter!(t, data[2, :], markersize = 4, color = :yellow)
 Plots.scatter!(t, data[3, :], markersize = 4, color = :black)
 plot!(sol)</code></pre><p><img src="../figures/DiffEqBayesLorenz_9_1.png" alt/></p><h4 id="Uncertainty-Quantification-plot-is-used-to-decide-the-tolerance-for-the-differential-equation."><a class="docs-heading-anchor" href="#Uncertainty-Quantification-plot-is-used-to-decide-the-tolerance-for-the-differential-equation.">Uncertainty Quantification plot is used to decide the tolerance for the differential equation.</a><a id="Uncertainty-Quantification-plot-is-used-to-decide-the-tolerance-for-the-differential-equation.-1"></a><a class="docs-heading-anchor-permalink" href="#Uncertainty-Quantification-plot-is-used-to-decide-the-tolerance-for-the-differential-equation." title="Permalink"></a></h4><pre><code class="language-julia hljs">cb = AdaptiveProbIntsUncertainty(5)
@@ -175,43 +175,40 @@ sim = solve(
 plot(sim, vars = (0, 1), linealpha = 0.4)</code></pre><p><img src="../figures/DiffEqBayesLorenz_12_1.png" alt/></p><pre><code class="language-julia hljs">priors = [truncated(Normal(10, 2), 1, 15), truncated(Normal(30, 5), 1, 45),
     truncated(Normal(2.5, 0.5), 1, 4)]</code></pre><pre><code class="nohighlight hljs">3-element Vector{Distributions.Truncated{Distributions.Normal{Float64}, Dis
 tributions.Continuous, Float64, Float64, Float64}}:
- Truncated(Distributions.Normal{Float64}(μ=10.0, σ=2.0); lower=1.0, upper=1
-5.0)
- Truncated(Distributions.Normal{Float64}(μ=30.0, σ=5.0); lower=1.0, upper=4
-5.0)
- Truncated(Distributions.Normal{Float64}(μ=2.5, σ=0.5); lower=1.0, upper=4.
-0)</code></pre><h2 id="Using-Stan.jl-backend"><a class="docs-heading-anchor" href="#Using-Stan.jl-backend">Using Stan.jl backend</a><a id="Using-Stan.jl-backend-1"></a><a class="docs-heading-anchor-permalink" href="#Using-Stan.jl-backend" title="Permalink"></a></h2><p>Lorenz equation is a chaotic system hence requires very low tolerance to be estimated in a reasonable way, we use 1e-8 obtained from the uncertainty plots. Use of truncated priors is necessary to prevent Stan from stepping into negative and other improbable areas.</p><p>We use <code>adapt_delta = 0.85</code> (slightly above Stan&#39;s default of 0.8) consistently across the Stan and Turing backends for a fair comparison. Stan infers a separate noise parameter per data dimension (3 for the 3D Lorenz system).</p><pre><code class="language-julia hljs">@time bayesian_result_stan = stan_inference(
+ truncated(Normal(10.0, 2.0), 1.0, 15.0)
+ truncated(Normal(30.0, 5.0), 1.0, 45.0)
+ truncated(Normal(2.5, 0.5), 1.0, 4.0)</code></pre><h2 id="Using-Stan.jl-backend"><a class="docs-heading-anchor" href="#Using-Stan.jl-backend">Using Stan.jl backend</a><a id="Using-Stan.jl-backend-1"></a><a class="docs-heading-anchor-permalink" href="#Using-Stan.jl-backend" title="Permalink"></a></h2><p>Lorenz equation is a chaotic system hence requires very low tolerance to be estimated in a reasonable way, we use 1e-8 obtained from the uncertainty plots. Use of truncated priors is necessary to prevent Stan from stepping into negative and other improbable areas.</p><p>We use <code>adapt_delta = 0.85</code> (slightly above Stan&#39;s default of 0.8) consistently across the Stan and Turing backends for a fair comparison. Stan infers a separate noise parameter per data dimension (3 for the 3D Lorenz system).</p><pre><code class="language-julia hljs">@time bayesian_result_stan = stan_inference(
     prob, :rk45, t, data, priors;
     solve_kwargs = Dict(:reltol =&gt; 1e-8, :abstol =&gt; 1e-8),
     sample_kwargs = Dict(:delta =&gt; 0.85),
-    vars = (DiffEqBayes.StanODEData(), InverseGamma(2, 3)))</code></pre><pre><code class="nohighlight hljs">14359.102935 seconds (4.89 M allocations: 239.199 MiB, 0.00% gc time, 0.03%
- compilation time)
-14388.879378 seconds (33.98 M allocations: 1.663 GiB, 0.00% gc time, 0.11% 
-compilation time: 2% of which was recompilation)
+    vars = (DiffEqBayes.StanODEData(), InverseGamma(2, 3)))</code></pre><pre><code class="nohighlight hljs">1428.904008 seconds (4.93 M allocations: 241.285 MiB, 0.00% gc time, 0.09% 
+compilation time)
+1439.447368 seconds (17.57 M allocations: 872.235 MiB, 0.00% gc time, 0.32%
+ compilation time: 3% of which was recompilation)
 1000×6 DataFrame
-  Row │ sigma1.1  sigma1.2  sigma1.3  theta_1  theta_2  theta_3
-      │ Float64   Float64   Float64   Float64  Float64  Float64
-──────┼─────────────────────────────────────────────────────────
-    1 │  6.22845   11.3498   7.93824  7.62997  23.6666  2.03611
-    2 │  6.14876   11.1648   8.01161  7.61103  23.7056  2.03618
-    3 │  6.22808   11.8151   8.1129   7.70348  23.6005  2.03676
-    4 │  6.37299   11.428    8.07464  7.74501  23.6322  2.0398
-    5 │  6.21385   12.0494   8.09854  7.70777  23.582   2.036
-    6 │  6.47193   12.3461   7.87264  7.71413  23.664   2.04083
-    7 │  6.57056   12.2662   8.01327  7.67235  23.6508  2.03829
-    8 │  6.73797   12.468    8.2567   7.73241  23.6403  2.04027
-  ⋮   │    ⋮         ⋮         ⋮         ⋮        ⋮        ⋮
-  994 │  6.15482   11.0841   8.16703  7.12751  24.7464  1.9131
-  995 │  6.08791   11.2688   8.11591  7.17329  24.6934  1.90428
-  996 │  6.22838   11.2009   7.80523  7.17969  24.6423  1.89836
-  997 │  6.12579   11.4956   7.64484  7.24835  24.5844  1.89578
-  998 │  5.80987   11.9855   7.58341  7.3127   24.5185  1.89522
-  999 │  5.73001   11.7633   7.67404  7.33637  24.5018  1.89603
- 1000 │  5.76831   11.3105   7.62109  7.30038  24.5155  1.89393
-                                                985 rows omitted</code></pre><p>Stan&#39;s internal timing (excluding data serialization and CSV parsing):</p><pre><code class="language-julia hljs">display_stan_timing(bayesian_result_stan)</code></pre><pre><code class="nohighlight hljs">Chain 1 timing (from Stan CSV):
-  Elapsed Time: 4308.66 seconds (Warm-up)
-  10046.7 seconds (Sampling)
-  14355.3 seconds (Total)</code></pre><h3 id="Direct-Turing.jl"><a class="docs-heading-anchor" href="#Direct-Turing.jl">Direct Turing.jl</a><a id="Direct-Turing.jl-1"></a><a class="docs-heading-anchor-permalink" href="#Direct-Turing.jl" title="Permalink"></a></h3><p>We use per-dimension noise parameters (matching Stan) with <code>InverseGamma(2, 3)</code> priors on each <code>σ</code>. The model solves the same static-array problem <code>sprob</code> with <code>Vern9</code> at <code>reltol = abstol = 1e-8</code> that the DiffEqBayes Turing backend below is given, so the two runs differ only in how the Turing model is written.</p><pre><code class="language-julia hljs">@model function fitlorenz(data, prob)
+  Row │ sigma1.1  sigma1.2  sigma1.3  theta_1   theta_2  theta_3
+      │ Float64   Float64   Float64   Float64   Float64  Float64
+──────┼──────────────────────────────────────────────────────────
+    1 │  5.91761   8.44993   6.40435   9.3615   23.0066  2.35208
+    2 │  7.09866   7.08881   6.995     8.46383  23.093   2.42647
+    3 │  8.64904   8.48526   6.38839   8.66556  23.102   2.40174
+    4 │  8.6064    8.40139   6.4897   10.3375   22.8184  2.30061
+    5 │  5.93382   8.2549    6.63528   8.89424  23.0268  2.37357
+    6 │  7.04826   7.72985   6.88049  10.5627   22.8395  2.28768
+    7 │  7.04084   7.72347   6.88963  10.471    22.9451  2.28496
+    8 │  7.09572   7.93104   7.17576   9.96349  22.6004  2.31333
+  ⋮   │    ⋮         ⋮         ⋮         ⋮         ⋮        ⋮
+  994 │  6.25237   9.70337   7.69962   8.90371  22.8472  2.37009
+  995 │  8.72203   6.8543    5.6079   10.2806   22.803   2.30257
+  996 │  8.36959   7.16337   5.70039   8.62072  23.0956  2.39853
+  997 │  8.26629   7.04903   5.1123    8.75584  23.0995  2.3768
+  998 │  7.79407   7.6882    6.93642  10.0557   22.7605  2.29899
+  999 │  8.73724   8.41358   5.94802   8.64639  23.0185  2.40157
+ 1000 │  5.66433   7.60182   7.86243   9.24418  22.8679  2.36749
+                                                 985 rows omitted</code></pre><p>Stan&#39;s internal timing (excluding data serialization and CSV parsing):</p><pre><code class="language-julia hljs">display_stan_timing(bayesian_result_stan)</code></pre><pre><code class="nohighlight hljs">Chain 1 timing (from Stan CSV):
+  Elapsed Time: 583.252 seconds (Warm-up)
+  844.26 seconds (Sampling)
+  1427.51 seconds (Total)</code></pre><h3 id="Direct-Turing.jl"><a class="docs-heading-anchor" href="#Direct-Turing.jl">Direct Turing.jl</a><a id="Direct-Turing.jl-1"></a><a class="docs-heading-anchor-permalink" href="#Direct-Turing.jl" title="Permalink"></a></h3><p>We use per-dimension noise parameters (matching Stan) with <code>InverseGamma(2, 3)</code> priors on each <code>σ</code>. The model solves the same static-array problem <code>sprob</code> with <code>Vern9</code> at <code>reltol = abstol = 1e-8</code> that the DiffEqBayes Turing backend below is given, so the two runs differ only in how the Turing model is written.</p><pre><code class="language-julia hljs">@model function fitlorenz(data, prob)
     # Prior distributions.
     σ ~ filldist(InverseGamma(2, 3), 3)
     σ_param ~ truncated(Normal(10, 2), 1, 15)
@@ -259,15 +256,15 @@ chain</code></pre><pre><code class="nohighlight hljs">╭─FlexiChain (10000 it
     │
 │  Bool     is_accept, numerical_error                                     
     │
-│  Float64  acceptance_rate, log_density, hamiltonian_energy,              
+│  Float64  acceptance_rate, log_density, hamiltonian_energy               
     │
 │           hamiltonian_energy_error, max_hamiltonian_energy_error, step_si
-ze, │
+ze  │
 │           nom_step_size, logprior, loglikelihood, logjoint               
     │
 ╰──────────────────────────────────────────────────────────────────────────
-────╯</code></pre><pre><code class="language-julia hljs">display_ess_per_sec(chain, timed_turing_direct)</code></pre><pre><code class="nohighlight hljs">Elapsed time: 3069.24 seconds
-Allocated: 421.822 GiB (452927759664 bytes)
+────╯</code></pre><pre><code class="language-julia hljs">display_ess_per_sec(chain, timed_turing_direct)</code></pre><pre><code class="nohighlight hljs">Elapsed time: 826.56 seconds
+Allocated: 247.162 GiB (265387797600 bytes)
 ╭─FlexiChain (10000 iterations, 1 chain) ──────────────────────────────────
 ────╮
 │ ↓ iter  = 1001:11000                                                     
@@ -290,10 +287,10 @@ Allocated: 421.822 GiB (452927759664 bytes)
     │
 │  Bool     is_accept, numerical_error                                     
     │
-│  Float64  acceptance_rate, log_density, hamiltonian_energy,              
+│  Float64  acceptance_rate, log_density, hamiltonian_energy               
     │
 │           hamiltonian_energy_error, max_hamiltonian_energy_error, step_si
-ze, │
+ze  │
 │           nom_step_size, logprior, loglikelihood, logjoint               
     │
 ╰──────────────────────────────────────────────────────────────────────────
@@ -304,6 +301,7 @@ lorenz_likelihood(u, p, t, σ) = _mvn(u, σ)
 # Warmup run to compile all code paths before timing, matching the direct model above
 turing_inference(
     sprob, Vern9(), t, data, priors;
+    syms = [:σ_param, :ρ, :β],
     sample_args = (sampler = Turing.NUTS(0.85), num_samples = 10),
     solve_kwargs = Dict(:reltol =&gt; 1e-8, :abstol =&gt; 1e-8),
     likelihood = lorenz_likelihood,
@@ -311,6 +309,7 @@ turing_inference(
 
 timed_turing_backend = @timed bayesian_result_turing = turing_inference(
     sprob, Vern9(), t, data, priors;
+    syms = [:σ_param, :ρ, :β],
     sample_args = (sampler = Turing.NUTS(0.85), num_samples = 10_000),
     solve_kwargs = Dict(:reltol =&gt; 1e-8, :abstol =&gt; 1e-8),
     likelihood = lorenz_likelihood,
@@ -325,7 +324,7 @@ bayesian_result_turing</code></pre><pre><code class="nohighlight hljs">╭─Fle
     │
 │ Parameters (4) ── AbstractPPL.VarName                                    
     │
-│  Float64          theta[1], theta[2], theta[3]                           
+│  Float64          σ_param, ρ, β                                          
     │
 │  Vector{Float64}  σ (3,)                                                 
     │
@@ -337,10 +336,10 @@ bayesian_result_turing</code></pre><pre><code class="nohighlight hljs">╭─Fle
     │
 │  Bool     is_accept, numerical_error                                     
     │
-│  Float64  acceptance_rate, log_density, hamiltonian_energy,              
+│  Float64  acceptance_rate, log_density, hamiltonian_energy               
     │
 │           hamiltonian_energy_error, max_hamiltonian_energy_error, step_si
-ze, │
+ze  │
 │           nom_step_size, logprior, loglikelihood, logjoint               
     │
 ╰──────────────────────────────────────────────────────────────────────────
@@ -351,432 +350,435 @@ println(&quot;DiffEqBayes backend: $(round(timed_turing_backend.time; digits=2))
     &quot;$(round(timed_turing_backend.bytes / 2^30; digits=3)) GiB allocated, &quot;,
     sum(bayesian_result_turing[:numerical_error]), &quot; divergent transitions&quot;)
 println(&quot;Backend / direct: $(round(timed_turing_backend.time / timed_turing_direct.time; sigdigits=2))x time, &quot;,
-    &quot;$(round(timed_turing_backend.bytes / timed_turing_direct.bytes; sigdigits=2))x allocated&quot;)</code></pre><pre><code class="nohighlight hljs">Direct Turing model: 3069.24 s, 421.822 GiB allocated, 857 divergent transi
+    &quot;$(round(timed_turing_backend.bytes / timed_turing_direct.bytes; sigdigits=2))x allocated&quot;)</code></pre><pre><code class="nohighlight hljs">Direct Turing model: 826.56 s, 247.162 GiB allocated, 4095 divergent transi
 tions
-DiffEqBayes backend: 8074.22 s, 1162.961 GiB allocated, 11 divergent transi
+DiffEqBayes backend: 2456.08 s, 1144.968 GiB allocated, 47 divergent transi
 tions
-Backend / direct: 2.6x time, 2.8x allocated</code></pre><h3 id="Using-DynamicHMC.jl-backend"><a class="docs-heading-anchor" href="#Using-DynamicHMC.jl-backend">Using DynamicHMC.jl backend</a><a id="Using-DynamicHMC.jl-backend-1"></a><a class="docs-heading-anchor-permalink" href="#Using-DynamicHMC.jl-backend" title="Permalink"></a></h3><pre><code class="language-julia hljs">@time bayesian_result_dynamichmc = dynamichmc_inference(
-    prob, Tsit5(), t, data, priors; solve_kwargs = (reltol = 1e-8, abstol = 1e-8))</code></pre><pre><code class="nohighlight hljs">552.760865 seconds (192.04 M allocations: 18.854 GiB, 2.71% gc time, 1.97% 
+Backend / direct: 3.0x time, 4.6x allocated</code></pre><h3 id="Using-DynamicHMC.jl-backend"><a class="docs-heading-anchor" href="#Using-DynamicHMC.jl-backend">Using DynamicHMC.jl backend</a><a id="Using-DynamicHMC.jl-backend-1"></a><a class="docs-heading-anchor-permalink" href="#Using-DynamicHMC.jl-backend" title="Permalink"></a></h3><pre><code class="language-julia hljs">@time bayesian_result_dynamichmc = dynamichmc_inference(
+    prob, Tsit5(), t, data, priors; solve_kwargs = (reltol = 1e-8, abstol = 1e-8))</code></pre><pre><code class="nohighlight hljs">191.914986 seconds (206.81 M allocations: 20.569 GiB, 1.00% gc time, 2.10% 
 compilation time)
-(posterior = [(parameters = [4.697752598649291, 21.965158185371006, 1.66854
-5496743354], σ = [7.38342337831187, 7.279218639528952, 7.49043016730585]), 
-(parameters = [4.8447217940002, 21.851684269236817, 1.677614674986058], σ =
- [7.515119161835431, 7.666763868641636, 7.235578776691011]), (parameters = 
-[4.72844711597368, 22.053166846467914, 1.6844596774003886], σ = [6.69153896
-8484936, 8.50920271469932, 7.4019417612551415]), (parameters = [4.610673872
-6984915, 21.980426578719815, 1.6616745831549438], σ = [6.741548287598121, 8
-.082835562510041, 7.477372144722086]), (parameters = [4.641712498550828, 22
-.059198236208545, 1.6698259274183866], σ = [6.77946654910855, 8.25430418789
-069, 7.517424979054671]), (parameters = [4.591387004759307, 22.249994628645
-176, 1.679098084064125], σ = [6.900853318784801, 8.427929976493846, 7.84045
-5141984519]), (parameters = [4.588523224915479, 22.228312023175818, 1.68067
-68538429633], σ = [6.893433931215722, 8.403488968344663, 7.888710187858041]
-), (parameters = [4.595355824016725, 22.225184440023494, 1.6797182621140858
-], σ = [7.3484658606253825, 8.120965914693516, 7.544803977165014]), (parame
-ters = [4.569380963431411, 22.268867046232373, 1.6789094793840016], σ = [7.
-658753199201719, 8.790551128001965, 6.767066768762526]), (parameters = [4.5
-20059073011995, 22.26273733771215, 1.6654758328504073], σ = [7.640641475205
-707, 8.716136564355931, 6.641912643824628])  …  (parameters = [7.0343373785
-40341, 24.678074566822954, 1.9266968352946447], σ = [6.138547976416683, 10.
-013303060268338, 7.7116240557213676]), (parameters = [7.034337378540341, 24
-.678074566822954, 1.9266968352946447], σ = [6.138547976416683, 10.013303060
-268338, 7.7116240557213676]), (parameters = [7.034337378540341, 24.67807456
-6822954, 1.9266968352946447], σ = [6.138547976416683, 10.013303060268338, 7
-.7116240557213676]), (parameters = [7.034337378540341, 24.678074566822954, 
-1.9266968352946447], σ = [6.138547976416683, 10.013303060268338, 7.71162405
-57213676]), (parameters = [7.034337378540341, 24.678074566822954, 1.9266968
-352946447], σ = [6.138547976416683, 10.013303060268338, 7.7116240557213676]
-), (parameters = [7.034337378540341, 24.678074566822954, 1.9266968352946447
-], σ = [6.138547976416683, 10.013303060268338, 7.7116240557213676]), (param
-eters = [7.034337378540341, 24.678074566822954, 1.9266968352946447], σ = [6
-.138547976416683, 10.013303060268338, 7.7116240557213676]), (parameters = [
-7.034337378540341, 24.678074566822954, 1.9266968352946447], σ = [6.13854797
-6416683, 10.013303060268338, 7.7116240557213676]), (parameters = [7.0343373
-78540341, 24.678074566822954, 1.9266968352946447], σ = [6.138547976416683, 
-10.013303060268338, 7.7116240557213676]), (parameters = [7.034337378540341,
- 24.678074566822954, 1.9266968352946447], σ = [6.138547976416683, 10.013303
-060268338, 7.7116240557213676])], posterior_matrix = [1.5470842238558913 1.
-5778898224350772 … 1.9508034968680537 1.9508034968680537; 3.089457479103199
-7 3.0842780018311036 … 3.2059151800627874 3.2059151800627874; … ; 1.9850235
-267133123 2.0368946056991426 … 2.3039145149477886 2.3039145149477886; 2.013
-626228097031 1.979010353662177 … 2.042728808158583 2.042728808158583], tree
-_statistics = DynamicHMC.TreeStatisticsNUTS[DynamicHMC.TreeStatisticsNUTS(-
-331.4606859960974, 8, turning at positions -29:226, 0.5641280623838211, 255
-, DynamicHMC.Directions(0x92a8a9e2)), DynamicHMC.TreeStatisticsNUTS(-332.69
-184820577, 7, turning at positions -109:18, 0.23081770983679023, 127, Dynam
-icHMC.Directions(0x2799a112)), DynamicHMC.TreeStatisticsNUTS(-334.188516985
-37367, 8, turning at positions -219:36, 0.23865014167908932, 255, DynamicHM
-C.Directions(0xfff96c24)), DynamicHMC.TreeStatisticsNUTS(-331.5473127600112
-, 5, turning at positions 11:26, 0.4735696149187773, 47, DynamicHMC.Directi
-ons(0x509710aa)), DynamicHMC.TreeStatisticsNUTS(-331.41884477347503, 4, tur
-ning at positions -16:-19, 0.9001467977374731, 27, DynamicHMC.Directions(0x
-e4fb7ee8)), DynamicHMC.TreeStatisticsNUTS(-328.8472797151834, 7, turning at
- positions -65:62, 0.8273723615433192, 127, DynamicHMC.Directions(0x9157bbb
-e)), DynamicHMC.TreeStatisticsNUTS(-329.6475831664968, 6, turning at positi
-ons 52:59, 0.06871672573780037, 119, DynamicHMC.Directions(0x8c1394c3)), Dy
-namicHMC.TreeStatisticsNUTS(-331.4501137898888, 5, turning at positions -5:
--12, 0.8348336469361366, 39, DynamicHMC.Directions(0xaeae589b)), DynamicHMC
-.TreeStatisticsNUTS(-332.790278943632, 6, turning at positions 99:114, 0.21
-671540769815023, 127, DynamicHMC.Directions(0x81db13f2)), DynamicHMC.TreeSt
-atisticsNUTS(-333.2970478949459, 5, turning at positions -24:-31, 0.5649023
-47787276, 55, DynamicHMC.Directions(0x67b83b98))  …  DynamicHMC.TreeStatist
-icsNUTS(-320.5541735981091, 0, divergence at position 1, 0.0, 1, DynamicHMC
-.Directions(0x6bcaa175)), DynamicHMC.TreeStatisticsNUTS(-321.7296532679743,
- 5, divergence at position 11, 2.539905238151943e-7, 33, DynamicHMC.Directi
-ons(0x58641b69)), DynamicHMC.TreeStatisticsNUTS(-321.00408050630847, 5, tur
-ning at positions 48:55, 1.5491165359956021e-9, 55, DynamicHMC.Directions(0
-x5610ca7f)), DynamicHMC.TreeStatisticsNUTS(-320.67572271574824, 3, turning 
-at positions -3:4, 8.006592193007575e-9, 7, DynamicHMC.Directions(0x5bb6a91
-4)), DynamicHMC.TreeStatisticsNUTS(-321.88608786821953, 1, divergence at po
-sition -3, 3.553314745651557e-6, 3, DynamicHMC.Directions(0x7f4b6b34)), Dyn
-amicHMC.TreeStatisticsNUTS(-322.48512912013155, 1, divergence at position 2
-, 4.650629786703409e-225, 2, DynamicHMC.Directions(0x0eaf8e53)), DynamicHMC
-.TreeStatisticsNUTS(-324.78246829459687, 5, divergence at position 8, 3.505
-232012671796e-5, 36, DynamicHMC.Directions(0xa2699fa3)), DynamicHMC.TreeSta
-tisticsNUTS(-321.9651183930931, 2, divergence at position 6, 4.963652115343
-212e-5, 7, DynamicHMC.Directions(0x6657813e)), DynamicHMC.TreeStatisticsNUT
-S(-322.46140374468706, 1, divergence at position 2, 4.935109771049365e-86, 
-2, DynamicHMC.Directions(0xb2a4700f)), DynamicHMC.TreeStatisticsNUTS(-325.9
-797784737861, 3, divergence at position 12, 3.994328022746235e-8, 13, Dynam
-icHMC.Directions(0x297cdf3e))], logdensities = [-328.2592029536249, -331.06
-65774417257, -329.0949050284289, -330.5291256867349, -327.49121407317045, -
-326.7123645127912, -328.2432218449867, -327.5508405484817, -327.94604513881
-796, -329.37635112122155  …  -319.7056650444975, -319.7056650444975, -319.7
-056650444975, -319.7056650444975, -319.7056650444975, -319.7056650444975, -
-319.7056650444975, -319.7056650444975, -319.7056650444975, -319.70566504449
-75], κ = Gaussian kinetic energy (Diagonal), √diag(M⁻¹): [0.100977083630159
-27, 0.03960323315132634, 0.03765180770706258, 0.12298383144547288, 0.150805
-44558210104, 0.12709635400384847], ϵ = 0.016337880637118996)</code></pre><h2 id="Conclusion"><a class="docs-heading-anchor" href="#Conclusion">Conclusion</a><a id="Conclusion-1"></a><a class="docs-heading-anchor-permalink" href="#Conclusion" title="Permalink"></a></h2><p>Due to the chaotic nature of Lorenz Equation, it is a very hard problem to estimate as it has the property of exponentially increasing errors. Its uncertainty plot demonstrates chaotic behavior and exhibits instability for different tolerance values. We use 1e-8 as the tolerance as it makes its uncertainty small enough to be trusted in the <code>(0,30)</code> time span.</p><h2 id="Appendix"><a class="docs-heading-anchor" href="#Appendix">Appendix</a><a id="Appendix-1"></a><a class="docs-heading-anchor-permalink" href="#Appendix" title="Permalink"></a></h2><p>These benchmarks are a part of the SciMLBenchmarks.jl repository, found at: <a href="https://github.com/SciML/SciMLBenchmarks.jl">https://github.com/SciML/SciMLBenchmarks.jl</a>. For more information on high-performance scientific machine learning, check out the SciML Open Source Software Organization <a href="https://sciml.ai">https://sciml.ai</a>.</p><p>To locally run this benchmark, do the following commands:</p><pre><code class="nohighlight hljs">using SciMLBenchmarks
+(posterior = [(parameters = [5.85861430747863, 20.660301561577445, 1.436107
+2712500735], σ = [6.359610187394621, 5.600967526243873, 8.061286366821179])
+, (parameters = [5.902503845333398, 20.663855641102113, 1.4427155180636715]
+, σ = [6.4854189932406685, 6.151779200816014, 7.9991322451127935]), (parame
+ters = [5.840350262318792, 20.723832149934342, 1.43855698787703], σ = [6.82
+7438505023601, 6.145335775928797, 8.30809644131582]), (parameters = [5.8537
+46309746151, 20.792340377271955, 1.4450362967396886], σ = [6.45705868107440
+75, 6.193783125251297, 8.191021110346421]), (parameters = [5.87298849117431
+1, 20.702454226440178, 1.4409142819498837], σ = [5.506228279054337, 6.87112
+8575120796, 7.991806904649732]), (parameters = [5.872233078683914, 20.69708
+312350067, 1.440461066575657], σ = [5.506427219883639, 6.868093212928947, 7
+.996627436447945]), (parameters = [5.761141373843016, 20.90663634204822, 1.
+440913109592437], σ = [6.186604586494172, 7.070421915332176, 8.285275920884
+619]), (parameters = [5.724568783252761, 20.862045641098355, 1.433561680236
+8765], σ = [5.744867402155332, 7.15442855929737, 8.486964459509279]), (para
+meters = [5.7565030543831135, 21.01175017150321, 1.4479828724309725], σ = [
+5.714085488937762, 6.67634521144848, 8.24139198548861]), (parameters = [5.7
+83876810192211, 20.72865827830325, 1.4310325571851341], σ = [5.707430498846
+409, 6.4378927988088686, 8.452532116957157])  …  (parameters = [5.437387204
+3204265, 21.53413701945358, 1.4493899611634034], σ = [4.573594872074257, 5.
+707090927948061, 7.699778524491993]), (parameters = [5.437690167778609, 21.
+534999153940838, 1.4494613306919275], σ = [4.573606203794781, 5.70500138056
+553, 7.699726124139438]), (parameters = [5.4411511319232275, 21.53387283817
+8997, 1.4494733699984417], σ = [4.570534335404315, 5.6998838426242475, 7.70
+0284606318176]), (parameters = [5.440718542086506, 21.532486254712474, 1.44
+93858891247053], σ = [4.570782481563904, 5.700873191622047, 7.7006262704162
+71]), (parameters = [5.439411335769352, 21.533658905689304, 1.4493468527036
+19], σ = [4.570247212577805, 5.7028320907867025, 7.700941485368603]), (para
+meters = [5.438770504656701, 21.53402208954966, 1.4494419049240508], σ = [4
+.569402180926801, 5.7027680177298565, 7.7002754524126935]), (parameters = [
+5.438836256551946, 21.535183767808473, 1.4494644650185124], σ = [4.57098419
+9476173, 5.704043851325389, 7.7005456590330414]), (parameters = [5.44644314
+2024631, 21.532711397637737, 1.4497780268571592], σ = [4.569788282509471, 5
+.704779181171386, 7.695668385828441]), (parameters = [5.442254633861699, 21
+.526787666313123, 1.4498183492819556], σ = [4.574771700904485, 5.7132500527
+072185, 7.680702901034275]), (parameters = [5.43567008823659, 21.5351887642
+3246, 1.4496768448035935], σ = [4.5726272532433585, 5.719356758521383, 7.69
+0124485762492])], posterior_matrix = [1.7679131093257823 1.7753766414526932
+ … 1.6941934297591918 1.692982804277305; 3.0282140599827128 3.0283860697597
+54 … 3.0692980975650728 3.0696882839300423; … ; 1.7229393553611954 1.816741
+3409246704 … 1.742788047856292 1.743856344264237; 2.087073142645182 2.07933
+30664357086 … 2.0387110665437254 2.039936971392054], tree_statistics = Dyna
+micHMC.TreeStatisticsNUTS[DynamicHMC.TreeStatisticsNUTS(-313.70222676965847
+, 10, reached maximum depth without divergence or turning, 0.99988406928673
+92, 1023, DynamicHMC.Directions(0x109b751e)), DynamicHMC.TreeStatisticsNUTS
+(-311.68640813667463, 10, reached maximum depth without divergence or turni
+ng, 0.9997034004349286, 1023, DynamicHMC.Directions(0x5eb5c274)), DynamicHM
+C.TreeStatisticsNUTS(-310.2730745939608, 10, reached maximum depth without 
+divergence or turning, 0.9983569388803942, 1023, DynamicHMC.Directions(0x15
+7c2e5e)), DynamicHMC.TreeStatisticsNUTS(-311.5360337364104, 10, reached max
+imum depth without divergence or turning, 0.9989669602066353, 1023, Dynamic
+HMC.Directions(0xa767b1ee)), DynamicHMC.TreeStatisticsNUTS(-313.41572120894
+88, 10, reached maximum depth without divergence or turning, 0.990197192849
+1163, 1023, DynamicHMC.Directions(0xf1e8e4d7)), DynamicHMC.TreeStatisticsNU
+TS(-310.0766160579709, 7, turning at positions 87:102, 0.9970042541385421, 
+175, DynamicHMC.Directions(0x51b987b6)), DynamicHMC.TreeStatisticsNUTS(-309
+.6671354879397, 10, reached maximum depth without divergence or turning, 0.
+9996743848214826, 1023, DynamicHMC.Directions(0x0b28ec67)), DynamicHMC.Tree
+StatisticsNUTS(-310.6978148750204, 10, reached maximum depth without diverg
+ence or turning, 0.9968101710416516, 1023, DynamicHMC.Directions(0xb8725f4f
+)), DynamicHMC.TreeStatisticsNUTS(-313.94287363727767, 10, reached maximum 
+depth without divergence or turning, 0.9945497605132939, 1023, DynamicHMC.D
+irections(0xdaf9bec4)), DynamicHMC.TreeStatisticsNUTS(-312.1560164231162, 1
+0, reached maximum depth without divergence or turning, 0.9982029311669846,
+ 1023, DynamicHMC.Directions(0x49c77b67))  …  DynamicHMC.TreeStatisticsNUTS
+(-304.4072920548376, 9, divergence at position 516, 0.9167401715575475, 543
+, DynamicHMC.Directions(0x3f688fe4)), DynamicHMC.TreeStatisticsNUTS(-303.51
+25989525165, 5, divergence at position 37, 0.19010921928488048, 51, Dynamic
+HMC.Directions(0x0fde6af1)), DynamicHMC.TreeStatisticsNUTS(-306.96274158358
+693, 4, turning at positions -9:6, 0.6640751324694217, 15, DynamicHMC.Direc
+tions(0x409c4256)), DynamicHMC.TreeStatisticsNUTS(-304.23905684079836, 5, t
+urning at positions 46:61, 0.1276349323414171, 63, DynamicHMC.Directions(0x
+bcd0fe7d)), DynamicHMC.TreeStatisticsNUTS(-307.26397826384783, 2, divergenc
+e at position -4, 0.7138858283839433, 7, DynamicHMC.Directions(0x29fe704b))
+, DynamicHMC.TreeStatisticsNUTS(-303.1653782122355, 4, turning at positions
+ -6:9, 0.6687362883726403, 15, DynamicHMC.Directions(0xfef7d319)), DynamicH
+MC.TreeStatisticsNUTS(-304.5918670542528, 5, turning at positions 30:45, 0.
+11802942356681194, 47, DynamicHMC.Directions(0x0c2b29bd)), DynamicHMC.TreeS
+tatisticsNUTS(-306.13315755226955, 7, turning at positions -54:73, 0.275121
+9259754383, 127, DynamicHMC.Directions(0xd2193249)), DynamicHMC.TreeStatist
+icsNUTS(-305.66741512667676, 5, divergence at position -35, 0.3426680180020
+309, 35, DynamicHMC.Directions(0xcf694000)), DynamicHMC.TreeStatisticsNUTS(
+-305.54456345447534, 5, turning at positions 29:32, 0.7691384354040285, 39,
+ DynamicHMC.Directions(0xb2e23878))], logdensities = [-308.9875526639562, -
+308.57176799733617, -309.0709738936047, -308.52943594333817, -307.858471271
+1916, -307.8333925608579, -308.1265167042903, -308.7168747531687, -309.7018
+743860896, -309.4289500165114  …  -301.8481861678926, -301.97162785397694, 
+-302.68893332214617, -302.3051978543386, -302.5105556529987, -302.023206167
+4087, -302.42805998292187, -302.8145399859586, -303.74176846079746, -303.59
+987470288655], κ = Gaussian kinetic energy (Diagonal), √diag(M⁻¹): [0.04877
+062566450739, 0.01694847391253529, 0.012557739322743606, 0.1164638199870286
+2, 0.08181289790000433, 0.07688318304849993], ϵ = 0.0012271546697444457)</code></pre><h2 id="Conclusion"><a class="docs-heading-anchor" href="#Conclusion">Conclusion</a><a id="Conclusion-1"></a><a class="docs-heading-anchor-permalink" href="#Conclusion" title="Permalink"></a></h2><p>Due to the chaotic nature of Lorenz Equation, it is a very hard problem to estimate as it has the property of exponentially increasing errors. Its uncertainty plot demonstrates chaotic behavior and exhibits instability for different tolerance values. We use 1e-8 as the tolerance as it makes its uncertainty small enough to be trusted in the <code>(0,30)</code> time span.</p><h2 id="Appendix"><a class="docs-heading-anchor" href="#Appendix">Appendix</a><a id="Appendix-1"></a><a class="docs-heading-anchor-permalink" href="#Appendix" title="Permalink"></a></h2><p>These benchmarks are a part of the SciMLBenchmarks.jl repository, found at: <a href="https://github.com/SciML/SciMLBenchmarks.jl">https://github.com/SciML/SciMLBenchmarks.jl</a>. For more information on high-performance scientific machine learning, check out the SciML Open Source Software Organization <a href="https://sciml.ai">https://sciml.ai</a>.</p><p>To locally run this benchmark, do the following commands:</p><pre><code class="nohighlight hljs">using SciMLBenchmarks
 SciMLBenchmarks.weave_file(&quot;benchmarks/BayesianInference&quot;,&quot;DiffEqBayesLorenz.jmd&quot;)</code></pre><p>Computer Information:</p><pre><code class="nohighlight hljs">Julia Version 1.12.7
 Commit 6d172b025e4 (2026-08-15 08:05 UTC)
 Build Info:
   Official https://julialang.org release
 Platform Info:
   OS: Linux (x86_64-linux-gnu)
-  CPU: 128 × AMD EPYC 7502 32-Core Processor
+  CPU: 10 × AMD Ryzen 5 9600X 6-Core Processor
   WORD_SIZE: 64
-  LLVM: libLLVM-18.1.7 (ORCJIT, znver2)
+  LLVM: libLLVM-18.1.7 (ORCJIT, znver5)
   GC: Built with stock GC
-Threads: 128 default, 1 interactive, 128 GC (on 128 virtual cores)
+Threads: 10 default, 1 interactive, 10 GC (on 10 virtual cores)
 Environment:
   JULIA_NUM_THREADS = auto
-</code></pre><p>Package Information:</p><pre><code class="nohighlight hljs">Status `/julia/github-runners/amdci1-1/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/BayesianInference/Project.toml`
+</code></pre><p>Package Information:</p><pre><code class="nohighlight hljs">Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/BayesianInference/Project.toml`
   [6e4b80f9] BenchmarkTools v1.8.0
-  [ebbdde9d] DiffEqBayes v3.16.2
-⌃ [459566f4] DiffEqCallbacks v4.19.4
-  [31c24e10] Distributions v0.25.131
-  [bbc10e6e] DynamicHMC v3.6.1
-  [1dea7af3] OrdinaryDiffEq v7.8.1
-  [65888b18] ParameterizedFunctions v5.27.0
-  [91a5bcdd] Plots v1.41.7
-⌃ [731186ca] RecursiveArrayTools v4.5.1
-  [31c91b34] SciMLBenchmarks v0.2.1 [loaded: `/julia/github-runners/amdci1-1/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/src/SciMLBenchmarks.jl` (v0.2.1) expected `/home/crackauc/.julia/packages/SciMLBenchmarks/ceJyd/src/SciMLBenchmarks.jl` (v0.2.1)]
-  [c1514b29] StanSample v7.10.3
-⌃ [90137ffa] StaticArrays v1.9.20
-⌃ [fce5fe82] Turing v0.46.1
-  [37e2e46d] LinearAlgebra v1.12.0
-Info Packages marked with ⌃ have new versions available and may be upgradable.</code></pre><p>And the full manifest:</p><pre><code class="nohighlight hljs">Status `/julia/github-runners/amdci1-1/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/BayesianInference/Manifest.toml`
-  [47edcb42] ADTypes v1.24.0
+  [ebbdde9d] DiffEqBayes v3.17.1
+  [459566f4] DiffEqCallbacks v4.20.1
+  [31c24e10] Distributions v0.25.136
+  [bbc10e6e] DynamicHMC v3.6.2
+  [1dea7af3] OrdinaryDiffEq v7.8.4
+  [65888b18] ParameterizedFunctions v5.27.3
+  [91a5bcdd] Plots v1.41.11
+  [731186ca] RecursiveArrayTools v4.8.0
+  [31c91b34] SciMLBenchmarks v0.2.3
+  [c1514b29] StanSample v7.14.0
+  [90137ffa] StaticArrays v1.9.26
+  [fce5fe82] Turing v0.49.1
+  [37e2e46d] LinearAlgebra v1.12.0</code></pre><p>And the full manifest:</p><pre><code class="nohighlight hljs">Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/BayesianInference/Manifest.toml`
+  [47edcb42] ADTypes v1.25.1
   [14f7f29c] AMD v0.5.4
   [621f4979] AbstractFFTs v1.5.0
-⌃ [80f14c24] AbstractMCMC v5.16.0
-⌃ [7a57a42e] AbstractPPL v0.15.5
+  [80f14c24] AbstractMCMC v5.22.0
+  [7a57a42e] AbstractPPL v0.15.7
   [6e696c72] AbstractPlutoDingetjes v1.4.1
   [1520ce14] AbstractTrees v0.4.5
-  [7d9f7c33] Accessors v0.1.45
-⌃ [79e6a3ab] Adapt v4.7.0
-  [0bf59076] AdvancedHMC v0.8.7
-  [5b7e9947] AdvancedMH v0.8.10
-⌅ [576499cb] AdvancedPS v0.7.2
-  [b5ca4192] AdvancedVI v0.7.0
+  [7d9f7c33] Accessors v0.1.46
+  [79e6a3ab] Adapt v4.8.1
+⌅ [0bf59076] AdvancedHMC v0.8.8
+⌅ [5b7e9947] AdvancedMH v0.8.10
+  [b5ca4192] AdvancedVI v0.7.1
   [66dad0bd] AliasTables v1.1.3
   [dce04be8] ArgCheck v2.5.0
   [ec485272] ArnoldiMethod v0.4.0
-  [4fba245c] ArrayInterface v7.30.2
-⌃ [4c555306] ArrayLayouts v1.12.2
-⌃ [aae01518] BandedMatrices v1.12.0
+  [4fba245c] ArrayInterface v7.31.0
+  [4c555306] ArrayLayouts v1.16.2
+  [aae01518] BandedMatrices v1.15.0
   [198e06fe] BangBang v0.4.9
   [6e4b80f9] BenchmarkTools v1.8.0
   [e2ed5e7c] Bijections v0.2.2
-  [76274a88] Bijectors v0.16.3
+  [76274a88] Bijectors v0.16.6
   [b2a6c25c] BinaryHeaps v1.1.0
-  [caf10ac8] BipartiteGraphs v0.1.14
-⌃ [8e7c35d0] BlockArrays v1.10.0
-⌃ [70df07ce] BracketingNonlinearSolve v1.12.7
-⌅ [336ed68f] CSV v0.10.17
-⌃ [d360d2e6] ChainRulesCore v1.26.1
+  [caf10ac8] BipartiteGraphs v0.1.16
+  [8e7c35d0] BlockArrays v1.11.0
+  [70df07ce] BracketingNonlinearSolve v1.17.0
+⌃ [336ed68f] CSV v0.10.17
+  [d360d2e6] ChainRulesCore v1.27.1
   [0ca39b1e] Chairmarks v1.3.1
   [9e997f8a] ChangesOfVariables v0.1.11
   [944b1d66] CodecZlib v0.7.9
-  [35d6a980] ColorSchemes v3.31.0
-⌃ [3da002f7] ColorTypes v0.12.1
-  [c3611d14] ColorVectorSpace v0.11.0
-⌃ [5ae59095] Colors v0.13.1
+  [35d6a980] ColorSchemes v3.32.0
+  [3da002f7] ColorTypes v0.12.5
+  [c3611d14] ColorVectorSpace v0.11.3
+  [5ae59095] Colors v0.13.4
 ⌅ [861a8166] Combinatorics v1.0.2
   [38540f10] CommonSolve v0.2.14
   [bbf7d656] CommonSubexpressions v0.3.1
-  [f70d9fcc] CommonWorldInvalidations v1.2.2
+  [f70d9fcc] CommonWorldInvalidations v1.2.3
   [34da2185] Compat v4.18.1
-  [5224ae11] CompatHelperLocal v0.1.29
   [b152e2b5] CompositeTypes v0.1.4
   [a33af91c] CompositionsBase v0.1.2
-  [2569d6c7] ConcreteStructs v0.2.8
+  [2569d6c7] ConcreteStructs v0.2.10
   [88cd18e8] ConsoleProgressMonitor v0.1.2
-  [187b0558] ConstructionBase v1.6.0
+  [187b0558] ConstructionBase v1.6.1
   [d38c429a] Contour v0.6.3
   [a8cc5b0e] Crayons v4.2.0
   [9a962f9c] DataAPI v1.16.0
-  [a93c6f00] DataFrames v1.8.2
-  [864edb3b] DataStructures v0.19.6
+  [a93c6f00] DataFrames v1.8.3
+  [864edb3b] DataStructures v0.19.7
   [e2d170a0] DataValueInterfaces v1.0.0
   [8bb1440f] DelimitedFiles v1.9.1
-  [b429d917] DensityInterface v0.4.0
-⌃ [2b5f629d] DiffEqBase v7.21.1
-  [ebbdde9d] DiffEqBayes v3.16.2
-⌃ [459566f4] DiffEqCallbacks v4.19.4
+⌅ [b429d917] DensityInterface v0.4.0
+  [2b5f629d] DiffEqBase v7.23.3
+  [ebbdde9d] DiffEqBayes v3.17.1
+  [459566f4] DiffEqCallbacks v4.20.1
   [163ba53b] DiffResults v1.1.0
-  [b552c78f] DiffRules v1.16.0
-  [a0c0ee7d] DifferentiationInterface v0.7.21
-  [0703355e] DimensionalData v0.30.2
+  [b552c78f] DiffRules v1.18.1
+  [a0c0ee7d] DifferentiationInterface v0.7.22
+  [0703355e] DimensionalData v0.30.3
   [b4f34e82] Distances v0.10.12
-  [31c24e10] Distributions v0.25.131
+  [31c24e10] Distributions v0.25.136
 ⌅ [ffbed154] DocStringExtensions v0.9.5
-⌃ [5b8099bc] DomainSets v0.8.1
-  [bbc10e6e] DynamicHMC v3.6.1
-⌃ [366bfd00] DynamicPPL v0.42.13
-  [7c1d4256] DynamicPolynomials v0.6.8
+  [5b8099bc] DomainSets v0.8.3
+  [bbc10e6e] DynamicHMC v3.6.2
+  [366bfd00] DynamicPPL v0.42.20
+  [7c1d4256] DynamicPolynomials v0.7.1
   [cad2338a] EllipticalSliceSampling v2.0.0
   [4e289a0a] EnumX v1.0.7
-⌃ [f151be2c] EnzymeCore v0.8.21
+  [f151be2c] EnzymeCore v0.8.31
   [e2ba6199] ExprTools v0.1.11
-  [55351af7] ExproniconLite v0.10.14
+  [21656369] ExpressionExplorer v1.1.6
+  [55351af7] ExproniconLite v0.10.16
   [411431e0] Extents v0.1.6
-⌃ [c87230d0] FFMPEG v0.4.5
-  [7034ab61] FastBroadcast v1.4.0
+  [c87230d0] FFMPEG v0.4.6
+  [7034ab61] FastBroadcast v2.0.0
   [9aa1b823] FastClosures v0.3.2
-  [a4df4552] FastPower v1.5.0
-  [48062228] FilePathsBase v0.9.24
-⌃ [1a297f60] FillArrays v1.17.0
-⌃ [64ca27bc] FindFirstFunctions v3.2.1
-  [6a86dc24] FiniteDiff v2.33.0
-⌅ [53c48c17] FixedPointNumbers v0.8.6
-⌃ [4a37a8b9] FlexiChains v0.6.39
+  [a4df4552] FastPower v1.5.3
+  [48062228] FilePathsBase v0.9.25
+  [1a297f60] FillArrays v1.19.0
+  [64ca27bc] FindFirstFunctions v3.4.2
+  [6a86dc24] FiniteDiff v2.33.1
+  [53c48c17] FixedPointNumbers v0.9.4
+⌅ [4a37a8b9] FlexiChains v0.6.46
   [1fa38f19] Format v1.3.7
-  [f6369f11] ForwardDiff v1.4.6
+  [f6369f11] ForwardDiff v1.5.1
   [a85aefff] FunctionMaps v0.1.2
   [069b7b12] FunctionWrappers v1.1.3
-  [77dc65aa] FunctionWrappersWrappers v1.13.0
-⌃ [d9f16b24] Functors v0.5.3
-⌃ [46192b85] GPUArraysCore v0.2.0
-  [28b8d3ca] GR v0.73.27
-⌃ [a0844989] Gamma v1.1.0
+  [77dc65aa] FunctionWrappersWrappers v1.13.1
+  [d9f16b24] Functors v0.5.5
+  [46192b85] GPUArraysCore v0.2.2
+  [28b8d3ca] GR v0.73.30
+  [a0844989] Gamma v1.2.2
   [86223c79] Graphs v1.15.0
+  [076d061b] HashArrayMappedTries v0.2.0
 ⌅ [eafb193a] Highlights v0.5.3
-  [34004b35] HypergeometricFunctions v0.3.30
-  [3263718b] ImplicitDiscreteSolve v2.3.0
+  [34004b35] HypergeometricFunctions v0.3.31
+  [3263718b] ImplicitDiscreteSolve v2.3.1
   [d25df0c9] Inflate v0.1.5
   [22cec73e] InitialValues v0.3.1
 ⌅ [842dd82b] InlineStrings v1.4.6
   [18e54dd8] IntegerMathUtils v0.1.4
   [85a1e053] Interfaces v0.3.2
-⌃ [8197267c] IntervalSets v0.7.14
-  [3587e190] InverseFunctions v0.1.17
+  [8197267c] IntervalSets v0.7.15
+  [3587e190] InverseFunctions v0.1.18
   [41ab1584] InvertedIndices v1.3.1
-  [92d709cd] IrrationalConstants v0.2.6
+  [92d709cd] IrrationalConstants v0.2.7
   [82899510] IteratorInterfaceExtensions v1.0.0
   [1019f520] JLFzf v0.1.11
   [692b3bcd] JLLWrappers v1.8.0
 ⌅ [682c06a0] JSON v0.21.4
   [ae98c720] Jieko v0.2.1
-⌅ [ccbc3e58] JumpProcesses v9.32.3
-⌃ [ba0b0d4f] Krylov v0.10.10
-  [2faa5264] LHLFactorization v2.2.2
+  [ccbc3e58] JumpProcesses v10.3.0
+  [ba0b0d4f] Krylov v0.10.14
+  [2faa5264] LHLFactorization v2.6.0
   [b964fa9f] LaTeXStrings v1.4.1
-  [23fbe1c1] Latexify v0.16.12
+⌅ [23fbe1c1] Latexify v0.16.18
+  [21706172] LazyJLLWrappers v1.2.7
   [1fad7336] LazyStack v0.1.3
   [1d6d02ad] LeftChildRightSiblingTrees v0.3.0
   [6f1fad26] Libtask v0.9.19
-⌃ [87fe0de2] LineSearch v0.1.18
-⌃ [d3d80556] LineSearches v7.8.1
-⌃ [7ed4a6bd] LinearSolve v5.17.3
-  [6fdf6af0] LogDensityProblems v2.2.0
-  [996a588d] LogDensityProblemsAD v1.13.1
-⌅ [2ab3a3ac] LogExpFunctions v0.3.29
-  [e6f89c97] LoggingExtras v1.2.0
-  [be115224] MCMCDiagnosticTools v0.3.19
-  [e80e1ace] MLJModelInterface v1.12.1
-  [1914dd2f] MacroTools v0.5.16
+⌃ [87fe0de2] LineSearch v0.1.22
+  [d3d80556] LineSearches v7.8.2
+  [7ed4a6bd] LinearSolve v5.26.1
+  [6fdf6af0] LogDensityProblems v2.2.1
+  [996a588d] LogDensityProblemsAD v1.13.2
+  [2ab3a3ac] LogExpFunctions v1.0.6
+  [e6f89c97] LoggingExtras v1.3.0
+  [be115224] MCMCDiagnosticTools v0.3.20
+  [1914dd2f] MacroTools v0.5.17
   [dbb5928d] MappedArrays v0.4.3
-  [bb5d69b7] MaybeInplace v0.1.8
+  [a3da1e36] MatchMaker v1.3.3
+  [bb5d69b7] MaybeInplace v0.1.9
   [442fdcdd] Measures v0.3.3
-  [e1d29d7a] Missings v1.2.0
+  [e1d29d7a] Missings v1.2.1
   [dbe65cb8] MistyClosures v2.1.0
-⌃ [961ee093] ModelingToolkit v11.43.1
-⌃ [7771a370] ModelingToolkitBase v1.71.2
-⌃ [6bb917b9] ModelingToolkitTearing v1.20.6
-⌅ [2e0e35c7] Moshi v0.3.9
-  [46d2c3a1] MuladdMacro v0.2.7
-⌃ [102ac46a] MultivariatePolynomials v0.5.19
-⌃ [ffc61752] Mustache v1.0.21 [loaded: v1.1.0]
-⌃ [d8a4904e] MutableArithmetics v1.8.0
+  [961ee093] ModelingToolkit v11.49.1
+⌃ [7771a370] ModelingToolkitBase v1.86.0
+  [6bb917b9] ModelingToolkitTearing v1.20.10
+  [2e0e35c7] Moshi v0.3.13
+  [46d2c3a1] MuladdMacro v0.2.8
+  [102ac46a] MultivariatePolynomials v0.6.7
+  [ffc61752] Mustache v1.1.0
+  [d8a4904e] MutableArithmetics v1.9.5
   [d41bc354] NLSolversBase v8.0.1
-  [77ba4419] NaNMath v1.1.4
+  [77ba4419] NaNMath v1.2.0
   [d9ec5142] NamedTupleTools v0.14.3
-⌃ [8913a72c] NonlinearSolve v4.30.0
-⌃ [be0214bd] NonlinearSolveBase v2.49.5
-⌃ [5959db7a] NonlinearSolveFirstOrder v2.6.1
-  [9a2c21bd] NonlinearSolveQuasiNewton v1.15.3
-  [26075421] NonlinearSolveSpectralMethods v1.8.3
-  [6fe1bfb0] OffsetArrays v1.17.0
-⌃ [429524aa] Optim v2.3.1
-  [3bd65402] Optimisers v0.4.9
-  [7f7a1694] Optimization v5.9.1
-⌃ [bca83a33] OptimizationBase v5.6.1
-  [36348300] OptimizationOptimJL v0.4.21
-⌅ [bac558e1] OrderedCollections v1.8.2 [loaded: v2.0.3]
-  [1dea7af3] OrdinaryDiffEq v7.8.1
-⌃ [6ad6398a] OrdinaryDiffEqBDF v2.4.9
-⌃ [bbf590c4] OrdinaryDiffEqCore v4.17.2
-  [50262376] OrdinaryDiffEqDefault v2.6.2
-⌃ [4302a76b] OrdinaryDiffEqDifferentiation v3.12.0
-⌃ [127b3ac7] OrdinaryDiffEqNonlinearSolve v2.9.8
-⌃ [43230ef6] OrdinaryDiffEqRosenbrock v2.7.3
+  [8913a72c] NonlinearSolve v4.34.1
+⌃ [be0214bd] NonlinearSolveBase v2.59.0
+  [5959db7a] NonlinearSolveFirstOrder v2.11.3
+  [9a2c21bd] NonlinearSolveQuasiNewton v1.17.2
+  [26075421] NonlinearSolveSpectralMethods v1.9.1
+  [6fe1bfb0] OffsetArrays v1.18.0
+  [429524aa] Optim v2.3.2
+  [3bd65402] Optimisers v0.4.14
+  [7f7a1694] Optimization v5.9.3
+  [bca83a33] OptimizationBase v5.11.2
+  [36348300] OptimizationOptimJL v0.4.27
+  [bac558e1] OrderedCollections v2.0.3
+  [1dea7af3] OrdinaryDiffEq v7.8.4
+  [6ad6398a] OrdinaryDiffEqBDF v2.7.1
+⌃ [bbf590c4] OrdinaryDiffEqCore v4.23.4
+  [50262376] OrdinaryDiffEqDefault v2.6.4
+  [4302a76b] OrdinaryDiffEqDifferentiation v3.16.3
+  [127b3ac7] OrdinaryDiffEqNonlinearSolve v2.13.1
+⌃ [43230ef6] OrdinaryDiffEqRosenbrock v2.9.4
   [b4bd8bb3] OrdinaryDiffEqRosenbrockTableaus v2.4.2
-⌃ [2d112036] OrdinaryDiffEqSDIRK v2.9.4
-⌃ [b1df2697] OrdinaryDiffEqTsit5 v2.1.4
-⌃ [79d7bb75] OrdinaryDiffEqVerner v2.4.1
+  [2d112036] OrdinaryDiffEqSDIRK v2.11.3
+  [b1df2697] OrdinaryDiffEqTsit5 v2.2.1
+  [79d7bb75] OrdinaryDiffEqVerner v2.5.4
   [90014a1f] PDMats v0.11.41
-  [65888b18] ParameterizedFunctions v5.27.0
-⌅ [d96e819e] Parameters v0.12.3
-⌅ [69de0a69] Parsers v2.8.8
-⌃ [569bd051] PartitionedDistributions v0.1.0
+  [65888b18] ParameterizedFunctions v5.27.3
+  [d96e819e] Parameters v0.13.1
+⌅ [69de0a69] Parsers v2.8.11
+  [569bd051] PartitionedDistributions v0.1.2
   [ccf2f8ad] PlotThemes v3.3.0
-⌃ [995b91a9] PlotUtils v1.4.4
-  [91a5bcdd] Plots v1.41.7
-  [e409e4f3] PoissonRandom v0.4.13
+  [995b91a9] PlotUtils v1.5.1
+  [91a5bcdd] Plots v1.41.11
+  [e409e4f3] PoissonRandom v0.4.16
   [2dfb63ee] PooledArrays v1.4.3
   [85a6dd25] PositiveFactorizations v0.2.4
-  [d236fae5] PreallocationTools v1.7.1
-  [aea7be01] PrecompileTools v1.3.4
-  [21216c6a] Preferences v1.6.0
-⌃ [08abe8d2] PrettyTables v3.4.8
+  [d236fae5] PreallocationTools v1.7.3
+  [aea7be01] PrecompileTools v1.4.0
+  [21216c6a] Preferences v1.6.1
+  [08abe8d2] PrettyTables v3.5.1
   [27ebfcd6] Primes v0.5.7
   [33c8b6b6] ProgressLogging v0.1.6
-  [92933f4c] ProgressMeter v1.11.0
+  [92933f4c] ProgressMeter v1.13.0
   [43287f4e] PtrArrays v1.4.0
-⌃ [0c0d3e7f] PureKLU v1.5.0
+  [0c0d3e7f] PureKLU v1.8.0
   [1fd47b50] QuadGK v2.11.3
   [74087812] Random123 v1.7.1
   [e6cf234a] RandomNumbers v1.6.0
+  [a3311ec8] ReactantCore v0.1.28
   [988b38a3] ReadOnlyArrays v0.2.0
   [795d4caa] ReadOnlyDicts v1.0.1
-⌃ [3cdcf5f2] RecipesBase v1.3.4
+  [3cdcf5f2] RecipesBase v1.4.0
   [01d81517] RecipesPipeline v0.6.12
-⌃ [731186ca] RecursiveArrayTools v4.5.1
+  [731186ca] RecursiveArrayTools v4.8.0
   [189a3867] Reexport v1.2.2
   [05181044] RelocatableFolders v1.0.1
   [ae029012] Requires v1.3.1
-  [9fe22ead] RespecializeParams v1.3.0
+  [9fe22ead] RespecializeParams v1.3.1
   [79098fc4] Rmath v0.9.0
-⌃ [f2b01f46] Roots v3.0.8
-⌃ [7e49a35a] RuntimeGeneratedFunctions v0.5.26
-⌃ [9dfe8606] SCCNonlinearSolve v1.15.3
-⌅ [26aad666] SSMProblems v0.6.1
-⌃ [0bca4576] SciMLBase v3.54.0
-  [31c91b34] SciMLBenchmarks v0.2.1 [loaded: `/julia/github-runners/amdci1-1/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/src/SciMLBenchmarks.jl` (v0.2.1) expected `/home/crackauc/.julia/packages/SciMLBenchmarks/ceJyd/src/SciMLBenchmarks.jl` (v0.2.1)]
-⌃ [19f34311] SciMLJacobianOperators v0.1.19
-  [a6db7da4] SciMLLogging v2.1.0
-⌃ [c0aeaf25] SciMLOperators v1.30.0
-  [431bcebd] SciMLPublic v1.3.0
-⌃ [53ae85a6] SciMLStructures v1.10.5
-  [30f210dd] ScientificTypesBase v3.1.0
+  [f2b01f46] Roots v3.0.18
+  [7e49a35a] RuntimeGeneratedFunctions v0.5.28
+  [9dfe8606] SCCNonlinearSolve v1.17.2
+⌃ [0bca4576] SciMLBase v3.63.5
+  [31c91b34] SciMLBenchmarks v0.2.3
+  [19f34311] SciMLJacobianOperators v0.1.21
+  [a6db7da4] SciMLLogging v2.1.1
+  [c0aeaf25] SciMLOperators v1.31.0
+  [431bcebd] SciMLPublic v1.3.1
+  [53ae85a6] SciMLStructures v1.10.7
+  [7e506255] ScopedValues v1.6.2
   [6c6a2e73] Scratch v1.3.0
-  [91c51154] SentinelArrays v1.4.10
-  [efcf1570] Setfield v1.1.2
+  [91c51154] SentinelArrays v1.4.11
+  [efcf1570] Setfield v1.2.0
   [992d4aef] Showoff v1.1.1
-⌃ [727e6d20] SimpleNonlinearSolve v2.14.5
+  [727e6d20] SimpleNonlinearSolve v2.15.2
   [699a6c99] SimpleTraits v0.9.6
+  [ed01d8cd] Sobol v1.5.0
   [a2af1166] SortingAlgorithms v1.2.3
-  [a57abbd0] SparseColumnPivotedQR v2.1.8
-⌃ [9f842d2f] SparseConnectivityTracer v1.2.3
-⌃ [0a514795] SparseMatrixColorings v0.4.28
-  [276daf66] SpecialFunctions v2.9.0
-⌃ [860ef19b] StableRNGs v1.0.4
-  [d0ee94f6] StanBase v4.12.4
-  [c1514b29] StanSample v7.10.3
-  [0c0c59c1] StarAlgebras v0.3.0
+  [a57abbd0] SparseColumnPivotedQR v2.2.1
+  [9f842d2f] SparseConnectivityTracer v1.2.5
+  [0a514795] SparseMatrixColorings v0.4.30
+  [276daf66] SpecialFunctions v2.9.2
+  [d9f839d0] SpecializedDeepcopy v0.3.1
+⌃ [d0ee94f6] StanBase v4.14.0
+  [c1514b29] StanSample v7.14.0
+  [0c0c59c1] StarAlgebras v0.4.7
   [64909d44] StateSelection v1.11.1
-⌃ [90137ffa] StaticArrays v1.9.20
-  [1e83bf80] StaticArraysCore v1.4.4
-⌃ [64bff920] StatisticalTraits v3.5.0
+  [90137ffa] StaticArrays v1.9.26
+  [1e83bf80] StaticArraysCore v1.4.5
   [10745b16] Statistics v1.11.5
   [82ae8749] StatsAPI v1.8.0
-  [2913bbd2] StatsBase v0.34.13
-⌅ [4c63d2b9] StatsFuns v1.5.3
-⌃ [5e0ebb24] Strided v2.6.4
-⌃ [4db3bf67] StridedViews v0.5.2
+  [2913bbd2] StatsBase v0.34.14
+  [4c63d2b9] StatsFuns v2.3.1
+  [5e0ebb24] Strided v2.7.3
+  [4db3bf67] StridedViews v0.5.8
   [69024149] StringEncodings v0.3.7
-⌅ [892a3eda] StringManipulation v0.5.0
-  [2efcf032] SymbolicIndexingInterface v0.3.55
-⌃ [19f23fe9] SymbolicLimits v1.2.1
-⌃ [d1185830] SymbolicUtils v4.46.6
-⌃ [0c5d862f] Symbolics v7.39.2
-  [ab02a1b2] TableOperations v1.2.0
+  [892a3eda] StringManipulation v0.6.1
+  [2efcf032] SymbolicIndexingInterface v0.3.59
+  [19f23fe9] SymbolicLimits v1.3.6
+⌃ [d1185830] SymbolicUtils v4.58.3
+  [0c5d862f] Symbolics v7.55.1
+  [ab02a1b2] TableOperations v1.3.0
   [3783bdb8] TableTraits v1.0.1
   [bd369af6] Tables v1.14.0
   [ed4db957] TaskLocalValues v0.1.3
   [02d47bb6] TensorCast v0.4.9
   [62fd8b95] TensorCore v0.1.1
-  [8ea1fca8] TermInterface v2.0.0
+  [8ea1fca8] TermInterface v2.0.1
   [5d786b92] TerminalLoggers v0.1.8
-⌃ [a759f4b9] TimerOutputs v1.2.1
+  [a759f4b9] TimerOutputs v1.2.3
   [3bb67fe8] TranscodingStreams v0.11.3
-  [84d833dd] TransformVariables v0.8.26
+  [84d833dd] TransformVariables v0.8.30
   [f9bc47f6] TransformedLogDensities v1.1.1
   [24ddb15e] TransmuteDims v0.1.17
   [781d530d] TruncatedStacktraces v1.4.0
-⌃ [9d95972d] TupleTools v1.6.0
-⌃ [fce5fe82] Turing v0.46.1
+  [9d95972d] TupleTools v1.6.2
+  [fce5fe82] Turing v0.49.1
   [3a884ed6] UnPack v1.0.2
   [1cfade01] UnicodeFun v0.4.1
   [41fe7b60] Unzip v0.2.0
-  [d30d5f5c] WeakCacheSets v0.1.0
+  [d30d5f5c] WeakCacheSets v0.1.1
 ⌅ [ea10d353] WeakRefStrings v1.4.3
   [44d3d7a6] Weave v0.10.12
   [76eceee3] WorkerUtilities v1.6.1
-⌃ [ddb6d928] YAML v0.4.16 [loaded: v0.4.17]
-  [6e34b625] Bzip2_jll v1.0.9+0
-⌃ [83423d85] Cairo_jll v1.18.7+0
+  [ddb6d928] YAML v0.4.18
+  [6e34b625] Bzip2_jll v1.0.11
+  [83423d85] Cairo_jll v1.18.8+1
   [ee1fde0b] Dbus_jll v1.16.2+0
   [2702e6a9] EpollShim_jll v0.0.20230411+1
-  [2e619515] Expat_jll v2.8.4+0
-⌅ [b22a6f82] FFMPEG_jll v8.1.2+0
-  [a3f928ae] Fontconfig_jll v2.17.1+0
-  [d7e528f0] FreeType2_jll v2.14.3+1
-  [559328eb] FriBidi_jll v1.0.17+0
+  [2e619515] Expat_jll v2.11.0+0
+  [b22a6f82] FFMPEG_jll v9.1.0+0
+  [a3f928ae] Fontconfig_jll v2.18.4+0
+  [d7e528f0] FreeType2_jll v2.15.0+0
+  [559328eb] FriBidi_jll v1.0.19+0
   [0656b61e] GLFW_jll v3.5.1+0
-  [d2c73de3] GR_jll v0.73.27+0
+  [d2c73de3] GR_jll v0.73.30+0
 ⌅ [b0724c58] GettextRuntime_jll v0.22.4+0
-  [61579ee1] Ghostscript_jll v9.55.1+0
-  [7746bdde] Glib_jll v2.88.3+0
+  [61579ee1] Ghostscript_jll v10.8.0+0
+  [7746bdde] Glib_jll v2.90.3+0
   [3b182d85] Graphite2_jll v1.3.16+0
-  [2e76f6c2] HarfBuzz_jll v100.14004.0+0
+  [2e76f6c2] HarfBuzz_jll v100.15002.0+0
   [1d5cc7b8] IntelOpenMP_jll v2025.2.0+0
-  [aacddb02] JpegTurbo_jll v3.2.0+1
-  [c1c5ebd0] LAME_jll v3.100.3+0
-  [88015f11] LERC_jll v4.2.0+0
+  [aacddb02] JpegTurbo_jll v3.2.2
+  [c1c5ebd0] LAME_jll v4.1.0
+  [88015f11] LERC_jll v4.3.1
   [1d63c593] LLVMOpenMP_jll v23.1.1+0
 ⌅ [e9f186c6] Libffi_jll v3.4.7+0
-  [7e76a0d4] Libglvnd_jll v1.7.1+1
-  [94ce4f54] Libiconv_jll v1.18.0+0
-⌃ [4b2f31a3] Libmount_jll v2.42.0+0
+  [7e76a0d4] Libglvnd_jll v1.7.2+0
+  [94ce4f54] Libiconv_jll v1.18.2
+  [4b2f31a3] Libmount_jll v2.42.4+0
   [89763e89] Libtiff_jll v4.7.3+0
-  [38a345b3] Libuuid_jll v2.42.0+0
+  [38a345b3] Libuuid_jll v2.42.4+0
   [856f044c] MKL_jll v2025.2.0+0
   [e7412a2a] Ogg_jll v1.3.6+0
   [efe28fd5] OpenSpecFun_jll v0.5.6+0
   [91d4177d] Opus_jll v1.6.1+0
-  [36c8627f] Pango_jll v1.58.2+0
+  [36c8627f] Pango_jll v1.58.3+0
   [30392449] Pixman_jll v0.46.4+0
   [c0090381] Qt6Base_jll v6.10.2+2
   [629bc702] Qt6Declarative_jll v6.10.2+2
@@ -786,20 +788,20 @@ Info Packages marked with ⌃ have new versions available and may be upgradable.
   [f50d1b31] Rmath_jll v0.5.2+0
   [a44049a8] Vulkan_Loader_jll v1.3.243+0
   [a2964d1f] Wayland_jll v1.24.0+0
-  [ffd25f8a] XZ_jll v5.8.4+0
+  [ffd25f8a] XZ_jll v5.8.5+0
   [f67eecfb] Xorg_libICE_jll v1.1.2+0
   [c834827a] Xorg_libSM_jll v1.2.6+0
-  [4f6342f7] Xorg_libX11_jll v1.8.13+0
+  [4f6342f7] Xorg_libX11_jll v1.8.14+1
   [0c0b7dd1] Xorg_libXau_jll v1.0.13+0
-  [935fb764] Xorg_libXcursor_jll v1.2.4+0
+  [935fb764] Xorg_libXcursor_jll v1.2.4+1
   [a3789734] Xorg_libXdmcp_jll v1.1.6+0
   [1082639a] Xorg_libXext_jll v1.3.8+0
   [d091e8ba] Xorg_libXfixes_jll v6.0.2+0
-  [a51aa0fd] Xorg_libXi_jll v1.8.4+0
+  [a51aa0fd] Xorg_libXi_jll v1.8.5+0
   [d1454406] Xorg_libXinerama_jll v1.1.7+0
   [ec84b674] Xorg_libXrandr_jll v1.5.6+0
-  [ea2f1a96] Xorg_libXrender_jll v0.9.12+0
-  [a65dc6b1] Xorg_libpciaccess_jll v0.19.0+0
+  [ea2f1a96] Xorg_libXrender_jll v0.9.13+0
+  [a65dc6b1] Xorg_libpciaccess_jll v0.19.1+0
   [c7cfdc94] Xorg_libxcb_jll v1.17.1+0
   [cc61e674] Xorg_libxkbfile_jll v1.2.0+0
   [e920d4aa] Xorg_xcb_util_cursor_jll v0.1.6+0
@@ -808,26 +810,27 @@ Info Packages marked with ⌃ have new versions available and may be upgradable.
   [975044d2] Xorg_xcb_util_keysyms_jll v0.4.1+0
   [0d47668e] Xorg_xcb_util_renderutil_jll v0.3.10+0
   [c22f9ab0] Xorg_xcb_util_wm_jll v0.4.2+0
-⌃ [35661453] Xorg_xkbcomp_jll v1.4.7+0
-⌃ [33bec58e] Xorg_xkeyboard_config_jll v2.47.0+2
+  [35661453] Xorg_xkbcomp_jll v1.5.0+0
+  [33bec58e] Xorg_xkeyboard_config_jll v2.48.0+0
   [c5fb5394] Xorg_xtrans_jll v1.6.0+0
-  [3161d3a3] Zstd_jll v1.5.7+1
+  [3161d3a3] Zstd_jll v1.6.0+1
   [35ca27e7] eudev_jll v3.2.14+0
 ⌅ [214eeab7] fzf_jll v0.61.1+0
-⌃ [a4ae2306] libaom_jll v3.14.1+0
+  [a4ae2306] libaom_jll v3.15.3+0
   [0ac62f75] libass_jll v0.17.5+0
   [1183f4f0] libdecor_jll v0.2.2+0
   [8e53e030] libdrm_jll v2.4.134+0
   [2db6ffa8] libevdev_jll v1.13.4+0
-  [f638f0a6] libfdk_aac_jll v2.0.4+0
-  [36db933b] libinput_jll v1.28.1+0
-⌃ [b53b4c65] libpng_jll v1.6.58+0
-  [9a156e7d] libva_jll v2.23.0+0
+  [f638f0a6] libfdk_aac_jll v3.0.0+0
+  [36db933b] libinput_jll v1.30.4+0
+  [b53b4c65] libpng_jll v1.6.59+1
+  [9a156e7d] libva_jll v2.24.1+0
   [f27f6e37] libvorbis_jll v1.3.8+0
+  [3205ef68] mpg123_jll v1.34.0
   [009596ad] mtdev_jll v1.1.7+0
-⌃ [1317d2d5] oneTBB_jll v2022.3.0+0
-⌅ [1270edf5] x264_jll v10164.0.1+0
-  [dfaa095f] x265_jll v4.1.0+0
+  [1317d2d5] oneTBB_jll v2023.1.0+0
+  [1270edf5] x264_jll v10165.0.0+0
+  [dfaa095f] x265_jll v4.2.0+0
   [d8fb68d0] xkbcommon_jll v1.13.0+0
   [0dad84c5] ArgTools v1.1.2
   [56f22d72] Artifacts v1.11.0
@@ -878,4 +881,4 @@ Info Packages marked with ⌃ have new versions available and may be upgradable.
   [8e850b90] libblastrampoline_jll v5.15.0+0
   [8e850ede] nghttp2_jll v1.64.0+1
   [3f19e933] p7zip_jll v17.7.0+0
-Info Packages marked with ⌃ and ⌅ have new versions available. Those with ⌃ may be upgradable, but those with ⌅ are restricted by compatibility constraints from upgrading. To see why use `status --outdated -m`</code></pre></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../DiffEqBayesFitzHughNagumo/">« FitzHugh-Nagumo Bayesian Parameter Estimation Benchmarks</a><a class="docs-footer-nextpage" href="../DiffEqBayesLotkaVolterra/">Lotka-Volterra Bayesian Parameter Estimation Benchmarks »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Friday 25 December 2026 23:24">Friday 25 December 2026</span>. Using Julia version 1.13.5.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
+Info Packages marked with ⌃ and ⌅ have new versions available. Those with ⌃ may be upgradable, but those with ⌅ are restricted by compatibility constraints from upgrading. To see why use `status --outdated -m`</code></pre></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../DiffEqBayesFitzHughNagumo/">« FitzHugh-Nagumo Bayesian Parameter Estimation Benchmarks</a><a class="docs-footer-nextpage" href="../DiffEqBayesLotkaVolterra/">Lotka-Volterra Bayesian Parameter Estimation Benchmarks »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Friday 25 December 2026 23:52">Friday 25 December 2026</span>. Using Julia version 1.13.5.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
