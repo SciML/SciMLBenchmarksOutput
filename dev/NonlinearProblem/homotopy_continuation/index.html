@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="referrer" content="no-referrer"/><title>Homotopy Continuation vs Direct Nonlinear Solvers · The SciML Benchmarks</title><meta name="title" content="Homotopy Continuation vs Direct Nonlinear Solvers · The SciML Benchmarks"/><meta property="og:title" content="Homotopy Continuation vs Direct Nonlinear Solvers · The SciML Benchmarks"/><meta property="twitter:title" content="Homotopy Continuation vs Direct Nonlinear Solvers · The SciML Benchmarks"/><meta name="description" content="Documentation for The SciML Benchmarks."/><meta property="og:description" content="Documentation for The SciML Benchmarks."/><meta property="twitter:description" content="Documentation for The SciML Benchmarks."/><meta property="og:url" content="https://docs.sciml.ai/SciMLBenchmarksOutput/stable/NonlinearProblem/homotopy_continuation/"/><meta property="twitter:url" content="https://docs.sciml.ai/SciMLBenchmarksOutput/stable/NonlinearProblem/homotopy_continuation/"/><link rel="canonical" href="https://docs.sciml.ai/SciMLBenchmarksOutput/stable/NonlinearProblem/homotopy_continuation/"/><script data-outdated-warner src="../../assets/warner.js"></script><link href="https://cdnjs.cloudflare.com/ajax/libs/lato-font/3.0.0/css/lato-font.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/juliamono/0.63.2/juliamono.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/fontawesome.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/solid.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/brands.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.css" rel="stylesheet" type="text/css"/><script>documenterBaseURL="../.."</script><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" data-main="../../assets/documenter.js"></script><script src="../../search_index.js"></script><script src="../../siteinfo.js"></script><script src="../../../versions.js"></script><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-mocha.css" data-theme-name="catppuccin-mocha"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-macchiato.css" data-theme-name="catppuccin-macchiato"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-frappe.css" data-theme-name="catppuccin-frappe"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-latte.css" data-theme-name="catppuccin-latte"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/documenter-dark.css" data-theme-name="documenter-dark" data-theme-primary-dark/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/documenter-light.css" data-theme-name="documenter-light" data-theme-primary/><script src="../../assets/themeswap.js"></script><link href="../../assets/favicon.ico" rel="icon" type="image/x-icon"/></head><body><div id="documenter"><nav class="docs-sidebar"><a class="docs-logo" href="../../"><img src="../../assets/logo.png" alt="The SciML Benchmarks logo"/></a><div class="docs-package-name"><span class="docs-autofit"><a href="../../">The SciML Benchmarks</a></span></div><button class="docs-search-query input is-rounded is-small is-clickable my-2 mx-auto py-1 px-2" id="documenter-search-query">Search docs (Ctrl + /)</button><ul class="docs-menu"><li><a class="tocitem" href="../../">SciMLBenchmarks.jl: Benchmarks for Scientific Machine Learning (SciML) and Equation Solvers</a></li><li><span class="tocitem">Multi-Language Wrapper Benchmarks</span><ul><li><a class="tocitem" href="../../MultiLanguage/ode_wrapper_packages/">ODE Solver Multi-Language Wrapper Package Work-Precision Benchmarks (MATLAB, SciPy, Julia, deSolve (R))</a></li><li><a class="tocitem" href="../../MultiLanguage/special_benchmarks/">Special Multi-Language Differential Equation Solver Comparison Benchmarks</a></li></ul></li><li><span class="tocitem">Linear Solvers</span><ul><li><a class="tocitem" href="../../LinearSolve/CacheReuse/">Cache Reuse — What the init/solve! API Buys You</a></li><li><a class="tocitem" href="../../LinearSolve/LUFactorization/">LU Factorization Benchmarks</a></li><li><a class="tocitem" href="../../LinearSolve/MatrixDepot/">Suite Sparse Matrix Jacobian Factorization Benchmarks</a></li><li><a class="tocitem" href="../../LinearSolve/SparseDirect/">Sparse Direct Solver Comparison — Factorization and Cached Re-solve</a></li><li><a class="tocitem" href="../../LinearSolve/SparsePDE/">Finite Difference Sparse PDE Jacobian Factorization Benchmarks</a></li></ul></li><li><span class="tocitem">Linear Solvers (GPU)</span><ul><li><a class="tocitem" href="../../LinearSolveGPU/DenseGPUOffload/">Dense GPU Offload — Where Does the GPU Start to Win?</a></li><li><a class="tocitem" href="../../LinearSolveGPU/SparseGPU/">Sparse Direct on GPU — CUDSS vs CPU Factorizations</a></li></ul></li><li><span class="tocitem">Distributed Linear Solvers (MPI)</span><ul><li><a class="tocitem" href="../../LinearSolveDistributed/SerialCrossover/">Distributed Linear Solvers — When Does Distributed Beat Serial?</a></li><li><a class="tocitem" href="../../LinearSolveDistributed/SmokeTest/">Distributed Linear Solvers — Smoke Test</a></li><li><a class="tocitem" href="../../LinearSolveDistributed/StrongScaling/">Distributed Linear Solvers — Strong Scaling</a></li><li><a class="tocitem" href="../../LinearSolveDistributed/WeakScaling/">Distributed Linear Solvers — Weak Scaling</a></li></ul></li><li><span class="tocitem">GPU Ensemble Differential Equations (DiffEqGPU.jl)</span><ul><li><a class="tocitem" href="../../DiffEqGPU/crn_sde/">Bacterial Stress CRN SDE Ensemble</a></li><li><a class="tocitem" href="../../DiffEqGPU/linear_sde/">Linear SDE Ensemble — GPUEM vs EnsembleThreads</a></li><li><a class="tocitem" href="../../DiffEqGPU/lorenz_ensemble/">Lorenz Ensemble — EnsembleGPUKernel, EnsembleGPUArray, CPU, JAX, PyTorch</a></li><li><a class="tocitem" href="../../DiffEqGPU/lorenz_workprecision/">Lorenz — DiffEqGPU PI/I controllers and GRADSOLVE</a></li></ul></li><li><span class="tocitem">Interval Rootfinding</span><ul><li><a class="tocitem" href="../../IntervalNonlinearProblem/simpleintervalrootfind/">Simple Interval Rootfinding (NonlinearSolve.jl vs Roots.jl vs MATLAB)</a></li><li><a class="tocitem" href="../../IntervalNonlinearProblem/suite/">Interval Rootfinding Test Suite</a></li></ul></li><li><span class="tocitem">Nonlinear Solvers</span><ul><li><a class="tocitem" href="../bounded_solvers/">Bounded Nonlinear Solver Benchmarks</a></li><li><a class="tocitem" href="../bruss/">Ill-Conditioned Nonlinear System Work-Precision Diagrams</a></li><li><a class="tocitem" href="../bruss_krylov/">Ill-Conditioned Nonlinear System Work-Precision Diagrams (Krylov Methods)</a></li><li class="is-active"><a class="tocitem" href>Homotopy Continuation vs Direct Nonlinear Solvers</a><ul class="internal"><li><a class="tocitem" href="#Setup"><span>Setup</span></a></li><li><a class="tocitem" href="#Test-Problems"><span>Test Problems</span></a></li><li><a class="tocitem" href="#Solvers"><span>Solvers</span></a></li><li><a class="tocitem" href="#Results"><span>Results</span></a></li><li><a class="tocitem" href="#Discussion"><span>Discussion</span></a></li></ul></li><li><a class="tocitem" href="../nonlinear_battery_problem/">Doyle-Fuller-Newman (DFN) Battery Model Initialization</a></li><li><a class="tocitem" href="../nonlinear_solver_23_tests/">Nonlinear Solver 23 Test Problems</a></li><li><a class="tocitem" href="../quadratic_nonlinear/">Quadratic Nonlinear Rootfinding Benchmark</a></li></ul></li><li><span class="tocitem">Automatic Differentiation</span><ul><li><a class="tocitem" href="../../AutomaticDifferentiation/BrussScaling/">Brusselator Scaling PDE Differentiation Benchmarks</a></li><li><a class="tocitem" href="../../AutomaticDifferentiation/JuliaAD/">Julia AD Benchmarks</a></li><li><a class="tocitem" href="../../AutomaticDifferentiation/SimpleODEAD/">Differentiation of Simple ODE Benchmarks</a></li></ul></li><li><span class="tocitem">Sparse Automatic Differentiation</span><ul><li><a class="tocitem" href="../../AutomaticDifferentiationSparse/BrusselatorSparseAD/">Brusselator Sparse AD Benchmarks</a></li><li><a class="tocitem" href="../../AutomaticDifferentiationSparse/ManualLoopDiffusionSparseAD/">Diffusion Operator Loop Sparse AD Benchmarks</a></li></ul></li><li><span class="tocitem">Turing.jl Automatic Differentiation</span><ul><li><a class="tocitem" href="../../AutomaticDifferentiationTuring/TuringADTests/">Turing.jl Model AD Backend Comparison</a></li></ul></li><li><span class="tocitem">Non-Stiff Ordinary Differential Equations (ODEs)</span><ul><li><a class="tocitem" href="../../NonStiffODE/EnrightPryce_wpd/">Enright-Pryce Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../NonStiffODE/FitzhughNagumo_wpd/">FitzHugh-Nagumo Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../NonStiffODE/LotkaVolterra_wpd/">Lotka-Volterra Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../NonStiffODE/Pleiades_wpd/">Pleiades Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../NonStiffODE/RigidBody_wpd/">Rigid Body Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../NonStiffODE/ThreeBody_wpd/">Three Body Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../NonStiffODE/linear_wpd/">100 Independent Linear Work-Precision Diagrams</a></li></ul></li><li><span class="tocitem">Stiff Ordinary Differential Equations (ODEs)</span><ul><li><a class="tocitem" href="../../StiffODE/Beam/">Beam Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../StiffODE/Bruss/">Brusselator Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../StiffODE/E5/">E5 Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../StiffODE/EMEP/">EMEP Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../StiffODE/HeatingSystem_wpd/">Heating System Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../StiffODE/Hires/">HIRES Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../StiffODE/MKMBatteryChemistry_wpd/">Microkinetic Model (MKM) Battery Chemistry Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../StiffODE/MedAkzoNobel/">Medical Akzo Nobel Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../StiffODE/Orego/">OREGO Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../StiffODE/Pollution/">POLLU Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../StiffODE/ROBER/">ROBER Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../StiffODE/RingModulator/">Ring Modulator Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../StiffODE/VanDerPol/">Van der Pol Work-Precision Diagrams</a></li></ul></li><li><span class="tocitem">Biological Differential Equations</span><ul><li><a class="tocitem" href="../../Bio/BCR/">BCR Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../Bio/Bidkhori2012/">Bidkhori2012 Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../Bio/egfr_net/">EGFR Network (egfr_net) Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../Bio/fceri_gamma2/">FcεRI Signaling (fceri_gamma2) Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../Bio/multisite2/">Multisite Phosphorylation (multisite2) Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../Bio/multistate/">Multistate Work-Precision Diagrams</a></li></ul></li><li><span class="tocitem">Astrochemistry Differential Equations</span><ul><li><a class="tocitem" href="../../AstroChem/astrochem/">AstroChem Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../AstroChem/nelson/">Nelson Work-Precision Diagrams</a></li></ul></li><li><span class="tocitem">Differential-Algebraic Equations (DAEs)</span><ul><li><a class="tocitem" href="../../DAE/ChemicalAkzoNobel/">Chemical Akzo Nobel Differential-Algebraic Equation (DAE) Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../DAE/LinearDAE/">Linear Differential-Algebraic Equation (DAE) Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../DAE/NANDGateProblem/">NAND Gate Differential-Algebraic Equation (DAE) Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../DAE/OregoDAE/">OREGO Differential-Algebraic Equation (DAE) Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../DAE/ROBERDAE/">ROBER Differential-Algebraic Equation (DAE) Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../DAE/TransistorAmplifier/">Transistor Amplifier DAE Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../DAE/andrews_mechanism/">Andrews&#39; Squeezing Mechanism DAE Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../DAE/caraxis/">Car Axis DAE Benchmark</a></li><li><a class="tocitem" href="../../DAE/charge_pump/">Charge Pump Differential-Algebraic Equation (DAE) Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../DAE/fekete/">Fekete Problem DAE Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../DAE/slider_crank/">Slider-Crank DAE Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../DAE/two_bit_adder/">Two-Bit Adding Unit DAE Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../DAE/water_tube/">Water Tube System DAE Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../DAE/wheelset/">Wheelset DAE Work-Precision Diagrams</a></li></ul></li><li><span class="tocitem">Non-Stiff Boundary Value Problems (BVPs)</span><ul><li><a class="tocitem" href="../../NonStiffBVP/linear_wpd/">Linear BVP Benchmarks</a></li><li><a class="tocitem" href="../../NonStiffBVP/nonlinear_wpd/">Nonlinear BVP Benchmarks</a></li><li><a class="tocitem" href="../../NonStiffBVP/orbital/">Orbital Dynamics BVP Benchmark</a></li></ul></li><li><span class="tocitem">Stiff Boundary Value Problems (BVPs)</span><ul><li><a class="tocitem" href="../../StiffBVP/ionic_liquid_dehumidifier/">Ionic Liquid Dehumidifier Benchmarks</a></li></ul></li><li><span class="tocitem">ModelingToolkit Acausal Modeling / Symbolic-Numeric Benchmarks</span><ul><li><a class="tocitem" href="../../ModelingToolkit/RCCircuit/">RC Circuit</a></li><li><a class="tocitem" href="../../ModelingToolkit/ThermalFluid/">Thermal Fluid ODE Compilation and Performance</a></li></ul></li><li><span class="tocitem">Simple Handwritten Partial Differential Equations (PDEs) as ODEs</span><ul><li><a class="tocitem" href="../../SimpleHandwrittenPDE/allen_cahn_fdm_wpd/">Allen-Cahn Finite-Difference Method Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../SimpleHandwrittenPDE/allen_cahn_spectral_wpd/">Allen-Cahn Pseudospectral Methods Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../SimpleHandwrittenPDE/burgers_fdm_wpd/">Burgers&#39; Equation Finite-Difference Method Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../SimpleHandwrittenPDE/burgers_spectral_wpd/">Burgers&#39; Equation Pseudospectral Methods Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../SimpleHandwrittenPDE/kdv_fdm_wpd/">Korteweg-de Vries Equation Finite-Difference Method Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../SimpleHandwrittenPDE/kdv_spectral_wpd/">Korteweg-de Vries Equation Pseudospectral Methods Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../SimpleHandwrittenPDE/ks_fdm_wpd/">Kuramoto-Sivashinsky Finite-Difference Method Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../SimpleHandwrittenPDE/ks_spectral_wpd/">Kuramoto-Sivashinsky Pseudospectral Methods Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../SimpleHandwrittenPDE/nls_fdm_wpd/">Nonlinear Schrödinger Equation Finite-Difference Method Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../SimpleHandwrittenPDE/nls_spectral_wpd/">Nonlinear Schrödinger Equation Pseudospectral Methods Work-Precision Diagrams</a></li></ul></li><li><span class="tocitem">Complicated Partial Differential Equations (PDEs)</span><ul><li><a class="tocitem" href="../../ComplicatedPDE/Filament/">Filament Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../ComplicatedPDE/SpringBlockNonLinearResistance/">Spring-Block PDE Work-Precision Diagrams</a></li></ul></li><li><span class="tocitem">Dynamical ODEs (Hamiltonian and Second Order)</span><ul><li><a class="tocitem" href="../../DynamicalODE/Henon-Heiles_energy_conservation_benchmark/">Hénon-Heiles Energy Conservation</a></li><li><a class="tocitem" href="../../DynamicalODE/Quadrupole_boson_Hamiltonian_energy_conservation_benchmark/">Quadrupole Boson Hamiltonian Energy Conservation</a></li><li><a class="tocitem" href="../../DynamicalODE/single_pendulums/">Single Pendulum Comparison</a></li></ul></li><li><span class="tocitem">N-Body Problem Benchmarks</span><ul><li><a class="tocitem" href="../../NBodySimulator/acceleration_functions/">Acceleration Function Benchmarks</a></li><li><a class="tocitem" href="../../NBodySimulator/liquid_argon/">Liquid Argon Benchmarks</a></li><li><a class="tocitem" href="../../NBodySimulator/liquid_argon_long/">Liquid Argon Long-Time Benchmarks</a></li></ul></li><li><span class="tocitem">Non-Stiff Stochastic Differential Equations (SDEs)</span><ul><li><a class="tocitem" href="../../NonStiffSDE/BasicSDEWeakWorkPrecision/">SDE Basic Weak Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../NonStiffSDE/BasicSDEWorkPrecision/">SDE Basic Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../NonStiffSDE/HighOrderWeakSDEWorkPrecision/">High-Order Weak SDE Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../NonStiffSDE/LotkaVolterraSDE/">Lotka-Volterra SDE Work-Precision Diagrams</a></li></ul></li><li><span class="tocitem">Stiff Stochastic Differential Equations (SDEs)</span><ul><li><a class="tocitem" href="../../StiffSDE/Oval2LongRun/">Oval2 Long Run</a></li><li><a class="tocitem" href="../../StiffSDE/Oval2LongTimes/">Oval2 Long Times</a></li><li><a class="tocitem" href="../../StiffSDE/Oval2Timings/">Oval2 Timings</a></li><li><a class="tocitem" href="../../StiffSDE/QuadraticStiffness/">Quadratic Stiffness Benchmarks</a></li><li><a class="tocitem" href="../../StiffSDE/StochasticHeat/">Stochastic Heat Equation Benchmarks</a></li></ul></li><li><span class="tocitem">Random Ordinary Differential Equations (RODEs)</span><ul><li><a class="tocitem" href="../../RODE/rode_biology/">RODE Solvers on Biological Models</a></li><li><a class="tocitem" href="../../RODE/rode_convergence/">RODE Convergence and the Cost of Classical Order</a></li></ul></li><li><span class="tocitem">Non-Stiff Delay Differential Equations (DDEs)</span><ul><li><a class="tocitem" href="../../NonStiffDDE/Mackey_Glass_wpd/">Mackey and Glass Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../NonStiffDDE/Mosquito_wpd/">Mosquito Population State-Dependent DDE Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../NonStiffDDE/Wheldon_Kirk_Finlay_wpd/">Wheldon, Kirk, and Finlay Work-Precision Diagrams</a></li></ul></li><li><span class="tocitem">Stiff Delay Differential Equations (DDEs)</span><ul><li><a class="tocitem" href="../../StiffDDE/Enzyme_wpd/">RADAR5 Enzyme Kinetics Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../StiffDDE/Hepatitis_wpd/">RADAR5 Hepatitis B Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../StiffDDE/Oregonator_wpd/">RADAR5 Oregonator Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../StiffDDE/QuorumSensing/">Quorum Sensing Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../StiffDDE/Robertson_wpd/">RADAR5 Robertson Work-Precision Diagrams</a></li></ul></li><li><span class="tocitem">Jump Process Equations (Gillespie Benchmarks)</span><ul><li><a class="tocitem" href="../../Jumps/AggregatorBenchmark/">Scaling of non-spatial jump aggregators</a></li><li><a class="tocitem" href="../../Jumps/BCR_Benchmark/">BCR Network Benchmark</a></li><li><a class="tocitem" href="../../Jumps/Diffusion_CTRW/">Diffusion (Continuous-Time Random Walk) Model</a></li><li><a class="tocitem" href="../../Jumps/EGFR_Benchmark/">EGFR Network Benchmark</a></li><li><a class="tocitem" href="../../Jumps/Fceri_gamma2_Benchmark/">FcεRI Signaling Network Benchmark</a></li><li><a class="tocitem" href="../../Jumps/Mendes_multistate_example/">Mendes Multistate Model</a></li><li><a class="tocitem" href="../../Jumps/NegFeedback_GeneExpr/">Negative Feedback Gene Expression Model</a></li><li><a class="tocitem" href="../../Jumps/NegFeedback_GeneExpr_Marchetti/">Negative Feedback Marchetti Model</a></li><li><a class="tocitem" href="../../Jumps/SIR_GillespieComparison/">SIR Model: JumpProcesses.jl vs Gillespie.jl External Library Comparison</a></li><li><a class="tocitem" href="../../Jumps/Spatial_Signaling_Sanft/">Spatial Signaling Model from Sanft and Othmer (2015)</a></li></ul></li><li><span class="tocitem">Hybrid (Time-Dependent) Jump Processes</span><ul><li><a class="tocitem" href="../../HybridJumps/MultivariateHawkes/">Multivariate Hawkes Model</a></li><li><a class="tocitem" href="../../HybridJumps/Synapse/">Synapse Model</a></li><li><a class="tocitem" href="../../HybridJumps/VR_Aggregator_Benchmark/">Benchmarking Variable Rate Aggregator</a></li></ul></li><li><span class="tocitem">Nonlinear Optimization Solver Benchmarks</span><ul><li><a class="tocitem" href="../../Optimization/2drosenbrock/">2-Dimensional Rosenbrock Function Nonlinear Optimization Benchmark</a></li></ul></li><li><span class="tocitem">CUTEst Optimization Solver Benchmarks</span><ul><li><a class="tocitem" href="../../OptimizationCUTEst/CUTEst_bounded/">CUTEst Bounded Constrained Optimization.jl Benchmarks</a></li><li><a class="tocitem" href="../../OptimizationCUTEst/CUTEst_box_bounded/">CUTEst Box-Bounded Optimization.jl Benchmarks</a></li><li><a class="tocitem" href="../../OptimizationCUTEst/CUTEst_quadratic/">CUTEst Quadratic Optimization.jl Benchmarks</a></li><li><a class="tocitem" href="../../OptimizationCUTEst/CUTEst_unbounded/">CUTEst Unbounded Constrained Optimization.jl Benchmarks</a></li><li><a class="tocitem" href="../../OptimizationCUTEst/CUTEst_unconstrained/">CUTEst Unconstrained Optimization.jl Benchmarks</a></li></ul></li><li><span class="tocitem">Global Optimization Benchmarks</span><ul><li><a class="tocitem" href="../../GlobalOptimization/blackbox_global_optimizers/">Black-Box Global Optimizer Benchmarks</a></li></ul></li><li><span class="tocitem">Optimization Framework Benchmarks</span><ul><li><a class="tocitem" href="../../OptimizationFrameworks/clnlbeam/">CLNLBEAM Nonlinear Optimization Benchmark</a></li><li><a class="tocitem" href="../../OptimizationFrameworks/optimal_powerflow/">Optimal Powerflow Nonlinear Optimization Benchmark</a></li></ul></li><li><span class="tocitem">Parameter Estimation and Inverse Problem Benchmarks</span><ul><li><a class="tocitem" href="../../ParameterEstimation/BioPreDynB2ParameterEstimation/">BioPreDyn-bench B2 (E. coli Central Metabolism) Parameter Estimation Benchmark</a></li><li><a class="tocitem" href="../../ParameterEstimation/BioPreDynB3ParameterEstimation/">BioPreDyn-bench B3 (E. coli Enzymatic and Transcriptional Regulation) Parameter Estimation Benchmark</a></li><li><a class="tocitem" href="../../ParameterEstimation/BioPreDynB4ParameterEstimation/">BioPreDyn-bench B4 (CHO Cell Metabolism) Parameter Estimation Benchmark</a></li><li><a class="tocitem" href="../../ParameterEstimation/BioPreDynB5ParameterEstimation/">BioPreDyn-bench B5 (EGF/TNFα Signal Transduction Logic Model) Parameter Estimation Benchmark</a></li><li><a class="tocitem" href="../../ParameterEstimation/BioPreDynB6ParameterEstimation/">BioPreDyn-bench B6 (Drosophila Gap Gene Network) Parameter Estimation Benchmark</a></li><li><a class="tocitem" href="../../ParameterEstimation/FitzHughNagumoParameterEstimation/">FitzHugh-Nagumo Parameter Estimation Benchmarks</a></li><li><a class="tocitem" href="../../ParameterEstimation/LorenzParameterEstimation/">Lorenz Parameter Estimation Benchmarks</a></li><li><a class="tocitem" href="../../ParameterEstimation/LotkaVolterraParameterEstimation/">Lotka-Volterra Parameter Estimation Benchmarks</a></li></ul></li><li><span class="tocitem">Neural ODE Parameter Estimation with GPU-PSO</span><ul><li><a class="tocitem" href="../../PSONeuralODE/neural_ode_gpu_pso/">Neural ODE Parameter Estimation with GPU-PSO</a></li></ul></li><li><span class="tocitem">Bayesian Inference and Probabilistic Inverse Problem Benchmarks</span><ul><li><a class="tocitem" href="../../BayesianInference/DiffEqBayesFitzHughNagumo/">FitzHugh-Nagumo Bayesian Parameter Estimation Benchmarks</a></li><li><a class="tocitem" href="../../BayesianInference/DiffEqBayesLorenz/">Lorenz Bayesian Parameter Estimation Benchmarks</a></li><li><a class="tocitem" href="../../BayesianInference/DiffEqBayesLotkaVolterra/">Lotka-Volterra Bayesian Parameter Estimation Benchmarks</a></li></ul></li><li><span class="tocitem">MethodOfLines.jl Partial Differential Equation (PDE) Formulations</span><ul><li><a class="tocitem" href="../../MethodOfLinesPDE/MOL_fdm/">Burgers FDM Work-Precision Diagrams with Various MethodOfLines Methods</a></li><li><a class="tocitem" href="../../MethodOfLinesPDE/MOLxPDESystemLibrary/">PDESystemLibrary.jl Work-Precision Diagrams with Various MethodOfLines.jl Methods</a></li></ul></li><li><span class="tocitem">Physics-Informed Neural Network (Neural Network PDE Solver) Cost Function Benchmarks</span><ul><li><a class="tocitem" href="../../PINNErrorsVsTime/IDEPINNBenchmark/">Integro-Differential Equation PINN Solver Benchmark</a></li><li><a class="tocitem" href="../../PINNErrorsVsTime/allen_cahn_et/">Allen-Cahn PDE Physics-Informed Neural Network (PINN) Loss Function Error vs Time Benchmarks</a></li><li><a class="tocitem" href="../../PINNErrorsVsTime/diffusion_et/">Diffusion PDE Physics-Informed Neural Network (PINN) Loss Function Error vs Time Benchmarks</a></li><li><a class="tocitem" href="../../PINNErrorsVsTime/hamilton_jacobi_et/">Hamilton-Jacobi PDE Physics-Informed Neural Network (PINN) Loss Function Error vs Time Benchmarks</a></li><li><a class="tocitem" href="../../PINNErrorsVsTime/level_set_et/">Level Set PDE Physics-Informed Neural Network (PINN) Loss Function Error vs Time Benchmarks</a></li><li><a class="tocitem" href="../../PINNErrorsVsTime/nernst_planck_et/">Nernst-Planck PDE Physics-Informed Neural Network (PINN) Loss Function Error vs Time Benchmarks</a></li></ul></li><li><span class="tocitem">Physics-Informed Neural Network (Neural Network PDE Solver) Optimizer Benchmarks</span><ul><li><a class="tocitem" href="../../PINNOptimizers/1d_diffusion/">Diffusion Equation Physics-Informed Neural Network (PINN) Optimizer Benchmarks</a></li><li><a class="tocitem" href="../../PINNOptimizers/1d_poisson_nernst_planck/">Nernst-Planck Equation Physics-Informed Neural Network (PINN) Optimizer Benchmarks</a></li><li><a class="tocitem" href="../../PINNOptimizers/allen_cahn/">Allen-Cahn Equation Physics-Informed Neural Network (PINN) Optimizer Benchmarks</a></li><li><a class="tocitem" href="../../PINNOptimizers/burgers_equation/">Burgers&#39; Equation Physics-Informed Neural Network (PINN) Optimizer Benchmarks</a></li><li><a class="tocitem" href="../../PINNOptimizers/hamilton_jacobi/">Hamilton-Jacobi PDE Physics-Informed Neural Network (PINN) Optimizer Benchmarks</a></li><li><a class="tocitem" href="../../PINNOptimizers/poisson/">Poisson PDE Physics-Informed Neural Network (PINN) Optimizer Benchmarks</a></li></ul></li><li><span class="tocitem">Neural Network Framework Benchmarks</span><ul><li><a class="tocitem" href="../../NeuralNetworks/simple_networks/">Simple Neural Networks</a></li></ul></li><li><span class="tocitem">SDE Adaptivity Benchmarks</span><ul><li><a class="tocitem" href="../../AdaptiveSDE/AdaptiveEfficiencyTests/">Adaptive Efficiency Tests</a></li><li><a class="tocitem" href="../../AdaptiveSDE/qmaxDetermination/">qmax Determination</a></li></ul></li><li><span class="tocitem">Surrogate Benchmarks</span><ul><li><a class="tocitem" href="../../Surrogates/tensor_product/">Tensor Product Function</a></li></ul></li><li><span class="tocitem">Symbolic Manipulation Benchmarks</span><ul><li><a class="tocitem" href="../../Symbolics/BCR/">BCR Symbolic Jacobian</a></li><li><a class="tocitem" href="../../Symbolics/SymEngineComparison/">Symbolic Engine Comparison: Symbolics.jl vs SymEngine.jl vs SymPy</a></li><li><a class="tocitem" href="../../Symbolics/ThermalFluid/">Thermal Fluid Symbolic Jacobian Scaling</a></li></ul></li><li><span class="tocitem">PSOGlobalOptimization</span><ul><li><a class="tocitem" href="../../PSOGlobalOptimization/pso_global_optimizers/">PSO Global Optimizer Benchmarks</a></li></ul></li></ul><div class="docs-version-selector field has-addons"><div class="control"><span class="docs-label button is-static is-size-7">Version</span></div><div class="docs-selector control is-expanded"><div class="select is-fullwidth is-size-7"><select id="documenter-version-selector"></select></div></div></div></nav><div class="docs-main"><header class="docs-navbar"><a class="docs-sidebar-button docs-navbar-link fa-solid fa-bars is-hidden-desktop" id="documenter-sidebar-button" href="#"></a><nav class="breadcrumb"><ul class="is-hidden-mobile"><li><a class="is-disabled">Nonlinear Solvers</a></li><li class="is-active"><a href>Homotopy Continuation vs Direct Nonlinear Solvers</a></li></ul><ul class="is-hidden-tablet"><li class="is-active"><a href>Homotopy Continuation vs Direct Nonlinear Solvers</a></li></ul></nav><div class="docs-right"><a class="docs-navbar-link" href="https://github.com/SciML/SciMLBenchmarksOutput" title="View the repository on GitHub"><span class="docs-icon fa-brands"></span><span class="docs-label is-hidden-touch">GitHub</span></a><a class="docs-navbar-link" href="https://github.com/SciML/SciMLBenchmarksOutput/blob/main/docs/src/NonlinearProblem/homotopy_continuation.md" title="Edit source on GitHub"><span class="docs-icon fa-solid"></span></a><a class="docs-settings-button docs-navbar-link fa-solid fa-gear" id="documenter-settings-button" href="#" title="Settings"></a><a class="docs-article-toggle-button fa-solid fa-chevron-up" id="documenter-article-toggle-button" href="javascript:;" title="Collapse all docstrings"></a></div></header><article class="content" id="documenter-page"><h1 id="Homotopy-Continuation-vs-Direct-Nonlinear-Solvers"><a class="docs-heading-anchor" href="#Homotopy-Continuation-vs-Direct-Nonlinear-Solvers">Homotopy Continuation vs Direct Nonlinear Solvers</a><a id="Homotopy-Continuation-vs-Direct-Nonlinear-Solvers-1"></a><a class="docs-heading-anchor-permalink" href="#Homotopy-Continuation-vs-Direct-Nonlinear-Solvers" title="Permalink"></a></h1><p>Homotopy continuation is a <em>globalization</em> strategy for hard nonlinear rootfinding problems. Instead of attacking the target system <span>$f(u) = 0$</span> directly from the initial guess <span>$u_0$</span>, one embeds it in a one-parameter family</p><p class="math-container">\[H(u, \lambda) = 0, \qquad \lambda \in [0, 1]\]</p><p>where <span>$H(u, 0) = 0$</span> is an easy (&quot;simplified&quot;) system that is reliably solvable from <span>$u_0$</span>, and <span>$H(u, 1) = f(u)$</span>. A continuation solver sweeps <span>$\lambda$</span> from 0 to 1, warm-starting each step from the previous solution, so every inner solve starts close to a root. This is the strategy used by OpenModelica-style homotopy initialization and by classic path trackers.</p><p>When should you reach for it instead of plain Newton or trust-region methods?</p><ul><li>When the direct solve <strong>diverges</strong> from the available initial guess (bad basin of attraction, residual growing without bound).</li><li>When the direct solve <strong>stalls at a spurious stationary point</strong> of <span>$\|f(u)\|^2$</span> that is not a root (a classic failure mode for damped Newton and trust-region methods on non-convex residuals).</li><li>When you need the root that is <strong>path-connected</strong> to a known configuration — e.g. following a physical branch through folds — rather than <em>any</em> root that Newton happens to jump to.</li></ul><p>The cost is that the solver must traverse the whole <span>$\lambda$</span> path, so on problems where a direct method converges from <span>$u_0$</span>, homotopy pays a large constant-factor overhead. This benchmark quantifies both sides of that tradeoff by comparing NonlinearSolve.jl&#39;s homotopy solvers (<a href="https://docs.sciml.ai/NonlinearSolve/stable/"><code>HomotopySweep</code></a> natural-parameter continuation and <code>ArcLengthContinuation</code> pseudo-arclength continuation, both operating on a <code>SciMLBase.HomotopyProblem</code>) against direct methods (<code>NewtonRaphson</code>, <code>TrustRegion</code>, <code>LevenbergMarquardt</code>, <code>Broyden</code>, and the default polyalgorithm) applied to the target <span>$\lambda = 1$</span> system from the <strong>same starting point</strong>.</p><p>Note on API coverage: this benchmark uses the registered homotopy API surface (<code>HomotopyProblem</code>, <code>HomotopySweep</code>, <code>ArcLengthContinuation</code>, and the default <code>solve(::HomotopyProblem)</code> dispatch). <code>SimpleHomotopySweep</code> and <code>HomotopyPolyAlgorithm</code> exist on NonlinearSolve.jl master but are not yet in a registered release, so they are not benchmarked here yet. <code>ArcLengthContinuation</code> currently requires an <code>AbstractArray</code> state, so the scalar test problems are formulated as 1-element vectors.</p><h2 id="Setup"><a class="docs-heading-anchor" href="#Setup">Setup</a><a id="Setup-1"></a><a class="docs-heading-anchor-permalink" href="#Setup" title="Permalink"></a></h2><p>Fetch required packages.</p><pre><code class="language-julia hljs">using NonlinearSolve, LinearAlgebra, BenchmarkTools, CairoMakie, PrettyTables
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="referrer" content="no-referrer"/><title>Homotopy Continuation vs Direct Nonlinear Solvers · The SciML Benchmarks</title><meta name="title" content="Homotopy Continuation vs Direct Nonlinear Solvers · The SciML Benchmarks"/><meta property="og:title" content="Homotopy Continuation vs Direct Nonlinear Solvers · The SciML Benchmarks"/><meta property="twitter:title" content="Homotopy Continuation vs Direct Nonlinear Solvers · The SciML Benchmarks"/><meta name="description" content="Documentation for The SciML Benchmarks."/><meta property="og:description" content="Documentation for The SciML Benchmarks."/><meta property="twitter:description" content="Documentation for The SciML Benchmarks."/><meta property="og:url" content="https://docs.sciml.ai/SciMLBenchmarksOutput/stable/NonlinearProblem/homotopy_continuation/"/><meta property="twitter:url" content="https://docs.sciml.ai/SciMLBenchmarksOutput/stable/NonlinearProblem/homotopy_continuation/"/><link rel="canonical" href="https://docs.sciml.ai/SciMLBenchmarksOutput/stable/NonlinearProblem/homotopy_continuation/"/><script data-outdated-warner src="../../assets/warner.js"></script><link href="https://cdnjs.cloudflare.com/ajax/libs/lato-font/3.0.0/css/lato-font.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/juliamono/0.63.2/juliamono.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/fontawesome.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/solid.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/brands.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.css" rel="stylesheet" type="text/css"/><script>documenterBaseURL="../.."</script><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" data-main="../../assets/documenter.js"></script><script src="../../search_index.js"></script><script src="../../siteinfo.js"></script><script src="../../../versions.js"></script><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-mocha.css" data-theme-name="catppuccin-mocha"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-macchiato.css" data-theme-name="catppuccin-macchiato"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-frappe.css" data-theme-name="catppuccin-frappe"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-latte.css" data-theme-name="catppuccin-latte"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/documenter-dark.css" data-theme-name="documenter-dark" data-theme-primary-dark/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/documenter-light.css" data-theme-name="documenter-light" data-theme-primary/><script src="../../assets/themeswap.js"></script><link href="../../assets/favicon.ico" rel="icon" type="image/x-icon"/></head><body><div id="documenter"><nav class="docs-sidebar"><a class="docs-logo" href="../../"><img src="../../assets/logo.png" alt="The SciML Benchmarks logo"/></a><div class="docs-package-name"><span class="docs-autofit"><a href="../../">The SciML Benchmarks</a></span></div><button class="docs-search-query input is-rounded is-small is-clickable my-2 mx-auto py-1 px-2" id="documenter-search-query">Search docs (Ctrl + /)</button><ul class="docs-menu"><li><a class="tocitem" href="../../">SciMLBenchmarks.jl: Benchmarks for Scientific Machine Learning (SciML) and Equation Solvers</a></li><li><span class="tocitem">Multi-Language Wrapper Benchmarks</span><ul><li><a class="tocitem" href="../../MultiLanguage/ode_wrapper_packages/">ODE Solver Multi-Language Wrapper Package Work-Precision Benchmarks (MATLAB, SciPy, Julia, deSolve (R))</a></li><li><a class="tocitem" href="../../MultiLanguage/special_benchmarks/">Special Multi-Language Differential Equation Solver Comparison Benchmarks</a></li></ul></li><li><span class="tocitem">Linear Solvers</span><ul><li><a class="tocitem" href="../../LinearSolve/CacheReuse/">Cache Reuse — What the init/solve! API Buys You</a></li><li><a class="tocitem" href="../../LinearSolve/LUFactorization/">LU Factorization Benchmarks</a></li><li><a class="tocitem" href="../../LinearSolve/MatrixDepot/">Suite Sparse Matrix Jacobian Factorization Benchmarks</a></li><li><a class="tocitem" href="../../LinearSolve/SparseDirect/">Sparse Direct Solver Comparison — Factorization and Cached Re-solve</a></li><li><a class="tocitem" href="../../LinearSolve/SparsePDE/">Finite Difference Sparse PDE Jacobian Factorization Benchmarks</a></li></ul></li><li><span class="tocitem">Linear Solvers (GPU)</span><ul><li><a class="tocitem" href="../../LinearSolveGPU/DenseGPUOffload/">Dense GPU Offload — Where Does the GPU Start to Win?</a></li><li><a class="tocitem" href="../../LinearSolveGPU/SparseGPU/">Sparse Direct on GPU — CUDSS vs CPU Factorizations</a></li></ul></li><li><span class="tocitem">Distributed Linear Solvers (MPI)</span><ul><li><a class="tocitem" href="../../LinearSolveDistributed/SerialCrossover/">Distributed Linear Solvers — When Does Distributed Beat Serial?</a></li><li><a class="tocitem" href="../../LinearSolveDistributed/SmokeTest/">Distributed Linear Solvers — Smoke Test</a></li><li><a class="tocitem" href="../../LinearSolveDistributed/StrongScaling/">Distributed Linear Solvers — Strong Scaling</a></li><li><a class="tocitem" href="../../LinearSolveDistributed/WeakScaling/">Distributed Linear Solvers — Weak Scaling</a></li></ul></li><li><span class="tocitem">GPU Ensemble Differential Equations (DiffEqGPU.jl)</span><ul><li><a class="tocitem" href="../../DiffEqGPU/crn_sde/">Bacterial Stress CRN SDE Ensemble</a></li><li><a class="tocitem" href="../../DiffEqGPU/linear_sde/">Linear SDE Ensemble — GPUEM vs EnsembleThreads</a></li><li><a class="tocitem" href="../../DiffEqGPU/lorenz_ensemble/">Lorenz Ensemble — EnsembleGPUKernel, EnsembleGPUArray, CPU, JAX, PyTorch</a></li><li><a class="tocitem" href="../../DiffEqGPU/lorenz_workprecision/">Lorenz — DiffEqGPU PI/I controllers and GRADSOLVE</a></li></ul></li><li><span class="tocitem">Interval Rootfinding</span><ul><li><a class="tocitem" href="../../IntervalNonlinearProblem/simpleintervalrootfind/">Simple Interval Rootfinding (NonlinearSolve.jl vs Roots.jl vs MATLAB)</a></li><li><a class="tocitem" href="../../IntervalNonlinearProblem/suite/">Interval Rootfinding Test Suite</a></li></ul></li><li><span class="tocitem">Nonlinear Solvers</span><ul><li><a class="tocitem" href="../bounded_solvers/">Bounded Nonlinear Solver Benchmarks</a></li><li><a class="tocitem" href="../bruss/">Ill-Conditioned Nonlinear System Work-Precision Diagrams</a></li><li><a class="tocitem" href="../bruss_krylov/">Ill-Conditioned Nonlinear System Work-Precision Diagrams (Krylov Methods)</a></li><li class="is-active"><a class="tocitem" href>Homotopy Continuation vs Direct Nonlinear Solvers</a><ul class="internal"><li><a class="tocitem" href="#Setup"><span>Setup</span></a></li><li><a class="tocitem" href="#Test-Problems"><span>Test Problems</span></a></li><li><a class="tocitem" href="#Solvers"><span>Solvers</span></a></li><li><a class="tocitem" href="#Results"><span>Results</span></a></li><li><a class="tocitem" href="#Discussion"><span>Discussion</span></a></li></ul></li><li><a class="tocitem" href="../nonlinear_battery_problem/">Doyle-Fuller-Newman (DFN) Battery Model Initialization</a></li><li><a class="tocitem" href="../nonlinear_solver_23_tests/">Nonlinear Solver 23 Test Problems</a></li><li><a class="tocitem" href="../quadratic_nonlinear/">Quadratic Nonlinear Rootfinding Benchmark</a></li></ul></li><li><span class="tocitem">Automatic Differentiation</span><ul><li><a class="tocitem" href="../../AutomaticDifferentiation/BrussScaling/">Brusselator Scaling PDE Differentiation Benchmarks</a></li><li><a class="tocitem" href="../../AutomaticDifferentiation/JuliaAD/">Julia AD Benchmarks</a></li><li><a class="tocitem" href="../../AutomaticDifferentiation/SimpleODEAD/">Differentiation of Simple ODE Benchmarks</a></li></ul></li><li><span class="tocitem">Sparse Automatic Differentiation</span><ul><li><a class="tocitem" href="../../AutomaticDifferentiationSparse/BrusselatorSparseAD/">Brusselator Sparse AD Benchmarks</a></li><li><a class="tocitem" href="../../AutomaticDifferentiationSparse/ManualLoopDiffusionSparseAD/">Diffusion Operator Loop Sparse AD Benchmarks</a></li></ul></li><li><span class="tocitem">Turing.jl Automatic Differentiation</span><ul><li><a class="tocitem" href="../../AutomaticDifferentiationTuring/TuringADTests/">Turing.jl Model AD Backend Comparison</a></li></ul></li><li><span class="tocitem">Non-Stiff Ordinary Differential Equations (ODEs)</span><ul><li><a class="tocitem" href="../../NonStiffODE/EnrightPryce_wpd/">Enright-Pryce Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../NonStiffODE/FitzhughNagumo_wpd/">FitzHugh-Nagumo Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../NonStiffODE/LotkaVolterra_wpd/">Lotka-Volterra Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../NonStiffODE/Pleiades_wpd/">Pleiades Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../NonStiffODE/RigidBody_wpd/">Rigid Body Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../NonStiffODE/ThreeBody_wpd/">Three Body Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../NonStiffODE/linear_wpd/">100 Independent Linear Work-Precision Diagrams</a></li></ul></li><li><span class="tocitem">Stiff Ordinary Differential Equations (ODEs)</span><ul><li><a class="tocitem" href="../../StiffODE/Beam/">Beam Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../StiffODE/Bruss/">Brusselator Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../StiffODE/E5/">E5 Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../StiffODE/EMEP/">EMEP Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../StiffODE/HeatingSystem_wpd/">Heating System Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../StiffODE/Hires/">HIRES Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../StiffODE/MKMBatteryChemistry_wpd/">Microkinetic Model (MKM) Battery Chemistry Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../StiffODE/MedAkzoNobel/">Medical Akzo Nobel Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../StiffODE/Orego/">OREGO Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../StiffODE/Pollution/">POLLU Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../StiffODE/ROBER/">ROBER Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../StiffODE/RingModulator/">Ring Modulator Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../StiffODE/VanDerPol/">Van der Pol Work-Precision Diagrams</a></li></ul></li><li><span class="tocitem">Biological Differential Equations</span><ul><li><a class="tocitem" href="../../Bio/BCR/">BCR Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../Bio/Bidkhori2012/">Bidkhori2012 Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../Bio/egfr_net/">EGFR Network (egfr_net) Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../Bio/fceri_gamma2/">FcεRI Signaling (fceri_gamma2) Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../Bio/multisite2/">Multisite Phosphorylation (multisite2) Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../Bio/multistate/">Multistate Work-Precision Diagrams</a></li></ul></li><li><span class="tocitem">Astrochemistry Differential Equations</span><ul><li><a class="tocitem" href="../../AstroChem/astrochem/">AstroChem Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../AstroChem/nelson/">Nelson Work-Precision Diagrams</a></li></ul></li><li><span class="tocitem">Differential-Algebraic Equations (DAEs)</span><ul><li><a class="tocitem" href="../../DAE/ChemicalAkzoNobel/">Chemical Akzo Nobel Differential-Algebraic Equation (DAE) Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../DAE/LinearDAE/">Linear Differential-Algebraic Equation (DAE) Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../DAE/NANDGateProblem/">NAND Gate Differential-Algebraic Equation (DAE) Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../DAE/OregoDAE/">OREGO Differential-Algebraic Equation (DAE) Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../DAE/ROBERDAE/">ROBER Differential-Algebraic Equation (DAE) Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../DAE/TransistorAmplifier/">Transistor Amplifier DAE Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../DAE/andrews_mechanism/">Andrews&#39; Squeezing Mechanism DAE Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../DAE/caraxis/">Car Axis DAE Benchmark</a></li><li><a class="tocitem" href="../../DAE/charge_pump/">Charge Pump Differential-Algebraic Equation (DAE) Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../DAE/fekete/">Fekete Problem DAE Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../DAE/slider_crank/">Slider-Crank DAE Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../DAE/two_bit_adder/">Two-Bit Adding Unit DAE Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../DAE/water_tube/">Water Tube System DAE Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../DAE/wheelset/">Wheelset DAE Work-Precision Diagrams</a></li></ul></li><li><span class="tocitem">Non-Stiff Boundary Value Problems (BVPs)</span><ul><li><a class="tocitem" href="../../NonStiffBVP/linear_wpd/">Linear BVP Benchmarks</a></li><li><a class="tocitem" href="../../NonStiffBVP/nonlinear_wpd/">Nonlinear BVP Benchmarks</a></li><li><a class="tocitem" href="../../NonStiffBVP/orbital/">Orbital Dynamics BVP Benchmark</a></li></ul></li><li><span class="tocitem">Stiff Boundary Value Problems (BVPs)</span><ul><li><a class="tocitem" href="../../StiffBVP/ionic_liquid_dehumidifier/">Ionic Liquid Dehumidifier Benchmarks</a></li></ul></li><li><span class="tocitem">ModelingToolkit Acausal Modeling / Symbolic-Numeric Benchmarks</span><ul><li><a class="tocitem" href="../../ModelingToolkit/RCCircuit/">RC Circuit</a></li><li><a class="tocitem" href="../../ModelingToolkit/ThermalFluid/">Thermal Fluid ODE Compilation and Performance</a></li></ul></li><li><span class="tocitem">Simple Handwritten Partial Differential Equations (PDEs) as ODEs</span><ul><li><a class="tocitem" href="../../SimpleHandwrittenPDE/allen_cahn_fdm_wpd/">Allen-Cahn Finite-Difference Method Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../SimpleHandwrittenPDE/allen_cahn_spectral_wpd/">Allen-Cahn Pseudospectral Methods Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../SimpleHandwrittenPDE/burgers_fdm_wpd/">Burgers&#39; Equation Finite-Difference Method Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../SimpleHandwrittenPDE/burgers_spectral_wpd/">Burgers&#39; Equation Pseudospectral Methods Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../SimpleHandwrittenPDE/kdv_fdm_wpd/">Korteweg-de Vries Equation Finite-Difference Method Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../SimpleHandwrittenPDE/kdv_spectral_wpd/">Korteweg-de Vries Equation Pseudospectral Methods Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../SimpleHandwrittenPDE/ks_fdm_wpd/">Kuramoto-Sivashinsky Finite-Difference Method Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../SimpleHandwrittenPDE/ks_spectral_wpd/">Kuramoto-Sivashinsky Pseudospectral Methods Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../SimpleHandwrittenPDE/nls_fdm_wpd/">Nonlinear Schrödinger Equation Finite-Difference Method Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../SimpleHandwrittenPDE/nls_spectral_wpd/">Nonlinear Schrödinger Equation Pseudospectral Methods Work-Precision Diagrams</a></li></ul></li><li><span class="tocitem">Complicated Partial Differential Equations (PDEs)</span><ul><li><a class="tocitem" href="../../ComplicatedPDE/Filament/">Filament Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../ComplicatedPDE/SpringBlockNonLinearResistance/">Spring-Block PDE Work-Precision Diagrams</a></li></ul></li><li><span class="tocitem">Dynamical ODEs (Hamiltonian and Second Order)</span><ul><li><a class="tocitem" href="../../DynamicalODE/Henon-Heiles_energy_conservation_benchmark/">Hénon-Heiles Energy Conservation</a></li><li><a class="tocitem" href="../../DynamicalODE/Quadrupole_boson_Hamiltonian_energy_conservation_benchmark/">Quadrupole Boson Hamiltonian Energy Conservation</a></li><li><a class="tocitem" href="../../DynamicalODE/single_pendulums/">Single Pendulum Comparison</a></li></ul></li><li><span class="tocitem">N-Body Problem Benchmarks</span><ul><li><a class="tocitem" href="../../NBodySimulator/acceleration_functions/">Acceleration Function Benchmarks</a></li><li><a class="tocitem" href="../../NBodySimulator/liquid_argon/">Liquid Argon Benchmarks</a></li><li><a class="tocitem" href="../../NBodySimulator/liquid_argon_long/">Liquid Argon Long-Time Benchmarks</a></li></ul></li><li><span class="tocitem">Non-Stiff Stochastic Differential Equations (SDEs)</span><ul><li><a class="tocitem" href="../../NonStiffSDE/BasicSDEWeakWorkPrecision/">SDE Basic Weak Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../NonStiffSDE/BasicSDEWorkPrecision/">SDE Basic Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../NonStiffSDE/HighOrderWeakSDEWorkPrecision/">High-Order Weak SDE Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../NonStiffSDE/LotkaVolterraSDE/">Lotka-Volterra SDE Work-Precision Diagrams</a></li></ul></li><li><span class="tocitem">Stiff Stochastic Differential Equations (SDEs)</span><ul><li><a class="tocitem" href="../../StiffSDE/Oval2LongRun/">Oval2 Long Run</a></li><li><a class="tocitem" href="../../StiffSDE/Oval2LongTimes/">Oval2 Long Times</a></li><li><a class="tocitem" href="../../StiffSDE/Oval2Timings/">Oval2 Timings</a></li><li><a class="tocitem" href="../../StiffSDE/QuadraticStiffness/">Quadratic Stiffness Benchmarks</a></li><li><a class="tocitem" href="../../StiffSDE/StochasticHeat/">Stochastic Heat Equation Benchmarks</a></li></ul></li><li><span class="tocitem">Random Ordinary Differential Equations (RODEs)</span><ul><li><a class="tocitem" href="../../RODE/rode_biology/">RODE Solvers on Biological Models</a></li><li><a class="tocitem" href="../../RODE/rode_convergence/">RODE Convergence and the Cost of Classical Order</a></li></ul></li><li><span class="tocitem">Non-Stiff Delay Differential Equations (DDEs)</span><ul><li><a class="tocitem" href="../../NonStiffDDE/Mackey_Glass_wpd/">Mackey and Glass Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../NonStiffDDE/Mosquito_wpd/">Mosquito Population State-Dependent DDE Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../NonStiffDDE/Wheldon_Kirk_Finlay_wpd/">Wheldon, Kirk, and Finlay Work-Precision Diagrams</a></li></ul></li><li><span class="tocitem">Stiff Delay Differential Equations (DDEs)</span><ul><li><a class="tocitem" href="../../StiffDDE/Enzyme_wpd/">RADAR5 Enzyme Kinetics Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../StiffDDE/Hepatitis_wpd/">RADAR5 Hepatitis B Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../StiffDDE/Oregonator_wpd/">RADAR5 Oregonator Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../StiffDDE/QuorumSensing/">Quorum Sensing Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../StiffDDE/Robertson_wpd/">RADAR5 Robertson Work-Precision Diagrams</a></li></ul></li><li><span class="tocitem">Jump Process Equations (Gillespie Benchmarks)</span><ul><li><a class="tocitem" href="../../Jumps/AggregatorBenchmark/">Scaling of non-spatial jump aggregators</a></li><li><a class="tocitem" href="../../Jumps/BCR_Benchmark/">BCR Network Benchmark</a></li><li><a class="tocitem" href="../../Jumps/Diffusion_CTRW/">Diffusion (Continuous-Time Random Walk) Model</a></li><li><a class="tocitem" href="../../Jumps/EGFR_Benchmark/">EGFR Network Benchmark</a></li><li><a class="tocitem" href="../../Jumps/Fceri_gamma2_Benchmark/">FcεRI Signaling Network Benchmark</a></li><li><a class="tocitem" href="../../Jumps/Mendes_multistate_example/">Mendes Multistate Model</a></li><li><a class="tocitem" href="../../Jumps/NegFeedback_GeneExpr/">Negative Feedback Gene Expression Model</a></li><li><a class="tocitem" href="../../Jumps/NegFeedback_GeneExpr_Marchetti/">Negative Feedback Marchetti Model</a></li><li><a class="tocitem" href="../../Jumps/SIR_GillespieComparison/">SIR Model: JumpProcesses.jl vs Gillespie.jl External Library Comparison</a></li><li><a class="tocitem" href="../../Jumps/Spatial_Signaling_Sanft/">Spatial Signaling Model from Sanft and Othmer (2015)</a></li></ul></li><li><span class="tocitem">Hybrid (Time-Dependent) Jump Processes</span><ul><li><a class="tocitem" href="../../HybridJumps/MultivariateHawkes/">Multivariate Hawkes Model</a></li><li><a class="tocitem" href="../../HybridJumps/Synapse/">Synapse Model</a></li><li><a class="tocitem" href="../../HybridJumps/VR_Aggregator_Benchmark/">Benchmarking Variable Rate Aggregator</a></li></ul></li><li><span class="tocitem">Nonlinear Optimization Solver Benchmarks</span><ul><li><a class="tocitem" href="../../Optimization/2drosenbrock/">2-Dimensional Rosenbrock Function Nonlinear Optimization Benchmark</a></li></ul></li><li><span class="tocitem">CUTEst Optimization Solver Benchmarks</span><ul><li><a class="tocitem" href="../../OptimizationCUTEst/CUTEst_bounded/">CUTEst Bounded Constrained Optimization.jl Benchmarks</a></li><li><a class="tocitem" href="../../OptimizationCUTEst/CUTEst_box_bounded/">CUTEst Box-Bounded Optimization.jl Benchmarks</a></li><li><a class="tocitem" href="../../OptimizationCUTEst/CUTEst_quadratic/">CUTEst Quadratic Optimization.jl Benchmarks</a></li><li><a class="tocitem" href="../../OptimizationCUTEst/CUTEst_unbounded/">CUTEst Unbounded Constrained Optimization.jl Benchmarks</a></li><li><a class="tocitem" href="../../OptimizationCUTEst/CUTEst_unconstrained/">CUTEst Unconstrained Optimization.jl Benchmarks</a></li></ul></li><li><span class="tocitem">Global Optimization Benchmarks</span><ul><li><a class="tocitem" href="../../GlobalOptimization/blackbox_global_optimizers/">Black-Box Global Optimizer Benchmarks</a></li></ul></li><li><span class="tocitem">Optimization Framework Benchmarks</span><ul><li><a class="tocitem" href="../../OptimizationFrameworks/clnlbeam/">CLNLBEAM Nonlinear Optimization Benchmark</a></li><li><a class="tocitem" href="../../OptimizationFrameworks/optimal_powerflow/">Optimal Powerflow Nonlinear Optimization Benchmark</a></li></ul></li><li><span class="tocitem">Parameter Estimation and Inverse Problem Benchmarks</span><ul><li><a class="tocitem" href="../../ParameterEstimation/BioPreDynB2ParameterEstimation/">BioPreDyn-bench B2 (E. coli Central Metabolism) Parameter Estimation Benchmark</a></li><li><a class="tocitem" href="../../ParameterEstimation/BioPreDynB3ParameterEstimation/">BioPreDyn-bench B3 (E. coli Enzymatic and Transcriptional Regulation) Parameter Estimation Benchmark</a></li><li><a class="tocitem" href="../../ParameterEstimation/BioPreDynB4ParameterEstimation/">BioPreDyn-bench B4 (CHO Cell Metabolism) Parameter Estimation Benchmark</a></li><li><a class="tocitem" href="../../ParameterEstimation/BioPreDynB5ParameterEstimation/">BioPreDyn-bench B5 (EGF/TNFα Signal Transduction Logic Model) Parameter Estimation Benchmark</a></li><li><a class="tocitem" href="../../ParameterEstimation/BioPreDynB6ParameterEstimation/">BioPreDyn-bench B6 (Drosophila Gap Gene Network) Parameter Estimation Benchmark</a></li><li><a class="tocitem" href="../../ParameterEstimation/FitzHughNagumoParameterEstimation/">FitzHugh-Nagumo Parameter Estimation Benchmarks</a></li><li><a class="tocitem" href="../../ParameterEstimation/LorenzParameterEstimation/">Lorenz Parameter Estimation Benchmarks</a></li><li><a class="tocitem" href="../../ParameterEstimation/LotkaVolterraParameterEstimation/">Lotka-Volterra Parameter Estimation Benchmarks</a></li></ul></li><li><span class="tocitem">Neural ODE Parameter Estimation with GPU-PSO</span><ul><li><a class="tocitem" href="../../PSONeuralODE/neural_ode_gpu_pso/">Neural ODE Parameter Estimation with GPU-PSO</a></li></ul></li><li><span class="tocitem">Bayesian Inference and Probabilistic Inverse Problem Benchmarks</span><ul><li><a class="tocitem" href="../../BayesianInference/DiffEqBayesFitzHughNagumo/">FitzHugh-Nagumo Bayesian Parameter Estimation Benchmarks</a></li><li><a class="tocitem" href="../../BayesianInference/DiffEqBayesLorenz/">Lorenz Bayesian Parameter Estimation Benchmarks</a></li><li><a class="tocitem" href="../../BayesianInference/DiffEqBayesLotkaVolterra/">Lotka-Volterra Bayesian Parameter Estimation Benchmarks</a></li></ul></li><li><span class="tocitem">MethodOfLines.jl Partial Differential Equation (PDE) Formulations</span><ul><li><a class="tocitem" href="../../MethodOfLinesPDE/MOL_fdm/">Burgers FDM Work-Precision Diagrams with Various MethodOfLines Methods</a></li><li><a class="tocitem" href="../../MethodOfLinesPDE/MOLxPDESystemLibrary/">PDESystemLibrary.jl Work-Precision Diagrams with Various MethodOfLines.jl Methods</a></li></ul></li><li><span class="tocitem">Physics-Informed Neural Network (Neural Network PDE Solver) Cost Function Benchmarks</span><ul><li><a class="tocitem" href="../../PINNErrorsVsTime/IDEPINNBenchmark/">Integro-Differential Equation PINN Solver Benchmark</a></li><li><a class="tocitem" href="../../PINNErrorsVsTime/allen_cahn_et/">Allen-Cahn PDE Physics-Informed Neural Network (PINN) Loss Function Error vs Time Benchmarks</a></li><li><a class="tocitem" href="../../PINNErrorsVsTime/diffusion_et/">Diffusion PDE Physics-Informed Neural Network (PINN) Loss Function Error vs Time Benchmarks</a></li><li><a class="tocitem" href="../../PINNErrorsVsTime/hamilton_jacobi_et/">Hamilton-Jacobi PDE Physics-Informed Neural Network (PINN) Loss Function Error vs Time Benchmarks</a></li><li><a class="tocitem" href="../../PINNErrorsVsTime/level_set_et/">Level Set PDE Physics-Informed Neural Network (PINN) Loss Function Error vs Time Benchmarks</a></li><li><a class="tocitem" href="../../PINNErrorsVsTime/nernst_planck_et/">Nernst-Planck PDE Physics-Informed Neural Network (PINN) Loss Function Error vs Time Benchmarks</a></li></ul></li><li><span class="tocitem">Physics-Informed Neural Network (Neural Network PDE Solver) Optimizer Benchmarks</span><ul><li><a class="tocitem" href="../../PINNOptimizers/1d_diffusion/">Diffusion Equation Physics-Informed Neural Network (PINN) Optimizer Benchmarks</a></li><li><a class="tocitem" href="../../PINNOptimizers/1d_poisson_nernst_planck/">Nernst-Planck Equation Physics-Informed Neural Network (PINN) Optimizer Benchmarks</a></li><li><a class="tocitem" href="../../PINNOptimizers/allen_cahn/">Allen-Cahn Equation Physics-Informed Neural Network (PINN) Optimizer Benchmarks</a></li><li><a class="tocitem" href="../../PINNOptimizers/burgers_equation/">Burgers&#39; Equation Physics-Informed Neural Network (PINN) Optimizer Benchmarks</a></li><li><a class="tocitem" href="../../PINNOptimizers/hamilton_jacobi/">Hamilton-Jacobi PDE Physics-Informed Neural Network (PINN) Optimizer Benchmarks</a></li><li><a class="tocitem" href="../../PINNOptimizers/poisson/">Poisson PDE Physics-Informed Neural Network (PINN) Optimizer Benchmarks</a></li></ul></li><li><span class="tocitem">Neural Network Framework Benchmarks</span><ul><li><a class="tocitem" href="../../NeuralNetworks/simple_networks/">Simple Neural Networks</a></li></ul></li><li><span class="tocitem">SDE Adaptivity Benchmarks</span><ul><li><a class="tocitem" href="../../AdaptiveSDE/AdaptiveEfficiencyTests/">Adaptive Efficiency Tests</a></li><li><a class="tocitem" href="../../AdaptiveSDE/qmaxDetermination/">qmax Determination</a></li></ul></li><li><span class="tocitem">Surrogate Benchmarks</span><ul><li><a class="tocitem" href="../../Surrogates/tensor_product/">Tensor Product Function</a></li></ul></li><li><span class="tocitem">Symbolic Manipulation Benchmarks</span><ul><li><a class="tocitem" href="../../Symbolics/BCR/">BCR Symbolic Jacobian</a></li><li><a class="tocitem" href="../../Symbolics/SymEngineComparison/">Symbolic Engine Comparison: Symbolics.jl vs SymEngine.jl vs SymPy</a></li><li><a class="tocitem" href="../../Symbolics/ThermalFluid/">Thermal Fluid Symbolic Jacobian Scaling</a></li></ul></li><li><span class="tocitem">PSOGlobalOptimization</span><ul><li><a class="tocitem" href="../../PSOGlobalOptimization/pso_global_optimizers/">PSO Global Optimizer Benchmarks</a></li></ul></li></ul><div class="docs-version-selector field has-addons"><div class="control"><span class="docs-label button is-static is-size-7">Version</span></div><div class="docs-selector control is-expanded"><div class="select is-fullwidth is-size-7"><select id="documenter-version-selector"></select></div></div></div></nav><div class="docs-main"><header class="docs-navbar"><a class="docs-sidebar-button docs-navbar-link fa-solid fa-bars is-hidden-desktop" id="documenter-sidebar-button" href="#"></a><nav class="breadcrumb"><ul class="is-hidden-mobile"><li><a class="is-disabled">Nonlinear Solvers</a></li><li class="is-active"><a href>Homotopy Continuation vs Direct Nonlinear Solvers</a></li></ul><ul class="is-hidden-tablet"><li class="is-active"><a href>Homotopy Continuation vs Direct Nonlinear Solvers</a></li></ul></nav><div class="docs-right"><a class="docs-navbar-link" href="https://github.com/SciML/SciMLBenchmarksOutput" title="View the repository on GitHub"><span class="docs-icon fa-brands"></span><span class="docs-label is-hidden-touch">GitHub</span></a><a class="docs-navbar-link" href="https://github.com/SciML/SciMLBenchmarksOutput/blob/main/docs/src/NonlinearProblem/homotopy_continuation.md" title="Edit source on GitHub"><span class="docs-icon fa-solid"></span></a><a class="docs-settings-button docs-navbar-link fa-solid fa-gear" id="documenter-settings-button" href="#" title="Settings"></a><a class="docs-article-toggle-button fa-solid fa-chevron-up" id="documenter-article-toggle-button" href="javascript:;" title="Collapse all docstrings"></a></div></header><article class="content" id="documenter-page"><h1 id="Homotopy-Continuation-vs-Direct-Nonlinear-Solvers"><a class="docs-heading-anchor" href="#Homotopy-Continuation-vs-Direct-Nonlinear-Solvers">Homotopy Continuation vs Direct Nonlinear Solvers</a><a id="Homotopy-Continuation-vs-Direct-Nonlinear-Solvers-1"></a><a class="docs-heading-anchor-permalink" href="#Homotopy-Continuation-vs-Direct-Nonlinear-Solvers" title="Permalink"></a></h1><p>Homotopy continuation is a <em>globalization</em> strategy for hard nonlinear rootfinding problems. Instead of attacking the target system <span>$f(u) = 0$</span> directly from the initial guess <span>$u_0$</span>, one embeds it in a one-parameter family</p><p class="math-container">\[H(u, \lambda) = 0, \qquad \lambda \in [0, 1]\]</p><p>where <span>$H(u, 0) = 0$</span> is an easy (&quot;simplified&quot;) system that is reliably solvable from <span>$u_0$</span>, and <span>$H(u, 1) = f(u)$</span>. A continuation solver sweeps <span>$\lambda$</span> from 0 to 1, warm-starting each step from the previous solution, so every inner solve starts close to a root. This is the strategy used by OpenModelica-style homotopy initialization and by classic path trackers.</p><p>When should you reach for it instead of plain Newton or trust-region methods?</p><ul><li>When the direct solve <strong>diverges</strong> from the available initial guess (bad basin of attraction, residual growing without bound).</li><li>When the direct solve <strong>stalls at a spurious stationary point</strong> of <span>$\|f(u)\|^2$</span> that is not a root (a classic failure mode for damped Newton and trust-region methods on non-convex residuals).</li><li>When you need the root that is <strong>path-connected</strong> to a known configuration — e.g. following a physical branch through folds — rather than <em>any</em> root that Newton happens to jump to.</li></ul><p>The cost is that the solver must traverse the whole <span>$\lambda$</span> path, so on problems where a direct method converges from <span>$u_0$</span>, homotopy pays a large constant-factor overhead. This benchmark quantifies both sides of that tradeoff by comparing NonlinearSolve.jl&#39;s homotopy solvers (<a href="https://docs.sciml.ai/NonlinearSolve/stable/"><code>HomotopySweep</code></a> effort-based natural-parameter continuation, <code>KantorovichHomotopy</code> contraction-based natural-parameter continuation, and <code>ArcLengthContinuation</code> pseudo-arclength continuation, all operating on a <code>SciMLBase.HomotopyProblem</code>) against direct methods (<code>NewtonRaphson</code>, <code>TrustRegion</code>, <code>LevenbergMarquardt</code>, <code>Broyden</code>, and the default polyalgorithm) applied to the target <span>$\lambda = 1$</span> system from the <strong>same starting point</strong>.</p><p>Note on API coverage: this benchmark uses the registered homotopy API surface (<code>HomotopyProblem</code>, <code>HomotopySweep</code>, <code>KantorovichHomotopy</code>, <code>ArcLengthContinuation</code>, and the default <code>solve(::HomotopyProblem)</code> dispatch). <code>SimpleHomotopySweep</code> and <code>HomotopyPolyAlgorithm</code> exist on NonlinearSolve.jl master but are not yet in a registered release, so they are not benchmarked here yet. <code>ArcLengthContinuation</code> currently requires an <code>AbstractArray</code> state, so the scalar test problems are formulated as 1-element vectors.</p><h2 id="Setup"><a class="docs-heading-anchor" href="#Setup">Setup</a><a id="Setup-1"></a><a class="docs-heading-anchor-permalink" href="#Setup" title="Permalink"></a></h2><p>Fetch required packages.</p><pre><code class="language-julia hljs">using NonlinearSolve, LinearAlgebra, BenchmarkTools, CairoMakie, PrettyTables
 
 BenchmarkTools.DEFAULT_PARAMETERS.seconds = 0.5;</code></pre><p>A shared residual-call counter. Every test function bumps this <code>Ref</code> on each call, so the reported &quot;residual calls&quot; for a solve counts <em>every</em> evaluation of the residual, including those triggered by automatic differentiation for Jacobians. That makes it an honest measure of total function work rather than of outer iterations.</p><pre><code class="language-julia hljs">const CALLS = Ref(0)
 reset_calls!() = (CALLS[] = 0)</code></pre><pre><code class="nohighlight hljs">reset_calls! (generic function with 1 method)</code></pre><h2 id="Test-Problems"><a class="docs-heading-anchor" href="#Test-Problems">Test Problems</a><a id="Test-Problems-1"></a><a class="docs-heading-anchor-permalink" href="#Test-Problems" title="Permalink"></a></h2><p>Each problem is defined twice from the same initial guess <span>$u_0$</span>:</p><ul><li>a <code>HomotopyProblem</code> with residual <span>$H(u, p, \lambda)$</span> (the homotopy solvers sweep <span>$\lambda$</span> across <code>λspan = (0, 1)</code>), and</li><li>the direct <code>NonlinearProblem</code> for the target system <span>$H(u, p, 1) = 0$</span>.</li></ul><h3 id="Problem-1:-Monotone-quadratic-(easy)"><a class="docs-heading-anchor" href="#Problem-1:-Monotone-quadratic-(easy)">Problem 1: Monotone quadratic (easy)</a><a id="Problem-1:-Monotone-quadratic-(easy)-1"></a><a class="docs-heading-anchor-permalink" href="#Problem-1:-Monotone-quadratic-(easy)" title="Permalink"></a></h3><p class="math-container">\[H(u, \lambda) = (1 - \lambda)(u - 4) + \lambda(u^2 - 4)\]</p><p>from <span>$u_0 = 4$</span>. The direct problem is <span>$u^2 = 4$</span> from <span>$u_0 = 4$</span>, which every sensible method solves without drama; the homotopy path is monotone and fold-free. This problem measures the pure <em>overhead</em> of path traversal when globalization is not needed. The target root is <span>$u = 2$</span>.</p><pre><code class="language-julia hljs">h_quad(u, p, λ) = (CALLS[] += 1; [(1 - λ) * (u[1] - 4.0) + λ * (u[1]^2 - 4.0)])
@@ -60,9 +60,17 @@ uref_cubic = ones(N_CUBIC)</code></pre><pre><code class="nohighlight hljs">50-el
 d_ramp(u, p) = (CALLS[] += 1; [u[1]^3 - 8.0])
 u0_ramp = [100.0]
 uref_ramp = [2.0]</code></pre><pre><code class="nohighlight hljs">1-element Vector{Float64}:
- 2.0</code></pre><h2 id="Solvers"><a class="docs-heading-anchor" href="#Solvers">Solvers</a><a id="Solvers-1"></a><a class="docs-heading-anchor-permalink" href="#Solvers" title="Permalink"></a></h2><pre><code class="language-julia hljs">homotopy_solvers = [
+ 2.0</code></pre><h2 id="Solvers"><a class="docs-heading-anchor" href="#Solvers">Solvers</a><a id="Solvers-1"></a><a class="docs-heading-anchor-permalink" href="#Solvers" title="Permalink"></a></h2><pre><code class="language-julia hljs"># Match predictor, initial continuation increment, and default tolerances between
+# HomotopySweep and KantorovichHomotopy with a single NewtonRaphson corrector
+# (HomotopySweep defaults to :secant; KantorovichHomotopy defaults to :constant).
+homotopy_solvers = [
     (; name = &quot;HomotopySweep (default inner)&quot;, alg = HomotopySweep()),
-    (; name = &quot;HomotopySweep (NewtonRaphson)&quot;, alg = HomotopySweep(inner = NewtonRaphson())),
+    (; name = &quot;HomotopySweep (NewtonRaphson)&quot;,
+        alg = HomotopySweep(inner = NewtonRaphson(), predictor = :secant,
+            initial_step_factor = 0.1)),
+    (; name = &quot;KantorovichHomotopy (NewtonRaphson)&quot;,
+        alg = KantorovichHomotopy(inner = NewtonRaphson(), predictor = :secant,
+            initial_step_factor = 0.1)),
     (; name = &quot;ArcLengthContinuation (secant)&quot;, alg = ArcLengthContinuation()),
     (; name = &quot;ArcLengthContinuation (tangent)&quot;,
         alg = ArcLengthContinuation(predictor = :tangent)),
@@ -75,7 +83,17 @@ direct_solvers = [
     (; name = &quot;LevenbergMarquardt&quot;, alg = LevenbergMarquardt()),
     (; name = &quot;Broyden&quot;, alg = Broyden()),
     (; name = &quot;Default PolyAlgorithm&quot;, alg = nothing),
-];</code></pre><p>Benchmark helpers. For each solver we record the return code, whether the solver reached the reference root, the number of residual calls of a single solve, and the minimum wall time over repeated runs (via BenchmarkTools).</p><pre><code class="language-julia hljs">function run_solver(prob, alg, uref)
+];</code></pre><p>Benchmark helpers. For each solver we record the return code, whether the solver reached the reference root (distinguishing a small target residual on a different branch from a plain failure), the number of residual calls of a single solve, the target endpoint residual <span>$\|f(u)\|_\infty$</span> evaluated at <span>$\lambda = 1$</span> after recording the call count (so failed homotopy solves that stop at <span>$\lambda &lt; 1$</span> still report the target residual), the error against the reference root, and the minimum wall time over repeated runs (via BenchmarkTools).</p><pre><code class="language-julia hljs">function endpoint_residual(prob, u)
+    if SciMLBase.isinplace(prob)
+        du = similar(u)
+        prob.f(du, u, prob.p)
+        return norm(du, Inf)
+    else
+        return norm(prob.f(u, prob.p), Inf)
+    end
+end
+
+function run_solver(prob, alg, uref; target = prob)
     reset_calls!()
     local sol
     try
@@ -83,23 +101,36 @@ direct_solvers = [
     catch err
         Base.printstyled(&quot;[Warn] Solver threw $(typeof(err)).\n&quot;; color = :red)
         return (; retcode = &quot;exception&quot;, success = false, correct = false,
-            calls = CALLS[], err = NaN, time = NaN)
+            outcome = &quot;no&quot;, calls = CALLS[], resid = NaN, err = NaN, time = NaN)
     end
     calls = CALLS[]
     success = SciMLBase.successful_retcode(sol.retcode)
+    resid = endpoint_residual(target, sol.u)
     err = norm(sol.u .- uref, Inf)
     correct = success &amp;&amp; err &lt; 1e-6
+    outcome = if correct
+        &quot;yes&quot;
+    elseif resid &lt; 1e-6 &amp;&amp; err &gt;= 1e-6
+        &quot;other branch&quot;
+    else
+        &quot;no&quot;
+    end
     time = alg === nothing ? (@belapsed solve($prob)) : (@belapsed solve($prob, $alg))
-    return (; retcode = string(sol.retcode), success, correct, calls, err, time)
+    return (; retcode = string(sol.retcode), success, correct, outcome, calls, resid, err,
+        time)
 end
 
 function benchmark_case(hprob, dprob, uref)
     results = []
     for s in homotopy_solvers
-        push!(results, (; s.name, kind = &quot;homotopy&quot;, run_solver(hprob, s.alg, uref)...))
+        push!(results,
+            (; s.name, kind = &quot;homotopy&quot;,
+                run_solver(hprob, s.alg, uref; target = dprob)...))
     end
     for s in direct_solvers
-        push!(results, (; s.name, kind = &quot;direct&quot;, run_solver(dprob, s.alg, uref)...))
+        push!(results,
+            (; s.name, kind = &quot;direct&quot;,
+                run_solver(dprob, s.alg, uref; target = dprob)...))
     end
     return results
 end
@@ -110,13 +141,13 @@ fmt_err(e) = isnan(e) ? &quot;—&quot; : string(round(e; sigdigits = 3))
 
 function result_table(results)
     data = permutedims(reduce(hcat,
-        [[r.name, r.kind, r.retcode, r.correct ? &quot;yes&quot; : &quot;no&quot;, r.calls,
-             fmt_err(r.err), fmt_time(r.time)] for r in results]))
+        [[r.name, r.kind, r.retcode, r.outcome, r.calls,
+             fmt_err(r.resid), fmt_err(r.err), fmt_time(r.time)] for r in results]))
     io = IOBuffer()
     println(io, &quot;```@raw html&quot;)
     pretty_table(io, data; backend = :html, alignment = :c,
-        column_labels = [&quot;Solver&quot;, &quot;Kind&quot;, &quot;Return Code&quot;, &quot;Correct Root&quot;,
-            &quot;Residual Calls&quot;, &quot;‖u - u*‖∞&quot;, &quot;Time&quot;])
+        column_labels = [&quot;Solver&quot;, &quot;Kind&quot;, &quot;Return Code&quot;, &quot;Target Root&quot;,
+            &quot;Residual Calls&quot;, &quot;‖f(u)‖∞&quot;, &quot;‖u - u*‖∞&quot;, &quot;Time&quot;])
     println(io, &quot;```&quot;)
     return Base.Text(String(take!(io)))
 end</code></pre><pre><code class="nohighlight hljs">result_table (generic function with 1 method)</code></pre><h2 id="Results"><a class="docs-heading-anchor" href="#Results">Results</a><a id="Results-1"></a><a class="docs-heading-anchor-permalink" href="#Results" title="Permalink"></a></h2><h3 id="Problem-1:-Monotone-quadratic"><a class="docs-heading-anchor" href="#Problem-1:-Monotone-quadratic">Problem 1: Monotone quadratic</a><a id="Problem-1:-Monotone-quadratic-1"></a><a class="docs-heading-anchor-permalink" href="#Problem-1:-Monotone-quadratic" title="Permalink"></a></h3><pre><code class="language-julia hljs">res_quad = benchmark_case(HomotopyProblem(h_quad, copy(u0_quad)),
@@ -126,8 +157,9 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <th style = "font-weight: bold; text-align: center;">Solver</th>
       <th style = "font-weight: bold; text-align: center;">Kind</th>
       <th style = "font-weight: bold; text-align: center;">Return Code</th>
-      <th style = "font-weight: bold; text-align: center;">Correct Root</th>
+      <th style = "font-weight: bold; text-align: center;">Target Root</th>
       <th style = "font-weight: bold; text-align: center;">Residual Calls</th>
+      <th style = "font-weight: bold; text-align: center;">‖f(u)‖∞</th>
       <th style = "font-weight: bold; text-align: center;">‖u - u*‖∞</th>
       <th style = "font-weight: bold; text-align: center;">Time</th>
     </tr>
@@ -140,7 +172,8 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">yes</td>
       <td style = "text-align: center;">84</td>
       <td style = "text-align: center;">0.0</td>
-      <td style = "text-align: center;">52.1 μs</td>
+      <td style = "text-align: center;">0.0</td>
+      <td style = "text-align: center;">42.4 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">HomotopySweep (NewtonRaphson)</td>
@@ -149,7 +182,18 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">yes</td>
       <td style = "text-align: center;">69</td>
       <td style = "text-align: center;">0.0</td>
-      <td style = "text-align: center;">11.7 μs</td>
+      <td style = "text-align: center;">0.0</td>
+      <td style = "text-align: center;">9.8 μs</td>
+    </tr>
+    <tr class = "dataRow">
+      <td style = "text-align: center;">KantorovichHomotopy (NewtonRaphson)</td>
+      <td style = "text-align: center;">homotopy</td>
+      <td style = "text-align: center;">Success</td>
+      <td style = "text-align: center;">yes</td>
+      <td style = "text-align: center;">62</td>
+      <td style = "text-align: center;">0.0</td>
+      <td style = "text-align: center;">0.0</td>
+      <td style = "text-align: center;">9.6 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">ArcLengthContinuation (secant)</td>
@@ -158,7 +202,8 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">yes</td>
       <td style = "text-align: center;">68</td>
       <td style = "text-align: center;">0.0</td>
-      <td style = "text-align: center;">68.9 μs</td>
+      <td style = "text-align: center;">0.0</td>
+      <td style = "text-align: center;">55.5 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">ArcLengthContinuation (tangent)</td>
@@ -167,7 +212,8 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">yes</td>
       <td style = "text-align: center;">78</td>
       <td style = "text-align: center;">0.0</td>
-      <td style = "text-align: center;">78.9 μs</td>
+      <td style = "text-align: center;">0.0</td>
+      <td style = "text-align: center;">61.9 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">solve(prob) default</td>
@@ -176,7 +222,8 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">yes</td>
       <td style = "text-align: center;">84</td>
       <td style = "text-align: center;">0.0</td>
-      <td style = "text-align: center;">54.5 μs</td>
+      <td style = "text-align: center;">0.0</td>
+      <td style = "text-align: center;">44.6 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">NewtonRaphson</td>
@@ -184,8 +231,9 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">Success</td>
       <td style = "text-align: center;">yes</td>
       <td style = "text-align: center;">11</td>
+      <td style = "text-align: center;">8.88e-15</td>
       <td style = "text-align: center;">2.22e-15</td>
-      <td style = "text-align: center;">6.9 μs</td>
+      <td style = "text-align: center;">5.9 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">TrustRegion</td>
@@ -193,8 +241,9 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">Success</td>
       <td style = "text-align: center;">yes</td>
       <td style = "text-align: center;">11</td>
+      <td style = "text-align: center;">8.88e-15</td>
       <td style = "text-align: center;">2.22e-15</td>
-      <td style = "text-align: center;">7.0 μs</td>
+      <td style = "text-align: center;">5.9 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">LevenbergMarquardt</td>
@@ -202,8 +251,9 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">Success</td>
       <td style = "text-align: center;">yes</td>
       <td style = "text-align: center;">28</td>
+      <td style = "text-align: center;">2.75e-13</td>
       <td style = "text-align: center;">6.88e-14</td>
-      <td style = "text-align: center;">21.9 μs</td>
+      <td style = "text-align: center;">17.6 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">Broyden</td>
@@ -212,7 +262,8 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">yes</td>
       <td style = "text-align: center;">2</td>
       <td style = "text-align: center;">0.0</td>
-      <td style = "text-align: center;">0.7 μs</td>
+      <td style = "text-align: center;">0.0</td>
+      <td style = "text-align: center;">0.5 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">Default PolyAlgorithm</td>
@@ -220,19 +271,21 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">Success</td>
       <td style = "text-align: center;">yes</td>
       <td style = "text-align: center;">11</td>
+      <td style = "text-align: center;">8.88e-15</td>
       <td style = "text-align: center;">2.22e-15</td>
-      <td style = "text-align: center;">7.1 μs</td>
+      <td style = "text-align: center;">6.0 μs</td>
     </tr>
   </tbody>
-</table><p>All solvers find the root. In the latest run the direct methods need 2–29 residual calls against 69–84 for the homotopy solvers, and all of them except <code>LevenbergMarquardt</code> are faster in wall time than every homotopy solver — this is the constant-factor path-traversal overhead you pay for homotopy when the direct solve was never in danger.</p><h3 id="Problem-2:-S-curve-with-folds-2"><a class="docs-heading-anchor" href="#Problem-2:-S-curve-with-folds-2">Problem 2: S-curve with folds</a><a class="docs-heading-anchor-permalink" href="#Problem-2:-S-curve-with-folds-2" title="Permalink"></a></h3><pre><code class="language-julia hljs">res_fold = benchmark_case(HomotopyProblem(h_fold, copy(u0_fold)),
+</table><p>All solvers find the root. Direct methods need 2–28 residual calls against 62–84 for the homotopy solvers — this is the constant-factor path-traversal overhead you pay for homotopy when the direct solve was never in danger. With matched <code>NewtonRaphson</code>, <code>predictor = :secant</code>, and <code>initial_step_factor = 0.1</code>, <code>KantorovichHomotopy</code> uses slightly fewer residual calls than <code>HomotopySweep</code> (62 vs 69).</p><h3 id="Problem-2:-S-curve-with-folds-2"><a class="docs-heading-anchor" href="#Problem-2:-S-curve-with-folds-2">Problem 2: S-curve with folds</a><a class="docs-heading-anchor-permalink" href="#Problem-2:-S-curve-with-folds-2" title="Permalink"></a></h3><pre><code class="language-julia hljs">res_fold = benchmark_case(HomotopyProblem(h_fold, copy(u0_fold)),
     NonlinearProblem(d_fold, copy(u0_fold)), uref_fold);</code></pre><pre><code class="language-julia hljs">result_table(res_fold)</code></pre><table>
   <thead>
     <tr class = "columnLabelRow">
       <th style = "font-weight: bold; text-align: center;">Solver</th>
       <th style = "font-weight: bold; text-align: center;">Kind</th>
       <th style = "font-weight: bold; text-align: center;">Return Code</th>
-      <th style = "font-weight: bold; text-align: center;">Correct Root</th>
+      <th style = "font-weight: bold; text-align: center;">Target Root</th>
       <th style = "font-weight: bold; text-align: center;">Residual Calls</th>
+      <th style = "font-weight: bold; text-align: center;">‖f(u)‖∞</th>
       <th style = "font-weight: bold; text-align: center;">‖u - u*‖∞</th>
       <th style = "font-weight: bold; text-align: center;">Time</th>
     </tr>
@@ -244,8 +297,9 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">MaxIters</td>
       <td style = "text-align: center;">no</td>
       <td style = "text-align: center;">2227</td>
+      <td style = "text-align: center;">1.0</td>
       <td style = "text-align: center;">3.1</td>
-      <td style = "text-align: center;">877.7 μs</td>
+      <td style = "text-align: center;">688.5 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">HomotopySweep (NewtonRaphson)</td>
@@ -253,8 +307,19 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">MaxIters</td>
       <td style = "text-align: center;">no</td>
       <td style = "text-align: center;">712</td>
+      <td style = "text-align: center;">1.0</td>
       <td style = "text-align: center;">3.1</td>
-      <td style = "text-align: center;">48.2 μs</td>
+      <td style = "text-align: center;">37.3 μs</td>
+    </tr>
+    <tr class = "dataRow">
+      <td style = "text-align: center;">KantorovichHomotopy (NewtonRaphson)</td>
+      <td style = "text-align: center;">homotopy</td>
+      <td style = "text-align: center;">Success</td>
+      <td style = "text-align: center;">yes</td>
+      <td style = "text-align: center;">78</td>
+      <td style = "text-align: center;">1.78e-15</td>
+      <td style = "text-align: center;">0.0</td>
+      <td style = "text-align: center;">15.6 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">ArcLengthContinuation (secant)</td>
@@ -262,8 +327,9 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">Success</td>
       <td style = "text-align: center;">yes</td>
       <td style = "text-align: center;">226</td>
+      <td style = "text-align: center;">1.78e-15</td>
       <td style = "text-align: center;">0.0</td>
-      <td style = "text-align: center;">172.4 μs</td>
+      <td style = "text-align: center;">111.5 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">ArcLengthContinuation (tangent)</td>
@@ -271,8 +337,9 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">Success</td>
       <td style = "text-align: center;">yes</td>
       <td style = "text-align: center;">126</td>
+      <td style = "text-align: center;">1.78e-15</td>
       <td style = "text-align: center;">0.0</td>
-      <td style = "text-align: center;">114.3 μs</td>
+      <td style = "text-align: center;">72.7 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">solve(prob) default</td>
@@ -280,8 +347,9 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">Success</td>
       <td style = "text-align: center;">yes</td>
       <td style = "text-align: center;">2401</td>
+      <td style = "text-align: center;">1.78e-15</td>
       <td style = "text-align: center;">0.0</td>
-      <td style = "text-align: center;">875.1 μs</td>
+      <td style = "text-align: center;">815.9 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">NewtonRaphson</td>
@@ -289,8 +357,9 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">Success</td>
       <td style = "text-align: center;">yes</td>
       <td style = "text-align: center;">23</td>
+      <td style = "text-align: center;">1.78e-15</td>
       <td style = "text-align: center;">0.0</td>
-      <td style = "text-align: center;">8.4 μs</td>
+      <td style = "text-align: center;">6.5 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">TrustRegion</td>
@@ -298,8 +367,9 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">Stalled</td>
       <td style = "text-align: center;">no</td>
       <td style = "text-align: center;">72</td>
+      <td style = "text-align: center;">1.0</td>
       <td style = "text-align: center;">3.1</td>
-      <td style = "text-align: center;">18.1 μs</td>
+      <td style = "text-align: center;">14.5 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">LevenbergMarquardt</td>
@@ -307,8 +377,9 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">Stalled</td>
       <td style = "text-align: center;">no</td>
       <td style = "text-align: center;">174</td>
+      <td style = "text-align: center;">1.0</td>
       <td style = "text-align: center;">3.1</td>
-      <td style = "text-align: center;">111.5 μs</td>
+      <td style = "text-align: center;">90.8 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">Broyden</td>
@@ -316,8 +387,9 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">Success</td>
       <td style = "text-align: center;">yes</td>
       <td style = "text-align: center;">56</td>
+      <td style = "text-align: center;">1.78e-15</td>
       <td style = "text-align: center;">0.0</td>
-      <td style = "text-align: center;">13.5 μs</td>
+      <td style = "text-align: center;">11.2 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">Default PolyAlgorithm</td>
@@ -325,19 +397,21 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">Success</td>
       <td style = "text-align: center;">yes</td>
       <td style = "text-align: center;">23</td>
+      <td style = "text-align: center;">1.78e-15</td>
       <td style = "text-align: center;">0.0</td>
-      <td style = "text-align: center;">8.3 μs</td>
+      <td style = "text-align: center;">6.7 μs</td>
     </tr>
   </tbody>
-</table><p>This is the problem homotopy methods exist for. Starting from the lower sheet, the iterate must cross the region containing both critical points of the cubic. Methods that enforce residual decrease get trapped at the spurious stationary point near <span>$u = -1$</span> (<code>TrustRegion</code> stalls; <code>LevenbergMarquardt</code> fails after a large number of residual calls). Undamped <code>NewtonRaphson</code> and <code>Broyden</code> reach the root only via an uncontrolled jump across the non-monotone region — that happens to work here because the <span>$\lambda = 1$</span> cubic has a single real root, but it is exactly the failure mode that returns a wrong-basin root when multiple roots exist. <code>ArcLengthContinuation</code> (with either predictor) follows the branch connected to the starting point, rounding both folds in the augmented <span>$(u, \lambda)$</span> space. Both <code>HomotopySweep</code> variants stop at the first fold, <span>$(\lambda, u) \approx (5/6, -1)$</span>, and report failure; the <span>$\|u - u^*\|_\infty$</span> of 3.1 is the distance from <span>$u = -1$</span> to the root. This is the expected limit of natural-parameter continuation: past <span>$\lambda = 5/6$</span> the branch it is tracking no longer exists, so the step size shrinks until the sweep gives up. With the default inner polyalgorithm the reported return code is <code>Default</code> rather than a failure code. That is a reporting bug in the polyalgorithm, which on a failed attempt can return a stale subsolver result (<a href="https://github.com/SciML/NonlinearSolve.jl/pull/1322">NonlinearSolve.jl#1322</a>). The default <code>solve(prob)</code> dispatch (<code>HomotopyPolyAlgorithm</code>: the sweep, then <code>ArcLengthContinuation</code> from where the sweep stopped) does reach the root, but it is the most expensive successful solver here (2439 residual calls).</p><h3 id="Problem-3:-n-50-coupled-cubic,-good-start"><a class="docs-heading-anchor" href="#Problem-3:-n-50-coupled-cubic,-good-start">Problem 3: n = 50 coupled cubic, good start</a><a id="Problem-3:-n-50-coupled-cubic,-good-start-1"></a><a class="docs-heading-anchor-permalink" href="#Problem-3:-n-50-coupled-cubic,-good-start" title="Permalink"></a></h3><pre><code class="language-julia hljs">res_cubic_good = benchmark_case(HomotopyProblem{true}(h_cubic!, ones(N_CUBIC)),
+</table><p>This is the problem homotopy methods exist for. Starting from the lower sheet, the iterate must cross the region containing both critical points of the cubic. Methods that enforce residual decrease get trapped at the spurious stationary point near <span>$u = -1$</span> (<code>TrustRegion</code> stalls; <code>LevenbergMarquardt</code> fails after a large number of residual calls). Undamped <code>NewtonRaphson</code> and <code>Broyden</code> reach the root only via an uncontrolled jump across the non-monotone region — that happens to work here because the <span>$\lambda = 1$</span> cubic has a single real root, but it is exactly the failure mode that returns a wrong-basin root when multiple roots exist. <code>ArcLengthContinuation</code> (with either predictor) follows the branch connected to the starting point, rounding both folds in the augmented <span>$(u, \lambda)$</span> space. Both <code>HomotopySweep</code> variants stop at the first fold, <span>$(\lambda, u) \approx (5/6, -1)$</span>, and report <code>MaxIters</code>; their target endpoint residual is <span>$\|f(u)\|_\infty = 1.0$</span> and <span>$\|u - u^*\|_\infty = 3.1$</span> is the distance from <span>$u = -1$</span> to the root. This is the expected limit of monotone natural-parameter continuation: past <span>$\lambda = 5/6$</span> the branch it is tracking no longer exists. <code>KantorovichHomotopy (NewtonRaphson)</code> reports <code>Success</code> in 78 residual calls here, but not by tracking around the fold: its adaptive step jumps from <span>$\lambda \approx 0.565$</span> straight to <span>$\lambda = 1.0$</span> past the fold, where <code>NewtonRaphson</code> jumps across the critical points onto the upper sheet. That lands on <span>$u^*$</span> only because the <span>$\lambda = 1$</span> cubic has a single real root; on a problem with multiple roots at <span>$\lambda = 1$</span> the same jump could converge to a different branch (reported separately as <code>other branch</code>). The default <code>solve(prob)</code> dispatch (<code>HomotopyPolyAlgorithm</code>: the sweep, then <code>ArcLengthContinuation</code> from where the sweep stopped) reaches the root by following the curve, but is the most expensive successful solver here (2401 residual calls).</p><h3 id="Problem-3:-n-50-coupled-cubic,-good-start"><a class="docs-heading-anchor" href="#Problem-3:-n-50-coupled-cubic,-good-start">Problem 3: n = 50 coupled cubic, good start</a><a id="Problem-3:-n-50-coupled-cubic,-good-start-1"></a><a class="docs-heading-anchor-permalink" href="#Problem-3:-n-50-coupled-cubic,-good-start" title="Permalink"></a></h3><pre><code class="language-julia hljs">res_cubic_good = benchmark_case(HomotopyProblem{true}(h_cubic!, ones(N_CUBIC)),
     NonlinearProblem{true}(d_cubic!, ones(N_CUBIC)), uref_cubic);</code></pre><pre><code class="language-julia hljs">result_table(res_cubic_good)</code></pre><table>
   <thead>
     <tr class = "columnLabelRow">
       <th style = "font-weight: bold; text-align: center;">Solver</th>
       <th style = "font-weight: bold; text-align: center;">Kind</th>
       <th style = "font-weight: bold; text-align: center;">Return Code</th>
-      <th style = "font-weight: bold; text-align: center;">Correct Root</th>
+      <th style = "font-weight: bold; text-align: center;">Target Root</th>
       <th style = "font-weight: bold; text-align: center;">Residual Calls</th>
+      <th style = "font-weight: bold; text-align: center;">‖f(u)‖∞</th>
       <th style = "font-weight: bold; text-align: center;">‖u - u*‖∞</th>
       <th style = "font-weight: bold; text-align: center;">Time</th>
     </tr>
@@ -349,8 +423,9 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">Success</td>
       <td style = "text-align: center;">yes</td>
       <td style = "text-align: center;">1034</td>
+      <td style = "text-align: center;">2.86e-13</td>
       <td style = "text-align: center;">7.03e-14</td>
-      <td style = "text-align: center;">559.8 μs</td>
+      <td style = "text-align: center;">482.6 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">HomotopySweep (NewtonRaphson)</td>
@@ -358,8 +433,19 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">Success</td>
       <td style = "text-align: center;">yes</td>
       <td style = "text-align: center;">828</td>
+      <td style = "text-align: center;">2.86e-13</td>
       <td style = "text-align: center;">7.03e-14</td>
-      <td style = "text-align: center;">281.1 μs</td>
+      <td style = "text-align: center;">247.7 μs</td>
+    </tr>
+    <tr class = "dataRow">
+      <td style = "text-align: center;">KantorovichHomotopy (NewtonRaphson)</td>
+      <td style = "text-align: center;">homotopy</td>
+      <td style = "text-align: center;">Success</td>
+      <td style = "text-align: center;">yes</td>
+      <td style = "text-align: center;">779</td>
+      <td style = "text-align: center;">3.82e-14</td>
+      <td style = "text-align: center;">9.55e-15</td>
+      <td style = "text-align: center;">236.7 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">ArcLengthContinuation (secant)</td>
@@ -367,8 +453,9 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">Success</td>
       <td style = "text-align: center;">yes</td>
       <td style = "text-align: center;">1073</td>
+      <td style = "text-align: center;">1.36e-13</td>
       <td style = "text-align: center;">3.47e-14</td>
-      <td style = "text-align: center;">772.7 μs</td>
+      <td style = "text-align: center;">661.3 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">ArcLengthContinuation (tangent)</td>
@@ -376,8 +463,9 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">Success</td>
       <td style = "text-align: center;">yes</td>
       <td style = "text-align: center;">2133</td>
+      <td style = "text-align: center;">2.01e-13</td>
       <td style = "text-align: center;">4.93e-14</td>
-      <td style = "text-align: center;">2.59 ms</td>
+      <td style = "text-align: center;">2.3 ms</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">solve(prob) default</td>
@@ -385,8 +473,9 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">Success</td>
       <td style = "text-align: center;">yes</td>
       <td style = "text-align: center;">1034</td>
+      <td style = "text-align: center;">2.86e-13</td>
       <td style = "text-align: center;">7.03e-14</td>
-      <td style = "text-align: center;">559.7 μs</td>
+      <td style = "text-align: center;">484.5 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">NewtonRaphson</td>
@@ -395,7 +484,8 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">yes</td>
       <td style = "text-align: center;">52</td>
       <td style = "text-align: center;">0.0</td>
-      <td style = "text-align: center;">18.9 μs</td>
+      <td style = "text-align: center;">0.0</td>
+      <td style = "text-align: center;">16.4 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">TrustRegion</td>
@@ -404,7 +494,8 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">yes</td>
       <td style = "text-align: center;">52</td>
       <td style = "text-align: center;">0.0</td>
-      <td style = "text-align: center;">92.0 μs</td>
+      <td style = "text-align: center;">0.0</td>
+      <td style = "text-align: center;">68.4 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">LevenbergMarquardt</td>
@@ -413,7 +504,8 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">yes</td>
       <td style = "text-align: center;">53</td>
       <td style = "text-align: center;">0.0</td>
-      <td style = "text-align: center;">111.6 μs</td>
+      <td style = "text-align: center;">0.0</td>
+      <td style = "text-align: center;">93.3 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">Broyden</td>
@@ -422,7 +514,8 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">yes</td>
       <td style = "text-align: center;">2</td>
       <td style = "text-align: center;">0.0</td>
-      <td style = "text-align: center;">42.2 μs</td>
+      <td style = "text-align: center;">0.0</td>
+      <td style = "text-align: center;">38.7 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">Default PolyAlgorithm</td>
@@ -431,7 +524,8 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">yes</td>
       <td style = "text-align: center;">2</td>
       <td style = "text-align: center;">0.0</td>
-      <td style = "text-align: center;">42.6 μs</td>
+      <td style = "text-align: center;">0.0</td>
+      <td style = "text-align: center;">38.6 μs</td>
     </tr>
   </tbody>
 </table><p>From the good start (which is already the target root) the direct methods converge essentially immediately, while the homotopy solvers still traverse the entire <span>$\lambda$</span> path — the worst case for continuation overhead.</p><h3 id="Problem-3b:-n-50-coupled-cubic,-bad-start"><a class="docs-heading-anchor" href="#Problem-3b:-n-50-coupled-cubic,-bad-start">Problem 3b: n = 50 coupled cubic, bad start</a><a id="Problem-3b:-n-50-coupled-cubic,-bad-start-1"></a><a class="docs-heading-anchor-permalink" href="#Problem-3b:-n-50-coupled-cubic,-bad-start" title="Permalink"></a></h3><pre><code class="language-julia hljs">res_cubic_bad = benchmark_case(HomotopyProblem{true}(h_cubic!, 10 .* ones(N_CUBIC)),
@@ -441,8 +535,9 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <th style = "font-weight: bold; text-align: center;">Solver</th>
       <th style = "font-weight: bold; text-align: center;">Kind</th>
       <th style = "font-weight: bold; text-align: center;">Return Code</th>
-      <th style = "font-weight: bold; text-align: center;">Correct Root</th>
+      <th style = "font-weight: bold; text-align: center;">Target Root</th>
       <th style = "font-weight: bold; text-align: center;">Residual Calls</th>
+      <th style = "font-weight: bold; text-align: center;">‖f(u)‖∞</th>
       <th style = "font-weight: bold; text-align: center;">‖u - u*‖∞</th>
       <th style = "font-weight: bold; text-align: center;">Time</th>
     </tr>
@@ -454,8 +549,9 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">Success</td>
       <td style = "text-align: center;">yes</td>
       <td style = "text-align: center;">1034</td>
+      <td style = "text-align: center;">2.86e-13</td>
       <td style = "text-align: center;">7.03e-14</td>
-      <td style = "text-align: center;">556.1 μs</td>
+      <td style = "text-align: center;">479.4 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">HomotopySweep (NewtonRaphson)</td>
@@ -463,8 +559,19 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">Success</td>
       <td style = "text-align: center;">yes</td>
       <td style = "text-align: center;">828</td>
+      <td style = "text-align: center;">2.86e-13</td>
       <td style = "text-align: center;">7.03e-14</td>
-      <td style = "text-align: center;">282.1 μs</td>
+      <td style = "text-align: center;">248.4 μs</td>
+    </tr>
+    <tr class = "dataRow">
+      <td style = "text-align: center;">KantorovichHomotopy (NewtonRaphson)</td>
+      <td style = "text-align: center;">homotopy</td>
+      <td style = "text-align: center;">Success</td>
+      <td style = "text-align: center;">yes</td>
+      <td style = "text-align: center;">779</td>
+      <td style = "text-align: center;">3.82e-14</td>
+      <td style = "text-align: center;">9.55e-15</td>
+      <td style = "text-align: center;">237.0 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">ArcLengthContinuation (secant)</td>
@@ -472,8 +579,9 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">Success</td>
       <td style = "text-align: center;">yes</td>
       <td style = "text-align: center;">1079</td>
+      <td style = "text-align: center;">1.36e-13</td>
       <td style = "text-align: center;">3.47e-14</td>
-      <td style = "text-align: center;">780.4 μs</td>
+      <td style = "text-align: center;">671.4 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">ArcLengthContinuation (tangent)</td>
@@ -481,8 +589,9 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">Success</td>
       <td style = "text-align: center;">yes</td>
       <td style = "text-align: center;">2139</td>
+      <td style = "text-align: center;">2.01e-13</td>
       <td style = "text-align: center;">4.93e-14</td>
-      <td style = "text-align: center;">2.59 ms</td>
+      <td style = "text-align: center;">2.31 ms</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">solve(prob) default</td>
@@ -490,8 +599,9 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">Success</td>
       <td style = "text-align: center;">yes</td>
       <td style = "text-align: center;">1034</td>
+      <td style = "text-align: center;">2.86e-13</td>
       <td style = "text-align: center;">7.03e-14</td>
-      <td style = "text-align: center;">560.6 μs</td>
+      <td style = "text-align: center;">482.7 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">NewtonRaphson</td>
@@ -499,8 +609,9 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">Success</td>
       <td style = "text-align: center;">yes</td>
       <td style = "text-align: center;">418</td>
+      <td style = "text-align: center;">4.44e-16</td>
       <td style = "text-align: center;">1.11e-16</td>
-      <td style = "text-align: center;">138.3 μs</td>
+      <td style = "text-align: center;">122.6 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">TrustRegion</td>
@@ -508,8 +619,9 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">Success</td>
       <td style = "text-align: center;">yes</td>
       <td style = "text-align: center;">418</td>
+      <td style = "text-align: center;">4.44e-16</td>
       <td style = "text-align: center;">1.11e-16</td>
-      <td style = "text-align: center;">467.6 μs</td>
+      <td style = "text-align: center;">359.2 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">LevenbergMarquardt</td>
@@ -517,8 +629,9 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">Success</td>
       <td style = "text-align: center;">yes</td>
       <td style = "text-align: center;">636</td>
+      <td style = "text-align: center;">4.97e-14</td>
       <td style = "text-align: center;">1.2e-14</td>
-      <td style = "text-align: center;">1.66 ms</td>
+      <td style = "text-align: center;">1.41 ms</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">Broyden</td>
@@ -526,8 +639,9 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">Success</td>
       <td style = "text-align: center;">yes</td>
       <td style = "text-align: center;">120</td>
+      <td style = "text-align: center;">2.78e-13</td>
       <td style = "text-align: center;">6.92e-14</td>
-      <td style = "text-align: center;">230.8 μs</td>
+      <td style = "text-align: center;">202.8 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">Default PolyAlgorithm</td>
@@ -535,8 +649,9 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">Success</td>
       <td style = "text-align: center;">yes</td>
       <td style = "text-align: center;">120</td>
+      <td style = "text-align: center;">2.78e-13</td>
       <td style = "text-align: center;">6.92e-14</td>
-      <td style = "text-align: center;">235.0 μs</td>
+      <td style = "text-align: center;">208.3 μs</td>
     </tr>
   </tbody>
 </table><p>From the bad start the direct methods need several times more work than from the good start, but the globalization built into NonlinearSolve&#39;s damped methods still gets them home. The homotopy cost is nearly independent of the starting point: the <span>$\lambda = 0$</span> anchor system is linear, so the anchor solve absorbs the bad guess and the rest of the path is traversed from warm starts.</p><h3 id="Problem-4:-Hard-ramp"><a class="docs-heading-anchor" href="#Problem-4:-Hard-ramp">Problem 4: Hard ramp</a><a id="Problem-4:-Hard-ramp-1"></a><a class="docs-heading-anchor-permalink" href="#Problem-4:-Hard-ramp" title="Permalink"></a></h3><pre><code class="language-julia hljs">res_ramp = benchmark_case(HomotopyProblem(h_ramp, copy(u0_ramp)),
@@ -546,8 +661,9 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <th style = "font-weight: bold; text-align: center;">Solver</th>
       <th style = "font-weight: bold; text-align: center;">Kind</th>
       <th style = "font-weight: bold; text-align: center;">Return Code</th>
-      <th style = "font-weight: bold; text-align: center;">Correct Root</th>
+      <th style = "font-weight: bold; text-align: center;">Target Root</th>
       <th style = "font-weight: bold; text-align: center;">Residual Calls</th>
+      <th style = "font-weight: bold; text-align: center;">‖f(u)‖∞</th>
       <th style = "font-weight: bold; text-align: center;">‖u - u*‖∞</th>
       <th style = "font-weight: bold; text-align: center;">Time</th>
     </tr>
@@ -559,8 +675,9 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">Success</td>
       <td style = "text-align: center;">yes</td>
       <td style = "text-align: center;">193</td>
+      <td style = "text-align: center;">1.6e-14</td>
       <td style = "text-align: center;">1.33e-15</td>
-      <td style = "text-align: center;">88.6 μs</td>
+      <td style = "text-align: center;">65.9 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">HomotopySweep (NewtonRaphson)</td>
@@ -568,8 +685,19 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">Success</td>
       <td style = "text-align: center;">yes</td>
       <td style = "text-align: center;">108</td>
+      <td style = "text-align: center;">1.6e-14</td>
       <td style = "text-align: center;">1.33e-15</td>
-      <td style = "text-align: center;">20.3 μs</td>
+      <td style = "text-align: center;">17.0 μs</td>
+    </tr>
+    <tr class = "dataRow">
+      <td style = "text-align: center;">KantorovichHomotopy (NewtonRaphson)</td>
+      <td style = "text-align: center;">homotopy</td>
+      <td style = "text-align: center;">Success</td>
+      <td style = "text-align: center;">yes</td>
+      <td style = "text-align: center;">110</td>
+      <td style = "text-align: center;">0.0</td>
+      <td style = "text-align: center;">0.0</td>
+      <td style = "text-align: center;">17.2 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">ArcLengthContinuation (secant)</td>
@@ -578,7 +706,8 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">yes</td>
       <td style = "text-align: center;">91</td>
       <td style = "text-align: center;">0.0</td>
-      <td style = "text-align: center;">80.9 μs</td>
+      <td style = "text-align: center;">0.0</td>
+      <td style = "text-align: center;">67.4 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">ArcLengthContinuation (tangent)</td>
@@ -587,7 +716,8 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">yes</td>
       <td style = "text-align: center;">100</td>
       <td style = "text-align: center;">0.0</td>
-      <td style = "text-align: center;">90.8 μs</td>
+      <td style = "text-align: center;">0.0</td>
+      <td style = "text-align: center;">74.4 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">solve(prob) default</td>
@@ -595,8 +725,9 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">Success</td>
       <td style = "text-align: center;">yes</td>
       <td style = "text-align: center;">193</td>
+      <td style = "text-align: center;">1.6e-14</td>
       <td style = "text-align: center;">1.33e-15</td>
-      <td style = "text-align: center;">92.0 μs</td>
+      <td style = "text-align: center;">69.9 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">NewtonRaphson</td>
@@ -604,8 +735,9 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">Success</td>
       <td style = "text-align: center;">yes</td>
       <td style = "text-align: center;">29</td>
+      <td style = "text-align: center;">5.33e-15</td>
       <td style = "text-align: center;">4.44e-16</td>
-      <td style = "text-align: center;">8.7 μs</td>
+      <td style = "text-align: center;">7.9 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">TrustRegion</td>
@@ -613,8 +745,9 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">Success</td>
       <td style = "text-align: center;">yes</td>
       <td style = "text-align: center;">29</td>
+      <td style = "text-align: center;">5.33e-15</td>
       <td style = "text-align: center;">4.44e-16</td>
-      <td style = "text-align: center;">8.9 μs</td>
+      <td style = "text-align: center;">7.6 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">LevenbergMarquardt</td>
@@ -622,8 +755,9 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">Success</td>
       <td style = "text-align: center;">yes</td>
       <td style = "text-align: center;">77</td>
+      <td style = "text-align: center;">2.4e-14</td>
       <td style = "text-align: center;">2.0e-15</td>
-      <td style = "text-align: center;">47.1 μs</td>
+      <td style = "text-align: center;">42.5 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">Broyden</td>
@@ -631,8 +765,9 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">Success</td>
       <td style = "text-align: center;">yes</td>
       <td style = "text-align: center;">20</td>
+      <td style = "text-align: center;">5.33e-15</td>
       <td style = "text-align: center;">4.44e-16</td>
-      <td style = "text-align: center;">4.4 μs</td>
+      <td style = "text-align: center;">4.3 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">Default PolyAlgorithm</td>
@@ -640,8 +775,9 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">Success</td>
       <td style = "text-align: center;">yes</td>
       <td style = "text-align: center;">29</td>
+      <td style = "text-align: center;">5.33e-15</td>
       <td style = "text-align: center;">4.44e-16</td>
-      <td style = "text-align: center;">8.2 μs</td>
+      <td style = "text-align: center;">7.4 μs</td>
     </tr>
   </tbody>
 </table><h3 id="Summary-across-problems"><a class="docs-heading-anchor" href="#Summary-across-problems">Summary across problems</a><a id="Summary-across-problems-1"></a><a class="docs-heading-anchor-permalink" href="#Summary-across-problems" title="Permalink"></a></h3><pre><code class="language-julia hljs">problem_names = [&quot;Quadratic&quot;, &quot;S-curve fold&quot;, &quot;Cubic n=50 (good u₀)&quot;,
@@ -682,18 +818,18 @@ fig = begin
          for (n, k) in zip(solver_names, solver_kinds)],
         &quot;Solver&quot;; framevisible = true)
     fig
-end</code></pre><p><img src="../figures/homotopy_continuation_20_1.png" alt/></p><pre><code class="language-julia hljs">save(&quot;homotopy_summary.svg&quot;, fig)</code></pre><pre><code class="nohighlight hljs">CairoMakie.Screen{SVG}</code></pre><h2 id="Discussion"><a class="docs-heading-anchor" href="#Discussion">Discussion</a><a id="Discussion-1"></a><a class="docs-heading-anchor-permalink" href="#Discussion" title="Permalink"></a></h2><p>The takeaways match the theory of embedding homotopies:</p><ol><li><strong>Direct methods win when they work.</strong> On the monotone quadratic and the coupled cubic from a good start, direct Newton/quasi-Newton methods need far fewer residual calls than the homotopy solvers and are generally faster in wall time (from the good start, <code>NewtonRaphson</code> takes about 58 μs in the latest run against 0.6–1.7 ms for the homotopy solvers). Homotopy traverses the full <span>$\lambda$</span> path no matter how easy the target problem is, so it should never be the default for problems where a decent initial guess exists.</li><li><strong>Homotopy pays off when the direct solve is fragile.</strong> On the S-curve problem the residual-decrease-enforcing methods (<code>TrustRegion</code>, <code>LevenbergMarquardt</code>) fail outright from the lower-sheet start, and the methods that do succeed do so by an uncontrolled basin jump that would silently return a wrong-basin root on problems with multiple <span>$\lambda = 1$</span> roots. <code>ArcLengthContinuation</code> delivers the root <em>connected to the starting configuration</em> — success there is a property of the algorithm, not luck. Natural-parameter continuation is not enough on its own: both <code>HomotopySweep</code> variants fail on this problem in the latest run.</li><li><strong>Sweep vs. arclength.</strong> <code>HomotopySweep</code> with a <code>NewtonRaphson</code> inner solver is the fastest homotopy solver in wall time on every problem where it succeeds, but it cannot round a fold: a natural-parameter sweep can only get past one by re-converging onto a different point of the curve after the branch folds back, and in the latest run it failed to do so on the S-curve problem. <code>ArcLengthContinuation</code> follows the actual solution curve through the folds in the augmented <span>$(u, \lambda)$</span> space and is the branch-faithful choice, at the cost of solving an <span>$(n+1)$</span>-dimensional corrector per step (and, for the <code>:tangent</code> predictor, one augmented Jacobian per step, which buys a higher-order prediction that is accurate from the very first step).</li><li><strong>The homotopy cost is start-insensitive.</strong> Comparing the good-start and bad-start cubic rows, the direct methods&#39; cost grows several-fold with a bad guess while the homotopy solvers&#39; cost barely moves, since their entry point is the easy <span>$\lambda = 0$</span> system.</li></ol><h3 id="Appendix"><a class="docs-heading-anchor" href="#Appendix">Appendix</a><a id="Appendix-1"></a><a class="docs-heading-anchor-permalink" href="#Appendix" title="Permalink"></a></h3><p>These benchmarks are a part of the SciMLBenchmarks.jl repository, found at: <a href="https://github.com/SciML/SciMLBenchmarks.jl">https://github.com/SciML/SciMLBenchmarks.jl</a>. For more information on high-performance scientific machine learning, check out the SciML Open Source Software Organization <a href="https://sciml.ai">https://sciml.ai</a>.</p><p>To locally run this benchmark, do the following commands:</p><pre><code class="nohighlight hljs">using SciMLBenchmarks
+end</code></pre><p><img src="../figures/homotopy_continuation_20_1.png" alt/></p><pre><code class="language-julia hljs">save(&quot;homotopy_summary.svg&quot;, fig)</code></pre><pre><code class="nohighlight hljs">CairoMakie.Screen{SVG}</code></pre><h2 id="Discussion"><a class="docs-heading-anchor" href="#Discussion">Discussion</a><a id="Discussion-1"></a><a class="docs-heading-anchor-permalink" href="#Discussion" title="Permalink"></a></h2><p>The takeaways match the theory of embedding homotopies:</p><ol><li><strong>Direct methods win when they work.</strong> On the monotone quadratic and the coupled cubic from a good start, direct Newton/quasi-Newton methods need far fewer residual calls than the homotopy solvers and are much faster in wall time (from the good start, <code>NewtonRaphson</code> needs 52 residual calls against 779–2133 for the homotopy solvers). Homotopy traverses the full <span>$\lambda$</span> path no matter how easy the target problem is, so it should never be the default for problems where a decent initial guess exists.</li><li><strong>Homotopy pays off when the direct solve is fragile.</strong> On the S-curve problem the residual-decrease-enforcing methods (<code>TrustRegion</code>, <code>LevenbergMarquardt</code>) stall from the lower-sheet start, and the methods that do succeed do so by an uncontrolled basin jump that would silently return a wrong-basin root on problems with multiple <span>$\lambda = 1$</span> roots. <code>ArcLengthContinuation</code> delivers the root <em>connected to the starting configuration</em> — success there is a property of the algorithm, not luck. Monotone natural-parameter continuation is limited at a fold: both <code>HomotopySweep</code> variants fail with <code>MaxIters</code> near <span>$\lambda = 5/6$</span>, while <code>KantorovichHomotopy</code> only reaches <span>$u^*$</span> by stepping over the fold to <span>$\lambda = 1$</span> and relying on <code>NewtonRaphson</code> to jump onto the upper sheet.</li><li><strong>Natural-parameter controllers vs. arclength.</strong> With matched <code>NewtonRaphson</code>, <code>predictor = :secant</code>, <code>initial_step_factor = 0.1</code>, and default tolerances, <code>KantorovichHomotopy</code> uses slightly fewer residual calls than <code>HomotopySweep</code> on the monotone quadratic (62 vs 69) and the coupled cubic (779 vs 828 from both starts), and nearly the same count on the hard ramp (110 vs 108). Neither natural-parameter method can round a fold: <code>ArcLengthContinuation</code> follows the actual solution curve through both folds in the augmented <span>$(u, \lambda)$</span> space and is the branch-faithful choice, at the cost of solving an <span>$(n+1)$</span>-dimensional corrector per step (and, for the <code>:tangent</code> predictor, one augmented Jacobian per step, which buys a higher-order prediction that is accurate from the very first step).</li><li><strong>The homotopy cost is start-insensitive.</strong> Comparing the good-start and bad-start cubic rows, the direct methods&#39; cost grows several-fold with a bad guess while the homotopy solvers&#39; cost barely moves, since their entry point is the easy <span>$\lambda = 0$</span> system.</li></ol><h3 id="Appendix"><a class="docs-heading-anchor" href="#Appendix">Appendix</a><a id="Appendix-1"></a><a class="docs-heading-anchor-permalink" href="#Appendix" title="Permalink"></a></h3><p>These benchmarks are a part of the SciMLBenchmarks.jl repository, found at: <a href="https://github.com/SciML/SciMLBenchmarks.jl">https://github.com/SciML/SciMLBenchmarks.jl</a>. For more information on high-performance scientific machine learning, check out the SciML Open Source Software Organization <a href="https://sciml.ai">https://sciml.ai</a>.</p><p>To locally run this benchmark, do the following commands:</p><pre><code class="nohighlight hljs">using SciMLBenchmarks
 SciMLBenchmarks.weave_file(&quot;benchmarks/NonlinearProblem&quot;,&quot;homotopy_continuation.jmd&quot;)</code></pre><p>Computer Information:</p><pre><code class="nohighlight hljs">Julia Version 1.12.7
 Commit 6d172b025e4 (2026-08-15 08:05 UTC)
 Build Info:
   Official https://julialang.org release
 Platform Info:
   OS: Linux (x86_64-linux-gnu)
-  CPU: 28 × AMD Ryzen 9 5950X 16-Core Processor
+  CPU: 10 × 12th Gen Intel(R) Core(TM) i5-12600
   WORD_SIZE: 64
-  LLVM: libLLVM-18.1.7 (ORCJIT, znver3)
+  LLVM: libLLVM-18.1.7 (ORCJIT, alderlake)
   GC: Built with stock GC
-Threads: 28 default, 1 interactive, 28 GC (on 28 virtual cores)
+Threads: 10 default, 1 interactive, 10 GC (on 10 virtual cores)
 Environment:
   JULIA_NUM_THREADS = auto
 </code></pre><p>Package Information:</p><pre><code class="nohighlight hljs">Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/NonlinearProblem/Project.toml`
@@ -714,7 +850,7 @@ Environment:
   [2774e3e8] NLsolve v5.0.2
 ⌃ [b7050fa9] NonlinearProblemLibrary v0.1.8
 ⌃ [8913a72c] NonlinearSolve v4.33.0
-  [be0214bd] NonlinearSolveBase v2.59.0
+⌃ [be0214bd] NonlinearSolveBase v2.59.0
   [5959db7a] NonlinearSolveFirstOrder v2.11.3
 ⌅ [ace2c81b] PETSc v0.4.14
   [91a5bcdd] Plots v1.41.11
@@ -760,13 +896,13 @@ Info Packages marked with ⌃ and ⌅ have new versions available. Those with �
   [6e4b80f9] BenchmarkTools v1.8.0
   [e2ed5e7c] Bijections v0.2.2
   [62783981] BitTwiddlingConvenienceFunctions v0.1.6
-  [70df07ce] BracketingNonlinearSolve v1.16.0
+⌃ [70df07ce] BracketingNonlinearSolve v1.16.0
 ⌅ [fa961155] CEnum v0.5.0
   [2a0fbf3d] CPUSummary v0.2.7
   [96374032] CRlibm v1.2.0
   [159f3aea] Cairo v1.1.1
   [13f3f980] CairoMakie v0.15.17
-  [d360d2e6] ChainRulesCore v1.27.0
+⌃ [d360d2e6] ChainRulesCore v1.27.0
   [fb6a15b2] CloseOpenIntervals v0.1.13
   [6b39b394] CodecZstd v0.8.7
   [a2cac450] ColorBrewer v0.4.2
@@ -910,7 +1046,7 @@ Info Packages marked with ⌃ and ⌅ have new versions available. Those with �
   [f09324ee] Netpbm v1.1.1
 ⌃ [b7050fa9] NonlinearProblemLibrary v0.1.8
 ⌃ [8913a72c] NonlinearSolve v4.33.0
-  [be0214bd] NonlinearSolveBase v2.59.0
+⌃ [be0214bd] NonlinearSolveBase v2.59.0
   [5959db7a] NonlinearSolveFirstOrder v2.11.3
 ⌃ [9a2c21bd] NonlinearSolveQuasiNewton v1.16.1
 ⌃ [26075421] NonlinearSolveSpectralMethods v1.9.0
@@ -1059,7 +1195,7 @@ Info Packages marked with ⌃ and ⌅ have new versions available. Those with �
   [59f7168a] Giflib_jll v6.1.3+0
 ⌃ [7746bdde] Glib_jll v2.90.2+0
   [3b182d85] Graphite2_jll v1.3.16+0
-  [0234f1f7] HDF5_jll v2.3.0+0
+⌃ [0234f1f7] HDF5_jll v2.3.0+0
 ⌅ [5bee2580] HYPRE64_jll v3.1.0+3
 ⌅ [0a602bbd] HYPRE_jll v3.1.2+0
   [2e76f6c2] HarfBuzz_jll v100.15002.0+0
@@ -1227,4 +1363,4 @@ Info Packages marked with ⌃ and ⌅ have new versions available. Those with �
   [8e850b90] libblastrampoline_jll v5.15.0+0
   [8e850ede] nghttp2_jll v1.64.0+1
   [3f19e933] p7zip_jll v17.7.0+0
-Info Packages marked with ⌃ and ⌅ have new versions available. Those with ⌃ may be upgradable, but those with ⌅ are restricted by compatibility constraints from upgrading. To see why use `status --outdated -m`</code></pre></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../bruss_krylov/">« Ill-Conditioned Nonlinear System Work-Precision Diagrams (Krylov Methods)</a><a class="docs-footer-nextpage" href="../nonlinear_battery_problem/">Doyle-Fuller-Newman (DFN) Battery Model Initialization »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Friday 25 December 2026 18:09">Friday 25 December 2026</span>. Using Julia version 1.13.5.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
+Info Packages marked with ⌃ and ⌅ have new versions available. Those with ⌃ may be upgradable, but those with ⌅ are restricted by compatibility constraints from upgrading. To see why use `status --outdated -m`</code></pre></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../bruss_krylov/">« Ill-Conditioned Nonlinear System Work-Precision Diagrams (Krylov Methods)</a><a class="docs-footer-nextpage" href="../nonlinear_battery_problem/">Doyle-Fuller-Newman (DFN) Battery Model Initialization »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Friday 25 December 2026 18:13">Friday 25 December 2026</span>. Using Julia version 1.13.5.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
