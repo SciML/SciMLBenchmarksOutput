@@ -1,5 +1,6 @@
+
 using StochasticDiffEqRODE, DiffEqNoiseProcess, OrdinaryDiffEqLowOrderRK, OrdinaryDiffEqTsit5,
-    OrdinaryDiffEqVerner, BenchmarkTools, Plots, Random, Statistics, Printf
+      OrdinaryDiffEqVerner, BenchmarkTools, Plots, Random, Statistics, Printf
 gr()
 
 const SEED = 20261004
@@ -76,32 +77,22 @@ function fitted_slope(ns, errs)
     return (n * sum(x .* y) - sum(x) * sum(y)) / (n * sum(x .^ 2) - sum(x)^2)
 end
 
-model(name, f!, p, u0, tend, noise, taylor) = (;
-    name, f!, p, u0, tend, noise, taylor,
-    grid = collect(range(0.0, tend; length = FINE + 1)),
-)
+model(name, f!, p, u0, tend, noise, taylor) = (; name, f!, p, u0, tend, noise, taylor,
+    grid = collect(range(0.0, tend; length = FINE + 1)))
 
 const ODE_ALGS = ["Euler" => Euler(), "Tsit5" => Tsit5(), "Vern9" => Vern9()]
-rode_algs(m) = vcat(
-    ["RandomEM" => RandomEM(), "RandomHeun" => RandomHeun()],
-    m.taylor ? ["RandomTaylor15" => RandomTaylor15()] : []
-)
+rode_algs(m) = vcat(["RandomEM" => RandomEM(), "RandomHeun" => RandomHeun()],
+    m.taylor ? ["RandomTaylor15" => RandomTaylor15()] : [])
 method_names(m) = vcat(first.(rode_algs(m)), first.(ODE_ALGS))
 
 function setups(m, path)
-    rode = RODEProblem{true}(
-        m.f!, copy(m.u0), (0.0, m.tend), m.p,
-        noise = NoiseGrid(m.grid, path)
-    )
+    rode = RODEProblem{true}(m.f!, copy(m.u0), (0.0, m.tend), m.p,
+        noise = NoiseGrid(m.grid, path))
     Wf = make_W(path, m.tend)
-    ode = ODEProblem{true}(
-        (du, u, p, t) -> m.f!(du, u, p, t, Wf(t)), copy(m.u0),
-        (0.0, m.tend), m.p
-    )
-    return vcat(
-        [name => (rode, alg) for (name, alg) in rode_algs(m)],
-        [name => (ode, alg) for (name, alg) in ODE_ALGS]
-    )
+    ode = ODEProblem{true}((du, u, p, t) -> m.f!(du, u, p, t, Wf(t)), copy(m.u0),
+        (0.0, m.tend), m.p)
+    return vcat([name => (rode, alg) for (name, alg) in rode_algs(m)],
+        [name => (ode, alg) for (name, alg) in ODE_ALGS])
 end
 
 run_fixed(prob, alg, dt) = solve(prob, alg, dt = dt, adaptive = false, save_everystep = true).u
@@ -121,25 +112,19 @@ function strong_study(m)
     end
     change = maximum(changes); limit = 20 * change
     errs = Dict(name => sqrt.(vec(mean(E[name] .^ 2, dims = 1))) for name in method_names(m))
-    slopes = Dict(
-        name => fitted_slope(STEPS[e .> limit], e[e .> limit])
-            for (name, e) in errs
-    )
+    slopes = Dict(name => fitted_slope(STEPS[e .> limit], e[e .> limit])
+    for (name, e) in errs)
     return (; errs, slopes, change, limit, lo, hi)
 end
 
-row(m, head, cells) = println(
-    rpad(head, 7),
-    join(rpad.(cells, max.(10, length.(method_names(m)) .+ 1)))
-)
+row(m, head, cells) = println(rpad(head, 7),
+    join(rpad.(cells, max.(10, length.(method_names(m)) .+ 1))))
 shown(e, limit) = e > limit ? @sprintf("%.3g", e) : "-"
 
 function print_strong(m, res)
     names = method_names(m)
-    @printf(
-        "%s: %d paths, T = %g, initial state %s\n", m.name, PATHS, m.tend,
-        round.(m.u0, digits = 1)
-    )
+    @printf("%s: %d paths, T = %g, initial state %s\n", m.name, PATHS, m.tend,
+        round.(m.u0, digits = 1))
     @printf("noise between %.3g and %.3g\n", res.lo, res.hi)
     @printf("two steps per cell change the reference by at most %.3g\n", res.change)
     @printf("errors below %.3g are not reported\n\n", res.limit)
@@ -147,37 +132,29 @@ function print_strong(m, res)
     for (j, n) in enumerate(STEPS)
         row(m, n, [shown(res.errs[name][j], res.limit) for name in names])
     end
-    return row(m, "slope", [@sprintf("%.2f", res.slopes[name]) for name in names])
+    row(m, "slope", [@sprintf("%.2f", res.slopes[name]) for name in names])
 end
 
 function series!(plt, name, x, y)
     ode = name in first.(ODE_ALGS)
-    return plot!(
-        plt, x, y, label = name, linestyle = ode ? :dash : :solid,
-        marker = ode ? :square : name == "RandomTaylor15" ? :diamond : :circle
-    )
+    return plot!(plt, x, y, label = name, linestyle = ode ? :dash : :solid,
+        marker = ode ? :square : name == "RandomTaylor15" ? :diamond : :circle)
 end
 
 function convergence_plot(m, res)
     dts = m.tend ./ STEPS
-    plt = plot(
-        xscale = :log10, yscale = :log10, xlabel = "dt", ylabel = "strong error",
-        title = m.name, legend = :outerright, size = (760, 420)
-    )
+    plt = plot(xscale = :log10, yscale = :log10, xlabel = "dt", ylabel = "strong error",
+        title = m.name, legend = :outerright, size = (760, 420))
     for name in method_names(m)
         ok = res.errs[name] .> res.limit
         series!(plt, name, dts[ok], res.errs[name][ok])
     end
-    plot!(
-        plt, dts, dts .* (res.errs["RandomEM"][end] / dts[end]),
-        linestyle = :dot, color = :black, label = "slope 1"
-    )
+    plot!(plt, dts, dts .* (res.errs["RandomEM"][end] / dts[end]),
+        linestyle = :dot, color = :black, label = "slope 1")
     if m.taylor
         ok = res.errs["RandomTaylor15"] .> res.limit; j = findlast(ok)
-        plot!(
-            plt, dts[ok], res.errs["RandomTaylor15"][j] .* (dts[ok] ./ dts[j]) .^ 1.5,
-            linestyle = :dashdot, color = :black, label = "slope 1.5"
-        )
+        plot!(plt, dts[ok], res.errs["RandomTaylor15"][j] .* (dts[ok] ./ dts[j]) .^ 1.5,
+            linestyle = :dashdot, color = :black, label = "slope 1.5")
     end
     return plt
 end
@@ -188,10 +165,8 @@ function population!(du, u, p, t, Y)
     return nothing
 end
 
-population = model(
-    "Population dynamics", population!, (r = 5.0, k = 3.0), [0.5], 1.0,
-    ou_path, true
-)
+population = model("Population dynamics", population!, (r = 5.0, k = 3.0), [0.5], 1.0,
+    ou_path, true)
 population_res = strong_study(population)
 print_strong(population, population_res)
 
@@ -206,11 +181,9 @@ function toggle!(du, u, p, t, alpha)
     return nothing
 end
 
-toggle = model(
-    "Toggle switch", toggle!,
+toggle = model("Toggle switch", toggle!,
     (a = 0.25, b = 0.4, c = 0.25, d = 0.4, lx = 1.25, ly = 1.25), [10.0, 10.0], 4.0,
-    poisson_pair, false
-)
+    poisson_pair, false)
 toggle_res = strong_study(toggle)
 print_strong(toggle, toggle_res)
 
@@ -226,14 +199,10 @@ function tumor!(du, u, p, t, W)
     return nothing
 end
 
-tp = (
-    r = 1.0, mu = 0.1, aP = 4.5, bP = 0.11, aI = 0.2, bI = 0.01, eps = 0.34, zeta0 = 4.0,
-    nu = 1.0,
-)
-tumor = model(
-    "Tumor inhibition", tumor!, tp,
-    [35.0, tp.aP / tp.bP * 35.0, (tp.zeta0 + tp.aI * 35.0) / tp.bI], 20.0, wiener_path, true
-)
+tp = (r = 1.0, mu = 0.1, aP = 4.5, bP = 0.11, aI = 0.2, bI = 0.01, eps = 0.34, zeta0 = 4.0,
+    nu = 1.0)
+tumor = model("Tumor inhibition", tumor!, tp,
+    [35.0, tp.aP / tp.bP * 35.0, (tp.zeta0 + tp.aI * 35.0) / tp.bI], 20.0, wiener_path, true)
 tumor_res = strong_study(tumor)
 print_strong(tumor, tumor_res)
 
@@ -269,24 +238,18 @@ function print_timed(m, wp)
     for (j, n) in enumerate(WP_STEPS)
         row(m, n, [shown(wp.errs[name][j], wp.limit) for name in names])
     end
-    return if m.taylor
+    if m.taylor
         base = wp.times["RandomTaylor15"][1]; j = findfirst(>(base), wp.times["RandomEM"])
-        @printf(
-            "\nRandomTaylor15 at n=%d takes %.0f times as long as RandomEM at n=%d\n",
-            WP_STEPS[1], base / wp.times["RandomEM"][1], WP_STEPS[1]
-        )
-        println(
-            "RandomEM takes longer than that ",
-            j === nothing ? "at no step count run here" : "from n=$(WP_STEPS[j])"
-        )
+        @printf("\nRandomTaylor15 at n=%d takes %.0f times as long as RandomEM at n=%d\n",
+            WP_STEPS[1], base / wp.times["RandomEM"][1], WP_STEPS[1])
+        println("RandomEM takes longer than that ",
+            j === nothing ? "at no step count run here" : "from n=$(WP_STEPS[j])")
     end
 end
 
 function wp_plot(m, wp)
-    plt = plot(
-        xscale = :log10, yscale = :log10, xlabel = "time (s)", ylabel = "error",
-        title = m.name * ", single path", legend = :outerright, size = (760, 420)
-    )
+    plt = plot(xscale = :log10, yscale = :log10, xlabel = "time (s)", ylabel = "error",
+        title = m.name * ", single path", legend = :outerright, size = (760, 420))
     for name in method_names(m)
         ok = wp.errs[name] .> wp.limit
         series!(plt, name, wp.times[name][ok], wp.errs[name][ok])
@@ -317,3 +280,4 @@ wp_plot(tumor, tumor_wp)
 
 using SciMLBenchmarks
 SciMLBenchmarks.bench_footer(WEAVE_ARGS[:folder], WEAVE_ARGS[:file])
+
