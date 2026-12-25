@@ -1,3 +1,4 @@
+
 using DiffEqBayes, StanSample, DynamicHMC, Turing
 using Distributions, BenchmarkTools, StaticArrays
 using OrdinaryDiffEq, RecursiveArrayTools, ParameterizedFunctions
@@ -6,8 +7,8 @@ using Plots, LinearAlgebra
 
 """Print elapsed sampling time and the Turing chain."""
 function display_ess_per_sec(chain, elapsed)
-    println("Elapsed time: $(round(elapsed; digits = 2)) seconds")
-    return display(chain)
+    println("Elapsed time: $(round(elapsed; digits=2)) seconds")
+    display(chain)
 end
 
 # Distributions requires a vector mean; sol[:, i] can be a scalar after ODE 7.
@@ -34,7 +35,6 @@ function display_stan_timing(stan_result)
             end
         end
     end
-    return
 end
 
 
@@ -42,8 +42,8 @@ gr(fmt = :png)
 
 
 f = @ode_def LotkaVolterraTest begin
-    dx = a * x - b * x * y
-    dy = -c * y + d * x * y
+    dx = a*x - b*x*y
+    dy = -c*y + d*x*y
 end a b c d
 
 
@@ -64,7 +64,7 @@ sol = solve(sprob, Tsit5())
 
 t = collect(range(1, stop = 10, length = 10))
 sig = 0.49
-data = convert(Array, VectorOfArray([(sol(t[i]) + sig * randn(2)) for i in 1:length(t)]))
+data = convert(Array, VectorOfArray([(sol(t[i]) + sig*randn(2)) for i in 1:length(t)]))
 
 
 scatter(t, data[1, :], lab = "#prey (data)")
@@ -72,17 +72,14 @@ scatter!(t, data[2, :], lab = "#predator (data)")
 plot!(sol)
 
 
-priors = [
-    truncated(Normal(1.5, 0.5), 0.5, 2.5), truncated(Normal(1.2, 0.5), 0, 2),
-    truncated(Normal(3.0, 0.5), 1, 4), truncated(Normal(1.0, 0.5), 0, 2),
-]
+priors = [truncated(Normal(1.5, 0.5), 0.5, 2.5), truncated(Normal(1.2, 0.5), 0, 2),
+    truncated(Normal(3.0, 0.5), 1, 4), truncated(Normal(1.0, 0.5), 0, 2)]
 
 
 elapsed_stan = @elapsed bayesian_result_stan = stan_inference(
     prob, :rk45, t, data, priors; print_summary = false,
     sample_kwargs = Dict(:delta => 0.85, :num_samples => 10_000),
-    vars = (DiffEqBayes.StanODEData(), InverseGamma(2, 3))
-)
+    vars = (DiffEqBayes.StanODEData(), InverseGamma(2, 3)))
 
 
 display_stan_timing(bayesian_result_stan)
@@ -123,16 +120,16 @@ display_ess_per_sec(chain, elapsed_turing_direct)
 
 @btime bayesian_result_turing = turing_inference(
     prob, Tsit5(), t, data, priors;
+    syms = [:a, :b, :c, :d],
     sample_args = (sampler = Turing.NUTS(0.85), num_samples = 10_000),
     likelihood = (u, p, t, σ) -> _mvn(u, σ),
-    likelihood_dist_priors = [InverseGamma(2, 3), InverseGamma(2, 3)]
-)
+    likelihood_dist_priors = [InverseGamma(2, 3), InverseGamma(2, 3)])
 
 
 @btime bayesian_result_dynamichmc = dynamichmc_inference(
-    prob, Tsit5(), t, data, priors; num_samples = 10_000
-)
+    prob, Tsit5(), t, data, priors; num_samples = 10_000)
 
 
 using SciMLBenchmarks
 SciMLBenchmarks.bench_footer(WEAVE_ARGS[:folder], WEAVE_ARGS[:file])
+
