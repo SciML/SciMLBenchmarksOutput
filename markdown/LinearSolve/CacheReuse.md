@@ -166,22 +166,22 @@ alg           | family |  naive (s) | new-b (s) | new-A (s) | b-speedup | A
 -speedup | allocs/solve
 --------------+--------+------------+-----------+-----------+-----------+--
 ---------+-------------
-LU            | dense  |   0.000645 |  2.04e-05 |  0.000694 |     31.6x |  
-   0.93x | 0
-RFLU          | dense  |   0.000375 |  1.49e-05 |  0.000336 |     25.1x |  
-   1.12x | 0
-MKL LU        | dense  |   0.000552 |  2.83e-05 |  0.000411 |     19.5x |  
-   1.34x | 0
-UMFPACK       | sparse |      0.069 |   0.00133 |    0.0384 |     51.8x |  
-   1.79x | 0
-KLU           | sparse |     0.0779 |   0.00208 |    0.0483 |     37.4x |  
-   1.61x | 0
-SupernodalLU  | sparse |     0.0345 |   0.00252 |    0.0143 |     13.7x |  
-   2.40x | 0
-Sparspak      | sparse |     0.0309 |   0.00442 |    0.0197 |      7.0x |  
-   1.57x | 965928
-ParU          | sparse |      0.154 |   0.00319 |    0.0563 |     48.3x |  
-   2.74x | 640144
+LU            | dense  |    0.00154 |  3.92e-05 |   0.00117 |     39.3x |  
+   1.31x | 0
+RFLU          | dense  |    0.00124 |  2.64e-05 |  0.000721 |     46.9x |  
+   1.72x | 0
+MKL LU        | dense  |    0.00115 |  4.06e-05 |  0.000901 |     28.4x |  
+   1.28x | 0
+UMFPACK       | sparse |     0.0817 |     0.003 |    0.0631 |     27.3x |  
+   1.30x | 0
+KLU           | sparse |      0.109 |   0.00276 |    0.0765 |     39.3x |  
+   1.42x | 0
+SupernodalLU  | sparse |     0.0613 |   0.00345 |    0.0349 |     17.8x |  
+   1.76x | 0
+Sparspak      | sparse |     0.0526 |   0.00718 |    0.0378 |      7.3x |  
+   1.39x | 965928
+ParU          | sparse |      0.213 |   0.00468 |     0.101 |     45.6x |  
+   2.12x | 640144
 ```
 
 
@@ -276,6 +276,310 @@ What this does *not* show: changed-sparsity-pattern updates (a rebuild, by desig
 and multi-threaded interactions. Problem sizes are fixed per family; the size
 dependence of these ratios is covered by the SparseDirect document's sweep.
 
+## Shifted Dense Systems: `LHLFactorization` vs Dense LU
+
+Implicit ODE solvers and resolvent sweeps repeatedly solve `(J - I/γ) u = b`
+for a fixed dense nonsymmetric Jacobian `J` and a sequence of scalar shifts `γ`.
+Unlike `new-b` or `new-A` updates above, changing only `γ` lets
+`LHLFactorization()` pay one `O(n³)` Hessenberg similarity reduction upfront
+and then `O(n²)` work per additional shift through a `WOperator` and
+`update_gamma!`. Here we compare cached `LHLFactorization()` (default
+`refine = 1`) against cached `LUFactorization()` (reusing a preallocated matrix
+buffer `Wbuf` updated in place as `J - I/γ`) on the exact same seeded
+nonsymmetric dense Jacobians, shifts `γs`, and right-hand sides `bs`, using
+one BLAS thread to match single-threaded LAPACK and avoid oversubscription
+noise. Upstream single-threaded measurements in LinearSolve's shifted-system
+tutorial serve as hypotheses to test here rather than assumed results.
+
+```julia
+using Statistics: median
+
+const WOperator = LinearSolve.SciMLOperators.WOperator
+
+function shift_dense!(W, J, γ)
+    copyto!(W, J)
+    s = inv(γ)
+    @inbounds for i in axes(W, 1)
+        W[i, i] -= s
+    end
+    return W
+end
+
+function run_lhl_cumulative!(cum, J, γs, bs)
+    t0 = time_ns()
+    W = WOperator{true}(I, γs[1], J, similar(bs[1]))
+    cache = init(LinearProblem(W, bs[1]), LHLFactorization())
+    u = solve!(cache).u
+    cum[1] = (time_ns() - t0) * 1e-9
+    for k in 2:length(γs)
+        update_gamma!(cache, γs[k])
+        cache.b = bs[k]
+        u = solve!(cache).u
+        cum[k] = (time_ns() - t0) * 1e-9
+    end
+    return u
+end
+
+function run_lu_cumulative!(cum, J, Wbuf, γs, bs)
+    t0 = time_ns()
+    shift_dense!(Wbuf, J, γs[1])
+    cache = init(LinearProblem(Wbuf, bs[1]), LUFactorization())
+    u = solve!(cache).u
+    cum[1] = (time_ns() - t0) * 1e-9
+    for k in 2:length(γs)
+        shift_dense!(Wbuf, J, γs[k])
+        cache.A = Wbuf
+        cache.b = bs[k]
+        u = solve!(cache).u
+        cum[k] = (time_ns() - t0) * 1e-9
+    end
+    return u
+end
+
+function bench_shifted_crossover(n; short_k = 3, long_k = 20, trials = 25)
+    rng = MersenneTwister(1980 + n)
+    J = randn(rng, n, n) - 20I
+    @assert J != J' "expected nonsymmetric Jacobian"
+    J_ref = copy(J)
+    γs = collect(range(0.01, 0.05, length = long_k))
+    bs = [randn(rng, n) for _ in 1:long_k]
+    Wbuf = similar(J)
+
+    # Verify every shift solution against the exact J - I/γ system.
+    Wop = WOperator{true}(I, γs[1], J, similar(bs[1]))
+    clhl = init(LinearProblem(Wop, bs[1]), LHLFactorization())
+    shift_dense!(Wbuf, J, γs[1])
+    clu = init(LinearProblem(Wbuf, bs[1]), LUFactorization())
+    max_r_lhl = 0.0
+    max_r_lu = 0.0
+    for k in 1:long_k
+        if k > 1
+            update_gamma!(clhl, γs[k])
+            clhl.b = bs[k]
+            shift_dense!(Wbuf, J, γs[k])
+            clu.A = Wbuf
+            clu.b = bs[k]
+        end
+        u_lhl = solve!(clhl).u
+        u_lu = solve!(clu).u
+        A_exact = J_ref - I / γs[k]
+        max_r_lhl = max(max_r_lhl, norm(A_exact * u_lhl - bs[k]) / norm(bs[k]))
+        max_r_lu = max(max_r_lu, norm(A_exact * u_lu - bs[k]) / norm(bs[k]))
+    end
+    @assert J == J_ref "LHLFactorization mutated the caller's Jacobian J"
+    @assert max_r_lhl < 1e-8 && max_r_lu < 1e-8 "shifted residual check failed at n=$n: LHL=$max_r_lhl LU=$max_r_lu"
+
+    # Warm up before timing.
+    cum_tmp = zeros(long_k)
+    run_lhl_cumulative!(cum_tmp, J, γs, bs)
+    run_lu_cumulative!(cum_tmp, J, Wbuf, γs, bs)
+
+    # Elementwise median across trials preserves monotonicity, keeps init/step/total
+    # on one consistent measurement path, and dampens OS jitter.
+    lhl_trials = Matrix{Float64}(undef, long_k, trials)
+    lu_trials = Matrix{Float64}(undef, long_k, trials)
+    for t in 1:trials
+        run_lhl_cumulative!(view(lhl_trials, :, t), J, γs, bs)
+        run_lu_cumulative!(view(lu_trials, :, t), J, Wbuf, γs, bs)
+    end
+    cum_lhl = [median(view(lhl_trials, k, :)) for k in 1:long_k]
+    cum_lu = [median(view(lu_trials, k, :)) for k in 1:long_k]
+    breakeven = findfirst(k -> cum_lhl[k] < cum_lu[k], 1:long_k)
+
+    return (;
+        n,
+        t_lhl_init = cum_lhl[1],
+        t_lu_init = cum_lu[1],
+        t_lhl_step = (cum_lhl[long_k] - cum_lhl[1]) / (long_k - 1),
+        t_lu_step = (cum_lu[long_k] - cum_lu[1]) / (long_k - 1),
+        t_lhl_short = cum_lhl[short_k],
+        t_lu_short = cum_lu[short_k],
+        t_lhl_long = cum_lhl[long_k],
+        t_lu_long = cum_lu[long_k],
+        cum_lhl,
+        cum_lu,
+        breakeven,
+        max_r_lhl,
+        max_r_lu,
+    )
+end
+
+const SHIFT_SIZES = [16, 32, 64, 128, 256, 512]
+const SHORT_SHIFTS = 3
+const LONG_SHIFTS = 20
+
+prev_blas_threads = BLAS.get_num_threads()
+shift_results = try
+    BLAS.set_num_threads(1)
+    [bench_shifted_crossover(n; short_k = SHORT_SHIFTS, long_k = LONG_SHIFTS,
+                             trials = n >= 512 ? 15 : 25)
+     for n in SHIFT_SIZES]
+finally
+    BLAS.set_num_threads(prev_blas_threads)
+end
+```
+
+```
+6-element Vector{@NamedTuple{n::Int64, t_lhl_init::Float64, t_lu_init::Floa
+t64, t_lhl_step::Float64, t_lu_step::Float64, t_lhl_short::Float64, t_lu_sh
+ort::Float64, t_lhl_long::Float64, t_lu_long::Float64, cum_lhl::Vector{Floa
+t64}, cum_lu::Vector{Float64}, breakeven::Int64, max_r_lhl::Float64, max_r_
+lu::Float64}}:
+ (n = 16, t_lhl_init = 5.169e-6, t_lu_init = 2.374e-6, t_lhl_step = 4.90421
+052631579e-7, t_lu_step = 1.2765789473684212e-6, t_lhl_short = 6.1910000000
+000005e-6, t_lu_short = 4.959e-6, t_lhl_long = 1.4487e-5, t_lu_long = 2.662
+9000000000002e-5, cum_lhl = [5.169e-6, 5.680000000000001e-6, 6.191000000000
+0005e-6, 6.712e-6, 7.223e-6, 7.704000000000001e-6, 8.185e-6, 8.666e-6, 9.14
+7e-6, 9.648e-6, 1.0139e-5, 1.063e-5, 1.1111000000000001e-5, 1.1601000000000
+001e-5, 1.2093000000000001e-5, 1.2563000000000002e-5, 1.3044e-5, 1.3525e-5,
+ 1.4006000000000001e-5, 1.4487e-5], cum_lu = [2.374e-6, 3.677e-6, 4.959e-6,
+ 6.241e-6, 7.514e-6, 8.786e-6, 1.0058000000000001e-5, 1.1331e-5, 1.26030000
+00000001e-5, 1.3886e-5, 1.5158000000000001e-5, 1.643e-5, 1.7703e-5, 1.89850
+00000000002e-5, 2.0257000000000003e-5, 2.1530000000000002e-5, 2.28020000000
+00003e-5, 2.4085e-5, 2.5357e-5, 2.6629000000000002e-5], breakeven = 5, max_
+r_lhl = 2.2590260948510946e-16, max_r_lu = 3.608480922641363e-16)
+ (n = 32, t_lhl_init = 1.075e-5, t_lu_init = 6.783e-6, t_lhl_step = 9.70210
+5263157895e-7, t_lu_step = 4.979789473684211e-6, t_lhl_short = 1.2723e-5, t
+_lu_short = 1.6842000000000002e-5, t_lhl_long = 2.9184e-5, t_lu_long = 0.00
+010139900000000001, cum_lhl = [1.075e-5, 1.1712e-5, 1.2723e-5, 1.3756e-5, 1
+.4758000000000002e-5, 1.5719e-5, 1.6691e-5, 1.7673000000000002e-5, 1.862500
+0000000002e-5, 1.9587e-5, 2.0548e-5, 2.15e-5, 2.2462000000000003e-5, 2.3434
+000000000003e-5, 2.4386e-5, 2.5347000000000003e-5, 2.6299e-5, 2.72610000000
+00002e-5, 2.8213000000000002e-5, 2.9184e-5], cum_lu = [6.783e-6, 1.18320000
+00000001e-5, 1.6842000000000002e-5, 2.1831e-5, 2.68e-5, 3.1779e-5, 3.6758e-
+5, 4.1728000000000004e-5, 4.6717e-5, 5.1716000000000004e-5, 5.6725e-5, 6.17
+05e-5, 6.6655e-5, 7.1604e-5, 7.6573e-5, 8.152200000000001e-5, 8.6471e-5, 9.
+1431e-5, 9.643000000000001e-5, 0.00010139900000000001], breakeven = 2, max_
+r_lhl = 2.4782282582295645e-16, max_r_lu = 5.474349968268896e-16)
+ (n = 64, t_lhl_init = 4.0235000000000004e-5, t_lu_init = 2.2653e-5, t_lhl_
+step = 2.3981578947368425e-6, t_lu_step = 1.689563157894737e-5, t_lhl_short
+ = 4.5054000000000006e-5, t_lu_short = 5.6295e-5, t_lhl_long = 8.5800000000
+00001e-5, t_lu_long = 0.00034367, cum_lhl = [4.0235000000000004e-5, 4.269e-
+5, 4.5054000000000006e-5, 4.7428e-5, 4.9783e-5, 5.2147e-5, 5.4561e-5, 5.695
+6e-5, 5.9390000000000006e-5, 6.1785e-5, 6.417900000000001e-5, 6.65640000000
+0001e-5, 6.8958e-5, 7.1383e-5, 7.3797e-5, 7.6222e-5, 7.861600000000001e-5, 
+8.1001e-5, 8.3385e-5, 8.580000000000001e-5], cum_lu = [2.2653e-5, 3.9534000
+000000005e-5, 5.6295e-5, 7.3167e-5, 9.008800000000001e-5, 0.000106900000000
+00001, 0.000123621, 0.000140903, 0.00015770400000000002, 0.0001744850000000
+0002, 0.00019186700000000002, 0.00020869900000000002, 0.00022554, 0.0002424
+3200000000003, 0.00025926300000000003, 0.00027612400000000004, 0.000293086,
+ 0.00030995800000000004, 0.000326819, 0.00034367], breakeven = 3, max_r_lhl
+ = 2.8122086657290404e-16, max_r_lu = 5.578085302519524e-16)
+ (n = 128, t_lhl_init = 0.00019731700000000002, t_lu_init = 8.8445000000000
+01e-5, t_lhl_step = 8.270157894736842e-6, t_lu_step = 6.789973684210527e-5,
+ t_lhl_short = 0.00021338700000000002, t_lu_short = 0.00022400800000000001,
+ t_lhl_long = 0.00035445, t_lu_long = 0.0013785400000000001, cum_lhl = [0.0
+0019731700000000002, 0.000205362, 0.00021338700000000002, 0.000221724000000
+00002, 0.00022998900000000002, 0.000238234, 0.00024655, 0.00025469500000000
+004, 0.000263501, 0.000271426, 0.00027933, 0.000287486, 0.000295701, 0.0003
+03947, 0.00031452600000000003, 0.000322481, 0.000330486, 0.000338511, 0.000
+346496, 0.00035445], cum_lu = [8.844500000000001e-5, 0.00015655200000000001
+, 0.00022400800000000001, 0.000291473, 0.00035935000000000003, 0.000426916,
+ 0.000495423, 0.000563139, 0.000631307, 0.000698582, 0.0007663180000000001,
+ 0.0008341350000000001, 0.000902502, 0.000971631, 0.0010394080000000001, 0.
+001107535, 0.0011758320000000001, 0.001243207, 0.0013107330000000001, 0.001
+3785400000000001], breakeven = 3, max_r_lhl = 3.121387264475536e-16, max_r_
+lu = 7.043555814048783e-16)
+ (n = 256, t_lhl_init = 0.001297949, t_lu_init = 0.00044325600000000005, t_
+lhl_step = 3.640684210526317e-5, t_lu_step = 0.00036152394736842106, t_lhl_
+short = 0.001372198, t_lu_short = 0.0011726050000000002, t_lhl_long = 0.001
+9896790000000003, t_lu_long = 0.007312211000000001, cum_lhl = [0.001297949,
+ 0.0013352890000000001, 0.001372198, 0.001408556, 0.001441517, 0.001477033,
+ 0.001512599, 0.001547905, 0.001583842, 0.001621472, 0.0016590320000000002,
+ 0.001693707, 0.0017295440000000002, 0.0017667630000000002, 0.0018041130000
+000002, 0.0018413420000000002, 0.0018769790000000002, 0.0019121440000000002
+, 0.001948552, 0.0019896790000000003], cum_lu = [0.00044325600000000005, 0.
+000812103, 0.0011726050000000002, 0.001536173, 0.0018905940000000002, 0.002
+2553340000000003, 0.002609744, 0.002972831, 0.0033274520000000003, 0.003686
+1410000000004, 0.004046002, 0.004405212, 0.004767758, 0.005136585, 0.005503
+639, 0.005869842, 0.006227839000000001, 0.0065908550000000005, 0.0069497850
+00000001, 0.007312211000000001], breakeven = 4, max_r_lhl = 4.1701138857735
+404e-16, max_r_lu = 9.473804282054025e-16)
+ (n = 512, t_lhl_init = 0.007489249000000001, t_lu_init = 0.003480167, t_lh
+l_step = 0.00019703673684210522, t_lu_step = 0.0025859048421052635, t_lhl_s
+hort = 0.007987668, t_lu_short = 0.009696343000000001, t_lhl_long = 0.01123
+2947, t_lu_long = 0.052612359000000004, cum_lhl = [0.007489249000000001, 0.
+007758331, 0.007987668, 0.008200765, 0.008395649, 0.008586094, 0.0087793940
+00000001, 0.008975159, 0.00917946, 0.009380304, 0.009575017, 0.009770011, 0
+.009951319, 0.010130473000000001, 0.010311009000000001, 0.01049178600000000
+1, 0.010686018, 0.010867166000000001, 0.011056789000000001, 0.011232947], c
+um_lu = [0.003480167, 0.0065772090000000005, 0.009696343000000001, 0.012775
+052, 0.015856205, 0.018789673, 0.021265359, 0.023704595000000002, 0.0262297
+52000000002, 0.028661405, 0.031051821, 0.033483433, 0.035863789, 0.03824693
+1000000005, 0.040638609, 0.04305276, 0.045444749, 0.04782171, 0.05023007900
+0000004, 0.052612359000000004], breakeven = 3, max_r_lhl = 5.88376928889771
+4e-16, max_r_lu = 9.423693055053335e-16)
+```
+
+
+
+```julia
+println("Shifted-system settings: Julia threads = $(Threads.nthreads()), BLAS threads = 1 (restored to $(prev_blas_threads)), LHL_DEFAULT_MIN_SIZE = $(LinearSolve.LHL_DEFAULT_MIN_SIZE)")
+println()
+@printf("  n | LHL init (s) | LU init (s) | LHL/shift (s) | LU/shift (s) | k=%d LHL (s) | k=%d LU (s) | k=%d LHL (s) | k=%d LU (s) |  k* | max res LHL | max res LU\n",
+    SHORT_SHIFTS, SHORT_SHIFTS, LONG_SHIFTS, LONG_SHIFTS)
+println("----+--------------+-------------+---------------+--------------+-------------+------------+--------------+-------------+-----+-------------+-----------")
+for r in shift_results
+    be_str = r.breakeven === nothing ? ">$(LONG_SHIFTS)" : string(r.breakeven)
+    @printf("%3d | %12.3g | %11.3g | %13.3g | %12.3g | %11.3g | %10.3g | %12.3g | %11.3g | %3s | %11.2e | %10.2e\n",
+        r.n, r.t_lhl_init, r.t_lu_init, r.t_lhl_step, r.t_lu_step,
+        r.t_lhl_short, r.t_lu_short, r.t_lhl_long, r.t_lu_long,
+        be_str, r.max_r_lhl, r.max_r_lu)
+end
+```
+
+```
+Shifted-system settings: Julia threads = 28, BLAS threads = 1 (restored to 14), LHL_DEFAULT_MIN_SIZE = 32
+
+  n | LHL init (s) | LU init (s) | LHL/shift (s) | LU/shift (s) | k=3 LHL (s) | k=3 LU (s) | k=20 LHL (s) | k=20 LU (s) |  k* | max res LHL | max res LU
+----+--------------+-------------+---------------+--------------+-------------+------------+--------------+-------------+-----+-------------+-----------
+ 16 |     5.17e-06 |    2.37e-06 |       4.9e-07 |     1.28e-06 |    6.19e-06 |   4.96e-06 |     1.45e-05 |    2.66e-05 |   5 |    2.26e-16 |   3.61e-16
+ 32 |     1.08e-05 |    6.78e-06 |       9.7e-07 |     4.98e-06 |    1.27e-05 |   1.68e-05 |     2.92e-05 |    0.000101 |   2 |    2.48e-16 |   5.47e-16
+ 64 |     4.02e-05 |    2.27e-05 |       2.4e-06 |     1.69e-05 |    4.51e-05 |   5.63e-05 |     8.58e-05 |    0.000344 |   3 |    2.81e-16 |   5.58e-16
+128 |     0.000197 |    8.84e-05 |      8.27e-06 |     6.79e-05 |    0.000213 |   0.000224 |     0.000354 |     0.00138 |   3 |    3.12e-16 |   7.04e-16
+256 |       0.0013 |    0.000443 |      3.64e-05 |     0.000362 |     0.00137 |    0.00117 |      0.00199 |     0.00731 |   4 |    4.17e-16 |   9.47e-16
+512 |      0.00749 |     0.00348 |      0.000197 |      0.00259 |     0.00799 |     0.0097 |       0.0112 |      0.0526 |   3 |    5.88e-16 |   9.42e-16
+```
+
+
+
+```julia
+rep_sizes = (32, 128, 512)
+ks = 1:LONG_SHIFTS
+p_cum = plot(; xlabel = "number of shifts (k)", ylabel = "cumulative time / s (log)",
+    title = "Cumulative shifted-system solve time", yscale = :log10, legend = :topleft)
+colors = (:steelblue, :darkorange, :seagreen)
+for (col, sz) in zip(colors, rep_sizes)
+    r = only(filter(x -> x.n == sz, shift_results))
+    plot!(p_cum, ks, r.cum_lhl; color = col, lw = 2, label = "LHL n=$sz")
+    plot!(p_cum, ks, r.cum_lu; color = col, lw = 2, ls = :dash, label = "LU n=$sz")
+end
+
+ns_shift = [r.n for r in shift_results]
+init_ratio = [r.t_lhl_init / r.t_lu_init for r in shift_results]
+step_speedup = [r.t_lu_step / r.t_lhl_step for r in shift_results]
+p_ratio = plot(ns_shift, step_speedup; marker = :circle, lw = 2, color = :seagreen,
+    xscale = :log2, xticks = (ns_shift, string.(ns_shift)),
+    xlabel = "matrix size n", ylabel = "ratio",
+    title = "Init overhead vs per-shift speedup", label = "LU/LHL per shift",
+    legend = :topleft)
+plot!(p_ratio, ns_shift, init_ratio; marker = :square, lw = 2, color = :firebrick,
+    label = "LHL/LU init")
+plot(p_cum, p_ratio; layout = (1, 2), size = (960, 380))
+```
+
+![](figures/CacheReuse_8_1.png)
+
+
+
+Note on reading these ratios: `LHLFactorization()` here uses its default
+`refine = 1` and solves against a fresh `b` at every shift, so the per-shift
+column includes both the Hessenberg re-shift and the refined solve rather than
+just the raw re-shift kernel. The `k*` column reports the first shift count in
+`1:20` where the median cumulative `LHLFactorization()` time drops below
+cached `LUFactorization()`; for shift sequences shorter than `k*`, cached
+dense LU remains faster.
+
 ## Declarative Work-Precision & Cache Reuse
 
 The sections below run `SciMLBenchmarkTools.autobenchmark` with
@@ -318,12 +622,12 @@ for view in plot_views(dense_report; lanes = (:factorize, :resolve))
 end
 ```
 
-![](figures/CacheReuse_6_1.png)
-![](figures/CacheReuse_6_2.png)
-![](figures/CacheReuse_6_3.png)
-![](figures/CacheReuse_6_4.png)
-![](figures/CacheReuse_6_5.png)
-![](figures/CacheReuse_6_6.png)
+![](figures/CacheReuse_9_1.png)
+![](figures/CacheReuse_9_2.png)
+![](figures/CacheReuse_9_3.png)
+![](figures/CacheReuse_9_4.png)
+![](figures/CacheReuse_9_5.png)
+![](figures/CacheReuse_9_6.png)
 
 ```julia
 Base.Text(report_summary_markdown(dense_report))
@@ -335,37 +639,37 @@ Base.Text(report_summary_markdown(dense_report))
 
 | Algorithm | Usable points | Best error | Min time (s) | Tags |
 |:--|:--|--:|--:|:--|
-| Default | 4/4 | 9.37e-16 | 0.000516 | polyalgorithm, linearsolve, reference, dense, factorize, linear_solver |
-| LUFactorization | 4/4 | 6.25e-16 | 0.000733 | lu, linearsolve, reference, direct, dense, factorize, linear_solver |
-| QRFactorization | 4/4 | 6.14e-16 | 0.00154 | qr, linearsolve, reference, direct, dense, factorize, linear_solver |
-| LHLFactorization | 4/4 | 2.8e-16 | 0.00514 | lu, linearsolve, direct, dense, factorize, linear_solver |
-| MKLLUFactorization | 4/4 | 1.03e-15 | 0.000485 | lu, linearsolve, mkl, direct, dense, factorize, linear_solver |
-| OpenBLASLUFactorization | 4/4 | 6.25e-16 | 0.000689 | lu, linearsolve, direct, dense, factorize, linear_solver |
-| RFLUFactorization | 4/4 | 9.37e-16 | 0.000466 | lu, linearsolve, recursive_factorization, direct, dense, factorize, linear_solver |
-| ButterflyFactorization | 4/4 | 9.97e-16 | 0.000837 | lu, linearsolve, direct, dense, factorize, linear_solver |
-| FastLUFactorization | 4/4 | 6.25e-16 | 0.000715 | lu, linearsolve, direct, dense, factorize, linear_solver |
-| GenericLUFactorization | 4/4 | 1.02e-15 | 0.00145 | lu, linearsolve, direct, dense, factorize, linear_solver |
-| NormalCholeskyFactorization | 4/4 | 6.83e-16 | 0.000835 | cholesky, least_squares, linearsolve, direct, dense, factorize, linear_solver |
-| SimpleLUFactorization | 4/4 | 5.16e-16 | 0.013 | lu, linearsolve, direct, dense, factorize, linear_solver |
-| SVDFactorization | 4/4 | 2.22e-15 | 0.0204 | svd, linearsolve, direct, dense, factorize, linear_solver |
+| Default | 4/4 | 9.38e-16 | 0.00107 | polyalgorithm, linearsolve, reference, dense, factorize, linear_solver |
+| LUFactorization | 4/4 | 6.19e-16 | 0.00125 | lu, linearsolve, reference, direct, dense, factorize, linear_solver |
+| QRFactorization | 4/4 | 6.17e-16 | 0.00398 | qr, linearsolve, reference, direct, dense, factorize, linear_solver |
+| LHLFactorization | 4/4 | 2.49e-16 | 0.00621 | lu, linearsolve, direct, dense, factorize, linear_solver |
+| MKLLUFactorization | 4/4 | 1.04e-15 | 0.000969 | lu, linearsolve, mkl, direct, dense, factorize, linear_solver |
+| OpenBLASLUFactorization | 4/4 | 6.19e-16 | 0.00137 | lu, linearsolve, direct, dense, factorize, linear_solver |
+| RFLUFactorization | 4/4 | 9.38e-16 | 0.000938 | lu, linearsolve, recursive_factorization, direct, dense, factorize, linear_solver |
+| ButterflyFactorization | 4/4 | 9.82e-16 | 0.00193 | lu, linearsolve, direct, dense, factorize, linear_solver |
+| FastLUFactorization | 4/4 | 6.19e-16 | 0.00134 | lu, linearsolve, direct, dense, factorize, linear_solver |
+| GenericLUFactorization | 4/4 | 1.03e-15 | 0.00214 | lu, linearsolve, direct, dense, factorize, linear_solver |
+| NormalCholeskyFactorization | 4/4 | 6.06e-16 | 0.00154 | cholesky, least_squares, linearsolve, direct, dense, factorize, linear_solver |
+| SimpleLUFactorization | 4/4 | 5.13e-16 | 0.016 | lu, linearsolve, direct, dense, factorize, linear_solver |
+| SVDFactorization | 4/4 | 1.87e-15 | 0.0356 | svd, linearsolve, direct, dense, factorize, linear_solver |
 
 ## Lane: `:resolve` (`:relres`)
 
 | Algorithm | Usable points | Best error | Min time (s) | Tags |
 |:--|:--|--:|--:|:--|
-| Default | 4/4 | 1.17e-15 | 1.67e-05 | polyalgorithm, linearsolve, reference, dense, resolve, cache_reuse, linear_solver |
-| LUFactorization | 4/4 | 7.29e-16 | 2.09e-05 | lu, linearsolve, reference, direct, dense, resolve, cache_reuse, linear_solver |
-| QRFactorization | 4/4 | 7.07e-16 | 3.82e-05 | qr, linearsolve, reference, direct, dense, resolve, cache_reuse, linear_solver |
-| LHLFactorization | 4/4 | 3.85e-16 | 6.88e-05 | lu, linearsolve, direct, dense, resolve, cache_reuse, linear_solver |
-| MKLLUFactorization | 4/4 | 1.27e-15 | 2.3e-05 | lu, linearsolve, mkl, direct, dense, resolve, cache_reuse, linear_solver |
-| OpenBLASLUFactorization | 4/4 | 7.29e-16 | 2.09e-05 | lu, linearsolve, direct, dense, resolve, cache_reuse, linear_solver |
-| RFLUFactorization | 4/4 | 1.17e-15 | 1.65e-05 | lu, linearsolve, recursive_factorization, direct, dense, resolve, cache_reuse, linear_solver |
-| ButterflyFactorization | 4/4 | 1.15e-15 | 5.18e-05 | lu, linearsolve, direct, dense, resolve, cache_reuse, linear_solver |
-| FastLUFactorization | 4/4 | 7.29e-16 | 2.11e-05 | lu, linearsolve, direct, dense, resolve, cache_reuse, linear_solver |
-| GenericLUFactorization | 4/4 | 1.27e-15 | 2.33e-05 | lu, linearsolve, direct, dense, resolve, cache_reuse, linear_solver |
-| NormalCholeskyFactorization | 4/4 | 7.26e-16 | 7e-05 | cholesky, least_squares, linearsolve, direct, dense, resolve, cache_reuse, linear_solver |
-| SimpleLUFactorization | 4/4 | 5.4e-16 | 9.06e-05 | lu, linearsolve, direct, dense, resolve, cache_reuse, linear_solver |
-| SVDFactorization | 4/4 | 2.74e-15 | 3.1e-05 | svd, linearsolve, direct, dense, resolve, cache_reuse, linear_solver |
+| Default | 4/4 | 1.17e-15 | 2.64e-05 | polyalgorithm, linearsolve, reference, dense, resolve, cache_reuse, linear_solver |
+| LUFactorization | 4/4 | 7.26e-16 | 3.25e-05 | lu, linearsolve, reference, direct, dense, resolve, cache_reuse, linear_solver |
+| QRFactorization | 4/4 | 7.1e-16 | 0.000152 | qr, linearsolve, reference, direct, dense, resolve, cache_reuse, linear_solver |
+| LHLFactorization | 4/4 | 3.58e-16 | 0.000117 | lu, linearsolve, direct, dense, resolve, cache_reuse, linear_solver |
+| MKLLUFactorization | 4/4 | 1.27e-15 | 4.08e-05 | lu, linearsolve, mkl, direct, dense, resolve, cache_reuse, linear_solver |
+| OpenBLASLUFactorization | 4/4 | 7.26e-16 | 4.25e-05 | lu, linearsolve, direct, dense, resolve, cache_reuse, linear_solver |
+| RFLUFactorization | 4/4 | 1.17e-15 | 2.67e-05 | lu, linearsolve, recursive_factorization, direct, dense, resolve, cache_reuse, linear_solver |
+| ButterflyFactorization | 4/4 | 1.04e-15 | 7.92e-05 | lu, linearsolve, direct, dense, resolve, cache_reuse, linear_solver |
+| FastLUFactorization | 4/4 | 7.26e-16 | 3.22e-05 | lu, linearsolve, direct, dense, resolve, cache_reuse, linear_solver |
+| GenericLUFactorization | 4/4 | 1.26e-15 | 3.69e-05 | lu, linearsolve, direct, dense, resolve, cache_reuse, linear_solver |
+| NormalCholeskyFactorization | 4/4 | 6.66e-16 | 0.000121 | cholesky, least_squares, linearsolve, direct, dense, resolve, cache_reuse, linear_solver |
+| SimpleLUFactorization | 4/4 | 5.33e-16 | 0.000156 | lu, linearsolve, direct, dense, resolve, cache_reuse, linear_solver |
+| SVDFactorization | 4/4 | 2.51e-15 | 0.000113 | svd, linearsolve, direct, dense, resolve, cache_reuse, linear_solver |
 
 ## Failures and Timeouts
 
@@ -443,14 +747,14 @@ for view in plot_views(sparse_report; lanes = (:factorize, :resolve))
 end
 ```
 
-![](figures/CacheReuse_8_1.png)
-![](figures/CacheReuse_8_2.png)
-![](figures/CacheReuse_8_3.png)
-![](figures/CacheReuse_8_4.png)
-![](figures/CacheReuse_8_5.png)
-![](figures/CacheReuse_8_6.png)
-![](figures/CacheReuse_8_7.png)
-![](figures/CacheReuse_8_8.png)
+![](figures/CacheReuse_11_1.png)
+![](figures/CacheReuse_11_2.png)
+![](figures/CacheReuse_11_3.png)
+![](figures/CacheReuse_11_4.png)
+![](figures/CacheReuse_11_5.png)
+![](figures/CacheReuse_11_6.png)
+![](figures/CacheReuse_11_7.png)
+![](figures/CacheReuse_11_8.png)
 
 ```julia
 Base.Text(report_summary_markdown(sparse_report))
@@ -462,31 +766,31 @@ Base.Text(report_summary_markdown(sparse_report))
 
 | Algorithm | Usable points | Best error | Min time (s) | Tags |
 |:--|:--|--:|--:|:--|
-| Default | 4/4 | 9.76e-05 | 0.0147 | polyalgorithm, linearsolve, reference, sparse, factorize, linear_solver |
-| KLUFactorization | 4/4 | 8.55e-14 | 0.0848 | sparse_lu, linearsolve, reference, direct, sparse, factorize, linear_solver |
-| QRFactorization | 4/4 | 1.51e-13 | 0.103 | qr, linearsolve, direct, sparse, factorize, linear_solver |
-| UMFPACKFactorization | 4/4 | 5.19e-14 | 0.0449 | sparse_lu, linearsolve, reference, direct, sparse, factorize, linear_solver |
-| PureKLUFactorization | 4/4 | 7.61e-14 | 0.0688 | sparse_lu, linearsolve, pure_julia, direct, sparse, factorize, linear_solver |
-| SupernodalLUFactorization | 4/4 | 4.45e-14 | 0.0335 | sparse_lu, linearsolve, pure_julia, direct, sparse, factorize, linear_solver |
-| MKLPardisoFactorize | 4/4 | 3.12e-14 | 0.0545 | sparse_lu, pardiso, external, direct, sparse, factorize, linear_solver |
-| SparspakFactorization | 4/4 | 4.04e-14 | 0.0286 | sparse_lu, sparspak, external, direct, sparse, factorize, linear_solver |
-| SparseColumnPivotedQRFactorization | 4/4 | 1.15e-13 | 9.99 | sparse_qr, linearsolve, direct, sparse, factorize, linear_solver |
-| SupernodalLUFactorization (threaded) | 4/4 | 4.45e-14 | 0.0386 | sparse_lu, linearsolve, pure_julia, threaded, direct, sparse, factorize, linear_solver |
+| Default | 4/4 | 9.76e-05 | 0.0228 | polyalgorithm, linearsolve, reference, sparse, factorize, linear_solver |
+| KLUFactorization | 4/4 | 8.55e-14 | 0.0997 | sparse_lu, linearsolve, reference, direct, sparse, factorize, linear_solver |
+| QRFactorization | 4/4 | 1.51e-13 | 0.203 | qr, linearsolve, direct, sparse, factorize, linear_solver |
+| UMFPACKFactorization | 4/4 | 5.21e-14 | 0.0695 | sparse_lu, linearsolve, reference, direct, sparse, factorize, linear_solver |
+| PureKLUFactorization | 4/4 | 7.61e-14 | 0.0697 | sparse_lu, linearsolve, pure_julia, direct, sparse, factorize, linear_solver |
+| SupernodalLUFactorization | 4/4 | 4.43e-14 | 0.0614 | sparse_lu, linearsolve, pure_julia, direct, sparse, factorize, linear_solver |
+| MKLPardisoFactorize | 4/4 | 3.13e-14 | 0.0741 | sparse_lu, pardiso, external, direct, sparse, factorize, linear_solver |
+| SparspakFactorization | 4/4 | 4.04e-14 | 0.0516 | sparse_lu, sparspak, external, direct, sparse, factorize, linear_solver |
+| SparseColumnPivotedQRFactorization | 4/4 | 1.23e-13 | 14.5 | sparse_qr, linearsolve, direct, sparse, factorize, linear_solver |
+| SupernodalLUFactorization (threaded) | 4/4 | 4.43e-14 | 0.063 | sparse_lu, linearsolve, pure_julia, threaded, direct, sparse, factorize, linear_solver |
 
 ## Lane: `:resolve` (`:relres`)
 
 | Algorithm | Usable points | Best error | Min time (s) | Tags |
 |:--|:--|--:|--:|:--|
-| Default | 4/4 | 9.12e-05 | 0.0126 | polyalgorithm, linearsolve, reference, sparse, resolve, cache_reuse, linear_solver |
-| KLUFactorization | 4/4 | 6.5e-14 | 0.0024 | sparse_lu, linearsolve, reference, direct, sparse, resolve, cache_reuse, linear_solver |
-| QRFactorization | 4/4 | 1.14e-13 | 0.0073 | qr, linearsolve, direct, sparse, resolve, cache_reuse, linear_solver |
-| UMFPACKFactorization | 4/4 | 3.96e-14 | 0.00134 | sparse_lu, linearsolve, reference, direct, sparse, resolve, cache_reuse, linear_solver |
-| PureKLUFactorization | 4/4 | 5.81e-14 | 0.00225 | sparse_lu, linearsolve, pure_julia, direct, sparse, resolve, cache_reuse, linear_solver |
-| SupernodalLUFactorization | 4/4 | 3.37e-14 | 0.00308 | sparse_lu, linearsolve, pure_julia, direct, sparse, resolve, cache_reuse, linear_solver |
-| MKLPardisoFactorize | 4/4 | 2.38e-14 | 0.00251 | sparse_lu, pardiso, external, direct, sparse, resolve, cache_reuse, linear_solver |
-| SparspakFactorization | 4/4 | 3.08e-14 | 0.0045 | sparse_lu, sparspak, external, direct, sparse, resolve, cache_reuse, linear_solver |
-| SparseColumnPivotedQRFactorization | 4/4 | 8.66e-14 | 0.0317 | sparse_qr, linearsolve, direct, sparse, resolve, cache_reuse, linear_solver |
-| SupernodalLUFactorization (threaded) | 4/4 | 3.37e-14 | 0.00359 | sparse_lu, linearsolve, pure_julia, threaded, direct, sparse, resolve, cache_reuse, linear_solver |
+| Default | 4/4 | 9.12e-05 | 0.019 | polyalgorithm, linearsolve, reference, sparse, resolve, cache_reuse, linear_solver |
+| KLUFactorization | 4/4 | 6.5e-14 | 0.0029 | sparse_lu, linearsolve, reference, direct, sparse, resolve, cache_reuse, linear_solver |
+| QRFactorization | 4/4 | 1.14e-13 | 0.013 | qr, linearsolve, direct, sparse, resolve, cache_reuse, linear_solver |
+| UMFPACKFactorization | 4/4 | 3.95e-14 | 0.00332 | sparse_lu, linearsolve, reference, direct, sparse, resolve, cache_reuse, linear_solver |
+| PureKLUFactorization | 4/4 | 5.81e-14 | 0.00228 | sparse_lu, linearsolve, pure_julia, direct, sparse, resolve, cache_reuse, linear_solver |
+| SupernodalLUFactorization | 4/4 | 3.36e-14 | 0.00577 | sparse_lu, linearsolve, pure_julia, direct, sparse, resolve, cache_reuse, linear_solver |
+| MKLPardisoFactorize | 4/4 | 2.37e-14 | 0.0039 | sparse_lu, pardiso, external, direct, sparse, resolve, cache_reuse, linear_solver |
+| SparspakFactorization | 4/4 | 3.09e-14 | 0.00779 | sparse_lu, sparspak, external, direct, sparse, resolve, cache_reuse, linear_solver |
+| SparseColumnPivotedQRFactorization | 4/4 | 9.26e-14 | 0.0424 | sparse_qr, linearsolve, direct, sparse, resolve, cache_reuse, linear_solver |
+| SupernodalLUFactorization (threaded) | 4/4 | 3.36e-14 | 0.00456 | sparse_lu, linearsolve, pure_julia, threaded, direct, sparse, resolve, cache_reuse, linear_solver |
 
 ## Failures and Timeouts
 
@@ -561,11 +865,11 @@ Build Info:
   Official https://julialang.org release
 Platform Info:
   OS: Linux (x86_64-linux-gnu)
-  CPU: 10 × AMD Ryzen 5 9600X 6-Core Processor
+  CPU: 28 × AMD Ryzen 9 5950X 16-Core Processor
   WORD_SIZE: 64
-  LLVM: libLLVM-18.1.7 (ORCJIT, znver5)
+  LLVM: libLLVM-18.1.7 (ORCJIT, znver3)
   GC: Built with stock GC
-Threads: 10 default, 1 interactive, 10 GC (on 10 virtual cores)
+Threads: 28 default, 1 interactive, 28 GC (on 28 virtual cores)
 Environment:
   JULIA_NUM_THREADS = auto
 
