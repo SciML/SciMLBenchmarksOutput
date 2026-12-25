@@ -1,3 +1,4 @@
+
 ENV["GKSwstype"] = "100"
 
 using CUTEst
@@ -8,12 +9,8 @@ using StatsBase: countmap
 using Statistics
 using Printf
 
-include(
-    joinpath(
-        isdefined(Main, :WEAVE_ARGS) ? WEAVE_ARGS[:folder] : @__DIR__,
-        "cutest_benchmark_utils.jl"
-    )
-)
+include(joinpath(isdefined(Main, :WEAVE_ARGS) ? WEAVE_ARGS[:folder] : @__DIR__,
+    "cutest_benchmark_utils.jl"))
 
 
 println("MAX_PROBLEMS_PER_CATEGORY = ", MAX_PROBLEMS_PER_CATEGORY)
@@ -48,14 +45,23 @@ end
     unconstrained_problems "selection must not depend on CUTEst candidate order"
 
 
-# Worst case: 50 problems x 11 solvers x 30 s = 16,500 s, below the 22,500 s bound the
-# previous 5-solver / 90 s configuration had.
-unconstrained_timeout_seconds = 30.0
+unconstrained_solvers = discover_solvers(
+    WARMUP_UNCONSTRAINED_PROBLEM;
+    coverage = :recommended,
+    include_derivative_free = true,
+    include_global = true,
+    include_stochastic = true,
+    include_fixed_budget = true,
+)
+
+
+# Worst case: 30 problems x 21 solvers x 20 s = 12,600 s.
+unconstrained_timeout_seconds = 20.0
 
 unc_results = run_benchmarks(
     "unconstrained",
     unconstrained_problems,
-    UNCONSTRAINED_SOLVERS;
+    unconstrained_solvers;
     maxtime = unconstrained_timeout_seconds,
 )
 
@@ -67,15 +73,12 @@ unc_summary = summarize_results(unc_results)
 plot_solve_times(unc_results, "CUTEst unconstrained Optimization.jl solve time")
 plot_success_rates(unc_summary, "CUTEst unconstrained Optimization.jl success rate")
 plot_compile_times(unc_results, "CUTEst unconstrained Optimization.jl compile time")
-plot_performance_profile(
-    unc_results,
-    "CUTEst unconstrained Optimization.jl performance profile"
-)
-plot_work_precision(
-    unc_results, "CUTEst unconstrained Optimization.jl work-precision";
-    metric = :grad_norm
-)
+plot_performance_profile(unc_results,
+    "CUTEst unconstrained Optimization.jl performance profile")
+plot_work_precision(unc_results, "CUTEst unconstrained Optimization.jl work-precision";
+    metric = :grad_norm)
 
 
 using SciMLBenchmarks
 SciMLBenchmarks.bench_footer(WEAVE_ARGS[:folder], WEAVE_ARGS[:file])
+
