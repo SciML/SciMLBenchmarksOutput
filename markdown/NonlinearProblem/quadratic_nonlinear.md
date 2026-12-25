@@ -103,36 +103,36 @@ Base.Text(report_summary_markdown(report_n4))
 
 | Algorithm | Usable points | Best error | Min time (s) | Tags |
 |:--|:--|--:|--:|:--|
-| NewtonRaphson | 5/5 | 8.37e-12 | 1.26e-06 | newton, nonlinearsolve, nonlinear, reference |
-| NewtonRaphson Static | 5/5 | 8.37e-12 | 3.3e-07 | newton, nonlinearsolve, nonlinear, static |
-| TrustRegion | 5/5 | 8.37e-12 | 2.12e-06 | trust_region, nonlinearsolve, nonlinear, nlls, reference |
-| TrustRegion Static | 5/5 | 8.37e-12 | 5.91e-07 | trust_region, nonlinearsolve, nonlinear, nlls, static |
-| CMINPACK | 5/5 | 8.88e-16 | 2.92e-06 | trust_region, least_squares, minpack, nonlinear, nlls, external |
-| NLsolveJL (Newton) | 5/5 | 8.37e-12 | 4.47e-06 | newton, nlsolve, nonlinear, external |
-| NLsolveJL (TrustRegion) | 5/5 | 8.37e-12 | 5e-06 | trust_region, nlsolve, nonlinear, external |
-| DFSane | 5/5 | 8.88e-16 | 1.25e-06 | spectral, nonlinearsolve, nonlinear |
-| DFSane Static | 5/5 | 8.88e-16 | 3.21e-07 | spectral, nonlinearsolve, nonlinear, static |
-| LevenbergMarquardt | 5/5 | 3.24e-14 | 1.5e-05 | trust_region, least_squares, nonlinearsolve, nonlinear, nlls, reference |
-| LevenbergMarquardt Static | 5/5 | 1.73e-14 | 1.4e-05 | trust_region, least_squares, nonlinearsolve, nonlinear, nlls, static |
-| SimpleBroyden | 5/5 | 4.44e-16 | 4.81e-07 | quasi_newton, simplenonlinearsolve, nonlinear |
-| SimpleBroyden Static | 5/5 | 4.44e-16 | 8e-08 | quasi_newton, simplenonlinearsolve, nonlinear, static |
-| SimpleDFSane | 5/5 | 2.77e-12 | 3.1e-07 | spectral, simplenonlinearsolve, nonlinear |
-| SimpleDFSane Static | 5/5 | 2.77e-12 | 1.41e-07 | spectral, simplenonlinearsolve, nonlinear, static |
-| SimpleKlement | 5/5 | 8.88e-16 | 2.4e-07 | quasi_newton, simplenonlinearsolve, nonlinear |
-| SimpleKlement Static | 5/5 | 8.88e-16 | 7e-08 | quasi_newton, simplenonlinearsolve, nonlinear, static |
-| SimpleNewtonRaphson | 5/5 | 8.37e-12 | 7.52e-07 | newton, simplenonlinearsolve, nonlinear, nlls, reference |
-| SimpleNewtonRaphson Static | 5/5 | 8.37e-12 | 2.7e-07 | newton, simplenonlinearsolve, nonlinear, nlls, static |
-| SimpleTrustRegion | 5/5 | 4.44e-16 | 3.69e-06 | trust_region, simplenonlinearsolve, nonlinear, nlls |
-| SimpleTrustRegion Static | 5/5 | 4.44e-16 | 3.7e-07 | trust_region, simplenonlinearsolve, nonlinear, nlls, static |
-| KINSOL (Dense) | 5/5 | 8.42e-12 | 3.57e-06 | newton, sundials, nonlinear, external |
-| KINSOL (GMRES) | 5/5 | 5.18e-12 | 3.79e-06 | newton, krylov, sundials, nonlinear, external |
-| PseudoTransient | 4/5 | 7.75e-14 | 0.000134 | newton, pseudo_transient, nonlinearsolve, nonlinear |
-| PseudoTransient Static | 4/5 | 7.75e-14 | 7.27e-05 | newton, pseudo_transient, nonlinearsolve, nonlinear, static |
-| SimpleHalley | 5/5 | 4.44e-16 | 3.09e-06 | higher_order, simplenonlinearsolve, nonlinear |
-| SimpleHalley Static | 5/5 | 4.44e-16 | 4e-07 | higher_order, simplenonlinearsolve, nonlinear, static |
-| SimpleLimitedMemoryBroyden | 5/5 | 4.44e-16 | 4.91e-07 | quasi_newton, simplenonlinearsolve, nonlinear |
+| NewtonRaphson | 5/5 | 8.37e-12 | 1.64e-06 | newton, nonlinearsolve, nonlinear, reference |
+| NewtonRaphson Static | 5/5 | 8.37e-12 | 5.24e-07 | newton, nonlinearsolve, nonlinear, static |
+| TrustRegion | 5/5 | 8.37e-12 | 2.28e-06 | trust_region, nonlinearsolve, nonlinear, nlls, reference |
+| TrustRegion Static | 5/5 | 8.37e-12 | 8.21e-07 | trust_region, nonlinearsolve, nonlinear, nlls, static |
+| CMINPACK | 5/5 | 8.88e-16 | 4.09e-06 | trust_region, least_squares, minpack, nonlinear, nlls, external |
+| NLsolveJL (Newton) | 5/5 | 8.37e-12 | 5.06e-06 | newton, nlsolve, nonlinear, external |
+| NLsolveJL (TrustRegion) | 5/5 | 8.37e-12 | 5.77e-06 | trust_region, nlsolve, nonlinear, external |
+| DFSane | 5/5 | 8.88e-16 | 1.46e-06 | spectral, nonlinearsolve, nonlinear |
+| DFSane Static | 5/5 | 8.88e-16 | 4.44e-07 | spectral, nonlinearsolve, nonlinear, static |
+| LevenbergMarquardt | 5/5 | 3.24e-14 | 1.67e-05 | trust_region, least_squares, nonlinearsolve, nonlinear, nlls, reference |
+| LevenbergMarquardt Static | 5/5 | 1.73e-14 | 1.47e-05 | trust_region, least_squares, nonlinearsolve, nonlinear, nlls, static |
+| SimpleBroyden | 5/5 | 4.44e-16 | 6.54e-07 | quasi_newton, simplenonlinearsolve, nonlinear |
+| SimpleBroyden Static | 5/5 | 4.44e-16 | 1.29e-07 | quasi_newton, simplenonlinearsolve, nonlinear, static |
+| SimpleDFSane | 5/5 | 2.77e-12 | 3.69e-07 | spectral, simplenonlinearsolve, nonlinear |
+| SimpleDFSane Static | 5/5 | 2.77e-12 | 2.13e-07 | spectral, simplenonlinearsolve, nonlinear, static |
+| SimpleKlement | 5/5 | 8.88e-16 | 3.6e-07 | quasi_newton, simplenonlinearsolve, nonlinear |
+| SimpleKlement Static | 5/5 | 8.88e-16 | 1.24e-07 | quasi_newton, simplenonlinearsolve, nonlinear, static |
+| SimpleNewtonRaphson | 5/5 | 8.37e-12 | 8.65e-07 | newton, simplenonlinearsolve, nonlinear, nlls, reference |
+| SimpleNewtonRaphson Static | 5/5 | 8.37e-12 | 4e-07 | newton, simplenonlinearsolve, nonlinear, nlls, static |
+| SimpleTrustRegion | 5/5 | 4.44e-16 | 4.24e-06 | trust_region, simplenonlinearsolve, nonlinear, nlls |
+| SimpleTrustRegion Static | 5/5 | 4.44e-16 | 5.7e-07 | trust_region, simplenonlinearsolve, nonlinear, nlls, static |
+| KINSOL (Dense) | 5/5 | 8.42e-12 | 4.88e-06 | newton, sundials, nonlinear, external |
+| KINSOL (GMRES) | 5/5 | 5.18e-12 | 6.15e-06 | newton, krylov, sundials, nonlinear, external |
+| PseudoTransient | 4/5 | 7.75e-14 | 0.000138 | newton, pseudo_transient, nonlinearsolve, nonlinear |
+| PseudoTransient Static | 4/5 | 7.75e-14 | 5.52e-05 | newton, pseudo_transient, nonlinearsolve, nonlinear, static |
+| SimpleHalley | 5/5 | 4.44e-16 | 3.48e-06 | higher_order, simplenonlinearsolve, nonlinear |
+| SimpleHalley Static | 5/5 | 4.44e-16 | 4.58e-07 | higher_order, simplenonlinearsolve, nonlinear, static |
+| SimpleLimitedMemoryBroyden | 5/5 | 4.44e-16 | 7.25e-07 | quasi_newton, simplenonlinearsolve, nonlinear |
 | SimpleLimitedMemoryBroyden Static | 0/5 | — | — | quasi_newton, simplenonlinearsolve, nonlinear, static |
-| SpeedMappingJL | 5/5 | 4.44e-16 | 2.96e-06 | fixed_point, speedmapping, nonlinear, external |
+| SpeedMappingJL | 5/5 | 4.44e-16 | 4.39e-06 | fixed_point, speedmapping, nonlinear, external |
 
 ## Failures and Timeouts
 
@@ -201,17 +201,17 @@ Base.Text(report_summary_markdown(report_sa12))
 
 | Algorithm | Usable points | Best error | Min time (s) | Tags |
 |:--|:--|--:|--:|:--|
-| NewtonRaphson | 5/5 | 9.25e-12 | 2.79e-06 | newton, nonlinearsolve, nonlinear, reference |
-| TrustRegion | 5/5 | 9.25e-12 | 3.71e-06 | trust_region, nonlinearsolve, nonlinear, nlls, reference |
-| DFSane | 5/5 | 8.88e-16 | 7.81e-07 | spectral, nonlinearsolve, nonlinear |
-| LevenbergMarquardt | 5/5 | 5.13e-14 | 3.29e-05 | trust_region, least_squares, nonlinearsolve, nonlinear, nlls, reference |
-| SimpleBroyden | 5/5 | 4.44e-16 | 2.7e-07 | quasi_newton, simplenonlinearsolve, nonlinear |
-| SimpleDFSane | 5/5 | 2.66e-12 | 2.7e-07 | spectral, simplenonlinearsolve, nonlinear |
-| SimpleKlement | 5/5 | 1.33e-15 | 1.1e-07 | quasi_newton, simplenonlinearsolve, nonlinear |
-| SimpleNewtonRaphson | 5/5 | 9.25e-12 | 2.29e-06 | newton, simplenonlinearsolve, nonlinear, nlls, reference |
-| SimpleTrustRegion | 5/5 | 4.44e-16 | 3.89e-06 | trust_region, simplenonlinearsolve, nonlinear, nlls |
-| PseudoTransient | 3/5 | 1.55e-15 | 0.000329 | newton, pseudo_transient, nonlinearsolve, nonlinear |
-| SimpleHalley | 5/5 | 4.44e-16 | 2.53e-06 | higher_order, simplenonlinearsolve, nonlinear |
+| NewtonRaphson | 5/5 | 9.25e-12 | 3.31e-06 | newton, nonlinearsolve, nonlinear, reference |
+| TrustRegion | 5/5 | 9.25e-12 | 5.29e-06 | trust_region, nonlinearsolve, nonlinear, nlls, reference |
+| DFSane | 5/5 | 8.88e-16 | 6.94e-07 | spectral, nonlinearsolve, nonlinear |
+| LevenbergMarquardt | 5/5 | 3.93e-14 | 4e-05 | trust_region, least_squares, nonlinearsolve, nonlinear, nlls, reference |
+| SimpleBroyden | 5/5 | 4.44e-16 | 3.88e-07 | quasi_newton, simplenonlinearsolve, nonlinear |
+| SimpleDFSane | 5/5 | 2.66e-12 | 2.47e-07 | spectral, simplenonlinearsolve, nonlinear |
+| SimpleKlement | 5/5 | 1.33e-15 | 1.87e-07 | quasi_newton, simplenonlinearsolve, nonlinear |
+| SimpleNewtonRaphson | 5/5 | 9.25e-12 | 3.19e-06 | newton, simplenonlinearsolve, nonlinear, nlls, reference |
+| SimpleTrustRegion | 5/5 | 4.44e-16 | 4.21e-06 | trust_region, simplenonlinearsolve, nonlinear, nlls |
+| PseudoTransient | 3/5 | 1.55e-15 | 0.000381 | newton, pseudo_transient, nonlinearsolve, nonlinear |
+| SimpleHalley | 5/5 | 4.44e-16 | 2.81e-06 | higher_order, simplenonlinearsolve, nonlinear |
 | SimpleLimitedMemoryBroyden | 0/5 | — | — | quasi_newton, simplenonlinearsolve, nonlinear |
 
 ## Failures and Timeouts
@@ -278,24 +278,24 @@ Base.Text(report_summary_markdown(report_reg128))
 
 | Algorithm | Usable points | Best error | Min time (s) | Tags |
 |:--|:--|--:|--:|:--|
-| NewtonRaphson | 5/5 | 2.72e-12 | 8.88e-05 | newton, nonlinearsolve, nonlinear, reference |
-| TrustRegion | 5/5 | 2.72e-12 | 0.00105 | trust_region, nonlinearsolve, nonlinear, nlls, reference |
-| CMINPACK | 4/5 | 4.22e-13 | 0.000855 | trust_region, least_squares, minpack, nonlinear, nlls, external |
-| NLsolveJL (Newton) | 5/5 | 4.44e-16 | 0.000209 | newton, nlsolve, nonlinear, external |
-| NLsolveJL (TrustRegion) | 5/5 | 4.44e-16 | 0.000188 | trust_region, nlsolve, nonlinear, external |
-| DFSane | 5/5 | 8.88e-16 | 4.15e-06 | spectral, nonlinearsolve, nonlinear |
-| LevenbergMarquardt | 5/5 | 8.44e-13 | 0.00145 | trust_region, least_squares, nonlinearsolve, nonlinear, nlls, reference |
-| SimpleBroyden | 5/5 | 1.33e-15 | 3.5e-05 | quasi_newton, simplenonlinearsolve, nonlinear |
-| SimpleDFSane | 5/5 | 2.62e-12 | 1.64e-06 | spectral, simplenonlinearsolve, nonlinear |
-| SimpleKlement | 5/5 | 1.33e-15 | 2.41e-06 | quasi_newton, simplenonlinearsolve, nonlinear |
-| SimpleNewtonRaphson | 5/5 | 4.44e-16 | 8.38e-05 | newton, simplenonlinearsolve, nonlinear, nlls, reference |
-| SimpleTrustRegion | 5/5 | 4.44e-16 | 0.016 | trust_region, simplenonlinearsolve, nonlinear, nlls |
-| KINSOL (Dense) | 5/5 | 4.44e-16 | 0.000162 | newton, sundials, nonlinear, external |
-| KINSOL (GMRES) | 5/5 | 4.79e-12 | 8.78e-06 | newton, krylov, sundials, nonlinear, external |
-| PseudoTransient | 4/5 | 1.11e-14 | 0.0165 | newton, pseudo_transient, nonlinearsolve, nonlinear |
-| SimpleHalley | 5/5 | 4.44e-16 | 0.000265 | higher_order, simplenonlinearsolve, nonlinear |
-| SimpleLimitedMemoryBroyden | 5/5 | 3.75e-12 | 1.07e-05 | quasi_newton, simplenonlinearsolve, nonlinear |
-| SpeedMappingJL | 5/5 | 4.44e-16 | 4.85e-06 | fixed_point, speedmapping, nonlinear, external |
+| NewtonRaphson | 5/5 | 2.72e-12 | 0.000151 | newton, nonlinearsolve, nonlinear, reference |
+| TrustRegion | 5/5 | 2.72e-12 | 0.00127 | trust_region, nonlinearsolve, nonlinear, nlls, reference |
+| CMINPACK | 4/5 | 4.22e-13 | 0.000997 | trust_region, least_squares, minpack, nonlinear, nlls, external |
+| NLsolveJL (Newton) | 5/5 | 4.44e-16 | 0.000197 | newton, nlsolve, nonlinear, external |
+| NLsolveJL (TrustRegion) | 5/5 | 4.44e-16 | 0.000178 | trust_region, nlsolve, nonlinear, external |
+| DFSane | 5/5 | 8.88e-16 | 3.87e-06 | spectral, nonlinearsolve, nonlinear |
+| LevenbergMarquardt | 5/5 | 8.44e-13 | 0.00253 | trust_region, least_squares, nonlinearsolve, nonlinear, nlls, reference |
+| SimpleBroyden | 5/5 | 1.33e-15 | 6.94e-05 | quasi_newton, simplenonlinearsolve, nonlinear |
+| SimpleDFSane | 5/5 | 2.62e-12 | 1.79e-06 | spectral, simplenonlinearsolve, nonlinear |
+| SimpleKlement | 5/5 | 1.33e-15 | 3.31e-06 | quasi_newton, simplenonlinearsolve, nonlinear |
+| SimpleNewtonRaphson | 5/5 | 4.44e-16 | 0.000137 | newton, simplenonlinearsolve, nonlinear, nlls, reference |
+| SimpleTrustRegion | 5/5 | 4.44e-16 | 0.032 | trust_region, simplenonlinearsolve, nonlinear, nlls |
+| KINSOL (Dense) | 5/5 | 4.44e-16 | 0.000226 | newton, sundials, nonlinear, external |
+| KINSOL (GMRES) | 5/5 | 4.79e-12 | 1.11e-05 | newton, krylov, sundials, nonlinear, external |
+| PseudoTransient | 4/5 | 1.11e-14 | 0.0287 | newton, pseudo_transient, nonlinearsolve, nonlinear |
+| SimpleHalley | 5/5 | 4.44e-16 | 0.000288 | higher_order, simplenonlinearsolve, nonlinear |
+| SimpleLimitedMemoryBroyden | 5/5 | 3.75e-12 | 1.24e-05 | quasi_newton, simplenonlinearsolve, nonlinear |
+| SpeedMappingJL | 5/5 | 4.44e-16 | 5.29e-06 | fixed_point, speedmapping, nonlinear, external |
 
 ## Failures and Timeouts
 
@@ -341,9 +341,9 @@ Build Info:
   Official https://julialang.org release
 Platform Info:
   OS: Linux (x86_64-linux-gnu)
-  CPU: 10 × AMD Ryzen 5 9600X 6-Core Processor
+  CPU: 10 × 12th Gen Intel(R) Core(TM) i5-12600
   WORD_SIZE: 64
-  LLVM: libLLVM-18.1.7 (ORCJIT, znver5)
+  LLVM: libLLVM-18.1.7 (ORCJIT, alderlake)
   GC: Built with stock GC
 Threads: 10 default, 1 interactive, 10 GC (on 10 virtual cores)
 Environment:
@@ -372,7 +372,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [2774e3e8] NLsolve v5.0.2
 ⌃ [b7050fa9] NonlinearProblemLibrary v0.1.8
 ⌃ [8913a72c] NonlinearSolve v4.33.0
-  [be0214bd] NonlinearSolveBase v2.59.0
+⌃ [be0214bd] NonlinearSolveBase v2.59.0
   [5959db7a] NonlinearSolveFirstOrder v2.11.3
 ⌅ [ace2c81b] PETSc v0.4.14
   [91a5bcdd] Plots v1.41.11
@@ -380,7 +380,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [08abe8d2] PrettyTables v3.5.1
   [f2c3362d] RecursiveFactorization v0.2.30
 ⌃ [0bca4576] SciMLBase v3.61.1
-  [b3e5b1b7] SciMLBenchmarkTools v1.0.0 `https://github.com/SciML/SciMLBenchmarkTools.jl#41c45c7`
+  [b3e5b1b7] SciMLBenchmarkTools v1.1.0
 ⌃ [31c91b34] SciMLBenchmarks v0.2.2
 ⌃ [a6db7da4] SciMLLogging v2.1.0
   [efcf1570] Setfield v1.2.0
@@ -424,13 +424,13 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [6e4b80f9] BenchmarkTools v1.8.0
   [e2ed5e7c] Bijections v0.2.2
   [62783981] BitTwiddlingConvenienceFunctions v0.1.6
-  [70df07ce] BracketingNonlinearSolve v1.16.0
+⌃ [70df07ce] BracketingNonlinearSolve v1.16.0
 ⌅ [fa961155] CEnum v0.5.0
   [2a0fbf3d] CPUSummary v0.2.7
   [96374032] CRlibm v1.2.0
   [159f3aea] Cairo v1.1.1
   [13f3f980] CairoMakie v0.15.17
-  [d360d2e6] ChainRulesCore v1.27.0
+⌃ [d360d2e6] ChainRulesCore v1.27.0
   [fb6a15b2] CloseOpenIntervals v0.1.13
   [6b39b394] CodecZstd v0.8.7
   [a2cac450] ColorBrewer v0.4.2
@@ -574,7 +574,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [f09324ee] Netpbm v1.1.1
 ⌃ [b7050fa9] NonlinearProblemLibrary v0.1.8
 ⌃ [8913a72c] NonlinearSolve v4.33.0
-  [be0214bd] NonlinearSolveBase v2.59.0
+⌃ [be0214bd] NonlinearSolveBase v2.59.0
   [5959db7a] NonlinearSolveFirstOrder v2.11.3
 ⌃ [9a2c21bd] NonlinearSolveQuasiNewton v1.16.1
 ⌃ [26075421] NonlinearSolveSpectralMethods v1.9.0
@@ -631,7 +631,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [94e857df] SIMDTypes v0.1.0
   [476501e8] SLEEFPirates v0.6.46
 ⌃ [0bca4576] SciMLBase v3.61.1
-  [b3e5b1b7] SciMLBenchmarkTools v1.0.0 `https://github.com/SciML/SciMLBenchmarkTools.jl#41c45c7`
+  [b3e5b1b7] SciMLBenchmarkTools v1.1.0
 ⌃ [31c91b34] SciMLBenchmarks v0.2.2
 ⌃ [19f34311] SciMLJacobianOperators v0.1.20
 ⌃ [a6db7da4] SciMLLogging v2.1.0
@@ -723,7 +723,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [59f7168a] Giflib_jll v6.1.3+0
 ⌃ [7746bdde] Glib_jll v2.90.2+0
   [3b182d85] Graphite2_jll v1.3.16+0
-  [0234f1f7] HDF5_jll v2.3.0+0
+⌃ [0234f1f7] HDF5_jll v2.3.0+0
 ⌅ [5bee2580] HYPRE64_jll v3.1.0+3
 ⌅ [0a602bbd] HYPRE_jll v3.1.2+0
   [2e76f6c2] HarfBuzz_jll v100.15002.0+0
