@@ -224,28 +224,28 @@ end
 successfully factorized Bai/bfwa62 (8/8 backends)
 successfully factorized Bai/bfwb62 (8/8 backends)
 successfully factorized Bai/olm100 (8/8 backends)
-Bai/tols90: Sparspak solve rejected (retcode Default, relative residual NaN
+Bai/tols90: Sparspak solve rejected (retcode Success, relative residual NaN
  vs dense 3.354213404750415e-15) — excluded.
 successfully factorized Bai/tols90 (7/8 backends)
 successfully factorized Bai/tub100 (8/8 backends)
 DIMACS10/chesapeake skipped: singular (rank 37 < 39).
 successfully factorized FIDAP/ex5 (8/8 backends)
 successfully factorized Grund/b1_ss (8/8 backends)
-Grund/d_dyn: Sparspak solve rejected (retcode Default, relative residual Na
+Grund/d_dyn: Sparspak solve rejected (retcode Success, relative residual Na
 N vs dense 1.992469175354944e-12) — excluded.
 successfully factorized Grund/d_dyn (7/8 backends)
-Grund/d_dyn1: Sparspak solve rejected (retcode Default, relative residual N
+Grund/d_dyn1: Sparspak solve rejected (retcode Success, relative residual N
 aN vs dense 4.3442710562670174e-12) — excluded.
 successfully factorized Grund/d_dyn1 (7/8 backends)
-Grund/d_ss: Pardiso solve rejected (retcode Default, relative residual 0.04
+Grund/d_ss: Pardiso solve rejected (retcode Success, relative residual 0.04
 380929904610861 vs dense 5.842899270934634e-11) — excluded.
-Grund/d_ss: Sparspak solve rejected (retcode Default, relative residual NaN
+Grund/d_ss: Sparspak solve rejected (retcode Success, relative residual NaN
  vs dense 5.842899270934634e-11) — excluded.
 successfully factorized Grund/d_ss (6/8 backends)
-HB/ash85: Sparspak solve rejected (retcode Default, relative residual NaN v
+HB/ash85: Sparspak solve rejected (retcode Success, relative residual NaN v
 s dense 2.354658093014449e-15) — excluded.
 successfully factorized HB/ash85 (7/8 backends)
-HB/bcspwr01: Sparspak solve rejected (retcode Default, relative residual Na
+HB/bcspwr01: Sparspak solve rejected (retcode Success, relative residual Na
 N vs dense 6.512465828630705e-16) — excluded.
 successfully factorized HB/bcspwr01 (7/8 backends)
 HB/bcspwr02 skipped: singular (rank 48 < 49).
@@ -253,30 +253,30 @@ successfully factorized HB/bcsstk01 (8/8 backends)
 successfully factorized HB/bcsstk02 (8/8 backends)
 HB/bcsstm01 skipped: singular (rank 24 < 48).
 successfully factorized HB/bcsstm02 (8/8 backends)
-HB/can_24: Sparspak solve rejected (retcode Default, relative residual NaN 
+HB/can_24: Sparspak solve rejected (retcode Success, relative residual NaN 
 vs dense 2.8523835607758195e-16) — excluded.
 successfully factorized HB/can_24 (7/8 backends)
 HB/can_61 skipped: singular (rank 49 < 61).
-HB/can_62: Sparspak solve rejected (retcode Default, relative residual NaN 
+HB/can_62: Sparspak solve rejected (retcode Success, relative residual NaN 
 vs dense 1.1107792111024262e-15) — excluded.
 successfully factorized HB/can_62 (7/8 backends)
 successfully factorized HB/can_73 (8/8 backends)
-HB/can_96: Sparspak solve rejected (retcode Default, relative residual NaN 
+HB/can_96: Sparspak solve rejected (retcode Success, relative residual NaN 
 vs dense 3.5903415980779663e-16) — excluded.
 successfully factorized HB/can_96 (7/8 backends)
 HB/curtis54 skipped: singular (rank 50 < 54).
-HB/dwt_59: Sparspak solve rejected (retcode Default, relative residual NaN 
+HB/dwt_59: Sparspak solve rejected (retcode Success, relative residual NaN 
 vs dense 2.260271652216663e-16) — excluded.
 successfully factorized HB/dwt_59 (7/8 backends)
-HB/dwt_66: Sparspak solve rejected (retcode Default, relative residual NaN 
+HB/dwt_66: Sparspak solve rejected (retcode Success, relative residual NaN 
 vs dense 3.9513695387232117e-16) — excluded.
 successfully factorized HB/dwt_66 (7/8 backends)
 HB/dwt_72 skipped: singular (rank 70 < 72).
-HB/dwt_87: Sparspak solve rejected (retcode Default, relative residual NaN 
+HB/dwt_87: Sparspak solve rejected (retcode Success, relative residual NaN 
 vs dense 1.1815525787894428e-15) — excluded.
 successfully factorized HB/dwt_87 (7/8 backends)
 successfully factorized HB/ibm32 (8/8 backends)
-HB/impcol_b: Sparspak solve rejected (retcode Default, relative residual Na
+HB/impcol_b: Sparspak solve rejected (retcode Success, relative residual Na
 N vs dense 9.005507892684513e-14) — excluded.
 successfully factorized HB/impcol_b (7/8 backends)
 HB/jgl009 skipped: singular (rank 5 < 9).
@@ -289,34 +289,34 @@ HB/steam3: SupernodalLU solve rejected (retcode APosterioriSafetyFailure, r
 elative residual 0.11561381364840781 vs dense 4.053507023857863e-15) — excl
 uded.
 successfully factorized HB/steam3 (7/8 backends)
-HB/west0067: Sparspak solve rejected (retcode Default, relative residual Na
+HB/west0067: Sparspak solve rejected (retcode Success, relative residual Na
 N vs dense 7.682533815315153e-16) — excluded.
 successfully factorized HB/west0067 (7/8 backends)
 HB/will57 skipped: singular (rank 50 < 57).
-Hamrle/Hamrle1: Sparspak solve rejected (retcode Default, relative residual
+Hamrle/Hamrle1: Sparspak solve rejected (retcode Success, relative residual
  NaN vs dense 5.741246999943636e-15) — excluded.
 successfully factorized Hamrle/Hamrle1 (7/8 backends)
 successfully factorized JGD_CAG/CAG_mat72 (8/8 backends)
 JGD_Margulies/cat_ears_2_1 skipped: singular (rank 74 < 85).
 successfully factorized JGD_Trefethen/Trefethen_20 (8/8 backends)
 successfully factorized JGD_Trefethen/Trefethen_20b (8/8 backends)
-Morandini/rotor1: Sparspak solve rejected (retcode Default, relative residu
+Morandini/rotor1: Sparspak solve rejected (retcode Success, relative residu
 al NaN vs dense 5.393545364499661e-9) — excluded.
 successfully factorized Morandini/rotor1 (7/8 backends)
 successfully factorized Mycielski/mycielskian2 (8/8 backends)
-Mycielski/mycielskian3: Sparspak solve rejected (retcode Default, relative 
+Mycielski/mycielskian3: Sparspak solve rejected (retcode Success, relative 
 residual NaN vs dense 0.0) — excluded.
 successfully factorized Mycielski/mycielskian3 (7/8 backends)
-Mycielski/mycielskian4: Sparspak solve rejected (retcode Default, relative 
+Mycielski/mycielskian4: Sparspak solve rejected (retcode Success, relative 
 residual NaN vs dense 0.0) — excluded.
 successfully factorized Mycielski/mycielskian4 (7/8 backends)
-Mycielski/mycielskian5: Sparspak solve rejected (retcode Default, relative 
+Mycielski/mycielskian5: Sparspak solve rejected (retcode Success, relative 
 residual NaN vs dense 6.429061834013136e-17) — excluded.
 successfully factorized Mycielski/mycielskian5 (7/8 backends)
-Mycielski/mycielskian6: Sparspak solve rejected (retcode Default, relative 
+Mycielski/mycielskian6: Sparspak solve rejected (retcode Success, relative 
 residual NaN vs dense 2.9343303266458647e-16) — excluded.
 successfully factorized Mycielski/mycielskian6 (7/8 backends)
-Mycielski/mycielskian7: Sparspak solve rejected (retcode Default, relative 
+Mycielski/mycielskian7: Sparspak solve rejected (retcode Success, relative 
 residual NaN vs dense 6.240489419576648e-16) — excluded.
 successfully factorized Mycielski/mycielskian7 (7/8 backends)
 Newman/dolphins skipped: singular (rank 60 < 62).
@@ -330,7 +330,7 @@ Pajek/GD02_a skipped: singular (rank 18 < 23).
 Pajek/GD02_b skipped: singular (rank 77 < 80).
 Pajek/GD95_a skipped: singular (rank 31 < 36).
 Pajek/GD95_b skipped: singular (rank 34 < 73).
-Pajek/GD95_c: Sparspak solve rejected (retcode Default, relative residual N
+Pajek/GD95_c: Sparspak solve rejected (retcode Success, relative residual N
 aN vs dense 2.988646323181063e-16) — excluded.
 successfully factorized Pajek/GD95_c (7/8 backends)
 Pajek/GD96_c skipped: singular (rank 63 < 65).
@@ -344,7 +344,7 @@ Pajek/Ragusa18 skipped: singular (rank 15 < 23).
 Pajek/Sandi_authors skipped: singular (rank 72 < 86).
 successfully factorized Pajek/Stranke94 (8/8 backends)
 Pajek/Tina_AskCal skipped: singular (rank 9 < 11).
-Pajek/Tina_AskCog: Sparspak solve rejected (retcode Default, relative resid
+Pajek/Tina_AskCog: Sparspak solve rejected (retcode Success, relative resid
 ual NaN vs dense 0.0) — excluded.
 successfully factorized Pajek/Tina_AskCog (7/8 backends)
 Pajek/Tina_DisCal skipped: singular (rank 10 < 11).
@@ -523,14 +523,14 @@ Package Information:
 Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/LinearSolve/Project.toml`
   [6e4b80f9] BenchmarkTools v1.8.0
   [29a986be] FastLapackInterface v2.1.1
-⌃ [7ed4a6bd] LinearSolve v5.22.0
+⌃ [7ed4a6bd] LinearSolve v5.26.0
   [b51810bb] MatrixDepot v1.1.3
   [46dd5b70] Pardiso v1.1.2
   [91a5bcdd] Plots v1.41.11
   [b7e1f0a2] PureUMFPACK v1.2.1
   [f2c3362d] RecursiveFactorization v0.2.30
 ⌃ [0bca4576] SciMLBase v3.63.0
-  [b3e5b1b7] SciMLBenchmarkTools v1.0.0 `https://github.com/SciML/SciMLBenchmarkTools.jl#d6de373`
+  [b3e5b1b7] SciMLBenchmarkTools v1.0.0 `https://github.com/SciML/SciMLBenchmarkTools.jl#41c45c7`
   [31c91b34] SciMLBenchmarks v0.2.3
   [e56a9233] Sparspak v0.3.15
   [10745b16] Statistics v1.11.5
@@ -571,7 +571,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [f70d9fcc] CommonWorldInvalidations v1.2.3
   [34da2185] Compat v4.18.1
   [a33af91c] CompositionsBase v0.1.2
-  [2569d6c7] ConcreteStructs v0.2.9
+⌃ [2569d6c7] ConcreteStructs v0.2.9
   [187b0558] ConstructionBase v1.6.1
   [d38c429a] Contour v0.6.3
   [adafc99b] CpuId v0.3.3
@@ -609,13 +609,13 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [1019f520] JLFzf v0.1.11
   [692b3bcd] JLLWrappers v1.8.0
 ⌅ [682c06a0] JSON v0.21.4
-  [ba0b0d4f] Krylov v0.10.13
+⌃ [ba0b0d4f] Krylov v0.10.13
 ⌃ [2faa5264] LHLFactorization v2.5.0
   [b964fa9f] LaTeXStrings v1.4.1
 ⌅ [23fbe1c1] Latexify v0.16.18
   [10f19ff3] LayoutPointers v0.1.17
   [21706172] LazyJLLWrappers v1.2.7
-⌃ [7ed4a6bd] LinearSolve v5.22.0
+⌃ [7ed4a6bd] LinearSolve v5.26.0
   [2ab3a3ac] LogExpFunctions v1.0.6
   [e6f89c97] LoggingExtras v1.3.0
   [bdcacae8] LoopVectorization v0.12.178
@@ -647,7 +647,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [b7e1f0a2] PureUMFPACK v1.2.1
   [3cdcf5f2] RecipesBase v1.4.0
   [01d81517] RecipesPipeline v0.6.12
-  [731186ca] RecursiveArrayTools v4.7.0
+⌃ [731186ca] RecursiveArrayTools v4.7.0
   [f2c3362d] RecursiveFactorization v0.2.30
   [189a3867] Reexport v1.2.2
   [05181044] RelocatableFolders v1.0.1
@@ -656,7 +656,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [94e857df] SIMDTypes v0.1.0
   [476501e8] SLEEFPirates v0.6.46
 ⌃ [0bca4576] SciMLBase v3.63.0
-  [b3e5b1b7] SciMLBenchmarkTools v1.0.0 `https://github.com/SciML/SciMLBenchmarkTools.jl#d6de373`
+  [b3e5b1b7] SciMLBenchmarkTools v1.0.0 `https://github.com/SciML/SciMLBenchmarkTools.jl#41c45c7`
   [31c91b34] SciMLBenchmarks v0.2.3
   [a6db7da4] SciMLLogging v2.1.1
 ⌃ [c0aeaf25] SciMLOperators v1.30.7
@@ -671,7 +671,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [bd59d7e1] SparseBandedMatrices v1.4.2
   [a57abbd0] SparseColumnPivotedQR v2.2.1
   [e56a9233] Sparspak v0.3.15
-⌅ [d9f839d0] SpecializedDeepcopy v0.2.2
+⌃ [d9f839d0] SpecializedDeepcopy v0.2.2
   [aedffcd0] Static v1.4.7
   [0d7ed370] StaticArrayInterface v1.10.0
   [90137ffa] StaticArrays v1.9.26
@@ -684,7 +684,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [892a3eda] StringManipulation v0.6.1
   [09ab397b] StructArrays v0.7.5
   [ec057cc2] StructUtils v2.12.1
-  [2efcf032] SymbolicIndexingInterface v0.3.58
+⌃ [2efcf032] SymbolicIndexingInterface v0.3.58
   [3783bdb8] TableTraits v1.0.1
   [bd369af6] Tables v1.14.0
   [62fd8b95] TensorCore v0.1.1
@@ -713,7 +713,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [61579ee1] Ghostscript_jll v10.8.0+0
   [7746bdde] Glib_jll v2.90.3+0
   [3b182d85] Graphite2_jll v1.3.16+0
-  [0234f1f7] HDF5_jll v2.3.0+0
+⌃ [0234f1f7] HDF5_jll v2.3.0+0
   [2e76f6c2] HarfBuzz_jll v100.15002.0+0
   [e33a78d0] Hwloc_jll v2.16.0+0
   [1d5cc7b8] IntelOpenMP_jll v2025.2.0+0
