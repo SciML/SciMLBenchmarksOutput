@@ -150,62 +150,62 @@ Base.Text(report_summary_markdown(report; error_floor = 1e-9))
 
 | Algorithm | Usable points | Best error | Min time (s) | Tags |
 |:--|:--|--:|--:|:--|
-| DP5 | 4/4 | 0.00015 | 0.000405 | order_5, adaptive, explicit, ordinarydiffeq, explicit_rk, nonstiff |
-| Tsit5 | 4/4 | 3.52e-05 | 0.000422 | order_5, adaptive, explicit, ordinarydiffeq, explicit_rk, nonstiff, recommended, reference |
-| Vern7 | 4/4 | 1.38e-06 | 0.000615 | order_7, adaptive, explicit, ordinarydiffeq, explicit_rk, nonstiff, recommended, reference |
-| Vern9 | 4/4 | 5.96e-06 | 0.000714 | order_9, adaptive, explicit, ordinarydiffeq, explicit_rk, nonstiff |
-| ddeabm | 4/4 | 9.24e-05 | 0.000707 | order_12, adaptive, adams, multistep, odeinterface, nonstiff, external, accepted_steps_unavailable |
-| dop853 | 4/4 | 2.4e-05 | 0.000688 | order_8, adaptive, explicit_rk, odeinterface, nonstiff, external |
-| dopri5 | 4/4 | 0.00016 | 0.000492 | order_5, adaptive, explicit_rk, odeinterface, nonstiff, external |
-| odex | 4/4 | 0.000196 | 0.000709 | order_12, adaptive, extrapolation, odeinterface, nonstiff, external |
-| BS5 | 4/4 | 0.000146 | 0.000438 | order_5, adaptive, explicit, ordinarydiffeq, explicit_rk, nonstiff |
-| DP8 | 4/4 | 2.07e-05 | 0.000662 | order_8, adaptive, explicit, ordinarydiffeq, explicit_rk, nonstiff |
-| ExtrapolationMidpointDeuflhard | 4/4 | 0.00145 | 0.00485 | adaptive, explicit, ordinarydiffeq, extrapolation, nonstiff |
-| ExtrapolationMidpointHairerWanner | 4/4 | 0.000233 | 0.0033 | adaptive, explicit, ordinarydiffeq, extrapolation, nonstiff |
-| VCABM | 4/4 | 0.00181 | 0.000221 | adaptive, explicit, ordinarydiffeq, adams, multistep, variable_order, nonstiff |
-| Vern6 | 4/4 | 1.1e-05 | 0.000498 | order_6, adaptive, explicit, ordinarydiffeq, explicit_rk, nonstiff |
-| Vern8 | 4/4 | 7.88e-06 | 0.000616 | order_8, adaptive, explicit, ordinarydiffeq, explicit_rk, nonstiff |
-| ARKODE DP5 | 4/4 | 0.00017 | 0.000528 | order_5, adaptive, explicit_rk, sundials, nonstiff, external |
-| ARKODE order 6 | 4/4 | 6.02e-06 | 0.000689 | order_6, adaptive, explicit_rk, sundials, nonstiff, external |
-| CVODE_Adams | 4/4 | 0.000822 | 0.000422 | order_12, adaptive, adams, multistep, sundials, nonstiff, external |
-| IRKGL16 | 4/4 | 8.14e-08 | 0.0093 | adaptive, implicit_rk, irkgl, nonstiff, external |
-| IRKGL16 SIMD | 4/4 | 8.14e-08 | 0.00842 | adaptive, implicit_rk, irkgl, nonstiff, external, simd |
-| AitkenNeville | 4/4 | 1.08e-06 | 0.0298 | order_4, adaptive, explicit, ordinarydiffeq, extrapolation, nonstiff |
-| Deuflhard (serial) | 4/4 | 0.00145 | 0.00114 | adaptive, explicit, ordinarydiffeq, extrapolation, nonstiff, tuning, extrapolation_tuning |
-| Hairer-Wanner (Bulirsch) | 4/4 | 9.18e-05 | 0.00324 | adaptive, explicit, ordinarydiffeq, extrapolation, nonstiff, tuning, extrapolation_tuning |
-| Hairer-Wanner (order 2-15) | 4/4 | 5.99e-05 | 0.00388 | adaptive, explicit, ordinarydiffeq, extrapolation, nonstiff, tuning, extrapolation_tuning |
-| Hairer-Wanner (order 5-11) | 4/4 | 0.0014 | 0.00367 | adaptive, explicit, ordinarydiffeq, extrapolation, nonstiff, tuning, extrapolation_tuning |
-| Hairer-Wanner (Romberg) | 4/4 | 7.04e-05 | 0.092 | adaptive, explicit, ordinarydiffeq, extrapolation, nonstiff, tuning, extrapolation_tuning |
-| Hairer-Wanner (serial) | 4/4 | 0.000233 | 0.000753 | adaptive, explicit, ordinarydiffeq, extrapolation, nonstiff, tuning, extrapolation_tuning |
-| SDC-FE (4 nodes, 4 sweeps) | 4/4 | 1.95e-05 | 0.00133 | adaptive, explicit, ordinarydiffeq, sdc, split, nonstiff, order_5 |
-| SDC-FE (4 nodes, 7 sweeps) | 4/4 | 0.00159 | 0.0013 | adaptive, explicit, ordinarydiffeq, sdc, split, nonstiff, order_7 |
-| lsoda | 4/4 | 0.000235 | 0.000871 | order_12, adaptive, multistep, lsoda, nonstiff, stiff, external, accepted_steps_unavailable |
+| DP5 | 4/4 | 0.00015 | 0.000272 | order_5, adaptive, explicit, ordinarydiffeq, explicit_rk, nonstiff |
+| Tsit5 | 4/4 | 3.52e-05 | 0.000288 | order_5, adaptive, explicit, ordinarydiffeq, explicit_rk, nonstiff, recommended, reference |
+| Vern7 | 4/4 | 1.38e-06 | 0.000415 | order_7, adaptive, explicit, ordinarydiffeq, explicit_rk, nonstiff, recommended, reference |
+| Vern9 | 4/4 | 1.46e-05 | 0.000482 | order_9, adaptive, explicit, ordinarydiffeq, explicit_rk, nonstiff |
+| ddeabm | 4/4 | 9.24e-05 | 0.000474 | order_12, adaptive, adams, multistep, odeinterface, nonstiff, external, accepted_steps_unavailable |
+| dop853 | 4/4 | 2.4e-05 | 0.000451 | order_8, adaptive, explicit_rk, odeinterface, nonstiff, external |
+| dopri5 | 4/4 | 0.00016 | 0.00032 | order_5, adaptive, explicit_rk, odeinterface, nonstiff, external |
+| odex | 4/4 | 0.000196 | 0.000462 | order_12, adaptive, extrapolation, odeinterface, nonstiff, external |
+| BS5 | 4/4 | 0.000146 | 0.000298 | order_5, adaptive, explicit, ordinarydiffeq, explicit_rk, nonstiff |
+| DP8 | 4/4 | 1.7e-05 | 0.000458 | order_8, adaptive, explicit, ordinarydiffeq, explicit_rk, nonstiff |
+| ExtrapolationMidpointDeuflhard | 4/4 | 0.00145 | 0.000983 | adaptive, explicit, ordinarydiffeq, extrapolation, nonstiff |
+| ExtrapolationMidpointHairerWanner | 4/4 | 0.000233 | 0.000692 | adaptive, explicit, ordinarydiffeq, extrapolation, nonstiff |
+| VCABM | 4/4 | 0.00181 | 0.000166 | adaptive, explicit, ordinarydiffeq, adams, multistep, variable_order, nonstiff |
+| Vern6 | 4/4 | 1.1e-05 | 0.000336 | order_6, adaptive, explicit, ordinarydiffeq, explicit_rk, nonstiff |
+| Vern8 | 4/4 | 7.47e-06 | 0.000438 | order_8, adaptive, explicit, ordinarydiffeq, explicit_rk, nonstiff |
+| ARKODE DP5 | 4/4 | 0.00017 | 0.000346 | order_5, adaptive, explicit_rk, sundials, nonstiff, external |
+| ARKODE order 6 | 4/4 | 6.02e-06 | 0.000451 | order_6, adaptive, explicit_rk, sundials, nonstiff, external |
+| CVODE_Adams | 4/4 | 0.000822 | 0.00028 | order_12, adaptive, adams, multistep, sundials, nonstiff, external |
+| IRKGL16 | 4/4 | 8.14e-08 | 0.00627 | adaptive, implicit_rk, irkgl, nonstiff, external |
+| IRKGL16 SIMD | 4/4 | 8.14e-08 | 0.00541 | adaptive, implicit_rk, irkgl, nonstiff, external, simd |
+| AitkenNeville | 4/4 | 1.08e-06 | 0.00355 | order_4, adaptive, explicit, ordinarydiffeq, extrapolation, nonstiff |
+| Deuflhard (serial) | 4/4 | 0.00145 | 0.000752 | adaptive, explicit, ordinarydiffeq, extrapolation, nonstiff, tuning, extrapolation_tuning |
+| Hairer-Wanner (Bulirsch) | 4/4 | 9.18e-05 | 0.000598 | adaptive, explicit, ordinarydiffeq, extrapolation, nonstiff, tuning, extrapolation_tuning |
+| Hairer-Wanner (order 2-15) | 4/4 | 0.000345 | 0.000959 | adaptive, explicit, ordinarydiffeq, extrapolation, nonstiff, tuning, extrapolation_tuning |
+| Hairer-Wanner (order 5-11) | 4/4 | 0.000592 | 0.00112 | adaptive, explicit, ordinarydiffeq, extrapolation, nonstiff, tuning, extrapolation_tuning |
+| Hairer-Wanner (Romberg) | 4/4 | 7.04e-05 | 0.00101 | adaptive, explicit, ordinarydiffeq, extrapolation, nonstiff, tuning, extrapolation_tuning |
+| Hairer-Wanner (serial) | 4/4 | 0.000233 | 0.000507 | adaptive, explicit, ordinarydiffeq, extrapolation, nonstiff, tuning, extrapolation_tuning |
+| SDC-FE (4 nodes, 4 sweeps) | 4/4 | 1.95e-05 | 0.000921 | adaptive, explicit, ordinarydiffeq, sdc, split, nonstiff, order_5 |
+| SDC-FE (4 nodes, 7 sweeps) | 4/4 | 0.00159 | 0.000911 | adaptive, explicit, ordinarydiffeq, sdc, split, nonstiff, order_7 |
+| lsoda | 4/4 | 0.000235 | 0.000574 | order_12, adaptive, multistep, lsoda, nonstiff, stiff, external, accepted_steps_unavailable |
 
 ## Lane: `:dense_output` (`:L2`)
 
 | Algorithm | Usable points | Best error | Min time (s) | Tags |
 |:--|:--|--:|--:|:--|
-| DP5 | 4/4 | 0.000104 | 0.000407 | order_5, adaptive, explicit, ordinarydiffeq, explicit_rk, nonstiff |
-| Tsit5 | 4/4 | 3.33e-05 | 0.000429 | order_5, adaptive, explicit, ordinarydiffeq, explicit_rk, nonstiff, recommended, reference |
-| Vern7 | 4/4 | 9.59e-07 | 0.000617 | order_7, adaptive, explicit, ordinarydiffeq, explicit_rk, nonstiff, recommended, reference |
-| Vern9 | 4/4 | 4.19e-06 | 0.000716 | order_9, adaptive, explicit, ordinarydiffeq, explicit_rk, nonstiff |
-| dop853 | 4/4 | 0.0124 | 0.000795 | order_8, adaptive, explicit_rk, odeinterface, nonstiff, external |
-| dopri5 | 4/4 | 0.003 | 0.000577 | order_5, adaptive, explicit_rk, odeinterface, nonstiff, external |
-| BS5 | 4/4 | 0.000134 | 0.000445 | order_5, adaptive, explicit, ordinarydiffeq, explicit_rk, nonstiff |
-| DP8 | 4/4 | 1.86e-05 | 0.00079 | order_8, adaptive, explicit, ordinarydiffeq, explicit_rk, nonstiff |
-| ExtrapolationMidpointDeuflhard | 4/4 | 0.00983 | 0.00513 | adaptive, explicit, ordinarydiffeq, extrapolation, nonstiff |
-| ExtrapolationMidpointHairerWanner | 4/4 | 0.00328 | 0.00319 | adaptive, explicit, ordinarydiffeq, extrapolation, nonstiff |
-| VCABM | 4/4 | 0.0014 | 0.000225 | adaptive, explicit, ordinarydiffeq, adams, multistep, variable_order, nonstiff |
-| Vern6 | 4/4 | 1.01e-05 | 0.000506 | order_6, adaptive, explicit, ordinarydiffeq, explicit_rk, nonstiff |
-| Vern8 | 4/4 | 1.01e-05 | 0.000623 | order_8, adaptive, explicit, ordinarydiffeq, explicit_rk, nonstiff |
-| ARKODE DP5 | 4/4 | 0.000124 | 0.000552 | order_5, adaptive, explicit_rk, sundials, nonstiff, external |
-| ARKODE order 6 | 4/4 | 3.99e-05 | 0.000715 | order_6, adaptive, explicit_rk, sundials, nonstiff, external |
-| CVODE_Adams | 4/4 | 0.00141 | 0.000483 | order_12, adaptive, adams, multistep, sundials, nonstiff, external |
-| IRKGL16 | 4/4 | 8.69e-07 | 0.00933 | adaptive, implicit_rk, irkgl, nonstiff, external |
-| IRKGL16 SIMD | 4/4 | 8.69e-07 | 0.00845 | adaptive, implicit_rk, irkgl, nonstiff, external, simd |
-| AitkenNeville | 4/4 | 2.26e-06 | 2.96 | order_4, adaptive, explicit, ordinarydiffeq, extrapolation, nonstiff |
-| SDC-FE (4 nodes, 4 sweeps) | 4/4 | 1.93e-05 | 0.00135 | adaptive, explicit, ordinarydiffeq, sdc, split, nonstiff, order_5 |
-| SDC-FE (4 nodes, 7 sweeps) | 4/4 | 0.00134 | 0.00131 | adaptive, explicit, ordinarydiffeq, sdc, split, nonstiff, order_7 |
+| DP5 | 4/4 | 0.000104 | 0.000276 | order_5, adaptive, explicit, ordinarydiffeq, explicit_rk, nonstiff |
+| Tsit5 | 4/4 | 3.33e-05 | 0.000287 | order_5, adaptive, explicit, ordinarydiffeq, explicit_rk, nonstiff, recommended, reference |
+| Vern7 | 4/4 | 9.59e-07 | 0.000417 | order_7, adaptive, explicit, ordinarydiffeq, explicit_rk, nonstiff, recommended, reference |
+| Vern9 | 4/4 | 1.42e-05 | 0.000484 | order_9, adaptive, explicit, ordinarydiffeq, explicit_rk, nonstiff |
+| dop853 | 4/4 | 0.0124 | 0.000544 | order_8, adaptive, explicit_rk, odeinterface, nonstiff, external |
+| dopri5 | 4/4 | 0.003 | 0.000417 | order_5, adaptive, explicit_rk, odeinterface, nonstiff, external |
+| BS5 | 4/4 | 0.000134 | 0.0003 | order_5, adaptive, explicit, ordinarydiffeq, explicit_rk, nonstiff |
+| DP8 | 4/4 | 1.26e-05 | 0.000546 | order_8, adaptive, explicit, ordinarydiffeq, explicit_rk, nonstiff |
+| ExtrapolationMidpointDeuflhard | 4/4 | 0.00983 | 0.000981 | adaptive, explicit, ordinarydiffeq, extrapolation, nonstiff |
+| ExtrapolationMidpointHairerWanner | 4/4 | 0.00328 | 0.000703 | adaptive, explicit, ordinarydiffeq, extrapolation, nonstiff |
+| VCABM | 4/4 | 0.0014 | 0.000167 | adaptive, explicit, ordinarydiffeq, adams, multistep, variable_order, nonstiff |
+| Vern6 | 4/4 | 1.01e-05 | 0.000338 | order_6, adaptive, explicit, ordinarydiffeq, explicit_rk, nonstiff |
+| Vern8 | 4/4 | 1.23e-05 | 0.000441 | order_8, adaptive, explicit, ordinarydiffeq, explicit_rk, nonstiff |
+| ARKODE DP5 | 4/4 | 0.000124 | 0.00037 | order_5, adaptive, explicit_rk, sundials, nonstiff, external |
+| ARKODE order 6 | 4/4 | 3.99e-05 | 0.000468 | order_6, adaptive, explicit_rk, sundials, nonstiff, external |
+| CVODE_Adams | 4/4 | 0.00141 | 0.000325 | order_12, adaptive, adams, multistep, sundials, nonstiff, external |
+| IRKGL16 | 4/4 | 8.69e-07 | 0.00632 | adaptive, implicit_rk, irkgl, nonstiff, external |
+| IRKGL16 SIMD | 4/4 | 8.69e-07 | 0.0054 | adaptive, implicit_rk, irkgl, nonstiff, external, simd |
+| AitkenNeville | 4/4 | 2.26e-06 | 0.00357 | order_4, adaptive, explicit, ordinarydiffeq, extrapolation, nonstiff |
+| SDC-FE (4 nodes, 4 sweeps) | 4/4 | 1.93e-05 | 0.000927 | adaptive, explicit, ordinarydiffeq, sdc, split, nonstiff, order_5 |
+| SDC-FE (4 nodes, 7 sweeps) | 4/4 | 0.00134 | 0.000908 | adaptive, explicit, ordinarydiffeq, sdc, split, nonstiff, order_7 |
 
 ## Failures and Timeouts
 
@@ -250,11 +250,11 @@ Build Info:
   Official https://julialang.org release
 Platform Info:
   OS: Linux (x86_64-linux-gnu)
-  CPU: 28 × AMD Ryzen 9 5950X 16-Core Processor
+  CPU: 10 × AMD Ryzen 5 9600X 6-Core Processor
   WORD_SIZE: 64
-  LLVM: libLLVM-18.1.7 (ORCJIT, znver3)
+  LLVM: libLLVM-18.1.7 (ORCJIT, znver5)
   GC: Built with stock GC
-Threads: 28 default, 1 interactive, 28 GC (on 28 virtual cores)
+Threads: 10 default, 1 interactive, 10 GC (on 10 virtual cores)
 Environment:
   JULIA_NUM_THREADS = auto
 
@@ -264,31 +264,32 @@ Package Information:
 
 ```
 Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/NonStiffODE/Project.toml`
-  [2b5f629d] DiffEqBase v7.23.2
-  [f3b72e0c] DiffEqDevTools v3.10.0
+⌃ [2b5f629d] DiffEqBase v7.23.2
+⌃ [f3b72e0c] DiffEqDevTools v3.10.0
   [58bc7355] IRKGaussLegendre v2.4.1
   [7f56f5a3] LSODA v1.2.0
-  [961ee093] ModelingToolkit v11.48.0
+⌃ [961ee093] ModelingToolkit v11.48.0
   [54ca160b] ODEInterface v0.5.2
 ⌃ [09606e27] ODEInterfaceDiffEq v5.5.0
-  [1dea7af3] OrdinaryDiffEq v7.8.2
-  [89bda076] OrdinaryDiffEqAdamsBashforthMoulton v2.3.0
+⌃ [1dea7af3] OrdinaryDiffEq v7.8.2
+⌃ [89bda076] OrdinaryDiffEqAdamsBashforthMoulton v2.3.0
 ⌃ [bbf590c4] OrdinaryDiffEqCore v4.22.0
-  [becaefa8] OrdinaryDiffEqExtrapolation v2.8.0
-  [5960d6e9] OrdinaryDiffEqFIRK v2.9.0
-  [d28bc4f8] OrdinaryDiffEqHighOrderRK v2.3.0
-  [1344f307] OrdinaryDiffEqLowOrderRK v2.3.2
-  [aadddb15] OrdinaryDiffEqSDC v1.1.1
-  [dc97f408] OrdinaryDiffEqSIMDRK v2.3.0
-  [79d7bb75] OrdinaryDiffEqVerner v2.5.1
-  [65888b18] ParameterizedFunctions v5.27.2
+⌃ [becaefa8] OrdinaryDiffEqExtrapolation v2.8.0
+⌃ [5960d6e9] OrdinaryDiffEqFIRK v2.9.0
+⌃ [d28bc4f8] OrdinaryDiffEqHighOrderRK v2.3.0
+⌃ [1344f307] OrdinaryDiffEqLowOrderRK v2.3.2
+⌃ [aadddb15] OrdinaryDiffEqSDC v1.1.1
+⌃ [dc97f408] OrdinaryDiffEqSIMDRK v2.3.0
+⌃ [79d7bb75] OrdinaryDiffEqVerner v2.5.1
+  [0a65194f] PETScDiffEq v0.16.4
+⌃ [65888b18] ParameterizedFunctions v5.27.2
   [91a5bcdd] Plots v1.41.11
   [f517fe37] Polyester v0.7.19
 ⌃ [31c91b34] SciMLBenchmarks v0.2.2
 ⌃ [a6db7da4] SciMLLogging v2.1.0
   [90137ffa] StaticArrays v1.9.26
 ⌃ [c3572dad] Sundials v6.10.0
-  [0c5d862f] Symbolics v7.53.4
+⌃ [0c5d862f] Symbolics v7.53.4
   [37e2e46d] LinearAlgebra v1.12.0
   [9a3f8284] Random v1.11.0
 Info Packages marked with ⌃ have new versions available and may be upgradable.
@@ -298,7 +299,7 @@ And the full manifest:
 
 ```
 Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/NonStiffODE/Manifest.toml`
-  [47edcb42] ADTypes v1.25.0
+⌃ [47edcb42] ADTypes v1.25.0
   [14f7f29c] AMD v0.5.4
   [6e696c72] AbstractPlutoDingetjes v1.4.1
   [1520ce14] AbstractTrees v0.4.5
@@ -311,10 +312,10 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [aae01518] BandedMatrices v1.15.0
   [e2ed5e7c] Bijections v0.2.2
   [b2a6c25c] BinaryHeaps v1.1.0
-  [caf10ac8] BipartiteGraphs v0.1.15
+⌃ [caf10ac8] BipartiteGraphs v0.1.15
   [62783981] BitTwiddlingConvenienceFunctions v0.1.6
   [8e7c35d0] BlockArrays v1.11.0
-  [70df07ce] BracketingNonlinearSolve v1.15.0
+⌃ [70df07ce] BracketingNonlinearSolve v1.15.0
 ⌅ [fa961155] CEnum v0.5.0
   [2a0fbf3d] CPUSummary v0.2.7
   [fb6a15b2] CloseOpenIntervals v0.1.13
@@ -325,7 +326,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌅ [861a8166] Combinatorics v1.0.2
   [38540f10] CommonSolve v0.2.14
   [bbf7d656] CommonSubexpressions v0.3.1
-  [f70d9fcc] CommonWorldInvalidations v1.2.2
+⌃ [f70d9fcc] CommonWorldInvalidations v1.2.2
   [34da2185] Compat v4.18.1
   [b152e2b5] CompositeTypes v0.1.4
   [a33af91c] CompositionsBase v0.1.2
@@ -339,10 +340,10 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [864edb3b] DataStructures v0.19.7
   [e2d170a0] DataValueInterfaces v1.0.0
   [8bb1440f] DelimitedFiles v1.9.1
-  [2b5f629d] DiffEqBase v7.23.2
-  [459566f4] DiffEqCallbacks v4.20.0
-  [f3b72e0c] DiffEqDevTools v3.10.0
-  [77a26b50] DiffEqNoiseProcess v5.36.6
+⌃ [2b5f629d] DiffEqBase v7.23.2
+⌃ [459566f4] DiffEqCallbacks v4.20.0
+⌃ [f3b72e0c] DiffEqDevTools v3.10.0
+⌃ [77a26b50] DiffEqNoiseProcess v5.36.6
   [163ba53b] DiffResults v1.1.0
   [b552c78f] DiffRules v1.18.1
   [a0c0ee7d] DifferentiationInterface v0.7.22
@@ -351,18 +352,18 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [5b8099bc] DomainSets v0.8.3
   [7c1d4256] DynamicPolynomials v0.7.1
   [4e289a0a] EnumX v1.0.7
-  [f151be2c] EnzymeCore v0.8.30
+⌃ [f151be2c] EnzymeCore v0.8.30
   [e2ba6199] ExprTools v0.1.11
   [21656369] ExpressionExplorer v1.1.6
   [55351af7] ExproniconLite v0.10.16
   [c87230d0] FFMPEG v0.4.6
-  [7034ab61] FastBroadcast v1.5.2
+⌅ [7034ab61] FastBroadcast v1.5.2
   [9aa1b823] FastClosures v0.3.2
   [442a2c76] FastGaussQuadrature v1.3.0
-  [a4df4552] FastPower v1.5.2
+⌃ [a4df4552] FastPower v1.5.2
   [1a297f60] FillArrays v1.19.0
-  [64ca27bc] FindFirstFunctions v3.4.1
-  [6a86dc24] FiniteDiff v2.33.0
+⌃ [64ca27bc] FindFirstFunctions v3.4.1
+⌃ [6a86dc24] FiniteDiff v2.33.0
   [53c48c17] FixedPointNumbers v0.9.4
   [1fa38f19] Format v1.3.7
   [f6369f11] ForwardDiff v1.5.1
@@ -392,24 +393,27 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌅ [682c06a0] JSON v0.21.4
   [ae98c720] Jieko v0.2.1
 ⌃ [ccbc3e58] JumpProcesses v10.2.1
-  [ba0b0d4f] Krylov v0.10.13
+⌃ [ba0b0d4f] Krylov v0.10.13
 ⌃ [2faa5264] LHLFactorization v2.2.3
   [7f56f5a3] LSODA v1.2.0
   [b964fa9f] LaTeXStrings v1.4.1
 ⌅ [23fbe1c1] Latexify v0.16.18
   [10f19ff3] LayoutPointers v0.1.17
   [21706172] LazyJLLWrappers v1.2.7
-  [87fe0de2] LineSearch v0.1.21
+⌃ [87fe0de2] LineSearch v0.1.21
 ⌃ [7ed4a6bd] LinearSolve v5.21.1
   [2ab3a3ac] LogExpFunctions v1.0.6
   [e6f89c97] LoggingExtras v1.3.0
+  [da04e1cc] MPI v0.20.29
+  [3da0fdf6] MPIPreferences v0.1.12
   [1914dd2f] MacroTools v0.5.17
   [d125e4d3] ManualMemory v0.1.8
+  [299715c1] MarchingCubes v0.1.11
   [a3da1e36] MatchMaker v1.3.3
-  [bb5d69b7] MaybeInplace v0.1.8
+⌃ [bb5d69b7] MaybeInplace v0.1.8
   [442fdcdd] Measures v0.3.3
   [e1d29d7a] Missings v1.2.1
-  [961ee093] ModelingToolkit v11.48.0
+⌃ [961ee093] ModelingToolkit v11.48.0
 ⌃ [7771a370] ModelingToolkitBase v1.85.0
   [6bb917b9] ModelingToolkitTearing v1.20.10
   [2e0e35c7] Moshi v0.3.13
@@ -422,33 +426,36 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [be0214bd] NonlinearSolveBase v2.56.0
 ⌃ [5959db7a] NonlinearSolveFirstOrder v2.10.0
 ⌃ [9a2c21bd] NonlinearSolveQuasiNewton v1.16.1
-  [26075421] NonlinearSolveSpectralMethods v1.9.0
+⌃ [26075421] NonlinearSolveSpectralMethods v1.9.0
   [54ca160b] ODEInterface v0.5.2
 ⌃ [09606e27] ODEInterfaceDiffEq v5.5.0
   [6fe1bfb0] OffsetArrays v1.18.0
 ⌅ [bac558e1] OrderedCollections v1.8.2
-  [1dea7af3] OrdinaryDiffEq v7.8.2
-  [89bda076] OrdinaryDiffEqAdamsBashforthMoulton v2.3.0
-  [6ad6398a] OrdinaryDiffEqBDF v2.5.0
+⌃ [1dea7af3] OrdinaryDiffEq v7.8.2
+⌃ [89bda076] OrdinaryDiffEqAdamsBashforthMoulton v2.3.0
+⌃ [6ad6398a] OrdinaryDiffEqBDF v2.5.0
 ⌃ [bbf590c4] OrdinaryDiffEqCore v4.22.0
-  [50262376] OrdinaryDiffEqDefault v2.6.3
+⌃ [50262376] OrdinaryDiffEqDefault v2.6.3
 ⌃ [4302a76b] OrdinaryDiffEqDifferentiation v3.14.0
-  [becaefa8] OrdinaryDiffEqExtrapolation v2.8.0
-  [5960d6e9] OrdinaryDiffEqFIRK v2.9.0
-  [d28bc4f8] OrdinaryDiffEqHighOrderRK v2.3.0
-  [1344f307] OrdinaryDiffEqLowOrderRK v2.3.2
-  [127b3ac7] OrdinaryDiffEqNonlinearSolve v2.12.1
-  [43230ef6] OrdinaryDiffEqRosenbrock v2.8.0
+⌃ [becaefa8] OrdinaryDiffEqExtrapolation v2.8.0
+⌃ [5960d6e9] OrdinaryDiffEqFIRK v2.9.0
+⌃ [d28bc4f8] OrdinaryDiffEqHighOrderRK v2.3.0
+⌃ [1344f307] OrdinaryDiffEqLowOrderRK v2.3.2
+⌃ [127b3ac7] OrdinaryDiffEqNonlinearSolve v2.12.1
+⌃ [43230ef6] OrdinaryDiffEqRosenbrock v2.8.0
   [b4bd8bb3] OrdinaryDiffEqRosenbrockTableaus v2.4.2
-  [aadddb15] OrdinaryDiffEqSDC v1.1.1
-  [2d112036] OrdinaryDiffEqSDIRK v2.10.0
-  [dc97f408] OrdinaryDiffEqSIMDRK v2.3.0
-  [b1df2697] OrdinaryDiffEqTsit5 v2.2.0
-  [79d7bb75] OrdinaryDiffEqVerner v2.5.1
+⌃ [aadddb15] OrdinaryDiffEqSDC v1.1.1
+⌃ [2d112036] OrdinaryDiffEqSDIRK v2.10.0
+⌃ [dc97f408] OrdinaryDiffEqSIMDRK v2.3.0
+⌃ [b1df2697] OrdinaryDiffEqTsit5 v2.2.0
+⌃ [79d7bb75] OrdinaryDiffEqVerner v2.5.1
   [90014a1f] PDMats v0.11.41
-  [65888b18] ParameterizedFunctions v5.27.2
+⌅ [ace2c81b] PETSc v0.4.14
+  [0a65194f] PETScDiffEq v0.16.4
+⌃ [65888b18] ParameterizedFunctions v5.27.2
 ⌅ [d96e819e] Parameters v0.12.3
 ⌅ [69de0a69] Parsers v2.8.11
+  [eebad327] PkgVersion v0.3.4
   [ccf2f8ad] PlotThemes v3.3.0
   [995b91a9] PlotUtils v1.5.1
   [91a5bcdd] Plots v1.41.11
@@ -456,49 +463,49 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [f517fe37] Polyester v0.7.19
   [1d0040c9] PolyesterWeave v0.2.2
   [2dfb63ee] PooledArrays v1.4.3
-  [d236fae5] PreallocationTools v1.7.2
+⌃ [d236fae5] PreallocationTools v1.7.2
   [aea7be01] PrecompileTools v1.4.0
   [21216c6a] Preferences v1.6.1
   [08abe8d2] PrettyTables v3.5.1
   [27ebfcd6] Primes v0.5.7
   [43287f4e] PtrArrays v1.4.0
-  [0c0d3e7f] PureKLU v1.7.1
+⌃ [0c0d3e7f] PureKLU v1.7.1
   [1fd47b50] QuadGK v2.11.3
   [a3311ec8] ReactantCore v0.1.28
   [988b38a3] ReadOnlyArrays v0.2.0
   [795d4caa] ReadOnlyDicts v1.0.1
   [3cdcf5f2] RecipesBase v1.4.0
   [01d81517] RecipesPipeline v0.6.12
-  [731186ca] RecursiveArrayTools v4.6.2
+⌃ [731186ca] RecursiveArrayTools v4.6.2
   [189a3867] Reexport v1.2.2
   [05181044] RelocatableFolders v1.0.1
   [ae029012] Requires v1.3.1
 ⌃ [ae5879a3] ResettableStacks v1.4.0
 ⌃ [9fe22ead] RespecializeParams v1.3.0
   [79098fc4] Rmath v0.9.0
-  [47965b36] RootedTrees v2.27.0
+⌃ [47965b36] RootedTrees v2.27.0
   [f2b01f46] Roots v3.0.18
-  [7e49a35a] RuntimeGeneratedFunctions v0.5.27
-  [9dfe8606] SCCNonlinearSolve v1.16.0
+⌃ [7e49a35a] RuntimeGeneratedFunctions v0.5.27
+⌃ [9dfe8606] SCCNonlinearSolve v1.16.0
   [fdea26ae] SIMD v3.10.1
   [94e857df] SIMDTypes v0.1.0
   [476501e8] SLEEFPirates v0.6.46
 ⌃ [0bca4576] SciMLBase v3.61.1
 ⌃ [31c91b34] SciMLBenchmarks v0.2.2
-  [19f34311] SciMLJacobianOperators v0.1.20
+⌃ [19f34311] SciMLJacobianOperators v0.1.20
 ⌃ [a6db7da4] SciMLLogging v2.1.0
-  [c0aeaf25] SciMLOperators v1.30.5
+⌃ [c0aeaf25] SciMLOperators v1.30.5
 ⌃ [431bcebd] SciMLPublic v1.3.0
-  [53ae85a6] SciMLStructures v1.10.6
+⌃ [53ae85a6] SciMLStructures v1.10.6
   [6c6a2e73] Scratch v1.3.0
   [91c51154] SentinelArrays v1.4.11
   [efcf1570] Setfield v1.2.0
   [992d4aef] Showoff v1.1.1
-  [727e6d20] SimpleNonlinearSolve v2.15.0
+⌃ [727e6d20] SimpleNonlinearSolve v2.15.0
   [699a6c99] SimpleTraits v0.9.6
   [ed01d8cd] Sobol v1.5.0
   [a2af1166] SortingAlgorithms v1.2.3
-  [a57abbd0] SparseColumnPivotedQR v2.2.0
+⌃ [a57abbd0] SparseColumnPivotedQR v2.2.0
   [0a514795] SparseMatrixColorings v0.4.30
   [276daf66] SpecialFunctions v2.9.2
 ⌅ [d9f839d0] SpecializedDeepcopy v0.2.2
@@ -517,10 +524,10 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [892a3eda] StringManipulation v0.6.1
   [09ab397b] StructArrays v0.7.5
 ⌃ [c3572dad] Sundials v6.10.0
-  [2efcf032] SymbolicIndexingInterface v0.3.57
+⌃ [2efcf032] SymbolicIndexingInterface v0.3.57
 ⌃ [19f23fe9] SymbolicLimits v1.2.3
 ⌃ [d1185830] SymbolicUtils v4.57.2
-  [0c5d862f] Symbolics v7.53.4
+⌃ [0c5d862f] Symbolics v7.53.4
   [3783bdb8] TableTraits v1.0.1
   [bd369af6] Tables v1.14.0
   [ed4db957] TaskLocalValues v0.1.3
@@ -531,12 +538,13 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [781d530d] TruncatedStacktraces v1.4.0
   [3a884ed6] UnPack v1.0.2
   [1cfade01] UnicodeFun v0.4.1
+  [b8865327] UnicodePlots v3.9.0
   [41fe7b60] Unzip v0.2.0
   [3d5dd08c] VectorizationBase v0.21.74
   [d30d5f5c] WeakCacheSets v0.1.1
   [44d3d7a6] Weave v0.10.12
   [ddb6d928] YAML v0.4.18
-  [6e34b625] Bzip2_jll v1.0.10
+⌃ [6e34b625] Bzip2_jll v1.0.10
   [83423d85] Cairo_jll v1.18.8+1
   [ee1fde0b] Dbus_jll v1.16.2+0
   [2702e6a9] EpollShim_jll v0.0.20230411+1
@@ -551,8 +559,13 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [61579ee1] Ghostscript_jll v10.8.0+0
 ⌃ [7746bdde] Glib_jll v2.90.2+0
   [3b182d85] Graphite2_jll v1.3.16+0
+⌃ [0234f1f7] HDF5_jll v2.3.0+0
+⌅ [5bee2580] HYPRE64_jll v3.1.0+3
+⌅ [0a602bbd] HYPRE_jll v3.1.2+0
   [2e76f6c2] HarfBuzz_jll v100.15002.0+0
+  [e33a78d0] Hwloc_jll v2.16.0+0
   [1d5cc7b8] IntelOpenMP_jll v2025.2.0+0
+  [83cbd138] Jansson_jll v2.14.1+0
   [aacddb02] JpegTurbo_jll v3.2.2
   [c1c5ebd0] LAME_jll v4.1.0
   [88015f11] LERC_jll v4.3.1
@@ -560,15 +573,26 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [aae0fff6] LSODA_jll v0.1.3+0
 ⌅ [e9f186c6] Libffi_jll v3.4.7+0
   [7e76a0d4] Libglvnd_jll v1.7.2+0
-  [94ce4f54] Libiconv_jll v1.18.1
+⌃ [94ce4f54] Libiconv_jll v1.18.1
   [4b2f31a3] Libmount_jll v2.42.4+0
   [89763e89] Libtiff_jll v4.7.3+0
   [38a345b3] Libuuid_jll v2.42.4+0
+  [d00139f3] METIS_jll v5.1.4+1
   [856f044c] MKL_jll v2025.2.0+0
+  [b5ada748] MPIABI_jll v1.0.2+0
+  [7cb0a576] MPICH_jll v5.0.4+0
+  [f1f71cc9] MPItrampoline_jll v5.5.7+0
+  [ca64183c] MUMPS_jll v5.9.6+0
+  [9237b28f] MicrosoftMPI_jll v10.1.5+0
   [c771fb93] ODEInterface_jll v0.0.2+2
   [e7412a2a] Ogg_jll v1.3.6+0
+  [656ef2d0] OpenBLAS32_jll v0.3.34+2
+  [fe0851c0] OpenMPI_jll v5.0.14+0
   [efe28fd5] OpenSpecFun_jll v0.5.6+0
   [91d4177d] Opus_jll v1.6.1+0
+  [6b5a15aa] P4est_jll v2.8.10+0
+  [b247a4be] PARMETIS_jll v4.0.9+0
+  [8fa3689e] PETSc_jll v3.25.8+0
   [36c8627f] Pango_jll v1.58.3+0
   [30392449] Pixman_jll v0.46.4+0
   [c0090381] Qt6Base_jll v6.10.2+2
@@ -577,9 +601,15 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [6de9746b] Qt6Svg_jll v6.10.2+0
   [e99dba38] Qt6Wayland_jll v6.10.2+1
   [f50d1b31] Rmath_jll v0.5.2+0
+  [aabda75e] SCALAPACK32_jll v2.2.302+0
+  [a8d0f55d] SCOTCH_jll v7.0.11+0
   [fb77eaff] Sundials_jll v7.9.0+0
+  [9a1356b0] SuperLU_DIST_jll v9.3.2+0
+  [b47fdcd6] TetGen_jll v1.6.3+0
+  [5639c1d2] Triangle_jll v1.6.3+2
   [a44049a8] Vulkan_Loader_jll v1.3.243+0
   [a2964d1f] Wayland_jll v1.24.0+0
+  [02c8fc9c] XML2_jll v2.15.7
   [ffd25f8a] XZ_jll v5.8.5+0
   [f67eecfb] Xorg_libICE_jll v1.1.2+0
   [c834827a] Xorg_libSM_jll v1.2.6+0
@@ -606,8 +636,19 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [33bec58e] Xorg_xkeyboard_config_jll v2.48.0+0
   [c5fb5394] Xorg_xtrans_jll v1.6.0+0
   [3161d3a3] Zstd_jll v1.6.0+1
+  [2b3700d1] aws_c_auth_jll v1.0.1+0
+  [70f11efc] aws_c_cal_jll v1.0.0+0
+  [73048d1d] aws_c_common_jll v1.0.3+1
+  [73a04cd5] aws_c_compression_jll v1.0.0+1
+⌅ [3254fc65] aws_c_http_jll v1.0.0+0
+⌅ [13c41daa] aws_c_io_jll v1.0.0+0
+  [bd1f34fb] aws_c_s3_jll v1.3.1+0
+  [1282aa60] aws_c_sdkutils_jll v1.0.0+0
+  [b2a88e68] aws_checksums_jll v1.0.1+1
+  [c4b69c83] dlfcn_win32_jll v1.4.3
   [35ca27e7] eudev_jll v3.2.14+0
 ⌅ [214eeab7] fzf_jll v0.61.1+0
+  [477f73a3] libaec_jll v1.1.8+0
   [a4ae2306] libaom_jll v3.15.3+0
   [0ac62f75] libass_jll v0.17.5+0
   [1183f4f0] libdecor_jll v0.2.2+0
@@ -619,8 +660,10 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [9a156e7d] libva_jll v2.24.1+0
   [f27f6e37] libvorbis_jll v1.3.8+0
   [3205ef68] mpg123_jll v1.34.0
+  [9aeb927a] mpif_jll v1.0.1+0
   [009596ad] mtdev_jll v1.1.7+0
   [1317d2d5] oneTBB_jll v2023.1.0+0
+  [cddc5d3d] s2n_tls_jll v1.7.12+0
   [1270edf5] x264_jll v10165.0.0+0
   [dfaa095f] x265_jll v4.2.0+0
   [d8fb68d0] xkbcommon_jll v1.13.0+0
@@ -658,14 +701,14 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [8dfed614] Test v1.11.0
   [cf7118a7] UUIDs v1.11.0
   [4ec0a83e] Unicode v1.11.0
-  [e66e0078] CompilerSupportLibraries_jll v1.3.1+2
+  [e66e0078] CompilerSupportLibraries_jll v1.3.0+1
   [deac9b47] LibCURL_jll v8.15.0+0
   [e37daf67] LibGit2_jll v1.9.0+0
   [29816b5a] LibSSH2_jll v1.11.3+1
   [14a3606d] MozillaCACerts_jll v2025.11.4
   [4536629a] OpenBLAS_jll v0.3.29+0
   [05823500] OpenLibm_jll v0.8.7+0
-  [458c3c95] OpenSSL_jll v3.5.6+0
+  [458c3c95] OpenSSL_jll v3.5.4+0
   [efcefdf7] PCRE2_jll v10.44.0+1
   [bea87d4a] SuiteSparse_jll v7.8.3+2
   [83775a58] Zlib_jll v1.3.1+2
