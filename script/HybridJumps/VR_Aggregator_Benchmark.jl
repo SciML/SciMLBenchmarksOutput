@@ -1,3 +1,4 @@
+
 using DiffEqBase, Catalyst, JumpProcesses, OrdinaryDiffEq, StochasticDiffEq
 using Random, LinearSolve, StableRNGs, BenchmarkTools, Plots, LinearAlgebra
 fmt = :png
@@ -18,8 +19,8 @@ let
     function create_test1_problem(num_jumps, vr_aggregator, solver)
         f = (du, u, p, t) -> (du[1] = u[1])
         prob = ODEProblem(f, [0.2], (0.0, 10.0))
-        jumps = [VariableRateJump((u, p, t) -> u[1], (integrator) -> (integrator.u[1] = integrator.u[1] / 2.0); interp_points = 20) for _ in 1:num_jumps]
-        jump_prob = JumpProblem(prob, Direct(), jumps...; vr_aggregator = vr_aggregator, rng = rng, save_positions = (false, false))
+        jumps = [VariableRateJump((u, p, t) -> u[1], (integrator) -> (integrator.u[1] = integrator.u[1] / 2.0); interp_points=20) for _ in 1:num_jumps]
+        jump_prob = JumpProblem(prob, Direct(), jumps...; vr_aggregator=vr_aggregator, rng=rng, save_positions=(false, false))
         ensemble_prob = EnsembleProblem(jump_prob)
         return ensemble_prob, jump_prob
     end
@@ -37,14 +38,14 @@ let
             ensemble_prob, jump_prob = create_test1_problem(var, algo, stepper)
             trial = try
                 @benchmark(
-                    solve($jump_prob, $stepper, saveat = [$jump_prob.prob.tspan[2]]),
-                    samples = 50,
-                    evals = 1,
-                    seconds = 100
+                    solve($jump_prob, $stepper, saveat=[$jump_prob.prob.tspan[2]]),
+                    samples=50,
+                    evals=1,
+                    seconds=100
                 )
             catch e
                 push!(errors[label], "Error at Num Jumps = $var: $(sprint(showerror, e))")
-                BenchmarkTools.Trial(BenchmarkTools.Parameters(samples = 50, evals = 1, seconds = 100))
+                BenchmarkTools.Trial(BenchmarkTools.Parameters(samples=50, evals=1, seconds=100))
             end
             push!(_bs, trial)
             mean_time = length(trial) > 0 ? "$(BenchmarkTools.prettytime(mean(trial.times)))" : "nan"
@@ -64,11 +65,11 @@ let
 
     # Plot results
     fig = plot(
-        yscale = :log10,
-        xlabel = "Number of Jumps",
-        ylabel = "Time (ns)",
-        legend_position = :outertopright,
-        title = "Test 1: Simulations, 50 samples"
+        yscale=:log10,
+        xlabel="Number of Jumps",
+        ylabel="Time (ns)",
+        legend_position=:outertopright,
+        title="Test 1: Simulations, 50 samples"
     )
     for (i, (algo, stepper, agg_name, label)) in enumerate(algorithms)
         _bs, _vars = [], []
@@ -79,12 +80,12 @@ let
             end
         end
         if !isempty(_bs)
-            plot!(_vars, _bs, label = label)
+            plot!(_vars, _bs, label=label)
         else
             @warn "No valid data for $label in Test 1"
         end
     end
-    display(plot(fig, layout = (1, 1), format = fmt, size = (width_px, height_px)))
+    display(plot(fig, layout=(1, 1), format=fmt, size=(width_px, height_px)))
 end
 
 
@@ -101,7 +102,7 @@ let
         affect4! = (integrator) -> (integrator.u[1] = integrator.u[1] * 0.5)
         prob = ODEProblem(f4, [1.0 + 0.0im], (0.0, 6.0))
         jumps = [VariableRateJump(rate4, affect4!) for _ in 1:num_jumps]
-        jump_prob = JumpProblem(prob, Direct(), jumps...; vr_aggregator = vr_aggregator, rng = rng, save_positions = (false, false))
+        jump_prob = JumpProblem(prob, Direct(), jumps...; vr_aggregator=vr_aggregator, rng=rng, save_positions=(false, false))
         ensemble_prob = EnsembleProblem(jump_prob)
         return ensemble_prob, jump_prob
     end
@@ -119,14 +120,14 @@ let
             ensemble_prob, jump_prob = create_test2_problem(var, algo, stepper)
             trial = try
                 @benchmark(
-                    solve($jump_prob, $stepper, saveat = [$jump_prob.prob.tspan[2]]),
-                    samples = 50,
-                    evals = 1,
-                    seconds = 100
+                    solve($jump_prob, $stepper, saveat=[$jump_prob.prob.tspan[2]]),
+                    samples=50,
+                    evals=1,
+                    seconds=100
                 )
             catch e
                 push!(errors[label], "Error at Num Jumps = $var: $(sprint(showerror, e))")
-                BenchmarkTools.Trial(BenchmarkTools.Parameters(samples = 50, evals = 1, seconds = 100))
+                BenchmarkTools.Trial(BenchmarkTools.Parameters(samples=50, evals=1, seconds=100))
             end
             push!(_bs, trial)
             mean_time = length(trial) > 0 ? "$(BenchmarkTools.prettytime(mean(trial.times)))" : "nan"
@@ -146,11 +147,11 @@ let
 
     # Plot results
     fig = plot(
-        yscale = :log10,
-        xlabel = "Number of Jumps",
-        ylabel = "Time (ns)",
-        legend_position = :outertopright,
-        title = "Test 2: Simulations, 50 samples"
+        yscale=:log10,
+        xlabel="Number of Jumps",
+        ylabel="Time (ns)",
+        legend_position=:outertopright,
+        title="Test 2: Simulations, 50 samples"
     )
     for (i, (algo, stepper, agg_name, label)) in enumerate(algorithms)
         _bs, _vars = [], []
@@ -161,12 +162,12 @@ let
             end
         end
         if !isempty(_bs)
-            plot!(_vars, _bs, label = label)
+            plot!(_vars, _bs, label=label)
         else
             @warn "No valid data for $label in Test 2"
         end
     end
-    display(plot(fig, layout = (1, 1), format = fmt, size = (width_px, height_px)))
+    display(plot(fig, layout=(1, 1), format=fmt, size=(width_px, height_px)))
 end
 
 
@@ -182,105 +183,55 @@ let
         k = -log(2) / 30
         u0 = [10.0, 10.0, 30.0, 0.0, 0.0, 0.0]  # [DNA, M, D, RNA, DNAD, DNA2D]
         tspan = (0.0, 120.0)
-
+        
         function f_dna(du, u, p, t)
             du .= 0.0
-            return nothing
+            nothing
         end
-
-        function rate1(u, p, t)
-            return r[1] * u[4]
-        end
-        function affect1!(integrator)
-            integrator.u[2] += 1
-            return nothing
-        end
+        
+        function rate1(u, p, t) r[1] * u[4] end
+        function affect1!(integrator) integrator.u[2] += 1; nothing end
         jump1 = VariableRateJump(rate1, affect1!)
-
-        function rate2(u, p, t)
-            return r[2] * u[2]
-        end
-        function affect2!(integrator)
-            integrator.u[2] -= 1
-            return nothing
-        end
+        
+        function rate2(u, p, t) r[2] * u[2] end
+        function affect2!(integrator) integrator.u[2] -= 1; nothing end
         jump2 = VariableRateJump(rate2, affect2!)
-
-        function rate3(u, p, t)
-            return r[3] * u[5]
-        end
-        function affect3!(integrator)
-            integrator.u[4] += 1
-            return nothing
-        end
+        
+        function rate3(u, p, t) r[3] * u[5] end
+        function affect3!(integrator) integrator.u[4] += 1; nothing end
         jump3 = VariableRateJump(rate3, affect3!)
-
-        function rate4(u, p, t)
-            return r[4] * u[4]
-        end
-        function affect4!(integrator)
-            integrator.u[4] -= 1
-            return nothing
-        end
+        
+        function rate4(u, p, t) r[4] * u[4] end
+        function affect4!(integrator) integrator.u[4] -= 1; nothing end
         jump4 = VariableRateJump(rate4, affect4!)
-
-        function rate5(u, p, t)
-            return r[5] * exp(k * t) * u[1] * u[3]
-        end
-        function affect5!(integrator)
-            integrator.u[1] -= 1; integrator.u[3] -= 1; integrator.u[5] += 1
-            return nothing
-        end
+        
+        function rate5(u, p, t) r[5] * exp(k * t) * u[1] * u[3] end
+        function affect5!(integrator) integrator.u[1] -= 1; integrator.u[3] -= 1; integrator.u[5] += 1; nothing end
         jump5 = VariableRateJump(rate5, affect5!)
-
-        function rate6(u, p, t)
-            return r[6] * u[5]
-        end
-        function affect6!(integrator)
-            integrator.u[5] -= 1; integrator.u[1] += 1; integrator.u[3] += 1
-            return nothing
-        end
+        
+        function rate6(u, p, t) r[6] * u[5] end
+        function affect6!(integrator) integrator.u[5] -= 1; integrator.u[1] += 1; integrator.u[3] += 1; nothing end
         jump6 = VariableRateJump(rate6, affect6!)
-
-        function rate7(u, p, t)
-            return r[7] * exp(k * t) * u[5] * u[3]
-        end
-        function affect7!(integrator)
-            integrator.u[5] -= 1; integrator.u[3] -= 1; integrator.u[6] += 1
-            return nothing
-        end
+        
+        function rate7(u, p, t) r[7] * exp(k * t) * u[5] * u[3] end
+        function affect7!(integrator) integrator.u[5] -= 1; integrator.u[3] -= 1; integrator.u[6] += 1; nothing end
         jump7 = VariableRateJump(rate7, affect7!)
-
-        function rate8(u, p, t)
-            return r[8] * u[6]
-        end
-        function affect8!(integrator)
-            integrator.u[6] -= 1; integrator.u[1] += 1; integrator.u[3] += 1
-            return nothing
-        end
+        
+        function rate8(u, p, t) r[8] * u[6] end
+        function affect8!(integrator) integrator.u[6] -= 1; integrator.u[1] += 1; integrator.u[3] += 1; nothing end
         jump8 = VariableRateJump(rate8, affect8!)
-
-        function rate9(u, p, t)
-            return r[9] * exp(k * t) * u[2] * (u[2] - 1) / 2
-        end
-        function affect9!(integrator)
-            integrator.u[2] -= 2; integrator.u[3] += 1
-            return nothing
-        end
+        
+        function rate9(u, p, t) r[9] * exp(k * t) * u[2] * (u[2] - 1) / 2 end
+        function affect9!(integrator) integrator.u[2] -= 2; integrator.u[3] += 1; nothing end
         jump9 = VariableRateJump(rate9, affect9!)
-
-        function rate10(u, p, t)
-            return r[10] * u[3]
-        end
-        function affect10!(integrator)
-            integrator.u[3] -= 1; integrator.u[2] += 2
-            return nothing
-        end
+        
+        function rate10(u, p, t) r[10] * u[3] end
+        function affect10!(integrator) integrator.u[3] -= 1; integrator.u[2] += 2; nothing end
         jump10 = VariableRateJump(rate10, affect10!)
-
+        
         prob = ODEProblem(f_dna, u0, tspan)
         jumps = (jump1, jump2, jump3, jump4, jump5, jump6, jump7, jump8, jump9, jump10)
-        jump_prob = JumpProblem(prob, Direct(), jumps...; vr_aggregator = vr_aggregator, rng = rng, save_positions = (false, false))
+        jump_prob = JumpProblem(prob, Direct(), jumps...; vr_aggregator=vr_aggregator, rng=rng, save_positions=(false, false))
         ensemble_prob = EnsembleProblem(jump_prob)
         return ensemble_prob, jump_prob
     end
@@ -298,14 +249,14 @@ let
             ensemble_prob, jump_prob = create_test3_problem(var, algo, stepper)
             trial = try
                 @benchmark(
-                    solve($jump_prob, $stepper, saveat = [$jump_prob.prob.tspan[2]]),
-                    samples = 50,
-                    evals = 1,
-                    seconds = 100
+                    solve($jump_prob, $stepper, saveat=[$jump_prob.prob.tspan[2]]),
+                    samples=50,
+                    evals=1,
+                    seconds=100
                 )
             catch e
                 push!(errors[label], "Error at Num Jumps = $var: $(sprint(showerror, e))")
-                BenchmarkTools.Trial(BenchmarkTools.Parameters(samples = 50, evals = 1, seconds = 100))
+                BenchmarkTools.Trial(BenchmarkTools.Parameters(samples=50, evals=1, seconds=100))
             end
             push!(_bs, trial)
             mean_time = length(trial) > 0 ? "$(BenchmarkTools.prettytime(mean(trial.times)))" : "nan"
@@ -325,12 +276,12 @@ let
 
     # Plot results
     fig = plot(
-        yscale = :log10,
-        xlabel = "Method",
-        ylabel = "Time (ns)",
-        title = "Test 3: DNA Model, 10 Jumps, 50 samples",
-        xticks = (1:length(algorithms), [split(a[3], " (")[1] for a in algorithms]),
-        xrotation = 45
+        yscale=:log10,
+        xlabel="Method",
+        ylabel="Time (ns)",
+        title="Test 3: DNA Model, 10 Jumps, 50 samples",
+        xticks=(1:length(algorithms), [split(a[3], " (")[1] for a in algorithms]),
+        xrotation=45
     )
     means = []
     for (i, (algo, stepper, agg_name, label)) in enumerate(algorithms)
@@ -342,8 +293,8 @@ let
             @warn "No valid data for $label in Test 3"
         end
     end
-    bar!(1:length(algorithms), means, label = "", fillalpha = 0.7)
-    display(plot(fig, layout = (1, 1), format = fmt, size = (width_px, height_px)))
+    bar!(1:length(algorithms), means, label="", fillalpha=0.7)
+    display(plot(fig, layout=(1, 1), format=fmt, size=(width_px, height_px)))
 end
 
 
@@ -366,101 +317,59 @@ let
             c7, P2 + G --> P2G
             c8, P2G --> P2 + G
         end
-        rnpar = [
-            :c1 => 0.09, :c2 => 0.05, :c3 => 0.001, :c4 => 0.0009, :c5 => 0.00001,
-            :c6 => 0.0005, :c7 => 0.005, :c8 => 0.9,
-        ]
+        rnpar = [:c1 => 0.09, :c2 => 0.05, :c3 => 0.001, :c4 => 0.0009, :c5 => 0.00001,
+                 :c6 => 0.0005, :c7 => 0.005, :c8 => 0.9]
         u0 = [:G => 500, :M => 0, :P => 0, :P2 => 0, :P2G => 0]
         tspan = (0.0, 100.0)
 
         if aggregator isa Direct
             prob = DiscreteProblem(rn, u0, tspan, rnpar)
-            jump_prob = JumpProblem(rn, prob, Direct(), rng = rng, save_positions = (false, false))
+            jump_prob = JumpProblem(rn, prob, Direct(), rng=rng, save_positions=(false, false))
             ensemble_prob = EnsembleProblem(jump_prob)
         else
             function f_gene(du, u, p, t)
                 du .= 0.0
-                return nothing
+                nothing
             end
             u0_numeric = [500.0, 0.0, 0.0, 0.0, 0.0]
             p_numeric = [0.09, 0.05, 0.001, 0.0009, 0.00001, 0.0005, 0.005, 0.9]
             var_rate = true
             prob = ODEProblem(f_gene, u0_numeric, tspan, (p_numeric, var_rate))
 
-            function rate1(u, p, t)
-                return p[1][1] * (p[2] ? (1 + 0.1 * sin(t)) : 1.0) * u[1]
-            end
-            function affect1!(integrator)
-                integrator.u[2] += 1
-                return nothing
-            end
+            function rate1(u, p, t) p[1][1] * (p[2] ? (1 + 0.1 * sin(t)) : 1.0) * u[1] end
+            function affect1!(integrator) integrator.u[2] += 1; nothing end
             jump1 = VariableRateJump(rate1, affect1!)
 
-            function rate2(u, p, t)
-                return p[1][2] * u[2]
-            end
-            function affect2!(integrator)
-                integrator.u[3] += 1
-                return nothing
-            end
+            function rate2(u, p, t) p[1][2] * u[2] end
+            function affect2!(integrator) integrator.u[3] += 1; nothing end
             jump2 = VariableRateJump(rate2, affect2!)
 
-            function rate3(u, p, t)
-                return p[1][3] * u[2]
-            end
-            function affect3!(integrator)
-                integrator.u[2] -= 1
-                return nothing
-            end
+            function rate3(u, p, t) p[1][3] * u[2] end
+            function affect3!(integrator) integrator.u[2] -= 1; nothing end
             jump3 = VariableRateJump(rate3, affect3!)
 
-            function rate4(u, p, t)
-                return p[1][4] * u[3]
-            end
-            function affect4!(integrator)
-                integrator.u[3] -= 1
-                return nothing
-            end
+            function rate4(u, p, t) p[1][4] * u[3] end
+            function affect4!(integrator) integrator.u[3] -= 1; nothing end
             jump4 = VariableRateJump(rate4, affect4!)
 
-            function rate5(u, p, t)
-                return p[1][5] * (p[2] ? (1 + 0.1 * cos(t)) : 1.0) * u[3] * (u[3] - 1) / 2
-            end
-            function affect5!(integrator)
-                integrator.u[3] -= 2; integrator.u[4] += 1
-                return nothing
-            end
+            function rate5(u, p, t) p[1][5] * (p[2] ? (1 + 0.1 * cos(t)) : 1.0) * u[3] * (u[3] - 1) / 2 end
+            function affect5!(integrator) integrator.u[3] -= 2; integrator.u[4] += 1; nothing end
             jump5 = VariableRateJump(rate5, affect5!)
 
-            function rate6(u, p, t)
-                return p[1][6] * u[4]
-            end
-            function affect6!(integrator)
-                integrator.u[4] -= 1; integrator.u[3] += 2
-                return nothing
-            end
+            function rate6(u, p, t) p[1][6] * u[4] end
+            function affect6!(integrator) integrator.u[4] -= 1; integrator.u[3] += 2; nothing end
             jump6 = VariableRateJump(rate6, affect6!)
 
-            function rate7(u, p, t)
-                return p[1][7] * u[4] * u[1]
-            end
-            function affect7!(integrator)
-                integrator.u[4] -= 1; integrator.u[1] -= 1; integrator.u[5] += 1
-                return nothing
-            end
+            function rate7(u, p, t) p[1][7] * u[4] * u[1] end
+            function affect7!(integrator) integrator.u[4] -= 1; integrator.u[1] -= 1; integrator.u[5] += 1; nothing end
             jump7 = VariableRateJump(rate7, affect7!)
 
-            function rate8(u, p, t)
-                return p[1][8] * u[5]
-            end
-            function affect8!(integrator)
-                integrator.u[5] -= 1; integrator.u[4] += 1; integrator.u[1] += 1
-                return nothing
-            end
+            function rate8(u, p, t) p[1][8] * u[5] end
+            function affect8!(integrator) integrator.u[5] -= 1; integrator.u[4] += 1; integrator.u[1] += 1; nothing end
             jump8 = VariableRateJump(rate8, affect8!)
 
             jumps = (jump1, jump2, jump3, jump4, jump5, jump6, jump7, jump8)
-            jump_prob = JumpProblem(prob, Direct(), jumps...; vr_aggregator = aggregator, rng = rng, save_positions = (false, false))
+            jump_prob = JumpProblem(prob, Direct(), jumps...; vr_aggregator=aggregator, rng=rng, save_positions=(false, false))
             ensemble_prob = EnsembleProblem(jump_prob)
         end
         return ensemble_prob, jump_prob
@@ -479,14 +388,14 @@ let
             ensemble_prob, jump_prob = create_test4_problem(var, algo, stepper)
             trial = try
                 @benchmark(
-                    solve($jump_prob, $stepper, saveat = [$jump_prob.prob.tspan[2]]),
-                    samples = 50,
-                    evals = 1,
-                    seconds = 1000
+                    solve($jump_prob, $stepper, saveat=[$jump_prob.prob.tspan[2]]),
+                    samples=50,
+                    evals=1,
+                    seconds=1000
                 )
             catch e
                 push!(errors[label], "Error at Num Jumps = $var: $(sprint(showerror, e))")
-                BenchmarkTools.Trial(BenchmarkTools.Parameters(samples = 10, evals = 1, seconds = 1000))
+                BenchmarkTools.Trial(BenchmarkTools.Parameters(samples=10, evals=1, seconds=1000))
             end
             push!(_bs, trial)
             mean_time = length(trial) > 0 ? "$(BenchmarkTools.prettytime(mean(trial.times)))" : "nan"
@@ -506,12 +415,12 @@ let
 
     # Plot results
     fig = plot(
-        yscale = :log10,
-        xlabel = "Method",
-        ylabel = "Time (ns)",
-        title = "Test 4: NegFeedback, 8 Jumps, 50 samples",
-        xticks = (1:length(algorithms), [split(a[3], " (")[1] for a in algorithms]),
-        xrotation = 45
+        yscale=:log10,
+        xlabel="Method",
+        ylabel="Time (ns)",
+        title="Test 4: NegFeedback, 8 Jumps, 50 samples",
+        xticks=(1:length(algorithms), [split(a[3], " (")[1] for a in algorithms]),
+        xrotation=45
     )
     means = []
     for (i, (algo, stepper, agg_name, label)) in enumerate(algorithms)
@@ -523,10 +432,11 @@ let
             @warn "No valid data for $label in Test 4"
         end
     end
-    bar!(1:length(algorithms), means, label = "", fillalpha = 0.7)
-    display(plot(fig, layout = (1, 1), format = fmt, size = (width_px, height_px)))
+    bar!(1:length(algorithms), means, label="", fillalpha=0.7)
+    display(plot(fig, layout=(1, 1), format=fmt, size=(width_px, height_px)))
 end
 
 
 using SciMLBenchmarks
 SciMLBenchmarks.bench_footer(WEAVE_ARGS[:folder], WEAVE_ARGS[:file])
+
