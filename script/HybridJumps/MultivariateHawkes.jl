@@ -1,3 +1,4 @@
+
 using JumpProcesses, Graphs, Statistics, BenchmarkTools, Plots
 using SciMLLogging
 using OrdinaryDiffEq: Tsit5
@@ -8,7 +9,7 @@ width_px, height_px = default(:size);
 function hawkes_rate(i::Int, g; use_recursion = false)
     @inline @inbounds function rate_recursion(u, p, t)
         λ, α, β, h, urate, ϕ = p
-        urate[i] = λ + exp(-β * (t - h[i])) * ϕ[i]
+        urate[i] = λ + exp(-β*(t - h[i]))*ϕ[i]
         return urate[i]
     end
 
@@ -44,7 +45,7 @@ function hawkes_jump(i::Int, g; use_recursion = false)
     @inbounds function affect_recursion!(integrator)
         λ, α, β, h, _, ϕ = integrator.p
         for j in g[i]
-            ϕ[j] *= exp(-β * (integrator.t - h[j]))
+            ϕ[j] *= exp(-β*(integrator.t - h[j]))
             ϕ[j] += α
             h[j] = integrator.t
         end
@@ -70,19 +71,19 @@ end
 
 function f!(du, u, p, t)
     du .= 0
-    return nothing
+    nothing
 end
 
 function hawkes_problem(
-        p,
-        agg;
-        vr_agg = VR_DirectFW(),
-        u = [0.0],
-        tspan = (0.0, 50.0),
-        save_positions = (false, true),
-        g = [[1]],
-        use_recursion = false,
-    )
+    p,
+    agg;
+    vr_agg = VR_DirectFW(),
+    u = [0.0],
+    tspan = (0.0, 50.0),
+    save_positions = (false, true),
+    g = [[1]],
+    use_recursion = false,
+)
     oprob = ODEProblem(f!, u, tspan, p)
     jumps = JumpSet(; variable_jumps = hawkes_jump(u, g; use_recursion))
     jprob = JumpProblem(oprob, agg, jumps; vr_aggregator = vr_agg, save_positions = save_positions)
@@ -98,7 +99,7 @@ function hawkes_problem(
         save_positions = (false, true),
         g = [[1]],
         use_recursion = false
-    )
+)
     dprob = DiscreteProblem(u, tspan, p)
     jumps = JumpSet(; variable_jumps = hawkes_jump(u, g; use_recursion))
     jprob = JumpProblem(dprob, agg, jumps; dep_graph = g, save_positions = save_positions)
@@ -117,18 +118,14 @@ p = (0.5, 0.1, 2.0)
 
 
 algorithms = Tuple{Any, Any, Bool, String}[
-    (
-        Direct(), Tsit5(), false, "Direct (brute-force)",
-    ),
-    (
-        Coevolve(), SSAStepper(), false, "Coevolve (brute-force)",
-    ),
-    (
-        Direct(), Tsit5(), true, "Direct (recursive)",
-    ),
-    (
-        Coevolve(), SSAStepper(), true, "Coevolve (recursive)",
-    ),
+(
+    Direct(), Tsit5(), false, "Direct (brute-force)"),
+(
+    Coevolve(), SSAStepper(), false, "Coevolve (brute-force)"),
+(
+    Direct(), Tsit5(), true, "Direct (recursive)"),
+(
+    Coevolve(), SSAStepper(), true, "Coevolve (recursive)")
 ]
 
 let fig = []
@@ -148,7 +145,7 @@ let fig = []
         sol = solve(jump_prob, stepper)
         push!(fig, plot(sol.t, sol[1:V, :]', title = label, legend = false, format = fmt))
     end
-    fig = plot(fig..., layout = (2, 2), format = fmt, size = (width_px, 2 * height_px / 2))
+    fig = plot(fig..., layout = (2, 2), format = fmt, size = (width_px, 2*height_px/2))
 end
 
 
@@ -191,16 +188,15 @@ function hawkes_affect_simple_recursion!(xc, xd, p, t, i::Int64)
         ϕ[j] += α
         h[j] = t
     end
-    return
 end
 
 function hawkes_affect_simple_brute!(xc, xd, p, t, i::Int64)
-    return push!(p[4][i], t)
+    push!(p[4][i], t)
 end
 
 
 function hawkes_drate_simple(dxc, xc, xd, p, t)
-    return dxc .= 0
+    dxc .= 0
 end
 
 
@@ -210,28 +206,22 @@ const PDMP = PiecewiseDeterministicMarkovProcesses
 
 struct PDMPCHVSimple end
 
-function hawkes_problem(
-        p,
+function hawkes_problem(p,
         agg::PDMPCHVSimple;
         u = [0.0],
         tspan = (0.0, 50.0),
         save_positions = (false, true),
         g = [[1]],
-        use_recursion = true
-    )
+        use_recursion = true)
     xd0 = Array{Int}(u)
     xc0 = copy(u)
     nu = one(eltype(xd0)) * I(length(xd0))
     if use_recursion
-        jprob = PDMPProblem(
-            hawkes_drate_simple, hawkes_rate_simple_recursion,
-            hawkes_affect_simple_recursion!, nu, xc0, xd0, p, tspan
-        )
+        jprob = PDMPProblem(hawkes_drate_simple, hawkes_rate_simple_recursion,
+            hawkes_affect_simple_recursion!, nu, xc0, xd0, p, tspan)
     else
-        jprob = PDMPProblem(
-            hawkes_drate_simple, hawkes_rate_simple_brute,
-            hawkes_affect_simple_brute!, nu, xc0, xd0, p, tspan
-        )
+        jprob = PDMPProblem(hawkes_drate_simple, hawkes_rate_simple_brute,
+            hawkes_affect_simple_brute!, nu, xc0, xd0, p, tspan)
     end
     return jprob
 end
@@ -245,7 +235,6 @@ function hawkes_drate_full(dxc, xc, xd, p, t)
     for i in 1:length(g)
         dxc[i] = -β * (xc[i] - λ)
     end
-    return
 end
 
 
@@ -263,7 +252,6 @@ function hawkes_affect_full!(xc, xd, p, t, i::Int64)
     for j in g[i]
         xc[i] += α
     end
-    return
 end
 
 
@@ -277,13 +265,12 @@ function hawkes_problem(
         save_positions = (false, true),
         g = [[1]],
         use_recursion = true
-    )
+)
     xd0 = Array{Int}(u)
     xc0 = [p[1] for i in 1:length(u)]
     nu = one(eltype(xd0)) * I(length(xd0))
     jprob = PDMPProblem(
-        hawkes_drate_full, hawkes_rate_full, hawkes_affect_full!, nu, xc0, xd0, p, tspan
-    )
+        hawkes_drate_full, hawkes_rate_full, hawkes_affect_full!, nu, xc0, xd0, p, tspan)
     return jprob
 end
 
@@ -306,7 +293,7 @@ if BENCHMARK_PYTHON
             save_positions = (false, true),
             g = [[1]],
             use_recursion = true
-        )
+    )
         λ, α, β = p
         SimuHawkesSumExpKernels = pyimport("tick.hawkes")[:SimuHawkesSumExpKernels]
         jprob = SimuHawkesSumExpKernels(
@@ -320,7 +307,7 @@ if BENCHMARK_PYTHON
         return jprob
     end
 
-    push!(algorithms, (PyTick(), nothing, true, "PyTick"))
+    push!(algorithms, (PyTick(), nothing, true, "PyTick"));
 end
 
 
@@ -346,23 +333,17 @@ let fig = []
             end
             jump_prob = hawkes_problem(_p, algo; u, tspan, g, use_recursion)
             sol = solve(jump_prob, stepper)
-            push!(
-                fig, plot(
-                    sol.time, sol.xd[1:V, :]', title = label, legend = false, format = fmt
-                )
-            )
+            push!(fig, plot(
+                sol.time, sol.xd[1:V, :]', title = label, legend = false, format = fmt))
         elseif algo isa PDMPCHVFull
             _p = (p[1], p[2], p[3], nothing, nothing, g)
             jump_prob = hawkes_problem(_p, algo; u, tspan, g, use_recursion)
             sol = solve(jump_prob, stepper)
-            push!(
-                fig, plot(
-                    sol.time, sol.xd[1:V, :]', title = label, legend = false, format = fmt
-                )
-            )
+            push!(fig, plot(
+                sol.time, sol.xd[1:V, :]', title = label, legend = false, format = fmt))
         end
     end
-    fig = plot(fig..., layout = (2, 2), format = fmt, size = (width_px, 2 * height_px / 2))
+    fig = plot(fig..., layout = (2, 2), format = fmt, size = (width_px, 2*height_px/2))
 end
 
 
@@ -427,7 +408,7 @@ function histories(sol::S) where {S <: PDMP.PDMPResult}
 end
 
 function histories(sols)
-    return map(histories, sols)
+    map(histories, sols)
 end
 
 
@@ -593,13 +574,10 @@ let fig = []
             end
         end
         qqs = qq(runs, Λ)
-        push!(
-            fig, qqplot(
-                qqs..., legend = false, aspect_ratio = :equal, title = label, fmt = fmt
-            )
-        )
+        push!(fig, qqplot(
+            qqs..., legend = false, aspect_ratio = :equal, title = label, fmt = fmt))
     end
-    fig = plot(fig..., layout = (4, 2), fmt = fmt, size = (width_px, 4 * height_px / 2))
+    fig = plot(fig..., layout = (4, 2), fmt = fmt, size = (width_px, 4*height_px/2))
 end
 
 
@@ -646,57 +624,45 @@ for (algo, stepper, use_recursion, label) in algorithms
         global jump_prob = hawkes_problem(_p, algo; u, tspan, g, use_recursion)
         trial = try
             if algo isa PyTick
-                @benchmark(
-                    $(jump_prob).simulate(),
-                    setup = ($(jump_prob).reset()),
-                    samples = 50,
-                    evals = 1,
-                    seconds = 10,
-                )
+                @benchmark($(jump_prob).simulate(),
+                    setup=($(jump_prob).reset()),
+                    samples=50,
+                    evals=1,
+                    seconds=10,)
             else
                 if algo isa PDMPCHVFull
-                    @benchmark(
-                        solve($jump_prob, $_stepper),
-                        setup = (),
-                        samples = 50,
-                        evals = 1,
-                        seconds = 10,
-                    )
+                    @benchmark(solve($jump_prob, $_stepper),
+                        setup=(),
+                        samples=50,
+                        evals=1,
+                        seconds=10,)
                 elseif algo isa PDMPCHVSimple
                     if use_recursion
-                        @benchmark(
-                            solve($jump_prob, $_stepper),
-                            setup = (h .= 0; ϕ .= 0),
-                            samples = 50,
-                            evals = 1,
-                            seconds = 10,
-                        )
+                        @benchmark(solve($jump_prob, $_stepper),
+                            setup=(h .= 0; ϕ .= 0),
+                            samples=50,
+                            evals=1,
+                            seconds=10,)
                     else
-                        @benchmark(
-                            solve($jump_prob, $_stepper),
-                            setup = ([empty!(_h) for _h in h]),
-                            samples = 50,
-                            evals = 1,
-                            seconds = 10,
-                        )
+                        @benchmark(solve($jump_prob, $_stepper),
+                            setup=([empty!(_h) for _h in h]),
+                            samples=50,
+                            evals=1,
+                            seconds=10,)
                     end
                 else
                     if use_recursion
-                        @benchmark(
-                            solve($jump_prob, $_stepper),
-                            setup = (h .= 0; urate .= 0; ϕ .= 0),
-                            samples = 50,
-                            evals = 1,
-                            seconds = 10,
-                        )
+                        @benchmark(solve($jump_prob, $_stepper),
+                            setup=(h .= 0; urate .= 0; ϕ .= 0),
+                            samples=50,
+                            evals=1,
+                            seconds=10,)
                     else
-                        @benchmark(
-                            solve($jump_prob, $_stepper),
-                            setup = ([empty!(_h) for _h in h]; urate .= 0),
-                            samples = 50,
-                            evals = 1,
-                            seconds = 10,
-                        )
+                        @benchmark(solve($jump_prob, $_stepper),
+                            setup=([empty!(_h) for _h in h]; urate .= 0),
+                            samples=50,
+                            evals=1,
+                            seconds=10,)
                     end
                 end
             end
@@ -708,8 +674,8 @@ for (algo, stepper, use_recursion, label) in algorithms
         push!(_bs, trial)
         if (nv(G) == 1 || nv(G) % 10 == 0)
             median_time = length(trial) > 0 ?
-                "$(BenchmarkTools.prettytime(median(trial.times)))" :
-                "nan"
+                          "$(BenchmarkTools.prettytime(median(trial.times)))" :
+                          "nan"
             println("algo=$(label), V = $(nv(G)), length = $(length(trial.times)), median time = $median_time")
         end
     end
@@ -793,7 +759,7 @@ for (vr_agg, stepper, use_recursion, label) in vr_aggs
             end
         catch e
             BenchmarkTools.Trial(
-                BenchmarkTools.Parameters(samples = 50, evals = 1, seconds = 10),
+                BenchmarkTools.Parameters(samples=50, evals=1, seconds=10),
             )
         end
         push!(_vr_bs, trial)
@@ -807,12 +773,12 @@ end
 
 
 let fig = plot(
-        yscale = :log10,
-        xlabel = "V",
-        ylabel = "Time (ns)",
-        legend_position = :outertopright,
-        size = (800, 400),
-    )
+    yscale = :log10,
+    xlabel = "V",
+    ylabel = "Time (ns)",
+    legend_position = :outertopright,
+    size = (800, 400),
+)
     for (i, (vr_agg, _, use_recursion, label)) in enumerate(vr_aggs)
         _bs, _Vs = [], []
         for (j, b) in enumerate(vr_bs[i])
@@ -821,7 +787,7 @@ let fig = plot(
                 push!(_Vs, Vs[j])
             end
         end
-        plot!(_Vs, _bs, label = label)
+        plot!(_Vs, _bs, label=label)
     end
     title!("Variable Rate Simulations, 50 samples: nodes × time")
 end
@@ -829,3 +795,4 @@ end
 
 using SciMLBenchmarks
 SciMLBenchmarks.bench_footer(WEAVE_ARGS[:folder], WEAVE_ARGS[:file])
+
