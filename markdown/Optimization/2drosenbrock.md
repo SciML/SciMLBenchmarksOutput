@@ -85,17 +85,17 @@ Base.Text(report_summary_markdown(report_local))
 
 | Algorithm | Usable points | Best error | Min time (s) | Tags |
 |:--|:--|--:|--:|:--|
-| NLopt LD_LBFGS | 8/8 | 3.25e-21 | 3.6e-05 | quasi_newton, nlopt, optimization, reference, local_optimization, unconstrained, external |
-| BFGS | 8/8 | 4.7e-21 | 2.53e-05 | quasi_newton, optim, optimization, reference, local_optimization, unconstrained |
-| LBFGS | 8/8 | 1.41e-15 | 3.71e-05 | quasi_newton, optim, optimization, reference, local_optimization, unconstrained |
-| NelderMead | 8/8 | 3.53e-09 | 2.54e-05 | simplex, optim, optimization, local_optimization, derivative_free, unconstrained |
-| NLopt AUGLAG (LD_LBFGS) | 8/8 | 3.25e-21 | 0.000116 | augmented_lagrangian, nlopt, optimization, local_optimization, unconstrained, external |
-| NLopt LD_SLSQP | 8/8 | 3.42e-16 | 3.95e-05 | sqp, nlopt, optimization, local_optimization, unconstrained, external |
-| NLopt LN_BOBYQA | 8/8 | 7.06e-11 | 6.57e-05 | trust_region, nlopt, optimization, local_optimization, derivative_free, unconstrained, external |
-| ConjugateGradient | 8/8 | 1.63e-12 | 3.32e-05 | conjugate_gradient, optim, optimization, local_optimization, unconstrained |
-| Newton | 8/8 | 9.47e-18 | 0.000104 | newton, optim, optimization, local_optimization, unconstrained |
-| NewtonTrustRegion | 8/8 | 8.32e-24 | 0.000116 | newton, trust_region, optim, optimization, local_optimization, unconstrained |
-| KrylovTrustRegion | 8/8 | 9.13e-25 | 0.000101 | newton, trust_region, krylov, optim, optimization, local_optimization, unconstrained |
+| NLopt LD_LBFGS | 8/8 | 3.25e-21 | 2.43e-05 | quasi_newton, nlopt, optimization, reference, local_optimization, unconstrained, external |
+| BFGS | 8/8 | 4.7e-21 | 1.53e-05 | quasi_newton, optim, optimization, reference, local_optimization, unconstrained |
+| LBFGS | 8/8 | 1.41e-15 | 2.42e-05 | quasi_newton, optim, optimization, reference, local_optimization, unconstrained |
+| NelderMead | 8/8 | 3.53e-09 | 1.69e-05 | simplex, optim, optimization, local_optimization, derivative_free, unconstrained |
+| NLopt AUGLAG (LD_LBFGS) | 8/8 | 3.25e-21 | 9.81e-05 | augmented_lagrangian, nlopt, optimization, local_optimization, unconstrained, external |
+| NLopt LD_SLSQP | 8/8 | 3.42e-16 | 2.75e-05 | sqp, nlopt, optimization, local_optimization, unconstrained, external |
+| NLopt LN_BOBYQA | 8/8 | 7.06e-11 | 4.87e-05 | trust_region, nlopt, optimization, local_optimization, derivative_free, unconstrained, external |
+| ConjugateGradient | 8/8 | 1.64e-12 | 2.14e-05 | conjugate_gradient, optim, optimization, local_optimization, unconstrained |
+| Newton | 8/8 | 9.47e-18 | 5.52e-05 | newton, optim, optimization, local_optimization, unconstrained |
+| NewtonTrustRegion | 8/8 | 8.32e-24 | 8.51e-05 | newton, trust_region, optim, optimization, local_optimization, unconstrained |
+| KrylovTrustRegion | 8/8 | 9.13e-25 | 4.09e-05 | newton, trust_region, krylov, optim, optimization, local_optimization, unconstrained |
 
 ## Failures and Timeouts
 
@@ -183,31 +183,31 @@ Base.Text(report_summary_markdown(report_global))
 
 | Algorithm | Usable points | Best error | Min time (s) | Tags |
 |:--|:--|--:|--:|:--|
-| BBO_adaptive_de_rand_1_bin | 6/6 | 1.18e-05 | 0.000186 | evolutionary, blackboxoptim, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, reference, external |
-| BBO_adaptive_de_rand_1_bin_radiuslimited | 6/6 | 3.4e-06 | 0.000175 | evolutionary, blackboxoptim, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, external |
-| BBO_de_rand_2_bin | 6/6 | 1.36e-05 | 0.000164 | evolutionary, blackboxoptim, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, external |
-| BBO_separable_nes | 6/6 | 0.021 | 0.000133 | evolutionary, blackboxoptim, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, external |
-| CMAEvolutionStrategyOpt | 6/6 | 8.31e-15 | 0.0002 | evolutionary, cmaes, optimization, global_optimization, global_opt, derivative_free, stochastic, bounded, external |
-| Evolutionary CMAES | 5/6 | 3.03e-17 | 0.000467 | evolutionary, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, external |
-| Evolutionary DE | 6/6 | 0.000743 | 0.000293 | evolutionary, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, external |
-| Evolutionary ES | 6/6 | 0.433 | 3.51e-05 | evolutionary, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, external |
-| Evolutionary GA | 6/6 | 0.0988 | 8.14e-05 | evolutionary, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, external |
-| NLopt GN_CRS2_LM | 6/6 | 5.32e-23 | 4.79e-05 | global_search, nlopt, optimization, global_optimization, global_opt, derivative_free, stochastic, bounded, external |
-| NLopt GN_DIRECT | 6/6 | 0.000107 | 4.83e-05 | global_search, nlopt, optimization, global_optimization, global_opt, derivative_free, bounded, external |
-| ParticleSwarm | 6/6 | 0.0136 | 8.04e-05 | swarm, optim, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, reference |
-| SAMIN | 6/6 | 0.000169 | 2.24e-05 | metaheuristic, optim, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, reference |
-| BBO_de_rand_1_bin | 6/6 | 2.7e-06 | 0.000164 | evolutionary, blackboxoptim, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, external |
-| BBO_de_rand_1_bin_radiuslimited | 6/6 | 2.39e-09 | 0.000166 | evolutionary, blackboxoptim, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, external |
-| BBO_de_rand_2_bin_radiuslimited | 6/6 | 6.49e-06 | 0.000158 | evolutionary, blackboxoptim, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, external |
-| BBO_dxnes | 6/6 | 0 | 0.000203 | evolutionary, blackboxoptim, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, external |
-| BBO_generating_set_search | 6/6 | 0.00021 | 5.41e-05 | direct_search, blackboxoptim, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, external |
-| BBO_probabilistic_descent | 6/6 | 0.000558 | 5.64e-05 | direct_search, blackboxoptim, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, external |
-| BBO_random_search | 6/6 | 0.00253 | 8e-05 | random_search, blackboxoptim, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, external |
-| BBO_resampling_inheritance_memetic_search | 6/6 | 2.53e-12 | 0.0351 | evolutionary, blackboxoptim, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, external |
-| BBO_resampling_memetic_search | 6/6 | 6.58e-07 | 0.00929 | evolutionary, blackboxoptim, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, external |
-| BBO_simultaneous_perturbation_stochastic_approximation | 6/6 | 0.39 | 7.81e-05 | stochastic_approximation, blackboxoptim, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, external |
-| BBO_xnes | 6/6 | 0 | 0.000189 | evolutionary, blackboxoptim, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, external |
-| NLopt GN_ESCH | 6/6 | 0.113 | 6.13e-05 | evolutionary, nlopt, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, external |
+| BBO_adaptive_de_rand_1_bin | 6/6 | 9.23e-06 | 0.000103 | evolutionary, blackboxoptim, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, reference, external |
+| BBO_adaptive_de_rand_1_bin_radiuslimited | 6/6 | 1.11e-07 | 0.000113 | evolutionary, blackboxoptim, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, external |
+| BBO_de_rand_2_bin | 6/6 | 3.1e-05 | 9.36e-05 | evolutionary, blackboxoptim, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, external |
+| BBO_separable_nes | 6/6 | 0.0113 | 7.34e-05 | evolutionary, blackboxoptim, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, external |
+| CMAEvolutionStrategyOpt | 6/6 | 2.71e-14 | 0.000151 | evolutionary, cmaes, optimization, global_optimization, global_opt, derivative_free, stochastic, bounded, external |
+| Evolutionary CMAES | 5/6 | 1.14e-17 | 0.000363 | evolutionary, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, external |
+| Evolutionary DE | 6/6 | 5.09e-06 | 0.00019 | evolutionary, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, external |
+| Evolutionary ES | 6/6 | 133 | 2.58e-05 | evolutionary, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, external |
+| Evolutionary GA | 6/6 | 0.16 | 6.46e-05 | evolutionary, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, external |
+| NLopt GN_CRS2_LM | 6/6 | 2.84e-25 | 3.49e-05 | global_search, nlopt, optimization, global_optimization, global_opt, derivative_free, stochastic, bounded, external |
+| NLopt GN_DIRECT | 6/6 | 0.000107 | 3.33e-05 | global_search, nlopt, optimization, global_optimization, global_opt, derivative_free, bounded, external |
+| ParticleSwarm | 6/6 | 1.41e-07 | 6.3e-05 | swarm, optim, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, reference |
+| SAMIN | 6/6 | 0.00126 | 1.53e-05 | metaheuristic, optim, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, reference |
+| BBO_de_rand_1_bin | 6/6 | 2.62e-07 | 0.000103 | evolutionary, blackboxoptim, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, external |
+| BBO_de_rand_1_bin_radiuslimited | 6/6 | 1.09e-09 | 9e-05 | evolutionary, blackboxoptim, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, external |
+| BBO_de_rand_2_bin_radiuslimited | 6/6 | 6.61e-06 | 9.06e-05 | evolutionary, blackboxoptim, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, external |
+| BBO_dxnes | 6/6 | 0 | 0.00012 | evolutionary, blackboxoptim, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, external |
+| BBO_generating_set_search | 6/6 | 0.000232 | 3.47e-05 | direct_search, blackboxoptim, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, external |
+| BBO_probabilistic_descent | 6/6 | 0.000692 | 4.64e-05 | direct_search, blackboxoptim, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, external |
+| BBO_random_search | 6/6 | 0.0296 | 3.9e-05 | random_search, blackboxoptim, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, external |
+| BBO_resampling_inheritance_memetic_search | 6/6 | 2.02e-11 | 0.0201 | evolutionary, blackboxoptim, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, external |
+| BBO_resampling_memetic_search | 6/6 | 1.16e-06 | 0.000655 | evolutionary, blackboxoptim, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, external |
+| BBO_simultaneous_perturbation_stochastic_approximation | 6/6 | 1.91 | 4.92e-05 | stochastic_approximation, blackboxoptim, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, external |
+| BBO_xnes | 6/6 | 0 | 0.000109 | evolutionary, blackboxoptim, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, external |
+| NLopt GN_ESCH | 6/6 | 0.0482 | 4.49e-05 | evolutionary, nlopt, optimization, global_optimization, global_opt, derivative_free, stochastic, fixed_budget, bounded, external |
 
 ## Failures and Timeouts
 
@@ -254,7 +254,7 @@ prob_cons = OptimizationProblem(optf_cons, x0, _p, lcons = [-Inf], ucons = [Inf]
 ```
 
 ```
-348.019 μs (8326 allocations: 369.44 KiB)
+185.273 μs (8326 allocations: 369.47 KiB)
 retcode: Success
 u: 2-element Vector{Float64}:
  0.9999999992619217
@@ -269,7 +269,7 @@ prob_cons = OptimizationProblem(optf_cons, x0, _p, lcons = [-5.0], ucons = [10.0
 ```
 
 ```
-381.462 μs (9589 allocations: 425.64 KiB)
+207.144 μs (9589 allocations: 425.67 KiB)
 retcode: Success
 u: 2-element Vector{Float64}:
  0.9999999992669327
@@ -285,7 +285,7 @@ prob_cons = OptimizationProblem(optf_cons, x0, _p, lcons = [-Inf], ucons = [Inf]
 ```
 
 ```
-361.063 μs (8640 allocations: 393.80 KiB)
+197.275 μs (8640 allocations: 393.83 KiB)
 retcode: Success
 u: 2-element Vector{Float64}:
  0.9999999992541948
@@ -301,7 +301,7 @@ prob_cons = OptimizationProblem(optf_cons, x0, _p, lcons = [0.5], ucons = [0.5],
 ```
 
 ```
-519.729 μs (13504 allocations: 578.20 KiB)
+292.957 μs (13504 allocations: 578.23 KiB)
 retcode: Success
 u: 2-element Vector{Float64}:
  0.6054802051930538
@@ -316,7 +316,7 @@ prob_cons = OptimizationProblem(optf_cons, x0, _p, lcons = [-Inf], ucons = [0.25
 ```
 
 ```
-350.584 μs (8542 allocations: 374.02 KiB)
+183.730 μs (8542 allocations: 374.05 KiB)
 retcode: Success
 u: 2-element Vector{Float64}:
  0.24327905408863862
@@ -336,7 +336,7 @@ prob_cons2 = OptimizationProblem(optf_cons2, x0, _p, lcons = [-Inf, -Inf], ucons
 ```
 
 ```
-373.236 μs (8416 allocations: 402.42 KiB)
+208.506 μs (8416 allocations: 402.45 KiB)
 retcode: Success
 u: 2-element Vector{Float64}:
  0.9999999992619217
@@ -452,17 +452,17 @@ end
 
 ```
       Start Target     Solver  Retcode Met?       f(x)      ‖∇f‖∞
- (0.0, 0.0)  1e-06 SimpleBFGS  Success  yes  7.988e-14  3.741e-07
+ (0.0, 0.0)  1e-06 SimpleBFGS  Success  yes  9.912e-16  6.789e-08
  (0.0, 0.0)  1e-06       BFGS  Success  yes  1.127e-16  2.927e-07
- (0.0, 0.0)  1e-10 SimpleBFGS  Success  yes  4.718e-22  5.179e-11
+ (0.0, 0.0)  1e-10 SimpleBFGS  Success  yes  8.702e-26  6.788e-13
  (0.0, 0.0)  1e-10       BFGS  Success  yes  8.777e-27  2.720e-12
-(-1.2, 1.0)  1e-06 SimpleBFGS  Success  yes  3.671e-13  8.745e-07
+(-1.2, 1.0)  1e-06 SimpleBFGS  Success  yes  7.146e-16  6.286e-08
 (-1.2, 1.0)  1e-06       BFGS  Success  yes  5.438e-19  2.346e-08
-(-1.2, 1.0)  1e-10 SimpleBFGS  Success  yes  2.438e-25  1.520e-12
+(-1.2, 1.0)  1e-10 SimpleBFGS  Success  yes  2.865e-26  5.160e-13
 (-1.2, 1.0)  1e-10       BFGS  Success  yes  5.374e-30  8.749e-14
-(0.8, 0.64)  1e-06 SimpleBFGS MaxIters   no  5.339e+01  1.450e+02
+(0.8, 0.64)  1e-06 SimpleBFGS  Success  yes  2.363e-16  3.607e-08
 (0.8, 0.64)  1e-06       BFGS  Success  yes  9.973e-21  1.801e-09
-(0.8, 0.64)  1e-10 SimpleBFGS MaxIters   no  5.339e+01  1.450e+02
+(0.8, 0.64)  1e-10 SimpleBFGS  Success  yes  1.647e-24  2.922e-12
 (0.8, 0.64)  1e-10       BFGS  Success  yes  2.569e-29  1.728e-13
  (1.2, 1.2)  1e-06 SimpleBFGS  Success  yes  1.433e-14  2.624e-07
  (1.2, 1.2)  1e-06       BFGS  Success  yes  1.545e-18  2.652e-09
@@ -470,22 +470,22 @@ end
  (1.2, 1.2)  1e-10       BFGS  Success  yes  2.444e-28  6.251e-13
 
       Start Target     Solver Iters f eval ∇f eval Median μs Allocs  Bytes
- (0.0, 0.0)  1e-06 SimpleBFGS   619    621     620   478.161   8177 273488
- (0.0, 0.0)  1e-06       BFGS    20     33      33    27.066    448  24432
- (0.0, 0.0)  1e-10 SimpleBFGS   623    625     624   478.051   8229 275216
- (0.0, 0.0)  1e-10       BFGS    22     35      35    27.782    474  25360
-(-1.2, 1.0)  1e-06 SimpleBFGS   636    638     637   482.630   8398 280832
-(-1.2, 1.0)  1e-06       BFGS    40     56      56    35.877    715  33712
-(-1.2, 1.0)  1e-10 SimpleBFGS   640    642     641   479.669   8450 282560
-(-1.2, 1.0)  1e-10       BFGS    41     57      57    36.348    728  34176
-(0.8, 0.64)  1e-06 SimpleBFGS  1000   1002    1001   742.514  13133 438144
-(0.8, 0.64)  1e-06       BFGS    13     17      17    22.622    310  19600
-(0.8, 0.64)  1e-10 SimpleBFGS  1000   1002    1001   735.170  13133 438144
-(0.8, 0.64)  1e-10       BFGS    14     18      18    22.813    323  20064
- (1.2, 1.2)  1e-06 SimpleBFGS    20     22      21    33.663    390  14720
- (1.2, 1.2)  1e-06       BFGS    15     19      19    23.494    337  20576
- (1.2, 1.2)  1e-10 SimpleBFGS    23     25      24    35.426    429  16016
- (1.2, 1.2)  1e-10       BFGS    17     21      21    24.054    363  21504
+ (0.0, 0.0)  1e-06 SimpleBFGS   894    896     895   413.997  11752 392320
+ (0.0, 0.0)  1e-06       BFGS    20     33      33    17.644    448  24464
+ (0.0, 0.0)  1e-10 SimpleBFGS   897    899     898   424.522  11791 393616
+ (0.0, 0.0)  1e-10       BFGS    22     35      35    18.155    474  25392
+(-1.2, 1.0)  1e-06 SimpleBFGS   205    207     206   102.916   2795  94672
+(-1.2, 1.0)  1e-06       BFGS    40     56      56    25.499    715  33744
+(-1.2, 1.0)  1e-10 SimpleBFGS   208    210     209   103.873   2834  95968
+(-1.2, 1.0)  1e-10       BFGS    41     57      57    25.078    728  34208
+(0.8, 0.64)  1e-06 SimpleBFGS   485    487     486   226.591   6435 215632
+(0.8, 0.64)  1e-06       BFGS    13     17      17    14.558    310  19632
+(0.8, 0.64)  1e-10 SimpleBFGS   487    489     488   233.965   6461 216496
+(0.8, 0.64)  1e-10       BFGS    14     18      18    14.838    323  20096
+ (1.2, 1.2)  1e-06 SimpleBFGS    20     22      21    20.820    390  14752
+ (1.2, 1.2)  1e-06       BFGS    15     19      19    15.149    337  20608
+ (1.2, 1.2)  1e-10 SimpleBFGS    23     25      24    22.202    429  16048
+ (1.2, 1.2)  1e-10       BFGS    17     21      21    15.730    363  21536
 ```
 
 
@@ -519,7 +519,7 @@ Threads.nthreads()
 ```
 
 ```
-28
+10
 ```
 
 
@@ -548,11 +548,11 @@ Build Info:
   Official https://julialang.org release
 Platform Info:
   OS: Linux (x86_64-linux-gnu)
-  CPU: 28 × AMD Ryzen 9 5950X 16-Core Processor
+  CPU: 10 × AMD Ryzen 5 9600X 6-Core Processor
   WORD_SIZE: 64
-  LLVM: libLLVM-18.1.7 (ORCJIT, znver3)
+  LLVM: libLLVM-18.1.7 (ORCJIT, znver5)
   GC: Built with stock GC
-Threads: 28 default, 1 interactive, 28 GC (on 28 virtual cores)
+Threads: 10 default, 1 interactive, 10 GC (on 10 virtual cores)
 Environment:
   JULIA_NUM_THREADS = auto
 
@@ -564,19 +564,26 @@ Package Information:
 Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/Optimization/Project.toml`
   [6e4b80f9] BenchmarkTools v1.8.0
   [f6369f11] ForwardDiff v1.5.1
-⌃ [961ee093] ModelingToolkit v11.49.0
-  [7f7a1694] Optimization v5.9.2
+  [961ee093] ModelingToolkit v11.49.1
+⌃ [7f7a1694] Optimization v5.9.2
   [3e6eede4] OptimizationBBO v0.4.18
   [bd407f91] OptimizationCMAEvolutionStrategy v0.3.18
   [cb963754] OptimizationEvolutionary v0.4.19
+  [43fad042] OptimizationIpopt v1.5.1
+⌃ [22f7324a] OptimizationLBFGSB v1.6.1
+  [5d9c809f] OptimizationMadNLP v2.4.1
   [4e6fcdb7] OptimizationNLopt v0.3.23
   [36348300] OptimizationOptimJL v0.4.27
   [42dfb2eb] OptimizationOptimisers v0.3.29
+  [500b13db] OptimizationPolyalgorithms v0.3.14
   [91a5bcdd] Plots v1.41.11
-  [b3e5b1b7] SciMLBenchmarkTools v1.0.0 `https://github.com/SciML/SciMLBenchmarkTools.jl#41c45c7`
+  [b3e5b1b7] SciMLBenchmarkTools v1.1.0
   [31c91b34] SciMLBenchmarks v0.2.3
   [510db2f7] SimpleOptimization v2.0.4
-⌃ [e88e6eb3] Zygote v0.7.22
+  [10745b16] Statistics v1.11.5
+⌃ [e88e6eb3] Zygote v0.7.24
+  [37e2e46d] LinearAlgebra v1.12.0
+  [de0858da] Printf v1.11.0
 Info Packages marked with ⌃ have new versions available and may be upgradable.
 ```
 
@@ -602,7 +609,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [caf10ac8] BipartiteGraphs v0.1.16
 ⌃ [a134a8b2] BlackBoxOptim v0.6.12
   [8e7c35d0] BlockArrays v1.11.0
-⌃ [70df07ce] BracketingNonlinearSolve v1.15.1
+⌃ [70df07ce] BracketingNonlinearSolve v1.16.0
   [fa961155] CEnum v1.0.0
   [8d3b24bd] CMAEvolutionStrategy v0.2.6
   [082447d4] ChainRules v1.74.15
@@ -618,7 +625,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [34da2185] Compat v4.18.1
   [b152e2b5] CompositeTypes v0.1.4
   [a33af91c] CompositionsBase v0.1.2
-⌃ [2569d6c7] ConcreteStructs v0.2.9
+  [2569d6c7] ConcreteStructs v0.2.10
   [88cd18e8] ConsoleProgressMonitor v0.1.2
   [187b0558] ConstructionBase v1.6.1
   [d38c429a] Contour v0.6.3
@@ -638,7 +645,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [5b8099bc] DomainSets v0.8.3
   [7c1d4256] DynamicPolynomials v0.7.1
   [4e289a0a] EnumX v1.0.7
-⌃ [f151be2c] EnzymeCore v0.8.30
+  [f151be2c] EnzymeCore v0.8.31
   [86b6b26d] Evolutionary v0.12.5
   [e2ba6199] ExprTools v0.1.11
   [21656369] ExpressionExplorer v1.1.6
@@ -664,7 +671,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [076d061b] HashArrayMappedTries v0.2.0
 ⌅ [eafb193a] Highlights v0.5.3
   [34004b35] HypergeometricFunctions v0.3.31
-⌃ [7869d1d1] IRTools v0.4.25
+⌃ [7869d1d1] IRTools v0.4.26
   [3263718b] ImplicitDiscreteSolve v2.3.1
   [d25df0c9] Inflate v0.1.5
   [842dd82b] InlineStrings v2.0.1
@@ -672,6 +679,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [8197267c] IntervalSets v0.7.15
   [3587e190] InverseFunctions v0.1.18
   [41ab1584] InvertedIndices v1.3.1
+  [b6b21f68] Ipopt v1.17.3
   [92d709cd] IrrationalConstants v0.2.7
   [82899510] IteratorInterfaceExtensions v1.0.0
   [1019f520] JLFzf v0.1.11
@@ -679,48 +687,58 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌅ [682c06a0] JSON v0.21.4
   [ae98c720] Jieko v0.2.1
   [ccbc3e58] JumpProcesses v10.3.0
-⌃ [ba0b0d4f] Krylov v0.10.13
-⌃ [2faa5264] LHLFactorization v2.5.0
+  [ba0b0d4f] Krylov v0.10.14
+  [5be7bae1] LBFGSB v0.4.1
+  [40e66cde] LDLFactorizations v0.10.2
+  [2faa5264] LHLFactorization v2.6.0
   [b964fa9f] LaTeXStrings v1.4.1
 ⌅ [23fbe1c1] Latexify v0.16.18
   [21706172] LazyJLLWrappers v1.2.7
   [1d6d02ad] LeftChildRightSiblingTrees v0.3.0
-  [87fe0de2] LineSearch v0.1.22
+⌃ [87fe0de2] LineSearch v0.1.22
   [d3d80556] LineSearches v7.8.2
-⌃ [7ed4a6bd] LinearSolve v5.22.0
+  [5c8ed15e] LinearOperators v2.14.4
+⌃ [7ed4a6bd] LinearSolve v5.26.0
   [2ab3a3ac] LogExpFunctions v1.0.6
   [e6f89c97] LoggingExtras v1.3.0
   [1914dd2f] MacroTools v0.5.17
+⌅ [2621e9c9] MadNLP v0.11.0
   [a3da1e36] MatchMaker v1.3.3
   [bb5d69b7] MaybeInplace v0.1.9
   [442fdcdd] Measures v0.3.3
   [e1d29d7a] Missings v1.2.1
-⌃ [961ee093] ModelingToolkit v11.49.0
-⌃ [7771a370] ModelingToolkitBase v1.85.2
+  [961ee093] ModelingToolkit v11.49.1
+⌃ [7771a370] ModelingToolkitBase v1.86.0
   [6bb917b9] ModelingToolkitTearing v1.20.10
   [2e0e35c7] Moshi v0.3.13
   [46d2c3a1] MuladdMacro v0.2.8
   [102ac46a] MultivariatePolynomials v0.6.7
   [ffc61752] Mustache v1.1.0
   [d8a4904e] MutableArithmetics v1.9.5
+  [a4795742] NLPModels v0.21.12
   [d41bc354] NLSolversBase v8.0.1
   [76087f3c] NLopt v1.3.0
   [77ba4419] NaNMath v1.2.0
-⌃ [be0214bd] NonlinearSolveBase v2.58.1
-⌃ [5959db7a] NonlinearSolveFirstOrder v2.11.2
+⌃ [be0214bd] NonlinearSolveBase v2.59.0
+⌃ [5959db7a] NonlinearSolveFirstOrder v2.11.3
   [6fe1bfb0] OffsetArrays v1.18.0
   [429524aa] Optim v2.3.2
   [3bd65402] Optimisers v0.4.14
-  [7f7a1694] Optimization v5.9.2
+⌃ [7f7a1694] Optimization v5.9.2
   [3e6eede4] OptimizationBBO v0.4.18
-⌃ [bca83a33] OptimizationBase v5.10.5
+⌃ [bca83a33] OptimizationBase v5.11.1
   [bd407f91] OptimizationCMAEvolutionStrategy v0.3.18
   [cb963754] OptimizationEvolutionary v0.4.19
+  [43fad042] OptimizationIpopt v1.5.1
+⌃ [22f7324a] OptimizationLBFGSB v1.6.1
+  [5d9c809f] OptimizationMadNLP v2.4.1
+  [064b21be] OptimizationNLPModels v1.6.2
   [4e6fcdb7] OptimizationNLopt v0.3.23
   [36348300] OptimizationOptimJL v0.4.27
   [42dfb2eb] OptimizationOptimisers v0.3.29
+  [500b13db] OptimizationPolyalgorithms v0.3.14
   [bac558e1] OrderedCollections v2.0.3
-⌃ [bbf590c4] OrdinaryDiffEqCore v4.23.1
+⌃ [bbf590c4] OrdinaryDiffEqCore v4.23.4
   [90014a1f] PDMats v0.11.41
 ⌅ [69de0a69] Parsers v2.8.11
   [ccf2f8ad] PlotThemes v3.3.0
@@ -737,7 +755,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [33c8b6b6] ProgressLogging v0.1.6
   [92933f4c] ProgressMeter v1.13.0
   [43287f4e] PtrArrays v1.4.0
-⌃ [0c0d3e7f] PureKLU v1.7.2
+  [0c0d3e7f] PureKLU v1.8.0
   [1fd47b50] QuadGK v2.11.3
   [a3311ec8] ReactantCore v0.1.28
   [988b38a3] ReadOnlyArrays v0.2.0
@@ -745,7 +763,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [c1ae055f] RealDot v0.1.0
   [3cdcf5f2] RecipesBase v1.4.0
   [01d81517] RecipesPipeline v0.6.12
-⌃ [731186ca] RecursiveArrayTools v4.7.0
+  [731186ca] RecursiveArrayTools v4.8.0
   [189a3867] Reexport v1.2.2
   [05181044] RelocatableFolders v1.0.1
   [ae029012] Requires v1.3.1
@@ -753,13 +771,13 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [79098fc4] Rmath v0.9.0
   [f2b01f46] Roots v3.0.18
   [7e49a35a] RuntimeGeneratedFunctions v0.5.28
-⌃ [9dfe8606] SCCNonlinearSolve v1.17.0
-⌃ [0bca4576] SciMLBase v3.63.0
-  [b3e5b1b7] SciMLBenchmarkTools v1.0.0 `https://github.com/SciML/SciMLBenchmarkTools.jl#41c45c7`
+  [9dfe8606] SCCNonlinearSolve v1.17.2
+⌃ [0bca4576] SciMLBase v3.63.5
+  [b3e5b1b7] SciMLBenchmarkTools v1.1.0
   [31c91b34] SciMLBenchmarks v0.2.3
   [19f34311] SciMLJacobianOperators v0.1.21
   [a6db7da4] SciMLLogging v2.1.1
-⌃ [c0aeaf25] SciMLOperators v1.30.7
+  [c0aeaf25] SciMLOperators v1.31.0
   [431bcebd] SciMLPublic v1.3.1
   [53ae85a6] SciMLStructures v1.10.7
   [7e506255] ScopedValues v1.6.2
@@ -767,17 +785,18 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [91c51154] SentinelArrays v1.4.11
   [efcf1570] Setfield v1.2.0
   [992d4aef] Showoff v1.1.1
-⌃ [727e6d20] SimpleNonlinearSolve v2.15.1
+  [727e6d20] SimpleNonlinearSolve v2.15.2
   [510db2f7] SimpleOptimization v2.0.4
   [699a6c99] SimpleTraits v0.9.6
   [ed01d8cd] Sobol v1.5.0
+  [ff4d7338] SolverCore v0.3.11
   [a2af1166] SortingAlgorithms v1.2.3
   [a57abbd0] SparseColumnPivotedQR v2.2.1
   [9f842d2f] SparseConnectivityTracer v1.2.5
   [dc90abb0] SparseInverseSubset v0.1.3
   [0a514795] SparseMatrixColorings v0.4.30
   [276daf66] SpecialFunctions v2.9.2
-⌅ [d9f839d0] SpecializedDeepcopy v0.2.2
+  [d9f839d0] SpecializedDeepcopy v0.3.1
   [cae243ae] StackViews v0.1.2
   [0c0c59c1] StarAlgebras v0.4.7
   [64909d44] StateSelection v1.11.1
@@ -790,10 +809,10 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [69024149] StringEncodings v0.3.7
   [892a3eda] StringManipulation v0.6.1
   [09ab397b] StructArrays v0.7.5
-⌃ [2efcf032] SymbolicIndexingInterface v0.3.58
-⌃ [19f23fe9] SymbolicLimits v1.3.2
-⌃ [d1185830] SymbolicUtils v4.58.1
-⌃ [0c5d862f] Symbolics v7.53.6
+  [2efcf032] SymbolicIndexingInterface v0.3.59
+  [19f23fe9] SymbolicLimits v1.3.6
+⌃ [d1185830] SymbolicUtils v4.58.2
+⌃ [0c5d862f] Symbolics v7.55.0
   [3783bdb8] TableTraits v1.0.1
   [bd369af6] Tables v1.14.0
   [ed4db957] TaskLocalValues v0.1.3
@@ -808,8 +827,9 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [d30d5f5c] WeakCacheSets v0.1.1
   [44d3d7a6] Weave v0.10.12
   [ddb6d928] YAML v0.4.18
-⌃ [e88e6eb3] Zygote v0.7.22
+⌃ [e88e6eb3] Zygote v0.7.24
   [700de1a5] ZygoteRules v0.2.8
+  [ae81ac8f] ASL_jll v0.1.5+0
   [6e34b625] Bzip2_jll v1.0.11
   [83423d85] Cairo_jll v1.18.8+1
   [ee1fde0b] Dbus_jll v1.16.2+0
@@ -826,20 +846,26 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [7746bdde] Glib_jll v2.90.3+0
   [3b182d85] Graphite2_jll v1.3.16+0
   [2e76f6c2] HarfBuzz_jll v100.15002.0+0
+  [e33a78d0] Hwloc_jll v2.16.0+0
   [1d5cc7b8] IntelOpenMP_jll v2025.2.0+0
+  [9cc047cb] Ipopt_jll v300.1400.2001+0
   [aacddb02] JpegTurbo_jll v3.2.2
   [c1c5ebd0] LAME_jll v4.1.0
   [88015f11] LERC_jll v4.3.1
   [1d63c593] LLVMOpenMP_jll v23.1.1+0
+  [81d17ec3] L_BFGS_B_jll v3.0.1+0
 ⌅ [e9f186c6] Libffi_jll v3.4.7+0
   [7e76a0d4] Libglvnd_jll v1.7.2+0
   [94ce4f54] Libiconv_jll v1.18.2
   [4b2f31a3] Libmount_jll v2.42.4+0
   [89763e89] Libtiff_jll v4.7.3+0
   [38a345b3] Libuuid_jll v2.42.4+0
+  [d00139f3] METIS_jll v5.1.4+1
   [856f044c] MKL_jll v2025.2.0+0
+  [d7ed1dd3] MUMPS_seq_jll v500.900.200+1
   [079eb43e] NLopt_jll v2.11.0+0
   [e7412a2a] Ogg_jll v1.3.6+0
+  [656ef2d0] OpenBLAS32_jll v0.3.34+2
   [efe28fd5] OpenSpecFun_jll v0.5.6+0
   [91d4177d] Opus_jll v1.6.1+0
   [36c8627f] Pango_jll v1.58.3+0
@@ -850,8 +876,10 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [6de9746b] Qt6Svg_jll v6.10.2+0
   [e99dba38] Qt6Wayland_jll v6.10.2+1
   [f50d1b31] Rmath_jll v0.5.2+0
+  [319450e9] SPRAL_jll v2025.9.18+1
   [a44049a8] Vulkan_Loader_jll v1.3.243+0
   [a2964d1f] Wayland_jll v1.24.0+0
+  [02c8fc9c] XML2_jll v2.15.7
   [ffd25f8a] XZ_jll v5.8.5+0
   [f67eecfb] Xorg_libICE_jll v1.1.2+0
   [c834827a] Xorg_libSM_jll v1.2.6+0
