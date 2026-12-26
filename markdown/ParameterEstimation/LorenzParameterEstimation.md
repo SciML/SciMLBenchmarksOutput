@@ -223,12 +223,12 @@ short_solutions["BBO (Tsit5 default tol)"] = res1
 ```
 
 ```
-3.104 s (21422265 allocations: 810.09 MiB)
+1.410 s (21726075 allocations: 775.44 MiB)
 retcode: MaxIters
 u: 3-element Vector{Float64}:
-  9.99999958167166
- 28.000000184610723
-  2.6599999509502785
+  9.99999958110954
+ 28.000000102215022
+  2.659999941470712
 ```
 
 
@@ -242,12 +242,12 @@ short_solutions["BBO (Tsit5 reltol=1e-9)"] = res1
 ```
 
 ```
-4.555 s (33941941 allocations: 1002.75 MiB)
+2.042 s (34198872 allocations: 967.77 MiB)
 retcode: MaxIters
 u: 3-element Vector{Float64}:
-  9.999999950185428
- 28.00000001810664
-  2.6599999942497954
+  9.999999691677822
+ 28.000000179906273
+  2.6599999456943966
 ```
 
 
@@ -261,12 +261,12 @@ short_solutions["BBO (Vern9 1e-9)"] = res1
 ```
 
 ```
-4.896 s (42398262 allocations: 1.11 GiB)
+2.344 s (42774579 allocations: 1.08 GiB)
 retcode: MaxIters
 u: 3-element Vector{Float64}:
- 10.000000015152246
- 27.999999997843137
-  2.659999966370605
+ 10.000000501969357
+ 27.999999956805176
+  2.6600000217612507
 ```
 
 
@@ -291,14 +291,14 @@ r{Float64}, Tuple{Float64, Float64}, true, ModelingToolkitBase.MTKParameter
 s{Vector{Float64}, Vector{Float64}, Tuple{}, Tuple{}, Tuple{}, Tuple{}}, Sc
 iMLBase.ODEFunction{true, SciMLBase.AutoDespecialize, ModelingToolkitBase.G
 eneratedFunctionWrapper{Tuple{2, 3, true}, RuntimeGeneratedFunctions.Runtim
-eGeneratedFunction{(:___mtkunknowns___, :___mtkparameters___, :__argₛᵧₘ1296
-8198168038750593), ModelingToolkitBase.var"#_RGF_ModTag", ModelingToolkitBa
-se.var"#_RGF_ModTag", (0xef05dfea, 0xbf0f5a9f, 0x987e0f45, 0x8d1ed9b8, 0x33
-4d458b), Nothing}, RuntimeGeneratedFunctions.RuntimeGeneratedFunction{(:__a
-rgₛᵧₘ1401282876548370056, :___mtkunknowns___, :___mtkparameters___, :__argₛ
-ᵧₘ12968198168038750593), ModelingToolkitBase.var"#_RGF_ModTag", ModelingToo
-lkitBase.var"#_RGF_ModTag", (0x62ee0678, 0xa187627b, 0x2814c1fa, 0xbb69d703
-, 0x3a47543e), Nothing}}, LinearAlgebra.UniformScaling{Bool}, Nothing, Noth
+eGeneratedFunction{(:___mtkunknowns___, :___mtkparameters___, :__argₛᵧₘ1109
+4091058616676188), ModelingToolkitBase.var"#_RGF_ModTag", ModelingToolkitBa
+se.var"#_RGF_ModTag", (0x6ee967f6, 0xa7c3ac2a, 0x064b2aa2, 0x0e38c92a, 0x92
+5d7685), Nothing}, RuntimeGeneratedFunctions.RuntimeGeneratedFunction{(:__a
+rgₛᵧₘ8385217700582483117, :___mtkunknowns___, :___mtkparameters___, :__argₛ
+ᵧₘ11094091058616676188), ModelingToolkitBase.var"#_RGF_ModTag", ModelingToo
+lkitBase.var"#_RGF_ModTag", (0x96785a78, 0x13ed2aa4, 0x7a485848, 0x2e8ac13e
+, 0xc1a36548), Nothing}}, LinearAlgebra.UniformScaling{Bool}, Nothing, Noth
 ing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing
 , Nothing, Nothing, ModelingToolkitBase.ObservedFunctionCache{ModelingToolk
 itBase.System, Nothing}, Nothing, ModelingToolkitBase.System, Union{Nothing
@@ -310,87 +310,87 @@ true}}, DiffEqParamEstim.L2Loss{Vector{Float64}, Matrix{Float64}, Nothing,
 Nothing, Nothing, Nothing}, Nothing, Tuple{}}, Nothing, Nothing, Nothing, N
 othing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Noth
 ing, Nothing, typeof(SciMLBase.DEFAULT_OBSERVED_NO_TIME), Nothing, Nothing,
- Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing}(Di
-ffEqParamEstim.var"#37#38"{Nothing, typeof(DiffEqParamEstim.STANDARD_PROB_G
-ENERATOR), Base.Pairs{Symbol, Any, Nothing, @NamedTuple{tstops::Vector{Floa
-t64}, reltol::Float64, abstol::Float64}}, SciMLBase.ODEProblem{Vector{Float
-64}, Tuple{Float64, Float64}, true, ModelingToolkitBase.MTKParameters{Vecto
-r{Float64}, Vector{Float64}, Tuple{}, Tuple{}, Tuple{}, Tuple{}}, SciMLBase
-.ODEFunction{true, SciMLBase.AutoDespecialize, ModelingToolkitBase.Generate
-dFunctionWrapper{Tuple{2, 3, true}, RuntimeGeneratedFunctions.RuntimeGenera
-tedFunction{(:___mtkunknowns___, :___mtkparameters___, :__argₛᵧₘ12968198168
-038750593), ModelingToolkitBase.var"#_RGF_ModTag", ModelingToolkitBase.var"
-#_RGF_ModTag", (0xef05dfea, 0xbf0f5a9f, 0x987e0f45, 0x8d1ed9b8, 0x334d458b)
-, Nothing}, RuntimeGeneratedFunctions.RuntimeGeneratedFunction{(:__argₛᵧₘ14
-01282876548370056, :___mtkunknowns___, :___mtkparameters___, :__argₛᵧₘ12968
-198168038750593), ModelingToolkitBase.var"#_RGF_ModTag", ModelingToolkitBas
-e.var"#_RGF_ModTag", (0x62ee0678, 0xa187627b, 0x2814c1fa, 0xbb69d703, 0x3a4
-7543e), Nothing}}, LinearAlgebra.UniformScaling{Bool}, Nothing, Nothing, No
-thing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothi
-ng, Nothing, ModelingToolkitBase.ObservedFunctionCache{ModelingToolkitBase.
-System, Nothing}, Nothing, ModelingToolkitBase.System, Union{Nothing, SciML
-Base.OverrideInitData}, Union{Nothing, SciMLBase.ODENLStepData}}, Base.Pair
-s{Symbol, Union{}, Nothing, @NamedTuple{}}, SciMLBase.StandardODEProblem}, 
-OrdinaryDiffEqVerner.Vern9{typeof(OrdinaryDiffEqCore.trivial_limiter!), typ
-eof(OrdinaryDiffEqCore.trivial_limiter!), FastBroadcast.Serial, Val{true}},
- DiffEqParamEstim.L2Loss{Vector{Float64}, Matrix{Float64}, Nothing, Nothing
-, Nothing, Nothing}, Nothing, Tuple{}}(nothing, DiffEqParamEstim.STANDARD_P
-ROB_GENERATOR, Base.Pairs{Symbol, Any, Nothing, @NamedTuple{tstops::Vector{
-Float64}, reltol::Float64, abstol::Float64}}(:tstops => [0.0, 0.01, 0.02, 0
-.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09  …  2.91, 2.92, 2.93, 2.94, 2.95, 2
-.96, 2.97, 2.98, 2.99, 3.0], :reltol => 1.0e-9, :abstol => 1.0e-9), SciMLBa
+ Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Sc
+iMLBase.FullSpecialize}(DiffEqParamEstim.var"#37#38"{Nothing, typeof(DiffEq
+ParamEstim.STANDARD_PROB_GENERATOR), Base.Pairs{Symbol, Any, Nothing, @Name
+dTuple{tstops::Vector{Float64}, reltol::Float64, abstol::Float64}}, SciMLBa
 se.ODEProblem{Vector{Float64}, Tuple{Float64, Float64}, true, ModelingToolk
 itBase.MTKParameters{Vector{Float64}, Vector{Float64}, Tuple{}, Tuple{}, Tu
 ple{}, Tuple{}}, SciMLBase.ODEFunction{true, SciMLBase.AutoDespecialize, Mo
 delingToolkitBase.GeneratedFunctionWrapper{Tuple{2, 3, true}, RuntimeGenera
 tedFunctions.RuntimeGeneratedFunction{(:___mtkunknowns___, :___mtkparameter
-s___, :__argₛᵧₘ12968198168038750593), ModelingToolkitBase.var"#_RGF_ModTag"
-, ModelingToolkitBase.var"#_RGF_ModTag", (0xef05dfea, 0xbf0f5a9f, 0x987e0f4
-5, 0x8d1ed9b8, 0x334d458b), Nothing}, RuntimeGeneratedFunctions.RuntimeGene
-ratedFunction{(:__argₛᵧₘ1401282876548370056, :___mtkunknowns___, :___mtkpar
-ameters___, :__argₛᵧₘ12968198168038750593), ModelingToolkitBase.var"#_RGF_M
-odTag", ModelingToolkitBase.var"#_RGF_ModTag", (0x62ee0678, 0xa187627b, 0x2
-814c1fa, 0xbb69d703, 0x3a47543e), Nothing}}, LinearAlgebra.UniformScaling{B
+s___, :__argₛᵧₘ11094091058616676188), ModelingToolkitBase.var"#_RGF_ModTag"
+, ModelingToolkitBase.var"#_RGF_ModTag", (0x6ee967f6, 0xa7c3ac2a, 0x064b2aa
+2, 0x0e38c92a, 0x925d7685), Nothing}, RuntimeGeneratedFunctions.RuntimeGene
+ratedFunction{(:__argₛᵧₘ8385217700582483117, :___mtkunknowns___, :___mtkpar
+ameters___, :__argₛᵧₘ11094091058616676188), ModelingToolkitBase.var"#_RGF_M
+odTag", ModelingToolkitBase.var"#_RGF_ModTag", (0x96785a78, 0x13ed2aa4, 0x7
+a485848, 0x2e8ac13e, 0xc1a36548), Nothing}}, LinearAlgebra.UniformScaling{B
 ool}, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothin
 g, Nothing, Nothing, Nothing, Nothing, ModelingToolkitBase.ObservedFunction
 Cache{ModelingToolkitBase.System, Nothing}, Nothing, ModelingToolkitBase.Sy
 stem, Union{Nothing, SciMLBase.OverrideInitData}, Union{Nothing, SciMLBase.
 ODENLStepData}}, Base.Pairs{Symbol, Union{}, Nothing, @NamedTuple{}}, SciML
-Base.StandardODEProblem}(SciMLBase.ODEFunction{true, SciMLBase.AutoDespecia
-lize, ModelingToolkitBase.GeneratedFunctionWrapper{Tuple{2, 3, true}, Runti
-meGeneratedFunctions.RuntimeGeneratedFunction{(:___mtkunknowns___, :___mtkp
-arameters___, :__argₛᵧₘ12968198168038750593), ModelingToolkitBase.var"#_RGF
-_ModTag", ModelingToolkitBase.var"#_RGF_ModTag", (0xef05dfea, 0xbf0f5a9f, 0
-x987e0f45, 0x8d1ed9b8, 0x334d458b), Nothing}, RuntimeGeneratedFunctions.Run
-timeGeneratedFunction{(:__argₛᵧₘ1401282876548370056, :___mtkunknowns___, :_
-__mtkparameters___, :__argₛᵧₘ12968198168038750593), ModelingToolkitBase.var
-"#_RGF_ModTag", ModelingToolkitBase.var"#_RGF_ModTag", (0x62ee0678, 0xa1876
-27b, 0x2814c1fa, 0xbb69d703, 0x3a47543e), Nothing}}, LinearAlgebra.UniformS
-caling{Bool}, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing
-, Nothing, Nothing, Nothing, Nothing, Nothing, ModelingToolkitBase.Observed
-FunctionCache{ModelingToolkitBase.System, Nothing}, Nothing, ModelingToolki
-tBase.System, Union{Nothing, SciMLBase.OverrideInitData}, Union{Nothing, Sc
-iMLBase.ODENLStepData}}(ModelingToolkitBase.GeneratedFunctionWrapper{Tuple{
+Base.StandardODEProblem}, OrdinaryDiffEqVerner.Vern9{typeof(OrdinaryDiffEqC
+ore.trivial_limiter!), typeof(OrdinaryDiffEqCore.trivial_limiter!), FastBro
+adcast.Serial, Val{true}}, DiffEqParamEstim.L2Loss{Vector{Float64}, Matrix{
+Float64}, Nothing, Nothing, Nothing, Nothing}, Nothing, Tuple{}}(nothing, D
+iffEqParamEstim.STANDARD_PROB_GENERATOR, Base.Pairs{Symbol, Any, Nothing, @
+NamedTuple{tstops::Vector{Float64}, reltol::Float64, abstol::Float64}}(:tst
+ops => [0.0, 0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09  …  2.91,
+ 2.92, 2.93, 2.94, 2.95, 2.96, 2.97, 2.98, 2.99, 3.0], :reltol => 1.0e-9, :
+abstol => 1.0e-9), SciMLBase.ODEProblem{Vector{Float64}, Tuple{Float64, Flo
+at64}, true, ModelingToolkitBase.MTKParameters{Vector{Float64}, Vector{Floa
+t64}, Tuple{}, Tuple{}, Tuple{}, Tuple{}}, SciMLBase.ODEFunction{true, SciM
+LBase.AutoDespecialize, ModelingToolkitBase.GeneratedFunctionWrapper{Tuple{
 2, 3, true}, RuntimeGeneratedFunctions.RuntimeGeneratedFunction{(:___mtkunk
-nowns___, :___mtkparameters___, :__argₛᵧₘ12968198168038750593), ModelingToo
-lkitBase.var"#_RGF_ModTag", ModelingToolkitBase.var"#_RGF_ModTag", (0xef05d
-fea, 0xbf0f5a9f, 0x987e0f45, 0x8d1ed9b8, 0x334d458b), Nothing}, RuntimeGene
-ratedFunctions.RuntimeGeneratedFunction{(:__argₛᵧₘ1401282876548370056, :___
-mtkunknowns___, :___mtkparameters___, :__argₛᵧₘ12968198168038750593), Model
+nowns___, :___mtkparameters___, :__argₛᵧₘ11094091058616676188), ModelingToo
+lkitBase.var"#_RGF_ModTag", ModelingToolkitBase.var"#_RGF_ModTag", (0x6ee96
+7f6, 0xa7c3ac2a, 0x064b2aa2, 0x0e38c92a, 0x925d7685), Nothing}, RuntimeGene
+ratedFunctions.RuntimeGeneratedFunction{(:__argₛᵧₘ8385217700582483117, :___
+mtkunknowns___, :___mtkparameters___, :__argₛᵧₘ11094091058616676188), Model
 ingToolkitBase.var"#_RGF_ModTag", ModelingToolkitBase.var"#_RGF_ModTag", (0
-x62ee0678, 0xa187627b, 0x2814c1fa, 0xbb69d703, 0x3a47543e), Nothing}}(Runti
-meGeneratedFunctions.RuntimeGeneratedFunction{(:___mtkunknowns___, :___mtkp
-arameters___, :__argₛᵧₘ12968198168038750593), ModelingToolkitBase.var"#_RGF
-_ModTag", ModelingToolkitBase.var"#_RGF_ModTag", (0xef05dfea, 0xbf0f5a9f, 0
-x987e0f45, 0x8d1ed9b8, 0x334d458b), Nothing}(nothing), RuntimeGeneratedFunc
-tions.RuntimeGeneratedFunction{(:__argₛᵧₘ1401282876548370056, :___mtkunknow
-ns___, :___mtkparameters___, :__argₛᵧₘ12968198168038750593), ModelingToolki
-tBase.var"#_RGF_ModTag", ModelingToolkitBase.var"#_RGF_ModTag", (0x62ee0678
-, 0xa187627b, 0x2814c1fa, 0xbb69d703, 0x3a47543e), Nothing}(nothing)), Line
-arAlgebra.UniformScaling{Bool}(true), nothing, nothing, nothing, nothing, n
-othing, nothing, nothing, nothing, nothing, nothing, nothing, nothing, Mode
-lingToolkitBase.ObservedFunctionCache{ModelingToolkitBase.System, Nothing}(
-Model g1:
+x96785a78, 0x13ed2aa4, 0x7a485848, 0x2e8ac13e, 0xc1a36548), Nothing}}, Line
+arAlgebra.UniformScaling{Bool}, Nothing, Nothing, Nothing, Nothing, Nothing
+, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, ModelingTo
+olkitBase.ObservedFunctionCache{ModelingToolkitBase.System, Nothing}, Nothi
+ng, ModelingToolkitBase.System, Union{Nothing, SciMLBase.OverrideInitData},
+ Union{Nothing, SciMLBase.ODENLStepData}}, Base.Pairs{Symbol, Union{}, Noth
+ing, @NamedTuple{}}, SciMLBase.StandardODEProblem}(SciMLBase.ODEFunction{tr
+ue, SciMLBase.AutoDespecialize, ModelingToolkitBase.GeneratedFunctionWrappe
+r{Tuple{2, 3, true}, RuntimeGeneratedFunctions.RuntimeGeneratedFunction{(:_
+__mtkunknowns___, :___mtkparameters___, :__argₛᵧₘ11094091058616676188), Mod
+elingToolkitBase.var"#_RGF_ModTag", ModelingToolkitBase.var"#_RGF_ModTag", 
+(0x6ee967f6, 0xa7c3ac2a, 0x064b2aa2, 0x0e38c92a, 0x925d7685), Nothing}, Run
+timeGeneratedFunctions.RuntimeGeneratedFunction{(:__argₛᵧₘ83852177005824831
+17, :___mtkunknowns___, :___mtkparameters___, :__argₛᵧₘ11094091058616676188
+), ModelingToolkitBase.var"#_RGF_ModTag", ModelingToolkitBase.var"#_RGF_Mod
+Tag", (0x96785a78, 0x13ed2aa4, 0x7a485848, 0x2e8ac13e, 0xc1a36548), Nothing
+}}, LinearAlgebra.UniformScaling{Bool}, Nothing, Nothing, Nothing, Nothing,
+ Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Mo
+delingToolkitBase.ObservedFunctionCache{ModelingToolkitBase.System, Nothing
+}, Nothing, ModelingToolkitBase.System, Union{Nothing, SciMLBase.OverrideIn
+itData}, Union{Nothing, SciMLBase.ODENLStepData}}(ModelingToolkitBase.Gener
+atedFunctionWrapper{Tuple{2, 3, true}, RuntimeGeneratedFunctions.RuntimeGen
+eratedFunction{(:___mtkunknowns___, :___mtkparameters___, :__argₛᵧₘ11094091
+058616676188), ModelingToolkitBase.var"#_RGF_ModTag", ModelingToolkitBase.v
+ar"#_RGF_ModTag", (0x6ee967f6, 0xa7c3ac2a, 0x064b2aa2, 0x0e38c92a, 0x925d76
+85), Nothing}, RuntimeGeneratedFunctions.RuntimeGeneratedFunction{(:__argₛᵧ
+ₘ8385217700582483117, :___mtkunknowns___, :___mtkparameters___, :__argₛᵧₘ11
+094091058616676188), ModelingToolkitBase.var"#_RGF_ModTag", ModelingToolkit
+Base.var"#_RGF_ModTag", (0x96785a78, 0x13ed2aa4, 0x7a485848, 0x2e8ac13e, 0x
+c1a36548), Nothing}}(RuntimeGeneratedFunctions.RuntimeGeneratedFunction{(:_
+__mtkunknowns___, :___mtkparameters___, :__argₛᵧₘ11094091058616676188), Mod
+elingToolkitBase.var"#_RGF_ModTag", ModelingToolkitBase.var"#_RGF_ModTag", 
+(0x6ee967f6, 0xa7c3ac2a, 0x064b2aa2, 0x0e38c92a, 0x925d7685), Nothing}(noth
+ing), RuntimeGeneratedFunctions.RuntimeGeneratedFunction{(:__argₛᵧₘ83852177
+00582483117, :___mtkunknowns___, :___mtkparameters___, :__argₛᵧₘ11094091058
+616676188), ModelingToolkitBase.var"#_RGF_ModTag", ModelingToolkitBase.var"
+#_RGF_ModTag", (0x96785a78, 0x13ed2aa4, 0x7a485848, 0x2e8ac13e, 0xc1a36548)
+, Nothing}(nothing)), LinearAlgebra.UniformScaling{Bool}(true), nothing, no
+thing, nothing, nothing, nothing, nothing, nothing, nothing, nothing, nothi
+ng, nothing, nothing, ModelingToolkitBase.ObservedFunctionCache{ModelingToo
+lkitBase.System, Nothing}(Model g1:
 Equations (3):
   3 standard: see equations(g1)
 Unknowns (3): see unknowns(g1)
@@ -416,101 +416,88 @@ odelingToolkitBase.MTKParameters{Vector{Float64}, StaticArraysCore.SVector{
 0, Float64}, Tuple{}, Tuple{}, Tuple{}, Tuple{}}, SciMLBase.NonlinearFuncti
 on{true, SciMLBase.AutoDespecialize, ModelingToolkitBase.GeneratedFunctionW
 rapper{Tuple{2, 2, true}, RuntimeGeneratedFunctions.RuntimeGeneratedFunctio
-n{(:___mtkunknowns___, :___mtkparameters___), ModelingToolkitBase.var"#_RGF
-_ModTag", ModelingToolkitBase.var"#_RGF_ModTag", (0xe0a7f55e, 0xcb0f8c13, 0
-x5afbe72e, 0x825c4ce9, 0x3418c4a5), Nothing}, RuntimeGeneratedFunctions.Run
-timeGeneratedFunction{(:__argₛᵧₘ1401282876548370056, :___mtkunknowns___, :_
-__mtkparameters___), ModelingToolkitBase.var"#_RGF_ModTag", ModelingToolkit
-Base.var"#_RGF_ModTag", (0xac9dd6f8, 0xf3d8414c, 0x01f2cade, 0x451b4ee8, 0x
-29c649f2), Nothing}}, LinearAlgebra.UniformScaling{Bool}, Nothing, Nothing,
- Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Mo
-delingToolkitBase.ObservedFunctionCache{ModelingToolkitBase.System, Nothing
-}, Nothing, ModelingToolkitBase.System, Nothing, Nothing}, Base.Pairs{Symbo
-l, Union{}, Nothing, @NamedTuple{}}, SciMLBase.StandardNonlinearProblem, No
-thing, Nothing}, typeof(ModelingToolkitBase.update_initializeprob!), Modeli
-ngToolkitBase.InitializationMap{true, typeof(identity), ModelingToolkitBase
-.PromoteToTunableEltype{ModelingToolkitBase.CopyParamsByTemplate{true, Tupl
-e{ModelingToolkitBase.ParameterIndex{SciMLStructures.Tunable, UnitRange{Int
-64}}, ModelingToolkitBase.ParameterIndex{SciMLStructures.Tunable, UnitRange
-{Int64}}}, 1, Nothing}, Float64}}, ModelingToolkitBase.var"#initprobpmap_sp
-lit#770"{ModelingToolkitBase.MTKParametersReconstructor{ComposedFunction{Mo
-delingToolkitBase.PConstructorApplicator{typeof(identity)}, ModelingToolkit
-Base.CopyParamsByTemplate{true, Tuple{ModelingToolkitBase.ParameterIndex{Sc
-iMLStructures.Tunable, UnitRange{Int64}}}, 1, Nothing}}, ComposedFunction{M
-odelingToolkitBase.PConstructorApplicator{typeof(identity)}, ModelingToolki
-tBase.CopyParamsByTemplate{true, Tuple{ModelingToolkitBase.ParameterIndex{S
-ciMLStructures.Tunable, UnitRange{Int64}}}, 1, Nothing}}, Returns{Tuple{}},
- Returns{Tuple{}}, Returns{Tuple{}}}}, ModelingToolkitBase.InitializationMe
-tadata{ModelingToolkitBase.ReconstructInitializeprob{ModelingToolkitBase.MT
-KParametersReconstructor{ComposedFunction{ModelingToolkitBase.PConstructorA
-pplicator{typeof(identity)}, ModelingToolkitBase.CopyParamsByTemplate{true,
- Tuple{ModelingToolkitBase.IndepVarTemplate, ModelingToolkitBase.ParameterI
-ndex{SciMLStructures.Tunable, UnitRange{Int64}}, ModelingToolkitBase.Parame
-terIndex{SciMLStructures.Initials, UnitRange{Int64}}}, 1, Nothing}}, Return
-s{StaticArraysCore.SVector{0, Float64}}, Returns{Tuple{}}, Returns{Tuple{}}
-, Returns{Tuple{}}}, ComposedFunction{typeof(identity), ModelingToolkitBase
-.ObservedWrapper{true, ModelingToolkitBase.GeneratedFunctionWrapper{Tuple{2
-, 3, true}, RuntimeGeneratedFunctions.RuntimeGeneratedFunction{(:__mtk_arg_
-1, :___mtkparameters___, :__argₛᵧₘ12968198168038750593), ModelingToolkitBas
-e.var"#_RGF_ModTag", ModelingToolkitBase.var"#_RGF_ModTag", (0x05e7e591, 0x
-9a09c886, 0x0267af3f, 0x585cfe8b, 0x75f79d7b), Nothing}, RuntimeGeneratedFu
-nctions.RuntimeGeneratedFunction{(:x1, :x2, :x3, :x4), ModelingToolkitBase.
-var"#_RGF_ModTag", ModelingToolkitBase.var"#_RGF_ModTag", (0xb896e553, 0xa1
-18fcf5, 0xbfeb9719, 0xa096e58a, 0x357542a4), Nothing}}}}}, ModelingToolkitB
-ase.GetUpdatedU0{Nothing, SymbolicIndexingInterface.MultipleParametersGette
-r{SymbolicIndexingInterface.IndexerNotTimeseries, Vector{SymbolicIndexingIn
-terface.GetParameterIndex{ModelingToolkitBase.ParameterIndex{SciMLStructure
-s.Initials, Int64}}}, Nothing}}, ModelingToolkitBase.SetInitialUnknowns{Sym
-bolicIndexingInterface.MultipleSetters{Vector{SymbolicIndexingInterface.Par
-ameterHookWrapper{SymbolicIndexingInterface.SetParameterIndex{ModelingToolk
-itBase.ParameterIndex{SciMLStructures.Initials, Int64}}, SymbolicUtils.Basi
-cSymbolicImpl.var"typeof(BasicSymbolicImpl)"{SymbolicUtils.SymReal}}}}}}, V
-al{true}}(SciMLBase.NonlinearProblem{Nothing, true, ModelingToolkitBase.MTK
-Parameters{Vector{Float64}, StaticArraysCore.SVector{0, Float64}, Tuple{}, 
-Tuple{}, Tuple{}, Tuple{}}, SciMLBase.NonlinearFunction{true, SciMLBase.Aut
-oDespecialize, ModelingToolkitBase.GeneratedFunctionWrapper{Tuple{2, 2, tru
-e}, RuntimeGeneratedFunctions.RuntimeGeneratedFunction{(:___mtkunknowns___,
- :___mtkparameters___), ModelingToolkitBase.var"#_RGF_ModTag", ModelingTool
-kitBase.var"#_RGF_ModTag", (0xe0a7f55e, 0xcb0f8c13, 0x5afbe72e, 0x825c4ce9,
- 0x3418c4a5), Nothing}, RuntimeGeneratedFunctions.RuntimeGeneratedFunction{
-(:__argₛᵧₘ1401282876548370056, :___mtkunknowns___, :___mtkparameters___), M
-odelingToolkitBase.var"#_RGF_ModTag", ModelingToolkitBase.var"#_RGF_ModTag"
-, (0xac9dd6f8, 0xf3d8414c, 0x01f2cade, 0x451b4ee8, 0x29c649f2), Nothing}}, 
-LinearAlgebra.UniformScaling{Bool}, Nothing, Nothing, Nothing, Nothing, Not
-hing, Nothing, Nothing, Nothing, Nothing, Nothing, ModelingToolkitBase.Obse
-rvedFunctionCache{ModelingToolkitBase.System, Nothing}, Nothing, ModelingTo
-olkitBase.System, Nothing, Nothing}, Base.Pairs{Symbol, Union{}, Nothing, @
-NamedTuple{}}, SciMLBase.StandardNonlinearProblem, Nothing, Nothing}(SciMLB
-ase.NonlinearFunction{true, SciMLBase.AutoDespecialize, ModelingToolkitBase
-.GeneratedFunctionWrapper{Tuple{2, 2, true}, RuntimeGeneratedFunctions.Runt
-imeGeneratedFunction{(:___mtkunknowns___, :___mtkparameters___), ModelingTo
-olkitBase.var"#_RGF_ModTag", ModelingToolkitBase.var"#_RGF_ModTag", (0xe0a7
-f55e, 0xcb0f8c13, 0x5afbe72e, 0x825c4ce9, 0x3418c4a5), Nothing}, RuntimeGen
-eratedFunctions.RuntimeGeneratedFunction{(:__argₛᵧₘ1401282876548370056, :__
-_mtkunknowns___, :___mtkparameters___), ModelingToolkitBase.var"#_RGF_ModTa
-g", ModelingToolkitBase.var"#_RGF_ModTag", (0xac9dd6f8, 0xf3d8414c, 0x01f2c
-ade, 0x451b4ee8, 0x29c649f2), Nothing}}, LinearAlgebra.UniformScaling{Bool}
-, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, N
-othing, Nothing, ModelingToolkitBase.ObservedFunctionCache{ModelingToolkitB
-ase.System, Nothing}, Nothing, ModelingToolkitBase.System, Nothing, Nothing
-}(ModelingToolkitBase.GeneratedFunctionWrapper{Tuple{2, 2, true}, RuntimeGe
-neratedFunctions.RuntimeGeneratedFunction{(:___mtkunknowns___, :___mtkparam
-eters___), ModelingToolkitBase.var"#_RGF_ModTag", ModelingToolkitBase.var"#
-_RGF_ModTag", (0xe0a7f55e, 0xcb0f8c13, 0x5afbe72e, 0x825c4ce9, 0x3418c4a5),
- Nothing}, RuntimeGeneratedFunctions.RuntimeGeneratedFunction{(:__argₛᵧₘ140
-1282876548370056, :___mtkunknowns___, :___mtkparameters___), ModelingToolki
-tBase.var"#_RGF_ModTag", ModelingToolkitBase.var"#_RGF_ModTag", (0xac9dd6f8
-, 0xf3d8414c, 0x01f2cade, 0x451b4ee8, 0x29c649f2), Nothing}}(RuntimeGenerat
-edFunctions.RuntimeGeneratedFunction{(:___mtkunknowns___, :___mtkparameters
-___), ModelingToolkitBase.var"#_RGF_ModTag", ModelingToolkitBase.var"#_RGF_
-ModTag", (0xe0a7f55e, 0xcb0f8c13, 0x5afbe72e, 0x825c4ce9, 0x3418c4a5), Noth
-ing}(nothing), RuntimeGeneratedFunctions.RuntimeGeneratedFunction{(:__argₛᵧ
-ₘ1401282876548370056, :___mtkunknowns___, :___mtkparameters___), ModelingTo
-olkitBase.var"#_RGF_ModTag", ModelingToolkitBase.var"#_RGF_ModTag", (0xac9d
-d6f8, 0xf3d8414c, 0x01f2cade, 0x451b4ee8, 0x29c649f2), Nothing}(nothing)), 
-LinearAlgebra.UniformScaling{Bool}(true), nothing, nothing, nothing, nothin
-g, nothing, nothing, nothing, nothing, nothing, nothing, ModelingToolkitBas
-e.ObservedFunctionCache{ModelingToolkitBase.System, Nothing}(Model g1:
+n{(:u, :p), ModelingToolkitBase.var"#_RGF_ModTag", ModelingToolkitBase.var"
+#_RGF_ModTag", (0xca24697c, 0x674bfe89, 0x2a1d4769, 0xeba31d79, 0x1b52e52c)
+, Nothing}, RuntimeGeneratedFunctions.RuntimeGeneratedFunction{(:out, :u, :
+p), ModelingToolkitBase.var"#_RGF_ModTag", ModelingToolkitBase.var"#_RGF_Mo
+dTag", (0xdba85283, 0x03e767e7, 0xe3c28699, 0x9e120758, 0xa397c469), Nothin
+g}}, LinearAlgebra.UniformScaling{Bool}, Nothing, Nothing, Nothing, Nothing
+, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, ModelingToolkitBase
+.ObservedFunctionCache{ModelingToolkitBase.System, Nothing}, Nothing, Model
+ingToolkitBase.System, Nothing, Nothing}, Base.Pairs{Symbol, SciMLLogging.M
+inimal, Nothing, @NamedTuple{verbose::SciMLLogging.Minimal}}, SciMLBase.Sta
+ndardNonlinearProblem, Nothing, Nothing}, typeof(ModelingToolkitBase.update
+_initializeprob!), ModelingToolkitBase.InitializationMap{true, typeof(ident
+ity), ModelingToolkitBase.PromoteToTunableEltype{ModelingToolkitBase.CopyPa
+ramsByTemplate{true, Vector{ModelingToolkitBase.ParameterIndex{SciMLStructu
+res.Tunable, UnitRange{Int64}}}, 1, Nothing}, Float64}}, ModelingToolkitBas
+e.InitializeprobParameterMap{ModelingToolkitBase.MTKParametersReconstructor
+{ComposedFunction{ModelingToolkitBase.PConstructorApplicator{typeof(identit
+y)}, ModelingToolkitBase.CopyParamsByTemplate{true, Vector{ModelingToolkitB
+ase.ParameterIndex{SciMLStructures.Tunable, UnitRange{Int64}}}, 1, Nothing}
+}, ComposedFunction{ModelingToolkitBase.PConstructorApplicator{typeof(ident
+ity)}, ModelingToolkitBase.CopyParamsByTemplate{true, Vector{ModelingToolki
+tBase.ParameterIndex{SciMLStructures.Tunable, UnitRange{Int64}}}, 1, Nothin
+g}}, Returns{Tuple{}}, Returns{Tuple{}}, Returns{Tuple{}}}}, ModelingToolki
+tBase.InitializationMetadata{ModelingToolkitBase.ReconstructInitializeprob{
+ModelingToolkitBase.MTKParametersReconstructor{ComposedFunction{ModelingToo
+lkitBase.PConstructorApplicator{typeof(identity)}, ModelingToolkitBase.Copy
+ParamsByTemplate{true, Vector{Union{ModelingToolkitBase.IndepVarTemplate, M
+odelingToolkitBase.ParameterIndex{SciMLStructures.Initials, UnitRange{Int64
+}}, ModelingToolkitBase.ParameterIndex{SciMLStructures.Tunable, UnitRange{I
+nt64}}}}, 1, Nothing}}, Returns{StaticArraysCore.SVector{0, Float64}}, Retu
+rns{Tuple{}}, Returns{Tuple{}}, Returns{Tuple{}}}, ComposedFunction{typeof(
+identity), ModelingToolkitBase.ObservedWrapper{true, Any}}}, ModelingToolki
+tBase.GetUpdatedU0{Nothing, SymbolicIndexingInterface.MultipleParametersGet
+ter{SymbolicIndexingInterface.IndexerNotTimeseries, Vector{SymbolicIndexing
+Interface.GetParameterIndex{ModelingToolkitBase.ParameterIndex{SciMLStructu
+res.Initials, Int64}, false}}, Nothing}}, ModelingToolkitBase.SetInitialUnk
+nowns{SymbolicIndexingInterface.MultipleSetters{Vector{SymbolicIndexingInte
+rface.ParameterHookWrapper{SymbolicIndexingInterface.SetParameterIndex{Mode
+lingToolkitBase.ParameterIndex{SciMLStructures.Initials, Int64}, false}, Sy
+mbolicUtils.BasicSymbolicImpl.var"typeof(BasicSymbolicImpl)"{SymbolicUtils.
+SymReal}}}}}}, Val{true}, Nothing}(SciMLBase.NonlinearProblem{Nothing, true
+, ModelingToolkitBase.MTKParameters{Vector{Float64}, StaticArraysCore.SVect
+or{0, Float64}, Tuple{}, Tuple{}, Tuple{}, Tuple{}}, SciMLBase.NonlinearFun
+ction{true, SciMLBase.AutoDespecialize, ModelingToolkitBase.GeneratedFuncti
+onWrapper{Tuple{2, 2, true}, RuntimeGeneratedFunctions.RuntimeGeneratedFunc
+tion{(:u, :p), ModelingToolkitBase.var"#_RGF_ModTag", ModelingToolkitBase.v
+ar"#_RGF_ModTag", (0xca24697c, 0x674bfe89, 0x2a1d4769, 0xeba31d79, 0x1b52e5
+2c), Nothing}, RuntimeGeneratedFunctions.RuntimeGeneratedFunction{(:out, :u
+, :p), ModelingToolkitBase.var"#_RGF_ModTag", ModelingToolkitBase.var"#_RGF
+_ModTag", (0xdba85283, 0x03e767e7, 0xe3c28699, 0x9e120758, 0xa397c469), Not
+hing}}, LinearAlgebra.UniformScaling{Bool}, Nothing, Nothing, Nothing, Noth
+ing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, ModelingToolkitB
+ase.ObservedFunctionCache{ModelingToolkitBase.System, Nothing}, Nothing, Mo
+delingToolkitBase.System, Nothing, Nothing}, Base.Pairs{Symbol, SciMLLoggin
+g.Minimal, Nothing, @NamedTuple{verbose::SciMLLogging.Minimal}}, SciMLBase.
+StandardNonlinearProblem, Nothing, Nothing}(SciMLBase.NonlinearFunction{tru
+e, SciMLBase.AutoDespecialize, ModelingToolkitBase.GeneratedFunctionWrapper
+{Tuple{2, 2, true}, RuntimeGeneratedFunctions.RuntimeGeneratedFunction{(:u,
+ :p), ModelingToolkitBase.var"#_RGF_ModTag", ModelingToolkitBase.var"#_RGF_
+ModTag", (0xca24697c, 0x674bfe89, 0x2a1d4769, 0xeba31d79, 0x1b52e52c), Noth
+ing}, RuntimeGeneratedFunctions.RuntimeGeneratedFunction{(:out, :u, :p), Mo
+delingToolkitBase.var"#_RGF_ModTag", ModelingToolkitBase.var"#_RGF_ModTag",
+ (0xdba85283, 0x03e767e7, 0xe3c28699, 0x9e120758, 0xa397c469), Nothing}}, L
+inearAlgebra.UniformScaling{Bool}, Nothing, Nothing, Nothing, Nothing, Noth
+ing, Nothing, Nothing, Nothing, Nothing, Nothing, ModelingToolkitBase.Obser
+vedFunctionCache{ModelingToolkitBase.System, Nothing}, Nothing, ModelingToo
+lkitBase.System, Nothing, Nothing}(ModelingToolkitBase.GeneratedFunctionWra
+pper{Tuple{2, 2, true}, RuntimeGeneratedFunctions.RuntimeGeneratedFunction{
+(:u, :p), ModelingToolkitBase.var"#_RGF_ModTag", ModelingToolkitBase.var"#_
+RGF_ModTag", (0xca24697c, 0x674bfe89, 0x2a1d4769, 0xeba31d79, 0x1b52e52c), 
+Nothing}, RuntimeGeneratedFunctions.RuntimeGeneratedFunction{(:out, :u, :p)
+, ModelingToolkitBase.var"#_RGF_ModTag", ModelingToolkitBase.var"#_RGF_ModT
+ag", (0xdba85283, 0x03e767e7, 0xe3c28699, 0x9e120758, 0xa397c469), Nothing}
+}(RuntimeGeneratedFunctions.RuntimeGeneratedFunction{(:u, :p), ModelingTool
+kitBase.var"#_RGF_ModTag", ModelingToolkitBase.var"#_RGF_ModTag", (0xca2469
+7c, 0x674bfe89, 0x2a1d4769, 0xeba31d79, 0x1b52e52c), Nothing}(nothing), Run
+timeGeneratedFunctions.RuntimeGeneratedFunction{(:out, :u, :p), ModelingToo
+lkitBase.var"#_RGF_ModTag", ModelingToolkitBase.var"#_RGF_ModTag", (0xdba85
+283, 0x03e767e7, 0xe3c28699, 0x9e120758, 0xa397c469), Nothing}(nothing)), L
+inearAlgebra.UniformScaling{Bool}(true), nothing, nothing, nothing, nothing
+, nothing, nothing, nothing, nothing, nothing, nothing, ModelingToolkitBase
+.ObservedFunctionCache{ModelingToolkitBase.System, Nothing}(Model g1:
 Parameters (10): see parameters(g1)
   t
   σ
@@ -527,209 +514,194 @@ Parameters (10): see parameters(g1)
   ⋮
 Observed (6): see observed(g1), nothing, nothing), nothing, ModelingToolkit
 Base.MTKParameters{Vector{Float64}, StaticArraysCore.SVector{0, Float64}, T
-uple{}, Tuple{}, Tuple{}, Tuple{}}([0.0, 10.0, 28.0, 2.66, 0.0, 0.0, 0.0, 0
-.0, 1.0, 0.0], Float64[], (), (), (), ()), SciMLBase.StandardNonlinearProbl
-em(), nothing, nothing, Base.Pairs{Symbol, Union{}, Nothing, @NamedTuple{}}
-()), ModelingToolkitBase.update_initializeprob!, ModelingToolkitBase.Initia
-lizationMap{true, typeof(identity), ModelingToolkitBase.PromoteToTunableElt
-ype{ModelingToolkitBase.CopyParamsByTemplate{true, Tuple{ModelingToolkitBas
-e.ParameterIndex{SciMLStructures.Tunable, UnitRange{Int64}}, ModelingToolki
-tBase.ParameterIndex{SciMLStructures.Tunable, UnitRange{Int64}}}, 1, Nothin
-g}, Float64}}(identity, ModelingToolkitBase.PromoteToTunableEltype{Modeling
-ToolkitBase.CopyParamsByTemplate{true, Tuple{ModelingToolkitBase.ParameterI
-ndex{SciMLStructures.Tunable, UnitRange{Int64}}, ModelingToolkitBase.Parame
-terIndex{SciMLStructures.Tunable, UnitRange{Int64}}}, 1, Nothing}, Float64}
-(ModelingToolkitBase.CopyParamsByTemplate{true, Tuple{ModelingToolkitBase.P
-arameterIndex{SciMLStructures.Tunable, UnitRange{Int64}}, ModelingToolkitBa
-se.ParameterIndex{SciMLStructures.Tunable, UnitRange{Int64}}}, 1, Nothing}(
-(ModelingToolkitBase.ParameterIndex{SciMLStructures.Tunable, UnitRange{Int6
-4}}(SciMLStructures.Tunable(), 6:6, false), ModelingToolkitBase.ParameterIn
-dex{SciMLStructures.Tunable, UnitRange{Int64}}(SciMLStructures.Tunable(), 8
-:9, false)), (3,), nothing))), ModelingToolkitBase.var"#initprobpmap_split#
-770"{ModelingToolkitBase.MTKParametersReconstructor{ComposedFunction{Modeli
-ngToolkitBase.PConstructorApplicator{typeof(identity)}, ModelingToolkitBase
-.CopyParamsByTemplate{true, Tuple{ModelingToolkitBase.ParameterIndex{SciMLS
-tructures.Tunable, UnitRange{Int64}}}, 1, Nothing}}, ComposedFunction{Model
-ingToolkitBase.PConstructorApplicator{typeof(identity)}, ModelingToolkitBas
-e.CopyParamsByTemplate{true, Tuple{ModelingToolkitBase.ParameterIndex{SciML
-Structures.Tunable, UnitRange{Int64}}}, 1, Nothing}}, Returns{Tuple{}}, Ret
-urns{Tuple{}}, Returns{Tuple{}}}}(ModelingToolkitBase.MTKParametersReconstr
-uctor{ComposedFunction{ModelingToolkitBase.PConstructorApplicator{typeof(id
-entity)}, ModelingToolkitBase.CopyParamsByTemplate{true, Tuple{ModelingTool
-kitBase.ParameterIndex{SciMLStructures.Tunable, UnitRange{Int64}}}, 1, Noth
-ing}}, ComposedFunction{ModelingToolkitBase.PConstructorApplicator{typeof(i
-dentity)}, ModelingToolkitBase.CopyParamsByTemplate{true, Tuple{ModelingToo
+uple{}, Tuple{}, Tuple{}, Tuple{}}([0.0, 10.0, 28.0, 2.66, 0.0, 1.0, 0.0, 0
+.0, 0.0, 0.0], Float64[], (), (), (), ()), SciMLBase.StandardNonlinearProbl
+em(), nothing, nothing, Base.Pairs(:verbose => SciMLLogging.Minimal())), Mo
+delingToolkitBase.update_initializeprob!, ModelingToolkitBase.Initializatio
+nMap{true, typeof(identity), ModelingToolkitBase.PromoteToTunableEltype{Mod
+elingToolkitBase.CopyParamsByTemplate{true, Vector{ModelingToolkitBase.Para
+meterIndex{SciMLStructures.Tunable, UnitRange{Int64}}}, 1, Nothing}, Float6
+4}}(identity, ModelingToolkitBase.PromoteToTunableEltype{ModelingToolkitBas
+e.CopyParamsByTemplate{true, Vector{ModelingToolkitBase.ParameterIndex{SciM
+LStructures.Tunable, UnitRange{Int64}}}, 1, Nothing}, Float64}(ModelingTool
+kitBase.CopyParamsByTemplate{true, Vector{ModelingToolkitBase.ParameterInde
+x{SciMLStructures.Tunable, UnitRange{Int64}}}, 1, Nothing}(ModelingToolkitB
+ase.ParameterIndex{SciMLStructures.Tunable, UnitRange{Int64}}[ModelingToolk
+itBase.ParameterIndex{SciMLStructures.Tunable, UnitRange{Int64}}(SciMLStruc
+tures.Tunable(), 5:5, false), ModelingToolkitBase.ParameterIndex{SciMLStruc
+tures.Tunable, UnitRange{Int64}}(SciMLStructures.Tunable(), 9:9, false), Mo
+delingToolkitBase.ParameterIndex{SciMLStructures.Tunable, UnitRange{Int64}}
+(SciMLStructures.Tunable(), 6:6, false)], (3,), nothing))), ModelingToolkit
+Base.InitializeprobParameterMap{ModelingToolkitBase.MTKParametersReconstruc
+tor{ComposedFunction{ModelingToolkitBase.PConstructorApplicator{typeof(iden
+tity)}, ModelingToolkitBase.CopyParamsByTemplate{true, Vector{ModelingToolk
+itBase.ParameterIndex{SciMLStructures.Tunable, UnitRange{Int64}}}, 1, Nothi
+ng}}, ComposedFunction{ModelingToolkitBase.PConstructorApplicator{typeof(id
+entity)}, ModelingToolkitBase.CopyParamsByTemplate{true, Vector{ModelingToo
 lkitBase.ParameterIndex{SciMLStructures.Tunable, UnitRange{Int64}}}, 1, Not
-hing}}, Returns{Tuple{}}, Returns{Tuple{}}, Returns{Tuple{}}}(ModelingToolk
-itBase.PConstructorApplicator{typeof(identity)}(identity) ∘ ModelingToolkit
-Base.CopyParamsByTemplate{true, Tuple{ModelingToolkitBase.ParameterIndex{Sc
-iMLStructures.Tunable, UnitRange{Int64}}}, 1, Nothing}((ModelingToolkitBase
-.ParameterIndex{SciMLStructures.Tunable, UnitRange{Int64}}(SciMLStructures.
-Tunable(), 2:4, false),), (3,), nothing), ModelingToolkitBase.PConstructorA
-pplicator{typeof(identity)}(identity) ∘ ModelingToolkitBase.CopyParamsByTem
-plate{true, Tuple{ModelingToolkitBase.ParameterIndex{SciMLStructures.Tunabl
-e, UnitRange{Int64}}}, 1, Nothing}((ModelingToolkitBase.ParameterIndex{SciM
-LStructures.Tunable, UnitRange{Int64}}(SciMLStructures.Tunable(), 5:10, fal
-se),), (6,), nothing), Returns{Tuple{}}(()), Returns{Tuple{}}(()), Returns{
-Tuple{}}(()), 0)), ModelingToolkitBase.InitializationMetadata{ModelingToolk
-itBase.ReconstructInitializeprob{ModelingToolkitBase.MTKParametersReconstru
-ctor{ComposedFunction{ModelingToolkitBase.PConstructorApplicator{typeof(ide
-ntity)}, ModelingToolkitBase.CopyParamsByTemplate{true, Tuple{ModelingToolk
-itBase.IndepVarTemplate, ModelingToolkitBase.ParameterIndex{SciMLStructures
-.Tunable, UnitRange{Int64}}, ModelingToolkitBase.ParameterIndex{SciMLStruct
-ures.Initials, UnitRange{Int64}}}, 1, Nothing}}, Returns{StaticArraysCore.S
-Vector{0, Float64}}, Returns{Tuple{}}, Returns{Tuple{}}, Returns{Tuple{}}},
- ComposedFunction{typeof(identity), ModelingToolkitBase.ObservedWrapper{tru
-e, ModelingToolkitBase.GeneratedFunctionWrapper{Tuple{2, 3, true}, RuntimeG
-eneratedFunctions.RuntimeGeneratedFunction{(:__mtk_arg_1, :___mtkparameters
-___, :__argₛᵧₘ12968198168038750593), ModelingToolkitBase.var"#_RGF_ModTag",
- ModelingToolkitBase.var"#_RGF_ModTag", (0x05e7e591, 0x9a09c886, 0x0267af3f
-, 0x585cfe8b, 0x75f79d7b), Nothing}, RuntimeGeneratedFunctions.RuntimeGener
-atedFunction{(:x1, :x2, :x3, :x4), ModelingToolkitBase.var"#_RGF_ModTag", M
-odelingToolkitBase.var"#_RGF_ModTag", (0xb896e553, 0xa118fcf5, 0xbfeb9719, 
-0xa096e58a, 0x357542a4), Nothing}}}}}, ModelingToolkitBase.GetUpdatedU0{Not
-hing, SymbolicIndexingInterface.MultipleParametersGetter{SymbolicIndexingIn
-terface.IndexerNotTimeseries, Vector{SymbolicIndexingInterface.GetParameter
-Index{ModelingToolkitBase.ParameterIndex{SciMLStructures.Initials, Int64}}}
-, Nothing}}, ModelingToolkitBase.SetInitialUnknowns{SymbolicIndexingInterfa
-ce.MultipleSetters{Vector{SymbolicIndexingInterface.ParameterHookWrapper{Sy
-mbolicIndexingInterface.SetParameterIndex{ModelingToolkitBase.ParameterInde
-x{SciMLStructures.Initials, Int64}}, SymbolicUtils.BasicSymbolicImpl.var"ty
-peof(BasicSymbolicImpl)"{SymbolicUtils.SymReal}}}}}}(ModelingToolkitBase.At
-omicArrayDict{SymbolicUtils.BasicSymbolicImpl.var"typeof(BasicSymbolicImpl)
-"{SymbolicUtils.SymReal}, Dict{SymbolicUtils.BasicSymbolicImpl.var"typeof(B
-asicSymbolicImpl)"{SymbolicUtils.SymReal}, SymbolicUtils.BasicSymbolicImpl.
-var"typeof(BasicSymbolicImpl)"{SymbolicUtils.SymReal}}}(Initial(xˍt(t)) => 
-false, Initial(x(t)) => false, z(t) => 0.0, Initial(z(t)) => false, σ => 10
-.0, y(t) => 0.0, Initial(yˍt(t)) => false, Initial(y(t)) => false, ρ => 28.
-0, β => 2.66…), ModelingToolkitBase.AtomicArrayDict{SymbolicUtils.BasicSymb
-olicImpl.var"typeof(BasicSymbolicImpl)"{SymbolicUtils.SymReal}, Dict{Symbol
-icUtils.BasicSymbolicImpl.var"typeof(BasicSymbolicImpl)"{SymbolicUtils.SymR
-eal}, SymbolicUtils.BasicSymbolicImpl.var"typeof(BasicSymbolicImpl)"{Symbol
-icUtils.SymReal}}}(), Symbolics.Equation[], true, true, ModelingToolkitBase
-.ReconstructInitializeprob{ModelingToolkitBase.MTKParametersReconstructor{C
-omposedFunction{ModelingToolkitBase.PConstructorApplicator{typeof(identity)
-}, ModelingToolkitBase.CopyParamsByTemplate{true, Tuple{ModelingToolkitBase
-.IndepVarTemplate, ModelingToolkitBase.ParameterIndex{SciMLStructures.Tunab
-le, UnitRange{Int64}}, ModelingToolkitBase.ParameterIndex{SciMLStructures.I
-nitials, UnitRange{Int64}}}, 1, Nothing}}, Returns{StaticArraysCore.SVector
-{0, Float64}}, Returns{Tuple{}}, Returns{Tuple{}}, Returns{Tuple{}}}, Compo
-sedFunction{typeof(identity), ModelingToolkitBase.ObservedWrapper{true, Mod
+hing}}, Returns{Tuple{}}, Returns{Tuple{}}, Returns{Tuple{}}}}(ModelingTool
+kitBase.MTKParametersReconstructor{ComposedFunction{ModelingToolkitBase.PCo
+nstructorApplicator{typeof(identity)}, ModelingToolkitBase.CopyParamsByTemp
+late{true, Vector{ModelingToolkitBase.ParameterIndex{SciMLStructures.Tunabl
+e, UnitRange{Int64}}}, 1, Nothing}}, ComposedFunction{ModelingToolkitBase.P
+ConstructorApplicator{typeof(identity)}, ModelingToolkitBase.CopyParamsByTe
+mplate{true, Vector{ModelingToolkitBase.ParameterIndex{SciMLStructures.Tuna
+ble, UnitRange{Int64}}}, 1, Nothing}}, Returns{Tuple{}}, Returns{Tuple{}}, 
+Returns{Tuple{}}}(ModelingToolkitBase.PConstructorApplicator{typeof(identit
+y)}(identity) ∘ ModelingToolkitBase.CopyParamsByTemplate{true, Vector{Model
+ingToolkitBase.ParameterIndex{SciMLStructures.Tunable, UnitRange{Int64}}}, 
+1, Nothing}(ModelingToolkitBase.ParameterIndex{SciMLStructures.Tunable, Uni
+tRange{Int64}}[ModelingToolkitBase.ParameterIndex{SciMLStructures.Tunable, 
+UnitRange{Int64}}(SciMLStructures.Tunable(), 2:4, false)], (3,), nothing), 
+ModelingToolkitBase.PConstructorApplicator{typeof(identity)}(identity) ∘ Mo
+delingToolkitBase.CopyParamsByTemplate{true, Vector{ModelingToolkitBase.Par
+ameterIndex{SciMLStructures.Tunable, UnitRange{Int64}}}, 1, Nothing}(Modeli
+ngToolkitBase.ParameterIndex{SciMLStructures.Tunable, UnitRange{Int64}}[Mod
+elingToolkitBase.ParameterIndex{SciMLStructures.Tunable, UnitRange{Int64}}(
+SciMLStructures.Tunable(), 5:10, false)], (6,), nothing), Returns{Tuple{}}(
+()), Returns{Tuple{}}(()), Returns{Tuple{}}(()), 0)), ModelingToolkitBase.I
+nitializationMetadata{ModelingToolkitBase.ReconstructInitializeprob{Modelin
+gToolkitBase.MTKParametersReconstructor{ComposedFunction{ModelingToolkitBas
+e.PConstructorApplicator{typeof(identity)}, ModelingToolkitBase.CopyParamsB
+yTemplate{true, Vector{Union{ModelingToolkitBase.IndepVarTemplate, Modeling
+ToolkitBase.ParameterIndex{SciMLStructures.Initials, UnitRange{Int64}}, Mod
+elingToolkitBase.ParameterIndex{SciMLStructures.Tunable, UnitRange{Int64}}}
+}, 1, Nothing}}, Returns{StaticArraysCore.SVector{0, Float64}}, Returns{Tup
+le{}}, Returns{Tuple{}}, Returns{Tuple{}}}, ComposedFunction{typeof(identit
+y), ModelingToolkitBase.ObservedWrapper{true, Any}}}, ModelingToolkitBase.G
+etUpdatedU0{Nothing, SymbolicIndexingInterface.MultipleParametersGetter{Sym
+bolicIndexingInterface.IndexerNotTimeseries, Vector{SymbolicIndexingInterfa
+ce.GetParameterIndex{ModelingToolkitBase.ParameterIndex{SciMLStructures.Ini
+tials, Int64}, false}}, Nothing}}, ModelingToolkitBase.SetInitialUnknowns{S
+ymbolicIndexingInterface.MultipleSetters{Vector{SymbolicIndexingInterface.P
+arameterHookWrapper{SymbolicIndexingInterface.SetParameterIndex{ModelingToo
+lkitBase.ParameterIndex{SciMLStructures.Initials, Int64}, false}, SymbolicU
+tils.BasicSymbolicImpl.var"typeof(BasicSymbolicImpl)"{SymbolicUtils.SymReal
+}}}}}}(ModelingToolkitBase.AtomicArrayDict{SymbolicUtils.BasicSymbolicImpl.
+var"typeof(BasicSymbolicImpl)"{SymbolicUtils.SymReal}, Dict{SymbolicUtils.B
+asicSymbolicImpl.var"typeof(BasicSymbolicImpl)"{SymbolicUtils.SymReal}, Sym
+bolicUtils.BasicSymbolicImpl.var"typeof(BasicSymbolicImpl)"{SymbolicUtils.S
+ymReal}}}(β => 2.66, Initial(zˍt(t)) => false, x(t) => 1.0, y(t) => 0.0, z(
+t) => 0.0, Initial(y(t)) => false, Initial(xˍt(t)) => false, σ => 10.0, Ini
+tial(z(t)) => false, Initial(x(t)) => false…), ModelingToolkitBase.AtomicAr
+rayDict{SymbolicUtils.BasicSymbolicImpl.var"typeof(BasicSymbolicImpl)"{Symb
+olicUtils.SymReal}, Dict{SymbolicUtils.BasicSymbolicImpl.var"typeof(BasicSy
+mbolicImpl)"{SymbolicUtils.SymReal}, SymbolicUtils.BasicSymbolicImpl.var"ty
+peof(BasicSymbolicImpl)"{SymbolicUtils.SymReal}}}(), Symbolics.Equation[], 
+true, true, ModelingToolkitBase.ReconstructInitializeprob{ModelingToolkitBa
+se.MTKParametersReconstructor{ComposedFunction{ModelingToolkitBase.PConstru
+ctorApplicator{typeof(identity)}, ModelingToolkitBase.CopyParamsByTemplate{
+true, Vector{Union{ModelingToolkitBase.IndepVarTemplate, ModelingToolkitBas
+e.ParameterIndex{SciMLStructures.Initials, UnitRange{Int64}}, ModelingToolk
+itBase.ParameterIndex{SciMLStructures.Tunable, UnitRange{Int64}}}}, 1, Noth
+ing}}, Returns{StaticArraysCore.SVector{0, Float64}}, Returns{Tuple{}}, Ret
+urns{Tuple{}}, Returns{Tuple{}}}, ComposedFunction{typeof(identity), Modeli
+ngToolkitBase.ObservedWrapper{true, Any}}}(ModelingToolkitBase.MTKParameter
+sReconstructor{ComposedFunction{ModelingToolkitBase.PConstructorApplicator{
+typeof(identity)}, ModelingToolkitBase.CopyParamsByTemplate{true, Vector{Un
+ion{ModelingToolkitBase.IndepVarTemplate, ModelingToolkitBase.ParameterInde
+x{SciMLStructures.Initials, UnitRange{Int64}}, ModelingToolkitBase.Paramete
+rIndex{SciMLStructures.Tunable, UnitRange{Int64}}}}, 1, Nothing}}, Returns{
+StaticArraysCore.SVector{0, Float64}}, Returns{Tuple{}}, Returns{Tuple{}}, 
+Returns{Tuple{}}}(ModelingToolkitBase.PConstructorApplicator{typeof(identit
+y)}(identity) ∘ ModelingToolkitBase.CopyParamsByTemplate{true, Vector{Union
+{ModelingToolkitBase.IndepVarTemplate, ModelingToolkitBase.ParameterIndex{S
+ciMLStructures.Initials, UnitRange{Int64}}, ModelingToolkitBase.ParameterIn
+dex{SciMLStructures.Tunable, UnitRange{Int64}}}}, 1, Nothing}(Union{Modelin
+gToolkitBase.IndepVarTemplate, ModelingToolkitBase.ParameterIndex{SciMLStru
+ctures.Initials, UnitRange{Int64}}, ModelingToolkitBase.ParameterIndex{SciM
+LStructures.Tunable, UnitRange{Int64}}}[ModelingToolkitBase.IndepVarTemplat
+e(), ModelingToolkitBase.ParameterIndex{SciMLStructures.Tunable, UnitRange{
+Int64}}(SciMLStructures.Tunable(), 1:3, false), ModelingToolkitBase.Paramet
+erIndex{SciMLStructures.Initials, UnitRange{Int64}}(SciMLStructures.Initial
+s(), 1:6, false)], (10,), nothing), Returns{StaticArraysCore.SVector{0, Flo
+at64}}(Float64[]), Returns{Tuple{}}(()), Returns{Tuple{}}(()), Returns{Tupl
+e{}}(()), 0), identity ∘ ModelingToolkitBase.ObservedWrapper{true, Any}(Mod
 elingToolkitBase.GeneratedFunctionWrapper{Tuple{2, 3, true}, RuntimeGenerat
 edFunctions.RuntimeGeneratedFunction{(:__mtk_arg_1, :___mtkparameters___, :
-__argₛᵧₘ12968198168038750593), ModelingToolkitBase.var"#_RGF_ModTag", Model
-ingToolkitBase.var"#_RGF_ModTag", (0x05e7e591, 0x9a09c886, 0x0267af3f, 0x58
-5cfe8b, 0x75f79d7b), Nothing}, RuntimeGeneratedFunctions.RuntimeGeneratedFu
+__argₛᵧₘ11094091058616676188), ModelingToolkitBase.var"#_RGF_ModTag", Model
+ingToolkitBase.var"#_RGF_ModTag", (0x63636eb5, 0x8bf0a93f, 0x9960c6c9, 0x67
+1cdae4, 0x35d07830), Nothing}, RuntimeGeneratedFunctions.RuntimeGeneratedFu
 nction{(:x1, :x2, :x3, :x4), ModelingToolkitBase.var"#_RGF_ModTag", Modelin
-gToolkitBase.var"#_RGF_ModTag", (0xb896e553, 0xa118fcf5, 0xbfeb9719, 0xa096
-e58a, 0x357542a4), Nothing}}}}}(ModelingToolkitBase.MTKParametersReconstruc
-tor{ComposedFunction{ModelingToolkitBase.PConstructorApplicator{typeof(iden
-tity)}, ModelingToolkitBase.CopyParamsByTemplate{true, Tuple{ModelingToolki
-tBase.IndepVarTemplate, ModelingToolkitBase.ParameterIndex{SciMLStructures.
-Tunable, UnitRange{Int64}}, ModelingToolkitBase.ParameterIndex{SciMLStructu
-res.Initials, UnitRange{Int64}}}, 1, Nothing}}, Returns{StaticArraysCore.SV
-ector{0, Float64}}, Returns{Tuple{}}, Returns{Tuple{}}, Returns{Tuple{}}}(M
-odelingToolkitBase.PConstructorApplicator{typeof(identity)}(identity) ∘ Mod
-elingToolkitBase.CopyParamsByTemplate{true, Tuple{ModelingToolkitBase.Indep
-VarTemplate, ModelingToolkitBase.ParameterIndex{SciMLStructures.Tunable, Un
-itRange{Int64}}, ModelingToolkitBase.ParameterIndex{SciMLStructures.Initial
-s, UnitRange{Int64}}}, 1, Nothing}((ModelingToolkitBase.IndepVarTemplate(),
- ModelingToolkitBase.ParameterIndex{SciMLStructures.Tunable, UnitRange{Int6
-4}}(SciMLStructures.Tunable(), 1:3, false), ModelingToolkitBase.ParameterIn
-dex{SciMLStructures.Initials, UnitRange{Int64}}(SciMLStructures.Initials(),
- 1:6, false)), (10,), nothing), Returns{StaticArraysCore.SVector{0, Float64
-}}(Float64[]), Returns{Tuple{}}(()), Returns{Tuple{}}(()), Returns{Tuple{}}
-(()), 0), identity ∘ ModelingToolkitBase.ObservedWrapper{true, ModelingTool
-kitBase.GeneratedFunctionWrapper{Tuple{2, 3, true}, RuntimeGeneratedFunctio
-ns.RuntimeGeneratedFunction{(:__mtk_arg_1, :___mtkparameters___, :__argₛᵧₘ1
-2968198168038750593), ModelingToolkitBase.var"#_RGF_ModTag", ModelingToolki
-tBase.var"#_RGF_ModTag", (0x05e7e591, 0x9a09c886, 0x0267af3f, 0x585cfe8b, 0
-x75f79d7b), Nothing}, RuntimeGeneratedFunctions.RuntimeGeneratedFunction{(:
-x1, :x2, :x3, :x4), ModelingToolkitBase.var"#_RGF_ModTag", ModelingToolkitB
-ase.var"#_RGF_ModTag", (0xb896e553, 0xa118fcf5, 0xbfeb9719, 0xa096e58a, 0x3
-57542a4), Nothing}}}(ModelingToolkitBase.GeneratedFunctionWrapper{Tuple{2, 
-3, true}, RuntimeGeneratedFunctions.RuntimeGeneratedFunction{(:__mtk_arg_1,
- :___mtkparameters___, :__argₛᵧₘ12968198168038750593), ModelingToolkitBase.
-var"#_RGF_ModTag", ModelingToolkitBase.var"#_RGF_ModTag", (0x05e7e591, 0x9a
-09c886, 0x0267af3f, 0x585cfe8b, 0x75f79d7b), Nothing}, RuntimeGeneratedFunc
-tions.RuntimeGeneratedFunction{(:x1, :x2, :x3, :x4), ModelingToolkitBase.va
-r"#_RGF_ModTag", ModelingToolkitBase.var"#_RGF_ModTag", (0xb896e553, 0xa118
-fcf5, 0xbfeb9719, 0xa096e58a, 0x357542a4), Nothing}}(RuntimeGeneratedFuncti
-ons.RuntimeGeneratedFunction{(:__mtk_arg_1, :___mtkparameters___, :__argₛᵧₘ
-12968198168038750593), ModelingToolkitBase.var"#_RGF_ModTag", ModelingToolk
-itBase.var"#_RGF_ModTag", (0x05e7e591, 0x9a09c886, 0x0267af3f, 0x585cfe8b, 
-0x75f79d7b), Nothing}(nothing), RuntimeGeneratedFunctions.RuntimeGeneratedF
-unction{(:x1, :x2, :x3, :x4), ModelingToolkitBase.var"#_RGF_ModTag", Modeli
-ngToolkitBase.var"#_RGF_ModTag", (0xb896e553, 0xa118fcf5, 0xbfeb9719, 0xa09
-6e58a, 0x357542a4), Nothing}(nothing)))), ModelingToolkitBase.GetUpdatedU0{
-Nothing, SymbolicIndexingInterface.MultipleParametersGetter{SymbolicIndexin
-gInterface.IndexerNotTimeseries, Vector{SymbolicIndexingInterface.GetParame
-terIndex{ModelingToolkitBase.ParameterIndex{SciMLStructures.Initials, Int64
-}}}, Nothing}}(Bool[0, 0, 0], nothing, SymbolicIndexingInterface.MultiplePa
-rametersGetter{SymbolicIndexingInterface.IndexerNotTimeseries, Vector{Symbo
-licIndexingInterface.GetParameterIndex{ModelingToolkitBase.ParameterIndex{S
-ciMLStructures.Initials, Int64}}}, Nothing}(SymbolicIndexingInterface.GetPa
-rameterIndex{ModelingToolkitBase.ParameterIndex{SciMLStructures.Initials, I
-nt64}}[SymbolicIndexingInterface.GetParameterIndex{ModelingToolkitBase.Para
-meterIndex{SciMLStructures.Initials, Int64}}(ModelingToolkitBase.ParameterI
-ndex{SciMLStructures.Initials, Int64}(SciMLStructures.Initials(), 2, false)
-), SymbolicIndexingInterface.GetParameterIndex{ModelingToolkitBase.Paramete
-rIndex{SciMLStructures.Initials, Int64}}(ModelingToolkitBase.ParameterIndex
-{SciMLStructures.Initials, Int64}(SciMLStructures.Initials(), 4, false)), S
-ymbolicIndexingInterface.GetParameterIndex{ModelingToolkitBase.ParameterInd
-ex{SciMLStructures.Initials, Int64}}(ModelingToolkitBase.ParameterIndex{Sci
-MLStructures.Initials, Int64}(SciMLStructures.Initials(), 5, false))], noth
-ing)), ModelingToolkitBase.SetInitialUnknowns{SymbolicIndexingInterface.Mul
-tipleSetters{Vector{SymbolicIndexingInterface.ParameterHookWrapper{Symbolic
-IndexingInterface.SetParameterIndex{ModelingToolkitBase.ParameterIndex{SciM
-LStructures.Initials, Int64}}, SymbolicUtils.BasicSymbolicImpl.var"typeof(B
-asicSymbolicImpl)"{SymbolicUtils.SymReal}}}}}(SymbolicIndexingInterface.Mul
-tipleSetters{Vector{SymbolicIndexingInterface.ParameterHookWrapper{Symbolic
-IndexingInterface.SetParameterIndex{ModelingToolkitBase.ParameterIndex{SciM
-LStructures.Initials, Int64}}, SymbolicUtils.BasicSymbolicImpl.var"typeof(B
-asicSymbolicImpl)"{SymbolicUtils.SymReal}}}}(SymbolicIndexingInterface.Para
+gToolkitBase.var"#_RGF_ModTag", (0x31c3e887, 0x0dcece7a, 0x0f8d7ecc, 0xc94f
+4953, 0xe209970a), Nothing}}(RuntimeGeneratedFunctions.RuntimeGeneratedFunc
+tion{(:__mtk_arg_1, :___mtkparameters___, :__argₛᵧₘ11094091058616676188), M
+odelingToolkitBase.var"#_RGF_ModTag", ModelingToolkitBase.var"#_RGF_ModTag"
+, (0x63636eb5, 0x8bf0a93f, 0x9960c6c9, 0x671cdae4, 0x35d07830), Nothing}(no
+thing), RuntimeGeneratedFunctions.RuntimeGeneratedFunction{(:x1, :x2, :x3, 
+:x4), ModelingToolkitBase.var"#_RGF_ModTag", ModelingToolkitBase.var"#_RGF_
+ModTag", (0x31c3e887, 0x0dcece7a, 0x0f8d7ecc, 0xc94f4953, 0xe209970a), Noth
+ing}(nothing)))), ModelingToolkitBase.GetUpdatedU0{Nothing, SymbolicIndexin
+gInterface.MultipleParametersGetter{SymbolicIndexingInterface.IndexerNotTim
+eseries, Vector{SymbolicIndexingInterface.GetParameterIndex{ModelingToolkit
+Base.ParameterIndex{SciMLStructures.Initials, Int64}, false}}, Nothing}}(Bo
+ol[0, 0, 0], nothing, SymbolicIndexingInterface.MultipleParametersGetter{Sy
+mbolicIndexingInterface.IndexerNotTimeseries, Vector{SymbolicIndexingInterf
+ace.GetParameterIndex{ModelingToolkitBase.ParameterIndex{SciMLStructures.In
+itials, Int64}, false}}, Nothing}(SymbolicIndexingInterface.GetParameterInd
+ex{ModelingToolkitBase.ParameterIndex{SciMLStructures.Initials, Int64}, fal
+se}[SymbolicIndexingInterface.GetParameterIndex{ModelingToolkitBase.Paramet
+erIndex{SciMLStructures.Initials, Int64}, false}(ModelingToolkitBase.Parame
+terIndex{SciMLStructures.Initials, Int64}(SciMLStructures.Initials(), 1, fa
+lse)), SymbolicIndexingInterface.GetParameterIndex{ModelingToolkitBase.Para
+meterIndex{SciMLStructures.Initials, Int64}, false}(ModelingToolkitBase.Par
+ameterIndex{SciMLStructures.Initials, Int64}(SciMLStructures.Initials(), 5,
+ false)), SymbolicIndexingInterface.GetParameterIndex{ModelingToolkitBase.P
+arameterIndex{SciMLStructures.Initials, Int64}, false}(ModelingToolkitBase.
+ParameterIndex{SciMLStructures.Initials, Int64}(SciMLStructures.Initials(),
+ 2, false))], nothing)), ModelingToolkitBase.SetInitialUnknowns{SymbolicInd
+exingInterface.MultipleSetters{Vector{SymbolicIndexingInterface.ParameterHo
+okWrapper{SymbolicIndexingInterface.SetParameterIndex{ModelingToolkitBase.P
+arameterIndex{SciMLStructures.Initials, Int64}, false}, SymbolicUtils.Basic
+SymbolicImpl.var"typeof(BasicSymbolicImpl)"{SymbolicUtils.SymReal}}}}}(Symb
+olicIndexingInterface.MultipleSetters{Vector{SymbolicIndexingInterface.Para
 meterHookWrapper{SymbolicIndexingInterface.SetParameterIndex{ModelingToolki
-tBase.ParameterIndex{SciMLStructures.Initials, Int64}}, SymbolicUtils.Basic
-SymbolicImpl.var"typeof(BasicSymbolicImpl)"{SymbolicUtils.SymReal}}[Symboli
-cIndexingInterface.ParameterHookWrapper{SymbolicIndexingInterface.SetParame
-terIndex{ModelingToolkitBase.ParameterIndex{SciMLStructures.Initials, Int64
-}}, SymbolicUtils.BasicSymbolicImpl.var"typeof(BasicSymbolicImpl)"{Symbolic
-Utils.SymReal}}(SymbolicIndexingInterface.SetParameterIndex{ModelingToolkit
-Base.ParameterIndex{SciMLStructures.Initials, Int64}}(ModelingToolkitBase.P
-arameterIndex{SciMLStructures.Initials, Int64}(SciMLStructures.Initials(), 
-2, false)), Initial(z(t))), SymbolicIndexingInterface.ParameterHookWrapper{
-SymbolicIndexingInterface.SetParameterIndex{ModelingToolkitBase.ParameterIn
-dex{SciMLStructures.Initials, Int64}}, SymbolicUtils.BasicSymbolicImpl.var"
-typeof(BasicSymbolicImpl)"{SymbolicUtils.SymReal}}(SymbolicIndexingInterfac
-e.SetParameterIndex{ModelingToolkitBase.ParameterIndex{SciMLStructures.Init
-ials, Int64}}(ModelingToolkitBase.ParameterIndex{SciMLStructures.Initials, 
-Int64}(SciMLStructures.Initials(), 4, false)), Initial(y(t))), SymbolicInde
-xingInterface.ParameterHookWrapper{SymbolicIndexingInterface.SetParameterIn
-dex{ModelingToolkitBase.ParameterIndex{SciMLStructures.Initials, Int64}}, S
-ymbolicUtils.BasicSymbolicImpl.var"typeof(BasicSymbolicImpl)"{SymbolicUtils
-.SymReal}}(SymbolicIndexingInterface.SetParameterIndex{ModelingToolkitBase.
-ParameterIndex{SciMLStructures.Initials, Int64}}(ModelingToolkitBase.Parame
-terIndex{SciMLStructures.Initials, Int64}(SciMLStructures.Initials(), 5, fa
-lse)), Initial(x(t)))]), [2, 4, 5]), ModelingToolkitBase.MissingGuessValue.
-var"typeof(MissingGuessValue)"(ModelingToolkitBase.MissingGuessValue.var"##
-Storage#HashedRandom"())), Val{true}()), nothing), [0.0, 0.0, 1.0], (0.0, 3
-.0), ModelingToolkitBase.MTKParameters{Vector{Float64}, Vector{Float64}, Tu
-ple{}, Tuple{}, Tuple{}, Tuple{}}([10.0, 28.0, 2.66], [0.0, 0.0, 0.0, 0.0, 
-1.0, 0.0], (), (), (), ()), Base.Pairs{Symbol, Union{}, Nothing, @NamedTupl
-e{}}(), SciMLBase.StandardODEProblem()), OrdinaryDiffEqVerner.Vern9{typeof(
-OrdinaryDiffEqCore.trivial_limiter!), typeof(OrdinaryDiffEqCore.trivial_lim
-iter!), FastBroadcast.Serial, Val{true}}(OrdinaryDiffEqCore.trivial_limiter
-!, OrdinaryDiffEqCore.trivial_limiter!, FastBroadcast.Serial(), Val{true}()
-), DiffEqParamEstim.L2Loss{Vector{Float64}, Matrix{Float64}, Nothing, Nothi
-ng, Nothing, Nothing}([0.0, 0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08,
- 0.09  …  2.91, 2.92, 2.93, 2.94, 2.95, 2.96, 2.97, 2.98, 2.99, 3.0], [0.0 
-0.0012639260967322993 … 28.337036460460194 28.165930892029362; 0.0 0.266339
-98088990296 … -7.0863707672554055 -6.9951453942460375; 1.0 0.91792445412835
-03 … -8.30544480108837 -8.18490008750312], nothing, nothing, nothing, nothi
-ng, nothing), nothing, ()), ADTypes.AutoForwardDiff(), nothing, nothing, no
-thing, nothing, nothing, nothing, nothing, nothing, nothing, nothing, nothi
-ng, nothing, nothing, SciMLBase.DEFAULT_OBSERVED_NO_TIME, nothing, nothing,
- nothing, nothing, nothing, nothing, nothing, nothing, nothing, nothing)
+tBase.ParameterIndex{SciMLStructures.Initials, Int64}, false}, SymbolicUtil
+s.BasicSymbolicImpl.var"typeof(BasicSymbolicImpl)"{SymbolicUtils.SymReal}}}
+}(SymbolicIndexingInterface.ParameterHookWrapper{SymbolicIndexingInterface.
+SetParameterIndex{ModelingToolkitBase.ParameterIndex{SciMLStructures.Initia
+ls, Int64}, false}, SymbolicUtils.BasicSymbolicImpl.var"typeof(BasicSymboli
+cImpl)"{SymbolicUtils.SymReal}}[SymbolicIndexingInterface.ParameterHookWrap
+per{SymbolicIndexingInterface.SetParameterIndex{ModelingToolkitBase.Paramet
+erIndex{SciMLStructures.Initials, Int64}, false}, SymbolicUtils.BasicSymbol
+icImpl.var"typeof(BasicSymbolicImpl)"{SymbolicUtils.SymReal}}(SymbolicIndex
+ingInterface.SetParameterIndex{ModelingToolkitBase.ParameterIndex{SciMLStru
+ctures.Initials, Int64}, false}(ModelingToolkitBase.ParameterIndex{SciMLStr
+uctures.Initials, Int64}(SciMLStructures.Initials(), 1, false)), Initial(z(
+t))), SymbolicIndexingInterface.ParameterHookWrapper{SymbolicIndexingInterf
+ace.SetParameterIndex{ModelingToolkitBase.ParameterIndex{SciMLStructures.In
+itials, Int64}, false}, SymbolicUtils.BasicSymbolicImpl.var"typeof(BasicSym
+bolicImpl)"{SymbolicUtils.SymReal}}(SymbolicIndexingInterface.SetParameterI
+ndex{ModelingToolkitBase.ParameterIndex{SciMLStructures.Initials, Int64}, f
+alse}(ModelingToolkitBase.ParameterIndex{SciMLStructures.Initials, Int64}(S
+ciMLStructures.Initials(), 5, false)), Initial(y(t))), SymbolicIndexingInte
+rface.ParameterHookWrapper{SymbolicIndexingInterface.SetParameterIndex{Mode
+lingToolkitBase.ParameterIndex{SciMLStructures.Initials, Int64}, false}, Sy
+mbolicUtils.BasicSymbolicImpl.var"typeof(BasicSymbolicImpl)"{SymbolicUtils.
+SymReal}}(SymbolicIndexingInterface.SetParameterIndex{ModelingToolkitBase.P
+arameterIndex{SciMLStructures.Initials, Int64}, false}(ModelingToolkitBase.
+ParameterIndex{SciMLStructures.Initials, Int64}(SciMLStructures.Initials(),
+ 2, false)), Initial(x(t)))]), [1, 5, 2]), ModelingToolkitBase.MissingGuess
+Value.var"typeof(MissingGuessValue)"(ModelingToolkitBase.MissingGuessValue.
+var"##Storage#HashedRandom"())), Val{true}(), nothing), nothing), [0.0, 0.0
+, 1.0], (0.0, 3.0), ModelingToolkitBase.MTKParameters{Vector{Float64}, Vect
+or{Float64}, Tuple{}, Tuple{}, Tuple{}, Tuple{}}([10.0, 28.0, 2.66], [0.0, 
+1.0, 0.0, 0.0, 0.0, 0.0], (), (), (), ()), Base.Pairs{Symbol, Union{}, Noth
+ing, @NamedTuple{}}(), SciMLBase.StandardODEProblem()), OrdinaryDiffEqVerne
+r.Vern9{typeof(OrdinaryDiffEqCore.trivial_limiter!), typeof(OrdinaryDiffEqC
+ore.trivial_limiter!), FastBroadcast.Serial, Val{true}}(OrdinaryDiffEqCore.
+trivial_limiter!, OrdinaryDiffEqCore.trivial_limiter!, FastBroadcast.Serial
+(), Val{true}()), DiffEqParamEstim.L2Loss{Vector{Float64}, Matrix{Float64},
+ Nothing, Nothing, Nothing, Nothing}([0.0, 0.01, 0.02, 0.03, 0.04, 0.05, 0.
+06, 0.07, 0.08, 0.09  …  2.91, 2.92, 2.93, 2.94, 2.95, 2.96, 2.97, 2.98, 2.
+99, 3.0], [0.0 0.0012639260967322993 … 28.33703646046019 28.16593089202936;
+ 0.0 0.26633998088990296 … -7.0863707672554135 -6.995145394246045; 1.0 0.91
+79244541283503 … -8.305444801088374 -8.184900087503124], nothing, nothing, 
+nothing, nothing, nothing), nothing, ()), ADTypes.AutoForwardDiff(), nothin
+g, nothing, nothing, nothing, nothing, nothing, nothing, nothing, nothing, 
+nothing, nothing, nothing, nothing, SciMLBase.DEFAULT_OBSERVED_NO_TIME, not
+hing, nothing, nothing, nothing, nothing, nothing, nothing, nothing, nothin
+g, nothing)
 ```
 
 
@@ -742,7 +714,7 @@ short_solutions["GN_ORIG_DIRECT_L"] = res1
 ```
 
 ```
-7.040 s (59821214 allocations: 1.56 GiB)
+3.141 s (60276967 allocations: 1.52 GiB)
 retcode: MaxIters
 u: 3-element Vector{Float64}:
  10.00000000005247
@@ -759,12 +731,12 @@ short_solutions["GN_CRS2_LM"] = res1
 ```
 
 ```
-7.362 s (59752428 allocations: 1.56 GiB)
+3.125 s (60230413 allocations: 1.52 GiB)
 retcode: MaxIters
 u: 3-element Vector{Float64}:
- 10.000000000051847
- 28.00000000002288
-  2.66000000000799
+ 10.00000000005197
+ 28.0000000000229
+  2.6600000000079556
 ```
 
 
@@ -776,12 +748,12 @@ short_solutions["GN_ISRES"] = res1
 ```
 
 ```
-6.972 s (59957967 allocations: 1.56 GiB)
+3.135 s (60486080 allocations: 1.52 GiB)
 retcode: MaxIters
 u: 3-element Vector{Float64}:
- 10.003186894839686
- 27.998505062411514
-  2.661060418177894
+ 10.000205277382237
+ 27.9998558544211
+  2.6601540477063947
 ```
 
 
@@ -793,12 +765,12 @@ short_solutions["GN_ESCH"] = res1
 ```
 
 ```
-7.290 s (59809471 allocations: 1.56 GiB)
+3.129 s (60279856 allocations: 1.52 GiB)
 retcode: MaxIters
 u: 3-element Vector{Float64}:
-  9.814194109317777
- 28.040475206432863
-  2.6694805140464988
+  9.950114593669602
+ 27.961634163233235
+  2.6731258474802626
 ```
 
 
@@ -815,12 +787,12 @@ short_solutions["LN_BOBYQA"] = res1
 ```
 
 ```
-202.557 ms (1911761 allocations: 51.12 MiB)
+93.369 ms (1945188 allocations: 50.23 MiB)
 retcode: Success
 u: 3-element Vector{Float64}:
- 10.000000000051081
- 28.000000000023142
-  2.660000000007931
+ 10.000000000050308
+ 28.00000000002306
+  2.6600000000078703
 ```
 
 
@@ -832,7 +804,7 @@ short_solutions["LN_NELDERMEAD"] = res1
 ```
 
 ```
-208.670 ms (2013496 allocations: 53.84 MiB)
+96.932 ms (2029673 allocations: 52.41 MiB)
 retcode: Success
 u: 3-element Vector{Float64}:
  10.000000000053411
@@ -849,11 +821,11 @@ short_solutions["LD_SLSQP"] = res1
 ```
 
 ```
-8.676 s (70719798 allocations: 1.90 GiB)
+3.856 s (71098812 allocations: 1.85 GiB)
 retcode: MaxIters
 u: 3-element Vector{Float64}:
- 10.000000000051806
- 28.000000000022776
+ 10.000000000051774
+ 28.000000000023018
   2.660000000007988
 ```
 
@@ -866,12 +838,12 @@ short_solutions["LN_COBYLA"] = res1
 ```
 
 ```
-2.699 s (22438865 allocations: 602.30 MiB)
+1.161 s (22006128 allocations: 570.90 MiB)
 retcode: Success
 u: 3-element Vector{Float64}:
- 10.000000000040231
- 28.000000000025903
-  2.660000000007147
+ 10.000000000041663
+ 28.00000000002544
+  2.660000000007379
 ```
 
 
@@ -883,12 +855,12 @@ short_solutions["LN_NEWUOA_BOUND"] = res1
 ```
 
 ```
-451.927 ms (3208122 allocations: 85.79 MiB)
+193.490 ms (2968931 allocations: 76.66 MiB)
 retcode: Success
 u: 3-element Vector{Float64}:
-  9.999992747331307
- 27.999996979392797
-  2.659999334666021
+  9.999999712313304
+ 28.00000079484843
+  2.6599997380777443
 ```
 
 
@@ -900,12 +872,12 @@ short_solutions["LN_PRAXIS"] = res1
 ```
 
 ```
-196.640 ms (1529443 allocations: 40.90 MiB)
+84.868 ms (1704308 allocations: 44.01 MiB)
 retcode: Success
 u: 3-element Vector{Float64}:
-  9.0
- 28.31067230326584
-  2.579310946262273
+ 10.000000000051942
+ 28.000000000022844
+  2.660000000007987
 ```
 
 
@@ -917,7 +889,7 @@ short_solutions["LN_SBPLX"] = res1
 ```
 
 ```
-536.830 ms (4468618 allocations: 119.49 MiB)
+227.273 ms (4504523 allocations: 116.31 MiB)
 retcode: Success
 u: 3-element Vector{Float64}:
  10.000000000058924
@@ -934,12 +906,12 @@ short_solutions["LD_MMA"] = res1
 ```
 
 ```
-15.679 s (119380437 allocations: 3.42 GiB)
+6.915 s (120390432 allocations: 3.33 GiB)
 retcode: MaxIters
 u: 3-element Vector{Float64}:
- 10.000000000051813
- 28.000000000022446
-  2.6600000000079653
+ 10.00000000005188
+ 28.00000000002288
+  2.6600000000079733
 ```
 
 
@@ -951,12 +923,12 @@ short_solutions["LD_LBFGS"] = res1
 ```
 
 ```
-23.947 ms (214961 allocations: 6.29 MiB)
+11.390 ms (216781 allocations: 6.14 MiB)
 retcode: Success
 u: 3-element Vector{Float64}:
- 10.000000000052792
- 28.000000000022634
-  2.6600000000078925
+ 10.000000000052914
+ 28.000000000022624
+  2.6600000000079
 ```
 
 
@@ -968,12 +940,12 @@ short_solutions["LD_TNEWTON_PRECOND_RESTART"] = res1
 ```
 
 ```
-30.311 ms (275020 allocations: 8.11 MiB)
+14.794 ms (277338 allocations: 7.89 MiB)
 retcode: Success
 u: 3-element Vector{Float64}:
- 10.000000000051315
- 28.00000000002281
-  2.6600000000079493
+ 10.000000000051438
+ 28.000000000022805
+  2.660000000007953
 ```
 
 
@@ -998,42 +970,42 @@ println("closest to the true parameters: ", best_dist_name, " (max|est-true| = "
 
 ```
 BBO (Tsit5 default tol)     estimate=[10.0, 28.0, 2.66]  retcode=MaxIters  
-loss=4.48840138052368e-11  max|est-true|=4.18e-7
+loss=4.7364500310239994e-11  max|est-true|=4.19e-7
 BBO (Tsit5 reltol=1e-9)     estimate=[10.0, 28.0, 2.66]  retcode=MaxIters  
-loss=4.363880425955739e-13  max|est-true|=4.98e-8
+loss=5.5225247648166684e-11  max|est-true|=3.08e-7
 BBO (Vern9 1e-9)            estimate=[10.0, 28.0, 2.66]  retcode=MaxIters  
-loss=3.1862469014764254e-11  max|est-true|=3.36e-8
+loss=7.889744980912255e-11  max|est-true|=5.02e-7
 GN_CRS2_LM                  estimate=[10.0, 28.0, 2.66]  retcode=MaxIters  
-loss=2.765663420706971e-18  max|est-true|=5.18e-11
-GN_ESCH                     estimate=[9.814, 28.04, 2.669]  retcode=MaxIter
-s  loss=21.635830041364915  max|est-true|=0.186
-GN_ISRES                    estimate=[10.003, 27.999, 2.661]  retcode=MaxIt
-ers  loss=0.022093839491880075  max|est-true|=0.00319
+loss=2.7691589529744636e-18  max|est-true|=5.2e-11
+GN_ESCH                     estimate=[9.95, 27.962, 2.673]  retcode=MaxIter
+s  loss=8.957129586579649  max|est-true|=0.0499
+GN_ISRES                    estimate=[10.0, 28.0, 2.66]  retcode=MaxIters  
+loss=0.0005320811973621696  max|est-true|=0.000205
 GN_ORIG_DIRECT_L            estimate=[10.0, 28.0, 2.66]  retcode=MaxIters  
-loss=2.7661304189470634e-18  max|est-true|=5.25e-11
+loss=2.7694798801598477e-18  max|est-true|=5.25e-11
 LD_LBFGS                    estimate=[10.0, 28.0, 2.66]  retcode=Success  l
-oss=2.767143177838859e-18  max|est-true|=5.28e-11
+oss=2.7710578443155004e-18  max|est-true|=5.29e-11
 LD_MMA                      estimate=[10.0, 28.0, 2.66]  retcode=MaxIters  
-loss=2.7666664170231267e-18  max|est-true|=5.18e-11
+loss=2.769957882245082e-18  max|est-true|=5.19e-11
 LD_SLSQP                    estimate=[10.0, 28.0, 2.66]  retcode=MaxIters  
-loss=2.765864576836226e-18  max|est-true|=5.18e-11
+loss=2.7692211693895188e-18  max|est-true|=5.18e-11
 LD_TNEWTON_PRECOND_RESTART  estimate=[10.0, 28.0, 2.66]  retcode=Success  l
-oss=2.766826219444564e-18  max|est-true|=5.13e-11
+oss=2.7697695135107013e-18  max|est-true|=5.14e-11
 LN_BOBYQA                   estimate=[10.0, 28.0, 2.66]  retcode=Success  l
-oss=2.7662720882359067e-18  max|est-true|=5.11e-11
+oss=2.7704348161665403e-18  max|est-true|=5.03e-11
 LN_COBYLA                   estimate=[10.0, 28.0, 2.66]  retcode=Success  l
-oss=2.803778105481148e-18  max|est-true|=4.02e-11
+oss=2.799203578283257e-18  max|est-true|=4.17e-11
 LN_NELDERMEAD               estimate=[10.0, 28.0, 2.66]  retcode=Success  l
-oss=2.769748214192164e-18  max|est-true|=5.34e-11
+oss=2.772979374547763e-18  max|est-true|=5.34e-11
 LN_NEWUOA_BOUND             estimate=[10.0, 28.0, 2.66]  retcode=Success  l
-oss=3.866807398220735e-8  max|est-true|=7.25e-6
-LN_PRAXIS                   estimate=[9.0, 28.311, 2.579]  retcode=Success 
- loss=292.75880000812424  max|est-true|=1.0
+oss=1.8330827078707243e-9  max|est-true|=7.95e-7
+LN_PRAXIS                   estimate=[10.0, 28.0, 2.66]  retcode=Success  l
+oss=2.769873221739489e-18  max|est-true|=5.19e-11
 LN_SBPLX                    estimate=[10.0, 28.0, 2.66]  retcode=Success  l
-oss=2.782644973352366e-18  max|est-true|=5.89e-11
-lowest loss: GN_CRS2_LM (loss = 2.765663420706971e-18)
-closest to the true parameters: LN_COBYLA (max|est-true| = 4.02309296987368
-7e-11)
+oss=2.7855877216744965e-18  max|est-true|=5.89e-11
+lowest loss: GN_CRS2_LM (loss = 2.7691589529744636e-18)
+closest to the true parameters: LN_COBYLA (max|est-true| = 4.16626733112934
+74e-11)
 ```
 
 
@@ -1061,12 +1033,12 @@ global_solutions["BBO_adaptive_de_rand_1_bin"] = res1
 ```
 
 ```
-23.461 s (227060553 allocations: 4.69 GiB)
+9.943 s (225722242 allocations: 4.64 GiB)
 retcode: MaxIters
 u: 3-element Vector{Float64}:
-  7.566414773430441
- 24.483736497674705
-  2.024286312941135
+ 10.709075918207745
+ 25.426737453682705
+  2.5863140809273024
 ```
 
 
@@ -1085,12 +1057,12 @@ global_solutions["GN_ORIG_DIRECT_L"] = res1
 ```
 
 ```
-56.669 s (547045583 allocations: 11.30 GiB)
+24.313 s (547422564 allocations: 11.26 GiB)
 retcode: MaxIters
 u: 3-element Vector{Float64}:
   8.148148148143822
- 25.53527675913541
-  2.1353949816278246
+ 25.53527676980474
+  2.1353949814932776
 ```
 
 
@@ -1102,12 +1074,12 @@ global_solutions["GN_CRS2_LM"] = res1
 ```
 
 ```
-113.583 s (1091660877 allocations: 22.56 GiB)
+48.213 s (1092618270 allocations: 22.47 GiB)
 retcode: MaxIters
 u: 3-element Vector{Float64}:
-  9.857901067373891
- 28.085506534550532
-  2.637245105224132
+ 19.161152254543843
+ 24.94719789189137
+  2.394785681187925
 ```
 
 
@@ -1119,12 +1091,12 @@ global_solutions["GN_ISRES"] = res1
 ```
 
 ```
-283.810 s (2729814672 allocations: 56.40 GiB)
+121.058 s (2732286545 allocations: 56.19 GiB)
 retcode: MaxIters
 u: 3-element Vector{Float64}:
-  8.818071714916293
- 24.299299781865475
-  2.209287214248194
+ 10.826280712584303
+ 23.045975384933318
+  2.3065802173810663
 ```
 
 
@@ -1136,12 +1108,12 @@ global_solutions["GN_ESCH"] = res1
 ```
 
 ```
-113.325 s (1091801984 allocations: 22.56 GiB)
+48.351 s (1092775441 allocations: 22.48 GiB)
 retcode: MaxIters
 u: 3-element Vector{Float64}:
- 12.517831352922963
- 23.160423943678694
-  2.1634855434705367
+  1.8345948766862845
+ 25.529428533434295
+  0.8242535445742066
 ```
 
 
@@ -1170,27 +1142,27 @@ println("loss with σ shifted by +1e-4: ", obj([10.0 + 1e-4, 28.0, 2.66]))
 ```
 
 ```
-BBO_adaptive_de_rand_1_bin  estimate=[7.566, 24.484, 2.024]  retcode=MaxIte
-rs  loss=481918.31171202345  max|est-true|=3.52  within LooserBounds: true 
+BBO_adaptive_de_rand_1_bin  estimate=[10.709, 25.427, 2.586]  retcode=MaxIt
+ers  loss=478422.920493721  max|est-true|=2.57  within LooserBounds: true  
+within Xiang2015Bounds: true
+GN_CRS2_LM                  estimate=[19.161, 24.947, 2.395]  retcode=MaxIt
+ers  loss=525749.3207456715  max|est-true|=9.16  within LooserBounds: true 
  within Xiang2015Bounds: false
-GN_CRS2_LM                  estimate=[9.858, 28.086, 2.637]  retcode=MaxIte
-rs  loss=163548.13951903005  max|est-true|=0.142  within LooserBounds: true
-  within Xiang2015Bounds: true
-GN_ESCH                     estimate=[12.518, 23.16, 2.163]  retcode=MaxIte
-rs  loss=471010.9735330795  max|est-true|=4.84  within LooserBounds: true  
+GN_ESCH                     estimate=[1.835, 25.529, 0.824]  retcode=MaxIte
+rs  loss=535185.1215842755  max|est-true|=8.17  within LooserBounds: true  
 within Xiang2015Bounds: false
-GN_ISRES                    estimate=[8.818, 24.299, 2.209]  retcode=MaxIte
-rs  loss=467881.6191620816  max|est-true|=3.7  within LooserBounds: true  w
-ithin Xiang2015Bounds: false
+GN_ISRES                    estimate=[10.826, 23.046, 2.307]  retcode=MaxIt
+ers  loss=504936.50981302717  max|est-true|=4.95  within LooserBounds: true
+  within Xiang2015Bounds: true
 GN_ORIG_DIRECT_L            estimate=[8.148, 25.535, 2.135]  retcode=MaxIte
-rs  loss=461239.58985747735  max|est-true|=2.46  within LooserBounds: true 
- within Xiang2015Bounds: false
-lowest loss: GN_CRS2_LM (loss = 163548.13951903005)
-closest to the true parameters: GN_CRS2_LM (max|est-true| = 0.1420989326261
-0862)
-loss at the true parameters [10.0, 28.0, 2.66]: 0.0030835739315063656
-loss with σ shifted by +1e-6: 1997.473906162449
-loss with σ shifted by +1e-4: 346569.7397136992
+rs  loss=461239.5899757841  max|est-true|=2.46  within LooserBounds: true  
+within Xiang2015Bounds: false
+lowest loss: GN_ORIG_DIRECT_L (loss = 461239.5899757841)
+closest to the true parameters: GN_ORIG_DIRECT_L (max|est-true| = 2.4647232
+301952613)
+loss at the true parameters [10.0, 28.0, 2.66]: 0.0030838519872222444
+loss with σ shifted by +1e-6: 1997.473700661168
+loss with σ shifted by +1e-4: 346569.7394227619
 ```
 
 
@@ -1208,11 +1180,11 @@ local_solutions["LN_BOBYQA"] = res1
 ```
 
 ```
-1.834 s (17630070 allocations: 373.02 MiB)
+776.710 ms (17809462 allocations: 375.09 MiB)
 retcode: Success
 u: 3-element Vector{Float64}:
-  9.862590769081075
- 20.58113390812207
+  9.862590931021636
+ 20.581134039852742
   2.0
 ```
 
@@ -1225,7 +1197,7 @@ local_solutions["LN_NELDERMEAD"] = res1
 ```
 
 ```
-56.390 s (545836014 allocations: 11.28 GiB)
+24.394 s (546316015 allocations: 11.24 GiB)
 retcode: MaxIters
 u: 3-element Vector{Float64}:
   9.678915633380864
@@ -1242,12 +1214,12 @@ local_solutions["LD_SLSQP"] = res1
 ```
 
 ```
-43.827 ms (436700 allocations: 9.95 MiB)
+16.057 ms (382471 allocations: 8.77 MiB)
 retcode: Success
 u: 3-element Vector{Float64}:
-  9.248030972411785
- 21.230339600399184
-  2.105344917871357
+  9.648903160026606
+ 23.234362473404534
+  2.305136528535426
 ```
 
 
@@ -1268,16 +1240,16 @@ println("closest to the true parameters: ", best_dist_name, " (max|est-true| = "
 ```
 
 ```
-LD_SLSQP                    estimate=[9.248, 21.23, 2.105]  retcode=Success
-  loss=549175.2002526054  max|est-true|=6.77  strictly inside Xiang2015Boun
-ds: true
+LD_SLSQP                    estimate=[9.649, 23.234, 2.305]  retcode=Succes
+s  loss=545943.0957945755  max|est-true|=4.77  strictly inside Xiang2015Bou
+nds: true
 LN_BOBYQA                   estimate=[9.863, 20.581, 2.0]  retcode=Success 
- loss=588113.2784254166  max|est-true|=7.42  strictly inside Xiang2015Bound
+ loss=588113.2784084999  max|est-true|=7.42  strictly inside Xiang2015Bound
 s: false
 LN_NELDERMEAD               estimate=[9.679, 23.517, 2.161]  retcode=MaxIte
-rs  loss=404754.5095237799  max|est-true|=4.48  strictly inside Xiang2015Bo
+rs  loss=404754.5095685833  max|est-true|=4.48  strictly inside Xiang2015Bo
 unds: true
-lowest loss: LN_NELDERMEAD (loss = 404754.5095237799)
+lowest loss: LN_NELDERMEAD (loss = 404754.5095685833)
 closest to the true parameters: LN_NELDERMEAD (max|est-true| = 4.4832346280
 03675)
 ```
@@ -1316,11 +1288,11 @@ Build Info:
   Official https://julialang.org release
 Platform Info:
   OS: Linux (x86_64-linux-gnu)
-  CPU: 128 × AMD EPYC 7502 32-Core Processor
+  CPU: 28 × AMD Ryzen 9 5950X 16-Core Processor
   WORD_SIZE: 64
-  LLVM: libLLVM-18.1.7 (ORCJIT, znver2)
+  LLVM: libLLVM-18.1.7 (ORCJIT, znver3)
   GC: Built with stock GC
-Threads: 128 default, 1 interactive, 128 GC (on 128 virtual cores)
+Threads: 28 default, 1 interactive, 28 GC (on 28 virtual cores)
 Environment:
   JULIA_NUM_THREADS = auto
 
@@ -1329,310 +1301,313 @@ Environment:
 Package Information:
 
 ```
-Status `~/github-runners/amdci3-1/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/ParameterEstimation/Project.toml`
+Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/ParameterEstimation/Project.toml`
   [6e4b80f9] BenchmarkTools v1.8.0
-  [a134a8b2] BlackBoxOptim v0.6.12
-  [a93c6f00] DataFrames v1.8.2
-⌃ [bcd4f6db] DelayDiffEq v6.4.1
-⌃ [1130ab10] DiffEqParamEstim v2.6.1
-  [31c24e10] Distributions v0.25.131
-  [f6369f11] ForwardDiff v1.4.6
-⌃ [961ee093] ModelingToolkit v11.43.0
-⌃ [7771a370] ModelingToolkitBase v1.70.0
-  [76087f3c] NLopt v1.2.1
-⌃ [7f7a1694] Optimization v5.9.0
-  [3e6eede4] OptimizationBBO v0.4.12
-⌃ [4e6fcdb7] OptimizationNLopt v0.3.18
-  [1dea7af3] OrdinaryDiffEq v7.8.1
-⌃ [ab63da0c] ParallelParticleSwarms v1.6.2
-  [65888b18] ParameterizedFunctions v5.27.0
-  [91a5bcdd] Plots v1.41.7
-⌃ [731186ca] RecursiveArrayTools v4.5.1
-⌃ [91a8cdf1] SciCompDSL v1.0.3
-  [31c91b34] SciMLBenchmarks v0.2.1 [loaded: `/home/crackauc/github-runners/amdci3-1/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/src/SciMLBenchmarks.jl` (v0.2.1) expected `/home/crackauc/.julia/packages/SciMLBenchmarks/ceJyd/src/SciMLBenchmarks.jl` (v0.2.1)]
+⌃ [a134a8b2] BlackBoxOptim v0.6.12
+  [a93c6f00] DataFrames v1.8.3
+  [bcd4f6db] DelayDiffEq v6.5.2
+  [1130ab10] DiffEqParamEstim v2.7.1
+  [31c24e10] Distributions v0.25.136
+  [f6369f11] ForwardDiff v1.5.1
+  [961ee093] ModelingToolkit v11.49.1
+⌃ [7771a370] ModelingToolkitBase v1.86.0
+  [76087f3c] NLopt v1.3.0
+  [7f7a1694] Optimization v5.9.3
+  [3e6eede4] OptimizationBBO v0.4.18
+  [4e6fcdb7] OptimizationNLopt v0.3.23
+  [1dea7af3] OrdinaryDiffEq v7.8.4
+  [ab63da0c] ParallelParticleSwarms v1.8.1
+  [65888b18] ParameterizedFunctions v5.27.3
+  [91a5bcdd] Plots v1.41.11
+  [731186ca] RecursiveArrayTools v4.8.0
+  [91a8cdf1] SciCompDSL v1.0.6
+  [31c91b34] SciMLBenchmarks v0.2.3
 Info Packages marked with ⌃ have new versions available and may be upgradable.
-Warning The project dependencies or compat requirements have changed since the manifest was last resolved. It is recommended to `Pkg.resolve()` or consider `Pkg.update()` if necessary.
 ```
 
 And the full manifest:
 
 ```
-Status `~/github-runners/amdci3-1/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/ParameterEstimation/Manifest.toml`
-  [47edcb42] ADTypes v1.24.0
+Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/ParameterEstimation/Manifest.toml`
+  [47edcb42] ADTypes v1.25.1
   [14f7f29c] AMD v0.5.4
   [6e696c72] AbstractPlutoDingetjes v1.4.1
   [1520ce14] AbstractTrees v0.4.5
-  [7d9f7c33] Accessors v0.1.45
-⌃ [79e6a3ab] Adapt v4.7.0
+  [7d9f7c33] Accessors v0.1.46
+  [79e6a3ab] Adapt v4.8.1
   [66dad0bd] AliasTables v1.1.3
   [ec485272] ArnoldiMethod v0.4.0
-⌃ [4fba245c] ArrayInterface v7.30.1
-⌃ [4c555306] ArrayLayouts v1.12.2
+  [4fba245c] ArrayInterface v7.31.0
+  [4c555306] ArrayLayouts v1.16.2
 ⌃ [a9b6321e] Atomix v1.2.1
-⌃ [aae01518] BandedMatrices v1.12.0
+  [aae01518] BandedMatrices v1.15.0
   [6e4b80f9] BenchmarkTools v1.8.0
   [e2ed5e7c] Bijections v0.2.2
   [b2a6c25c] BinaryHeaps v1.1.0
-  [caf10ac8] BipartiteGraphs v0.1.14
-  [a134a8b2] BlackBoxOptim v0.6.12
-⌃ [8e7c35d0] BlockArrays v1.10.0
-⌃ [70df07ce] BracketingNonlinearSolve v1.12.7
-⌅ [fa961155] CEnum v0.5.0
-⌃ [d360d2e6] ChainRulesCore v1.26.1
-  [35d6a980] ColorSchemes v3.31.0
-⌃ [3da002f7] ColorTypes v0.12.1
-  [c3611d14] ColorVectorSpace v0.11.0
-⌃ [5ae59095] Colors v0.13.1
+  [caf10ac8] BipartiteGraphs v0.1.16
+⌃ [a134a8b2] BlackBoxOptim v0.6.12
+  [8e7c35d0] BlockArrays v1.11.0
+  [70df07ce] BracketingNonlinearSolve v1.17.0
+  [fa961155] CEnum v1.0.0
+  [d360d2e6] ChainRulesCore v1.27.1
+  [35d6a980] ColorSchemes v3.32.0
+  [3da002f7] ColorTypes v0.12.5
+  [c3611d14] ColorVectorSpace v0.11.3
+  [5ae59095] Colors v0.13.4
 ⌅ [861a8166] Combinatorics v1.0.2
   [38540f10] CommonSolve v0.2.14
   [bbf7d656] CommonSubexpressions v0.3.1
-  [f70d9fcc] CommonWorldInvalidations v1.2.2
+  [f70d9fcc] CommonWorldInvalidations v1.2.3
   [34da2185] Compat v4.18.1
   [b152e2b5] CompositeTypes v0.1.4
   [a33af91c] CompositionsBase v0.1.2
-  [2569d6c7] ConcreteStructs v0.2.8
+  [2569d6c7] ConcreteStructs v0.2.10
   [88cd18e8] ConsoleProgressMonitor v0.1.2
-  [187b0558] ConstructionBase v1.6.0
+  [187b0558] ConstructionBase v1.6.1
   [d38c429a] Contour v0.6.3
   [a8cc5b0e] Crayons v4.2.0
   [9a962f9c] DataAPI v1.16.0
-  [a93c6f00] DataFrames v1.8.2
-  [864edb3b] DataStructures v0.19.6
+  [a93c6f00] DataFrames v1.8.3
+  [864edb3b] DataStructures v0.19.7
   [e2d170a0] DataValueInterfaces v1.0.0
-⌃ [bcd4f6db] DelayDiffEq v6.4.1
+  [bcd4f6db] DelayDiffEq v6.5.2
   [8bb1440f] DelimitedFiles v1.9.1
   [39dd38d3] Dierckx v0.5.4
-⌃ [2b5f629d] DiffEqBase v7.21.1
-⌃ [459566f4] DiffEqCallbacks v4.19.3
-⌃ [071ae1c0] DiffEqGPU v3.21.0
-⌃ [1130ab10] DiffEqParamEstim v2.6.1
+  [2b5f629d] DiffEqBase v7.23.3
+  [459566f4] DiffEqCallbacks v4.20.1
+  [071ae1c0] DiffEqGPU v3.24.1
+  [1130ab10] DiffEqParamEstim v2.7.1
   [163ba53b] DiffResults v1.1.0
-  [b552c78f] DiffRules v1.16.0
-  [a0c0ee7d] DifferentiationInterface v0.7.21
-  [31c24e10] Distributions v0.25.131
+  [b552c78f] DiffRules v1.18.1
+  [a0c0ee7d] DifferentiationInterface v0.7.22
+  [31c24e10] Distributions v0.25.136
 ⌅ [ffbed154] DocStringExtensions v0.9.5
-⌃ [5b8099bc] DomainSets v0.8.1
-  [7c1d4256] DynamicPolynomials v0.6.8
+  [5b8099bc] DomainSets v0.8.3
+  [7c1d4256] DynamicPolynomials v0.7.1
   [4e289a0a] EnumX v1.0.7
-⌃ [7da242da] Enzyme v0.13.203
-⌃ [f151be2c] EnzymeCore v0.8.21
+  [7da242da] Enzyme v0.13.233
+  [f151be2c] EnzymeCore v0.8.31
   [e2ba6199] ExprTools v0.1.11
-  [55351af7] ExproniconLite v0.10.14
-⌃ [c87230d0] FFMPEG v0.4.5
-  [7034ab61] FastBroadcast v1.4.0
+  [21656369] ExpressionExplorer v1.1.6
+  [55351af7] ExproniconLite v0.10.16
+  [c87230d0] FFMPEG v0.4.6
+  [7034ab61] FastBroadcast v2.0.0
   [9aa1b823] FastClosures v0.3.2
-  [a4df4552] FastPower v1.5.0
-⌃ [1a297f60] FillArrays v1.17.0
-⌃ [64ca27bc] FindFirstFunctions v3.2.1
-  [6a86dc24] FiniteDiff v2.33.0
-⌅ [53c48c17] FixedPointNumbers v0.8.6
+  [a4df4552] FastPower v1.5.3
+  [1a297f60] FillArrays v1.19.0
+  [64ca27bc] FindFirstFunctions v3.4.2
+  [6a86dc24] FiniteDiff v2.33.1
+  [53c48c17] FixedPointNumbers v0.9.4
   [1fa38f19] Format v1.3.7
-  [f6369f11] ForwardDiff v1.4.6
+  [f6369f11] ForwardDiff v1.5.1
   [a85aefff] FunctionMaps v0.1.2
   [069b7b12] FunctionWrappers v1.1.3
-  [77dc65aa] FunctionWrappersWrappers v1.13.0
-⌃ [46192b85] GPUArraysCore v0.2.0
-⌅ [61eb1bfa] GPUCompiler v1.23.0
-  [28b8d3ca] GR v0.73.27
-⌃ [a0844989] Gamma v1.1.0
+  [77dc65aa] FunctionWrappersWrappers v1.13.1
+  [46192b85] GPUArraysCore v0.2.2
+⌃ [61eb1bfa] GPUCompiler v1.23.1
+  [28b8d3ca] GR v0.73.30
+  [a0844989] Gamma v1.2.2
   [86223c79] Graphs v1.15.0
   [076d061b] HashArrayMappedTries v0.2.0
 ⌅ [eafb193a] Highlights v0.5.3
-  [34004b35] HypergeometricFunctions v0.3.30
-  [3263718b] ImplicitDiscreteSolve v2.3.0
+  [34004b35] HypergeometricFunctions v0.3.31
+  [3263718b] ImplicitDiscreteSolve v2.3.1
   [d25df0c9] Inflate v0.1.5
-⌅ [842dd82b] InlineStrings v1.4.6
+  [842dd82b] InlineStrings v2.0.1
   [18e54dd8] IntegerMathUtils v0.1.4
-⌃ [8197267c] IntervalSets v0.7.14
-  [3587e190] InverseFunctions v0.1.17
+  [8197267c] IntervalSets v0.7.15
+  [3587e190] InverseFunctions v0.1.18
   [41ab1584] InvertedIndices v1.3.1
-  [92d709cd] IrrationalConstants v0.2.6
+  [92d709cd] IrrationalConstants v0.2.7
   [82899510] IteratorInterfaceExtensions v1.0.0
   [1019f520] JLFzf v0.1.11
   [692b3bcd] JLLWrappers v1.8.0
 ⌅ [682c06a0] JSON v0.21.4
   [ae98c720] Jieko v0.2.1
-⌅ [ccbc3e58] JumpProcesses v9.32.3
-⌅ [63c18a36] KernelAbstractions v0.9.42
-⌃ [ba0b0d4f] Krylov v0.10.9
-  [2faa5264] LHLFactorization v2.2.2
-⌅ [929cbde3] LLVM v9.13.1
+  [ccbc3e58] JumpProcesses v10.3.0
+⌅ [63c18a36] KernelAbstractions v0.9.48
+  [ba0b0d4f] Krylov v0.10.14
+  [2faa5264] LHLFactorization v2.6.0
+  [929cbde3] LLVM v10.14.1
   [b964fa9f] LaTeXStrings v1.4.1
-  [23fbe1c1] Latexify v0.16.12
-  [73f95e8e] LatticeRules v0.0.2
+⌅ [23fbe1c1] Latexify v0.16.18
+  [73f95e8e] LatticeRules v0.0.3
+  [21706172] LazyJLLWrappers v1.2.7
   [1d6d02ad] LeftChildRightSiblingTrees v0.3.0
-⌃ [87fe0de2] LineSearch v0.1.17
-⌃ [7ed4a6bd] LinearSolve v5.17.2
-⌃ [2ab3a3ac] LogExpFunctions v0.3.29
-  [e6f89c97] LoggingExtras v1.2.0
+⌃ [87fe0de2] LineSearch v0.1.22
+  [7ed4a6bd] LinearSolve v5.26.1
+  [2ab3a3ac] LogExpFunctions v1.0.6
+  [e6f89c97] LoggingExtras v1.3.0
   [d8e11817] MLStyle v0.4.17
-  [1914dd2f] MacroTools v0.5.16
-  [bb5d69b7] MaybeInplace v0.1.8
+  [1914dd2f] MacroTools v0.5.17
+  [a3da1e36] MatchMaker v1.3.3
+  [bb5d69b7] MaybeInplace v0.1.9
   [442fdcdd] Measures v0.3.3
-  [e1d29d7a] Missings v1.2.0
-⌃ [961ee093] ModelingToolkit v11.43.0
-⌃ [7771a370] ModelingToolkitBase v1.70.0
-⌃ [6bb917b9] ModelingToolkitTearing v1.20.6
-⌅ [2e0e35c7] Moshi v0.3.9
-  [46d2c3a1] MuladdMacro v0.2.7
-⌃ [102ac46a] MultivariatePolynomials v0.5.19
-⌃ [ffc61752] Mustache v1.0.21 [loaded: v1.1.0]
-⌃ [d8a4904e] MutableArithmetics v1.8.0
-  [76087f3c] NLopt v1.2.1
-  [77ba4419] NaNMath v1.1.4
-⌃ [8913a72c] NonlinearSolve v4.30.0
-⌃ [be0214bd] NonlinearSolveBase v2.49.5
-⌃ [5959db7a] NonlinearSolveFirstOrder v2.6.1
-  [9a2c21bd] NonlinearSolveQuasiNewton v1.15.3
-  [26075421] NonlinearSolveSpectralMethods v1.8.3
-  [d8793406] ObjectFile v0.5.1
-  [6fe1bfb0] OffsetArrays v1.17.0
-⌃ [7f7a1694] Optimization v5.9.0
-  [3e6eede4] OptimizationBBO v0.4.12
-⌃ [bca83a33] OptimizationBase v5.5.3
-⌃ [4e6fcdb7] OptimizationNLopt v0.3.18
-⌅ [bac558e1] OrderedCollections v1.8.2 [loaded: v2.0.3]
-  [1dea7af3] OrdinaryDiffEq v7.8.1
-⌃ [6ad6398a] OrdinaryDiffEqBDF v2.4.8
-⌃ [bbf590c4] OrdinaryDiffEqCore v4.17.1
-  [50262376] OrdinaryDiffEqDefault v2.6.2
-⌃ [4302a76b] OrdinaryDiffEqDifferentiation v3.11.5
-  [d3585ca7] OrdinaryDiffEqFunctionMap v2.3.0
-⌃ [127b3ac7] OrdinaryDiffEqNonlinearSolve v2.9.6
-⌃ [43230ef6] OrdinaryDiffEqRosenbrock v2.7.3
+  [e1d29d7a] Missings v1.2.1
+  [961ee093] ModelingToolkit v11.49.1
+⌃ [7771a370] ModelingToolkitBase v1.86.0
+  [6bb917b9] ModelingToolkitTearing v1.20.10
+  [2e0e35c7] Moshi v0.3.13
+  [46d2c3a1] MuladdMacro v0.2.8
+  [102ac46a] MultivariatePolynomials v0.6.7
+  [ffc61752] Mustache v1.1.0
+  [d8a4904e] MutableArithmetics v1.9.5
+  [76087f3c] NLopt v1.3.0
+  [77ba4419] NaNMath v1.2.0
+  [8913a72c] NonlinearSolve v4.34.1
+⌃ [be0214bd] NonlinearSolveBase v2.59.0
+  [5959db7a] NonlinearSolveFirstOrder v2.11.3
+  [9a2c21bd] NonlinearSolveQuasiNewton v1.17.2
+  [26075421] NonlinearSolveSpectralMethods v1.9.1
+  [d8793406] ObjectFile v0.6.5
+  [6fe1bfb0] OffsetArrays v1.18.0
+  [7f7a1694] Optimization v5.9.3
+  [3e6eede4] OptimizationBBO v0.4.18
+  [bca83a33] OptimizationBase v5.11.2
+  [4e6fcdb7] OptimizationNLopt v0.3.23
+  [bac558e1] OrderedCollections v2.0.3
+  [1dea7af3] OrdinaryDiffEq v7.8.4
+  [6ad6398a] OrdinaryDiffEqBDF v2.7.1
+⌃ [bbf590c4] OrdinaryDiffEqCore v4.23.4
+  [50262376] OrdinaryDiffEqDefault v2.6.4
+  [4302a76b] OrdinaryDiffEqDifferentiation v3.16.3
+  [d3585ca7] OrdinaryDiffEqFunctionMap v2.3.2
+  [127b3ac7] OrdinaryDiffEqNonlinearSolve v2.13.1
+⌃ [43230ef6] OrdinaryDiffEqRosenbrock v2.9.4
   [b4bd8bb3] OrdinaryDiffEqRosenbrockTableaus v2.4.2
-⌃ [2d112036] OrdinaryDiffEqSDIRK v2.9.2
-⌃ [b1df2697] OrdinaryDiffEqTsit5 v2.1.4
-⌃ [79d7bb75] OrdinaryDiffEqVerner v2.4.1
+  [2d112036] OrdinaryDiffEqSDIRK v2.11.3
+  [b1df2697] OrdinaryDiffEqTsit5 v2.2.1
+  [79d7bb75] OrdinaryDiffEqVerner v2.5.4
   [90014a1f] PDMats v0.11.41
-⌃ [ab63da0c] ParallelParticleSwarms v1.6.2
-  [65888b18] ParameterizedFunctions v5.27.0
+  [ab63da0c] ParallelParticleSwarms v1.8.1
+  [65888b18] ParameterizedFunctions v5.27.3
   [d96e819e] Parameters v0.13.1
-⌅ [69de0a69] Parsers v2.8.8
+⌅ [69de0a69] Parsers v2.8.11
   [06bb1623] PenaltyFunctions v0.3.0
   [ccf2f8ad] PlotThemes v3.3.0
-⌃ [995b91a9] PlotUtils v1.4.4
-  [91a5bcdd] Plots v1.41.7
-  [e409e4f3] PoissonRandom v0.4.13
+  [995b91a9] PlotUtils v1.5.1
+  [91a5bcdd] Plots v1.41.11
+  [e409e4f3] PoissonRandom v0.4.16
   [2dfb63ee] PooledArrays v1.4.3
-  [d236fae5] PreallocationTools v1.7.1
-  [aea7be01] PrecompileTools v1.3.4
-⌃ [21216c6a] Preferences v1.5.2 [loaded: v1.6.0]
-⌃ [08abe8d2] PrettyTables v3.4.8
+  [d236fae5] PreallocationTools v1.7.3
+  [aea7be01] PrecompileTools v1.4.0
+  [21216c6a] Preferences v1.6.1
+  [08abe8d2] PrettyTables v3.5.1
   [27ebfcd6] Primes v0.5.7
   [33c8b6b6] ProgressLogging v0.1.6
-  [92933f4c] ProgressMeter v1.11.0
+  [92933f4c] ProgressMeter v1.13.0
   [43287f4e] PtrArrays v1.4.0
-⌃ [0c0d3e7f] PureKLU v1.4.2
+  [0c0d3e7f] PureKLU v1.8.0
   [1fd47b50] QuadGK v2.11.3
-  [8a4e6c94] QuasiMonteCarlo v0.4.4
+  [8a4e6c94] QuasiMonteCarlo v0.5.4
+  [a3311ec8] ReactantCore v0.1.28
   [988b38a3] ReadOnlyArrays v0.2.0
   [795d4caa] ReadOnlyDicts v1.0.1
-⌃ [3cdcf5f2] RecipesBase v1.3.4
+  [3cdcf5f2] RecipesBase v1.4.0
   [01d81517] RecipesPipeline v0.6.12
-⌃ [731186ca] RecursiveArrayTools v4.5.1
+  [731186ca] RecursiveArrayTools v4.8.0
   [189a3867] Reexport v1.2.2
   [05181044] RelocatableFolders v1.0.1
   [ae029012] Requires v1.3.1
-  [9fe22ead] RespecializeParams v1.3.0
+  [9fe22ead] RespecializeParams v1.3.1
   [79098fc4] Rmath v0.9.0
-⌃ [f2b01f46] Roots v3.0.8
-⌃ [7e49a35a] RuntimeGeneratedFunctions v0.5.26
-⌃ [9dfe8606] SCCNonlinearSolve v1.15.3
-⌃ [91a8cdf1] SciCompDSL v1.0.3
-⌃ [0bca4576] SciMLBase v3.53.3
-  [31c91b34] SciMLBenchmarks v0.2.1 [loaded: `/home/crackauc/github-runners/amdci3-1/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/src/SciMLBenchmarks.jl` (v0.2.1) expected `/home/crackauc/.julia/packages/SciMLBenchmarks/ceJyd/src/SciMLBenchmarks.jl` (v0.2.1)]
-⌃ [19f34311] SciMLJacobianOperators v0.1.19
-  [a6db7da4] SciMLLogging v2.1.0
-⌃ [c0aeaf25] SciMLOperators v1.30.0
-  [431bcebd] SciMLPublic v1.3.0
-⌃ [53ae85a6] SciMLStructures v1.10.5
+  [f2b01f46] Roots v3.0.18
+  [7e49a35a] RuntimeGeneratedFunctions v0.5.28
+  [9dfe8606] SCCNonlinearSolve v1.17.2
+  [91a8cdf1] SciCompDSL v1.0.6
+⌃ [0bca4576] SciMLBase v3.63.5
+  [31c91b34] SciMLBenchmarks v0.2.3
+  [19f34311] SciMLJacobianOperators v0.1.21
+  [a6db7da4] SciMLLogging v2.1.1
+  [c0aeaf25] SciMLOperators v1.31.0
+  [431bcebd] SciMLPublic v1.3.1
+  [53ae85a6] SciMLStructures v1.10.7
   [7e506255] ScopedValues v1.6.2
   [6c6a2e73] Scratch v1.3.0
-  [91c51154] SentinelArrays v1.4.10
-  [efcf1570] Setfield v1.1.2
+  [91c51154] SentinelArrays v1.4.11
+  [efcf1570] Setfield v1.2.0
   [992d4aef] Showoff v1.1.1
-  [05bca326] SimpleDiffEq v1.18.0
-⌃ [727e6d20] SimpleNonlinearSolve v2.14.3
-⌃ [510db2f7] SimpleOptimization v2.0.1
+  [05bca326] SimpleDiffEq v1.18.2
+  [727e6d20] SimpleNonlinearSolve v2.15.2
+  [510db2f7] SimpleOptimization v2.0.4
   [699a6c99] SimpleTraits v0.9.6
   [ed01d8cd] Sobol v1.5.0
   [a2af1166] SortingAlgorithms v1.2.3
-  [a57abbd0] SparseColumnPivotedQR v2.1.8
-⌃ [9f842d2f] SparseConnectivityTracer v1.2.3
-⌃ [0a514795] SparseMatrixColorings v0.4.28
-  [276daf66] SpecialFunctions v2.9.0
-⌃ [860ef19b] StableRNGs v1.0.4
-  [0c0c59c1] StarAlgebras v0.3.0
+  [a57abbd0] SparseColumnPivotedQR v2.2.1
+  [9f842d2f] SparseConnectivityTracer v1.2.5
+  [0a514795] SparseMatrixColorings v0.4.30
+  [276daf66] SpecialFunctions v2.9.2
+  [d9f839d0] SpecializedDeepcopy v0.3.1
+  [0c0c59c1] StarAlgebras v0.4.7
   [64909d44] StateSelection v1.11.1
-⌃ [90137ffa] StaticArrays v1.9.20
-  [1e83bf80] StaticArraysCore v1.4.4
+  [90137ffa] StaticArrays v1.9.26
+  [1e83bf80] StaticArraysCore v1.4.5
   [10745b16] Statistics v1.11.5
   [82ae8749] StatsAPI v1.8.0
-  [2913bbd2] StatsBase v0.34.13
-  [4c63d2b9] StatsFuns v2.2.1
+  [2913bbd2] StatsBase v0.34.14
+  [4c63d2b9] StatsFuns v2.3.1
   [69024149] StringEncodings v0.3.7
-⌅ [892a3eda] StringManipulation v0.5.0
+  [892a3eda] StringManipulation v0.6.1
   [53d494c1] StructIO v0.3.1
-  [2efcf032] SymbolicIndexingInterface v0.3.55
-⌃ [19f23fe9] SymbolicLimits v1.2.1
-⌃ [d1185830] SymbolicUtils v4.46.5
-⌃ [0c5d862f] Symbolics v7.39.2
+  [2efcf032] SymbolicIndexingInterface v0.3.59
+  [19f23fe9] SymbolicLimits v1.3.6
+⌃ [d1185830] SymbolicUtils v4.58.3
+⌃ [0c5d862f] Symbolics v7.55.1
   [3783bdb8] TableTraits v1.0.1
   [bd369af6] Tables v1.14.0
   [ed4db957] TaskLocalValues v0.1.3
   [62fd8b95] TensorCore v0.1.1
-  [8ea1fca8] TermInterface v2.0.0
+  [8ea1fca8] TermInterface v2.0.1
   [5d786b92] TerminalLoggers v0.1.8
-⌃ [a759f4b9] TimerOutputs v1.2.1
+  [a759f4b9] TimerOutputs v1.2.3
   [e689c965] Tracy v0.1.6
   [781d530d] TruncatedStacktraces v1.4.0
-⌃ [5c2747f8] URIs v1.7.0
+  [5c2747f8] URIs v1.8.0
   [3a884ed6] UnPack v1.0.2
   [1cfade01] UnicodeFun v0.4.1
-⌅ [013be700] UnsafeAtomics v0.3.2
+⌅ [013be700] UnsafeAtomics v0.3.4
   [41fe7b60] Unzip v0.2.0
-  [d30d5f5c] WeakCacheSets v0.1.0
+  [d30d5f5c] WeakCacheSets v0.1.1
   [44d3d7a6] Weave v0.10.12
-⌃ [ddb6d928] YAML v0.4.16 [loaded: v0.4.17]
+  [ddb6d928] YAML v0.4.18
   [700de1a5] ZygoteRules v0.2.8
-  [6e34b625] Bzip2_jll v1.0.9+0
-⌃ [83423d85] Cairo_jll v1.18.7+0
+  [6e34b625] Bzip2_jll v1.0.11
+  [83423d85] Cairo_jll v1.18.8+1
   [ee1fde0b] Dbus_jll v1.16.2+0
   [cd4c43a9] Dierckx_jll v0.2.0+0
-⌅ [7cc45869] Enzyme_jll v0.0.293+0
+  [7cc45869] Enzyme_jll v0.0.320+0
   [2702e6a9] EpollShim_jll v0.0.20230411+1
-  [2e619515] Expat_jll v2.8.4+0
-⌅ [b22a6f82] FFMPEG_jll v8.1.2+0
-  [a3f928ae] Fontconfig_jll v2.17.1+0
-  [d7e528f0] FreeType2_jll v2.14.3+1
-  [559328eb] FriBidi_jll v1.0.17+0
+  [2e619515] Expat_jll v2.11.0+0
+  [b22a6f82] FFMPEG_jll v9.1.0+0
+  [a3f928ae] Fontconfig_jll v2.18.4+0
+  [d7e528f0] FreeType2_jll v2.15.0+0
+  [559328eb] FriBidi_jll v1.0.19+0
   [0656b61e] GLFW_jll v3.5.1+0
-  [d2c73de3] GR_jll v0.73.27+0
+  [d2c73de3] GR_jll v0.73.30+0
 ⌅ [b0724c58] GettextRuntime_jll v0.22.4+0
-  [61579ee1] Ghostscript_jll v9.55.1+0
-  [7746bdde] Glib_jll v2.88.3+0
+  [61579ee1] Ghostscript_jll v10.8.0+0
+  [7746bdde] Glib_jll v2.90.3+0
   [3b182d85] Graphite2_jll v1.3.16+0
-  [2e76f6c2] HarfBuzz_jll v100.14004.0+0
+  [2e76f6c2] HarfBuzz_jll v100.15002.0+0
   [1d5cc7b8] IntelOpenMP_jll v2025.2.0+0
-  [aacddb02] JpegTurbo_jll v3.2.0+1
-  [c1c5ebd0] LAME_jll v3.100.3+0
-  [88015f11] LERC_jll v4.2.0+0
-⌅ [dad2f222] LLVMExtra_jll v0.0.47+0
+  [aacddb02] JpegTurbo_jll v3.2.2
+  [c1c5ebd0] LAME_jll v4.1.0
+  [88015f11] LERC_jll v4.3.1
+  [dad2f222] LLVMExtra_jll v0.0.62+0
   [1d63c593] LLVMOpenMP_jll v23.1.1+0
   [ad6e5548] LibTracyClient_jll v0.13.1+0
 ⌅ [e9f186c6] Libffi_jll v3.4.7+0
-  [7e76a0d4] Libglvnd_jll v1.7.1+1
-  [94ce4f54] Libiconv_jll v1.18.0+0
-⌃ [4b2f31a3] Libmount_jll v2.42.0+0
+  [7e76a0d4] Libglvnd_jll v1.7.2+0
+  [94ce4f54] Libiconv_jll v1.18.2
+  [4b2f31a3] Libmount_jll v2.42.4+0
   [89763e89] Libtiff_jll v4.7.3+0
-  [38a345b3] Libuuid_jll v2.42.0+0
+  [38a345b3] Libuuid_jll v2.42.4+0
   [856f044c] MKL_jll v2025.2.0+0
   [079eb43e] NLopt_jll v2.11.0+0
   [e7412a2a] Ogg_jll v1.3.6+0
   [efe28fd5] OpenSpecFun_jll v0.5.6+0
   [91d4177d] Opus_jll v1.6.1+0
-  [36c8627f] Pango_jll v1.58.2+0
+  [36c8627f] Pango_jll v1.58.3+0
   [30392449] Pixman_jll v0.46.4+0
   [c0090381] Qt6Base_jll v6.10.2+2
   [629bc702] Qt6Declarative_jll v6.10.2+2
@@ -1642,20 +1617,20 @@ Status `~/github-runners/amdci3-1/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/be
   [f50d1b31] Rmath_jll v0.5.2+0
   [a44049a8] Vulkan_Loader_jll v1.3.243+0
   [a2964d1f] Wayland_jll v1.24.0+0
-  [ffd25f8a] XZ_jll v5.8.4+0
+  [ffd25f8a] XZ_jll v5.8.5+0
   [f67eecfb] Xorg_libICE_jll v1.1.2+0
   [c834827a] Xorg_libSM_jll v1.2.6+0
-  [4f6342f7] Xorg_libX11_jll v1.8.13+0
+  [4f6342f7] Xorg_libX11_jll v1.8.14+1
   [0c0b7dd1] Xorg_libXau_jll v1.0.13+0
-  [935fb764] Xorg_libXcursor_jll v1.2.4+0
+  [935fb764] Xorg_libXcursor_jll v1.2.4+1
   [a3789734] Xorg_libXdmcp_jll v1.1.6+0
   [1082639a] Xorg_libXext_jll v1.3.8+0
   [d091e8ba] Xorg_libXfixes_jll v6.0.2+0
-  [a51aa0fd] Xorg_libXi_jll v1.8.4+0
+  [a51aa0fd] Xorg_libXi_jll v1.8.5+0
   [d1454406] Xorg_libXinerama_jll v1.1.7+0
   [ec84b674] Xorg_libXrandr_jll v1.5.6+0
-  [ea2f1a96] Xorg_libXrender_jll v0.9.12+0
-  [a65dc6b1] Xorg_libpciaccess_jll v0.19.0+0
+  [ea2f1a96] Xorg_libXrender_jll v0.9.13+0
+  [a65dc6b1] Xorg_libpciaccess_jll v0.19.1+0
   [c7cfdc94] Xorg_libxcb_jll v1.17.1+0
   [cc61e674] Xorg_libxkbfile_jll v1.2.0+0
   [e920d4aa] Xorg_xcb_util_cursor_jll v0.1.6+0
@@ -1664,26 +1639,27 @@ Status `~/github-runners/amdci3-1/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/be
   [975044d2] Xorg_xcb_util_keysyms_jll v0.4.1+0
   [0d47668e] Xorg_xcb_util_renderutil_jll v0.3.10+0
   [c22f9ab0] Xorg_xcb_util_wm_jll v0.4.2+0
-⌃ [35661453] Xorg_xkbcomp_jll v1.4.7+0
-⌃ [33bec58e] Xorg_xkeyboard_config_jll v2.47.0+2
+  [35661453] Xorg_xkbcomp_jll v1.5.0+0
+  [33bec58e] Xorg_xkeyboard_config_jll v2.48.0+0
   [c5fb5394] Xorg_xtrans_jll v1.6.0+0
-  [3161d3a3] Zstd_jll v1.5.7+1
+  [3161d3a3] Zstd_jll v1.6.0+1
   [35ca27e7] eudev_jll v3.2.14+0
 ⌅ [214eeab7] fzf_jll v0.61.1+0
-⌃ [a4ae2306] libaom_jll v3.14.1+0
+  [a4ae2306] libaom_jll v3.15.3+0
   [0ac62f75] libass_jll v0.17.5+0
   [1183f4f0] libdecor_jll v0.2.2+0
   [8e53e030] libdrm_jll v2.4.134+0
   [2db6ffa8] libevdev_jll v1.13.4+0
-  [f638f0a6] libfdk_aac_jll v2.0.4+0
-  [36db933b] libinput_jll v1.28.1+0
-⌃ [b53b4c65] libpng_jll v1.6.58+0
-  [9a156e7d] libva_jll v2.23.0+0
+  [f638f0a6] libfdk_aac_jll v3.0.0+0
+  [36db933b] libinput_jll v1.30.4+0
+  [b53b4c65] libpng_jll v1.6.59+1
+  [9a156e7d] libva_jll v2.24.1+0
   [f27f6e37] libvorbis_jll v1.3.8+0
+  [3205ef68] mpg123_jll v1.34.0
   [009596ad] mtdev_jll v1.1.7+0
-⌃ [1317d2d5] oneTBB_jll v2022.3.0+0
-⌅ [1270edf5] x264_jll v10164.0.1+0
-  [dfaa095f] x265_jll v4.1.0+0
+  [1317d2d5] oneTBB_jll v2023.1.0+0
+  [1270edf5] x264_jll v10165.0.0+0
+  [dfaa095f] x265_jll v4.2.0+0
   [d8fb68d0] xkbcommon_jll v1.13.0+0
   [0dad84c5] ArgTools v1.1.2
   [56f22d72] Artifacts v1.11.0
@@ -1735,6 +1711,5 @@ Status `~/github-runners/amdci3-1/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/be
   [8e850ede] nghttp2_jll v1.64.0+1
   [3f19e933] p7zip_jll v17.7.0+0
 Info Packages marked with ⌃ and ⌅ have new versions available. Those with ⌃ may be upgradable, but those with ⌅ are restricted by compatibility constraints from upgrading. To see why use `status --outdated -m`
-Warning The project dependencies or compat requirements have changed since the manifest was last resolved. It is recommended to `Pkg.resolve()` or consider `Pkg.update()` if necessary.
 ```
 
