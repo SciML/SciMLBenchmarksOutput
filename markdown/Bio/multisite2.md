@@ -55,16 +55,16 @@ Parsing and adding reactions...done
 cations
                         ────────────────────────────────    ───────────────
 ───────────────────
-   Tot / % measured:             12.8s / 88.2%                       2.14Gi
-B / 91.1%
+   Tot / % measured:             17.9s / 88.5%                       2.20Gi
+B / 91.3%
  ─────────────────────  ────────────────────────────────    ───────────────
 ───────────────────
  Section        ncalls    time    %tot     avg                alloc    %tot
       avg
 ───────────────────────────────────────────────────────────────────────────
 ────────────────────
- Parse Network       1   11.3s  100.0%   11.3s  ████████    1.95GiB  100.0%
-  1.95GiB  ████████
+ Parse Network       1   15.8s  100.0%   15.8s  ████████    2.01GiB  100.0%
+  2.01GiB  ████████
 ───────────────────────────────────────────────────────────────────────────
 ────────────────────
 ───────────────────────────────────────────────────────────────────────────
@@ -73,17 +73,17 @@ B / 91.1%
 cations
                         ────────────────────────────────    ───────────────
 ───────────────────
-   Tot / % measured:             24.6s / 79.5%                       4.82Gi
-B / 64.9%
+   Tot / % measured:             34.2s / 78.6%                       4.88Gi
+B / 65.3%
  ─────────────────────  ────────────────────────────────    ───────────────
 ───────────────────
  Section        ncalls    time    %tot     avg                alloc    %tot
       avg
 ───────────────────────────────────────────────────────────────────────────
 ────────────────────
- Parse Network       1   11.3s   58.0%   11.3s  ████▋       1.95GiB   62.3%
-  1.95GiB  █████
- Create ODESys       1   8.21s   42.0%   8.21s  ███▍        1.18GiB   37.7%
+ Parse Network       1   15.8s   58.8%   15.8s  ████▊       2.01GiB   63.0%
+  2.01GiB  █████
+ Create ODESys       1   11.1s   41.2%   11.1s  ███▎        1.18GiB   37.0%
   1.18GiB  ███
 ───────────────────────────────────────────────────────────────────────────
 ────────────────────
@@ -93,19 +93,19 @@ B / 64.9%
 ocations
                          ────────────────────────────────    ──────────────
 ────────────────────
-   Tot / % measured:              56.2s / 91.0%                       11.2G
-iB / 84.8%
+   Tot / % measured:              77.8s / 90.6%                       11.0G
+iB / 84.5%
  ──────────────────────  ────────────────────────────────    ──────────────
 ────────────────────
  Section         ncalls    time    %tot     avg                alloc    %to
 t      avg
 ───────────────────────────────────────────────────────────────────────────
 ─────────────────────
- ODEProb No Jac       1   31.6s   61.8%   31.6s  █████       6.35GiB   67.0
-%  6.35GiB  █████▍
- Parse Network        1   11.3s   22.1%   11.3s  █▊          1.95GiB   20.5
-%  1.95GiB  █▋
- Create ODESys        1   8.21s   16.1%   8.21s  █▎          1.18GiB   12.5
+ ODEProb No Jac       1   43.5s   61.8%   43.5s  █████       6.07GiB   65.6
+%  6.07GiB  █████▎
+ Parse Network        1   15.8s   22.4%   15.8s  █▊          2.01GiB   21.7
+%  2.01GiB  █▊
+ Create ODESys        1   11.1s   15.8%   11.1s  █▎          1.18GiB   12.7
 %  1.18GiB  █
 ───────────────────────────────────────────────────────────────────────────
 ─────────────────────
@@ -196,22 +196,22 @@ show(to)
 Allocations
                             ────────────────────────────────    ───────────
 ───────────────────────
-     Tot / % measured:               58.9s / 91.1%                       11
-.7GiB / 85.3%
+     Tot / % measured:               83.1s / 90.8%                       11
+.7GiB / 85.2%
  ─────────────────────────  ────────────────────────────────    ───────────
 ───────────────────────
  Section            ncalls    time    %tot     avg                alloc    
 %tot      avg
 ───────────────────────────────────────────────────────────────────────────
 ────────────────────────
- ODEProb No Jac          1   31.6s   58.8%   31.6s  ████▊       6.35GiB   6
-3.6%  6.35GiB  █████▏
- Parse Network           1   11.3s   21.1%   11.3s  █▋          1.95GiB   1
-9.5%  1.95GiB  █▌
- Create ODESys           1   8.21s   15.3%   8.21s  █▎          1.18GiB   1
-1.8%  1.18GiB  █
- ODEProb SparseJac       1   2.61s    4.9%   2.61s  ▍            521MiB    
-5.1%   521MiB  ▍
+ ODEProb No Jac          1   43.5s   57.7%   43.5s  ████▋       6.07GiB   6
+1.1%  6.07GiB  ████▉
+ Parse Network           1   15.8s   21.0%   15.8s  █▋          2.01GiB   2
+0.2%  2.01GiB  █▋
+ Create ODESys           1   11.1s   14.7%   11.1s  █▏          1.18GiB   1
+1.9%  1.18GiB  █
+ ODEProb SparseJac       1   5.01s    6.6%   5.01s  ▌            705MiB    
+6.9%   705MiB  ▌
 ───────────────────────────────────────────────────────────────────────────
 ────────────────────────
 ```
@@ -285,7 +285,7 @@ given how fast evaluating `f` is:
 ```
 
 ```
-131.538 ns (2 allocations: 272 bytes)
+257.303 ns (2 allocations: 272 bytes)
 66-element Vector{Float64}:
  -861888.0
        0.0
@@ -335,7 +335,7 @@ test_sol = TestSolution(sol);
 ```
 
 ```
-0.397242 seconds (1.25 M allocations: 69.867 MiB, 93.22% compilation time
+0.560750 seconds (1.25 M allocations: 69.836 MiB, 93.34% compilation time
 : <1% of which was recompilation)
 ```
 
@@ -408,8 +408,8 @@ Summary computed from the l2 errors and times above:
   Runs without a finite error and time (failed, timed out or diverged): none
   Smallest error reached, most accurate first: lsoda (8.41e-9) < CVODE_BDF (1.29e-7) ≈ CVODE_BDF (LapackDense) (1.29e-7) ≈ CVODE_BDF (GMRES) (1.31e-7)
   Unbeaten runs by method, as error (time); a run is beaten when another run is at least as accurate (as printed) and more than 1.2x faster:
-    lsoda: 5 of 5 usable runs: 8.41e-9 (0.0031 s), 3.74e-8 (0.00293 s), 4.17e-7 (0.00269 s), 1.64e-6 (0.0029 s), 5.65e-5 (0.00222 s)
-    CVODE_BDF (GMRES): 2 of 5 usable runs: 5.87e-6 (0.00322 s), 3.51e-5 (0.00299 s)
+    lsoda: 5 of 5 usable runs: 8.41e-9 (0.00393 s), 3.74e-8 (0.00372 s), 4.17e-7 (0.00338 s), 1.64e-6 (0.00364 s), 5.65e-5 (0.00273 s)
+    CVODE_BDF (GMRES): 1 of 5 usable runs: 3.51e-5 (0.00405 s)
     CVODE_BDF: none of 5 usable runs (every run is beaten)
     CVODE_BDF (LapackDense): none of 5 usable runs (every run is beaten)
 ```
@@ -464,14 +464,14 @@ wp_verdict(wp)
 ```
 Summary computed from the l2 errors and times above:
   Runs without a finite error and time (failed, timed out or diverged): none
-  Smallest error reached, most accurate first: Rodas5P (3.77e-10) < Rodas4 (8.36e-10) < NordsieckBDF (7.91e-8) < QNDF (1.03e-7) < FBDF (4.41e-7) < Rosenbrock23 (3.13e-6) < KenCarp4 (1.81e-5) < TRBDF2 (0.00181)
+  Smallest error reached, most accurate first: Rodas5P (3.77e-10) < Rodas4 (8.35e-10) < QNDF (6.58e-8) < NordsieckBDF (7.92e-8) < FBDF (4.41e-7) < Rosenbrock23 (3.13e-6) < KenCarp4 (1.81e-5) < TRBDF2 (0.00181)
   Unbeaten runs by method, as error (time); a run is beaten when another run is at least as accurate (as printed) and more than 1.2x faster:
-    Rodas5P: 3 of 5 usable runs: 3.77e-10 (0.032 s), 3.39e-9 (0.0208 s), 2.96e-8 (0.0136 s)
-    NordsieckBDF: 5 of 5 usable runs: 7.91e-8 (0.00312 s), 5.14e-7 (0.00272 s), 3.96e-6 (0.00246 s), 5.24e-5 (0.0022 s), 0.000389 (0.00205 s)
-    QNDF: 3 of 5 usable runs: 3.95e-6 (0.00261 s), 2.19e-5 (0.00231 s), 0.000186 (0.00202 s)
-    KenCarp4: 1 of 5 usable runs: 0.00393 (0.00233 s)
-    TRBDF2: 1 of 5 usable runs: 0.211 (0.00237 s)
+    Rodas5P: 3 of 5 usable runs: 3.77e-10 (0.0441 s), 3.39e-9 (0.0289 s), 2.96e-8 (0.019 s)
+    QNDF: 4 of 5 usable runs: 6.58e-8 (0.00554 s), 3.95e-6 (0.00327 s), 2.19e-5 (0.00283 s), 0.000186 (0.00247 s)
+    NordsieckBDF: 5 of 5 usable runs: 7.92e-8 (0.00379 s), 5.14e-7 (0.00326 s), 3.96e-6 (0.00289 s), 5.24e-5 (0.00256 s), 0.000389 (0.00238 s)
+    TRBDF2: none of 5 usable runs (every run is beaten)
     FBDF: none of 5 usable runs (every run is beaten)
+    KenCarp4: none of 5 usable runs (every run is beaten)
     Rosenbrock23: none of 5 usable runs (every run is beaten)
     Rodas4: none of 5 usable runs (every run is beaten)
 ```
@@ -528,12 +528,12 @@ Summary computed from the l2 errors and times above:
   Runs without a finite error and time (failed, timed out or diverged): none
   Smallest error reached, most accurate first: Vern9 (2.21e-11) < Vern7 (3.76e-11) < Vern6 (2.41e-10) < Tsit5 (3.4e-10) < BS5 (6.39e-10) ≈ Vern8 (7.15e-10) < ROCK4 (4.07e-9) < lsoda (8.41e-9) < CVODE_Adams (1.69e-8) < VCABM (2.59e-6)
   Unbeaten runs by method, as error (time); a run is beaten when another run is at least as accurate (as printed) and more than 1.2x faster:
-    Vern9: 2 of 5 usable runs: 2.21e-11 (0.00234 s), 9.15e-11 (0.00218 s)
-    Vern7: 3 of 5 usable runs: 3.76e-11 (0.00204 s), 3.77e-10 (0.00183 s), 5.99e-9 (0.00168 s)
-    Vern6: 1 of 5 usable runs: 2.41e-10 (0.00219 s)
-    Tsit5: 5 of 5 usable runs: 3.4e-10 (0.00163 s), 3.81e-9 (0.00143 s), 4.93e-8 (0.00125 s), 6.03e-7 (0.00117 s), 6.98e-6 (0.00112 s)
-    ROCK4: 4 of 5 usable runs: 4.02e-8 (0.00167 s), 3.94e-7 (0.00133 s), 3.85e-6 (0.00113 s), 3.84e-5 (0.00104 s)
-    VCABM: 5 of 5 usable runs: 2.59e-6 (0.00125 s), 5.08e-6 (0.00124 s), 9.22e-6 (0.00118 s), 2.21e-5 (0.00115 s), 0.000145 (0.00111 s)
+    Vern9: 2 of 5 usable runs: 2.21e-11 (0.0037 s), 9.15e-11 (0.00341 s)
+    Vern7: 2 of 5 usable runs: 3.76e-11 (0.00295 s), 3.77e-10 (0.00261 s)
+    Vern6: 1 of 5 usable runs: 2.41e-10 (0.00323 s)
+    Tsit5: 5 of 5 usable runs: 3.4e-10 (0.00239 s), 3.81e-9 (0.00194 s), 4.93e-8 (0.00167 s), 6.03e-7 (0.00153 s), 6.98e-6 (0.00141 s)
+    ROCK4: 3 of 5 usable runs: 3.94e-7 (0.00185 s), 3.85e-6 (0.0015 s), 3.84e-5 (0.0013 s)
+    VCABM: 5 of 5 usable runs: 2.59e-6 (0.00149 s), 5.08e-6 (0.00146 s), 9.22e-6 (0.0014 s), 2.21e-5 (0.00135 s), 0.000145 (0.00131 s)
     lsoda: none of 5 usable runs (every run is beaten)
     CVODE_Adams: none of 5 usable runs (every run is beaten)
     BS5: none of 5 usable runs (every run is beaten)
@@ -583,10 +583,10 @@ _time_loser!("ROCK2", ROCK2())
 ```
 --- Vern6 (reference) ---
 sol.retcode = SciMLBase.ReturnCode.Success
-elapsed = 0.000137923 s
+elapsed = 0.000254364 s
 --- ROCK2 ---
 sol.retcode = SciMLBase.ReturnCode.Success
-elapsed = 0.003484997 s
+elapsed = 0.006104809 s
 retcode: Success
 Interpolation: 1st order linear
 t: 2-element Vector{Float64}:
@@ -625,8 +625,8 @@ end
 
 ```
 Summary computed from the timings above (tolerance 1.0e-6, best of 5 solves after an untimed one):
-  Vern6 (reference): 0.000138 s, 1.0x the reference, retcode Success
-  ROCK2: 0.00348 s, 25.3x the reference, retcode Success
+  Vern6 (reference): 0.000254 s, 1.0x the reference, retcode Success
+  ROCK2: 0.0061 s, 24.0x the reference, retcode Success
 ```
 
 
@@ -688,12 +688,12 @@ wp_verdict(wp)
 ```
 Summary computed from the l2 errors and times above:
   Runs without a finite error and time (failed, timed out or diverged): none
-  Smallest error reached, most accurate first: Vern6 (2.41e-10) < Rodas5P (3.77e-10) < BS5 (6.39e-10) < ROCK4 (4.07e-9) < lsoda (8.41e-9) < NordsieckBDF (7.92e-8) < QNDF (9.8e-8) ≈ FBDF (9.85e-8) < CVODE_BDF (GMRES) (1.31e-7) < VCABM (2.59e-6)
+  Smallest error reached, most accurate first: Vern6 (2.41e-10) < Rodas5P (3.77e-10) < BS5 (6.39e-10) < ROCK4 (4.07e-9) < lsoda (8.41e-9) < NordsieckBDF (7.91e-8) < QNDF (1.1e-7) ≈ FBDF (1.22e-7) ≈ CVODE_BDF (GMRES) (1.31e-7) < VCABM (2.59e-6)
   Unbeaten runs by method, as error (time); a run is beaten when another run is at least as accurate (as printed) and more than 1.2x faster:
-    Vern6: 3 of 5 usable runs: 2.41e-10 (0.00216 s), 4.45e-9 (0.00196 s), 9.26e-8 (0.00179 s)
-    BS5: 2 of 5 usable runs: 6.39e-10 (0.0023 s), 8.79e-9 (0.00198 s)
-    ROCK4: 5 of 5 usable runs: 4.07e-9 (0.00227 s), 4.02e-8 (0.00168 s), 3.94e-7 (0.00134 s), 3.85e-6 (0.00118 s), 3.84e-5 (0.00105 s)
-    VCABM: 5 of 5 usable runs: 2.59e-6 (0.00132 s), 5.08e-6 (0.00125 s), 9.22e-6 (0.00118 s), 2.21e-5 (0.00119 s), 0.000145 (0.00111 s)
+    Vern6: 3 of 5 usable runs: 2.41e-10 (0.00321 s), 4.45e-9 (0.00285 s), 9.26e-8 (0.00262 s)
+    BS5: 2 of 5 usable runs: 6.39e-10 (0.0034 s), 8.79e-9 (0.00287 s)
+    ROCK4: 5 of 5 usable runs: 4.07e-9 (0.00345 s), 4.02e-8 (0.0024 s), 3.94e-7 (0.00186 s), 3.85e-6 (0.00152 s), 3.84e-5 (0.00132 s)
+    VCABM: 5 of 5 usable runs: 2.59e-6 (0.00152 s), 5.08e-6 (0.00146 s), 9.22e-6 (0.00142 s), 2.21e-5 (0.00138 s), 0.000145 (0.00134 s)
     lsoda: none of 5 usable runs (every run is beaten)
     CVODE_BDF (GMRES): none of 5 usable runs (every run is beaten)
     QNDF: none of 5 usable runs (every run is beaten)
@@ -724,11 +724,11 @@ Build Info:
   Official https://julialang.org release
 Platform Info:
   OS: Linux (x86_64-linux-gnu)
-  CPU: 10 × AMD Ryzen 5 9600X 6-Core Processor
+  CPU: 28 × AMD Ryzen 9 5950X 16-Core Processor
   WORD_SIZE: 64
-  LLVM: libLLVM-18.1.7 (ORCJIT, znver5)
+  LLVM: libLLVM-18.1.7 (ORCJIT, znver3)
   GC: Built with stock GC
-Threads: 10 default, 1 interactive, 10 GC (on 10 virtual cores)
+Threads: 28 default, 1 interactive, 28 GC (on 28 virtual cores)
 Environment:
   JULIA_NUM_THREADS = auto
 
@@ -738,22 +738,22 @@ Package Information:
 
 ```
 Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/Bio/Project.toml`
-  [47edcb42] ADTypes v1.25.0
+⌃ [47edcb42] ADTypes v1.25.0
   [6e4b80f9] BenchmarkTools v1.8.0
 ⌃ [479239e8] Catalyst v17.2.0
-  [d360d2e6] ChainRulesCore v1.27.0
-  [2b5f629d] DiffEqBase v7.23.2
+⌃ [d360d2e6] ChainRulesCore v1.27.0
+⌃ [2b5f629d] DiffEqBase v7.23.2
 ⌃ [f3b72e0c] DiffEqDevTools v3.7.0
   [40713840] IncompleteLU v0.2.1
   [033835bb] JLD2 v0.6.8
   [7f56f5a3] LSODA v1.2.0
 ⌃ [7ed4a6bd] LinearSolve v5.21.0
-  [961ee093] ModelingToolkit v11.48.0
+⌃ [961ee093] ModelingToolkit v11.48.0
   [54ca160b] ODEInterface v0.5.2
 ⌃ [09606e27] ODEInterfaceDiffEq v5.5.0
-  [1dea7af3] OrdinaryDiffEq v7.8.2
+⌃ [1dea7af3] OrdinaryDiffEq v7.8.2
 ⌃ [89bda076] OrdinaryDiffEqAdamsBashforthMoulton v2.2.3
-⌃ [6ad6398a] OrdinaryDiffEqBDF v2.4.17
+⌃ [6ad6398a] OrdinaryDiffEqBDF v2.7.1
 ⌃ [bbf590c4] OrdinaryDiffEqCore v4.22.0
 ⌃ [becaefa8] OrdinaryDiffEqExtrapolation v2.6.5
 ⌃ [1344f307] OrdinaryDiffEqLowOrderRK v2.2.8
@@ -762,7 +762,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [358294b1] OrdinaryDiffEqStabilizedRK v2.7.2
 ⌃ [79d7bb75] OrdinaryDiffEqVerner v2.4.3
   [91a5bcdd] Plots v1.41.11
-  [b4db0fb7] ReactionNetworkImporters v1.5.3
+⌃ [b4db0fb7] ReactionNetworkImporters v1.5.3
   [f2c3362d] RecursiveFactorization v0.2.30
 ⌃ [31c91b34] SciMLBenchmarks v0.2.2
 ⌃ [c3572dad] Sundials v6.10.0
@@ -774,7 +774,7 @@ And the full manifest:
 
 ```
 Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/Bio/Manifest.toml`
-  [47edcb42] ADTypes v1.25.0
+⌃ [47edcb42] ADTypes v1.25.0
   [14f7f29c] AMD v0.5.4
   [6e696c72] AbstractPlutoDingetjes v1.4.1
   [1520ce14] AbstractTrees v0.4.5
@@ -788,14 +788,14 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [6e4b80f9] BenchmarkTools v1.8.0
   [e2ed5e7c] Bijections v0.2.2
   [b2a6c25c] BinaryHeaps v1.1.0
-  [caf10ac8] BipartiteGraphs v0.1.15
+⌃ [caf10ac8] BipartiteGraphs v0.1.15
   [62783981] BitTwiddlingConvenienceFunctions v0.1.6
   [8e7c35d0] BlockArrays v1.11.0
-  [70df07ce] BracketingNonlinearSolve v1.15.0
+⌃ [70df07ce] BracketingNonlinearSolve v1.15.0
 ⌅ [fa961155] CEnum v0.5.0
   [2a0fbf3d] CPUSummary v0.2.7
 ⌃ [479239e8] Catalyst v17.2.0
-  [d360d2e6] ChainRulesCore v1.27.0
+⌃ [d360d2e6] ChainRulesCore v1.27.0
   [0b6fb165] ChunkCodecCore v1.0.2
   [4c0bbee4] ChunkCodecLibZlib v1.1.0
   [55437552] ChunkCodecLibZstd v1.0.0
@@ -807,7 +807,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌅ [861a8166] Combinatorics v1.0.2
   [38540f10] CommonSolve v0.2.14
   [bbf7d656] CommonSubexpressions v0.3.1
-  [f70d9fcc] CommonWorldInvalidations v1.2.2
+⌃ [f70d9fcc] CommonWorldInvalidations v1.2.2
   [34da2185] Compat v4.18.1
   [b152e2b5] CompositeTypes v0.1.4
   [a33af91c] CompositionsBase v0.1.2
@@ -821,14 +821,14 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [864edb3b] DataStructures v0.19.7
   [e2d170a0] DataValueInterfaces v1.0.0
   [8bb1440f] DelimitedFiles v1.9.1
-  [2b5f629d] DiffEqBase v7.23.2
-  [459566f4] DiffEqCallbacks v4.20.0
+⌃ [2b5f629d] DiffEqBase v7.23.2
+⌃ [459566f4] DiffEqCallbacks v4.20.0
 ⌃ [f3b72e0c] DiffEqDevTools v3.7.0
-  [77a26b50] DiffEqNoiseProcess v5.36.6
+⌃ [77a26b50] DiffEqNoiseProcess v5.36.6
   [163ba53b] DiffResults v1.1.0
   [b552c78f] DiffRules v1.18.1
   [a0c0ee7d] DifferentiationInterface v0.7.22
-  [8d63f2c5] DispatchDoctor v0.4.29
+⌃ [8d63f2c5] DispatchDoctor v0.4.29
   [31c24e10] Distributions v0.25.136
 ⌅ [ffbed154] DocStringExtensions v0.9.5
   [5b8099bc] DomainSets v0.8.3
@@ -840,13 +840,13 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [21656369] ExpressionExplorer v1.1.6
   [55351af7] ExproniconLite v0.10.16
   [c87230d0] FFMPEG v0.4.6
-  [7034ab61] FastBroadcast v1.5.2
+⌅ [7034ab61] FastBroadcast v1.5.2
   [9aa1b823] FastClosures v0.3.2
-  [a4df4552] FastPower v1.5.2
+⌃ [a4df4552] FastPower v1.5.2
   [5789e2e9] FileIO v1.20.0
   [1a297f60] FillArrays v1.19.0
-  [64ca27bc] FindFirstFunctions v3.4.1
-  [6a86dc24] FiniteDiff v2.33.0
+⌃ [64ca27bc] FindFirstFunctions v3.4.1
+⌃ [6a86dc24] FiniteDiff v2.33.0
   [53c48c17] FixedPointNumbers v0.9.4
   [1fa38f19] Format v1.3.7
   [f6369f11] ForwardDiff v1.5.1
@@ -878,14 +878,14 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌅ [682c06a0] JSON v0.21.4
   [ae98c720] Jieko v0.2.1
 ⌃ [ccbc3e58] JumpProcesses v10.2.1
-  [ba0b0d4f] Krylov v0.10.13
+⌃ [ba0b0d4f] Krylov v0.10.13
 ⌃ [2faa5264] LHLFactorization v2.2.3
   [7f56f5a3] LSODA v1.2.0
   [b964fa9f] LaTeXStrings v1.4.1
 ⌅ [23fbe1c1] Latexify v0.16.18
   [10f19ff3] LayoutPointers v0.1.17
   [21706172] LazyJLLWrappers v1.2.7
-  [87fe0de2] LineSearch v0.1.21
+⌃ [87fe0de2] LineSearch v0.1.21
 ⌃ [7ed4a6bd] LinearSolve v5.21.0
   [2ab3a3ac] LogExpFunctions v1.0.6
   [e6f89c97] LoggingExtras v1.3.0
@@ -893,10 +893,10 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [1914dd2f] MacroTools v0.5.17
   [d125e4d3] ManualMemory v0.1.8
   [a3da1e36] MatchMaker v1.3.3
-  [bb5d69b7] MaybeInplace v0.1.8
+⌃ [bb5d69b7] MaybeInplace v0.1.8
   [442fdcdd] Measures v0.3.3
   [e1d29d7a] Missings v1.2.1
-  [961ee093] ModelingToolkit v11.48.0
+⌃ [961ee093] ModelingToolkit v11.48.0
 ⌃ [7771a370] ModelingToolkitBase v1.84.0
   [6bb917b9] ModelingToolkitTearing v1.20.10
   [2e0e35c7] Moshi v0.3.13
@@ -909,16 +909,16 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [be0214bd] NonlinearSolveBase v2.56.0
 ⌃ [5959db7a] NonlinearSolveFirstOrder v2.10.0
 ⌃ [9a2c21bd] NonlinearSolveQuasiNewton v1.16.1
-  [26075421] NonlinearSolveSpectralMethods v1.9.0
+⌃ [26075421] NonlinearSolveSpectralMethods v1.9.0
   [54ca160b] ODEInterface v0.5.2
 ⌃ [09606e27] ODEInterfaceDiffEq v5.5.0
   [6fe1bfb0] OffsetArrays v1.18.0
 ⌅ [bac558e1] OrderedCollections v1.8.2
-  [1dea7af3] OrdinaryDiffEq v7.8.2
+⌃ [1dea7af3] OrdinaryDiffEq v7.8.2
 ⌃ [89bda076] OrdinaryDiffEqAdamsBashforthMoulton v2.2.3
-⌃ [6ad6398a] OrdinaryDiffEqBDF v2.4.17
+⌃ [6ad6398a] OrdinaryDiffEqBDF v2.7.1
 ⌃ [bbf590c4] OrdinaryDiffEqCore v4.22.0
-  [50262376] OrdinaryDiffEqDefault v2.6.3
+⌃ [50262376] OrdinaryDiffEqDefault v2.6.3
 ⌃ [4302a76b] OrdinaryDiffEqDifferentiation v3.13.1
 ⌃ [becaefa8] OrdinaryDiffEqExtrapolation v2.6.5
 ⌃ [1344f307] OrdinaryDiffEqLowOrderRK v2.2.8
@@ -939,7 +939,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [f517fe37] Polyester v0.7.19
   [1d0040c9] PolyesterWeave v0.2.2
   [2dfb63ee] PooledArrays v1.4.3
-  [d236fae5] PreallocationTools v1.7.2
+⌃ [d236fae5] PreallocationTools v1.7.2
   [aea7be01] PrecompileTools v1.4.0
   [21216c6a] Preferences v1.6.1
   [08abe8d2] PrettyTables v3.5.1
@@ -948,12 +948,12 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [0c0d3e7f] PureKLU v1.7.0
   [1fd47b50] QuadGK v2.11.3
   [a3311ec8] ReactantCore v0.1.28
-  [b4db0fb7] ReactionNetworkImporters v1.5.3
+⌃ [b4db0fb7] ReactionNetworkImporters v1.5.3
   [988b38a3] ReadOnlyArrays v0.2.0
   [795d4caa] ReadOnlyDicts v1.0.1
   [3cdcf5f2] RecipesBase v1.4.0
   [01d81517] RecipesPipeline v0.6.12
-  [731186ca] RecursiveArrayTools v4.6.2
+⌃ [731186ca] RecursiveArrayTools v4.6.2
   [f2c3362d] RecursiveFactorization v0.2.30
   [189a3867] Reexport v1.2.2
   [05181044] RelocatableFolders v1.0.1
@@ -961,30 +961,30 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [ae5879a3] ResettableStacks v1.4.0
 ⌃ [9fe22ead] RespecializeParams v1.3.0
   [79098fc4] Rmath v0.9.0
-  [47965b36] RootedTrees v2.27.0
+⌃ [47965b36] RootedTrees v2.27.0
 ⌃ [f2b01f46] Roots v3.0.17
-  [7e49a35a] RuntimeGeneratedFunctions v0.5.27
-  [9dfe8606] SCCNonlinearSolve v1.16.0
+⌃ [7e49a35a] RuntimeGeneratedFunctions v0.5.27
+⌃ [9dfe8606] SCCNonlinearSolve v1.16.0
   [94e857df] SIMDTypes v0.1.0
   [476501e8] SLEEFPirates v0.6.46
 ⌃ [0bca4576] SciMLBase v3.61.1
 ⌃ [31c91b34] SciMLBenchmarks v0.2.2
-  [19f34311] SciMLJacobianOperators v0.1.20
+⌃ [19f34311] SciMLJacobianOperators v0.1.20
 ⌃ [a6db7da4] SciMLLogging v2.1.0
-  [c0aeaf25] SciMLOperators v1.30.5
+⌃ [c0aeaf25] SciMLOperators v1.30.5
 ⌃ [431bcebd] SciMLPublic v1.3.0
-  [53ae85a6] SciMLStructures v1.10.6
+⌃ [53ae85a6] SciMLStructures v1.10.6
   [7e506255] ScopedValues v1.6.2
   [6c6a2e73] Scratch v1.3.0
   [91c51154] SentinelArrays v1.4.11
   [efcf1570] Setfield v1.2.0
   [992d4aef] Showoff v1.1.1
-  [727e6d20] SimpleNonlinearSolve v2.15.0
+⌃ [727e6d20] SimpleNonlinearSolve v2.15.0
   [699a6c99] SimpleTraits v0.9.6
   [ed01d8cd] Sobol v1.5.0
   [a2af1166] SortingAlgorithms v1.2.3
-  [bd59d7e1] SparseBandedMatrices v1.4.1
-  [a57abbd0] SparseColumnPivotedQR v2.2.0
+⌃ [bd59d7e1] SparseBandedMatrices v1.4.1
+⌃ [a57abbd0] SparseColumnPivotedQR v2.2.0
   [0a514795] SparseMatrixColorings v0.4.30
   [276daf66] SpecialFunctions v2.9.2
 ⌅ [d9f839d0] SpecializedDeepcopy v0.2.2
@@ -992,7 +992,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [64909d44] StateSelection v1.11.1
 ⌃ [aedffcd0] Static v1.4.6
   [0d7ed370] StaticArrayInterface v1.10.0
-  [90137ffa] StaticArrays v1.9.26
+⌃ [90137ffa] StaticArrays v1.9.26
   [1e83bf80] StaticArraysCore v1.4.5
   [10745b16] Statistics v1.11.5
   [82ae8749] StatsAPI v1.8.0
@@ -1003,10 +1003,10 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [892a3eda] StringManipulation v0.6.1
   [09ab397b] StructArrays v0.7.5
 ⌃ [c3572dad] Sundials v6.10.0
-  [2efcf032] SymbolicIndexingInterface v0.3.57
+⌃ [2efcf032] SymbolicIndexingInterface v0.3.57
 ⌃ [19f23fe9] SymbolicLimits v1.2.3
 ⌃ [d1185830] SymbolicUtils v4.57.2
-  [0c5d862f] Symbolics v7.53.4
+⌃ [0c5d862f] Symbolics v7.53.4
   [3783bdb8] TableTraits v1.0.1
   [bd369af6] Tables v1.14.0
   [ed4db957] TaskLocalValues v0.1.3
