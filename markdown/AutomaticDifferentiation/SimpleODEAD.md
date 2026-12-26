@@ -572,12 +572,12 @@ end
 
 ```
 6-element Vector{Float64}:
- 9.4349e-5
- 4.9729e-5
- 0.000336308
- 0.000442108
- 0.000295269
- 0.000224449
+ 2.9436e-5
+ 1.8726e-5
+ 7.5262e-5
+ 9.8677e-5
+ 7.4982e-5
+ 7.1826e-5
 ```
 
 
@@ -631,24 +631,24 @@ end
 ```
 
 ```
-8.133928 seconds (12.21 M allocations: 599.675 MiB, 1.15% gc time, 91.37%
+3.148291 seconds (11.72 M allocations: 578.764 MiB, 1.32% gc time, 91.03%
  compilation time)
- 15.474757 seconds (23.75 M allocations: 1.087 GiB, 1.27% gc time, 96.93% c
+  5.961380 seconds (24.32 M allocations: 1.120 GiB, 1.40% gc time, 96.65% c
 ompilation time)
-199.020639 seconds (13.05 M allocations: 1.179 GiB, 0.24% gc time, 4.39% co
+ 56.074056 seconds (13.76 M allocations: 1.217 GiB, 0.41% gc time, 5.99% co
 mpilation time)
-190.511510 seconds (18.97 M allocations: 1.630 GiB, 0.72% gc time, 5.19% co
+ 57.734735 seconds (19.76 M allocations: 1.671 GiB, 0.96% gc time, 6.58% co
 mpilation time)
-117.341347 seconds (7.58 M allocations: 1.073 GiB, 1.29% gc time, 5.11% com
+ 45.555862 seconds (8.00 M allocations: 1.096 GiB, 1.02% gc time, 5.09% com
 pilation time)
 
 6-element Vector{Float64}:
- 109.40917914
-   0.472087732
- 156.494868798
- 127.725404143
- 132.951675737
-   0.501379941
+ 41.061816252
+  0.197332618
+ 56.844305886
+ 50.150777411
+ 51.709540808
+  0.189709704
 ```
 
 
@@ -688,11 +688,11 @@ end
 ```
 6-element Vector{Float64}:
  0.0
- 0.012122633
- 0.386854429
- 0.437882261
- 0.367713323
- 0.008604673
+ 0.004393546
+ 0.060581479
+ 0.09284231
+ 0.086297814
+ 0.003351641
 ```
 
 
@@ -736,11 +736,11 @@ end
 ```
 6-element Vector{Float64}:
  0.0
- 0.002219708
- 0.008054995
- 0.006191666
- 0.007635368
- 0.008705342
+ 0.000541025
+ 0.00177337
+ 0.001456931
+ 0.002214557
+ 0.00234852
 ```
 
 
@@ -756,26 +756,21 @@ display(forward_timings)
 
 ```
 6×5 DataFrame
- Row │ methods                    LV           Bruss       Pollution   PKPD
-    ⋯
-     │ String                     Float64      Float64     Float64     Floa
-t64 ⋯
+ Row │ methods                    LV         Bruss      Pollution   PKPD
+     │ String                     Float64    Float64    Float64     Float64
 ─────┼─────────────────────────────────────────────────────────────────────
 ─────
-   1 │ Compile-time CSA           9.4349e-5    109.409     0.0         0.0 
-    ⋯
-   2 │ DSA                        4.9729e-5      0.472088  0.0121226   0.00
-221
-   3 │ CSA user-Jacobian          0.000336308  156.495     0.386854    0.00
-805
-   4 │ AD-Jacobian                0.000442108  127.725     0.437882    0.00
-619
-   5 │ AD-Jv seeding              0.000295269  132.952     0.367713    0.00
-763 ⋯
-   6 │ Numerical Differentiation  0.000224449    0.50138   0.00860467  0.00
-870
-                                                                1 column om
-itted
+   1 │ Compile-time CSA           2.9436e-5  41.0618    0.0         0.0
+   2 │ DSA                        1.8726e-5   0.197333  0.00439355  0.00054
+1025
+   3 │ CSA user-Jacobian          7.5262e-5  56.8443    0.0605815   0.00177
+337
+   4 │ AD-Jacobian                9.8677e-5  50.1508    0.0928423   0.00145
+693
+   5 │ AD-Jv seeding              7.4982e-5  51.7095    0.0862978   0.00221
+456
+   6 │ Numerical Differentiation  7.1826e-5   0.18971   0.00335164  0.00234
+852
 ```
 
 
@@ -847,20 +842,20 @@ end
 ```
 
 ```
-5.842575 seconds (11.69 M allocations: 592.387 MiB, 2.03% gc time, 99.98%
- compilation time)
-  9.254089 seconds (14.84 M allocations: 734.824 MiB, 0.59% gc time, 99.77%
- compilation time)
-144.438728 seconds (185.24 M allocations: 9.499 GiB, 1.61% gc time, 99.95% 
+2.152591 seconds (9.90 M allocations: 502.768 MiB, 1.79% gc time, 99.98% 
 compilation time)
-  1.009492 seconds (2.01 M allocations: 103.843 MiB, 5.30% gc time, 99.78% 
-compilation time)
-(times = [0.00011407, 0.01279752, 0.000598186, 0.000709196, 0.000495107, 0.
-000903065, 0.00187022, 0.001353343, 0.000934904, 0.001308063, 0.000807365, 
-0.000667866], errors = [0.0, 3.1671070805216666e-5, 7.841996763568086e-5, 7
-.843598867558353e-5, 7.842564434155313e-5, 7.822254605326835e-5, 7.82225451
-9946229e-5, 7.824921320449566e-5, 0.00010391983183246092, 0.000103925861962
-91771, 0.00010392586261012839, 0.00015700118110521506])
+  4.279579 seconds (23.20 M allocations: 1.112 GiB, 1.56% gc time, 99.87% c
+ompilation time)
+ 56.212763 seconds (218.06 M allocations: 10.918 GiB, 2.56% gc time, 99.96%
+ compilation time)
+  0.419825 seconds (2.13 M allocations: 110.655 MiB, 99.75% compilation tim
+e)
+(times = [3.4886e-5, 0.002783443, 0.000163099, 0.00020047, 0.000153571, 0.0
+00252468, 0.000542889, 0.000391391, 0.000266044, 0.000373398, 0.000233202, 
+0.000201331], errors = [0.0, 0.0001361867564566343, 7.825104894891871e-5, 7
+.846724290080916e-5, 7.847017720150285e-5, 7.82010206575425e-5, 7.820101514
+833208e-5, 7.820486665579423e-5, 0.00010391621804207256, 0.0001039258620783
+8939, 0.00010392586216108072, 0.0001570014403840637])
 ```
 
 
@@ -909,27 +904,21 @@ end
 ```
 
 ```
-14.745339 seconds (20.44 M allocations: 967.213 MiB, 1.17% gc time, 96.72%
- compilation time)
-ReverseDiff fails: TypeError: in setfield!, expected LinearAlgebra.LU{Rever
-seDiff.TrackedReal{Float64, Float64, Nothing}, Matrix{ReverseDiff.TrackedRe
-al{Float64, Float64, Nothing}}, Vector{Int64}}, got a value of type LinearA
-lgebra.LU{ReverseDiff.TrackedReal{Float64, Float64, ReverseDiff.TrackedArra
-y{Float64, Float64, 1, Vector{Float64}, Vector{Float64}}}, Matrix{ReverseDi
-ff.TrackedReal{Float64, Float64, ReverseDiff.TrackedArray{Float64, Float64,
- 1, Vector{Float64}, Vector{Float64}}}}, Vector{Int64}}
- 56.841272 seconds (50.46 M allocations: 2.225 GiB, 1.00% gc time, 99.85% c
+5.679602 seconds (21.47 M allocations: 1018.374 MiB, 1.38% gc time, 96.41
+% compilation time)
+ReverseDiff fails: Algorithm Choice not Allowed
+ 20.564443 seconds (58.31 M allocations: 2.605 GiB, 1.84% gc time, 99.88% c
 ompilation time)
-129.295436 seconds (104.37 M allocations: 5.174 GiB, 1.14% gc time, 90.46% 
-compilation time: 1% of which was recompilation)
-  7.795861 seconds (6.14 M allocations: 342.070 MiB, 2.53% gc time, 80.75% 
+ 48.089076 seconds (113.04 M allocations: 5.598 GiB, 1.44% gc time, 89.67% 
 compilation time: <1% of which was recompilation)
-(times = Union{Missing, Float64}[0.483152062, missing, 3.714550184, 1.82053
-4182, 0.514955382, 0.214712596, 0.2799931, 0.178576259, 3.289840651, 1.6650
-24382, 0.475039646, 1.442014437], errors = Union{Missing, Float64}[0.0, mis
-sing, 6.444517350020557e-5, 6.453611222376971e-5, 6.441293929124296e-5, 6.4
-65751184388137e-5, 6.460121948953122e-5, 6.46189269923375e-5, 0.99995701418
-0297, 0.9999623395293984, 0.9999623663249984, 3.836286724647126e-5])
+  3.022710 seconds (7.08 M allocations: 392.713 MiB, 1.22% gc time, 83.92% 
+compilation time: <1% of which was recompilation)
+(times = Union{Missing, Float64}[0.202900694, missing, 1.232396986, 1.12449
+958, 0.196566811, 0.066266705, 0.147191069, 0.073290821, 1.138247893, 0.774
+90102, 0.193636096, 0.473831252], errors = Union{Missing, Float64}[0.0, mis
+sing, 6.452414656827577e-5, 6.456450182635997e-5, 6.459654417825827e-5, 6.4
+77872068270398e-5, 6.441080189007214e-5, 6.480872796179541e-5, 0.9999555189
+888677, 0.999962808470931, 0.9999628128508391, 3.8397717615815606e-5])
 ```
 
 
@@ -984,28 +973,22 @@ end
 ```
 
 ```
-13.314655 seconds (18.00 M allocations: 831.090 MiB, 1.80% gc time, 99.92%
+5.151000 seconds (18.58 M allocations: 862.434 MiB, 1.45% gc time, 99.91%
  compilation time)
-ReverseDiff fails: TypeError: in setfield!, expected LinearAlgebra.LU{Rever
-seDiff.TrackedReal{Float64, Float64, Nothing}, Matrix{ReverseDiff.TrackedRe
-al{Float64, Float64, Nothing}}, Vector{Int64}}, got a value of type LinearA
-lgebra.LU{ReverseDiff.TrackedReal{Float64, Float64, ReverseDiff.TrackedArra
-y{Float64, Float64, 1, Vector{Float64}, Vector{Float64}}}, Matrix{ReverseDi
-ff.TrackedReal{Float64, Float64, ReverseDiff.TrackedArray{Float64, Float64,
- 1, Vector{Float64}, Vector{Float64}}}}, Vector{Int64}}
- 40.423709 seconds (63.38 M allocations: 2.936 GiB, 1.97% gc time, 99.95% c
+ReverseDiff fails: Algorithm Choice not Allowed
+ 14.812808 seconds (60.33 M allocations: 2.806 GiB, 2.95% gc time, 99.99% c
 ompilation time)
-107.371677 seconds (81.22 M allocations: 3.854 GiB, 1.04% gc time, 93.96% c
+ 39.457508 seconds (87.11 M allocations: 4.151 GiB, 1.33% gc time, 94.28% c
 ompilation time)
- 12.281647 seconds (37.49 M allocations: 1.761 GiB, 3.01% gc time, 99.86% c
+  3.727883 seconds (31.78 M allocations: 1.498 GiB, 2.60% gc time, 99.82% c
 ompilation time)
-(times = Union{Missing, Float64}[0.009846494, missing, 0.817570512, 1.48441
-8836, 0.31684003, 0.201240643, 0.655918115, 0.208306804, 0.250773893, 1.408
-613862, 0.290207521, 0.016467667], errors = Union{Missing, Float64}[0.0, mi
-ssing, 2.7106933423883584e-7, 2.70906156549398e-7, 2.7118704674945323e-7, 2
-.7237528567472993e-7, 2.7271981103013036e-7, 2.72816733824063e-7, 8.0581678
-35657999e10, 5.190071132135101e186, 7.536953899960696e186, 5.76008812683679
-96e-6])
+(times = Union{Missing, Float64}[0.003845427, missing, 0.25908735, 0.695544
+513, 0.117357986, 0.071474778, 0.269594427, 0.105380117, 0.149788816, 0.569
+585071, 0.108252533, 0.0062647], errors = Union{Missing, Float64}[0.0, miss
+ing, 2.7139437907163305e-7, 2.7020629282956885e-7, 2.7152282006605374e-7, 2
+.7268075162772045e-7, 2.7255012346744245e-7, 2.726260068528149e-7, 1.024583
+5922154543e53, 9.322214533506831e179, 7.61255967878244e188, 5.7604182005755
+59e-6])
 ```
 
 
@@ -1059,19 +1042,20 @@ end
 ```
 
 ```
-5.889591 seconds (11.58 M allocations: 578.925 MiB, 1.00% gc time, 99.92%
+1.918209 seconds (9.37 M allocations: 473.792 MiB, 1.36% gc time, 99.91% 
+compilation time)
+  2.483027 seconds (13.45 M allocations: 644.198 MiB, 1.29% gc time, 96.27%
  compilation time)
-  6.230334 seconds (9.79 M allocations: 475.172 MiB, 2.35% gc time, 91.07% 
-compilation time)
- 59.545163 seconds (85.17 M allocations: 4.293 GiB, 1.44% gc time, 99.74% c
+ 22.972960 seconds (70.37 M allocations: 3.528 GiB, 1.17% gc time, 99.77% c
 ompilation time)
-  1.554986 seconds (7.41 M allocations: 382.775 MiB, 3.52% gc time, 97.48% 
+  0.510716 seconds (5.83 M allocations: 300.977 MiB, 4.97% gc time, 97.87% 
 compilation time)
-(times = [0.003057042, 0.325527344, 0.007760215, 0.005788147, 0.002665325, 
-0.005515499, 0.00707107, 0.005070201, 0.02629574, 0.018723573, 0.007190309,
- 0.01760913], errors = [0.0, 3.4138527454101743e-9, 2.019670462196079e-6, 1
-.988438608479686e-6, 1.9183153872667683e-6, 4.495102708891733e-9, 4.4944292
-67231814e-9, 4.570074406696442e-9, NaN, NaN, NaN, 9.799354085583269e-5])
+(times = [0.000746505, 0.080935141, 0.002184448, 0.002033834, 0.000835363, 
+0.001547051, 0.002727438, 0.001618237, 0.006731175, 0.005350598, 0.00248212
+3, 0.005191727], errors = [0.0, 2.4048016549991466e-9, 1.903648672693317e-6
+, 1.993458446464645e-6, 1.9029716123873985e-6, 4.505023818307959e-9, 4.5061
+35936625484e-9, 4.6040476355632644e-9, NaN, NaN, NaN, 9.799362441685318e-5]
+)
 ```
 
 
@@ -1094,20 +1078,20 @@ Markdown.parse(PrettyTables.pretty_table(
 ```
 
 
-|                   **methods** |      **LV** | **Bruss** | **Pollution** |   **PKPD** |
-| -----------------------------:| -----------:| ---------:| -------------:| ----------:|
-|                   ForwardDiff |  0.00011407 |  0.483152 |    0.00984649 | 0.00305704 |
-|                   ReverseDiff |   0.0127975 |   missing |       missing |   0.325527 |
-| InterpolatingAdjoint User Jac | 0.000598186 |   3.71455 |      0.817571 | 0.00776021 |
-|   InterpolatingAdjoint AD Jac | 0.000709196 |   1.82053 |       1.48442 | 0.00578815 |
-|      InterpolatingAdjoint v'J | 0.000495107 |  0.514955 |       0.31684 | 0.00266533 |
-|    QuadratureAdjoint User Jac | 0.000903065 |  0.214713 |      0.201241 |  0.0055155 |
-|      QuadratureAdjoint AD Jac |  0.00187022 |  0.279993 |      0.655918 | 0.00707107 |
-|         QuadratureAdjoint v'J |  0.00135334 |  0.178576 |      0.208307 |  0.0050702 |
-|     BacksolveAdjoint User Jac | 0.000934904 |   3.28984 |      0.250774 |  0.0262957 |
-|       BacksolveAdjoint AD Jac |  0.00130806 |   1.66502 |       1.40861 |  0.0187236 |
-|          BacksolveAdjoint v'J | 0.000807365 |   0.47504 |      0.290208 | 0.00719031 |
-|     Numerical Differentiation | 0.000667866 |   1.44201 |     0.0164677 |  0.0176091 |
+|                   **methods** |      **LV** | **Bruss** | **Pollution** |    **PKPD** |
+| -----------------------------:| -----------:| ---------:| -------------:| -----------:|
+|                   ForwardDiff |   3.4886e-5 |  0.202901 |    0.00384543 | 0.000746505 |
+|                   ReverseDiff |  0.00278344 |   missing |       missing |   0.0809351 |
+| InterpolatingAdjoint User Jac | 0.000163099 |    1.2324 |      0.259087 |  0.00218445 |
+|   InterpolatingAdjoint AD Jac |  0.00020047 |    1.1245 |      0.695545 |  0.00203383 |
+|      InterpolatingAdjoint v'J | 0.000153571 |  0.196567 |      0.117358 | 0.000835363 |
+|    QuadratureAdjoint User Jac | 0.000252468 | 0.0662667 |     0.0714748 |  0.00154705 |
+|      QuadratureAdjoint AD Jac | 0.000542889 |  0.147191 |      0.269594 |  0.00272744 |
+|         QuadratureAdjoint v'J | 0.000391391 | 0.0732908 |       0.10538 |  0.00161824 |
+|     BacksolveAdjoint User Jac | 0.000266044 |   1.13825 |      0.149789 |  0.00673117 |
+|       BacksolveAdjoint AD Jac | 0.000373398 |  0.774901 |      0.569585 |   0.0053506 |
+|          BacksolveAdjoint v'J | 0.000233202 |  0.193636 |      0.108253 |  0.00248212 |
+|     Numerical Differentiation | 0.000201331 |  0.473831 |     0.0062647 |  0.00519173 |
 
 
 
@@ -1126,17 +1110,17 @@ Markdown.parse(PrettyTables.pretty_table(
 |                   **methods** |      **LV** |  **Bruss** | **Pollution** |   **PKPD** |
 | -----------------------------:| -----------:| ----------:| -------------:| ----------:|
 |                   ForwardDiff |         0.0 |        0.0 |           0.0 |        0.0 |
-|                   ReverseDiff |  3.16711e-5 |    missing |       missing | 3.41385e-9 |
-| InterpolatingAdjoint User Jac |    7.842e-5 | 6.44452e-5 |    2.71069e-7 | 2.01967e-6 |
-|   InterpolatingAdjoint AD Jac |   7.8436e-5 | 6.45361e-5 |    2.70906e-7 | 1.98844e-6 |
-|      InterpolatingAdjoint v'J |  7.84256e-5 | 6.44129e-5 |    2.71187e-7 | 1.91832e-6 |
-|    QuadratureAdjoint User Jac |  7.82225e-5 | 6.46575e-5 |    2.72375e-7 |  4.4951e-9 |
-|      QuadratureAdjoint AD Jac |  7.82225e-5 | 6.46012e-5 |     2.7272e-7 | 4.49443e-9 |
-|         QuadratureAdjoint v'J |  7.82492e-5 | 6.46189e-5 |    2.72817e-7 | 4.57007e-9 |
-|     BacksolveAdjoint User Jac |  0.00010392 |   0.999957 |    8.05817e10 |        NaN |
-|       BacksolveAdjoint AD Jac | 0.000103926 |   0.999962 |   5.19007e186 |        NaN |
-|          BacksolveAdjoint v'J | 0.000103926 |   0.999962 |   7.53695e186 |        NaN |
-|     Numerical Differentiation | 0.000157001 | 3.83629e-5 |    5.76009e-6 | 9.79935e-5 |
+|                   ReverseDiff | 0.000136187 |    missing |       missing |  2.4048e-9 |
+| InterpolatingAdjoint User Jac |   7.8251e-5 | 6.45241e-5 |    2.71394e-7 | 1.90365e-6 |
+|   InterpolatingAdjoint AD Jac |  7.84672e-5 | 6.45645e-5 |    2.70206e-7 | 1.99346e-6 |
+|      InterpolatingAdjoint v'J |  7.84702e-5 | 6.45965e-5 |    2.71523e-7 | 1.90297e-6 |
+|    QuadratureAdjoint User Jac |   7.8201e-5 | 6.47787e-5 |    2.72681e-7 | 4.50502e-9 |
+|      QuadratureAdjoint AD Jac |   7.8201e-5 | 6.44108e-5 |     2.7255e-7 | 4.50614e-9 |
+|         QuadratureAdjoint v'J |  7.82049e-5 | 6.48087e-5 |    2.72626e-7 | 4.60405e-9 |
+|     BacksolveAdjoint User Jac | 0.000103916 |   0.999956 |    1.02458e53 |        NaN |
+|       BacksolveAdjoint AD Jac | 0.000103926 |   0.999963 |   9.32221e179 |        NaN |
+|          BacksolveAdjoint v'J | 0.000103926 |   0.999963 |   7.61256e188 |        NaN |
+|     Numerical Differentiation | 0.000157001 | 3.83977e-5 |    5.76042e-6 | 9.79936e-5 |
 
 
 
@@ -1163,11 +1147,11 @@ Build Info:
   Official https://julialang.org release
 Platform Info:
   OS: Linux (x86_64-linux-gnu)
-  CPU: 128 × AMD EPYC 7502 32-Core Processor
+  CPU: 10 × AMD Ryzen 5 9600X 6-Core Processor
   WORD_SIZE: 64
-  LLVM: libLLVM-18.1.7 (ORCJIT, znver2)
+  LLVM: libLLVM-18.1.7 (ORCJIT, znver5)
   GC: Built with stock GC
-Threads: 128 default, 1 interactive, 128 GC (on 128 virtual cores)
+Threads: 10 default, 1 interactive, 10 GC (on 10 virtual cores)
 Environment:
   JULIA_NUM_THREADS = auto
 
@@ -1176,30 +1160,30 @@ Environment:
 Package Information:
 
 ```
-Status `~/github-runners/amdci3-1/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/AutomaticDifferentiation/Project.toml`
+Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/AutomaticDifferentiation/Project.toml`
   [6e4b80f9] BenchmarkTools v1.8.0
   [0ca39b1e] Chairmarks v1.3.1
-  [a93c6f00] DataFrames v1.8.2
-  [1313f7d8] DataFramesMeta v0.15.6
-  [a0c0ee7d] DifferentiationInterface v0.7.21
+  [a93c6f00] DataFrames v1.8.3
+  [1313f7d8] DataFramesMeta v0.15.7
+  [a0c0ee7d] DifferentiationInterface v0.7.22
   [a82114a7] DifferentiationInterfaceTest v0.11.0
-⌃ [7da242da] Enzyme v0.13.203
-  [6a86dc24] FiniteDiff v2.33.0
-  [f6369f11] ForwardDiff v1.4.6
-⌃ [7ed4a6bd] LinearSolve v5.17.3
-⌃ [da2b9cff] Mooncake v0.5.56
-  [1dea7af3] OrdinaryDiffEq v7.8.1
-⌃ [43230ef6] OrdinaryDiffEqRosenbrock v2.7.3
-  [65888b18] ParameterizedFunctions v5.27.0
-  [91a5bcdd] Plots v1.41.7
-⌃ [08abe8d2] PrettyTables v3.4.8
-⌃ [37e2e3b7] ReverseDiff v1.17.0
-  [31c91b34] SciMLBenchmarks v0.2.1 [loaded: `/home/crackauc/github-runners/amdci3-1/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/src/SciMLBenchmarks.jl` (v0.2.1) expected `/home/crackauc/.julia/packages/SciMLBenchmarks/ceJyd/src/SciMLBenchmarks.jl` (v0.2.1)]
-⌃ [1ed8b502] SciMLSensitivity v7.119.7
-⌃ [90137ffa] StaticArrays v1.9.20
-  [c3572dad] Sundials v6.7.1
+  [7da242da] Enzyme v0.13.233
+  [6a86dc24] FiniteDiff v2.33.1
+  [f6369f11] ForwardDiff v1.5.1
+  [7ed4a6bd] LinearSolve v5.26.1
+  [da2b9cff] Mooncake v0.5.81
+  [1dea7af3] OrdinaryDiffEq v7.8.4
+⌃ [43230ef6] OrdinaryDiffEqRosenbrock v2.9.4
+  [65888b18] ParameterizedFunctions v5.27.3
+  [91a5bcdd] Plots v1.41.11
+  [08abe8d2] PrettyTables v3.5.1
+  [37e2e3b7] ReverseDiff v1.18.16
+  [31c91b34] SciMLBenchmarks v0.2.3
+  [1ed8b502] SciMLSensitivity v7.119.18
+  [90137ffa] StaticArrays v1.9.26
+⌃ [c3572dad] Sundials v6.12.1
   [9f7883ad] Tracker v0.2.39
-  [e88e6eb3] Zygote v0.7.13
+⌃ [e88e6eb3] Zygote v0.7.24
   [37e2e46d] LinearAlgebra v1.12.0
   [d6f4376e] Markdown v1.11.0
   [de0858da] Printf v1.11.0
@@ -1210,283 +1194,287 @@ Info Packages marked with ⌃ have new versions available and may be upgradable.
 And the full manifest:
 
 ```
-Status `~/github-runners/amdci3-1/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/AutomaticDifferentiation/Manifest.toml`
-  [47edcb42] ADTypes v1.24.0
+Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/AutomaticDifferentiation/Manifest.toml`
+  [47edcb42] ADTypes v1.25.1
   [14f7f29c] AMD v0.5.4
   [621f4979] AbstractFFTs v1.5.0
   [6e696c72] AbstractPlutoDingetjes v1.4.1
   [1520ce14] AbstractTrees v0.4.5
-  [7d9f7c33] Accessors v0.1.45
-⌃ [79e6a3ab] Adapt v4.7.0
+  [7d9f7c33] Accessors v0.1.46
+  [79e6a3ab] Adapt v4.8.1
   [66dad0bd] AliasTables v1.1.3
-⌃ [9b6a8646] AllocCheck v0.2.6
+  [9b6a8646] AllocCheck v0.2.8
   [ec485272] ArnoldiMethod v0.4.0
-⌃ [4fba245c] ArrayInterface v7.30.1
-⌃ [4c555306] ArrayLayouts v1.12.2
+  [4fba245c] ArrayInterface v7.31.0
+  [4c555306] ArrayLayouts v1.16.2
 ⌃ [a9b6321e] Atomix v1.2.1
-⌃ [ab4f0b2a] BFloat16s v0.6.1
-⌃ [aae01518] BandedMatrices v1.12.0
+  [ab4f0b2a] BFloat16s v0.6.5
+  [aae01518] BandedMatrices v1.15.0
   [6e4b80f9] BenchmarkTools v1.8.0
   [e2ed5e7c] Bijections v0.2.2
   [b2a6c25c] BinaryHeaps v1.1.0
-  [caf10ac8] BipartiteGraphs v0.1.14
-⌃ [8e7c35d0] BlockArrays v1.10.0
-⌃ [70df07ce] BracketingNonlinearSolve v1.12.7
-⌅ [fa961155] CEnum v0.5.0
+  [caf10ac8] BipartiteGraphs v0.1.16
+  [8e7c35d0] BlockArrays v1.11.0
+  [70df07ce] BracketingNonlinearSolve v1.17.0
+  [fa961155] CEnum v1.0.0
   [8be319e6] Chain v1.0.0
-⌃ [082447d4] ChainRules v1.73.0
-⌃ [d360d2e6] ChainRulesCore v1.26.1
+  [082447d4] ChainRules v1.74.15
+  [d360d2e6] ChainRulesCore v1.27.1
   [0ca39b1e] Chairmarks v1.3.1
-  [35d6a980] ColorSchemes v3.31.0
-⌃ [3da002f7] ColorTypes v0.12.1
-  [c3611d14] ColorVectorSpace v0.11.0
-⌃ [5ae59095] Colors v0.13.1
+  [35d6a980] ColorSchemes v3.32.0
+  [3da002f7] ColorTypes v0.12.5
+  [c3611d14] ColorVectorSpace v0.11.3
+  [5ae59095] Colors v0.13.4
 ⌅ [861a8166] Combinatorics v1.0.2
   [38540f10] CommonSolve v0.2.14
   [bbf7d656] CommonSubexpressions v0.3.1
-  [f70d9fcc] CommonWorldInvalidations v1.2.2
+  [f70d9fcc] CommonWorldInvalidations v1.2.3
   [34da2185] Compat v4.18.1
   [b152e2b5] CompositeTypes v0.1.4
   [a33af91c] CompositionsBase v0.1.2
-  [2569d6c7] ConcreteStructs v0.2.8
-  [187b0558] ConstructionBase v1.6.0
+  [2569d6c7] ConcreteStructs v0.2.10
+  [187b0558] ConstructionBase v1.6.1
   [d38c429a] Contour v0.6.3
   [a8cc5b0e] Crayons v4.2.0
   [9a962f9c] DataAPI v1.16.0
-  [a93c6f00] DataFrames v1.8.2
-  [1313f7d8] DataFramesMeta v0.15.6
-  [864edb3b] DataStructures v0.19.6
+  [a93c6f00] DataFrames v1.8.3
+  [1313f7d8] DataFramesMeta v0.15.7
+  [864edb3b] DataStructures v0.19.7
   [e2d170a0] DataValueInterfaces v1.0.0
   [8bb1440f] DelimitedFiles v1.9.1
-⌃ [2b5f629d] DiffEqBase v7.21.1
-⌃ [459566f4] DiffEqCallbacks v4.19.4
-⌃ [77a26b50] DiffEqNoiseProcess v5.36.3
+  [2b5f629d] DiffEqBase v7.23.3
+  [459566f4] DiffEqCallbacks v4.20.1
+  [77a26b50] DiffEqNoiseProcess v5.36.7
   [163ba53b] DiffResults v1.1.0
-  [b552c78f] DiffRules v1.16.0
-  [a0c0ee7d] DifferentiationInterface v0.7.21
+  [b552c78f] DiffRules v1.18.1
+  [a0c0ee7d] DifferentiationInterface v0.7.22
   [a82114a7] DifferentiationInterfaceTest v0.11.0
-⌃ [8d63f2c5] DispatchDoctor v0.4.28
-  [31c24e10] Distributions v0.25.131
+  [8d63f2c5] DispatchDoctor v0.4.30
+  [31c24e10] Distributions v0.25.136
 ⌅ [ffbed154] DocStringExtensions v0.9.5
-⌃ [5b8099bc] DomainSets v0.8.1
-  [7c1d4256] DynamicPolynomials v0.6.8
+  [5b8099bc] DomainSets v0.8.3
+  [7c1d4256] DynamicPolynomials v0.7.1
   [4e289a0a] EnumX v1.0.7
-⌃ [7da242da] Enzyme v0.13.203
-⌃ [f151be2c] EnzymeCore v0.8.21
+  [7da242da] Enzyme v0.13.233
+  [f151be2c] EnzymeCore v0.8.31
   [e2ba6199] ExprTools v0.1.11
-  [55351af7] ExproniconLite v0.10.14
-⌃ [c87230d0] FFMPEG v0.4.5
-  [7034ab61] FastBroadcast v1.4.0
+  [21656369] ExpressionExplorer v1.1.6
+  [55351af7] ExproniconLite v0.10.16
+  [c87230d0] FFMPEG v0.4.6
+  [7034ab61] FastBroadcast v2.0.0
   [9aa1b823] FastClosures v0.3.2
-  [a4df4552] FastPower v1.5.0
-⌃ [1a297f60] FillArrays v1.17.0
-⌃ [64ca27bc] FindFirstFunctions v3.2.1
-  [6a86dc24] FiniteDiff v2.33.0
-⌅ [53c48c17] FixedPointNumbers v0.8.6
+  [a4df4552] FastPower v1.5.3
+  [1a297f60] FillArrays v1.19.0
+  [64ca27bc] FindFirstFunctions v3.4.2
+  [6a86dc24] FiniteDiff v2.33.1
+  [53c48c17] FixedPointNumbers v0.9.4
   [1fa38f19] Format v1.3.7
-  [f6369f11] ForwardDiff v1.4.6
+  [f6369f11] ForwardDiff v1.5.1
   [a85aefff] FunctionMaps v0.1.2
-  [f62d2435] FunctionProperties v1.2.0
+  [f62d2435] FunctionProperties v1.2.1
   [069b7b12] FunctionWrappers v1.1.3
-  [77dc65aa] FunctionWrappersWrappers v1.13.0
-⌃ [d9f16b24] Functors v0.5.3
-⌃ [46192b85] GPUArraysCore v0.2.0
-⌅ [61eb1bfa] GPUCompiler v1.23.0
-  [28b8d3ca] GR v0.73.27
-  [a0844989] Gamma v1.2.0
+  [77dc65aa] FunctionWrappersWrappers v1.13.1
+  [d9f16b24] Functors v0.5.5
+  [46192b85] GPUArraysCore v0.2.2
+⌃ [61eb1bfa] GPUCompiler v1.23.1
+  [28b8d3ca] GR v0.73.30
+  [a0844989] Gamma v1.2.2
   [86223c79] Graphs v1.15.0
   [076d061b] HashArrayMappedTries v0.2.0
 ⌅ [eafb193a] Highlights v0.5.3
-  [34004b35] HypergeometricFunctions v0.3.30
-⌃ [7869d1d1] IRTools v0.4.20
-  [3263718b] ImplicitDiscreteSolve v2.3.0
+  [34004b35] HypergeometricFunctions v0.3.31
+  [7869d1d1] IRTools v0.4.27
+  [3263718b] ImplicitDiscreteSolve v2.3.1
   [d25df0c9] Inflate v0.1.5
-⌅ [842dd82b] InlineStrings v1.4.6
+  [842dd82b] InlineStrings v2.0.1
   [18e54dd8] IntegerMathUtils v0.1.4
-⌃ [8197267c] IntervalSets v0.7.14
-  [3587e190] InverseFunctions v0.1.17
+  [8197267c] IntervalSets v0.7.15
+  [3587e190] InverseFunctions v0.1.18
   [41ab1584] InvertedIndices v1.3.1
-  [92d709cd] IrrationalConstants v0.2.6
+  [92d709cd] IrrationalConstants v0.2.7
   [82899510] IteratorInterfaceExtensions v1.0.0
   [1019f520] JLFzf v0.1.11
   [692b3bcd] JLLWrappers v1.8.0
 ⌅ [682c06a0] JSON v0.21.4
   [ae98c720] Jieko v0.2.1
-⌅ [ccbc3e58] JumpProcesses v9.32.3
-⌅ [63c18a36] KernelAbstractions v0.9.42
-⌃ [ba0b0d4f] Krylov v0.10.10
-  [2faa5264] LHLFactorization v2.2.2
-⌅ [929cbde3] LLVM v9.13.1
+  [ccbc3e58] JumpProcesses v10.3.0
+⌃ [63c18a36] KernelAbstractions v0.9.48
+  [ba0b0d4f] Krylov v0.10.14
+  [2faa5264] LHLFactorization v2.6.0
+  [929cbde3] LLVM v10.14.1
   [b964fa9f] LaTeXStrings v1.4.1
-  [23fbe1c1] Latexify v0.16.12
-⌃ [87fe0de2] LineSearch v0.1.18
-⌃ [7ed4a6bd] LinearSolve v5.17.3
-⌃ [2ab3a3ac] LogExpFunctions v1.0.1
-  [e6f89c97] LoggingExtras v1.2.0
-  [1914dd2f] MacroTools v0.5.16
-  [bb5d69b7] MaybeInplace v0.1.8
+⌅ [23fbe1c1] Latexify v0.16.18
+  [21706172] LazyJLLWrappers v1.2.7
+⌃ [87fe0de2] LineSearch v0.1.22
+  [7ed4a6bd] LinearSolve v5.26.1
+  [2ab3a3ac] LogExpFunctions v1.0.6
+  [e6f89c97] LoggingExtras v1.3.0
+  [1914dd2f] MacroTools v0.5.17
+  [a3da1e36] MatchMaker v1.3.3
+  [bb5d69b7] MaybeInplace v0.1.9
   [442fdcdd] Measures v0.3.3
-  [e1d29d7a] Missings v1.2.0
+  [e1d29d7a] Missings v1.2.1
   [dbe65cb8] MistyClosures v2.1.0
-⌃ [961ee093] ModelingToolkit v11.43.1
-⌃ [7771a370] ModelingToolkitBase v1.71.1
-⌃ [6bb917b9] ModelingToolkitTearing v1.20.6
-⌃ [da2b9cff] Mooncake v0.5.56
-⌅ [2e0e35c7] Moshi v0.3.9
-  [46d2c3a1] MuladdMacro v0.2.7
-⌃ [102ac46a] MultivariatePolynomials v0.5.19
-⌃ [ffc61752] Mustache v1.0.21 [loaded: v1.1.0]
-⌃ [d8a4904e] MutableArithmetics v1.8.0
-⌃ [872c559c] NNlib v0.9.45
-  [77ba4419] NaNMath v1.1.4
-⌃ [8913a72c] NonlinearSolve v4.30.0
-⌃ [be0214bd] NonlinearSolveBase v2.49.5
-⌃ [5959db7a] NonlinearSolveFirstOrder v2.6.1
-  [9a2c21bd] NonlinearSolveQuasiNewton v1.15.3
-  [26075421] NonlinearSolveSpectralMethods v1.8.3
-  [d8793406] ObjectFile v0.5.1
-  [6fe1bfb0] OffsetArrays v1.17.0
-  [3bd65402] Optimisers v0.4.9
-⌅ [bac558e1] OrderedCollections v1.8.2 [loaded: v2.0.3]
-  [1dea7af3] OrdinaryDiffEq v7.8.1
-⌃ [6ad6398a] OrdinaryDiffEqBDF v2.4.9
-⌃ [bbf590c4] OrdinaryDiffEqCore v4.17.2
-  [50262376] OrdinaryDiffEqDefault v2.6.2
-⌃ [4302a76b] OrdinaryDiffEqDifferentiation v3.12.0
-⌃ [127b3ac7] OrdinaryDiffEqNonlinearSolve v2.9.8
-⌃ [43230ef6] OrdinaryDiffEqRosenbrock v2.7.3
+  [961ee093] ModelingToolkit v11.49.1
+⌃ [7771a370] ModelingToolkitBase v1.86.0
+  [6bb917b9] ModelingToolkitTearing v1.20.10
+  [da2b9cff] Mooncake v0.5.81
+  [2e0e35c7] Moshi v0.3.13
+  [46d2c3a1] MuladdMacro v0.2.8
+  [102ac46a] MultivariatePolynomials v0.6.7
+  [ffc61752] Mustache v1.1.0
+  [d8a4904e] MutableArithmetics v1.9.5
+  [872c559c] NNlib v0.9.62
+  [77ba4419] NaNMath v1.2.0
+  [8913a72c] NonlinearSolve v4.34.1
+⌃ [be0214bd] NonlinearSolveBase v2.59.0
+  [5959db7a] NonlinearSolveFirstOrder v2.11.3
+  [9a2c21bd] NonlinearSolveQuasiNewton v1.17.2
+  [26075421] NonlinearSolveSpectralMethods v1.9.1
+  [d8793406] ObjectFile v0.6.5
+  [6fe1bfb0] OffsetArrays v1.18.0
+  [3bd65402] Optimisers v0.4.14
+  [bac558e1] OrderedCollections v2.0.3
+  [1dea7af3] OrdinaryDiffEq v7.8.4
+  [6ad6398a] OrdinaryDiffEqBDF v2.7.1
+⌃ [bbf590c4] OrdinaryDiffEqCore v4.23.4
+  [50262376] OrdinaryDiffEqDefault v2.6.4
+  [4302a76b] OrdinaryDiffEqDifferentiation v3.16.3
+  [127b3ac7] OrdinaryDiffEqNonlinearSolve v2.13.1
+⌃ [43230ef6] OrdinaryDiffEqRosenbrock v2.9.4
   [b4bd8bb3] OrdinaryDiffEqRosenbrockTableaus v2.4.2
-⌃ [2d112036] OrdinaryDiffEqSDIRK v2.9.3
-⌃ [b1df2697] OrdinaryDiffEqTsit5 v2.1.4
-⌃ [79d7bb75] OrdinaryDiffEqVerner v2.4.1
+  [2d112036] OrdinaryDiffEqSDIRK v2.11.3
+  [b1df2697] OrdinaryDiffEqTsit5 v2.2.1
+  [79d7bb75] OrdinaryDiffEqVerner v2.5.4
   [90014a1f] PDMats v0.11.41
-  [65888b18] ParameterizedFunctions v5.27.0
-⌅ [69de0a69] Parsers v2.8.8
+  [65888b18] ParameterizedFunctions v5.27.3
+⌅ [69de0a69] Parsers v2.8.11
   [ccf2f8ad] PlotThemes v3.3.0
-⌃ [995b91a9] PlotUtils v1.4.4
-  [91a5bcdd] Plots v1.41.7
-  [e409e4f3] PoissonRandom v0.4.13
+  [995b91a9] PlotUtils v1.5.1
+  [91a5bcdd] Plots v1.41.11
+  [e409e4f3] PoissonRandom v0.4.16
   [2dfb63ee] PooledArrays v1.4.3
-  [d236fae5] PreallocationTools v1.7.1
-  [aea7be01] PrecompileTools v1.3.4
-  [21216c6a] Preferences v1.6.0
-⌃ [08abe8d2] PrettyTables v3.4.8
+  [d236fae5] PreallocationTools v1.7.3
+  [aea7be01] PrecompileTools v1.4.0
+  [21216c6a] Preferences v1.6.1
+  [08abe8d2] PrettyTables v3.5.1
   [27ebfcd6] Primes v0.5.7
-  [92933f4c] ProgressMeter v1.11.0
+  [92933f4c] ProgressMeter v1.13.0
   [43287f4e] PtrArrays v1.4.0
-⌃ [0c0d3e7f] PureKLU v1.5.0
+  [0c0d3e7f] PureKLU v1.8.0
   [1fd47b50] QuadGK v2.11.3
   [e6cf234a] RandomNumbers v1.6.0
+  [a3311ec8] ReactantCore v0.1.28
   [988b38a3] ReadOnlyArrays v0.2.0
   [795d4caa] ReadOnlyDicts v1.0.1
   [c1ae055f] RealDot v0.1.0
-⌃ [3cdcf5f2] RecipesBase v1.3.4
+  [3cdcf5f2] RecipesBase v1.4.0
   [01d81517] RecipesPipeline v0.6.12
-⌃ [731186ca] RecursiveArrayTools v4.5.1
+  [731186ca] RecursiveArrayTools v4.8.0
   [189a3867] Reexport v1.2.2
   [05181044] RelocatableFolders v1.0.1
   [ae029012] Requires v1.3.1
-  [ae5879a3] ResettableStacks v1.4.0
-  [9fe22ead] RespecializeParams v1.3.0
-⌃ [37e2e3b7] ReverseDiff v1.17.0
+  [ae5879a3] ResettableStacks v1.4.1
+  [9fe22ead] RespecializeParams v1.3.1
+  [37e2e3b7] ReverseDiff v1.18.16
   [79098fc4] Rmath v0.9.0
-⌃ [f2b01f46] Roots v3.0.8
-⌃ [7e49a35a] RuntimeGeneratedFunctions v0.5.26
-⌃ [9dfe8606] SCCNonlinearSolve v1.15.3
-⌃ [0bca4576] SciMLBase v3.54.0
-  [31c91b34] SciMLBenchmarks v0.2.1 [loaded: `/home/crackauc/github-runners/amdci3-1/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/src/SciMLBenchmarks.jl` (v0.2.1) expected `/home/crackauc/.julia/packages/SciMLBenchmarks/ceJyd/src/SciMLBenchmarks.jl` (v0.2.1)]
-⌃ [19f34311] SciMLJacobianOperators v0.1.19
-  [a6db7da4] SciMLLogging v2.1.0
-⌃ [c0aeaf25] SciMLOperators v1.30.0
-  [431bcebd] SciMLPublic v1.3.0
-⌃ [1ed8b502] SciMLSensitivity v7.119.7
-⌃ [53ae85a6] SciMLStructures v1.10.5
+  [f2b01f46] Roots v3.0.18
+  [7e49a35a] RuntimeGeneratedFunctions v0.5.28
+  [9dfe8606] SCCNonlinearSolve v1.17.2
+⌃ [0bca4576] SciMLBase v3.63.5
+  [31c91b34] SciMLBenchmarks v0.2.3
+  [19f34311] SciMLJacobianOperators v0.1.21
+  [a6db7da4] SciMLLogging v2.1.1
+  [c0aeaf25] SciMLOperators v1.31.0
+  [431bcebd] SciMLPublic v1.3.1
+  [1ed8b502] SciMLSensitivity v7.119.18
+  [53ae85a6] SciMLStructures v1.10.7
   [7e506255] ScopedValues v1.6.2
   [6c6a2e73] Scratch v1.3.0
-  [91c51154] SentinelArrays v1.4.10
-  [efcf1570] Setfield v1.1.2
+  [91c51154] SentinelArrays v1.4.11
+  [efcf1570] Setfield v1.2.0
   [992d4aef] Showoff v1.1.1
-⌃ [727e6d20] SimpleNonlinearSolve v2.14.5
+  [727e6d20] SimpleNonlinearSolve v2.15.2
   [699a6c99] SimpleTraits v0.9.6
+  [ed01d8cd] Sobol v1.5.0
   [a2af1166] SortingAlgorithms v1.2.3
-  [a57abbd0] SparseColumnPivotedQR v2.1.8
+  [a57abbd0] SparseColumnPivotedQR v2.2.1
   [dc90abb0] SparseInverseSubset v0.1.3
-⌃ [0a514795] SparseMatrixColorings v0.4.28
-  [276daf66] SpecialFunctions v2.9.0
-⌃ [860ef19b] StableRNGs v1.0.4
-  [0c0c59c1] StarAlgebras v0.3.0
+  [0a514795] SparseMatrixColorings v0.4.30
+  [276daf66] SpecialFunctions v2.9.2
+  [d9f839d0] SpecializedDeepcopy v0.3.1
+  [0c0c59c1] StarAlgebras v0.4.7
   [64909d44] StateSelection v1.11.1
-⌃ [90137ffa] StaticArrays v1.9.20
-  [1e83bf80] StaticArraysCore v1.4.4
+  [90137ffa] StaticArrays v1.9.26
+  [1e83bf80] StaticArraysCore v1.4.5
   [10745b16] Statistics v1.11.5
   [82ae8749] StatsAPI v1.8.0
-  [2913bbd2] StatsBase v0.34.13
-  [4c63d2b9] StatsFuns v2.2.1
+  [2913bbd2] StatsBase v0.34.14
+  [4c63d2b9] StatsFuns v2.3.1
   [69024149] StringEncodings v0.3.7
-⌅ [892a3eda] StringManipulation v0.5.0
-⌃ [09ab397b] StructArrays v0.7.3
+  [892a3eda] StringManipulation v0.6.1
+  [09ab397b] StructArrays v0.7.5
   [53d494c1] StructIO v0.3.1
-  [c3572dad] Sundials v6.7.1
-  [2efcf032] SymbolicIndexingInterface v0.3.55
-⌃ [19f23fe9] SymbolicLimits v1.2.1
-⌃ [d1185830] SymbolicUtils v4.46.6
-⌃ [0c5d862f] Symbolics v7.39.2
+⌃ [c3572dad] Sundials v6.12.1
+  [2efcf032] SymbolicIndexingInterface v0.3.59
+  [19f23fe9] SymbolicLimits v1.3.6
+⌃ [d1185830] SymbolicUtils v4.58.3
+⌃ [0c5d862f] Symbolics v7.55.1
   [9ce81f87] TableMetadataTools v0.1.0
   [3783bdb8] TableTraits v1.0.1
   [bd369af6] Tables v1.14.0
   [ed4db957] TaskLocalValues v0.1.3
   [62fd8b95] TensorCore v0.1.1
-  [8ea1fca8] TermInterface v2.0.0
-⌃ [a759f4b9] TimerOutputs v1.2.1
+  [8ea1fca8] TermInterface v2.0.1
+  [a759f4b9] TimerOutputs v1.2.3
   [9f7883ad] Tracker v0.2.39
   [e689c965] Tracy v0.1.6
   [781d530d] TruncatedStacktraces v1.4.0
   [3a884ed6] UnPack v1.0.2
   [1cfade01] UnicodeFun v0.4.1
   [1986cc42] Unitful v1.29.0
-⌅ [013be700] UnsafeAtomics v0.3.2
+⌅ [013be700] UnsafeAtomics v0.3.4
   [41fe7b60] Unzip v0.2.0
-  [d30d5f5c] WeakCacheSets v0.1.0
+  [d30d5f5c] WeakCacheSets v0.1.1
   [44d3d7a6] Weave v0.10.12
-⌃ [ddb6d928] YAML v0.4.16 [loaded: v0.4.17]
-  [e88e6eb3] Zygote v0.7.13
+  [ddb6d928] YAML v0.4.18
+⌃ [e88e6eb3] Zygote v0.7.24
   [700de1a5] ZygoteRules v0.2.8
-  [6e34b625] Bzip2_jll v1.0.9+0
-⌃ [83423d85] Cairo_jll v1.18.7+0
+  [6e34b625] Bzip2_jll v1.0.11
+  [83423d85] Cairo_jll v1.18.8+1
   [ee1fde0b] Dbus_jll v1.16.2+0
-⌅ [7cc45869] Enzyme_jll v0.0.293+0
+  [7cc45869] Enzyme_jll v0.0.320+0
   [2702e6a9] EpollShim_jll v0.0.20230411+1
-  [2e619515] Expat_jll v2.8.4+0
-⌅ [b22a6f82] FFMPEG_jll v8.1.2+0
-  [a3f928ae] Fontconfig_jll v2.17.1+0
-  [d7e528f0] FreeType2_jll v2.14.3+1
-  [559328eb] FriBidi_jll v1.0.17+0
+  [2e619515] Expat_jll v2.11.0+0
+  [b22a6f82] FFMPEG_jll v9.1.0+0
+  [a3f928ae] Fontconfig_jll v2.18.4+0
+  [d7e528f0] FreeType2_jll v2.15.0+0
+  [559328eb] FriBidi_jll v1.0.19+0
   [0656b61e] GLFW_jll v3.5.1+0
-  [d2c73de3] GR_jll v0.73.27+0
+  [d2c73de3] GR_jll v0.73.30+0
 ⌅ [b0724c58] GettextRuntime_jll v0.22.4+0
-  [61579ee1] Ghostscript_jll v9.55.1+0
-  [7746bdde] Glib_jll v2.88.3+0
+  [61579ee1] Ghostscript_jll v10.8.0+0
+  [7746bdde] Glib_jll v2.90.3+0
   [3b182d85] Graphite2_jll v1.3.16+0
-  [2e76f6c2] HarfBuzz_jll v100.14004.0+0
+  [2e76f6c2] HarfBuzz_jll v100.15002.0+0
   [1d5cc7b8] IntelOpenMP_jll v2025.2.0+0
-  [aacddb02] JpegTurbo_jll v3.2.0+1
-  [c1c5ebd0] LAME_jll v3.100.3+0
-  [88015f11] LERC_jll v4.2.0+0
-⌅ [dad2f222] LLVMExtra_jll v0.0.47+0
+  [aacddb02] JpegTurbo_jll v3.2.2
+  [c1c5ebd0] LAME_jll v4.1.0
+  [88015f11] LERC_jll v4.3.1
+  [dad2f222] LLVMExtra_jll v0.0.62+0
   [1d63c593] LLVMOpenMP_jll v23.1.1+0
   [ad6e5548] LibTracyClient_jll v0.13.1+0
 ⌅ [e9f186c6] Libffi_jll v3.4.7+0
-  [7e76a0d4] Libglvnd_jll v1.7.1+1
-  [94ce4f54] Libiconv_jll v1.18.0+0
-⌃ [4b2f31a3] Libmount_jll v2.42.0+0
+  [7e76a0d4] Libglvnd_jll v1.7.2+0
+  [94ce4f54] Libiconv_jll v1.18.2
+  [4b2f31a3] Libmount_jll v2.42.4+0
   [89763e89] Libtiff_jll v4.7.3+0
-  [38a345b3] Libuuid_jll v2.42.0+0
+  [38a345b3] Libuuid_jll v2.42.4+0
   [856f044c] MKL_jll v2025.2.0+0
   [e7412a2a] Ogg_jll v1.3.6+0
-  [656ef2d0] OpenBLAS32_jll v0.3.34+0
   [efe28fd5] OpenSpecFun_jll v0.5.6+0
   [91d4177d] Opus_jll v1.6.1+0
-  [36c8627f] Pango_jll v1.58.2+0
+  [36c8627f] Pango_jll v1.58.3+0
   [30392449] Pixman_jll v0.46.4+0
   [c0090381] Qt6Base_jll v6.10.2+2
   [629bc702] Qt6Declarative_jll v6.10.2+2
@@ -1494,24 +1482,23 @@ Status `~/github-runners/amdci3-1/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/be
   [6de9746b] Qt6Svg_jll v6.10.2+0
   [e99dba38] Qt6Wayland_jll v6.10.2+1
   [f50d1b31] Rmath_jll v0.5.2+0
-  [ca45d3f4] SuiteSparse32_jll v7.12.1+1
-  [fb77eaff] Sundials_jll v7.5.0+0
+  [fb77eaff] Sundials_jll v7.9.0+0
   [a44049a8] Vulkan_Loader_jll v1.3.243+0
   [a2964d1f] Wayland_jll v1.24.0+0
-  [ffd25f8a] XZ_jll v5.8.4+0
+  [ffd25f8a] XZ_jll v5.8.5+0
   [f67eecfb] Xorg_libICE_jll v1.1.2+0
   [c834827a] Xorg_libSM_jll v1.2.6+0
-  [4f6342f7] Xorg_libX11_jll v1.8.13+0
+  [4f6342f7] Xorg_libX11_jll v1.8.14+1
   [0c0b7dd1] Xorg_libXau_jll v1.0.13+0
-  [935fb764] Xorg_libXcursor_jll v1.2.4+0
+  [935fb764] Xorg_libXcursor_jll v1.2.4+1
   [a3789734] Xorg_libXdmcp_jll v1.1.6+0
   [1082639a] Xorg_libXext_jll v1.3.8+0
   [d091e8ba] Xorg_libXfixes_jll v6.0.2+0
-  [a51aa0fd] Xorg_libXi_jll v1.8.4+0
+  [a51aa0fd] Xorg_libXi_jll v1.8.5+0
   [d1454406] Xorg_libXinerama_jll v1.1.7+0
   [ec84b674] Xorg_libXrandr_jll v1.5.6+0
-  [ea2f1a96] Xorg_libXrender_jll v0.9.12+0
-  [a65dc6b1] Xorg_libpciaccess_jll v0.19.0+0
+  [ea2f1a96] Xorg_libXrender_jll v0.9.13+0
+  [a65dc6b1] Xorg_libpciaccess_jll v0.19.1+0
   [c7cfdc94] Xorg_libxcb_jll v1.17.1+0
   [cc61e674] Xorg_libxkbfile_jll v1.2.0+0
   [e920d4aa] Xorg_xcb_util_cursor_jll v0.1.6+0
@@ -1520,26 +1507,27 @@ Status `~/github-runners/amdci3-1/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/be
   [975044d2] Xorg_xcb_util_keysyms_jll v0.4.1+0
   [0d47668e] Xorg_xcb_util_renderutil_jll v0.3.10+0
   [c22f9ab0] Xorg_xcb_util_wm_jll v0.4.2+0
-⌃ [35661453] Xorg_xkbcomp_jll v1.4.7+0
-⌃ [33bec58e] Xorg_xkeyboard_config_jll v2.47.0+2
+  [35661453] Xorg_xkbcomp_jll v1.5.0+0
+  [33bec58e] Xorg_xkeyboard_config_jll v2.48.0+0
   [c5fb5394] Xorg_xtrans_jll v1.6.0+0
-  [3161d3a3] Zstd_jll v1.5.7+1
+  [3161d3a3] Zstd_jll v1.6.0+1
   [35ca27e7] eudev_jll v3.2.14+0
 ⌅ [214eeab7] fzf_jll v0.61.1+0
-⌃ [a4ae2306] libaom_jll v3.14.1+0
+  [a4ae2306] libaom_jll v3.15.3+0
   [0ac62f75] libass_jll v0.17.5+0
   [1183f4f0] libdecor_jll v0.2.2+0
   [8e53e030] libdrm_jll v2.4.134+0
   [2db6ffa8] libevdev_jll v1.13.4+0
-  [f638f0a6] libfdk_aac_jll v2.0.4+0
-  [36db933b] libinput_jll v1.28.1+0
-⌃ [b53b4c65] libpng_jll v1.6.58+0
-  [9a156e7d] libva_jll v2.23.0+0
+  [f638f0a6] libfdk_aac_jll v3.0.0+0
+  [36db933b] libinput_jll v1.30.4+0
+  [b53b4c65] libpng_jll v1.6.59+1
+  [9a156e7d] libva_jll v2.24.1+0
   [f27f6e37] libvorbis_jll v1.3.8+0
+  [3205ef68] mpg123_jll v1.34.0
   [009596ad] mtdev_jll v1.1.7+0
-⌃ [1317d2d5] oneTBB_jll v2022.3.0+0
-⌅ [1270edf5] x264_jll v10164.0.1+0
-  [dfaa095f] x265_jll v4.1.0+0
+  [1317d2d5] oneTBB_jll v2023.1.0+0
+  [1270edf5] x264_jll v10165.0.0+0
+  [dfaa095f] x265_jll v4.2.0+0
   [d8fb68d0] xkbcommon_jll v1.13.0+0
   [0dad84c5] ArgTools v1.1.2
   [56f22d72] Artifacts v1.11.0
