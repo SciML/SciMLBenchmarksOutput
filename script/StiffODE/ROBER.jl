@@ -1,3 +1,4 @@
+
 using OrdinaryDiffEq, DiffEqDevTools, Sundials, ParameterizedFunctions, Plots, ODEInterfaceDiffEq, LSODA
 using OrdinaryDiffEqBDF, OrdinaryDiffEqExponentialRK, OrdinaryDiffEqExtrapolation, OrdinaryDiffEqFIRK, OrdinaryDiffEqPDIRK, OrdinaryDiffEqRosenbrock, OrdinaryDiffEqSDIRK, OrdinaryDiffEqStabilizedRK
 using SciMLLogging
@@ -5,24 +6,24 @@ gr()
 using LinearAlgebra, StaticArrays, RecursiveFactorization, Polyester, OrdinaryDiffEqCore
 
 rober = @ode_def begin
-    dy₁ = -k₁ * y₁ + k₃ * y₂ * y₃
-    dy₂ = k₁ * y₁ - k₂ * y₂^2 - k₃ * y₂ * y₃
-    dy₃ = k₂ * y₂^2
+  dy₁ = -k₁*y₁+k₃*y₂*y₃
+  dy₂ =  k₁*y₁-k₂*y₂^2-k₃*y₂*y₃
+  dy₃ =  k₂*y₂^2
 end k₁ k₂ k₃
 
-prob = ODEProblem{true, SciMLBase.FullSpecialize}(rober, [1.0, 0.0, 0.0], (0.0, 1.0e5), (0.04, 3.0e7, 1.0e4))
-probstatic = ODEProblem{false}(rober, SA[1.0, 0.0, 0.0], (0.0, 1.0e5), (0.04, 3.0e7, 1.0e4))
+prob = ODEProblem{true, SciMLBase.FullSpecialize}(rober,[1.0,0.0,0.0],(0.0,1e5),(0.04,3e7,1e4))
+probstatic = ODEProblem{false}(rober,SA[1.0,0.0,0.0],(0.0,1e5),(0.04,3e7,1e4))
 
-sol = solve(prob, CVODE_BDF(), abstol = 1 / 10^14, reltol = 1 / 10^14)
-sol2 = solve(probstatic, Rodas5P(), abstol = 1 / 10^14, reltol = 1 / 10^14)
-probs = [prob, probstatic]
-test_sol = [sol, sol2];
+sol = solve(prob,CVODE_BDF(),abstol=1/10^14,reltol=1/10^14)
+sol2 = solve(probstatic,Rodas5P(),abstol=1/10^14,reltol=1/10^14)
+probs = [prob,probstatic]
+test_sol = [sol,sol2];
 
 abstols = 1.0 ./ 10.0 .^ (4:11)
 reltols = 1.0 ./ 10.0 .^ (1:8);
 
 
-plot(sol, labels = ["y1", "y2", "y3"])
+plot(sol,labels=["y1","y2","y3"])
 
 
 profile = StiffODE(
@@ -30,10 +31,10 @@ profile = StiffODE(
     outputs = (:endpoint, :dense),
     external = :available,
     include_static = true,
-    reference_ids = (:rodas5p, :fbdf),
+    reference_ids = (:rodas5p, :fbdf, :nordsieckbdf),
     abstols = abstols,
     reltols = reltols,
-    maxiters = Int(1.0e5),
+    maxiters = Int(1e5),
     numruns = 10,
     timeout = 60.0,
 )
@@ -58,8 +59,9 @@ for view in plot_views(report; lanes = (:dense_output,))
 end
 
 
-Base.Text(report_summary_markdown(report; error_floor = 1.0e-13))
+Base.Text(report_summary_markdown(report; error_floor = 1e-13))
 
 
 using SciMLBenchmarks
 SciMLBenchmarks.bench_footer(WEAVE_ARGS[:folder], WEAVE_ARGS[:file])
+
