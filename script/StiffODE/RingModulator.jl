@@ -1,3 +1,4 @@
+
 using OrdinaryDiffEq, DiffEqDevTools, Sundials, Plots, ODEInterfaceDiffEq, LSODA
 using OrdinaryDiffEqBDF, OrdinaryDiffEqExponentialRK, OrdinaryDiffEqExtrapolation, OrdinaryDiffEqFIRK, OrdinaryDiffEqRosenbrock, OrdinaryDiffEqSDIRK, OrdinaryDiffEqStabilizedRK
 using SciMLLogging
@@ -11,14 +12,14 @@ gr()
 
 # Circuit parameters
 const c_rm = 1.6e-8
-const cs_rm = 2.0e-12
-const cp_rm = 1.0e-8
-const r_rm = 25.0e3
+const cs_rm = 2e-12
+const cp_rm = 1e-8
+const r_rm = 25e3
 const rp_rm = 50.0
 const lh_rm = 4.45
-const ls1_rm = 2.0e-3
-const ls2_rm = 5.0e-4
-const ls3_rm = 5.0e-4
+const ls1_rm = 2e-3
+const ls2_rm = 5e-4
+const ls3_rm = 5e-4
 const rg1_rm = 36.3
 const rg2_rm = 17.3
 const rg3_rm = 17.3
@@ -30,69 +31,67 @@ const delta_rm = 17.7493332
 function ringmod!(f, y, p, t)
     pi_val = 3.141592653589793238462643383
 
-    uin1 = 0.5 * sin(2.0e3 * pi_val * t)
-    uin2 = 2.0 * sin(2.0e4 * pi_val * t)
-    ud1 = +y[3] - y[5] - y[7] - uin2
-    ud2 = -y[4] + y[6] - y[7] - uin2
-    ud3 = +y[4] + y[5] + y[7] + uin2
-    ud4 = -y[3] - y[6] + y[7] + uin2
+    uin1 = 0.5 * sin(2e3 * pi_val * t)
+    uin2 = 2.0 * sin(2e4 * pi_val * t)
+    ud1  = +y[3] - y[5] - y[7] - uin2
+    ud2  = -y[4] + y[6] - y[7] - uin2
+    ud3  = +y[4] + y[5] + y[7] + uin2
+    ud4  = -y[3] - y[6] + y[7] + uin2
 
     qud1 = gamma_rm * (exp(delta_rm * ud1) - 1.0)
     qud2 = gamma_rm * (exp(delta_rm * ud2) - 1.0)
     qud3 = gamma_rm * (exp(delta_rm * ud3) - 1.0)
     qud4 = gamma_rm * (exp(delta_rm * ud4) - 1.0)
 
-    f[1] = (y[8] - 0.5 * y[10] + 0.5 * y[11] + y[14] - y[1] / r_rm) / c_rm
-    f[2] = (y[9] - 0.5 * y[12] + 0.5 * y[13] + y[15] - y[2] / r_rm) / c_rm
-    f[3] = (y[10] - qud1 + qud4) / cs_rm
-    f[4] = (-y[11] + qud2 - qud3) / cs_rm
-    f[5] = (y[12] + qud1 - qud3) / cs_rm
-    f[6] = (-y[13] - qud2 + qud4) / cs_rm
-    f[7] = (-y[7] / rp_rm + qud1 + qud2 - qud3 - qud4) / cp_rm
-    f[8] = -y[1] / lh_rm
-    f[9] = -y[2] / lh_rm
-    f[10] = (0.5 * y[1] - y[3] - rg2_rm * y[10]) / ls2_rm
-    f[11] = (-0.5 * y[1] + y[4] - rg3_rm * y[11]) / ls3_rm
-    f[12] = (0.5 * y[2] - y[5] - rg2_rm * y[12]) / ls2_rm
-    f[13] = (-0.5 * y[2] + y[6] - rg3_rm * y[13]) / ls3_rm
-    f[14] = (-y[1] + uin1 - (ri_rm + rg1_rm) * y[14]) / ls1_rm
-    return f[15] = (-y[2] - (rc_rm + rg1_rm) * y[15]) / ls1_rm
+    f[1]  = (y[8] - 0.5*y[10] + 0.5*y[11] + y[14] - y[1]/r_rm) / c_rm
+    f[2]  = (y[9] - 0.5*y[12] + 0.5*y[13] + y[15] - y[2]/r_rm) / c_rm
+    f[3]  = (y[10] - qud1 + qud4) / cs_rm
+    f[4]  = (-y[11] + qud2 - qud3) / cs_rm
+    f[5]  = (y[12] + qud1 - qud3) / cs_rm
+    f[6]  = (-y[13] - qud2 + qud4) / cs_rm
+    f[7]  = (-y[7]/rp_rm + qud1 + qud2 - qud3 - qud4) / cp_rm
+    f[8]  = -y[1] / lh_rm
+    f[9]  = -y[2] / lh_rm
+    f[10] = (0.5*y[1] - y[3] - rg2_rm*y[10]) / ls2_rm
+    f[11] = (-0.5*y[1] + y[4] - rg3_rm*y[11]) / ls3_rm
+    f[12] = (0.5*y[2] - y[5] - rg2_rm*y[12]) / ls2_rm
+    f[13] = (-0.5*y[2] + y[6] - rg3_rm*y[13]) / ls3_rm
+    f[14] = (-y[1] + uin1 - (ri_rm + rg1_rm)*y[14]) / ls1_rm
+    f[15] = (-y[2] - (rc_rm + rg1_rm)*y[15]) / ls1_rm
 end
 
 u0 = zeros(15)
-tspan = (0.0, 1.0e-3)
+tspan = (0.0, 1e-3)
 
 prob = ODEProblem{true, SciMLBase.FullSpecialize}(ringmod!, u0, tspan)
 
 # Generate reference solution using tight tolerances
 # This is a very oscillatory problem (10kHz forcing) requiring many steps
-sol = solve(prob, CVODE_BDF(), abstol = 1 / 10^14, reltol = 1 / 10^14, maxiters = Int(1.0e7))
+sol = solve(prob, CVODE_BDF(), abstol=1/10^14, reltol=1/10^14, maxiters=Int(1e7))
 test_sol = TestSolution(sol)
 
 abstols = 1.0 ./ 10.0 .^ (4:8)
 reltols = 1.0 ./ 10.0 .^ (1:5);
 
 
-plot(
-    sol, layout = (3, 5), size = (1200, 600), title = permutedims(["y$i" for i in 1:15]),
-    legend = false, fmt = :png
-)
+plot(sol, layout=(3,5), size=(1200,600), title=permutedims(["y$i" for i in 1:15]),
+    legend=false, fmt=:png)
 
 
 # Detailed view of first 4 components matching reference plots
-p1 = plot(sol, idxs = [1], title = "y(1)", legend = false)
-p2 = plot(sol, idxs = [2], title = "y(2)", legend = false)
-p3 = plot(sol, idxs = [3], title = "y(3)", legend = false)
-p4 = plot(sol, idxs = [4], title = "y(4)", legend = false)
-plot(p1, p2, p3, p4, layout = (2, 2), size = (800, 600))
+p1 = plot(sol, idxs=[1], title="y(1)", legend=false)
+p2 = plot(sol, idxs=[2], title="y(2)", legend=false)
+p3 = plot(sol, idxs=[3], title="y(3)", legend=false)
+p4 = plot(sol, idxs=[4], title="y(4)", legend=false)
+plot(p1, p2, p3, p4, layout=(2,2), size=(800,600))
 
 
 # Components y(5)-y(8) matching reference plots
-p5 = plot(sol, idxs = [5], title = "y(5)", legend = false)
-p6 = plot(sol, idxs = [6], title = "y(6)", legend = false)
-p7 = plot(sol, idxs = [7], title = "y(7)", legend = false)
-p8 = plot(sol, idxs = [8], title = "y(8)", legend = false)
-plot(p5, p6, p7, p8, layout = (2, 2), size = (800, 600))
+p5 = plot(sol, idxs=[5], title="y(5)", legend=false)
+p6 = plot(sol, idxs=[6], title="y(6)", legend=false)
+p7 = plot(sol, idxs=[7], title="y(7)", legend=false)
+p8 = plot(sol, idxs=[8], title="y(8)", legend=false)
+plot(p5, p6, p7, p8, layout=(2,2), size=(800,600))
 
 
 profile = StiffODE(
@@ -100,10 +99,10 @@ profile = StiffODE(
     outputs = (:endpoint, :dense),
     external = :available,
     include_static = false,
-    reference_ids = (:rodas5p, :fbdf),
+    reference_ids = (:rodas5p, :fbdf, :nordsieckbdf),
     abstols = abstols,
     reltols = reltols,
-    maxiters = Int(1.0e6),
+    maxiters = Int(1e6),
     numruns = 10,
     timeout = 60.0,
     exclude = [:rock2],
@@ -128,8 +127,9 @@ for view in plot_views(report; lanes = (:dense_output,))
 end
 
 
-Base.Text(report_summary_markdown(report; error_floor = 1.0e-13))
+Base.Text(report_summary_markdown(report; error_floor = 1e-13))
 
 
 using SciMLBenchmarks
 SciMLBenchmarks.bench_footer(WEAVE_ARGS[:folder], WEAVE_ARGS[:file])
+
