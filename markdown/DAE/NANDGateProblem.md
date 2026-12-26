@@ -347,6 +347,7 @@ profile = DAE(
     coverage = :comprehensive,
     outputs = (:endpoint, :dense),
     external = :available,
+    reference_ids = (:rodas5p, :fbdf, :nordsieckbdf, :dfbdf, :dnordsieckbdf, :ida),
     abstols = abstols,
     reltols = reltols,
     numruns = 10,
@@ -1886,7 +1887,7 @@ DASKR--  AT CURRENT T (=R1)  500 STEPS
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASK BenchmarkReport("NANDGate", lanes=[:endpoint, :dense_output], failure
-s=35, skipped=6, fingerprint=29dd9d5763c4...)
+s=35, skipped=6, fingerprint=fa4729f94f0d...)
   :endpoint -> 28 series (default :final)
   :dense_output -> 23 series (default :L2)
 ```
@@ -1949,62 +1950,62 @@ Base.Text(report_summary_markdown(report; error_floor = 1e-13))
 
 | Algorithm | Usable points | Best error | Min time (s) | Tags |
 |:--|:--|--:|--:|:--|
-| radau | 8/8 | 1.85e-08 | 0.002 | order_13, adaptive, firk, odeinterface, stiff, reference, external, mass_matrix |
-| FBDF | 8/8 | 4.33e-10 | 0.00135 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, recommended, reference, mass_matrix |
-| RadauIIA5 | 8/8 | 1.47e-09 | 0.00231 | order_5, adaptive, implicit, ordinarydiffeq, firk, stiff, recommended, mass_matrix |
+| radau | 8/8 | 1.85e-08 | 0.00193 | order_13, adaptive, firk, odeinterface, stiff, reference, external, mass_matrix |
+| FBDF | 8/8 | 4.33e-10 | 0.00134 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, recommended, reference, mass_matrix |
+| RadauIIA5 | 8/8 | 1.47e-09 | 0.00227 | order_5, adaptive, implicit, ordinarydiffeq, firk, stiff, recommended, mass_matrix |
 | Rodas5P | 8/8 | 1.16e-11 | 0.00132 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, recommended, reference, mass_matrix |
-| Rosenbrock23 | 8/8 | 1.64e-11 | 0.00119 | order_2, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, reference, mass_matrix |
-| TRBDF2 | 8/8 | 4.92e-10 | 0.0032 | order_2, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, reference, mass_matrix |
-| rodas | 8/8 | 1.68e-11 | 0.00101 | order_4, adaptive, rosenbrock, odeinterface, stiff, external, mass_matrix |
-| KenCarp4 | 8/8 | 2.55e-09 | 0.0031 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
-| QNDF | 8/8 | 1.44e-09 | 0.00117 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, mass_matrix |
-| Rodas4P | 8/8 | 7.97e-12 | 0.0012 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
-| seulex | 8/8 | 7.74e-10 | 0.00116 | order_12, adaptive, extrapolation, odeinterface, stiff, external, mass_matrix |
-| KenCarp3 | 8/8 | 4.13e-09 | 0.00251 | order_3, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
-| KenCarp47 | 8/8 | 2.62e-08 | 0.00274 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
-| Kvaerno4 | 8/8 | 2.25e-10 | 0.00634 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, mass_matrix |
-| Kvaerno5 | 8/8 | 4.3e-09 | 0.00457 | order_5, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, mass_matrix |
-| NordsieckBDF | 8/8 | 1.37e-09 | 0.000975 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, mass_matrix |
-| RadauIIA3 | 7/8 | 5.45e-08 | 0.00273 | order_3, adaptive, implicit, ordinarydiffeq, firk, stiff, mass_matrix |
-| RadauIIA9 | 8/8 | 2.79e-10 | 0.0035 | order_9, adaptive, implicit, ordinarydiffeq, firk, stiff, mass_matrix |
-| Rodas4 | 8/8 | 3.47e-12 | 0.00111 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
-| Rodas5 | 8/8 | 3.48e-08 | 0.00124 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
-| SDIRK2 | 5/8 | 1.47e-07 | 0.00854 | order_2, adaptive, implicit, ordinarydiffeq, sdirk, stiff, mass_matrix |
-| DFBDF | 8/8 | 3.42e-10 | 0.00106 | order_1, adaptive, dae, implicit, ordinarydiffeq, bdf, multistep, recommended, reference, dae_residual |
+| Rosenbrock23 | 8/8 | 1.64e-11 | 0.0012 | order_2, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, reference, mass_matrix |
+| TRBDF2 | 8/8 | 4.92e-10 | 0.00306 | order_2, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, reference, mass_matrix |
+| rodas | 8/8 | 1.68e-11 | 0.000987 | order_4, adaptive, rosenbrock, odeinterface, stiff, external, mass_matrix |
+| KenCarp4 | 8/8 | 2.55e-09 | 0.00303 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
+| QNDF | 8/8 | 1.44e-09 | 0.00118 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, mass_matrix |
+| Rodas4P | 8/8 | 7.97e-12 | 0.00121 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
+| seulex | 8/8 | 7.74e-10 | 0.00111 | order_12, adaptive, extrapolation, odeinterface, stiff, external, mass_matrix |
+| KenCarp3 | 8/8 | 4.13e-09 | 0.00239 | order_3, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
+| KenCarp47 | 8/8 | 2.62e-08 | 0.00268 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
+| Kvaerno4 | 8/8 | 2.25e-10 | 0.00615 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, mass_matrix |
+| Kvaerno5 | 8/8 | 4.3e-09 | 0.00449 | order_5, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, mass_matrix |
+| NordsieckBDF | 8/8 | 1.37e-09 | 0.00096 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, reference, mass_matrix |
+| RadauIIA3 | 7/8 | 5.45e-08 | 0.00276 | order_3, adaptive, implicit, ordinarydiffeq, firk, stiff, mass_matrix |
+| RadauIIA9 | 8/8 | 2.79e-10 | 0.00349 | order_9, adaptive, implicit, ordinarydiffeq, firk, stiff, mass_matrix |
+| Rodas4 | 8/8 | 3.47e-12 | 0.00108 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
+| Rodas5 | 8/8 | 3.48e-08 | 0.00121 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
+| SDIRK2 | 5/8 | 1.47e-07 | 0.0086 | order_2, adaptive, implicit, ordinarydiffeq, sdirk, stiff, mass_matrix |
+| DFBDF | 8/8 | 3.42e-10 | 0.00104 | order_1, adaptive, dae, implicit, ordinarydiffeq, bdf, multistep, recommended, reference, dae_residual |
 | DABDF2 | 0/8 | — | — | order_2, adaptive, dae, implicit, ordinarydiffeq, bdf, multistep, dae_residual |
-| DImplicitEuler | 5/8 | 8.57e-06 | 0.00136 | order_1, adaptive, dae, implicit, ordinarydiffeq, bdf, multistep, dae_residual |
-| DNordsieckBDF | 8/8 | 3.79e-10 | 0.00088 | order_1, adaptive, dae, implicit, ordinarydiffeq, bdf, multistep, dae_residual |
-| IDA | 3/8 | 7.31e-06 | 0.000994 | order_5, adaptive, bdf, sundials, dae, reference, external, dae_residual |
-| DASKR | 8/8 | 3.66e-10 | 0.0025 | adaptive, bdf, daskr, dae, external, dae_residual |
-| DASSL | 8/8 | 9.95e-10 | 0.00189 | adaptive, bdf, dassl, dae, external, dae_residual |
+| DImplicitEuler | 5/8 | 8.57e-06 | 0.00135 | order_1, adaptive, dae, implicit, ordinarydiffeq, bdf, multistep, dae_residual |
+| DNordsieckBDF | 8/8 | 3.79e-10 | 0.000869 | order_1, adaptive, dae, implicit, ordinarydiffeq, bdf, multistep, reference, dae_residual |
+| IDA | 3/8 | 7.31e-06 | 0.001 | order_5, adaptive, bdf, sundials, dae, reference, external, dae_residual |
+| DASKR | 8/8 | 3.66e-10 | 0.00244 | adaptive, bdf, daskr, dae, external, dae_residual |
+| DASSL | 8/8 | 9.95e-10 | 0.00192 | adaptive, bdf, dassl, dae, external, dae_residual |
 
 ## Lane: `:dense_output` (`:L2`)
 
 | Algorithm | Usable points | Best error | Min time (s) | Tags |
 |:--|:--|--:|--:|:--|
-| radau | 8/8 | 0.00514 | 0.00201 | order_13, adaptive, firk, odeinterface, stiff, reference, external, mass_matrix |
+| radau | 8/8 | 0.00514 | 0.00193 | order_13, adaptive, firk, odeinterface, stiff, reference, external, mass_matrix |
 | FBDF | 8/8 | 2.49e-08 | 0.00142 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, recommended, reference, mass_matrix |
-| RadauIIA5 | 8/8 | 1.33e-07 | 0.00229 | order_5, adaptive, implicit, ordinarydiffeq, firk, stiff, recommended, mass_matrix |
-| Rodas5P | 8/8 | 5.15e-09 | 0.00138 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, recommended, reference, mass_matrix |
-| Rosenbrock23 | 8/8 | 1.09e-07 | 0.00122 | order_2, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, reference, mass_matrix |
-| TRBDF2 | 8/8 | 5.04e-05 | 0.00327 | order_2, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, reference, mass_matrix |
+| RadauIIA5 | 8/8 | 1.33e-07 | 0.00226 | order_5, adaptive, implicit, ordinarydiffeq, firk, stiff, recommended, mass_matrix |
+| Rodas5P | 8/8 | 5.15e-09 | 0.00136 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, recommended, reference, mass_matrix |
+| Rosenbrock23 | 8/8 | 1.09e-07 | 0.00121 | order_2, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, reference, mass_matrix |
+| TRBDF2 | 8/8 | 5.04e-05 | 0.00314 | order_2, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, reference, mass_matrix |
 | KenCarp4 | 8/8 | 0.000199 | 0.0031 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
-| QNDF | 8/8 | 7.86e-08 | 0.00123 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, mass_matrix |
-| Rodas4P | 8/8 | 2.21e-09 | 0.00123 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
-| KenCarp3 | 8/8 | 7e-05 | 0.00247 | order_3, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
-| KenCarp47 | 8/8 | 0.000471 | 0.00276 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
-| Kvaerno4 | 8/8 | 0.000111 | 0.00641 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, mass_matrix |
-| Kvaerno5 | 8/8 | 0.000276 | 0.00459 | order_5, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, mass_matrix |
-| NordsieckBDF | 8/8 | 5.08e-08 | 0.000972 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, mass_matrix |
-| RadauIIA3 | 7/8 | 0.000147 | 0.00275 | order_3, adaptive, implicit, ordinarydiffeq, firk, stiff, mass_matrix |
-| RadauIIA9 | 8/8 | 3.07e-07 | 0.00354 | order_9, adaptive, implicit, ordinarydiffeq, firk, stiff, mass_matrix |
-| Rodas4 | 8/8 | 7.05e-10 | 0.00114 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
-| Rodas5 | 8/8 | 3.96e-08 | 0.00129 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
-| SDIRK2 | 5/8 | 0.000593 | 0.00863 | order_2, adaptive, implicit, ordinarydiffeq, sdirk, stiff, mass_matrix |
-| DFBDF | 8/8 | 1.26e-05 | 0.00125 | order_1, adaptive, dae, implicit, ordinarydiffeq, bdf, multistep, recommended, reference, dae_residual |
+| QNDF | 8/8 | 7.86e-08 | 0.00121 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, mass_matrix |
+| Rodas4P | 8/8 | 2.21e-09 | 0.00124 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
+| KenCarp3 | 8/8 | 7e-05 | 0.00245 | order_3, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
+| KenCarp47 | 8/8 | 0.000471 | 0.0027 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
+| Kvaerno4 | 8/8 | 0.000111 | 0.00624 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, mass_matrix |
+| Kvaerno5 | 8/8 | 0.000276 | 0.00453 | order_5, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, mass_matrix |
+| NordsieckBDF | 8/8 | 5.08e-08 | 0.000978 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, reference, mass_matrix |
+| RadauIIA3 | 7/8 | 0.000147 | 0.00279 | order_3, adaptive, implicit, ordinarydiffeq, firk, stiff, mass_matrix |
+| RadauIIA9 | 8/8 | 3.07e-07 | 0.00352 | order_9, adaptive, implicit, ordinarydiffeq, firk, stiff, mass_matrix |
+| Rodas4 | 8/8 | 7.05e-10 | 0.0011 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
+| Rodas5 | 8/8 | 3.96e-08 | 0.00125 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
+| SDIRK2 | 5/8 | 0.000593 | 0.00867 | order_2, adaptive, implicit, ordinarydiffeq, sdirk, stiff, mass_matrix |
+| DFBDF | 8/8 | 1.26e-05 | 0.00115 | order_1, adaptive, dae, implicit, ordinarydiffeq, bdf, multistep, recommended, reference, dae_residual |
 | DABDF2 | 0/8 | — | — | order_2, adaptive, dae, implicit, ordinarydiffeq, bdf, multistep, dae_residual |
-| DImplicitEuler | 5/8 | 0.000385 | 0.0014 | order_1, adaptive, dae, implicit, ordinarydiffeq, bdf, multistep, dae_residual |
-| DNordsieckBDF | 8/8 | 1.26e-05 | 0.000945 | order_1, adaptive, dae, implicit, ordinarydiffeq, bdf, multistep, dae_residual |
+| DImplicitEuler | 5/8 | 0.000385 | 0.00138 | order_1, adaptive, dae, implicit, ordinarydiffeq, bdf, multistep, dae_residual |
+| DNordsieckBDF | 8/8 | 1.26e-05 | 0.000952 | order_1, adaptive, dae, implicit, ordinarydiffeq, bdf, multistep, reference, dae_residual |
 
 ## Failures and Timeouts
 
@@ -2122,9 +2123,9 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [e993076c] DASSL v3.2.1
 ⌃ [f3b72e0c] DiffEqDevTools v3.13.0
 ⌃ [961ee093] ModelingToolkit v11.49.0
-  [09606e27] ODEInterfaceDiffEq v5.5.1
+⌃ [09606e27] ODEInterfaceDiffEq v5.5.1
 ⌃ [1dea7af3] OrdinaryDiffEq v7.8.3
-⌃ [6ad6398a] OrdinaryDiffEqBDF v2.6.2
+⌃ [6ad6398a] OrdinaryDiffEqBDF v2.7.1
   [5960d6e9] OrdinaryDiffEqFIRK v2.10.1
 ⌃ [43230ef6] OrdinaryDiffEqRosenbrock v2.9.3
 ⌃ [2d112036] OrdinaryDiffEqSDIRK v2.11.1
@@ -2133,7 +2134,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [731186ca] RecursiveArrayTools v4.7.0
   [31c91b34] SciMLBenchmarks v0.2.3
   [a6db7da4] SciMLLogging v2.1.1
-  [90137ffa] StaticArrays v1.9.26
+⌃ [90137ffa] StaticArrays v1.9.26
   [10745b16] Statistics v1.11.5
 ⌃ [c3572dad] Sundials v6.12.0
 ⌃ [2efcf032] SymbolicIndexingInterface v0.3.58
@@ -2158,7 +2159,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [aae01518] BandedMatrices v1.15.0
   [e2ed5e7c] Bijections v0.2.2
   [b2a6c25c] BinaryHeaps v1.1.0
-  [caf10ac8] BipartiteGraphs v0.1.16
+⌃ [caf10ac8] BipartiteGraphs v0.1.16
   [62783981] BitTwiddlingConvenienceFunctions v0.1.6
   [8e7c35d0] BlockArrays v1.11.0
 ⌃ [70df07ce] BracketingNonlinearSolve v1.15.1
@@ -2189,7 +2190,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [e2d170a0] DataValueInterfaces v1.0.0
   [8bb1440f] DelimitedFiles v1.9.1
   [2b5f629d] DiffEqBase v7.23.3
-  [459566f4] DiffEqCallbacks v4.20.1
+⌃ [459566f4] DiffEqCallbacks v4.20.1
 ⌃ [f3b72e0c] DiffEqDevTools v3.13.0
   [77a26b50] DiffEqNoiseProcess v5.36.7
   [163ba53b] DiffResults v1.1.0
@@ -2274,11 +2275,11 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [9a2c21bd] NonlinearSolveQuasiNewton v1.17.2
   [26075421] NonlinearSolveSpectralMethods v1.9.1
   [54ca160b] ODEInterface v0.5.2
-  [09606e27] ODEInterfaceDiffEq v5.5.1
+⌃ [09606e27] ODEInterfaceDiffEq v5.5.1
   [6fe1bfb0] OffsetArrays v1.18.0
   [bac558e1] OrderedCollections v2.0.3
 ⌃ [1dea7af3] OrdinaryDiffEq v7.8.3
-⌃ [6ad6398a] OrdinaryDiffEqBDF v2.6.2
+⌃ [6ad6398a] OrdinaryDiffEqBDF v2.7.1
 ⌃ [bbf590c4] OrdinaryDiffEqCore v4.23.1
 ⌃ [50262376] OrdinaryDiffEqDefault v2.6.3
 ⌃ [4302a76b] OrdinaryDiffEqDifferentiation v3.16.2
@@ -2350,7 +2351,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [64909d44] StateSelection v1.11.1
   [aedffcd0] Static v1.4.7
   [0d7ed370] StaticArrayInterface v1.10.0
-  [90137ffa] StaticArrays v1.9.26
+⌃ [90137ffa] StaticArrays v1.9.26
   [1e83bf80] StaticArraysCore v1.4.5
   [10745b16] Statistics v1.11.5
   [82ae8749] StatsAPI v1.8.0
@@ -2537,14 +2538,14 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [8dfed614] Test v1.11.0
   [cf7118a7] UUIDs v1.11.0
   [4ec0a83e] Unicode v1.11.0
-  [e66e0078] CompilerSupportLibraries_jll v1.3.0+1
+  [e66e0078] CompilerSupportLibraries_jll v1.3.1+2
   [deac9b47] LibCURL_jll v8.15.0+0
   [e37daf67] LibGit2_jll v1.9.0+0
   [29816b5a] LibSSH2_jll v1.11.3+1
   [14a3606d] MozillaCACerts_jll v2025.11.4
   [4536629a] OpenBLAS_jll v0.3.29+0
   [05823500] OpenLibm_jll v0.8.7+0
-  [458c3c95] OpenSSL_jll v3.5.4+0
+  [458c3c95] OpenSSL_jll v3.5.6+0
   [efcefdf7] PCRE2_jll v10.44.0+1
   [bea87d4a] SuiteSparse_jll v7.8.3+2
   [83775a58] Zlib_jll v1.3.1+2
