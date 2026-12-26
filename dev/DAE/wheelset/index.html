@@ -590,9 +590,9 @@ u0: 18-element Vector{Float64}:
   0.1490635714733819
   0.0</code></pre><h2 id="Reference-Solution"><a class="docs-heading-anchor" href="#Reference-Solution">Reference Solution</a><a id="Reference-Solution-1"></a><a class="docs-heading-anchor-permalink" href="#Reference-Solution" title="Permalink"></a></h2><p>We compute a high-accuracy reference solution using Rodas5P on the mass-matrix ODE form.</p><pre><code class="language-julia hljs">ref_sol = solve(prob_mm, Rodas5P(), reltol = 1e-10, abstol = 1e-10,
                 maxiters = 10_000_000);
-println(&quot;Reference (MM): retcode = $(ref_sol.retcode), npoints = $(length(ref_sol.t))&quot;)</code></pre><pre><code class="nohighlight hljs">Reference (MM): retcode = Success, npoints = 87417</code></pre><pre><code class="language-julia hljs">ref_sol_mtk = solve(prob_mtk, Rodas5P(), reltol = 1e-10, abstol = 1e-10,
+println(&quot;Reference (MM): retcode = $(ref_sol.retcode), npoints = $(length(ref_sol.t))&quot;)</code></pre><pre><code class="nohighlight hljs">Reference (MM): retcode = Success, npoints = 87162</code></pre><pre><code class="language-julia hljs">ref_sol_mtk = solve(prob_mtk, Rodas5P(), reltol = 1e-10, abstol = 1e-10,
                     maxiters = 10_000_000);
-println(&quot;Reference (MTK): retcode = $(ref_sol_mtk.retcode), npoints = $(length(ref_sol_mtk.t))&quot;)</code></pre><pre><code class="nohighlight hljs">Reference (MTK): retcode = Success, npoints = 531898</code></pre><h3 id="Verification-against-IVP-Test-Set-Reference"><a class="docs-heading-anchor" href="#Verification-against-IVP-Test-Set-Reference">Verification against IVP Test Set Reference</a><a id="Verification-against-IVP-Test-Set-Reference-1"></a><a class="docs-heading-anchor-permalink" href="#Verification-against-IVP-Test-Set-Reference" title="Permalink"></a></h3><p>The IVP Test Set provides reference values at t = 10, computed by DASSL with <code>rtol = atol = 1e-9</code> for (p, v, q) and <code>1e-10</code> for λ. In the latest run our reference matches all 17 of them to relative errors between about <code>3e-9</code> (ξ<em>L, ξ</em>R) and <code>5e-6</code> (y).</p><pre><code class="language-julia hljs">u_ref = zeros(17)
+println(&quot;Reference (MTK): retcode = $(ref_sol_mtk.retcode), npoints = $(length(ref_sol_mtk.t))&quot;)</code></pre><pre><code class="nohighlight hljs">Reference (MTK): retcode = Success, npoints = 532334</code></pre><h3 id="Verification-against-IVP-Test-Set-Reference"><a class="docs-heading-anchor" href="#Verification-against-IVP-Test-Set-Reference">Verification against IVP Test Set Reference</a><a id="Verification-against-IVP-Test-Set-Reference-1"></a><a class="docs-heading-anchor-permalink" href="#Verification-against-IVP-Test-Set-Reference" title="Permalink"></a></h3><p>The IVP Test Set provides reference values at t = 10, computed by DASSL with <code>rtol = atol = 1e-9</code> for (p, v, q) and <code>1e-10</code> for λ. In the latest run our reference matches all 17 of them to relative errors between about <code>3e-9</code> (ξ<em>L, ξ</em>R) and <code>5e-6</code> (y).</p><pre><code class="language-julia hljs">u_ref = zeros(17)
 u_ref[1]  =  0.86355386965811e-2
 u_ref[2]  =  0.13038281022727e-4
 u_ref[3]  = -0.93635784016818e-4
@@ -629,23 +629,23 @@ end</code></pre><pre><code class="nohighlight hljs">=== Verification at t = 10.0
 Variable  | IVP Test Set Ref       | Our Solution          | Rel Error
 ---------------------------------------------------------------------------
 ---
-x         |      0.0086355386965811 |         0.008635538218 | 5.54e-8 ✓
-y         |      1.3038281022727e-5 |         1.303834103e-5 | 4.6e-6 ✓
-z         |     -9.3635784016818e-5 |        -9.363580677e-5 | 2.43e-7 ✓
-θ         |      -0.013642299804033 |         -0.01364229606 | 2.75e-7 ✓
-φ         |      0.0015292895005422 |         0.001529289416 | 5.55e-8 ✓
-ẋ         |      -0.076985374142666 |         -0.07698524518 | 1.68e-6 ✓
-ẏ         |    -0.00025151106429207 |       -0.0002515106492 | 1.65e-6 ✓
-ż         |      0.0020541188079539 |         0.002054114965 | 1.87e-6 ✓
-θ̇         |       -0.23904837703692 |          -0.2390483978 | 8.7e-8 ✓
-φ̇         |      -0.013633468454173 |         -0.01363344561 | 1.68e-6 ✓
-β̇         |       -0.24421377661131 |          -0.2442137074 | 2.83e-7 ✓
-ψ_L       |    -0.00033666751972196 |       -0.0003366674284 | 2.71e-7 ✓
-ξ_L       |       -0.15949425684022 |          -0.1594942563 | 3.13e-9 ✓
-ψ_R       |     0.00037839614386969 |        0.0003783960388 | 2.78e-7 ✓
-ξ_R       |        0.14173214964613 |           0.1417321501 | 3.42e-9 ✓
-λ₁/C      |      -0.010124044903201 |         -0.01012404502 | 1.13e-8 ✓
-λ₂/C      |     -0.0056285630573753 |        -0.005628562965 | 1.64e-8 ✓</code></pre><h2 id="Solution-Plots"><a class="docs-heading-anchor" href="#Solution-Plots">Solution Plots</a><a id="Solution-Plots-1"></a><a class="docs-heading-anchor-permalink" href="#Solution-Plots" title="Permalink"></a></h2><p>The hunting motion — lateral oscillation of the wheelset on the track.</p><pre><code class="language-julia hljs">if ref_sol.retcode == ReturnCode.Success
+x         |      0.0086355386965811 |         0.008635538195 | 5.81e-8 ✓
+y         |      1.3038281022727e-5 |         1.303834095e-5 | 4.6e-6 ✓
+z         |     -9.3635784016818e-5 |        -9.363580919e-5 | 2.69e-7 ✓
+θ         |      -0.013642299804033 |          -0.0136422961 | 2.71e-7 ✓
+φ         |      0.0015292895005422 |         0.001529289412 | 5.82e-8 ✓
+ẋ         |      -0.076985374142666 |          -0.0769852467 | 1.66e-6 ✓
+ẏ         |    -0.00025151106429207 |       -0.0002515106532 | 1.63e-6 ✓
+ż         |      0.0020541188079539 |         0.002054115058 | 1.83e-6 ✓
+θ̇         |       -0.23904837703692 |          -0.2390483951 | 7.54e-8 ✓
+φ̇         |      -0.013633468454173 |         -0.01363344588 | 1.66e-6 ✓
+β̇         |       -0.24421377661131 |          -0.2442137081 | 2.8e-7 ✓
+ψ_L       |    -0.00033666751972196 |       -0.0003366674295 | 2.68e-7 ✓
+ξ_L       |       -0.15949425684022 |          -0.1594942563 | 3.28e-9 ✓
+ψ_R       |     0.00037839614386969 |          0.00037839604 | 2.74e-7 ✓
+ξ_R       |        0.14173214964613 |           0.1417321502 | 3.59e-9 ✓
+λ₁/C      |      -0.010124044903201 |         -0.01012404495 | 4.61e-9 ✓
+λ₂/C      |     -0.0056285630573753 |        -0.005628562956 | 1.81e-8 ✓</code></pre><h2 id="Solution-Plots"><a class="docs-heading-anchor" href="#Solution-Plots">Solution Plots</a><a id="Solution-Plots-1"></a><a class="docs-heading-anchor-permalink" href="#Solution-Plots" title="Permalink"></a></h2><p>The hunting motion — lateral oscillation of the wheelset on the track.</p><pre><code class="language-julia hljs">if ref_sol.retcode == ReturnCode.Success
     l = @layout [a b c; d e f]
     p1 = plot(ref_sol, idxs = [1], title = &quot;X (lateral)&quot;, xlabel = &quot;t [s]&quot;,
          ylabel = &quot;displacement [m]&quot;, lw = 1, legend = false, color = :black)
@@ -746,11 +746,11 @@ Build Info:
   Official https://julialang.org release
 Platform Info:
   OS: Linux (x86_64-linux-gnu)
-  CPU: 10 × AMD Ryzen 5 9600X 6-Core Processor
+  CPU: 28 × AMD Ryzen 9 5950X 16-Core Processor
   WORD_SIZE: 64
-  LLVM: libLLVM-18.1.7 (ORCJIT, znver5)
+  LLVM: libLLVM-18.1.7 (ORCJIT, znver3)
   GC: Built with stock GC
-Threads: 10 default, 1 interactive, 10 GC (on 10 virtual cores)
+Threads: 28 default, 1 interactive, 28 GC (on 28 virtual cores)
 Environment:
   JULIA_NUM_THREADS = auto
 </code></pre><p>Package Information:</p><pre><code class="nohighlight hljs">Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/DAE/Project.toml`
@@ -758,9 +758,9 @@ Environment:
   [e993076c] DASSL v3.2.1
 ⌃ [f3b72e0c] DiffEqDevTools v3.13.0
 ⌃ [961ee093] ModelingToolkit v11.49.0
-  [09606e27] ODEInterfaceDiffEq v5.5.1
+⌃ [09606e27] ODEInterfaceDiffEq v5.5.1
 ⌃ [1dea7af3] OrdinaryDiffEq v7.8.3
-⌃ [6ad6398a] OrdinaryDiffEqBDF v2.6.2
+⌃ [6ad6398a] OrdinaryDiffEqBDF v2.7.1
   [5960d6e9] OrdinaryDiffEqFIRK v2.10.1
 ⌃ [43230ef6] OrdinaryDiffEqRosenbrock v2.9.3
 ⌃ [2d112036] OrdinaryDiffEqSDIRK v2.11.1
@@ -769,7 +769,7 @@ Environment:
 ⌃ [731186ca] RecursiveArrayTools v4.7.0
   [31c91b34] SciMLBenchmarks v0.2.3
   [a6db7da4] SciMLLogging v2.1.1
-  [90137ffa] StaticArrays v1.9.26
+⌃ [90137ffa] StaticArrays v1.9.26
   [10745b16] Statistics v1.11.5
 ⌃ [c3572dad] Sundials v6.12.0
 ⌃ [2efcf032] SymbolicIndexingInterface v0.3.58
@@ -788,7 +788,7 @@ Info Packages marked with ⌃ have new versions available and may be upgradable.
   [aae01518] BandedMatrices v1.15.0
   [e2ed5e7c] Bijections v0.2.2
   [b2a6c25c] BinaryHeaps v1.1.0
-  [caf10ac8] BipartiteGraphs v0.1.16
+⌃ [caf10ac8] BipartiteGraphs v0.1.16
   [62783981] BitTwiddlingConvenienceFunctions v0.1.6
   [8e7c35d0] BlockArrays v1.11.0
 ⌃ [70df07ce] BracketingNonlinearSolve v1.15.1
@@ -819,7 +819,7 @@ Info Packages marked with ⌃ have new versions available and may be upgradable.
   [e2d170a0] DataValueInterfaces v1.0.0
   [8bb1440f] DelimitedFiles v1.9.1
   [2b5f629d] DiffEqBase v7.23.3
-  [459566f4] DiffEqCallbacks v4.20.1
+⌃ [459566f4] DiffEqCallbacks v4.20.1
 ⌃ [f3b72e0c] DiffEqDevTools v3.13.0
   [77a26b50] DiffEqNoiseProcess v5.36.7
   [163ba53b] DiffResults v1.1.0
@@ -904,11 +904,11 @@ Info Packages marked with ⌃ have new versions available and may be upgradable.
   [9a2c21bd] NonlinearSolveQuasiNewton v1.17.2
   [26075421] NonlinearSolveSpectralMethods v1.9.1
   [54ca160b] ODEInterface v0.5.2
-  [09606e27] ODEInterfaceDiffEq v5.5.1
+⌃ [09606e27] ODEInterfaceDiffEq v5.5.1
   [6fe1bfb0] OffsetArrays v1.18.0
   [bac558e1] OrderedCollections v2.0.3
 ⌃ [1dea7af3] OrdinaryDiffEq v7.8.3
-⌃ [6ad6398a] OrdinaryDiffEqBDF v2.6.2
+⌃ [6ad6398a] OrdinaryDiffEqBDF v2.7.1
 ⌃ [bbf590c4] OrdinaryDiffEqCore v4.23.1
 ⌃ [50262376] OrdinaryDiffEqDefault v2.6.3
 ⌃ [4302a76b] OrdinaryDiffEqDifferentiation v3.16.2
@@ -980,7 +980,7 @@ Info Packages marked with ⌃ have new versions available and may be upgradable.
   [64909d44] StateSelection v1.11.1
   [aedffcd0] Static v1.4.7
   [0d7ed370] StaticArrayInterface v1.10.0
-  [90137ffa] StaticArrays v1.9.26
+⌃ [90137ffa] StaticArrays v1.9.26
   [1e83bf80] StaticArraysCore v1.4.5
   [10745b16] Statistics v1.11.5
   [82ae8749] StatsAPI v1.8.0
@@ -1167,18 +1167,18 @@ Info Packages marked with ⌃ have new versions available and may be upgradable.
   [8dfed614] Test v1.11.0
   [cf7118a7] UUIDs v1.11.0
   [4ec0a83e] Unicode v1.11.0
-  [e66e0078] CompilerSupportLibraries_jll v1.3.0+1
+  [e66e0078] CompilerSupportLibraries_jll v1.3.1+2
   [deac9b47] LibCURL_jll v8.15.0+0
   [e37daf67] LibGit2_jll v1.9.0+0
   [29816b5a] LibSSH2_jll v1.11.3+1
   [14a3606d] MozillaCACerts_jll v2025.11.4
   [4536629a] OpenBLAS_jll v0.3.29+0
   [05823500] OpenLibm_jll v0.8.7+0
-  [458c3c95] OpenSSL_jll v3.5.4+0
+  [458c3c95] OpenSSL_jll v3.5.6+0
   [efcefdf7] PCRE2_jll v10.44.0+1
   [bea87d4a] SuiteSparse_jll v7.8.3+2
   [83775a58] Zlib_jll v1.3.1+2
   [8e850b90] libblastrampoline_jll v5.15.0+0
   [8e850ede] nghttp2_jll v1.64.0+1
   [3f19e933] p7zip_jll v17.7.0+0
-Info Packages marked with ⌃ and ⌅ have new versions available. Those with ⌃ may be upgradable, but those with ⌅ are restricted by compatibility constraints from upgrading. To see why use `status --outdated -m`</code></pre></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../water_tube/">« Water Tube System DAE Work-Precision Diagrams</a><a class="docs-footer-nextpage" href="../../NonStiffBVP/linear_wpd/">Linear BVP Benchmarks »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Saturday 26 December 2026 20:44">Saturday 26 December 2026</span>. Using Julia version 1.13.5.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
+Info Packages marked with ⌃ and ⌅ have new versions available. Those with ⌃ may be upgradable, but those with ⌅ are restricted by compatibility constraints from upgrading. To see why use `status --outdated -m`</code></pre></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../water_tube/">« Water Tube System DAE Work-Precision Diagrams</a><a class="docs-footer-nextpage" href="../../NonStiffBVP/linear_wpd/">Linear BVP Benchmarks »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Saturday 26 December 2026 21:21">Saturday 26 December 2026</span>. Using Julia version 1.13.5.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
