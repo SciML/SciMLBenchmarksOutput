@@ -1,9 +1,10 @@
+
 using Pkg
 # Rev fixes precompilation https://github.com/hzgzh/XSteam.jl/pull/2
 Pkg.add(Pkg.PackageSpec(; name = "XSteam", rev = "f2a1c589054cfd6bba307985a3a534b6f5a1863b"))
 
 using ModelingToolkit, Symbolics, XSteam, Polynomials, BenchmarkTools,
-    CairoMakie, OrdinaryDiffEq
+      CairoMakie, OrdinaryDiffEq
 using ModelingToolkit: t_nounits as t, D_nounits as D
 using SciMLBase: NoInit
 using OMJulia
@@ -27,24 +28,14 @@ T_source(t) = (t > 12 * 3600) * 56.0 + 12.0
 #build polynomial liquid-water property only dependent on Temperature
 p_l = 5 #bar
 T_vec = collect(1:1:150);
-@generated kin_visc_T(t) = :(
-    Base.evalpoly(
-        t, $(fit(T_vec, my_pT.(p_l, T_vec) ./ rho_pT.(p_l, T_vec), 5).coeffs...,)
-    )
-)
+@generated kin_visc_T(t) = :(Base.evalpoly(
+    t, $(fit(T_vec, my_pT.(p_l, T_vec) ./ rho_pT.(p_l, T_vec), 5).coeffs...,)))
 @generated lambda_T(t) = :(Base.evalpoly(t, $(fit(T_vec, tc_pT.(p_l, T_vec), 3).coeffs...,)))
-@generated Pr_T(t) = :(
-    Base.evalpoly(
-        t,
-        $(fit(T_vec, 1.0e3 * Cp_pT.(p_l, T_vec) .* my_pT.(p_l, T_vec) ./ tc_pT.(p_l, T_vec), 5).coeffs...,)
-    )
-)
+@generated Pr_T(t) = :(Base.evalpoly(t,
+    $(fit(T_vec, 1e3 * Cp_pT.(p_l, T_vec) .* my_pT.(p_l, T_vec) ./ tc_pT.(p_l, T_vec), 5).coeffs...,)))
 @generated rho_T(t) = :(Base.evalpoly(t, $(fit(T_vec, rho_pT.(p_l, T_vec), 4).coeffs...,)))
-@generated rhocp_T(t) = :(
-    Base.evalpoly(
-        t, $(fit(T_vec, 1000 * rho_pT.(p_l, T_vec) .* Cp_pT.(p_l, T_vec), 5).coeffs...,)
-    )
-)
+@generated rhocp_T(t) = :(Base.evalpoly(
+    t, $(fit(T_vec, 1000 * rho_pT.(p_l, T_vec) .* Cp_pT.(p_l, T_vec), 5).coeffs...,)))
 # @register_symbolic kin_visc_T(t)
 # @register_symbolic lambda_T(t)
 # @register_symbolic Pr_T(t)
@@ -52,12 +43,12 @@ T_vec = collect(1:1:150);
 # @register_symbolic rhocp_T(t)
 
 @connector function FluidPort(; name, p = 101325.0, m = 0.0, T = 0.0)
-    sts = @variables p(t) = p m(t) = m [connect = Flow] T(t) = T [connect = Stream]
+    sts = @variables p(t)=p m(t)=m [connect=Flow] T(t)=T [connect=Stream]
     ODESystem(Equation[], t, sts, []; name = name)
 end
 
 @connector function VectorHeatPort(; name, N = 100, T0 = 0.0, Q0 = 0.0)
-    sts = @variables (T(t))[1:N] = fill(T0, N) (Q(t))[1:N] = fill(Q0, N) [connect = Flow]
+    sts = @variables (T(t))[1:N]=fill(T0, N) (Q(t))[1:N]=fill(Q0, N) [connect=Flow]
     ODESystem(Equation[], t, [T; Q], []; name = name)
 end
 
@@ -65,7 +56,7 @@ end
 #Taylor-aris dispersion model
 function Dxx_coeff(u, d, T)
     Re = abs(u) * d / kin_visc_T(T) + 0.1
-    return if Re < 1000.0
+    if Re < 1000.0
         (d^2 / 4) * u^2 / 48 / 0.14e-6
     else
         d * u * (1.17e9 * Re^(-2.5) + 0.41)
@@ -75,11 +66,11 @@ end
 @register_symbolic Nusselt(Re, Pr, f)
 #Nusselt number model
 function Nusselt(Re, Pr, f)
-    return if Re <= 2300.0
+    if Re <= 2300.0
         3.66
     elseif Re <= 3100.0
         3.5239 * (Re / 1000)^4 - 45.158 * (Re / 1000)^3 + 212.13 * (Re / 1000)^2 -
-            427.45 * (Re / 1000) + 316.08
+        427.45 * (Re / 1000) + 316.08
     else
         f / 8 * ((Re - 1000) * Pr) / (1 + 12.7 * (f / 8)^(1 / 2) * (Pr^(2 / 3) - 1))
     end
@@ -90,13 +81,11 @@ end
 function Churchill_f(Re, epsilon, d)
     theta_1 = (-2.457 * log(((7 / Re)^0.9) + (0.27 * (epsilon / d))))^16
     theta_2 = (37530 / Re)^16
-    return 8 * ((((8 / Re)^12) + (1 / ((theta_1 + theta_2)^1.5)))^(1 / 12))
+    8 * ((((8 / Re)^12) + (1 / ((theta_1 + theta_2)^1.5)))^(1 / 12))
 end
 
-function FluidRegion(;
-        name, L = 1.0, dn = 0.05, N = 100, T0 = 0.0,
-        lumped_T = 50, diffusion = true, e = 1.0e-4
-    )
+function FluidRegion(; name, L = 1.0, dn = 0.05, N = 100, T0 = 0.0,
+        lumped_T = 50, diffusion = true, e = 1e-4)
     @named inlet = FluidPort()
     @named outlet = FluidPort()
     @named heatport = VectorHeatPort(N = N)
@@ -105,13 +94,13 @@ function FluidRegion(;
     c = [-1 / 8, -3 / 8, -3 / 8] # advection stencil coefficients
     A = pi * dn^2 / 4
 
-    p = @parameters C_shift = 0.0 Rw = 0.0 # stuff for latter
+    p = @parameters C_shift=0.0 Rw=0.0 # stuff for latter
     @variables begin
         (T(t))[1:N] = fill(T0, N)
         Twall(t)[1:N] = fill(T0, N)
         (S(t))[1:N] = fill(T0, N)
         (C(t))[1:N] = fill(1.0, N)
-        u(t) = 1.0e-6
+        u(t) = 1e-6
         Re(t) = 1000.0
         Dxx(t) = 0.0
         Pr(t) = 1.0
@@ -121,48 +110,42 @@ function FluidRegion(;
 
     sts = vcat(T, Twall, S, C, Num[u], Num[Re], Num[Dxx], Num[Pr], Num[alpha], Num[f])
 
-    eqs = Equation[
-        Re ~ 0.1 + dn * abs(u) / kin_visc_T(lumped_T)
-        Pr ~ Pr_T(lumped_T)
-        f ~ Churchill_f(Re, e, dn) #Darcy-weisbach
-        alpha ~ Nusselt(Re, Pr, f) * lambda_T(lumped_T) / dn
-        Dxx ~ diffusion * Dxx_coeff(u, dn, lumped_T)
-        inlet.m ~ -outlet.m
-        inlet.p ~ outlet.p
-        inlet.T ~ instream(inlet.T)
-        outlet.T ~ T[N]
-        u ~ inlet.m / rho_T(inlet.T) / A
-        [C[i] ~ dx * A * rhocp_T(T[i]) for i in 1:N]
-        [S[i] ~ heatport.Q[i] for i in 1:N]
-        [Twall[i] ~ heatport.T[i] for i in 1:N]
+    eqs = Equation[Re ~ 0.1 + dn * abs(u) / kin_visc_T(lumped_T)
+                   Pr ~ Pr_T(lumped_T)
+                   f ~ Churchill_f(Re, e, dn) #Darcy-weisbach
+                   alpha ~ Nusselt(Re, Pr, f) * lambda_T(lumped_T) / dn
+                   Dxx ~ diffusion * Dxx_coeff(u, dn, lumped_T)
+                   inlet.m ~ -outlet.m
+                   inlet.p ~ outlet.p
+                   inlet.T ~ instream(inlet.T)
+                   outlet.T ~ T[N]
+                   u ~ inlet.m / rho_T(inlet.T) / A
+                   [C[i] ~ dx * A * rhocp_T(T[i]) for i in 1:N]
+                   [S[i] ~ heatport.Q[i] for i in 1:N]
+                   [Twall[i] ~ heatport.T[i] for i in 1:N]
 
-        #source term
-        [
-            S[i] ~
-                (1 / (1 / (alpha * dn * pi * dx) + abs(Rw / 1000))) * (Twall[i] - T[i])
-                for i in 1:N
-        ]
+                   #source term
+                   [S[i] ~
+                    (1 / (1 / (alpha * dn * pi * dx) + abs(Rw / 1000))) * (Twall[i] - T[i])
+                    for i in 1:N]
 
-        #second order upwind + diffusion + source
-        D(T[1]) ~
-            u / dx * (inlet.T - T[1]) + Dxx * (T[2] - T[1]) / dx^2 +
-            S[1] / (C[1] - C_shift)
-        D(T[2]) ~
-            u / dx * (c[1] * inlet.T - sum(c) * T[1] + c[2] * T[2] + c[3] * T[3]) +
-            Dxx * (T[1] - 2 * T[2] + T[3]) / dx^2 + S[2] / (C[2] - C_shift)
-        [
-            D(T[i]) ~
-                u / dx *
-                (c[1] * T[i - 2] - sum(c) * T[i - 1] + c[2] * T[i] + c[3] * T[i + 1]) +
-                Dxx * (T[i - 1] - 2 * T[i] + T[i + 1]) / dx^2 + S[i] / (C[i] - C_shift)
-                for i in 3:(N - 1)
-        ]
-        D(T[N]) ~
-            u / dx * (T[N - 1] - T[N]) + Dxx * (T[N - 1] - T[N]) / dx^2 +
-            S[N] / (C[N] - C_shift)
-    ]
+                   #second order upwind + diffusion + source
+                   D(T[1]) ~
+                   u / dx * (inlet.T - T[1]) + Dxx * (T[2] - T[1]) / dx^2 +
+                   S[1] / (C[1] - C_shift)
+                   D(T[2]) ~
+                   u / dx * (c[1] * inlet.T - sum(c) * T[1] + c[2] * T[2] + c[3] * T[3]) +
+                   Dxx * (T[1] - 2 * T[2] + T[3]) / dx^2 + S[2] / (C[2] - C_shift)
+                   [D(T[i]) ~
+                    u / dx *
+                    (c[1] * T[i - 2] - sum(c) * T[i - 1] + c[2] * T[i] + c[3] * T[i + 1]) +
+                    Dxx * (T[i - 1] - 2 * T[i] + T[i + 1]) / dx^2 + S[i] / (C[i] - C_shift)
+                    for i in 3:(N - 1)]
+                   D(T[N]) ~
+                   u / dx * (T[N - 1] - T[N]) + Dxx * (T[N - 1] - T[N]) / dx^2 +
+                   S[N] / (C[N] - C_shift)]
 
-    return ODESystem(eqs, t, sts, p; systems = [inlet, outlet, heatport], name = name)
+    ODESystem(eqs, t, sts, p; systems = [inlet, outlet, heatport], name = name)
 end
 
 @register_symbolic Cn_circular_wall_inner(d, D, cp, ρ)
@@ -179,13 +162,11 @@ end
 
 @register_symbolic Ke_circular_wall(d, D, λ)
 function Ke_circular_wall(d, D, λ)
-    return 2 * pi * λ / log(D / d)
+    2 * pi * λ / log(D / d)
 end
 
-function CircularWallFEM(;
-        name, L = 100, N = 10, d = 0.05, t_layer = [0.002],
-        λ = [50], cp = [500], ρ = [7850], T0 = 0.0
-    )
+function CircularWallFEM(; name, L = 100, N = 10, d = 0.05, t_layer = [0.002],
+        λ = [50], cp = [500], ρ = [7850], T0 = 0.0)
     @named inner_heatport = VectorHeatPort(N = N)
     @named outer_heatport = VectorHeatPort(N = N)
     dx = L / N
@@ -205,17 +186,13 @@ function CircularWallFEM(;
     e0 = Equation[inner_heatport.T[i] ~ Tn[i, 1] for i in 1:N]
     e1 = Equation[outer_heatport.T[i] ~ Tn[i, Nn] for i in 1:N]
     e2 = Equation[Qe[i, j] ~ Ke[j] * (-Tn[i, j + 1] + Tn[i, j]) for i in 1:N for j in 1:Ne]
-    e3 = Equation[
-        D(Tn[i, 1]) * (Cn[1] + C_shift) ~ inner_heatport.Q[i] - Qe[i, 1]
-            for i in 1:N
-    ]
-    e4 = Equation[
-        D(Tn[i, j]) * Cn[j] ~ Qe[i, j - 1] - Qe[i, j] for i in 1:N
-            for j in 2:(Nn - 1)
-    ]
+    e3 = Equation[D(Tn[i, 1]) * (Cn[1] + C_shift) ~ inner_heatport.Q[i] - Qe[i, 1]
+                  for i in 1:N]
+    e4 = Equation[D(Tn[i, j]) * Cn[j] ~ Qe[i, j - 1] - Qe[i, j] for i in 1:N
+                  for j in 2:(Nn - 1)]
     e5 = Equation[D(Tn[i, Nn]) * Cn[Nn] ~ Qe[i, Ne] + outer_heatport.Q[i] for i in 1:N]
     eqs = vcat(e0, e1, e2, e3, e4, e5)
-    return ODESystem(eqs, t, sts, p; systems = [inner_heatport, outer_heatport], name = name)
+    ODESystem(eqs, t, sts, p; systems = [inner_heatport, outer_heatport], name = name)
 end
 
 function CylindricalSurfaceConvection(; name, L = 100, N = 100, d = 1.0, α = 5.0)
@@ -223,91 +200,70 @@ function CylindricalSurfaceConvection(; name, L = 100, N = 100, d = 1.0, α = 5.
     S = pi * d * dx
     @named heatport = VectorHeatPort(N = N)
     sts = @variables Tenv(t) = 0.0
-    eqs = [
-        Tenv ~ 18.0
-        [heatport.Q[i] ~ α * S * (heatport.T[i] - Tenv) for i in 1:N]
-    ]
+    eqs = [Tenv ~ 18.0
+           [heatport.Q[i] ~ α * S * (heatport.T[i] - Tenv) for i in 1:N]]
 
-    return ODESystem(eqs, t, sts, []; systems = [heatport], name = name)
+    ODESystem(eqs, t, sts, []; systems = [heatport], name = name)
 end
 
 function PreinsulatedPipe(;
         name, L = 100.0, N = 100.0, dn = 0.05, T0 = 0.0, t_layer = [0.004, 0.013],
         λ = [50, 0.04], cp = [500, 1200], ρ = [7800, 40], α = 5.0,
-        e = 1.0e-4, lumped_T = 50, diffusion = true
-    )
+        e = 1e-4, lumped_T = 50, diffusion = true)
     @named inlet = FluidPort()
     @named outlet = FluidPort()
     @named fluid_region = FluidRegion(
-        L = L, N = N, dn = dn, e = e, lumped_T = lumped_T, diffusion = diffusion
-    )
+        L = L, N = N, dn = dn, e = e, lumped_T = lumped_T, diffusion = diffusion)
     @named shell = CircularWallFEM(
-        L = L, N = N, d = dn, t_layer = t_layer, λ = λ, cp = cp, ρ = ρ
-    )
-    @named surfconv = CylindricalSurfaceConvection(
-        L = L, N = N, d = dn +
-            2.0 * sum(t_layer), α = α
-    )
+        L = L, N = N, d = dn, t_layer = t_layer, λ = λ, cp = cp, ρ = ρ)
+    @named surfconv = CylindricalSurfaceConvection(L = L, N = N, d = dn +
+                                                                     2.0 * sum(t_layer), α = α)
     systems = [fluid_region, shell, inlet, outlet, surfconv]
-    eqs = [
-        connect(fluid_region.inlet, inlet)
-        connect(fluid_region.outlet, outlet)
-        connect(fluid_region.heatport, shell.inner_heatport)
-        connect(shell.outer_heatport, surfconv.heatport)
-    ]
-    return ODESystem(eqs, t, [], []; systems = systems, name = name)
+    eqs = [connect(fluid_region.inlet, inlet)
+           connect(fluid_region.outlet, outlet)
+           connect(fluid_region.heatport, shell.inner_heatport)
+           connect(shell.outer_heatport, surfconv.heatport)]
+    ODESystem(eqs, t, [], []; systems = systems, name = name)
 end
 
 function Source(; name, p_feed = 100000)
     @named outlet = FluidPort()
-    sts = @variables m_flow(t) = 1.0e-6
-    eqs = [
-        m_flow ~ m_flow_source(t)
-        outlet.m ~ -m_flow
-        outlet.p ~ p_feed
-        outlet.T ~ T_source(t)
-    ]
-    return compose(ODESystem(eqs, t, sts, []; name = name), [outlet])
+    sts = @variables m_flow(t) = 1e-6
+    eqs = [m_flow ~ m_flow_source(t)
+           outlet.m ~ -m_flow
+           outlet.p ~ p_feed
+           outlet.T ~ T_source(t)]
+    compose(ODESystem(eqs, t, sts, []; name = name), [outlet])
 end
 
 function Sink(; name)
     @named inlet = FluidPort()
     eqs = [
-        inlet.T ~ instream(inlet.T),
+        inlet.T ~ instream(inlet.T)
     ]
-    return compose(ODESystem(eqs, t, [], []; name = name), [inlet])
+    compose(ODESystem(eqs, t, [], []; name = name), [inlet])
 end
 
-function TestBenchPreinsulated(;
-        name, L = 1.0, dn = 0.05, t_layer = [0.0056, 0.013],
-        N = 100, diffusion = true, lumped_T = 20
-    )
-    @named pipe = PreinsulatedPipe(
-        L = L, dn = dn, N = N, diffusion = diffusion,
-        t_layer = t_layer, lumped_T = lumped_T
-    )
+function TestBenchPreinsulated(; name, L = 1.0, dn = 0.05, t_layer = [0.0056, 0.013],
+        N = 100, diffusion = true, lumped_T = 20)
+    @named pipe = PreinsulatedPipe(L = L, dn = dn, N = N, diffusion = diffusion,
+        t_layer = t_layer, lumped_T = lumped_T)
     @named source = Source()
     @named sink = Sink()
     subs = [source, pipe, sink]
-    eqs = [
-        connect(source.outlet, pipe.inlet)
-        connect(pipe.outlet, sink.inlet)
-    ]
-    return compose(ODESystem(eqs, t, [], []; name = name), subs)
+    eqs = [connect(source.outlet, pipe.inlet)
+           connect(pipe.outlet, sink.inlet)]
+    compose(ODESystem(eqs, t, [], []; name = name), subs)
 end
 
-function compile_run_problem(
-        sys;
+function compile_run_problem(sys;
         solver = FBDF(; autodiff = AutoForwardDiff()),
-        duref = nothing
-    )
+        duref = nothing)
     tspan = (0.0, 19 * 3600.0)
     t0 = time()
     u0map = [v => 12.0 for v in unknowns(sys)]
-    prob = ODEProblem(
-        sys, u0map, tspan; sparse = true,
-        warn_initialize_determined = false, initializealg = NoInit()
-    )
+    prob = ODEProblem(sys, u0map, tspan; sparse = true,
+        warn_initialize_determined = false, initializealg = NoInit())
     (; f, u0, p) = prob
     ff = f.f
     du = similar(u0)
@@ -315,21 +271,18 @@ function compile_run_problem(
     t_fode = time() - t0
     duref === nothing || @assert duref ≈ du
     t_run = @belapsed $ff($du, $u0, $p, 0.0)
-    t_solve = @elapsed sol = solve(prob, solver; reltol = 1.0e-6, abstol = 1.0e-6, saveat = 100)
+    t_solve = @elapsed sol = solve(prob, solver; reltol = 1e-6, abstol = 1e-6, saveat = 100)
     @assert SciMLBase.successful_retcode(sol)
-    return (t_fode, t_run, t_solve), du
+    (t_fode, t_run, t_solve), du
 end
 
 function run_and_time_julia!(ss_times, times, total_times, i, N)
-    @named testbench = TestBenchPreinsulated(
-        L = 470, N = N, dn = 0.3127, t_layer = [
-            0.0056, 0.058,
-        ]
-    )
+    @named testbench = TestBenchPreinsulated(L = 470, N = N, dn = 0.3127, t_layer = [
+        0.0056, 0.058])
     ss_times[i] = @elapsed sys_mtk = mtkcompile(testbench)
     times[i], _ = compile_run_problem(sys_mtk)
     t_fode, t_run, t_solve = times[i]
-    return total_times[i, 1] = ss_times[i] + t_fode + t_solve
+    total_times[i, 1] = ss_times[i] + t_fode + t_solve
 end
 
 
@@ -377,21 +330,19 @@ OMJulia.quit(mod)
 total_times[:, 2]
 
 
-translation_and_total_times = [
-    1.802 1.921
-    1.78 1.846
-    1.84 1.877
-    2.028 2.075
-    2.221 2.283
-    2.409 2.496
-    3.189 3.427
-    4.758 5.577
-    6.39 8.128
-    8.052 11.026
-    9.707 14.393
-    11.411 17.752
-    15.094 27.268
-]
+translation_and_total_times = [1.802 1.921
+                               1.78 1.846
+                               1.84 1.877
+                               2.028 2.075
+                               2.221 2.283
+                               2.409 2.496
+                               3.189 3.427
+                               4.758 5.577
+                               6.39 8.128
+                               8.052 11.026
+                               9.707 14.393
+                               11.411 17.752
+                               15.094 27.268]
 total_times[:, 3] = translation_and_total_times[1:length(N), 2]
 
 
@@ -421,3 +372,4 @@ f2
 
 using SciMLBenchmarks
 SciMLBenchmarks.bench_footer(WEAVE_ARGS[:folder], WEAVE_ARGS[:file])
+
