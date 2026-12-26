@@ -1,3 +1,4 @@
+
 using OrdinaryDiffEq, DiffEqDevTools, Sundials, Plots, ODEInterfaceDiffEq, LSODA, LinearSolve
 using OrdinaryDiffEqBDF, OrdinaryDiffEqExtrapolation, OrdinaryDiffEqFIRK, OrdinaryDiffEqRosenbrock, OrdinaryDiffEqSDIRK
 using OrdinaryDiffEqCore, Polyester
@@ -10,56 +11,56 @@ using LinearAlgebra, RecursiveFactorization
 const N = 40  # Number of heated units
 
 # Physical parameters
-const Cu = N == 1 ? [2.0e7] : (ones(N) .+ range(0, 1.348, length = N)) * 1.0e7  # Heat capacity of heated units
-const Cd = 2.0e6 * N  # Heat capacity of distribution circuit
+const Cu = N == 1 ? [2e7] : (ones(N) .+ range(0,1.348,length=N))*1e7  # Heat capacity of heated units
+const Cd = 2e6*N  # Heat capacity of distribution circuit
 const Gh = 200    # Thermal conductance of heating elements
 const Gu = 150    # Thermal conductance of heated units to the atmosphere
-const Qmax = N * 3000  # Maximum power output of heat generation unit
+const Qmax = N*3000  # Maximum power output of heat generation unit
 const Teps = 0.5     # Threshold of heated unit temperature controllers
 const Td0 = 343.15   # Set point of distribution circuit temperature
 const Tu0 = 293.15   # Heated unit temperature set point
-const Kp = Qmax / 4    # Proportional gain of heat generation unit temperature controller
+const Kp = Qmax/4    # Proportional gain of heat generation unit temperature controller
 const a = 50         # Gain of the hysteresis function
 const b = 15         # Slope of the saturation function at the origin
 
 # Helper functions for parameter and variable organization
 function set_up_params(p)
-    Cu = @view p[1:N]
-    Cd = p[N + 1]
-    Gh = p[N + 2]
-    Gu = p[N + 3]
-    Qmax = p[N + 4]
-    Teps = p[N + 5]
-    Td0 = p[N + 6]
-    Tu0 = p[N + 7]
-    Kp = p[N + 8]
-    a = p[N + 9]
-    b = p[N + 10]
+    Cu   = @view p[1:N]
+    Cd   = p[N+1]
+    Gh   = p[N+2]
+    Gu   = p[N+3]
+    Qmax = p[N+4]
+    Teps = p[N+5]
+    Td0  = p[N+6]
+    Tu0  = p[N+7]
+    Kp   = p[N+8]
+    a    = p[N+9]
+    b    = p[N+10]
 
-    return Cu, Cd, Gh, Gu, Qmax, Teps, Td0, Tu0, Kp, a, b
+    Cu, Cd, Gh, Gu, Qmax, Teps, Td0, Tu0, Kp, a, b
 end
 
 function set_up_vars(u)
     Td = u[1]
-    Tu = @view u[2:(N + 1)]
-    x = @view u[(N + 2):(2N + 1)]
+    Tu = @view u[2:N+1]
+    x  = @view u[N+2:2N+1]
 
-    return Td, Tu, x
+    Td, Tu, x
 end
 
 function combine_vars!(du, dTd, dTu, dx)
     du[1] = dTd
-    du[2:(N + 1)] .= dTu[1:N]
-    du[(N + 2):(2N + 1)] .= dx[1:N]
+    du[2:N+1] .= dTu[1:N]
+    du[N+2:2N+1] .= dx[1:N]
 
-    return nothing
+    nothing
 end
 
 # Hysteresis function for temperature controllers
-hist(x, p, e = 1) = -(x + 0.5) * (x - 0.5) * x * 1 / (0.0474) * e + p
+hist(x, p, e = 1) = -(x + 0.5)*(x - 0.5) * x * 1/(0.0474)*e + p
 
 # Saturation function for control outputs
-sat(x, xmin, xmax) = tanh(2 * (x - xmin) / (xmax - xmin) - 1) * (xmax - xmin) / 2 + (xmax + xmin) / 2
+sat(x, xmin, xmax) = tanh(2*(x-xmin)/(xmax-xmin)-1) * (xmax-xmin)/2 + (xmax+xmin)/2
 
 # Main ODE function for the heating system
 function heating(du, u, p, t)
@@ -74,7 +75,7 @@ function heating(du, u, p, t)
     Que = MVector{N, T}(undef)
 
     # External temperature with daily variation
-    Text = 278.15 + 8 * sin(2π * t / 86400)
+    Text = 278.15 + 8*sin(2π*t/86400)
 
     # Heat transfer from distribution to units (with control)
     @inbounds for i in 1:length(Qh)
@@ -87,10 +88,10 @@ function heating(du, u, p, t)
     end
 
     # Heat input to distribution circuit (with saturation)
-    Qd = sat(Kp * (Td0 - Td), 0, Qmax)
+    Qd = sat(Kp*(Td0 - Td), 0, Qmax)
 
     # Temperature dynamics
-    dTd = (Qd - sum(Qh)) / Cd
+    dTd = (Qd - sum(Qh))/Cd
     @inbounds for i in 1:length(dTu)
         dTu[i] = (Qh[i] - Que[i]) / Cu[i]
     end
@@ -100,13 +101,13 @@ function heating(du, u, p, t)
         dx[i] = a * hist(x[i], Tu0 - Tu[i], Teps)
     end
 
-    return combine_vars!(du, dTd, dTu, dx)
+    combine_vars!(du, dTd, dTu, dx)
 end
 
 # Initial conditions and parameters
 u0 = [Td0, fill(Tu0, N)..., fill(-0.5, N)...]
 p = [Cu..., Cd, Gh, Gu, Qmax, Teps, Td0, Tu0, Kp, a, b]
-tspan = (0.0, 50_000.)
+tspan = (0., 50_000.)
 
 
 let inputs = [u0 .+ 0.01 * i .* sin.(eachindex(u0)) for i in 1:512],
@@ -143,16 +144,16 @@ LinearAlgebra.BLAS.set_num_threads(1)
 prob = ODEProblem{true, SciMLBase.FullSpecialize}(heating, u0, tspan, p)
 
 # Reference solution using a robust stiff solver
-sol = solve(prob, Rodas5P(), abstol = 1.0e-12, reltol = 1.0e-12)
+sol = solve(prob, Rodas5P(), abstol=1e-12, reltol=1e-12)
 test_sol = TestSolution(sol)
 abstols = 1.0 ./ 10.0 .^ (4:11)
 reltols = 1.0 ./ 10.0 .^ (1:8);
 
 
-plot(sol, vars = 1, title = "Distribution Circuit Temperature")
+plot(sol, vars=1, title="Distribution Circuit Temperature")
 
 
-plot(sol, tspan = (0.0, 5000.0))
+plot(sol, tspan=(0.0, 5000.0))
 
 
 profile = StiffODE(
@@ -160,10 +161,10 @@ profile = StiffODE(
     outputs = (:endpoint,),
     external = :available,
     include_static = false,
-    reference_ids = (:rodas5p, :fbdf),
+    reference_ids = (:rodas5p, :fbdf, :nordsieckbdf),
     abstols = abstols,
     reltols = reltols,
-    maxiters = Int(1.0e5),
+    maxiters = Int(1e5),
     numruns = 10,
     timeout = 120.0,
 )
@@ -182,8 +183,9 @@ for view in plot_views(report; lanes = (:endpoint,))
 end
 
 
-Base.Text(report_summary_markdown(report; error_floor = 1.0e-12))
+Base.Text(report_summary_markdown(report; error_floor = 1e-12))
 
 
 using SciMLBenchmarks
 SciMLBenchmarks.bench_footer(WEAVE_ARGS[:folder], WEAVE_ARGS[:file])
+
