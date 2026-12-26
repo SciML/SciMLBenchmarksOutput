@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="referrer" content="no-referrer"/><title>Tensor Product Function · The SciML Benchmarks</title><meta name="title" content="Tensor Product Function · The SciML Benchmarks"/><meta property="og:title" content="Tensor Product Function · The SciML Benchmarks"/><meta property="twitter:title" content="Tensor Product Function · The SciML Benchmarks"/><meta name="description" content="Documentation for The SciML Benchmarks."/><meta property="og:description" content="Documentation for The SciML Benchmarks."/><meta property="twitter:description" content="Documentation for The SciML Benchmarks."/><meta property="og:url" content="https://docs.sciml.ai/SciMLBenchmarksOutput/stable/Surrogates/tensor_product/"/><meta property="twitter:url" content="https://docs.sciml.ai/SciMLBenchmarksOutput/stable/Surrogates/tensor_product/"/><link rel="canonical" href="https://docs.sciml.ai/SciMLBenchmarksOutput/stable/Surrogates/tensor_product/"/><script data-outdated-warner src="../../assets/warner.js"></script><link href="https://cdnjs.cloudflare.com/ajax/libs/lato-font/3.0.0/css/lato-font.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/juliamono/0.63.2/juliamono.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/fontawesome.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/solid.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/brands.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.css" rel="stylesheet" type="text/css"/><script>documenterBaseURL="../.."</script><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" data-main="../../assets/documenter.js"></script><script src="../../search_index.js"></script><script src="../../siteinfo.js"></script><script src="../../../versions.js"></script><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-mocha.css" data-theme-name="catppuccin-mocha"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-macchiato.css" data-theme-name="catppuccin-macchiato"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-frappe.css" data-theme-name="catppuccin-frappe"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-latte.css" data-theme-name="catppuccin-latte"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/documenter-dark.css" data-theme-name="documenter-dark" data-theme-primary-dark/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/documenter-light.css" data-theme-name="documenter-light" data-theme-primary/><script src="../../assets/themeswap.js"></script><link href="../../assets/favicon.ico" rel="icon" type="image/x-icon"/></head><body><div id="documenter"><nav class="docs-sidebar"><a class="docs-logo" href="../../"><img src="../../assets/logo.png" alt="The SciML Benchmarks logo"/></a><div class="docs-package-name"><span class="docs-autofit"><a href="../../">The SciML Benchmarks</a></span></div><button class="docs-search-query input is-rounded is-small is-clickable my-2 mx-auto py-1 px-2" id="documenter-search-query">Search docs (Ctrl + /)</button><ul class="docs-menu"><li><a class="tocitem" href="../../">SciMLBenchmarks.jl: Benchmarks for Scientific Machine Learning (SciML) and Equation Solvers</a></li><li><span class="tocitem">Multi-Language Wrapper Benchmarks</span><ul><li><a class="tocitem" href="../../MultiLanguage/ode_wrapper_packages/">ODE Solver Multi-Language Wrapper Package Work-Precision Benchmarks (MATLAB, SciPy, Julia, deSolve (R))</a></li><li><a class="tocitem" href="../../MultiLanguage/special_benchmarks/">Special Multi-Language Differential Equation Solver Comparison Benchmarks</a></li></ul></li><li><span class="tocitem">Linear Solvers</span><ul><li><a class="tocitem" href="../../LinearSolve/CacheReuse/">Cache Reuse — What the init/solve! API Buys You</a></li><li><a class="tocitem" href="../../LinearSolve/LUFactorization/">LU Factorization Benchmarks</a></li><li><a class="tocitem" href="../../LinearSolve/MatrixDepot/">Suite Sparse Matrix Jacobian Factorization Benchmarks</a></li><li><a class="tocitem" href="../../LinearSolve/SparseDirect/">Sparse Direct Solver Comparison — Factorization and Cached Re-solve</a></li><li><a class="tocitem" href="../../LinearSolve/SparsePDE/">Finite Difference Sparse PDE Jacobian Factorization Benchmarks</a></li></ul></li><li><span class="tocitem">Linear Solvers (GPU)</span><ul><li><a class="tocitem" href="../../LinearSolveGPU/DenseGPUOffload/">Dense GPU Offload — Where Does the GPU Start to Win?</a></li><li><a class="tocitem" href="../../LinearSolveGPU/SparseGPU/">Sparse Direct on GPU — CUDSS vs CPU Factorizations</a></li></ul></li><li><span class="tocitem">Distributed Linear Solvers (MPI)</span><ul><li><a class="tocitem" href="../../LinearSolveDistributed/SerialCrossover/">Distributed Linear Solvers — When Does Distributed Beat Serial?</a></li><li><a class="tocitem" href="../../LinearSolveDistributed/SmokeTest/">Distributed Linear Solvers — Smoke Test</a></li><li><a class="tocitem" href="../../LinearSolveDistributed/StrongScaling/">Distributed Linear Solvers — Strong Scaling</a></li><li><a class="tocitem" href="../../LinearSolveDistributed/WeakScaling/">Distributed Linear Solvers — Weak Scaling</a></li></ul></li><li><span class="tocitem">GPU Ensemble Differential Equations (DiffEqGPU.jl)</span><ul><li><a class="tocitem" href="../../DiffEqGPU/crn_sde/">Bacterial Stress CRN SDE Ensemble</a></li><li><a class="tocitem" href="../../DiffEqGPU/linear_sde/">Linear SDE Ensemble — GPUEM vs EnsembleThreads</a></li><li><a class="tocitem" href="../../DiffEqGPU/lorenz_ensemble/">Lorenz Ensemble — EnsembleGPUKernel, EnsembleGPUArray, CPU, JAX, PyTorch</a></li><li><a class="tocitem" href="../../DiffEqGPU/lorenz_workprecision/">Lorenz — DiffEqGPU PI/I controllers and GRADSOLVE</a></li></ul></li><li><span class="tocitem">Interval Rootfinding</span><ul><li><a class="tocitem" href="../../IntervalNonlinearProblem/simpleintervalrootfind/">Simple Interval Rootfinding (NonlinearSolve.jl vs Roots.jl vs MATLAB)</a></li><li><a class="tocitem" href="../../IntervalNonlinearProblem/suite/">Interval Rootfinding Test Suite</a></li></ul></li><li><span class="tocitem">Nonlinear Solvers</span><ul><li><a class="tocitem" href="../../NonlinearProblem/bounded_solvers/">Bounded Nonlinear Solver Benchmarks</a></li><li><a class="tocitem" href="../../NonlinearProblem/bruss/">Ill-Conditioned Nonlinear System Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../NonlinearProblem/bruss_krylov/">Ill-Conditioned Nonlinear System Work-Precision Diagrams (Krylov Methods)</a></li><li><a class="tocitem" href="../../NonlinearProblem/homotopy_continuation/">Homotopy Continuation vs Direct Nonlinear Solvers</a></li><li><a class="tocitem" href="../../NonlinearProblem/nonlinear_battery_problem/">Doyle-Fuller-Newman (DFN) Battery Model Initialization</a></li><li><a class="tocitem" href="../../NonlinearProblem/nonlinear_solver_23_tests/">Nonlinear Solver 23 Test Problems</a></li><li><a class="tocitem" href="../../NonlinearProblem/quadratic_nonlinear/">Quadratic Nonlinear Rootfinding Benchmark</a></li></ul></li><li><span class="tocitem">Automatic Differentiation</span><ul><li><a class="tocitem" href="../../AutomaticDifferentiation/BrussScaling/">Brusselator Scaling PDE Differentiation Benchmarks</a></li><li><a class="tocitem" href="../../AutomaticDifferentiation/JuliaAD/">Julia AD Benchmarks</a></li><li><a class="tocitem" href="../../AutomaticDifferentiation/SimpleODEAD/">Differentiation of Simple ODE Benchmarks</a></li></ul></li><li><span class="tocitem">Sparse Automatic Differentiation</span><ul><li><a class="tocitem" href="../../AutomaticDifferentiationSparse/BrusselatorSparseAD/">Brusselator Sparse AD Benchmarks</a></li><li><a class="tocitem" href="../../AutomaticDifferentiationSparse/ManualLoopDiffusionSparseAD/">Diffusion Operator Loop Sparse AD Benchmarks</a></li></ul></li><li><span class="tocitem">Turing.jl Automatic Differentiation</span><ul><li><a class="tocitem" href="../../AutomaticDifferentiationTuring/TuringADTests/">Turing.jl Model AD Backend Comparison</a></li></ul></li><li><span class="tocitem">Non-Stiff Ordinary Differential Equations (ODEs)</span><ul><li><a class="tocitem" href="../../NonStiffODE/EnrightPryce_wpd/">Enright-Pryce Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../NonStiffODE/FitzhughNagumo_wpd/">FitzHugh-Nagumo Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../NonStiffODE/LotkaVolterra_wpd/">Lotka-Volterra Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../NonStiffODE/Pleiades_wpd/">Pleiades Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../NonStiffODE/RigidBody_wpd/">Rigid Body Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../NonStiffODE/ThreeBody_wpd/">Three Body Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../NonStiffODE/linear_wpd/">100 Independent Linear Work-Precision Diagrams</a></li></ul></li><li><span class="tocitem">Stiff Ordinary Differential Equations (ODEs)</span><ul><li><a class="tocitem" href="../../StiffODE/Beam/">Beam Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../StiffODE/Bruss/">Brusselator Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../StiffODE/E5/">E5 Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../StiffODE/EMEP/">EMEP Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../StiffODE/HeatingSystem_wpd/">Heating System Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../StiffODE/Hires/">HIRES Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../StiffODE/MKMBatteryChemistry_wpd/">Microkinetic Model (MKM) Battery Chemistry Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../StiffODE/MedAkzoNobel/">Medical Akzo Nobel Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../StiffODE/Orego/">OREGO Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../StiffODE/Pollution/">POLLU Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../StiffODE/ROBER/">ROBER Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../StiffODE/RingModulator/">Ring Modulator Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../StiffODE/VanDerPol/">Van der Pol Work-Precision Diagrams</a></li></ul></li><li><span class="tocitem">Biological Differential Equations</span><ul><li><a class="tocitem" href="../../Bio/BCR/">BCR Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../Bio/Bidkhori2012/">Bidkhori2012 Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../Bio/egfr_net/">EGFR Network (egfr_net) Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../Bio/fceri_gamma2/">FcεRI Signaling (fceri_gamma2) Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../Bio/multisite2/">Multisite Phosphorylation (multisite2) Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../Bio/multistate/">Multistate Work-Precision Diagrams</a></li></ul></li><li><span class="tocitem">Astrochemistry Differential Equations</span><ul><li><a class="tocitem" href="../../AstroChem/astrochem/">AstroChem Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../AstroChem/nelson/">Nelson Work-Precision Diagrams</a></li></ul></li><li><span class="tocitem">Differential-Algebraic Equations (DAEs)</span><ul><li><a class="tocitem" href="../../DAE/ChemicalAkzoNobel/">Chemical Akzo Nobel Differential-Algebraic Equation (DAE) Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../DAE/LinearDAE/">Linear Differential-Algebraic Equation (DAE) Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../DAE/NANDGateProblem/">NAND Gate Differential-Algebraic Equation (DAE) Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../DAE/OregoDAE/">OREGO Differential-Algebraic Equation (DAE) Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../DAE/ROBERDAE/">ROBER Differential-Algebraic Equation (DAE) Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../DAE/TransistorAmplifier/">Transistor Amplifier DAE Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../DAE/andrews_mechanism/">Andrews&#39; Squeezing Mechanism DAE Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../DAE/caraxis/">Car Axis DAE Benchmark</a></li><li><a class="tocitem" href="../../DAE/charge_pump/">Charge Pump Differential-Algebraic Equation (DAE) Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../DAE/fekete/">Fekete Problem DAE Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../DAE/slider_crank/">Slider-Crank DAE Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../DAE/two_bit_adder/">Two-Bit Adding Unit DAE Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../DAE/water_tube/">Water Tube System DAE Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../DAE/wheelset/">Wheelset DAE Work-Precision Diagrams</a></li></ul></li><li><span class="tocitem">Non-Stiff Boundary Value Problems (BVPs)</span><ul><li><a class="tocitem" href="../../NonStiffBVP/linear_wpd/">Linear BVP Benchmarks</a></li><li><a class="tocitem" href="../../NonStiffBVP/nonlinear_wpd/">Nonlinear BVP Benchmarks</a></li><li><a class="tocitem" href="../../NonStiffBVP/orbital/">Orbital Dynamics BVP Benchmark</a></li></ul></li><li><span class="tocitem">Stiff Boundary Value Problems (BVPs)</span><ul><li><a class="tocitem" href="../../StiffBVP/ionic_liquid_dehumidifier/">Ionic Liquid Dehumidifier Benchmarks</a></li></ul></li><li><span class="tocitem">ModelingToolkit Acausal Modeling / Symbolic-Numeric Benchmarks</span><ul><li><a class="tocitem" href="../../ModelingToolkit/RCCircuit/">RC Circuit</a></li><li><a class="tocitem" href="../../ModelingToolkit/ThermalFluid/">Thermal Fluid ODE Compilation and Performance</a></li></ul></li><li><span class="tocitem">Simple Handwritten Partial Differential Equations (PDEs) as ODEs</span><ul><li><a class="tocitem" href="../../SimpleHandwrittenPDE/allen_cahn_fdm_wpd/">Allen-Cahn Finite-Difference Method Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../SimpleHandwrittenPDE/allen_cahn_spectral_wpd/">Allen-Cahn Pseudospectral Methods Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../SimpleHandwrittenPDE/burgers_fdm_wpd/">Burgers&#39; Equation Finite-Difference Method Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../SimpleHandwrittenPDE/burgers_spectral_wpd/">Burgers&#39; Equation Pseudospectral Methods Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../SimpleHandwrittenPDE/kdv_fdm_wpd/">Korteweg-de Vries Equation Finite-Difference Method Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../SimpleHandwrittenPDE/kdv_spectral_wpd/">Korteweg-de Vries Equation Pseudospectral Methods Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../SimpleHandwrittenPDE/ks_fdm_wpd/">Kuramoto-Sivashinsky Finite-Difference Method Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../SimpleHandwrittenPDE/ks_spectral_wpd/">Kuramoto-Sivashinsky Pseudospectral Methods Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../SimpleHandwrittenPDE/nls_fdm_wpd/">Nonlinear Schrödinger Equation Finite-Difference Method Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../SimpleHandwrittenPDE/nls_spectral_wpd/">Nonlinear Schrödinger Equation Pseudospectral Methods Work-Precision Diagrams</a></li></ul></li><li><span class="tocitem">Complicated Partial Differential Equations (PDEs)</span><ul><li><a class="tocitem" href="../../ComplicatedPDE/Filament/">Filament Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../ComplicatedPDE/SpringBlockNonLinearResistance/">Spring-Block PDE Work-Precision Diagrams</a></li></ul></li><li><span class="tocitem">Dynamical ODEs (Hamiltonian and Second Order)</span><ul><li><a class="tocitem" href="../../DynamicalODE/Henon-Heiles_energy_conservation_benchmark/">Hénon-Heiles Energy Conservation</a></li><li><a class="tocitem" href="../../DynamicalODE/Quadrupole_boson_Hamiltonian_energy_conservation_benchmark/">Quadrupole Boson Hamiltonian Energy Conservation</a></li><li><a class="tocitem" href="../../DynamicalODE/single_pendulums/">Single Pendulum Comparison</a></li></ul></li><li><span class="tocitem">N-Body Problem Benchmarks</span><ul><li><a class="tocitem" href="../../NBodySimulator/acceleration_functions/">Acceleration Function Benchmarks</a></li><li><a class="tocitem" href="../../NBodySimulator/liquid_argon/">Liquid Argon Benchmarks</a></li><li><a class="tocitem" href="../../NBodySimulator/liquid_argon_long/">Liquid Argon Long-Time Benchmarks</a></li></ul></li><li><span class="tocitem">Non-Stiff Stochastic Differential Equations (SDEs)</span><ul><li><a class="tocitem" href="../../NonStiffSDE/BasicSDEWeakWorkPrecision/">SDE Basic Weak Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../NonStiffSDE/BasicSDEWorkPrecision/">SDE Basic Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../NonStiffSDE/HighOrderWeakSDEWorkPrecision/">High-Order Weak SDE Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../NonStiffSDE/LotkaVolterraSDE/">Lotka-Volterra SDE Work-Precision Diagrams</a></li></ul></li><li><span class="tocitem">Stiff Stochastic Differential Equations (SDEs)</span><ul><li><a class="tocitem" href="../../StiffSDE/Oval2LongRun/">Oval2 Long Run</a></li><li><a class="tocitem" href="../../StiffSDE/Oval2LongTimes/">Oval2 Long Times</a></li><li><a class="tocitem" href="../../StiffSDE/Oval2Timings/">Oval2 Timings</a></li><li><a class="tocitem" href="../../StiffSDE/QuadraticStiffness/">Quadratic Stiffness Benchmarks</a></li><li><a class="tocitem" href="../../StiffSDE/StochasticHeat/">Stochastic Heat Equation Benchmarks</a></li></ul></li><li><span class="tocitem">Random Ordinary Differential Equations (RODEs)</span><ul><li><a class="tocitem" href="../../RODE/rode_biology/">RODE Solvers on Biological Models</a></li><li><a class="tocitem" href="../../RODE/rode_convergence/">RODE Convergence and the Cost of Classical Order</a></li></ul></li><li><span class="tocitem">Non-Stiff Delay Differential Equations (DDEs)</span><ul><li><a class="tocitem" href="../../NonStiffDDE/Mackey_Glass_wpd/">Mackey and Glass Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../NonStiffDDE/Mosquito_wpd/">Mosquito Population State-Dependent DDE Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../NonStiffDDE/Wheldon_Kirk_Finlay_wpd/">Wheldon, Kirk, and Finlay Work-Precision Diagrams</a></li></ul></li><li><span class="tocitem">Stiff Delay Differential Equations (DDEs)</span><ul><li><a class="tocitem" href="../../StiffDDE/Enzyme_wpd/">RADAR5 Enzyme Kinetics Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../StiffDDE/Hepatitis_wpd/">RADAR5 Hepatitis B Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../StiffDDE/Oregonator_wpd/">RADAR5 Oregonator Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../StiffDDE/QuorumSensing/">Quorum Sensing Work-Precision Diagrams</a></li><li><a class="tocitem" href="../../StiffDDE/Robertson_wpd/">RADAR5 Robertson Work-Precision Diagrams</a></li></ul></li><li><span class="tocitem">Jump Process Equations (Gillespie Benchmarks)</span><ul><li><a class="tocitem" href="../../Jumps/AggregatorBenchmark/">Scaling of non-spatial jump aggregators</a></li><li><a class="tocitem" href="../../Jumps/BCR_Benchmark/">BCR Network Benchmark</a></li><li><a class="tocitem" href="../../Jumps/Diffusion_CTRW/">Diffusion (Continuous-Time Random Walk) Model</a></li><li><a class="tocitem" href="../../Jumps/EGFR_Benchmark/">EGFR Network Benchmark</a></li><li><a class="tocitem" href="../../Jumps/Fceri_gamma2_Benchmark/">FcεRI Signaling Network Benchmark</a></li><li><a class="tocitem" href="../../Jumps/Mendes_multistate_example/">Mendes Multistate Model</a></li><li><a class="tocitem" href="../../Jumps/NegFeedback_GeneExpr/">Negative Feedback Gene Expression Model</a></li><li><a class="tocitem" href="../../Jumps/NegFeedback_GeneExpr_Marchetti/">Negative Feedback Marchetti Model</a></li><li><a class="tocitem" href="../../Jumps/SIR_GillespieComparison/">SIR Model: JumpProcesses.jl vs Gillespie.jl External Library Comparison</a></li><li><a class="tocitem" href="../../Jumps/Spatial_Signaling_Sanft/">Spatial Signaling Model from Sanft and Othmer (2015)</a></li></ul></li><li><span class="tocitem">Hybrid (Time-Dependent) Jump Processes</span><ul><li><a class="tocitem" href="../../HybridJumps/MultivariateHawkes/">Multivariate Hawkes Model</a></li><li><a class="tocitem" href="../../HybridJumps/Synapse/">Synapse Model</a></li><li><a class="tocitem" href="../../HybridJumps/VR_Aggregator_Benchmark/">Benchmarking Variable Rate Aggregator</a></li></ul></li><li><span class="tocitem">Nonlinear Optimization Solver Benchmarks</span><ul><li><a class="tocitem" href="../../Optimization/2drosenbrock/">2-Dimensional Rosenbrock Function Nonlinear Optimization Benchmark</a></li></ul></li><li><span class="tocitem">CUTEst Optimization Solver Benchmarks</span><ul><li><a class="tocitem" href="../../OptimizationCUTEst/CUTEst_bounded/">CUTEst Bounded Constrained Optimization.jl Benchmarks</a></li><li><a class="tocitem" href="../../OptimizationCUTEst/CUTEst_box_bounded/">CUTEst Box-Bounded Optimization.jl Benchmarks</a></li><li><a class="tocitem" href="../../OptimizationCUTEst/CUTEst_quadratic/">CUTEst Quadratic Optimization.jl Benchmarks</a></li><li><a class="tocitem" href="../../OptimizationCUTEst/CUTEst_unbounded/">CUTEst Unbounded Constrained Optimization.jl Benchmarks</a></li><li><a class="tocitem" href="../../OptimizationCUTEst/CUTEst_unconstrained/">CUTEst Unconstrained Optimization.jl Benchmarks</a></li></ul></li><li><span class="tocitem">Global Optimization Benchmarks</span><ul><li><a class="tocitem" href="../../GlobalOptimization/blackbox_global_optimizers/">Black-Box Global Optimizer Benchmarks</a></li></ul></li><li><span class="tocitem">Optimization Framework Benchmarks</span><ul><li><a class="tocitem" href="../../OptimizationFrameworks/clnlbeam/">CLNLBEAM Nonlinear Optimization Benchmark</a></li><li><a class="tocitem" href="../../OptimizationFrameworks/optimal_powerflow/">Optimal Powerflow Nonlinear Optimization Benchmark</a></li></ul></li><li><span class="tocitem">Parameter Estimation and Inverse Problem Benchmarks</span><ul><li><a class="tocitem" href="../../ParameterEstimation/BioPreDynB1ParameterEstimation/">BioPreDyn-bench B1 (Yeast Glycolysis) Parameter Estimation Benchmark</a></li><li><a class="tocitem" href="../../ParameterEstimation/BioPreDynB2ParameterEstimation/">BioPreDyn-bench B2 (E. coli Central Metabolism) Parameter Estimation Benchmark</a></li><li><a class="tocitem" href="../../ParameterEstimation/BioPreDynB3ParameterEstimation/">BioPreDyn-bench B3 (E. coli Enzymatic and Transcriptional Regulation) Parameter Estimation Benchmark</a></li><li><a class="tocitem" href="../../ParameterEstimation/BioPreDynB4ParameterEstimation/">BioPreDyn-bench B4 (CHO Cell Metabolism) Parameter Estimation Benchmark</a></li><li><a class="tocitem" href="../../ParameterEstimation/BioPreDynB5ParameterEstimation/">BioPreDyn-bench B5 (EGF/TNFα Signal Transduction Logic Model) Parameter Estimation Benchmark</a></li><li><a class="tocitem" href="../../ParameterEstimation/BioPreDynB6ParameterEstimation/">BioPreDyn-bench B6 (Drosophila Gap Gene Network) Parameter Estimation Benchmark</a></li><li><a class="tocitem" href="../../ParameterEstimation/FitzHughNagumoParameterEstimation/">FitzHugh-Nagumo Parameter Estimation Benchmarks</a></li><li><a class="tocitem" href="../../ParameterEstimation/LorenzParameterEstimation/">Lorenz Parameter Estimation Benchmarks</a></li><li><a class="tocitem" href="../../ParameterEstimation/LotkaVolterraParameterEstimation/">Lotka-Volterra Parameter Estimation Benchmarks</a></li></ul></li><li><span class="tocitem">Neural ODE Parameter Estimation with GPU-PSO</span><ul><li><a class="tocitem" href="../../PSONeuralODE/neural_ode_gpu_pso/">Neural ODE Parameter Estimation with GPU-PSO</a></li></ul></li><li><span class="tocitem">Bayesian Inference and Probabilistic Inverse Problem Benchmarks</span><ul><li><a class="tocitem" href="../../BayesianInference/DiffEqBayesFitzHughNagumo/">FitzHugh-Nagumo Bayesian Parameter Estimation Benchmarks</a></li><li><a class="tocitem" href="../../BayesianInference/DiffEqBayesLorenz/">Lorenz Bayesian Parameter Estimation Benchmarks</a></li><li><a class="tocitem" href="../../BayesianInference/DiffEqBayesLotkaVolterra/">Lotka-Volterra Bayesian Parameter Estimation Benchmarks</a></li></ul></li><li><span class="tocitem">MethodOfLines.jl Partial Differential Equation (PDE) Formulations</span><ul><li><a class="tocitem" href="../../MethodOfLinesPDE/MOL_fdm/">Burgers FDM Work-Precision Diagrams with Various MethodOfLines Methods</a></li><li><a class="tocitem" href="../../MethodOfLinesPDE/MOLxPDESystemLibrary/">PDESystemLibrary.jl Work-Precision Diagrams with Various MethodOfLines.jl Methods</a></li></ul></li><li><span class="tocitem">Physics-Informed Neural Network (Neural Network PDE Solver) Cost Function Benchmarks</span><ul><li><a class="tocitem" href="../../PINNErrorsVsTime/IDEPINNBenchmark/">Integro-Differential Equation PINN Solver Benchmark</a></li><li><a class="tocitem" href="../../PINNErrorsVsTime/allen_cahn_et/">Allen-Cahn PDE Physics-Informed Neural Network (PINN) Loss Function Error vs Time Benchmarks</a></li><li><a class="tocitem" href="../../PINNErrorsVsTime/diffusion_et/">Diffusion PDE Physics-Informed Neural Network (PINN) Loss Function Error vs Time Benchmarks</a></li><li><a class="tocitem" href="../../PINNErrorsVsTime/hamilton_jacobi_et/">Hamilton-Jacobi PDE Physics-Informed Neural Network (PINN) Loss Function Error vs Time Benchmarks</a></li><li><a class="tocitem" href="../../PINNErrorsVsTime/level_set_et/">Level Set PDE Physics-Informed Neural Network (PINN) Loss Function Error vs Time Benchmarks</a></li><li><a class="tocitem" href="../../PINNErrorsVsTime/nernst_planck_et/">Nernst-Planck PDE Physics-Informed Neural Network (PINN) Loss Function Error vs Time Benchmarks</a></li></ul></li><li><span class="tocitem">Physics-Informed Neural Network (Neural Network PDE Solver) Optimizer Benchmarks</span><ul><li><a class="tocitem" href="../../PINNOptimizers/1d_diffusion/">Diffusion Equation Physics-Informed Neural Network (PINN) Optimizer Benchmarks</a></li><li><a class="tocitem" href="../../PINNOptimizers/1d_poisson_nernst_planck/">Nernst-Planck Equation Physics-Informed Neural Network (PINN) Optimizer Benchmarks</a></li><li><a class="tocitem" href="../../PINNOptimizers/allen_cahn/">Allen-Cahn Equation Physics-Informed Neural Network (PINN) Optimizer Benchmarks</a></li><li><a class="tocitem" href="../../PINNOptimizers/burgers_equation/">Burgers&#39; Equation Physics-Informed Neural Network (PINN) Optimizer Benchmarks</a></li><li><a class="tocitem" href="../../PINNOptimizers/hamilton_jacobi/">Hamilton-Jacobi PDE Physics-Informed Neural Network (PINN) Optimizer Benchmarks</a></li><li><a class="tocitem" href="../../PINNOptimizers/poisson/">Poisson PDE Physics-Informed Neural Network (PINN) Optimizer Benchmarks</a></li></ul></li><li><span class="tocitem">Neural Network Framework Benchmarks</span><ul><li><a class="tocitem" href="../../NeuralNetworks/simple_networks/">Simple Neural Networks</a></li></ul></li><li><span class="tocitem">SDE Adaptivity Benchmarks</span><ul><li><a class="tocitem" href="../../AdaptiveSDE/AdaptiveEfficiencyTests/">Adaptive Efficiency Tests</a></li><li><a class="tocitem" href="../../AdaptiveSDE/qmaxDetermination/">qmax Determination</a></li></ul></li><li><span class="tocitem">Surrogate Benchmarks</span><ul><li class="is-active"><a class="tocitem" href>Tensor Product Function</a><ul class="internal"><li><a class="tocitem" href="#Package-Imports"><span>Package Imports</span></a></li><li><a class="tocitem" href="#Define-the-function"><span>Define the function</span></a></li><li><a class="tocitem" href="#Define-parameters-for-training-and-test-data"><span>Define parameters for training and test data</span></a></li><li><a class="tocitem" href="#Sample-training-and-test-data-points"><span>Sample training and test data points</span></a></li><li><a class="tocitem" href="#Plot-training-and-test-points"><span>Plot training and test points</span></a></li><li><a class="tocitem" href="#Fit-surrogate-models"><span>Fit surrogate models</span></a></li><li><a class="tocitem" href="#Predictions-on-training-and-test-data"><span>Predictions on training and test data</span></a></li><li><a class="tocitem" href="#Define-the-MSE-function"><span>Define the MSE function</span></a></li><li><a class="tocitem" href="#Calculate-MSE-for-the-models"><span>Calculate MSE for the models</span></a></li><li><a class="tocitem" href="#Compare-MSE"><span>Compare MSE</span></a></li><li><a class="tocitem" href="#Plot-predictions"><span>Plot predictions</span></a></li><li><a class="tocitem" href="#Time-evaluation"><span>Time evaluation</span></a></li><li><a class="tocitem" href="#Compare-time-performance"><span>Compare time performance</span></a></li><li><a class="tocitem" href="#Appendix"><span>Appendix</span></a></li></ul></li></ul></li><li><span class="tocitem">Symbolic Manipulation Benchmarks</span><ul><li><a class="tocitem" href="../../Symbolics/BCR/">BCR Symbolic Jacobian</a></li><li><a class="tocitem" href="../../Symbolics/SymEngineComparison/">Symbolic Engine Comparison: Symbolics.jl vs SymEngine.jl vs SymPy</a></li><li><a class="tocitem" href="../../Symbolics/ThermalFluid/">Thermal Fluid Symbolic Jacobian Scaling</a></li></ul></li><li><span class="tocitem">PSOGlobalOptimization</span><ul><li><a class="tocitem" href="../../PSOGlobalOptimization/pso_global_optimizers/">PSO Global Optimizer Benchmarks</a></li></ul></li></ul><div class="docs-version-selector field has-addons"><div class="control"><span class="docs-label button is-static is-size-7">Version</span></div><div class="docs-selector control is-expanded"><div class="select is-fullwidth is-size-7"><select id="documenter-version-selector"></select></div></div></div></nav><div class="docs-main"><header class="docs-navbar"><a class="docs-sidebar-button docs-navbar-link fa-solid fa-bars is-hidden-desktop" id="documenter-sidebar-button" href="#"></a><nav class="breadcrumb"><ul class="is-hidden-mobile"><li><a class="is-disabled">Surrogate Benchmarks</a></li><li class="is-active"><a href>Tensor Product Function</a></li></ul><ul class="is-hidden-tablet"><li class="is-active"><a href>Tensor Product Function</a></li></ul></nav><div class="docs-right"><a class="docs-navbar-link" href="https://github.com/SciML/SciMLBenchmarksOutput" title="View the repository on GitHub"><span class="docs-icon fa-brands"></span><span class="docs-label is-hidden-touch">GitHub</span></a><a class="docs-navbar-link" href="https://github.com/SciML/SciMLBenchmarksOutput/blob/main/docs/src/Surrogates/tensor_product.md" title="Edit source on GitHub"><span class="docs-icon fa-solid"></span></a><a class="docs-settings-button docs-navbar-link fa-solid fa-gear" id="documenter-settings-button" href="#" title="Settings"></a><a class="docs-article-toggle-button fa-solid fa-chevron-up" id="documenter-article-toggle-button" href="javascript:;" title="Collapse all docstrings"></a></div></header><article class="content" id="documenter-page"><h1 id="Tensor-Product-Function"><a class="docs-heading-anchor" href="#Tensor-Product-Function">Tensor Product Function</a><a id="Tensor-Product-Function-1"></a><a class="docs-heading-anchor-permalink" href="#Tensor-Product-Function" title="Permalink"></a></h1><p>The tensor product function is defined as:</p><p class="math-container">\[f(x) = \prod_{i=1}^{d} \cos(a\pi x_i)\]</p><p>where:</p><ul><li><span>$d$</span>: the dimensionality of the input vector <span>$x$</span>.</li><li><span>$x_i$</span>: the <span>$i$</span>-th component of the input vector.</li><li><span>$a$</span>: a constant parameter.</li></ul><h2 id="Package-Imports"><a class="docs-heading-anchor" href="#Package-Imports">Package Imports</a><a id="Package-Imports-1"></a><a class="docs-heading-anchor-permalink" href="#Package-Imports" title="Permalink"></a></h2><pre><code class="language-julia hljs">using Surrogates
+using XGBoost
+using Plots
+using Statistics
+using PrettyTables
+using BenchmarkTools
+
+## Python SMT
+using PythonCall
+using CondaPkg
+smt = pyimport(&quot;smt.surrogate_models&quot;)
+np = pyimport(&quot;numpy&quot;)</code></pre><pre><code class="nohighlight hljs">Python: &lt;module &#39;numpy&#39; from &#39;/home/fleet/.local/share/fleet/sciml-benchmar
+k-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/Surrogates/
+.CondaPkg/.pixi/envs/default/lib/python3.14/site-packages/numpy/__init__.py
+&#39;&gt;</code></pre><h2 id="Define-the-function"><a class="docs-heading-anchor" href="#Define-the-function">Define the function</a><a id="Define-the-function-1"></a><a class="docs-heading-anchor-permalink" href="#Define-the-function" title="Permalink"></a></h2><pre><code class="language-julia hljs">function tensor_product_function(x)
+    a = 0.5
+    return prod(cos.(a * π * x))
+end</code></pre><pre><code class="nohighlight hljs">tensor_product_function (generic function with 1 method)</code></pre><h2 id="Define-parameters-for-training-and-test-data"><a class="docs-heading-anchor" href="#Define-parameters-for-training-and-test-data">Define parameters for training and test data</a><a id="Define-parameters-for-training-and-test-data-1"></a><a class="docs-heading-anchor-permalink" href="#Define-parameters-for-training-and-test-data" title="Permalink"></a></h2><pre><code class="language-julia hljs">lb = -5.0 # Lower bound of sampling range
+ub = 5.0  # Upper bound of sampling range
+n_train = 100 # Number of training points
+n_test = 150 # Number of testing points</code></pre><pre><code class="nohighlight hljs">150</code></pre><h2 id="Sample-training-and-test-data-points"><a class="docs-heading-anchor" href="#Sample-training-and-test-data-points">Sample training and test data points</a><a id="Sample-training-and-test-data-points-1"></a><a class="docs-heading-anchor-permalink" href="#Sample-training-and-test-data-points" title="Permalink"></a></h2><pre><code class="language-julia hljs">x_train = sample(n_train, lb, ub, SobolSample())  # Sample training data points
+y_train = tensor_product_function.(x_train)  # Calculate corresponding function values
+x_test = sample(n_test, lb, ub, RandomSample())  # Sample larger test data set
+y_test = tensor_product_function.(x_test)  # Calculate corresponding true function values</code></pre><pre><code class="nohighlight hljs">150-element Vector{Float64}:
+ -0.038032804130352996
+ -0.980434649515901
+  0.2039084274136152
+  0.6952438170202914
+ -0.9906071054933276
+ -0.8624253266452165
+ -0.9803015787338416
+ -0.8507802027246757
+ -0.9654693214190279
+ -0.0594569833849711
+  ⋮
+ -0.9236975683739908
+ -0.8715779593917475
+ -0.23727992113183433
+  0.20863261125354043
+  0.7683533856789054
+  0.9821304001719275
+  0.24806318807047076
+  0.8861643734209163
+  0.47221350149659624</code></pre><h2 id="Plot-training-and-test-points"><a class="docs-heading-anchor" href="#Plot-training-and-test-points">Plot training and test points</a><a id="Plot-training-and-test-points-1"></a><a class="docs-heading-anchor-permalink" href="#Plot-training-and-test-points" title="Permalink"></a></h2><pre><code class="language-julia hljs">scatter(x_train, y_train, label=&quot;Training Points&quot;, xlabel=&quot;X-axis&quot;, ylabel=&quot;Y-axis&quot;, legend=:topright)
+scatter!(x_test, y_test, label=&quot;Testing Points&quot;)</code></pre><p><img src="../figures/tensor_product_5_1.png" alt/></p><h2 id="Fit-surrogate-models"><a class="docs-heading-anchor" href="#Fit-surrogate-models">Fit surrogate models</a><a id="Fit-surrogate-models-1"></a><a class="docs-heading-anchor-permalink" href="#Fit-surrogate-models" title="Permalink"></a></h2><pre><code class="language-julia hljs"># SMT
+radial_surrogate_smt = smt.RBF(d0=1.0, poly_degree=1.0, print_global=Py(false))
+radial_surrogate_smt.set_training_values(np.array(x_train), np.array(y_train))
+radial_surrogate_smt.train()
+
+theta = 0.5 / max(1e-6 * abs(ub - lb), std(x_train))^2.0
+kriging_surrogate_smt = smt.KRG(theta0=np.array([theta]), poly=&quot;quadratic&quot;, print_global=Py(false))
+kriging_surrogate_smt.set_training_values(np.array(x_train), np.array(y_train))
+kriging_surrogate_smt.train()
+
+# Julia
+xgboost_surrogate = XGBoostSurrogate(x_train, y_train, lb, ub, num_round = 10)
+radial_surrogate = RadialBasis(x_train, y_train, lb, ub)
+kriging_surrogate = Kriging(x_train, y_train, lb, ub)
+loba_surrogate = LobachevskySurrogate(x_train, y_train, lb, ub, alpha = 2.0, n = 6)</code></pre><pre><code class="nohighlight hljs">(::Surrogates.LobachevskySurrogate{Vector{Float64}, Vector{Float64}, Float6
+4, Int64, Float64, Float64, Vector{Float64}, Bool}) (generic function with 
+2 methods)</code></pre><h2 id="Predictions-on-training-and-test-data"><a class="docs-heading-anchor" href="#Predictions-on-training-and-test-data">Predictions on training and test data</a><a id="Predictions-on-training-and-test-data-1"></a><a class="docs-heading-anchor-permalink" href="#Predictions-on-training-and-test-data" title="Permalink"></a></h2><pre><code class="language-julia hljs">## Training data
+radial_train_pred_smt = radial_surrogate_smt.predict_values(np.array(x_train))
+radial_train_pred_smt = pyconvert(Matrix{Float64}, radial_train_pred_smt)[:, 1]
+kriging_train_pred_smt = kriging_surrogate_smt.predict_values(np.array(x_train))
+kriging_train_pred_smt = pyconvert(Matrix{Float64}, kriging_train_pred_smt)[:, 1]
+xgboost_train_pred = xgboost_surrogate.(x_train)
+radial_train_pred = radial_surrogate.(x_train)
+kriging_train_pred = kriging_surrogate.(x_train)
+loba_train_pred = loba_surrogate.(x_train)
+
+## Test data
+radial_test_pred_smt = radial_surrogate_smt.predict_values(np.array(x_test))
+radial_test_pred_smt = pyconvert(Matrix{Float64}, radial_test_pred_smt)[:, 1]
+kriging_test_pred_smt = kriging_surrogate_smt.predict_values(np.array(x_test))
+kriging_test_pred_smt = pyconvert(Matrix{Float64}, kriging_test_pred_smt)[:, 1]
+xgboost_test_pred = xgboost_surrogate.(x_test)
+radial_test_pred = radial_surrogate.(x_test)
+kriging_test_pred = kriging_surrogate.(x_test)
+loba_test_pred = loba_surrogate.(x_test)</code></pre><pre><code class="nohighlight hljs">150-element Vector{Float64}:
+ -0.03800359319567548
+ -0.9804227585797423
+  0.2039118616454214
+  0.6952505159557658
+ -0.9906228580432749
+ -0.8624048097932648
+ -0.9803222264124091
+ -0.8507613288846105
+ -0.9654632597769144
+ -0.05941559887062997
+  ⋮
+ -0.92367260916872
+ -0.8715472313975532
+ -0.23727880633032505
+  0.20866724837400108
+  0.7683530806726983
+  0.982102606052083
+  0.24811768786785038
+  0.8861618270266289
+  0.47221091282196886</code></pre><h2 id="Define-the-MSE-function"><a class="docs-heading-anchor" href="#Define-the-MSE-function">Define the MSE function</a><a id="Define-the-MSE-function-1"></a><a class="docs-heading-anchor-permalink" href="#Define-the-MSE-function" title="Permalink"></a></h2><pre><code class="language-julia hljs">function calculate_mse(predictions, true_values)
+    return mean((predictions .- true_values).^2)  # Calculate mean of squared errors
+end</code></pre><pre><code class="nohighlight hljs">calculate_mse (generic function with 1 method)</code></pre><h2 id="Calculate-MSE-for-the-models"><a class="docs-heading-anchor" href="#Calculate-MSE-for-the-models">Calculate MSE for the models</a><a id="Calculate-MSE-for-the-models-1"></a><a class="docs-heading-anchor-permalink" href="#Calculate-MSE-for-the-models" title="Permalink"></a></h2><pre><code class="language-julia hljs">## Training MSE
+mse_radial_train_smt = calculate_mse(radial_train_pred_smt, y_train)
+mse_krig_train_smt = calculate_mse(kriging_train_pred_smt, y_train)
+mse_xgb_train = calculate_mse(xgboost_train_pred, y_train)
+mse_radial_train = calculate_mse(radial_train_pred, y_train)
+mse_krig_train = calculate_mse(kriging_train_pred, y_train)
+mse_loba_train = calculate_mse(loba_train_pred, y_train)
+
+## Test MSE
+mse_radial_test_smt = calculate_mse(radial_test_pred_smt, y_test)
+mse_krig_test_smt = calculate_mse(kriging_test_pred_smt, y_test)
+mse_xgb_test = calculate_mse(xgboost_test_pred, y_test)
+mse_radial_test = calculate_mse(radial_test_pred, y_test)
+mse_krig_test = calculate_mse(kriging_test_pred, y_test)
+mse_loba_test = calculate_mse(loba_test_pred, y_test)</code></pre><pre><code class="nohighlight hljs">1.0044021572504401e-8</code></pre><h2 id="Compare-MSE"><a class="docs-heading-anchor" href="#Compare-MSE">Compare MSE</a><a id="Compare-MSE-1"></a><a class="docs-heading-anchor-permalink" href="#Compare-MSE" title="Permalink"></a></h2><pre><code class="language-julia hljs">models = [&quot;XGBoost&quot;, &quot;Radial Basis&quot;, &quot;Kriging&quot;, &quot;Lobachevsky&quot;, &quot;Radial Basis (SMT)&quot;, &quot;Kriging (SMT)&quot;]
+train_mses = [mse_xgb_train, mse_radial_train, mse_krig_train, mse_loba_train, mse_radial_train_smt, mse_krig_train_smt]
+test_mses = [mse_xgb_test, mse_radial_test, mse_krig_test, mse_loba_test, mse_radial_test_smt, mse_krig_test_smt]
+mses = sort(collect(zip(test_mses, train_mses, models)))
+pretty_table(hcat(getindex.(mses, 3), getindex.(mses, 2), getindex.(mses, 1)), column_labels=[&quot;Model&quot;, &quot;Training MSE&quot;, &quot;Test MSE&quot;])</code></pre><pre><code class="nohighlight hljs">┌────────────────────┬──────────────┬─────────────┐
+│              Model │ Training MSE │    Test MSE │
+├────────────────────┼──────────────┼─────────────┤
+│      Kriging (SMT) │  3.51665e-18 │ 4.44582e-18 │
+│            Kriging │  3.50414e-14 │ 2.79289e-13 │
+│ Radial Basis (SMT) │  2.34051e-14 │ 7.87439e-13 │
+│        Lobachevsky │  3.31846e-19 │   1.0044e-8 │
+│       Radial Basis │  1.02176e-30 │  8.90867e-5 │
+│            XGBoost │   0.00176894 │  0.00932785 │
+└────────────────────┴──────────────┴─────────────┘</code></pre><h2 id="Plot-predictions"><a class="docs-heading-anchor" href="#Plot-predictions">Plot predictions</a><a id="Plot-predictions-1"></a><a class="docs-heading-anchor-permalink" href="#Plot-predictions" title="Permalink"></a></h2><pre><code class="language-julia hljs">xs = -5:0.01:5
+
+radial_pred_smt = radial_surrogate_smt.predict_values(np.array(xs))
+radial_pred_smt = pyconvert(Matrix{Float64}, radial_pred_smt)[:, 1]
+kriging_pred_smt = kriging_surrogate_smt.predict_values(np.array(xs))
+kriging_pred_smt = pyconvert(Matrix{Float64}, kriging_pred_smt)[:, 1]
+
+plot(xs, radial_pred_smt, label=&quot;Radial Basis (SMT)&quot;, legend=:top, color=:cyan)
+plot!(xs, kriging_surrogate.(xs), label=&quot;Kriging (SMT)&quot;, legend=:top, color=:magenta)
+plot!(xs, tensor_product_function.(xs), label=&quot;True function&quot;, legend=:top, color=:black)
+plot!(xs, xgboost_surrogate.(xs), label=&quot;XGBoost&quot;, legend=:top, color=:green)
+plot!(xs, radial_surrogate.(xs), label=&quot;Radial Basis&quot;, legend=:top, color=:red)
+plot!(xs, kriging_surrogate.(xs), label=&quot;Kriging&quot;, legend=:top, color=:blue)
+plot!(xs, loba_surrogate.(xs), label=&quot;Lobachevsky&quot;, legend=:top, color=:purple)</code></pre><p><img src="../figures/tensor_product_11_1.png" alt/></p><h2 id="Time-evaluation"><a class="docs-heading-anchor" href="#Time-evaluation">Time evaluation</a><a id="Time-evaluation-1"></a><a class="docs-heading-anchor-permalink" href="#Time-evaluation" title="Permalink"></a></h2><pre><code class="language-julia hljs">time_original = @belapsed tensor_product_function.(x_test)
+time_radial_smt = @belapsed radial_surrogate_smt.predict_values(np.array(x_test))
+time_krig_smt = @belapsed kriging_surrogate_smt.predict_values(np.array(x_test))
+time_xgb = @belapsed xgboost_surrogate.(x_test)
+time_radial = @belapsed radial_surrogate.(x_test)
+time_krig = @belapsed kriging_surrogate.(x_test)
+time_loba = @belapsed loba_surrogate.(x_test)</code></pre><pre><code class="nohighlight hljs">0.000407331</code></pre><h2 id="Compare-time-performance"><a class="docs-heading-anchor" href="#Compare-time-performance">Compare time performance</a><a id="Compare-time-performance-1"></a><a class="docs-heading-anchor-permalink" href="#Compare-time-performance" title="Permalink"></a></h2><pre><code class="language-julia hljs">times = [&quot;XGBoost&quot; =&gt; time_xgb, &quot;Radial Basis&quot; =&gt; time_radial, &quot;Kriging&quot; =&gt; time_krig, &quot;Lobachevsky&quot; =&gt; time_loba, &quot;Radial Basis (SMT)&quot; =&gt; time_radial_smt, &quot;Kriging (SMT)&quot; =&gt; time_krig_smt, &quot;Original Function&quot; =&gt; time_original]
+sorted_times = sort(times, by=x-&gt;x[2])
+pretty_table(hcat(first.(sorted_times), last.(sorted_times)), column_labels=[&quot;Model&quot;, &quot;Time(s)&quot;])</code></pre><pre><code class="nohighlight hljs">┌────────────────────┬─────────────┐
+│              Model │     Time(s) │
+├────────────────────┼─────────────┤
+│  Original Function │  6.15345e-7 │
+│       Radial Basis │   1.1541e-5 │
+│ Radial Basis (SMT) │ 0.000165329 │
+│            Kriging │ 0.000189695 │
+│      Kriging (SMT) │ 0.000345285 │
+│        Lobachevsky │ 0.000407331 │
+│            XGBoost │   0.0156794 │
+└────────────────────┴─────────────┘</code></pre><h2 id="Appendix"><a class="docs-heading-anchor" href="#Appendix">Appendix</a><a id="Appendix-1"></a><a class="docs-heading-anchor-permalink" href="#Appendix" title="Permalink"></a></h2><p>These benchmarks are a part of the SciMLBenchmarks.jl repository, found at: <a href="https://github.com/SciML/SciMLBenchmarks.jl">https://github.com/SciML/SciMLBenchmarks.jl</a>. For more information on high-performance scientific machine learning, check out the SciML Open Source Software Organization <a href="https://sciml.ai">https://sciml.ai</a>.</p><p>To locally run this benchmark, do the following commands:</p><pre><code class="nohighlight hljs">using SciMLBenchmarks
+SciMLBenchmarks.weave_file(&quot;benchmarks/Surrogates&quot;,&quot;tensor_product.jmd&quot;)</code></pre><p>Computer Information:</p><pre><code class="nohighlight hljs">Julia Version 1.12.7
+Commit 6d172b025e4 (2026-08-15 08:05 UTC)
+Build Info:
+  Official https://julialang.org release
+Platform Info:
+  OS: Linux (x86_64-linux-gnu)
+  CPU: 28 × AMD Ryzen 9 5950X 16-Core Processor
+  WORD_SIZE: 64
+  LLVM: libLLVM-18.1.7 (ORCJIT, znver3)
+  GC: Built with stock GC
+Threads: 28 default, 1 interactive, 28 GC (on 28 virtual cores)
+Environment:
+  JULIA_NUM_THREADS = auto
+  JULIA_PYTHONCALL_EXE = /home/fleet/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/Surrogates/.CondaPkg/.pixi/envs/default/bin/python
+</code></pre><p>Package Information:</p><pre><code class="nohighlight hljs">Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/Surrogates/Project.toml`
+  [6e4b80f9] BenchmarkTools v1.8.0
+⌃ [992eb4ea] CondaPkg v0.2.33
+  [91a5bcdd] Plots v1.41.11
+  [08abe8d2] PrettyTables v3.5.1
+⌃ [6099a3de] PythonCall v0.9.36
+  [31c91b34] SciMLBenchmarks v0.2.2
+  [10745b16] Statistics v1.11.5
+  [6fc51010] Surrogates v9.0.0
+⌃ [009559a3] XGBoost v2.5.2
+Info Packages marked with ⌃ have new versions available and may be upgradable.</code></pre><p>And the full manifest:</p><pre><code class="nohighlight hljs">Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/Surrogates/Manifest.toml`
+  [47edcb42] ADTypes v1.25.0
+  [621f4979] AbstractFFTs v1.5.0
+  [1520ce14] AbstractTrees v0.4.5
+  [7d9f7c33] Accessors v0.1.46
+  [79e6a3ab] Adapt v4.8.1
+  [66dad0bd] AliasTables v1.1.3
+  [4fba245c] ArrayInterface v7.31.0
+  [a9b6321e] Atomix v1.7.0
+  [6e4b80f9] BenchmarkTools v1.8.0
+  [62783981] BitTwiddlingConvenienceFunctions v0.1.6
+⌅ [fa961155] CEnum v0.5.0
+  [2a0fbf3d] CPUSummary v0.2.7
+  [082447d4] ChainRules v1.74.15
+  [d360d2e6] ChainRulesCore v1.27.0
+  [fb6a15b2] CloseOpenIntervals v0.1.13
+  [35d6a980] ColorSchemes v3.32.0
+  [3da002f7] ColorTypes v0.12.5
+  [c3611d14] ColorVectorSpace v0.11.3
+  [5ae59095] Colors v0.13.4
+  [38540f10] CommonSolve v0.2.14
+  [bbf7d656] CommonSubexpressions v0.3.1
+  [f70d9fcc] CommonWorldInvalidations v1.2.2
+  [34da2185] Compat v4.18.1
+  [a33af91c] CompositionsBase v0.1.2
+  [2569d6c7] ConcreteStructs v0.2.8
+⌃ [992eb4ea] CondaPkg v0.2.33
+  [187b0558] ConstructionBase v1.6.1
+  [d38c429a] Contour v0.6.3
+  [adafc99b] CpuId v0.3.3
+  [a8cc5b0e] Crayons v4.2.0
+  [9a962f9c] DataAPI v1.16.0
+  [a93c6f00] DataFrames v1.8.3
+  [864edb3b] DataStructures v0.19.7
+  [e2d170a0] DataValueInterfaces v1.0.0
+  [8bb1440f] DelimitedFiles v1.9.1
+  [163ba53b] DiffResults v1.1.0
+  [b552c78f] DiffRules v1.18.1
+  [a0c0ee7d] DifferentiationInterface v0.7.22
+  [31c24e10] Distributions v0.25.136
+⌅ [ffbed154] DocStringExtensions v0.9.5
+  [4e289a0a] EnumX v1.0.7
+  [e2ba6199] ExprTools v0.1.11
+  [95c220a8] ExtendableSparse v2.5.1
+  [c87230d0] FFMPEG v0.4.6
+  [9aa1b823] FastClosures v0.3.2
+  [1a297f60] FillArrays v1.19.0
+  [64ca27bc] FindFirstFunctions v3.4.1
+  [6a86dc24] FiniteDiff v2.33.0
+  [53c48c17] FixedPointNumbers v0.9.4
+  [1fa38f19] Format v1.3.7
+  [f6369f11] ForwardDiff v1.5.1
+  [069b7b12] FunctionWrappers v1.1.3
+  [77dc65aa] FunctionWrappersWrappers v1.13.0
+  [46192b85] GPUArraysCore v0.2.2
+  [28b8d3ca] GR v0.73.30
+  [a0844989] Gamma v1.2.2
+  [076d061b] HashArrayMappedTries v0.2.0
+⌅ [eafb193a] Highlights v0.5.3
+  [34004b35] HypergeometricFunctions v0.3.31
+  [88f59080] ILUZero v0.2.0
+  [7869d1d1] IRTools v0.4.25
+  [615f187c] IfElse v0.1.1
+  [842dd82b] InlineStrings v2.0.1
+  [18e54dd8] IntegerMathUtils v0.1.4
+  [3587e190] InverseFunctions v0.1.18
+  [41ab1584] InvertedIndices v1.3.1
+  [92d709cd] IrrationalConstants v0.2.7
+  [42fd0dbc] IterativeSolvers v0.9.4
+  [82899510] IteratorInterfaceExtensions v1.0.0
+  [1019f520] JLFzf v0.1.11
+  [692b3bcd] JLLWrappers v1.8.0
+⌅ [682c06a0] JSON v0.21.4
+  [0f8b85d8] JSON3 v1.14.4
+  [929cbde3] LLVM v10.12.0
+  [b964fa9f] LaTeXStrings v1.4.1
+⌅ [23fbe1c1] Latexify v0.16.18
+  [73f95e8e] LatticeRules v0.0.3
+  [10f19ff3] LayoutPointers v0.1.17
+  [21706172] LazyJLLWrappers v1.2.7
+  [d3d80556] LineSearches v7.8.2
+  [2ab3a3ac] LogExpFunctions v1.0.6
+  [e6f89c97] LoggingExtras v1.3.0
+  [1914dd2f] MacroTools v0.5.17
+  [d125e4d3] ManualMemory v0.1.8
+  [442fdcdd] Measures v0.3.3
+  [0b3b1443] MicroMamba v0.1.15
+  [e1d29d7a] Missings v1.2.1
+  [ffc61752] Mustache v1.1.0
+  [d41bc354] NLSolversBase v8.0.1
+  [77ba4419] NaNMath v1.2.0
+  [6fe1bfb0] OffsetArrays v1.18.0
+  [429524aa] Optim v2.3.2
+  [bca83a33] OptimizationBase v5.10.3
+  [36348300] OptimizationOptimJL v0.4.24
+⌅ [bac558e1] OrderedCollections v1.8.2
+  [90014a1f] PDMats v0.11.41
+⌅ [69de0a69] Parsers v2.8.11
+  [fa939f87] Pidfile v1.3.0
+  [ccf2f8ad] PlotThemes v3.3.0
+  [995b91a9] PlotUtils v1.5.1
+  [91a5bcdd] Plots v1.41.11
+  [f517fe37] Polyester v0.7.19
+  [1d0040c9] PolyesterWeave v0.2.2
+  [2dfb63ee] PooledArrays v1.4.3
+  [85a6dd25] PositiveFactorizations v0.2.4
+  [d236fae5] PreallocationTools v1.7.1
+  [aea7be01] PrecompileTools v1.4.0
+  [21216c6a] Preferences v1.6.1
+  [08abe8d2] PrettyTables v3.5.1
+  [27ebfcd6] Primes v0.5.7
+  [43287f4e] PtrArrays v1.4.0
+⌃ [6099a3de] PythonCall v0.9.36
+  [1fd47b50] QuadGK v2.11.3
+  [8a4e6c94] QuasiMonteCarlo v0.5.1
+  [c1ae055f] RealDot v0.1.0
+  [3cdcf5f2] RecipesBase v1.4.0
+  [01d81517] RecipesPipeline v0.6.12
+  [731186ca] RecursiveArrayTools v4.6.2
+  [189a3867] Reexport v1.2.2
+  [05181044] RelocatableFolders v1.0.1
+  [ae029012] Requires v1.3.1
+  [79098fc4] Rmath v0.9.0
+  [f2b01f46] Roots v3.0.16
+  [7e49a35a] RuntimeGeneratedFunctions v0.5.27
+  [94e857df] SIMDTypes v0.1.0
+  [0bca4576] SciMLBase v3.59.1
+  [31c91b34] SciMLBenchmarks v0.2.2
+  [a6db7da4] SciMLLogging v2.1.0
+  [c0aeaf25] SciMLOperators v1.30.5
+  [431bcebd] SciMLPublic v1.3.0
+  [53ae85a6] SciMLStructures v1.10.6
+  [7e506255] ScopedValues v1.6.2
+  [6c6a2e73] Scratch v1.3.0
+  [91c51154] SentinelArrays v1.4.11
+  [efcf1570] Setfield v1.2.0
+  [992d4aef] Showoff v1.1.1
+  [ed01d8cd] Sobol v1.5.0
+  [a2af1166] SortingAlgorithms v1.2.3
+  [9f842d2f] SparseConnectivityTracer v1.2.5
+  [dc90abb0] SparseInverseSubset v0.1.3
+  [a0a7dd2c] SparseMatricesCSR v0.6.13
+  [0a514795] SparseMatrixColorings v0.4.30
+  [e56a9233] Sparspak v0.3.15
+  [276daf66] SpecialFunctions v2.9.2
+  [aedffcd0] Static v1.4.6
+  [0d7ed370] StaticArrayInterface v1.10.0
+  [90137ffa] StaticArrays v1.9.26
+  [1e83bf80] StaticArraysCore v1.4.5
+  [10745b16] Statistics v1.11.5
+  [82ae8749] StatsAPI v1.8.0
+  [2913bbd2] StatsBase v0.34.14
+  [4c63d2b9] StatsFuns v2.3.1
+  [7792a7ef] StrideArraysCore v0.5.9
+  [69024149] StringEncodings v0.3.7
+  [892a3eda] StringManipulation v0.6.1
+  [09ab397b] StructArrays v0.7.5
+  [856f2bd8] StructTypes v1.11.1
+  [6fc51010] Surrogates v9.0.0
+  [89f642e6] SurrogatesBase v1.2.0
+  [2efcf032] SymbolicIndexingInterface v0.3.57
+  [3783bdb8] TableTraits v1.0.1
+  [bd369af6] Tables v1.14.0
+  [62fd8b95] TensorCore v0.1.1
+  [8290d209] ThreadingUtilities v0.5.7
+  [1cfade01] UnicodeFun v0.4.1
+  [013be700] UnsafeAtomics v0.4.0
+  [e17b2a0c] UnsafePointers v1.0.0
+  [41fe7b60] Unzip v0.2.0
+  [44d3d7a6] Weave v0.10.12
+⌃ [009559a3] XGBoost v2.5.2
+  [ddb6d928] YAML v0.4.18
+  [e88e6eb3] Zygote v0.7.22
+  [700de1a5] ZygoteRules v0.2.8
+  [6e34b625] Bzip2_jll v1.0.10
+  [d1e2174e] CUDA_Compiler_jll v0.6.9+0
+  [4ee394cb] CUDA_Driver_jll v13.5.1+0
+  [76a88914] CUDA_Runtime_jll v0.26.2+0
+  [83423d85] Cairo_jll v1.18.8+1
+  [ee1fde0b] Dbus_jll v1.16.2+0
+  [2702e6a9] EpollShim_jll v0.0.20230411+1
+  [2e619515] Expat_jll v2.11.0+0
+  [b22a6f82] FFMPEG_jll v9.1.0+0
+  [a3f928ae] Fontconfig_jll v2.18.4+0
+  [d7e528f0] FreeType2_jll v2.15.0+0
+  [559328eb] FriBidi_jll v1.0.19+0
+  [0656b61e] GLFW_jll v3.5.1+0
+  [d2c73de3] GR_jll v0.73.30+0
+⌅ [b0724c58] GettextRuntime_jll v0.22.4+0
+  [61579ee1] Ghostscript_jll v10.8.0+0
+  [7746bdde] Glib_jll v2.90.2+0
+  [3b182d85] Graphite2_jll v1.3.16+0
+  [2e76f6c2] HarfBuzz_jll v100.15002.0+0
+  [aacddb02] JpegTurbo_jll v3.2.1+0
+  [c1c5ebd0] LAME_jll v4.1.0
+  [88015f11] LERC_jll v4.3.1
+  [dad2f222] LLVMExtra_jll v0.0.62+0
+  [1d63c593] LLVMOpenMP_jll v23.1.1+0
+⌅ [e9f186c6] Libffi_jll v3.4.7+0
+  [7e76a0d4] Libglvnd_jll v1.7.2+0
+  [94ce4f54] Libiconv_jll v1.18.1
+  [4b2f31a3] Libmount_jll v2.42.4+0
+  [89763e89] Libtiff_jll v4.7.3+0
+  [38a345b3] Libuuid_jll v2.42.4+0
+  [ce32ce21] MSVCRuntime_jll v14.51.36247+0
+  [e7412a2a] Ogg_jll v1.3.6+0
+  [efe28fd5] OpenSpecFun_jll v0.5.6+0
+  [91d4177d] Opus_jll v1.6.1+0
+  [36c8627f] Pango_jll v1.58.3+0
+  [30392449] Pixman_jll v0.46.4+0
+  [c0090381] Qt6Base_jll v6.10.2+2
+  [629bc702] Qt6Declarative_jll v6.10.2+2
+  [ce943373] Qt6ShaderTools_jll v6.10.2+1
+  [6de9746b] Qt6Svg_jll v6.10.2+0
+  [e99dba38] Qt6Wayland_jll v6.10.2+1
+  [f50d1b31] Rmath_jll v0.5.2+0
+  [a44049a8] Vulkan_Loader_jll v1.3.243+0
+  [a2964d1f] Wayland_jll v1.24.0+0
+  [bf13095a] XGBoost_GPU_jll v2.1.5+0
+  [a5c6f535] XGBoost_jll v2.1.5+0
+  [ffd25f8a] XZ_jll v5.8.5+0
+  [f67eecfb] Xorg_libICE_jll v1.1.2+0
+  [c834827a] Xorg_libSM_jll v1.2.6+0
+  [4f6342f7] Xorg_libX11_jll v1.8.14+1
+  [0c0b7dd1] Xorg_libXau_jll v1.0.13+0
+  [935fb764] Xorg_libXcursor_jll v1.2.4+1
+  [a3789734] Xorg_libXdmcp_jll v1.1.6+0
+  [1082639a] Xorg_libXext_jll v1.3.8+0
+  [d091e8ba] Xorg_libXfixes_jll v6.0.2+0
+  [a51aa0fd] Xorg_libXi_jll v1.8.5+0
+  [d1454406] Xorg_libXinerama_jll v1.1.7+0
+  [ec84b674] Xorg_libXrandr_jll v1.5.6+0
+  [ea2f1a96] Xorg_libXrender_jll v0.9.13+0
+  [a65dc6b1] Xorg_libpciaccess_jll v0.19.0+0
+  [c7cfdc94] Xorg_libxcb_jll v1.17.1+0
+  [cc61e674] Xorg_libxkbfile_jll v1.2.0+0
+  [e920d4aa] Xorg_xcb_util_cursor_jll v0.1.6+0
+  [12413925] Xorg_xcb_util_image_jll v0.4.1+0
+  [2def613f] Xorg_xcb_util_jll v0.4.1+0
+  [975044d2] Xorg_xcb_util_keysyms_jll v0.4.1+0
+  [0d47668e] Xorg_xcb_util_renderutil_jll v0.3.10+0
+  [c22f9ab0] Xorg_xcb_util_wm_jll v0.4.2+0
+  [35661453] Xorg_xkbcomp_jll v1.5.0+0
+  [33bec58e] Xorg_xkeyboard_config_jll v2.48.0+0
+  [c5fb5394] Xorg_xtrans_jll v1.6.0+0
+  [3161d3a3] Zstd_jll v1.6.0+1
+  [35ca27e7] eudev_jll v3.2.14+0
+⌅ [214eeab7] fzf_jll v0.61.1+0
+  [a4ae2306] libaom_jll v3.15.3+0
+  [0ac62f75] libass_jll v0.17.5+0
+  [1183f4f0] libdecor_jll v0.2.2+0
+  [8e53e030] libdrm_jll v2.4.134+0
+  [2db6ffa8] libevdev_jll v1.13.4+0
+  [f638f0a6] libfdk_aac_jll v3.0.0+0
+  [36db933b] libinput_jll v1.30.4+0
+  [b53b4c65] libpng_jll v1.6.59+1
+  [9a156e7d] libva_jll v2.24.1+0
+  [f27f6e37] libvorbis_jll v1.3.8+0
+  [f8abcde7] micromamba_jll v2.3.1+0
+  [3205ef68] mpg123_jll v1.34.0
+  [009596ad] mtdev_jll v1.1.7+0
+  [4d7b5844] pixi_jll v0.84.2+0
+  [1270edf5] x264_jll v10165.0.0+0
+  [dfaa095f] x265_jll v4.2.0+0
+  [d8fb68d0] xkbcommon_jll v1.13.0+0
+  [0dad84c5] ArgTools v1.1.2
+  [56f22d72] Artifacts v1.11.0
+  [2a0f44e3] Base64 v1.11.0
+  [ade2ca70] Dates v1.11.0
+  [8ba89e20] Distributed v1.11.0
+  [f43a241f] Downloads v1.7.0
+  [7b1f6079] FileWatching v1.11.0
+  [9fa8497b] Future v1.11.0
+  [b77e0a4c] InteractiveUtils v1.11.0
+  [ac6e5ff7] JuliaSyntaxHighlighting v1.12.0
+  [4af54fe1] LazyArtifacts v1.11.0
+  [b27032c2] LibCURL v0.6.4
+  [76f85450] LibGit2 v1.11.0
+  [8f399da3] Libdl v1.11.0
+  [37e2e46d] LinearAlgebra v1.12.0
+  [56ddb016] Logging v1.11.0
+  [d6f4376e] Markdown v1.11.0
+  [a63ad114] Mmap v1.11.0
+  [ca575930] NetworkOptions v1.3.0
+  [44cfe95a] Pkg v1.12.1
+  [de0858da] Printf v1.11.0
+  [9abbd945] Profile v1.11.0
+  [3fa0cd96] REPL v1.11.0
+  [9a3f8284] Random v1.11.0
+  [ea8e919c] SHA v0.7.0
+  [9e88b42a] Serialization v1.11.0
+  [6462fe0b] Sockets v1.11.0
+  [2f01184e] SparseArrays v1.12.0
+  [f489334b] StyledStrings v1.11.0
+  [4607b0f0] SuiteSparse
+  [fa267f1f] TOML v1.0.3
+  [a4e569a6] Tar v1.10.0
+  [8dfed614] Test v1.11.0
+  [cf7118a7] UUIDs v1.11.0
+  [4ec0a83e] Unicode v1.11.0
+  [e66e0078] CompilerSupportLibraries_jll v1.3.1+2
+  [deac9b47] LibCURL_jll v8.15.0+0
+  [e37daf67] LibGit2_jll v1.9.0+0
+  [29816b5a] LibSSH2_jll v1.11.3+1
+  [14a3606d] MozillaCACerts_jll v2025.11.4
+  [4536629a] OpenBLAS_jll v0.3.29+0
+  [05823500] OpenLibm_jll v0.8.7+0
+  [458c3c95] OpenSSL_jll v3.5.6+0
+  [efcefdf7] PCRE2_jll v10.44.0+1
+  [bea87d4a] SuiteSparse_jll v7.8.3+2
+  [83775a58] Zlib_jll v1.3.1+2
+  [8e850b90] libblastrampoline_jll v5.15.0+0
+  [8e850ede] nghttp2_jll v1.64.0+1
+  [3f19e933] p7zip_jll v17.7.0+0
+Info Packages marked with ⌃ and ⌅ have new versions available. Those with ⌃ may be upgradable, but those with ⌅ are restricted by compatibility constraints from upgrading. To see why use `status --outdated -m`</code></pre></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../../AdaptiveSDE/qmaxDetermination/">« qmax Determination</a><a class="docs-footer-nextpage" href="../../Symbolics/BCR/">BCR Symbolic Jacobian »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Saturday 26 December 2026 06:08">Saturday 26 December 2026</span>. Using Julia version 1.13.5.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
