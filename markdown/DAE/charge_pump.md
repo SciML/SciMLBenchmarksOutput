@@ -915,11 +915,11 @@ Build Info:
   Official https://julialang.org release
 Platform Info:
   OS: Linux (x86_64-linux-gnu)
-  CPU: 10 × AMD Ryzen 5 9600X 6-Core Processor
+  CPU: 28 × AMD Ryzen 9 5950X 16-Core Processor
   WORD_SIZE: 64
-  LLVM: libLLVM-18.1.7 (ORCJIT, znver5)
+  LLVM: libLLVM-18.1.7 (ORCJIT, znver3)
   GC: Built with stock GC
-Threads: 10 default, 1 interactive, 10 GC (on 10 virtual cores)
+Threads: 28 default, 1 interactive, 28 GC (on 28 virtual cores)
 Environment:
   JULIA_NUM_THREADS = auto
 
@@ -933,9 +933,9 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [e993076c] DASSL v3.2.1
 ⌃ [f3b72e0c] DiffEqDevTools v3.13.0
 ⌃ [961ee093] ModelingToolkit v11.49.0
-  [09606e27] ODEInterfaceDiffEq v5.5.1
+⌃ [09606e27] ODEInterfaceDiffEq v5.5.1
 ⌃ [1dea7af3] OrdinaryDiffEq v7.8.3
-⌃ [6ad6398a] OrdinaryDiffEqBDF v2.6.2
+⌃ [6ad6398a] OrdinaryDiffEqBDF v2.7.1
   [5960d6e9] OrdinaryDiffEqFIRK v2.10.1
 ⌃ [43230ef6] OrdinaryDiffEqRosenbrock v2.9.3
 ⌃ [2d112036] OrdinaryDiffEqSDIRK v2.11.1
@@ -944,7 +944,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [731186ca] RecursiveArrayTools v4.7.0
   [31c91b34] SciMLBenchmarks v0.2.3
   [a6db7da4] SciMLLogging v2.1.1
-  [90137ffa] StaticArrays v1.9.26
+⌃ [90137ffa] StaticArrays v1.9.26
   [10745b16] Statistics v1.11.5
 ⌃ [c3572dad] Sundials v6.12.0
 ⌃ [2efcf032] SymbolicIndexingInterface v0.3.58
@@ -969,7 +969,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [aae01518] BandedMatrices v1.15.0
   [e2ed5e7c] Bijections v0.2.2
   [b2a6c25c] BinaryHeaps v1.1.0
-  [caf10ac8] BipartiteGraphs v0.1.16
+⌃ [caf10ac8] BipartiteGraphs v0.1.16
   [62783981] BitTwiddlingConvenienceFunctions v0.1.6
   [8e7c35d0] BlockArrays v1.11.0
 ⌃ [70df07ce] BracketingNonlinearSolve v1.15.1
@@ -1000,7 +1000,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [e2d170a0] DataValueInterfaces v1.0.0
   [8bb1440f] DelimitedFiles v1.9.1
   [2b5f629d] DiffEqBase v7.23.3
-  [459566f4] DiffEqCallbacks v4.20.1
+⌃ [459566f4] DiffEqCallbacks v4.20.1
 ⌃ [f3b72e0c] DiffEqDevTools v3.13.0
   [77a26b50] DiffEqNoiseProcess v5.36.7
   [163ba53b] DiffResults v1.1.0
@@ -1085,11 +1085,11 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [9a2c21bd] NonlinearSolveQuasiNewton v1.17.2
   [26075421] NonlinearSolveSpectralMethods v1.9.1
   [54ca160b] ODEInterface v0.5.2
-  [09606e27] ODEInterfaceDiffEq v5.5.1
+⌃ [09606e27] ODEInterfaceDiffEq v5.5.1
   [6fe1bfb0] OffsetArrays v1.18.0
   [bac558e1] OrderedCollections v2.0.3
 ⌃ [1dea7af3] OrdinaryDiffEq v7.8.3
-⌃ [6ad6398a] OrdinaryDiffEqBDF v2.6.2
+⌃ [6ad6398a] OrdinaryDiffEqBDF v2.7.1
 ⌃ [bbf590c4] OrdinaryDiffEqCore v4.23.1
 ⌃ [50262376] OrdinaryDiffEqDefault v2.6.3
 ⌃ [4302a76b] OrdinaryDiffEqDifferentiation v3.16.2
@@ -1161,7 +1161,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [64909d44] StateSelection v1.11.1
   [aedffcd0] Static v1.4.7
   [0d7ed370] StaticArrayInterface v1.10.0
-  [90137ffa] StaticArrays v1.9.26
+⌃ [90137ffa] StaticArrays v1.9.26
   [1e83bf80] StaticArraysCore v1.4.5
   [10745b16] Statistics v1.11.5
   [82ae8749] StatsAPI v1.8.0
@@ -1348,14 +1348,14 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [8dfed614] Test v1.11.0
   [cf7118a7] UUIDs v1.11.0
   [4ec0a83e] Unicode v1.11.0
-  [e66e0078] CompilerSupportLibraries_jll v1.3.0+1
+  [e66e0078] CompilerSupportLibraries_jll v1.3.1+2
   [deac9b47] LibCURL_jll v8.15.0+0
   [e37daf67] LibGit2_jll v1.9.0+0
   [29816b5a] LibSSH2_jll v1.11.3+1
   [14a3606d] MozillaCACerts_jll v2025.11.4
   [4536629a] OpenBLAS_jll v0.3.29+0
   [05823500] OpenLibm_jll v0.8.7+0
-  [458c3c95] OpenSSL_jll v3.5.4+0
+  [458c3c95] OpenSSL_jll v3.5.6+0
   [efcefdf7] PCRE2_jll v10.44.0+1
   [bea87d4a] SuiteSparse_jll v7.8.3+2
   [83775a58] Zlib_jll v1.3.1+2
