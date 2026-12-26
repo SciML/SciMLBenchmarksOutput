@@ -1,3 +1,4 @@
+
 using OrdinaryDiffEq, DiffEqDevTools, ParameterizedFunctions, Plots, ODEInterfaceDiffEq, LSODA, Sundials
 using OrdinaryDiffEqBDF, OrdinaryDiffEqExponentialRK, OrdinaryDiffEqExtrapolation, OrdinaryDiffEqFIRK, OrdinaryDiffEqPDIRK, OrdinaryDiffEqRosenbrock, OrdinaryDiffEqSDIRK, OrdinaryDiffEqStabilizedRK
 using SciMLLogging
@@ -5,27 +6,27 @@ gr() #gr(fmt=:png)
 using LinearAlgebra, StaticArrays, RecursiveFactorization, Polyester, OrdinaryDiffEqCore
 
 f = @ode_def Orego begin
-    dy1 = p1 * (y2 + y1 * (1 - p2 * y1 - y2))
-    dy2 = (y3 - (1 + y1) * y2) / p1
-    dy3 = p3 * (y1 - y3)
+  dy1 = p1*(y2+y1*(1-p2*y1-y2))
+  dy2 = (y3-(1+y1)*y2)/p1
+  dy3 = p3*(y1-y3)
 end p1 p2 p3
 
-p = SA[77.27, 8.375e-6, 0.161]
-prob = ODEProblem{true, SciMLBase.FullSpecialize}(f, [1.0, 2.0, 3.0], (0.0, 30.0), p)
-probstatic = ODEProblem{false}(f, SA[1.0, 2.0, 3.0], (0.0, 30.0), p)
+p = SA[77.27,8.375e-6,0.161]
+prob = ODEProblem{true, SciMLBase.FullSpecialize}(f,[1.0,2.0,3.0],(0.0,30.0),p)
+probstatic = ODEProblem{false}(f,SA[1.0,2.0,3.0],(0.0,30.0),p)
 
-sol = solve(prob, CVODE_BDF(), abstol = 1 / 10^14, reltol = 1 / 10^14)
-sol2 = solve(probstatic, Rodas5P(), abstol = 1 / 10^14, reltol = 1 / 10^14)
-probs = [prob, probstatic]
-test_sol = [sol, sol2];
+sol = solve(prob,CVODE_BDF(),abstol=1/10^14,reltol=1/10^14)
+sol2 = solve(probstatic,Rodas5P(),abstol=1/10^14,reltol=1/10^14)
+probs = [prob,probstatic]
+test_sol = [sol,sol2];
 
 abstols = 1.0 ./ 10.0 .^ (4:11)
 reltols = 1.0 ./ 10.0 .^ (1:8);
 
 
-plot_prob = ODEProblem(f, [1.0, 2.0, 3.0], (0.0, 400.0), p)
-sol = solve(plot_prob, CVODE_BDF())
-plot(sol, yscale = :log10)
+plot_prob = ODEProblem(f,[1.0,2.0,3.0],(0.0,400.0),p)
+sol = solve(plot_prob,CVODE_BDF())
+plot(sol,yscale=:log10)
 
 
 profile = StiffODE(
@@ -33,10 +34,10 @@ profile = StiffODE(
     outputs = (:endpoint, :dense),
     external = :available,
     include_static = true,
-    reference_ids = (:rodas5p, :fbdf),
+    reference_ids = (:rodas5p, :fbdf, :nordsieckbdf),
     abstols = abstols,
     reltols = reltols,
-    maxiters = Int(1.0e5),
+    maxiters = Int(1e5),
     numruns = 10,
     timeout = 60.0,
 )
@@ -61,8 +62,9 @@ for view in plot_views(report; lanes = (:dense_output,))
 end
 
 
-Base.Text(report_summary_markdown(report; error_floor = 1.0e-13))
+Base.Text(report_summary_markdown(report; error_floor = 1e-13))
 
 
 using SciMLBenchmarks
 SciMLBenchmarks.bench_footer(WEAVE_ARGS[:folder], WEAVE_ARGS[:file])
+
