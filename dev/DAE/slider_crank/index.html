@@ -213,7 +213,7 @@ g2 = pos0[3] - L1 * cos(pos0[1]) - (L2 + pos0[7]) * cos(pos0[2])
 g3 = pos0[1]
 println(&quot;Position constraints: &quot;, [g1, g2, g3])
 println(&quot;Velocity constraint norm: &quot;, norm(GP0 * vel0 - [0, 0, OMEGA]))</code></pre><pre><code class="nohighlight hljs">Position constraints: [0.0, 2.0309998127743256e-10, 0.0]
-Velocity constraint norm: 8.326672684688674e-16</code></pre><h2 id="Mass-Matrix-ODE-Formulation"><a class="docs-heading-anchor" href="#Mass-Matrix-ODE-Formulation">Mass-Matrix ODE Formulation</a><a id="Mass-Matrix-ODE-Formulation-1"></a><a class="docs-heading-anchor-permalink" href="#Mass-Matrix-ODE-Formulation" title="Permalink"></a></h2><p>The index-2 DAE of the IVP Test Set,</p><pre><code class="nohighlight hljs">dp/dt = v,    AM(p)·dv/dt = F(p, v) - G(p)ᵀλ,    0 = G(p)·v - r&#39;(t),</code></pre><p>is written as a singular mass-matrix ODE with 17 state variables <code>u = [p; v; λ]</code> and the constant mass matrix <code>M = diag(I₁₄, 0₃)</code>:</p><pre><code class="nohighlight hljs">du = [v                              ]
+Velocity constraint norm: 0.0</code></pre><h2 id="Mass-Matrix-ODE-Formulation"><a class="docs-heading-anchor" href="#Mass-Matrix-ODE-Formulation">Mass-Matrix ODE Formulation</a><a id="Mass-Matrix-ODE-Formulation-1"></a><a class="docs-heading-anchor-permalink" href="#Mass-Matrix-ODE-Formulation" title="Permalink"></a></h2><p>The index-2 DAE of the IVP Test Set,</p><pre><code class="nohighlight hljs">dp/dt = v,    AM(p)·dv/dt = F(p, v) - G(p)ᵀλ,    0 = G(p)·v - r&#39;(t),</code></pre><p>is written as a singular mass-matrix ODE with 17 state variables <code>u = [p; v; λ]</code> and the constant mass matrix <code>M = diag(I₁₄, 0₃)</code>:</p><pre><code class="nohighlight hljs">du = [v                              ]
      [AM(p) \ (F(p, v) - G(p)ᵀλ)     ]
      [G(p)·v - r&#39;(t)                 ]</code></pre><p><code>AM(p)</code> is the 7×7 configuration-dependent generalized mass matrix and <code>G(p)</code> the 3×7 constraint Jacobian. Both are evaluated at the current state, and the 7×7 system for the accelerations is solved inside the right-hand side.</p><pre><code class="language-julia hljs">function slider_crank_f!(du, u, p, t)
     T = eltype(u)
@@ -327,9 +327,9 @@ u0: 17-element Vector{Float64}:
    0.00463434311
   -1.78591076e-6
   -2.68938672e-6
-  -6.552746561986626e-8
+  -6.552746561986755e-8
  382.45895095276836
-  -4.635937824773128e-9</code></pre><h2 id="DAE-Residual-Form"><a class="docs-heading-anchor" href="#DAE-Residual-Form">DAE Residual Form</a><a id="DAE-Residual-Form-1"></a><a class="docs-heading-anchor-permalink" href="#DAE-Residual-Form" title="Permalink"></a></h2><p>The same system written as a DAE residual <code>F(du, u, t) = M(p)·du − f(u, t) = 0</code>, where <code>M(p) = diag(I₇, AM(p), 0₃)</code> is evaluated at the current state and <code>f = [v; F - Gᵀλ; G·v - r&#39;(t)]</code>. This enables testing DAE-specific solvers like IDA (Sundials) and comparing how formulation choice affects solver performance.</p><pre><code class="language-julia hljs">function slider_crank_dae!(res, du, u, p, t)
+  -4.6359378247728e-9</code></pre><h2 id="DAE-Residual-Form"><a class="docs-heading-anchor" href="#DAE-Residual-Form">DAE Residual Form</a><a id="DAE-Residual-Form-1"></a><a class="docs-heading-anchor-permalink" href="#DAE-Residual-Form" title="Permalink"></a></h2><p>The same system written as a DAE residual <code>F(du, u, t) = M(p)·du − f(u, t) = 0</code>, where <code>M(p) = diag(I₇, AM(p), 0₃)</code> is evaluated at the current state and <code>f = [v; F - Gᵀλ; G·v - r&#39;(t)]</code>. This enables testing DAE-specific solvers like IDA (Sundials) and comparing how formulation choice affects solver performance.</p><pre><code class="language-julia hljs">function slider_crank_dae!(res, du, u, p, t)
     slider_crank_f!(res, u, p, t)
     AM = build_AM(u[1], u[2], @view u[4:7])
     res[1:7] .= @view(du[1:7]) .- @view(res[1:7])
@@ -346,7 +346,7 @@ prob_dae = DAEProblem(slider_crank_dae!, du0_dae, u0_mm, tspan,
 # Verify DAE consistency at initial conditions
 res_check = similar(u0_mm)
 slider_crank_dae!(res_check, du0_dae, u0_mm, nothing, 0.0)
-println(&quot;DAE residual norm at IC: &quot;, norm(res_check))</code></pre><pre><code class="nohighlight hljs">DAE residual norm at IC: 5.728578676879118e-14</code></pre><h2 id="MTK-Index-Reduced-Formulation"><a class="docs-heading-anchor" href="#MTK-Index-Reduced-Formulation">MTK Index-Reduced Formulation</a><a id="MTK-Index-Reduced-Formulation-1"></a><a class="docs-heading-anchor-permalink" href="#MTK-Index-Reduced-Formulation" title="Permalink"></a></h2><p>ModelingToolkit can automatically reduce the DAE index via <code>mtkcompile</code>. We define the full system symbolically — with the 7 kinematic equations, 7 dynamics equations (involving the configuration-dependent mass matrix), and the 3 position-level holonomic constraints — and let MTK differentiate and eliminate the Lagrange multipliers, producing a 13-state ODE.</p><p>Only the elastic coordinates <span>$q_1, \dots, q_4$</span> and their velocities are given initial conditions; the crank angle is prescribed, <span>$\varphi_2$</span> and <span>$x_3$</span> follow from the position constraints, their velocities from the differentiated constraints, and the multipliers are algebraic, so all of these are guesses solved by initialization. Fixing them as well would make the initialization system overdetermined.</p><p>Left to itself, index reduction keeps <span>$\varphi_2$</span> as a state and solves the first constraint <span>$L_1 \sin\varphi_1 + (L_2 + q_4)\sin\varphi_2 = 0$</span> for <span>$q_4$</span>, dividing by <span>$\sin\varphi_2$</span>, which is zero at <span>$t = 0$</span>: the reduced system is then singular at the initial time. The <code>state_priority</code> metadata makes it keep <span>$q_4$</span> and <span>$\dot q_4$</span> as states instead, so that constraint is solved for <span>$\varphi_2$</span> (dividing by <span>$(L_2 + q_4)\cos\varphi_2 \approx L_2$</span>).</p><pre><code class="language-julia hljs">@variables begin
+println(&quot;DAE residual norm at IC: &quot;, norm(res_check))</code></pre><pre><code class="nohighlight hljs">DAE residual norm at IC: 5.727900863986599e-14</code></pre><h2 id="MTK-Index-Reduced-Formulation"><a class="docs-heading-anchor" href="#MTK-Index-Reduced-Formulation">MTK Index-Reduced Formulation</a><a id="MTK-Index-Reduced-Formulation-1"></a><a class="docs-heading-anchor-permalink" href="#MTK-Index-Reduced-Formulation" title="Permalink"></a></h2><p>ModelingToolkit can automatically reduce the DAE index via <code>mtkcompile</code>. We define the full system symbolically — with the 7 kinematic equations, 7 dynamics equations (involving the configuration-dependent mass matrix), and the 3 position-level holonomic constraints — and let MTK differentiate and eliminate the Lagrange multipliers, producing a 13-state ODE.</p><p>Only the elastic coordinates <span>$q_1, \dots, q_4$</span> and their velocities are given initial conditions; the crank angle is prescribed, <span>$\varphi_2$</span> and <span>$x_3$</span> follow from the position constraints, their velocities from the differentiated constraints, and the multipliers are algebraic, so all of these are guesses solved by initialization. Fixing them as well would make the initialization system overdetermined.</p><p>Left to itself, index reduction keeps <span>$\varphi_2$</span> as a state and solves the first constraint <span>$L_1 \sin\varphi_1 + (L_2 + q_4)\sin\varphi_2 = 0$</span> for <span>$q_4$</span>, dividing by <span>$\sin\varphi_2$</span>, which is zero at <span>$t = 0$</span>: the reduced system is then singular at the initial time. The <code>state_priority</code> metadata makes it keep <span>$q_4$</span> and <span>$\dot q_4$</span> as states instead, so that constraint is solved for <span>$\varphi_2$</span> (dividing by <span>$(L_2 + q_4)\cos\varphi_2 \approx L_2$</span>).</p><pre><code class="language-julia hljs">@variables begin
     φ1(t), [guess = pos0[1]]
     φ2(t), [guess = pos0[2], state_priority = -10]
     x₃(t), [guess = pos0[3]]
@@ -451,8 +451,8 @@ println(&quot;Reference solution: retcode = $(ref_sol.retcode), &quot;,
 mtk_ref = solve(prob_mtk, Rodas5P(), reltol = 1e-10, abstol = 1e-10,
                 maxiters = 10_000_000);
 println(&quot;MTK reference: retcode = $(mtk_ref.retcode), &quot;,
-        &quot;npoints = $(length(mtk_ref.t)), t_final = $(mtk_ref.t[end])&quot;)</code></pre><pre><code class="nohighlight hljs">Reference solution: retcode = Success, npoints = 11147, t_final = 0.1
-MTK reference: retcode = Success, npoints = 31581, t_final = 0.1</code></pre><pre><code class="language-julia hljs">plot(ref_sol, idxs = [2, 3], title = &quot;φ₂ and x₃&quot;,
+        &quot;npoints = $(length(mtk_ref.t)), t_final = $(mtk_ref.t[end])&quot;)</code></pre><pre><code class="nohighlight hljs">Reference solution: retcode = Success, npoints = 11092, t_final = 0.1
+MTK reference: retcode = Success, npoints = 31570, t_final = 0.1</code></pre><pre><code class="language-julia hljs">plot(ref_sol, idxs = [2, 3], title = &quot;φ₂ and x₃&quot;,
      xlabel = &quot;t&quot;, ylabel = &quot;value&quot;, lw = 2)</code></pre><p><img src="../figures/slider_crank_7_1.png" alt/></p><pre><code class="language-julia hljs">plot(ref_sol, idxs = [4, 5], title = &quot;Lateral Elastic Modes q₁, q₂&quot;,
      xlabel = &quot;t&quot;, ylabel = &quot;amplitude&quot;, lw = 2)</code></pre><p><img src="../figures/slider_crank_8_1.png" alt/></p><pre><code class="language-julia hljs">plot(ref_sol, idxs = [6, 7], title = &quot;Axial Elastic Modes q₃, q₄&quot;,
      xlabel = &quot;t&quot;, ylabel = &quot;amplitude&quot;, lw = 2)</code></pre><p><img src="../figures/slider_crank_9_1.png" alt/></p><pre><code class="language-julia hljs">plot(ref_sol, idxs = [15, 16, 17], title = &quot;Lagrange Multipliers λ₁, λ₂, λ₃&quot;,
@@ -473,10 +473,11 @@ catch e
     println(&quot;  IDA (init_all=false) failed: $(typeof(e))&quot;)
 end</code></pre><pre><code class="nohighlight hljs">=== DAE Solver Results ===
 Testing IDA (Sundials) on DAE residual form:
-  IDA result: retcode = Unstable, t_final = 0.0002473087680446098
+  IDA result: retcode = Unstable, t_final = 0.00024730876542599983
 
 Testing IDA with modified initialization:
-  IDA (init_all=false): retcode = Unstable, t_final = 0.0002473087680446098</code></pre><p>In the latest run IDA stops with <code>Unstable</code> at <span>$t \approx 2.5 \times 10^{-4}$</span> (of the <span>$[0, 0.1]$</span> interval), with or without <code>init_all = false</code>, even though the initial conditions are consistent (DAE residual norm ≈ 6×10⁻¹⁴). We attribute this to the extreme stiffness from the elastic modulus (E = 2×10¹¹ Pa).</p><p>By contrast, Rodas5P on the mass-matrix ODE form reaches <span>$t = 0.1$</span> (see the reference solution above), so <strong>formulation choice critically affects solver performance</strong> for this problem: the mass-matrix form lets Rosenbrock methods handle the algebraic constraints through the singular mass matrix structure.</p><h2 id="Work-Precision-Diagrams"><a class="docs-heading-anchor" href="#Work-Precision-Diagrams">Work-Precision Diagrams</a><a id="Work-Precision-Diagrams-1"></a><a class="docs-heading-anchor-permalink" href="#Work-Precision-Diagrams" title="Permalink"></a></h2><p>We compare solvers across all three formulations using <code>WorkPrecisionSet</code> with <code>prob_choice</code> to overlay DAE, MTK, and mass-matrix results on the same plot. IDA operates on the DAE residual form, the MTK index-reduced form is solved with Rosenbrock methods, and the mass-matrix ODE form uses Rosenbrock and BDF methods. The MTK form is measured against its own reference. FBDF and NordsieckBDF on the mass-matrix form only complete the loosest tolerances; at tighter ones their step size collapses near t = 0, so they run with <code>dtmin = 1e-14</code>, which makes them stop with <code>DtLessThanMin</code> and drops those points from the diagram instead of letting the step size shrink toward 1e-300.</p><pre><code class="language-julia hljs">probs = [prob_dae, prob_mtk, prob_mm]
+  IDA (init_all=false): retcode = Unstable, t_final = 0.0002473087654259998
+3</code></pre><p>In the latest run IDA stops with <code>Unstable</code> at <span>$t \approx 2.5 \times 10^{-4}$</span> (of the <span>$[0, 0.1]$</span> interval), with or without <code>init_all = false</code>, even though the initial conditions are consistent (DAE residual norm ≈ 6×10⁻¹⁴). We attribute this to the extreme stiffness from the elastic modulus (E = 2×10¹¹ Pa).</p><p>By contrast, Rodas5P on the mass-matrix ODE form reaches <span>$t = 0.1$</span> (see the reference solution above), so <strong>formulation choice critically affects solver performance</strong> for this problem: the mass-matrix form lets Rosenbrock methods handle the algebraic constraints through the singular mass matrix structure.</p><h2 id="Work-Precision-Diagrams"><a class="docs-heading-anchor" href="#Work-Precision-Diagrams">Work-Precision Diagrams</a><a id="Work-Precision-Diagrams-1"></a><a class="docs-heading-anchor-permalink" href="#Work-Precision-Diagrams" title="Permalink"></a></h2><p>We compare solvers across all three formulations using <code>WorkPrecisionSet</code> with <code>prob_choice</code> to overlay DAE, MTK, and mass-matrix results on the same plot. IDA operates on the DAE residual form, the MTK index-reduced form is solved with Rosenbrock methods, and the mass-matrix ODE form uses Rosenbrock and BDF methods. The MTK form is measured against its own reference. FBDF and NordsieckBDF on the mass-matrix form only complete the loosest tolerances; at tighter ones their step size collapses near t = 0, so they run with <code>dtmin = 1e-14</code>, which makes them stop with <code>DtLessThanMin</code> and drops those points from the diagram instead of letting the step size shrink toward 1e-300.</p><pre><code class="language-julia hljs">probs = [prob_dae, prob_mtk, prob_mm]
 refs  = [ref_sol, mtk_ref, ref_sol]</code></pre><pre><code class="nohighlight hljs">3-element Vector{SciMLBase.ODESolution{Float64, 2, Vector{Vector{Float64}},
  Nothing, Nothing, Vector{Float64}, Vector{Vector{Vector{Float64}}}, Nothin
 g, P, OrdinaryDiffEqRosenbrock.Rodas5P{ADTypes.AutoForwardDiff{1, ForwardDi
@@ -484,21 +485,21 @@ ff.Tag{DiffEqBase.OrdinaryDiffEqTag, Float64}}, Nothing, typeof(OrdinaryDif
 fEqCore.trivial_limiter!), typeof(OrdinaryDiffEqCore.trivial_limiter!), Not
 hing}, IType, SciMLBase.DEStats, Nothing, Nothing, Nothing, Nothing, Nothin
 g, SciMLBase.ReturnCode.T} where {P, IType}}:
- [0.0 0.00014999999999999985 … 14.998402219541305 14.999999999998275; 0.0 -
-7.499576682940684e-5 … -0.33181494246591936 -0.3311734988240578; … ; 382.45
-895095276836 382.4589986510299 … -164.00518193329773 -163.79219761516478; -
-4.635937824773128e-9 -0.026958434748704376 … 25.37971669143179 25.298585767
-82705]
- [-2.68938672e-6 -2.47977849416191e-6 … 0.0011045680385422655 0.00110555997
-19879117; -1.78591076e-6 -6.054169573146496e-6 … 0.0004987695802018878 0.00
-0497411166179161; … ; 0.20983366885320667 0.2090849108300328 … 1.0886645627
-857354 1.0039465014344755; -0.0013445415767203137 1.2644137075390702 … 6490
-.295440429946 6488.737541405655]
- [0.0 0.00014999999999999985 … 14.998402219541305 14.999999999998275; 0.0 -
-7.499576682940684e-5 … -0.33181494246591936 -0.3311734988240578; … ; 382.45
-895095276836 382.4589986510299 … -164.00518193329773 -163.79219761516478; -
-4.635937824773128e-9 -0.026958434748704376 … 25.37971669143179 25.298585767
-82705]</code></pre><h3 id="High-Tolerances"><a class="docs-heading-anchor" href="#High-Tolerances">High Tolerances</a><a id="High-Tolerances-1"></a><a class="docs-heading-anchor-permalink" href="#High-Tolerances" title="Permalink"></a></h3><pre><code class="language-julia hljs">abstols = 1.0 ./ 10.0 .^ (4:7)
+ [0.0 0.00015000000000000102 … 14.999764886801335 14.999999999998428; 0.0 -
+7.499576682940675e-5 … -0.33126793342314537 -0.3311734988257213; … ; 382.45
+895095276836 382.4589986510433 … -163.82412050862231 -163.79207655132987; -
+4.6359378247728e-9 -0.02695843474870485 … 25.310543826254463 25.29857854399
+7273]
+ [-2.68938672e-6 -2.479778494162024e-6 … 0.001102350945956402 0.00110555997
+19813588; -1.78591076e-6 -6.0541695731458625e-6 … 0.0005015381319534914 0.0
+004974111661818698; … ; 0.20983366885299948 0.2090849108301 … 1.25524901608
+66763 1.0039465014846842; -0.0013445415767203137 1.2644137075390702 … 6493.
+401229460604 6488.737541405715]
+ [0.0 0.00015000000000000102 … 14.999764886801335 14.999999999998428; 0.0 -
+7.499576682940675e-5 … -0.33126793342314537 -0.3311734988257213; … ; 382.45
+895095276836 382.4589986510433 … -163.82412050862231 -163.79207655132987; -
+4.6359378247728e-9 -0.02695843474870485 … 25.310543826254463 25.29857854399
+7273]</code></pre><h3 id="High-Tolerances"><a class="docs-heading-anchor" href="#High-Tolerances">High Tolerances</a><a id="High-Tolerances-1"></a><a class="docs-heading-anchor-permalink" href="#High-Tolerances" title="Permalink"></a></h3><pre><code class="language-julia hljs">abstols = 1.0 ./ 10.0 .^ (4:7)
 reltols = 1.0 ./ 10.0 .^ (1:4)
 setups = [
     Dict(:prob_choice =&gt; 1, :alg =&gt; IDA()),
@@ -573,23 +574,23 @@ Variable | ARCHIMEDE Reference   | Mass-matrix ref | Rel Error | MTK ref
       | Rel Error
 ---------------------------------------------------------------------------
 --------------------
-φ₂       |    -0.331173498825626 |      -0.3311735 |  4.74e-12 |      -0.33
+φ₂       |    -0.331173498825626 |      -0.3311735 |  2.88e-13 |      -0.33
 11735 | 5.6e-14
-x₃       |     0.169737332842786 |      0.16973733 |  7.46e-12 |      0.169
+x₃       |     0.169737332842786 |      0.16973733 |  6.12e-12 |      0.169
 73733 | 1.19e-9
-q₁       | 0.0001893192899613509 |   0.00018931928 |   3.06e-8 |   0.000189
+q₁       | 0.0001893192899613509 |   0.00018931928 |   3.07e-8 |   0.000189
 31928 | 2.99e-8
 q₂       |  2.375751249879174e-5 |    2.3757513e-5 |   3.26e-8 |    2.37575
 13e-5 | 2.97e-8
-q₃       | -5.323896770569702e-6 |   -5.3238971e-6 |   6.05e-8 |   -5.32389
+q₃       | -5.323896770569702e-6 |   -5.3238971e-6 |   6.15e-8 |   -5.32389
 68e-6 | 1.44e-9
-q₄       | -8.363313279112129e-6 |   -8.3633127e-6 |   7.28e-8 |   -8.36331
+q₄       | -8.363313279112129e-6 |   -8.3633127e-6 |    7.4e-8 |   -8.36331
 33e-6 | 1.5e-9
-λ₁       |    -62.32935833287916 |      -62.329403 |   7.12e-7 |      -62.3
+λ₁       |    -62.32935833287916 |       -62.32935 |   1.28e-7 |      -62.3
 29359 | 1.52e-8
-λ₂       |    -163.7920993367306 |       -163.7922 |    6.0e-7 |       -163
+λ₂       |    -163.7920993367306 |      -163.79208 |   1.39e-7 |       -163
 .7921 | 3.63e-11
-λ₃       |     25.29857947066878 |       25.298586 |   2.49e-7 |       25.2
+λ₃       |     25.29857947066878 |       25.298579 |   3.66e-8 |       25.2
 98579 | 6.77e-10</code></pre><pre><code class="language-julia hljs"># Overlay ARCHIMEDE reference point on q₁ timeseries
 p_verify = plot(ref_sol, idxs = [4], title = &quot;Verification: Elastic Mode q₁&quot;,
     xlabel = &quot;Time (s)&quot;, ylabel = &quot;Amplitude&quot;, lw = 2, label = &quot;Mass-matrix reference&quot;)
@@ -603,11 +604,11 @@ Build Info:
   Official https://julialang.org release
 Platform Info:
   OS: Linux (x86_64-linux-gnu)
-  CPU: 10 × AMD Ryzen 5 9600X 6-Core Processor
+  CPU: 28 × AMD Ryzen 9 5950X 16-Core Processor
   WORD_SIZE: 64
-  LLVM: libLLVM-18.1.7 (ORCJIT, znver5)
+  LLVM: libLLVM-18.1.7 (ORCJIT, znver3)
   GC: Built with stock GC
-Threads: 10 default, 1 interactive, 10 GC (on 10 virtual cores)
+Threads: 28 default, 1 interactive, 28 GC (on 28 virtual cores)
 Environment:
   JULIA_NUM_THREADS = auto
 </code></pre><p>Package Information:</p><pre><code class="nohighlight hljs">Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/DAE/Project.toml`
@@ -615,9 +616,9 @@ Environment:
   [e993076c] DASSL v3.2.1
 ⌃ [f3b72e0c] DiffEqDevTools v3.13.0
 ⌃ [961ee093] ModelingToolkit v11.49.0
-  [09606e27] ODEInterfaceDiffEq v5.5.1
+⌃ [09606e27] ODEInterfaceDiffEq v5.5.1
 ⌃ [1dea7af3] OrdinaryDiffEq v7.8.3
-⌃ [6ad6398a] OrdinaryDiffEqBDF v2.6.2
+⌃ [6ad6398a] OrdinaryDiffEqBDF v2.7.1
   [5960d6e9] OrdinaryDiffEqFIRK v2.10.1
 ⌃ [43230ef6] OrdinaryDiffEqRosenbrock v2.9.3
 ⌃ [2d112036] OrdinaryDiffEqSDIRK v2.11.1
@@ -626,7 +627,7 @@ Environment:
 ⌃ [731186ca] RecursiveArrayTools v4.7.0
   [31c91b34] SciMLBenchmarks v0.2.3
   [a6db7da4] SciMLLogging v2.1.1
-  [90137ffa] StaticArrays v1.9.26
+⌃ [90137ffa] StaticArrays v1.9.26
   [10745b16] Statistics v1.11.5
 ⌃ [c3572dad] Sundials v6.12.0
 ⌃ [2efcf032] SymbolicIndexingInterface v0.3.58
@@ -645,7 +646,7 @@ Info Packages marked with ⌃ have new versions available and may be upgradable.
   [aae01518] BandedMatrices v1.15.0
   [e2ed5e7c] Bijections v0.2.2
   [b2a6c25c] BinaryHeaps v1.1.0
-  [caf10ac8] BipartiteGraphs v0.1.16
+⌃ [caf10ac8] BipartiteGraphs v0.1.16
   [62783981] BitTwiddlingConvenienceFunctions v0.1.6
   [8e7c35d0] BlockArrays v1.11.0
 ⌃ [70df07ce] BracketingNonlinearSolve v1.15.1
@@ -676,7 +677,7 @@ Info Packages marked with ⌃ have new versions available and may be upgradable.
   [e2d170a0] DataValueInterfaces v1.0.0
   [8bb1440f] DelimitedFiles v1.9.1
   [2b5f629d] DiffEqBase v7.23.3
-  [459566f4] DiffEqCallbacks v4.20.1
+⌃ [459566f4] DiffEqCallbacks v4.20.1
 ⌃ [f3b72e0c] DiffEqDevTools v3.13.0
   [77a26b50] DiffEqNoiseProcess v5.36.7
   [163ba53b] DiffResults v1.1.0
@@ -761,11 +762,11 @@ Info Packages marked with ⌃ have new versions available and may be upgradable.
   [9a2c21bd] NonlinearSolveQuasiNewton v1.17.2
   [26075421] NonlinearSolveSpectralMethods v1.9.1
   [54ca160b] ODEInterface v0.5.2
-  [09606e27] ODEInterfaceDiffEq v5.5.1
+⌃ [09606e27] ODEInterfaceDiffEq v5.5.1
   [6fe1bfb0] OffsetArrays v1.18.0
   [bac558e1] OrderedCollections v2.0.3
 ⌃ [1dea7af3] OrdinaryDiffEq v7.8.3
-⌃ [6ad6398a] OrdinaryDiffEqBDF v2.6.2
+⌃ [6ad6398a] OrdinaryDiffEqBDF v2.7.1
 ⌃ [bbf590c4] OrdinaryDiffEqCore v4.23.1
 ⌃ [50262376] OrdinaryDiffEqDefault v2.6.3
 ⌃ [4302a76b] OrdinaryDiffEqDifferentiation v3.16.2
@@ -837,7 +838,7 @@ Info Packages marked with ⌃ have new versions available and may be upgradable.
   [64909d44] StateSelection v1.11.1
   [aedffcd0] Static v1.4.7
   [0d7ed370] StaticArrayInterface v1.10.0
-  [90137ffa] StaticArrays v1.9.26
+⌃ [90137ffa] StaticArrays v1.9.26
   [1e83bf80] StaticArraysCore v1.4.5
   [10745b16] Statistics v1.11.5
   [82ae8749] StatsAPI v1.8.0
@@ -1024,18 +1025,18 @@ Info Packages marked with ⌃ have new versions available and may be upgradable.
   [8dfed614] Test v1.11.0
   [cf7118a7] UUIDs v1.11.0
   [4ec0a83e] Unicode v1.11.0
-  [e66e0078] CompilerSupportLibraries_jll v1.3.0+1
+  [e66e0078] CompilerSupportLibraries_jll v1.3.1+2
   [deac9b47] LibCURL_jll v8.15.0+0
   [e37daf67] LibGit2_jll v1.9.0+0
   [29816b5a] LibSSH2_jll v1.11.3+1
   [14a3606d] MozillaCACerts_jll v2025.11.4
   [4536629a] OpenBLAS_jll v0.3.29+0
   [05823500] OpenLibm_jll v0.8.7+0
-  [458c3c95] OpenSSL_jll v3.5.4+0
+  [458c3c95] OpenSSL_jll v3.5.6+0
   [efcefdf7] PCRE2_jll v10.44.0+1
   [bea87d4a] SuiteSparse_jll v7.8.3+2
   [83775a58] Zlib_jll v1.3.1+2
   [8e850b90] libblastrampoline_jll v5.15.0+0
   [8e850ede] nghttp2_jll v1.64.0+1
   [3f19e933] p7zip_jll v17.7.0+0
-Info Packages marked with ⌃ and ⌅ have new versions available. Those with ⌃ may be upgradable, but those with ⌅ are restricted by compatibility constraints from upgrading. To see why use `status --outdated -m`</code></pre></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../fekete/">« Fekete Problem DAE Work-Precision Diagrams</a><a class="docs-footer-nextpage" href="../two_bit_adder/">Two-Bit Adding Unit DAE Work-Precision Diagrams »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Saturday 26 December 2026 20:02">Saturday 26 December 2026</span>. Using Julia version 1.13.5.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
+Info Packages marked with ⌃ and ⌅ have new versions available. Those with ⌃ may be upgradable, but those with ⌅ are restricted by compatibility constraints from upgrading. To see why use `status --outdated -m`</code></pre></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../fekete/">« Fekete Problem DAE Work-Precision Diagrams</a><a class="docs-footer-nextpage" href="../two_bit_adder/">Two-Bit Adding Unit DAE Work-Precision Diagrams »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Saturday 26 December 2026 20:44">Saturday 26 December 2026</span>. Using Julia version 1.13.5.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
