@@ -1,3 +1,4 @@
+
 using OrdinaryDiffEq, DiffEqDevTools, Sundials, Plots, ODEInterfaceDiffEq, LSODA
 using OrdinaryDiffEqBDF, OrdinaryDiffEqExtrapolation, OrdinaryDiffEqFIRK, OrdinaryDiffEqRosenbrock, OrdinaryDiffEqSDIRK, OrdinaryDiffEqStabilizedRK
 using SciMLLogging
@@ -31,25 +32,25 @@ function medakzo!(f, y, p, t)
     alpha = 2.0 * (zeta - 1.0) * tmp / c_ma
     beta = tmp * tmp
 
-    f[1] = (phi - 2.0 * y[1] + y[3]) * beta / dzeta2 +
-        alpha * (y[3] - phi) / (2.0 * dzeta) - k_ma * y[1] * y[2]
+    f[1] = (phi - 2.0*y[1] + y[3]) * beta / dzeta2 +
+           alpha * (y[3] - phi) / (2.0*dzeta) - k_ma*y[1]*y[2]
     f[2] = -k_ma * y[1] * y[2]
 
     # Interior grid points (j=2,...,N-1)
-    for j in 2:(N - 1)
-        i = 2 * j - 1
+    for j in 2:N-1
+        i = 2*j - 1
         zeta = j * dzeta
         tmp = (zeta - 1.0)^2 / c_ma
         alpha = 2.0 * (zeta - 1.0) * tmp / c_ma
         beta = tmp * tmp
-        f[i] = (y[i - 2] - 2.0 * y[i] + y[i + 2]) * beta / dzeta2 +
-            alpha * (y[i + 2] - y[i - 2]) / (2.0 * dzeta) - k_ma * y[i] * y[i + 1]
-        f[i + 1] = -k_ma * y[i] * y[i + 1]
+        f[i] = (y[i-2] - 2.0*y[i] + y[i+2]) * beta / dzeta2 +
+               alpha * (y[i+2] - y[i-2]) / (2.0*dzeta) - k_ma*y[i]*y[i+1]
+        f[i+1] = -k_ma * y[i] * y[i+1]
     end
 
     # Last grid point (j=N)
-    f[2 * N - 1] = -k_ma * y[2 * N - 1] * y[2 * N]
-    return f[2 * N] = -k_ma * y[2 * N - 1] * y[2 * N]
+    f[2*N-1] = -k_ma * y[2*N-1] * y[2*N]
+    f[2*N]   = -k_ma * y[2*N-1] * y[2*N]
 end
 
 function medakzo_jac!(dfdy, y, p, t)
@@ -65,57 +66,55 @@ function medakzo_jac!(dfdy, y, p, t)
     alpha = 2.0 * (zeta - 1.0) * tmp / c_ma
     beta = tmp * tmp
 
-    dfdy[1, 1] = -beta * 2.0 / dzeta2 - k_ma * y[2]
-    dfdy[1, 3] = beta / dzeta2 + alpha / (2.0 * dzeta)
-    dfdy[2, 2] = -k_ma * y[1]
-    dfdy[2, 1] = -k_ma * y[2]
-    dfdy[1, 2] = -k_ma * y[1]
+    dfdy[1,1] = -beta * 2.0 / dzeta2 - k_ma*y[2]
+    dfdy[1,3] = beta / dzeta2 + alpha / (2.0*dzeta)
+    dfdy[2,2] = -k_ma * y[1]
+    dfdy[2,1] = -k_ma * y[2]
+    dfdy[1,2] = -k_ma * y[1]
 
     # Interior grid points
-    for j in 2:(N - 1)
-        i = 2 * j - 1
+    for j in 2:N-1
+        i = 2*j - 1
         zeta = j * dzeta
         tmp = (zeta - 1.0)^2 / c_ma
         alpha = 2.0 * (zeta - 1.0) * tmp / c_ma
         beta = tmp * tmp
         bz = beta / dzeta2
-        dfdy[i, i - 2] = bz - alpha / (2.0 * dzeta)
-        dfdy[i, i] = -2.0 * bz - k_ma * y[i + 1]
-        dfdy[i, i + 2] = bz + alpha / (2.0 * dzeta)
-        dfdy[i, i + 1] = -k_ma * y[i]
-        i2 = 2 * j
-        dfdy[i2, i2 - 1] = -k_ma * y[i2]
-        dfdy[i2, i2] = -k_ma * y[i2 - 1]
+        dfdy[i, i-2] = bz - alpha / (2.0*dzeta)
+        dfdy[i, i]   = -2.0*bz - k_ma*y[i+1]
+        dfdy[i, i+2] = bz + alpha / (2.0*dzeta)
+        dfdy[i, i+1] = -k_ma * y[i]
+        i2 = 2*j
+        dfdy[i2, i2-1] = -k_ma * y[i2]
+        dfdy[i2, i2]   = -k_ma * y[i2-1]
     end
 
     # Last grid point
-    dfdy[2 * N - 1, 2 * N - 1] = -k_ma * y[2 * N]
-    dfdy[2 * N - 1, 2 * N] = -k_ma * y[2 * N - 1]
-    dfdy[2 * N, 2 * N - 1] = -k_ma * y[2 * N]
-    return dfdy[2 * N, 2 * N] = -k_ma * y[2 * N - 1]
+    dfdy[2*N-1, 2*N-1] = -k_ma * y[2*N]
+    dfdy[2*N-1, 2*N]   = -k_ma * y[2*N-1]
+    dfdy[2*N, 2*N-1]   = -k_ma * y[2*N]
+    dfdy[2*N, 2*N]     = -k_ma * y[2*N-1]
 end
 
 N = 200
-neqn = 2 * N
+neqn = 2*N
 u0 = zeros(neqn)
 for j in 1:N
-    u0[2 * j - 1] = 0.0
-    u0[2 * j] = 1.0
+    u0[2*j-1] = 0.0
+    u0[2*j]   = 1.0
 end
 tspan = (0.0, 20.0)
 
 # The Jacobian is banded with bandwidth 2 - use sparse structure
 jac_prototype = spzeros(neqn, neqn)
 for i in 1:neqn
-    for j in max(1, i - 2):min(neqn, i + 2)
-        jac_prototype[i, j] = 1.0
+    for j in max(1, i-2):min(neqn, i+2)
+        jac_prototype[i,j] = 1.0
     end
 end
 
-ff = ODEFunction{true, SciMLBase.FullSpecialize}(
-    medakzo!; jac = medakzo_jac!,
-    jac_prototype = jac_prototype
-)
+ff = ODEFunction{true, SciMLBase.FullSpecialize}(medakzo!; jac=medakzo_jac!,
+    jac_prototype=jac_prototype)
 prob = ODEProblem(ff, u0, tspan)
 
 # The parallel extrapolation methods cannot build a W operator from an ODEFunction that
@@ -130,7 +129,7 @@ prob_dense = ODEProblem(ODEFunction{true, SciMLBase.FullSpecialize}(medakzo!), u
 probs = [prob, prob_dense]
 
 # Generate reference solution
-sol = solve(prob, CVODE_BDF(), abstol = 1 / 10^14, reltol = 1 / 10^14)
+sol = solve(prob, CVODE_BDF(), abstol=1/10^14, reltol=1/10^14)
 test_sol = TestSolution(sol)
 appxsols = [test_sol, test_sol]
 
@@ -139,19 +138,19 @@ reltols = 1.0 ./ 10.0 .^ (1:8);
 
 
 # Plot selected components matching reference: y(79), y(133), y(171), y(199)
-p1 = plot(sol, idxs = [79], title = "y(79) (=u(1,t))", legend = false)
-p2 = plot(sol, idxs = [133], title = "y(133) (=u(2,t))", legend = false)
-p3 = plot(sol, idxs = [171], title = "y(171) (=u(3,t))", legend = false)
-p4 = plot(sol, idxs = [199], title = "y(199) (=u(4,t))", legend = false)
-plot(p1, p2, p3, p4, layout = (2, 2), size = (800, 600))
+p1 = plot(sol, idxs=[79], title="y(79) (=u(1,t))", legend=false)
+p2 = plot(sol, idxs=[133], title="y(133) (=u(2,t))", legend=false)
+p3 = plot(sol, idxs=[171], title="y(171) (=u(3,t))", legend=false)
+p4 = plot(sol, idxs=[199], title="y(199) (=u(4,t))", legend=false)
+plot(p1, p2, p3, p4, layout=(2,2), size=(800,600))
 
 
 # Plot v components: y(80), y(134), y(172), y(200)
-p5 = plot(sol, idxs = [80], title = "y(80) (=v(1,t))", legend = false)
-p6 = plot(sol, idxs = [134], title = "y(134) (=v(2,t))", legend = false)
-p7 = plot(sol, idxs = [172], title = "y(172) (=v(3,t))", legend = false)
-p8 = plot(sol, idxs = [200], title = "y(200) (=v(4,t))", legend = false)
-plot(p5, p6, p7, p8, layout = (2, 2), size = (800, 600))
+p5 = plot(sol, idxs=[80], title="y(80) (=v(1,t))", legend=false)
+p6 = plot(sol, idxs=[134], title="y(134) (=v(2,t))", legend=false)
+p7 = plot(sol, idxs=[172], title="y(172) (=v(3,t))", legend=false)
+p8 = plot(sol, idxs=[200], title="y(200) (=v(4,t))", legend=false)
+plot(p5, p6, p7, p8, layout=(2,2), size=(800,600))
 
 
 profile = StiffODE(
@@ -159,10 +158,10 @@ profile = StiffODE(
     outputs = (:endpoint, :dense),
     external = :available,
     include_static = false,
-    reference_ids = (:rodas5p, :fbdf),
+    reference_ids = (:rodas5p, :fbdf, :nordsieckbdf),
     abstols = abstols,
     reltols = reltols,
-    maxiters = Int(1.0e5),
+    maxiters = Int(1e5),
     numruns = 10,
     timeout = 60.0,
     exclude = [:rock2, :implicit_euler_extrapolation],
@@ -187,8 +186,9 @@ for view in plot_views(report; lanes = (:dense_output,))
 end
 
 
-Base.Text(report_summary_markdown(report; error_floor = 1.0e-13))
+Base.Text(report_summary_markdown(report; error_floor = 1e-13))
 
 
 using SciMLBenchmarks
 SciMLBenchmarks.bench_footer(WEAVE_ARGS[:folder], WEAVE_ARGS[:file])
+
