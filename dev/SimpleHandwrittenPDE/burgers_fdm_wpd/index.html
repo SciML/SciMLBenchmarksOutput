@@ -71,7 +71,7 @@ plot(wp, label=labels, markershape=:auto, title=&quot;Work-Precision Diagram, Hi
 CNAB2
 CNLF2
 SBDF2
- 60.927327 seconds (159.99 M allocations: 31.630 GiB, 5.16% gc time, 25.69%
+ 61.554543 seconds (160.19 M allocations: 31.641 GiB, 5.04% gc time, 24.95%
  compilation time: 3% of which was recompilation)</code></pre><p><img src="../figures/burgers_fdm_wpd_4_1.png" alt/></p><h4 id="Exponential-Integrators"><a class="docs-heading-anchor" href="#Exponential-Integrators">Exponential Integrators</a><a id="Exponential-Integrators-1"></a><a class="docs-heading-anchor-permalink" href="#Exponential-Integrators" title="Permalink"></a></h4><pre><code class="language-julia hljs">abstols = 0.1 .^ (5:8) # all fixed dt methods so these don&#39;t matter much
 reltols = 0.1 .^ (1:4)
 multipliers = 0.5 .^ (0:3)
@@ -113,7 +113,7 @@ HochOst4 (caching)
 HochOst4 (m=20)
 Friedli (caching)
 Friedli (m=20)
- 98.935806 seconds (137.96 M allocations: 67.739 GiB, 6.05% gc time, 13.63%
+ 99.312409 seconds (137.75 M allocations: 67.730 GiB, 6.02% gc time, 13.68%
  compilation time)</code></pre><p><img src="../figures/burgers_fdm_wpd_5_1.png" alt/></p><h4 id="Multirate-Methods"><a class="docs-heading-anchor" href="#Multirate-Methods">Multirate Methods</a><a id="Multirate-Methods-1"></a><a class="docs-heading-anchor-permalink" href="#Multirate-Methods" title="Permalink"></a></h4><p>The methods from OrdinaryDiffEqMultirate.jl consume the same <code>SplitODEProblem</code>: the first component (the stiff linear diffusion) is advanced with <code>m</code> explicit substeps inside every macro step, while the second component (the nonlinear convection) is evaluated only at the macro rate. Multirate integration pays off when the slow component is expensive relative to the fast one. That is not the case here, since both terms cost a sparse matrix-vector product, so the substeps buy stability for the diffusion term without saving any slow work, and the comparison against <code>CNAB2</code> and <code>ETDRK2</code> from the sections above measures the price of buying stability this way rather than implicitly or exactly.</p><p>The linear operator has spectral radius about 161 and the macro steps below go up to <code>2e-2</code>, so <code>m = 4</code> puts the largest micro step at <code>2e-2 * 161 / 4</code>, about 0.8, half of the explicit micro stability bound. In a scan from <code>m = 2</code> to <code>m = 8</code> the errors changed by under two percent at every step size, so the macro error dominates and larger <code>m</code> only adds micro work. The multirate methods are adaptive by default but are run at fixed macro steps here, matching how the other fixed step methods in this file are measured. The implicit members of the family (<code>MRIGARKIRK21a</code>, <code>MRIGARKESDIRK34a</code>, <code>MRIGARKESDIRK46a</code>) treat the slow component implicitly and target a stiff slow part; the diffusion here is only mildly stiff, so they are benchmarked on the Kuramoto-Sivashinsky problem instead, where the linear operator is stiff enough for the implicit treatment to matter.</p><p>For cross family context the same six reference methods appear in every multirate figure of this folder: adaptive <code>Tsit5</code>, <code>Rodas5P</code>, <code>FBDF</code>, and <code>NordsieckBDF</code> on the joined right hand side (<code>FBDF</code> cannot consume the split form), <code>KenCarp4</code> on the split problem, and fixed step <code>ETDRK4</code> at the step sizes this file uses for it elsewhere. <code>CNAB2</code> and <code>ETDRK2</code> from the sections above stay in as local references.</p><pre><code class="language-julia hljs">abstols = 0.1 .^ (5:8) # all fixed dt methods so these don&#39;t matter much
 reltols = 0.1 .^ (1:4)
 multipliers = 0.5 .^ (0:3)
@@ -177,7 +177,7 @@ Tsit5
 Rodas5P
 FBDF
 NordsieckBDF
- 51.227348 seconds (131.28 M allocations: 29.876 GiB, 5.22% gc time, 58.49%
+ 50.716468 seconds (131.56 M allocations: 29.889 GiB, 5.46% gc time, 56.98%
  compilation time)</code></pre><p><img src="../figures/burgers_fdm_wpd_6_1.png" alt/></p><p>The cross family view narrows the earlier reading of this figure. In the latest run, adaptive <code>Tsit5</code> on the joined problem stays at roughly one to two milliseconds per solve while its error falls from about <code>1e-2</code> to <code>1e-7</code>, because the mild diffusion caps its step at the stability limit and tightening the tolerance costs it little until error control takes over; in the middle of the range this puts it level with the cheapest multirate members rather than ahead of them. <code>FBDF</code> runs a clean curve to about <code>2e-6</code> at about 3 milliseconds and <code>Rodas5P</code> to about <code>1e-7</code> at roughly 10 to 15 milliseconds. The multirate members&#39; real estate is the tight end: <code>MREEF</code> reaches about <code>2e-10</code> in about 10 milliseconds and <code>MRIGARKERK45a</code> matches it at two to three times the cost, errors that no adaptive reference here touches, with fixed step <code>ETDRK4</code> the only method going deeper (about <code>1e-11</code>, but at over a second per solve, roughly a hundred times the cost of <code>MREEF</code> at <code>2e-10</code>). That tight end margin is still a statement about step economics rather than multirate structure: the macro steps are 200 times larger than the fixed steps the older references run at, and four cheap substeps keep the diffusion stable, so any stabilized explicit treatment of this split would do as well. <code>KenCarp4</code> only reaches about <code>1e-4</code> at these pairs and is slower than every multirate member at matched error. <code>MRAB</code> remains the weak member: freezing the slow rate over the macro step caps it at first order and holds its error above about <code>7e-4</code> across the sweep.</p><h4 id="Comparisons-Between-Families"><a class="docs-heading-anchor" href="#Comparisons-Between-Families">Comparisons Between Families</a><a id="Comparisons-Between-Families-1"></a><a class="docs-heading-anchor-permalink" href="#Comparisons-Between-Families" title="Permalink"></a></h4><pre><code class="language-julia hljs">abstols = 0.1 .^ (5:8) # all fixed dt methods so these don&#39;t matter much
 reltols = 0.1 .^ (1:4)
 multipliers = 0.5 .^ (0:3)
@@ -198,7 +198,7 @@ labels = hcat(
 plot(wp, label=labels, markershape=:auto, title=&quot;Between Families, High Tolerances&quot;)</code></pre><pre><code class="nohighlight hljs">CNAB2 (dense linsolve)
 CNAB2 (Krylov linsolve)
 ETDRK2 (caching)
- 27.564902 seconds (76.49 M allocations: 39.305 GiB, 11.67% gc time, 6.75% 
+ 27.539017 seconds (76.51 M allocations: 39.306 GiB, 11.09% gc time, 6.68% 
 compilation time)</code></pre><p><img src="../figures/burgers_fdm_wpd_7_1.png" alt/></p><h3 id="Low-Tolerances"><a class="docs-heading-anchor" href="#Low-Tolerances">Low Tolerances</a><a id="Low-Tolerances-1"></a><a class="docs-heading-anchor-permalink" href="#Low-Tolerances" title="Permalink"></a></h3><h4 id="Implicit-Explicit-Methods-2"><a class="docs-heading-anchor" href="#Implicit-Explicit-Methods-2">Implicit-Explicit Methods</a><a class="docs-heading-anchor-permalink" href="#Implicit-Explicit-Methods-2" title="Permalink"></a></h4><p>Dense/banded linear solvers.</p><pre><code class="language-julia hljs">abstols = 0.1 .^ (7:13)
 reltols = 0.1 .^ (4:10)
 setups = [
@@ -227,7 +227,7 @@ KenCarp5
 ARKODE3
 ARKODE4
 ARKODE5
- 24.681259 seconds (156.82 M allocations: 10.028 GiB, 6.40% gc time, 88.36%
+ 24.900787 seconds (156.89 M allocations: 10.033 GiB, 6.73% gc time, 88.39%
  compilation time: &lt;1% of which was recompilation)</code></pre><p><img src="../figures/burgers_fdm_wpd_8_1.png" alt/></p><p>Krylov linear solvers.</p><pre><code class="language-julia hljs">abstols = 0.1 .^ (7:13)
 reltols = 0.1 .^ (4:10)
 setups = [
@@ -256,7 +256,7 @@ KenCarp5
 ARKODE3
 ARKODE4
 ARKODE5
- 24.815596 seconds (86.01 M allocations: 6.483 GiB, 4.01% gc time, 86.90% c
+ 25.111216 seconds (86.10 M allocations: 6.487 GiB, 3.90% gc time, 87.29% c
 ompilation time: &lt;1% of which was recompilation)</code></pre><p><img src="../figures/burgers_fdm_wpd_9_1.png" alt/></p><p>Krylov solvers with preconditioners.</p><pre><code class="language-julia hljs"># Weighted diagonal preconditioner
 import LinearAlgebra as LA
 Base.@kwdef struct WeightedDiagonalPreconBuilder
@@ -362,7 +362,7 @@ KenCarp5 (AMG-Jacobi)
 KenCarp3 (Identity)
 KenCarp4 (Identity)
 KenCarp5 (Identity)
-102.090422 seconds (343.79 M allocations: 31.758 GiB, 4.41% gc time, 82.80%
+102.148463 seconds (344.06 M allocations: 31.771 GiB, 4.44% gc time, 83.21%
  compilation time)</code></pre><p><img src="../figures/burgers_fdm_wpd_10_1.png" alt/></p><h4 id="Exponential-Integrators-2"><a class="docs-heading-anchor" href="#Exponential-Integrators-2">Exponential Integrators</a><a class="docs-heading-anchor-permalink" href="#Exponential-Integrators-2" title="Permalink"></a></h4><pre><code class="language-julia hljs">abstols = 0.1 .^ (7:11) # all fixed dt methods so these don&#39;t matter much
 reltols = 0.1 .^ (4:8)
 multipliers = 0.5 .^ (0:4)
@@ -383,7 +383,7 @@ labels = hcat(
 plot(wp, label=labels, markershape=:auto, title=&quot;ExpRK Methods, Low Tolerances&quot;)</code></pre><pre><code class="nohighlight hljs">ETDRK3 (caching)
 ETDRK4 (caching)
 HochOst4 (caching)
- 25.588432 seconds (14.33 M allocations: 36.829 GiB, 12.38% gc time, 8.06% 
+ 24.954529 seconds (14.36 M allocations: 36.830 GiB, 12.26% gc time, 8.07% 
 compilation time)</code></pre><p><img src="../figures/burgers_fdm_wpd_11_1.png" alt/></p><h4 id="Comparisons-Between-Families-2"><a class="docs-heading-anchor" href="#Comparisons-Between-Families-2">Comparisons Between Families</a><a class="docs-heading-anchor-permalink" href="#Comparisons-Between-Families-2" title="Permalink"></a></h4><pre><code class="language-julia hljs">abstols = 0.1 .^ (7:11)
 reltols = 0.1 .^ (4:8)
 multipliers = 0.5 .^ (0:4)
@@ -404,7 +404,7 @@ labels = hcat(
 plot(wp, label=labels, markershape=:auto, title=&quot;Between Families, Low Tolerances&quot;)</code></pre><pre><code class="nohighlight hljs">ARKODE (Band linsolve)
 ETDRK3 (caching)
 ETDRK4 (caching)
- 14.942836 seconds (3.59 M allocations: 24.069 GiB, 13.28% gc time)</code></pre><p><img src="../figures/burgers_fdm_wpd_12_1.png" alt/></p><h2 id="Appendix"><a class="docs-heading-anchor" href="#Appendix">Appendix</a><a id="Appendix-1"></a><a class="docs-heading-anchor-permalink" href="#Appendix" title="Permalink"></a></h2><p>These benchmarks are a part of the SciMLBenchmarks.jl repository, found at: <a href="https://github.com/SciML/SciMLBenchmarks.jl">https://github.com/SciML/SciMLBenchmarks.jl</a>. For more information on high-performance scientific machine learning, check out the SciML Open Source Software Organization <a href="https://sciml.ai">https://sciml.ai</a>.</p><p>To locally run this benchmark, do the following commands:</p><pre><code class="nohighlight hljs">using SciMLBenchmarks
+ 15.467859 seconds (3.59 M allocations: 24.069 GiB, 13.50% gc time)</code></pre><p><img src="../figures/burgers_fdm_wpd_12_1.png" alt/></p><h2 id="Appendix"><a class="docs-heading-anchor" href="#Appendix">Appendix</a><a id="Appendix-1"></a><a class="docs-heading-anchor-permalink" href="#Appendix" title="Permalink"></a></h2><p>These benchmarks are a part of the SciMLBenchmarks.jl repository, found at: <a href="https://github.com/SciML/SciMLBenchmarks.jl">https://github.com/SciML/SciMLBenchmarks.jl</a>. For more information on high-performance scientific machine learning, check out the SciML Open Source Software Organization <a href="https://sciml.ai">https://sciml.ai</a>.</p><p>To locally run this benchmark, do the following commands:</p><pre><code class="nohighlight hljs">using SciMLBenchmarks
 SciMLBenchmarks.weave_file(&quot;benchmarks/SimpleHandwrittenPDE&quot;,&quot;burgers_fdm_wpd.jmd&quot;)</code></pre><p>Computer Information:</p><pre><code class="nohighlight hljs">Julia Version 1.12.7
 Commit 6d172b025e4 (2026-08-15 08:05 UTC)
 Build Info:
@@ -422,7 +422,7 @@ Environment:
 ⌃ [47edcb42] ADTypes v1.25.0
   [2169fc97] AlgebraicMultigrid v2.0.2
   [b30e2e7b] ClassicalOrthogonalPolynomials v0.15.32
-⌃ [f3b72e0c] DiffEqDevTools v3.7.0
+  [f3b72e0c] DiffEqDevTools v5.0.0
   [40713840] IncompleteLU v0.2.1
   [7f56f5a3] LSODA v1.2.0
 ⌃ [7ed4a6bd] LinearSolve v5.21.0
@@ -492,12 +492,12 @@ Info Packages marked with ⌃ and ⌅ have new versions available. Those with �
   [e2d170a0] DataValueInterfaces v1.0.0
   [8bb1440f] DelimitedFiles v1.9.1
 ⌃ [2b5f629d] DiffEqBase v7.23.2
-⌃ [f3b72e0c] DiffEqDevTools v3.7.0
+  [f3b72e0c] DiffEqDevTools v5.0.0
 ⌃ [77a26b50] DiffEqNoiseProcess v5.36.6
   [163ba53b] DiffResults v1.1.0
   [b552c78f] DiffRules v1.18.1
   [a0c0ee7d] DifferentiationInterface v0.7.22
-  [31c24e10] Distributions v0.25.136
+⌃ [31c24e10] Distributions v0.25.136
 ⌅ [ffbed154] DocStringExtensions v0.9.5
   [5b8099bc] DomainSets v0.8.3
   [4e289a0a] EnumX v1.0.7
@@ -596,7 +596,7 @@ Info Packages marked with ⌃ and ⌅ have new versions available. Those with �
 ⌅ [d96e819e] Parameters v0.12.3
 ⌅ [69de0a69] Parsers v2.8.11
   [ccf2f8ad] PlotThemes v3.3.0
-  [995b91a9] PlotUtils v1.5.1
+⌃ [995b91a9] PlotUtils v1.5.1
   [91a5bcdd] Plots v1.41.11
 ⌃ [e409e4f3] PoissonRandom v0.4.15
   [f517fe37] Polyester v0.7.19
@@ -631,6 +631,7 @@ Info Packages marked with ⌃ and ⌅ have new versions available. Those with �
   [94e857df] SIMDTypes v0.1.0
   [476501e8] SLEEFPirates v0.6.46
 ⌃ [0bca4576] SciMLBase v3.61.1
+  [b3e5b1b7] SciMLBenchmarkTools v1.2.0
 ⌃ [31c91b34] SciMLBenchmarks v0.2.2
 ⌃ [19f34311] SciMLJacobianOperators v0.1.20
 ⌃ [a6db7da4] SciMLLogging v2.1.0
@@ -653,7 +654,7 @@ Info Packages marked with ⌃ and ⌅ have new versions available. Those with �
 ⌅ [d9f839d0] SpecializedDeepcopy v0.2.2
 ⌃ [aedffcd0] Static v1.4.6
   [0d7ed370] StaticArrayInterface v1.10.0
-  [90137ffa] StaticArrays v1.9.26
+⌃ [90137ffa] StaticArrays v1.9.26
   [1e83bf80] StaticArraysCore v1.4.5
   [10745b16] Statistics v1.11.5
   [82ae8749] StatsAPI v1.8.0
@@ -803,7 +804,7 @@ Info Packages marked with ⌃ and ⌅ have new versions available. Those with �
   [8dfed614] Test v1.11.0
   [cf7118a7] UUIDs v1.11.0
   [4ec0a83e] Unicode v1.11.0
-  [e66e0078] CompilerSupportLibraries_jll v1.3.1+2
+  [e66e0078] CompilerSupportLibraries_jll v1.3.0+1
   [781609d7] GMP_jll v6.3.0+2
   [deac9b47] LibCURL_jll v8.15.0+0
   [e37daf67] LibGit2_jll v1.9.0+0
@@ -812,11 +813,11 @@ Info Packages marked with ⌃ and ⌅ have new versions available. Those with �
   [14a3606d] MozillaCACerts_jll v2025.11.4
   [4536629a] OpenBLAS_jll v0.3.29+0
   [05823500] OpenLibm_jll v0.8.7+0
-  [458c3c95] OpenSSL_jll v3.5.6+0
+  [458c3c95] OpenSSL_jll v3.5.4+0
   [efcefdf7] PCRE2_jll v10.44.0+1
   [bea87d4a] SuiteSparse_jll v7.8.3+2
   [83775a58] Zlib_jll v1.3.1+2
   [8e850b90] libblastrampoline_jll v5.15.0+0
   [8e850ede] nghttp2_jll v1.64.0+1
   [3f19e933] p7zip_jll v17.7.0+0
-Info Packages marked with ⌃ and ⌅ have new versions available. Those with ⌃ may be upgradable, but those with ⌅ are restricted by compatibility constraints from upgrading. To see why use `status --outdated -m`</code></pre></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../allen_cahn_spectral_wpd/">« Allen-Cahn Pseudospectral Methods Work-Precision Diagrams</a><a class="docs-footer-nextpage" href="../burgers_spectral_wpd/">Burgers&#39; Equation Pseudospectral Methods Work-Precision Diagrams »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Sunday 27 December 2026 17:19">Sunday 27 December 2026</span>. Using Julia version 1.13.5.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
+Info Packages marked with ⌃ and ⌅ have new versions available. Those with ⌃ may be upgradable, but those with ⌅ are restricted by compatibility constraints from upgrading. To see why use `status --outdated -m`</code></pre></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../allen_cahn_spectral_wpd/">« Allen-Cahn Pseudospectral Methods Work-Precision Diagrams</a><a class="docs-footer-nextpage" href="../burgers_spectral_wpd/">Burgers&#39; Equation Pseudospectral Methods Work-Precision Diagrams »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Sunday 27 December 2026 17:32">Sunday 27 December 2026</span>. Using Julia version 1.13.5.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
