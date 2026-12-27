@@ -1480,20 +1480,20 @@ show(to)
 Allocations
                             ────────────────────────────────    ───────────
 ───────────────────────
-     Tot / % measured:               33.3s / 92.7%                       4.
-56GiB / 95.6%
+     Tot / % measured:               32.4s / 92.0%                       4.
+26GiB / 95.3%
  ─────────────────────────  ────────────────────────────────    ───────────
 ───────────────────────
  Section            ncalls    time    %tot     avg                alloc    
 %tot      avg
 ───────────────────────────────────────────────────────────────────────────
 ────────────────────────
- ODEProb No Jac          1   22.8s   73.7%   22.8s  █████▉      3.33GiB   7
-6.4%  3.33GiB  ██████▏
- ODEProb DenseJac        1   4.58s   14.8%   4.58s  █▏           586MiB   1
-3.1%   586MiB  █
- ODEProb SparseJac       1   3.54s   11.5%   3.54s  ▉            466MiB   1
-0.4%   466MiB  ▉
+ ODEProb No Jac          1   22.8s   76.2%   22.8s  ██████▏     3.24GiB   7
+9.8%  3.24GiB  ██████▍
+ ODEProb SparseJac       1   3.79s   12.7%   3.79s  █            466MiB   1
+1.2%   466MiB  ▉
+ ODEProb DenseJac        1   3.32s   11.1%   3.32s  ▉            374MiB    
+9.0%   374MiB  ▊
 ───────────────────────────────────────────────────────────────────────────
 ────────────────────────
 ```
@@ -1525,8 +1525,8 @@ test_sol = TestSolution(sol)
 ```
 
 ```
-0.075840 seconds (294.59 k allocations: 17.733 MiB, 84.33% compilation ti
-me)
+0.110691 seconds (294.59 k allocations: 17.733 MiB, 34.14% gc time, 89.22
+% compilation time)
 retcode: Success
 Interpolation: 3rd order Hermite
 t: nothing
@@ -1621,12 +1621,12 @@ Summary computed from the l2 errors and times above:
   Runs without a finite error and time (failed, timed out or diverged): none
   Smallest error reached, most accurate first: Rodas4 (8.29e-14) < lsoda (2.35e-12) < CVODE_BDF (5.94e-12) < radau (7.34e-12) ≈ NordsieckBDF (7.4e-12) < QNDF (9.81e-12) < seulex (1.32e-11) < KenCarp4 (2.75e-11) < ImplEulerExtpl (threaded) (2.78e-7) ≈ ImplEulerExtpl (non-threaded) (2.78e-7) ≈ ImplHWExtpl (non-threaded) (2.96e-7) ≈ ImplHWExtpl (threaded) (2.96e-7) < ImplEulerBaryExtpl (threaded) (2.05e-6) ≈ ImplEulerBaryExtpl (non-threaded) (2.06e-6)
   Unbeaten runs by method, as error (time); a run is beaten when another run is at least as accurate (as printed) and more than 1.2x faster:
-    Rodas4: 2 of 5 usable runs: 8.29e-14 (0.104 s), 8.74e-13 (0.0579 s)
-    lsoda: 1 of 5 usable runs: 2.35e-12 (0.0107 s)
-    CVODE_BDF: 1 of 5 usable runs: 5.94e-12 (0.0077 s)
-    NordsieckBDF: 5 of 5 usable runs: 7.4e-12 (0.00369 s), 6.84e-11 (0.00298 s), 2.83e-10 (0.00244 s), 2.36e-9 (0.00233 s), 1.81e-8 (0.00195 s)
-    QNDF: 4 of 5 usable runs: 6.0e-11 (0.00353 s), 3.35e-10 (0.00269 s), 2.68e-9 (0.00231 s), 3.67e-8 (0.00189 s)
-    ImplEulerBaryExtpl (threaded): 1 of 5 usable runs: 0.000135 (0.00206 s)
+    Rodas4: 2 of 5 usable runs: 8.29e-14 (0.0938 s), 8.74e-13 (0.0522 s)
+    lsoda: 1 of 5 usable runs: 2.35e-12 (0.00856 s)
+    CVODE_BDF: 1 of 5 usable runs: 5.94e-12 (0.00795 s)
+    NordsieckBDF: 5 of 5 usable runs: 7.4e-12 (0.00357 s), 6.84e-11 (0.00297 s), 2.83e-10 (0.00232 s), 2.36e-9 (0.00223 s), 1.81e-8 (0.00184 s)
+    QNDF: 4 of 5 usable runs: 6.0e-11 (0.00342 s), 3.35e-10 (0.00267 s), 2.68e-9 (0.00219 s), 3.67e-8 (0.00187 s)
+    ImplEulerBaryExtpl (threaded): 1 of 5 usable runs: 5.03e-5 (0.00218 s)
     KenCarp4: none of 5 usable runs (every run is beaten)
     radau: none of 5 usable runs (every run is beaten)
     seulex: none of 5 usable runs (every run is beaten)
@@ -1693,11 +1693,11 @@ Summary computed from the l2 errors and times above:
   Runs without a finite error and time (failed, timed out or diverged): none
   Smallest error reached, most accurate first: Rodas4 (8.29e-14) < CVODE_BDF (5.77e-12) < NordsieckBDF (7.4e-12) < QNDF (9.81e-12) < KenCarp4 (2.75e-11) < ImplEulerExtpl (non-threaded) (2.78e-7) ≈ ImplEulerExtpl (threaded) (2.78e-7) ≈ ImplHWExtpl (non-threaded) (2.96e-7) ≈ ImplHWExtpl (threaded) (2.96e-7) < ImplEulerBaryExtpl (threaded) (2.05e-6) ≈ ImplEulerBaryExtpl (non-threaded) (2.06e-6)
   Unbeaten runs by method, as error (time); a run is beaten when another run is at least as accurate (as printed) and more than 1.2x faster:
-    Rodas4: 2 of 5 usable runs: 8.29e-14 (0.0396 s), 8.74e-13 (0.0219 s)
-    CVODE_BDF: 1 of 5 usable runs: 5.77e-12 (0.00766 s)
-    NordsieckBDF: 5 of 5 usable runs: 7.4e-12 (0.00351 s), 6.84e-11 (0.0028 s), 2.83e-10 (0.00224 s), 2.36e-9 (0.00211 s), 1.81e-8 (0.00166 s)
-    QNDF: 4 of 5 usable runs: 6.0e-11 (0.00341 s), 3.35e-10 (0.00257 s), 2.68e-9 (0.00221 s), 3.67e-8 (0.00179 s)
-    ImplEulerBaryExtpl (threaded): 2 of 5 usable runs: 5.03e-5 (0.00178 s), 0.000135 (0.0015 s)
+    Rodas4: 2 of 5 usable runs: 8.29e-14 (0.0363 s), 8.74e-13 (0.0203 s)
+    CVODE_BDF: 1 of 5 usable runs: 5.77e-12 (0.0074 s)
+    NordsieckBDF: 5 of 5 usable runs: 7.4e-12 (0.00323 s), 6.84e-11 (0.00264 s), 2.83e-10 (0.00211 s), 2.36e-9 (0.00196 s), 1.81e-8 (0.00154 s)
+    QNDF: 4 of 5 usable runs: 6.0e-11 (0.00331 s), 3.35e-10 (0.00243 s), 2.68e-9 (0.00202 s), 3.67e-8 (0.00165 s)
+    ImplEulerBaryExtpl (threaded): 2 of 5 usable runs: 5.03e-5 (0.0017 s), 0.000135 (0.00129 s)
     KenCarp4: none of 5 usable runs (every run is beaten)
     ImplEulerExtpl (threaded): none of 5 usable runs (every run is beaten)
     ImplEulerExtpl (non-threaded): none of 5 usable runs (every run is beaten)
@@ -1758,9 +1758,9 @@ Summary computed from the l2 errors and times above:
   Runs without a finite error and time (failed, timed out or diverged): none
   Smallest error reached, most accurate first: Rodas4 (8.29e-14) < QNDF (7.37e-12) ≈ NordsieckBDF (7.65e-12) < KenCarp4 (2.75e-11)
   Unbeaten runs by method, as error (time); a run is beaten when another run is at least as accurate (as printed) and more than 1.2x faster:
-    Rodas4: 3 of 5 usable runs: 8.29e-14 (0.0171 s), 8.74e-13 (0.00992 s), 8.1e-10 (0.00222 s)
-    QNDF: 5 of 5 usable runs: 7.37e-12 (0.00353 s), 5.02e-11 (0.00271 s), 3.23e-10 (0.00229 s), 2.78e-9 (0.00194 s), 6.11e-8 (0.00146 s)
-    NordsieckBDF: 5 of 5 usable runs: 7.65e-12 (0.00302 s), 5.36e-11 (0.00245 s), 1.85e-10 (0.00197 s), 3.35e-9 (0.00168 s), 1.81e-8 (0.00125 s)
+    Rodas4: 3 of 5 usable runs: 8.29e-14 (0.0132 s), 8.74e-13 (0.00779 s), 8.1e-10 (0.00183 s)
+    QNDF: 5 of 5 usable runs: 7.37e-12 (0.00313 s), 5.02e-11 (0.00241 s), 3.23e-10 (0.00205 s), 2.78e-9 (0.00171 s), 6.11e-8 (0.00137 s)
+    NordsieckBDF: 5 of 5 usable runs: 7.65e-12 (0.00264 s), 5.36e-11 (0.00221 s), 1.85e-10 (0.00177 s), 3.35e-9 (0.00155 s), 1.81e-8 (0.00124 s)
     KenCarp4: none of 5 usable runs (every run is beaten)
 ```
 
@@ -1803,10 +1803,10 @@ Summary computed from the l2 errors and times above:
   Runs without a finite error and time (failed, timed out or diverged): ROCK2 at abstol 1.0e-13
   Smallest error reached, most accurate first: ROCK4 (1.78e-13) < TSRKC3 (1.2e-12) < ROCK2 (1.17e-11) < RKC (1.04e-9)
   Unbeaten runs by method, as error (time); a run is beaten when another run is at least as accurate (as printed) and more than 1.2x faster:
-    ROCK4: 5 of 5 usable runs: 1.78e-13 (0.00278 s), 1.98e-12 (0.00195 s), 1.24e-11 (0.00144 s), 1.51e-10 (0.0011 s), 2.41e-9 (0.000917 s)
-    TSRKC3: 1 of 5 usable runs: 6.09e-9 (0.00106 s)
-    RKC: 1 of 5 usable runs: 3.16e-7 (0.000799 s)
+    ROCK4: 5 of 5 usable runs: 1.78e-13 (0.00192 s), 1.98e-12 (0.0014 s), 1.24e-11 (0.00104 s), 1.51e-10 (0.000802 s), 2.41e-9 (0.000676 s)
+    RKC: 1 of 5 usable runs: 3.16e-7 (0.000615 s)
     ROCK2: none of 4 usable runs (every run is beaten)
+    TSRKC3: none of 5 usable runs (every run is beaten)
 ```
 
 
@@ -1831,11 +1831,11 @@ Build Info:
   Official https://julialang.org release
 Platform Info:
   OS: Linux (x86_64-linux-gnu)
-  CPU: 28 × AMD Ryzen 9 5950X 16-Core Processor
+  CPU: 10 × 12th Gen Intel(R) Core(TM) i5-12600
   WORD_SIZE: 64
-  LLVM: libLLVM-18.1.7 (ORCJIT, znver3)
+  LLVM: libLLVM-18.1.7 (ORCJIT, alderlake)
   GC: Built with stock GC
-Threads: 28 default, 1 interactive, 28 GC (on 28 virtual cores)
+Threads: 10 default, 1 interactive, 10 GC (on 10 virtual cores)
 Environment:
   JULIA_NUM_THREADS = auto
 
@@ -1850,7 +1850,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [479239e8] Catalyst v17.2.0
 ⌃ [d360d2e6] ChainRulesCore v1.27.0
 ⌃ [2b5f629d] DiffEqBase v7.23.2
-⌃ [f3b72e0c] DiffEqDevTools v3.7.0
+  [f3b72e0c] DiffEqDevTools v5.0.0
   [40713840] IncompleteLU v0.2.1
   [033835bb] JLD2 v0.6.8
   [7f56f5a3] LSODA v1.2.0
@@ -1930,7 +1930,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [8bb1440f] DelimitedFiles v1.9.1
 ⌃ [2b5f629d] DiffEqBase v7.23.2
 ⌃ [459566f4] DiffEqCallbacks v4.20.0
-⌃ [f3b72e0c] DiffEqDevTools v3.7.0
+  [f3b72e0c] DiffEqDevTools v5.0.0
 ⌃ [77a26b50] DiffEqNoiseProcess v5.36.6
   [163ba53b] DiffResults v1.1.0
   [b552c78f] DiffRules v1.18.1
@@ -2075,6 +2075,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [94e857df] SIMDTypes v0.1.0
   [476501e8] SLEEFPirates v0.6.46
 ⌃ [0bca4576] SciMLBase v3.61.1
+  [b3e5b1b7] SciMLBenchmarkTools v1.2.0
 ⌃ [31c91b34] SciMLBenchmarks v0.2.2
 ⌃ [19f34311] SciMLJacobianOperators v0.1.20
 ⌃ [a6db7da4] SciMLLogging v2.1.0
@@ -2256,14 +2257,14 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [8dfed614] Test v1.11.0
   [cf7118a7] UUIDs v1.11.0
   [4ec0a83e] Unicode v1.11.0
-  [e66e0078] CompilerSupportLibraries_jll v1.3.1+2
+  [e66e0078] CompilerSupportLibraries_jll v1.3.0+1
   [deac9b47] LibCURL_jll v8.15.0+0
   [e37daf67] LibGit2_jll v1.9.0+0
   [29816b5a] LibSSH2_jll v1.11.3+1
   [14a3606d] MozillaCACerts_jll v2025.11.4
   [4536629a] OpenBLAS_jll v0.3.29+0
   [05823500] OpenLibm_jll v0.8.7+0
-  [458c3c95] OpenSSL_jll v3.5.6+0
+  [458c3c95] OpenSSL_jll v3.5.4+0
   [efcefdf7] PCRE2_jll v10.44.0+1
   [bea87d4a] SuiteSparse_jll v7.8.3+2
   [83775a58] Zlib_jll v1.3.1+2
