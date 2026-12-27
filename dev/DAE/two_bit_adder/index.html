@@ -678,10 +678,10 @@ println(&quot;Rodas5P: retcode = $(mm_test.retcode), steps = $(length(mm_test.t)
 println(&quot;  S₀ (V₄₉)  = $(mm_test[224, end])&quot;)
 println(&quot;  S₁ (V₁₃₀) = $(mm_test[305, end])&quot;)
 println(&quot;  C  (V₁₄₈) = $(mm_test[323, end])&quot;)</code></pre><pre><code class="nohighlight hljs">=== Step 1: Mass-Matrix ODE Verification ===
-Rodas5P: retcode = Success, steps = 2065, t_final = 320.0
-  S₀ (V₄₉)  = 0.20404191293692883
-  S₁ (V₁₃₀) = 4.997236772905203
-  C  (V₁₄₈) = 0.20389854763533125</code></pre><h2 id="Step-2:-DAE-Residual-Form-—-Build-and-Verify"><a class="docs-heading-anchor" href="#Step-2:-DAE-Residual-Form-—-Build-and-Verify">Step 2: DAE Residual Form — Build and Verify</a><a id="Step-2:-DAE-Residual-Form-—-Build-and-Verify-1"></a><a class="docs-heading-anchor-permalink" href="#Step-2:-DAE-Residual-Form-—-Build-and-Verify" title="Permalink"></a></h2><p>The same system as a DAE residual <code>F(du, u, t) = M·du − f(u, t) = 0</code>, for testing DAE-specific solvers (IDA, DASKR, DASSL).</p><pre><code class="language-julia hljs">function tba_dae!(res, du, u, p, t)
+Rodas5P: retcode = Success, steps = 2054, t_final = 320.0
+  S₀ (V₄₉)  = 0.2040419128021931
+  S₁ (V₁₃₀) = 4.997246899905308
+  C  (V₁₄₈) = 0.20389855578449645</code></pre><h2 id="Step-2:-DAE-Residual-Form-—-Build-and-Verify"><a class="docs-heading-anchor" href="#Step-2:-DAE-Residual-Form-—-Build-and-Verify">Step 2: DAE Residual Form — Build and Verify</a><a id="Step-2:-DAE-Residual-Form-—-Build-and-Verify-1"></a><a class="docs-heading-anchor-permalink" href="#Step-2:-DAE-Residual-Form-—-Build-and-Verify" title="Permalink"></a></h2><p>The same system as a DAE residual <code>F(du, u, t) = M·du − f(u, t) = 0</code>, for testing DAE-specific solvers (IDA, DASKR, DASSL).</p><pre><code class="language-julia hljs">function tba_dae!(res, du, u, p, t)
     tba_rhs!(res, u, p, t)
     @views begin
         @. res[1:175]   = du[1:175] - res[1:175]     # M*du - f (differential)
@@ -748,7 +748,7 @@ Testing DASKR:
   DASKR: retcode = Success, steps = 5482, t_final = 320.0
 
 Testing DASSL:
-  DASSL: retcode = Success, steps = 6934, t_final = 320.0</code></pre><h2 id="Step-3:-MTK-Symbolic-Formulation-—-Attempt"><a class="docs-heading-anchor" href="#Step-3:-MTK-Symbolic-Formulation-—-Attempt">Step 3: MTK Symbolic Formulation — Attempt</a><a id="Step-3:-MTK-Symbolic-Formulation-—-Attempt-1"></a><a class="docs-heading-anchor-permalink" href="#Step-3:-MTK-Symbolic-Formulation-—-Attempt" title="Permalink"></a></h2><p>ModelingToolkit can automatically index-reduce DAEs via <code>structural_simplify</code>. We attempt <code>modelingtoolkitize</code> on the mass-matrix ODE to check whether symbolic tracing is possible for this large piecewise-switching circuit.</p><pre><code class="language-julia hljs">println(&quot;=== Step 3: MTK Symbolic Formulation ===&quot;)
+  DASSL: retcode = Success, steps = 9605, t_final = 320.0</code></pre><h2 id="Step-3:-MTK-Symbolic-Formulation-—-Attempt"><a class="docs-heading-anchor" href="#Step-3:-MTK-Symbolic-Formulation-—-Attempt">Step 3: MTK Symbolic Formulation — Attempt</a><a id="Step-3:-MTK-Symbolic-Formulation-—-Attempt-1"></a><a class="docs-heading-anchor-permalink" href="#Step-3:-MTK-Symbolic-Formulation-—-Attempt" title="Permalink"></a></h2><p>ModelingToolkit can automatically index-reduce DAEs via <code>structural_simplify</code>. We attempt <code>modelingtoolkitize</code> on the mass-matrix ODE to check whether symbolic tracing is possible for this large piecewise-switching circuit.</p><pre><code class="language-julia hljs">println(&quot;=== Step 3: MTK Symbolic Formulation ===&quot;)
 println(&quot;Attempting modelingtoolkitize on mass-matrix ODE form...&quot;)
 mtk_success = false
 try
@@ -796,7 +796,7 @@ if mtk_success
                            maxiters = 10_000_000, tstops = disc_times)
     println(&quot;MTK reference: retcode = $(mtk_ref.retcode), &quot;,
             &quot;npoints = $(length(mtk_ref.t)), t_final = $(mtk_ref.t[end])&quot;)
-end</code></pre><pre><code class="nohighlight hljs">Reference solution: retcode = Success, npoints = 16501, t_final = 320.0</code></pre><h2 id="Output-Signal-Plots"><a class="docs-heading-anchor" href="#Output-Signal-Plots">Output Signal Plots</a><a id="Output-Signal-Plots-1"></a><a class="docs-heading-anchor-permalink" href="#Output-Signal-Plots" title="Permalink"></a></h2><p>The three physically relevant output signals are the digital outputs S0, S1, and C. These correspond to node potentials V₄₉, V₁₃₀, V₁₄₈ (indices 224, 305, 323 in the full state vector).</p><pre><code class="language-julia hljs">plot(ref_sol, idxs = [224], title = &quot;S₀ Output Signal (V₄₉)&quot;,
+end</code></pre><pre><code class="nohighlight hljs">Reference solution: retcode = Success, npoints = 16494, t_final = 320.0</code></pre><h2 id="Output-Signal-Plots"><a class="docs-heading-anchor" href="#Output-Signal-Plots">Output Signal Plots</a><a id="Output-Signal-Plots-1"></a><a class="docs-heading-anchor-permalink" href="#Output-Signal-Plots" title="Permalink"></a></h2><p>The three physically relevant output signals are the digital outputs S0, S1, and C. These correspond to node potentials V₄₉, V₁₃₀, V₁₄₈ (indices 224, 305, 323 in the full state vector).</p><pre><code class="language-julia hljs">plot(ref_sol, idxs = [224], title = &quot;S₀ Output Signal (V₄₉)&quot;,
      xlabel = &quot;Time&quot;, ylabel = &quot;Voltage&quot;, lw = 1.5, legend = false)</code></pre><p><img src="../figures/two_bit_adder_14_1.png" alt/></p><pre><code class="language-julia hljs">plot(ref_sol, idxs = [305], title = &quot;S₁ Output Signal (V₁₃₀)&quot;,
      xlabel = &quot;Time&quot;, ylabel = &quot;Voltage&quot;, lw = 1.5, legend = false)</code></pre><p><img src="../figures/two_bit_adder_15_1.png" alt/></p><pre><code class="language-julia hljs">plot(ref_sol, idxs = [323], title = &quot;Carry Output Signal C (V₁₄₈)&quot;,
      xlabel = &quot;Time&quot;, ylabel = &quot;Voltage&quot;, lw = 1.5, legend = false)</code></pre><p><img src="../figures/two_bit_adder_16_1.png" alt/></p><pre><code class="language-julia hljs">plot(ref_sol, idxs = [224, 305, 323],
@@ -823,11 +823,11 @@ r
 ---------------------------------------------------------------------------
 -----
 y(224) S₀   |         0.2040419147264534 |             0.204041912817 | 9.3
-59252785152972e-9 ✓
-y(305) S₁   |          4.997238455712048 |              4.99724244382 | 7.9
-8061554424607e-7 ✓
-y(323) C    |         0.2038985905095614 |             0.203898575905 | 7.1
-62481785115577e-8 ✓</code></pre><h2 id="Work-Precision-Diagrams"><a class="docs-heading-anchor" href="#Work-Precision-Diagrams">Work-Precision Diagrams</a><a id="Work-Precision-Diagrams-1"></a><a class="docs-heading-anchor-permalink" href="#Work-Precision-Diagrams" title="Permalink"></a></h2><p>We benchmark up to three formulations: DAE residual (IDA, plus DASKR at medium tolerances), mass-matrix ODE (Rosenbrock, implicit RK, BDF), and — if MTK tracing succeeded — the symbolic MTK form. Derivative discontinuity times from the input pulses are communicated via <code>tstops</code>.</p><pre><code class="language-julia hljs">probs = [prob_dae, prob_mm]
+56729451021551e-9 ✓
+y(305) S₁   |          4.997238455712048 |              4.99724244448 | 7.9
+81950718235742e-7 ✓
+y(323) C    |         0.2038985905095614 |             0.203898575922 | 7.1
+54200275400534e-8 ✓</code></pre><h2 id="Work-Precision-Diagrams"><a class="docs-heading-anchor" href="#Work-Precision-Diagrams">Work-Precision Diagrams</a><a id="Work-Precision-Diagrams-1"></a><a class="docs-heading-anchor-permalink" href="#Work-Precision-Diagrams" title="Permalink"></a></h2><p>We benchmark up to three formulations: DAE residual (IDA, plus DASKR at medium tolerances), mass-matrix ODE (Rosenbrock, implicit RK, BDF), and — if MTK tracing succeeded — the symbolic MTK form. Derivative discontinuity times from the input pulses are communicated via <code>tstops</code>.</p><pre><code class="language-julia hljs">probs = [prob_dae, prob_mm]
 refs  = [ref_sol, ref_sol]
 
 if mtk_success
@@ -1968,17 +1968,17 @@ Build Info:
   Official https://julialang.org release
 Platform Info:
   OS: Linux (x86_64-linux-gnu)
-  CPU: 28 × AMD Ryzen 9 5950X 16-Core Processor
+  CPU: 10 × 12th Gen Intel(R) Core(TM) i5-12600
   WORD_SIZE: 64
-  LLVM: libLLVM-18.1.7 (ORCJIT, znver3)
+  LLVM: libLLVM-18.1.7 (ORCJIT, alderlake)
   GC: Built with stock GC
-Threads: 28 default, 1 interactive, 28 GC (on 28 virtual cores)
+Threads: 10 default, 1 interactive, 10 GC (on 10 virtual cores)
 Environment:
   JULIA_NUM_THREADS = auto
 </code></pre><p>Package Information:</p><pre><code class="nohighlight hljs">Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/DAE/Project.toml`
   [165a45c3] DASKR v3.2.3
-  [e993076c] DASSL v3.2.1
-⌃ [f3b72e0c] DiffEqDevTools v3.13.0
+⌃ [e993076c] DASSL v3.2.1
+  [f3b72e0c] DiffEqDevTools v5.0.0
 ⌃ [961ee093] ModelingToolkit v11.49.0
 ⌃ [09606e27] ODEInterfaceDiffEq v5.5.1
 ⌃ [1dea7af3] OrdinaryDiffEq v7.8.3
@@ -1990,7 +1990,7 @@ Environment:
   [91a5bcdd] Plots v1.41.11
 ⌃ [731186ca] RecursiveArrayTools v4.7.0
   [31c91b34] SciMLBenchmarks v0.2.3
-  [a6db7da4] SciMLLogging v2.1.1
+⌃ [a6db7da4] SciMLLogging v2.1.1
 ⌃ [90137ffa] StaticArrays v1.9.26
   [10745b16] Statistics v1.11.5
 ⌃ [c3572dad] Sundials v6.12.0
@@ -2034,20 +2034,20 @@ Info Packages marked with ⌃ have new versions available and may be upgradable.
   [adafc99b] CpuId v0.3.3
   [a8cc5b0e] Crayons v4.2.0
   [165a45c3] DASKR v3.2.3
-  [e993076c] DASSL v3.2.1
+⌃ [e993076c] DASSL v3.2.1
   [9a962f9c] DataAPI v1.16.0
   [a93c6f00] DataFrames v1.8.3
   [864edb3b] DataStructures v0.19.7
   [e2d170a0] DataValueInterfaces v1.0.0
   [8bb1440f] DelimitedFiles v1.9.1
-  [2b5f629d] DiffEqBase v7.23.3
+⌃ [2b5f629d] DiffEqBase v7.23.3
 ⌃ [459566f4] DiffEqCallbacks v4.20.1
-⌃ [f3b72e0c] DiffEqDevTools v3.13.0
+  [f3b72e0c] DiffEqDevTools v5.0.0
   [77a26b50] DiffEqNoiseProcess v5.36.7
   [163ba53b] DiffResults v1.1.0
   [b552c78f] DiffRules v1.18.1
   [a0c0ee7d] DifferentiationInterface v0.7.22
-  [31c24e10] Distributions v0.25.136
+⌃ [31c24e10] Distributions v0.25.136
 ⌅ [ffbed154] DocStringExtensions v0.9.5
   [5b8099bc] DomainSets v0.8.3
   [7c1d4256] DynamicPolynomials v0.7.1
@@ -2147,7 +2147,7 @@ Info Packages marked with ⌃ have new versions available and may be upgradable.
 ⌅ [69de0a69] Parsers v2.8.11
   [eebad327] PkgVersion v0.3.4
   [ccf2f8ad] PlotThemes v3.3.0
-  [995b91a9] PlotUtils v1.5.1
+⌃ [995b91a9] PlotUtils v1.5.1
   [91a5bcdd] Plots v1.41.11
   [e409e4f3] PoissonRandom v0.4.16
   [f517fe37] Polyester v0.7.19
@@ -2179,9 +2179,10 @@ Info Packages marked with ⌃ have new versions available and may be upgradable.
 ⌃ [9dfe8606] SCCNonlinearSolve v1.17.0
   [94e857df] SIMDTypes v0.1.0
 ⌃ [0bca4576] SciMLBase v3.63.1
+  [b3e5b1b7] SciMLBenchmarkTools v1.2.0
   [31c91b34] SciMLBenchmarks v0.2.3
   [19f34311] SciMLJacobianOperators v0.1.21
-  [a6db7da4] SciMLLogging v2.1.1
+⌃ [a6db7da4] SciMLLogging v2.1.1
 ⌃ [c0aeaf25] SciMLOperators v1.30.7
   [431bcebd] SciMLPublic v1.3.1
   [53ae85a6] SciMLStructures v1.10.7
@@ -2403,4 +2404,4 @@ Info Packages marked with ⌃ have new versions available and may be upgradable.
   [8e850b90] libblastrampoline_jll v5.15.0+0
   [8e850ede] nghttp2_jll v1.64.0+1
   [3f19e933] p7zip_jll v17.7.0+0
-Info Packages marked with ⌃ and ⌅ have new versions available. Those with ⌃ may be upgradable, but those with ⌅ are restricted by compatibility constraints from upgrading. To see why use `status --outdated -m`</code></pre></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../slider_crank/">« Slider-Crank DAE Work-Precision Diagrams</a><a class="docs-footer-nextpage" href="../water_tube/">Water Tube System DAE Work-Precision Diagrams »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Sunday 27 December 2026 10:52">Sunday 27 December 2026</span>. Using Julia version 1.13.5.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
+Info Packages marked with ⌃ and ⌅ have new versions available. Those with ⌃ may be upgradable, but those with ⌅ are restricted by compatibility constraints from upgrading. To see why use `status --outdated -m`</code></pre></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../slider_crank/">« Slider-Crank DAE Work-Precision Diagrams</a><a class="docs-footer-nextpage" href="../water_tube/">Water Tube System DAE Work-Precision Diagrams »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Sunday 27 December 2026 11:07">Sunday 27 December 2026</span>. Using Julia version 1.13.5.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
