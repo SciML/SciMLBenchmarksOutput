@@ -1913,11 +1913,11 @@ Summary computed from the final errors and times above:
   Runs without a finite error and time (failed, timed out or diverged): none
   Smallest error reached, most accurate first: Nonuniform Upwind, center_align (2.63e-6) ≈ Uniform Upwind, center_align (2.79e-6) ≈ Uniform Upwind, edge_align (2.84e-6) ≈ Nonuniform Upwind, edge_align (3.08e-6) < WENO, edge_align (4.67e-6) ≈ WENO, center_align (5.34e-6)
   Unbeaten runs by method, as error (time); a run is beaten when another run is at least as accurate (as printed) and more than 1.2x faster:
-    Nonuniform Upwind, center_align: 4 of 4 usable runs: 2.63e-6 (0.000188 s), 3.01e-5 (0.000143 s), 0.000114 (0.000119 s), 0.000477 (8.36e-5 s)
-    Uniform Upwind, center_align: 4 of 4 usable runs: 2.79e-6 (0.000178 s), 2.95e-5 (0.000143 s), 0.000115 (0.000118 s), 0.000472 (8.29e-5 s)
-    Uniform Upwind, edge_align: 4 of 4 usable runs: 2.84e-6 (0.000181 s), 2.96e-5 (0.000148 s), 0.000115 (0.000121 s), 0.000473 (8.63e-5 s)
-    Nonuniform Upwind, edge_align: 4 of 4 usable runs: 3.08e-6 (0.000188 s), 3.05e-5 (0.000143 s), 0.000113 (0.000118 s), 0.000482 (8.56e-5 s)
-    WENO, edge_align: 1 of 4 usable runs: 0.000106 (0.000152 s)
+    Nonuniform Upwind, center_align: 4 of 4 usable runs: 2.63e-6 (0.000188 s), 3.01e-5 (0.000141 s), 0.000114 (0.000115 s), 0.000477 (8.46e-5 s)
+    Uniform Upwind, center_align: 4 of 4 usable runs: 2.79e-6 (0.000181 s), 2.95e-5 (0.000143 s), 0.000115 (0.000119 s), 0.000472 (8.29e-5 s)
+    Uniform Upwind, edge_align: 4 of 4 usable runs: 2.84e-6 (0.000186 s), 2.96e-5 (0.000152 s), 0.000115 (0.000122 s), 0.000473 (9.13e-5 s)
+    Nonuniform Upwind, edge_align: 4 of 4 usable runs: 3.08e-6 (0.000193 s), 3.05e-5 (0.000144 s), 0.000113 (0.000117 s), 0.000482 (8.33e-5 s)
+    WENO, edge_align: 1 of 4 usable runs: 0.000106 (0.00015 s)
     WENO, center_align: none of 4 usable runs (every run is beaten)
 ```
 
@@ -3624,11 +3624,11 @@ Summary computed from the final errors and times above:
   Runs without a finite error and time (failed, timed out or diverged): none
   Smallest error reached, most accurate first: Uniform Upwind, edge_align (2.88e-6) ≈ Uniform Upwind, center_align (3.01e-6) ≈ Nonuniform Upwind, center_align (3.05e-6) ≈ Nonuniform Upwind, edge_align (3.1e-6) < WENO, edge_align (5.72e-6) < WENO, center_align (7.66e-6)
   Unbeaten runs by method, as error (time); a run is beaten when another run is at least as accurate (as printed) and more than 1.2x faster:
-    Uniform Upwind, edge_align: 4 of 4 usable runs: 2.88e-6 (0.000183 s), 3.02e-5 (0.000142 s), 0.000115 (0.000121 s), 0.000356 (9.56e-5 s)
-    Uniform Upwind, center_align: 4 of 4 usable runs: 3.01e-6 (0.000184 s), 3.1e-5 (0.00014 s), 0.000115 (0.000118 s), 0.000486 (8.32e-5 s)
-    Nonuniform Upwind, center_align: 4 of 4 usable runs: 3.05e-6 (0.000186 s), 2.97e-5 (0.000138 s), 0.000114 (0.000114 s), 0.000478 (8.2e-5 s)
-    Nonuniform Upwind, edge_align: 4 of 4 usable runs: 3.1e-6 (0.000188 s), 2.99e-5 (0.000143 s), 0.000113 (0.000117 s), 0.000483 (8.34e-5 s)
-    WENO, center_align: 1 of 4 usable runs: 1.97e-5 (0.000213 s)
+    Uniform Upwind, edge_align: 4 of 4 usable runs: 2.88e-6 (0.000184 s), 3.02e-5 (0.000143 s), 0.000115 (0.00012 s), 0.000356 (9.54e-5 s)
+    Uniform Upwind, center_align: 4 of 4 usable runs: 3.01e-6 (0.000182 s), 3.1e-5 (0.000141 s), 0.000115 (0.000119 s), 0.000486 (8.57e-5 s)
+    Nonuniform Upwind, center_align: 4 of 4 usable runs: 3.05e-6 (0.000189 s), 2.97e-5 (0.000144 s), 0.000114 (0.000119 s), 0.000478 (8.47e-5 s)
+    Nonuniform Upwind, edge_align: 4 of 4 usable runs: 3.1e-6 (0.000185 s), 2.99e-5 (0.000142 s), 0.000113 (0.000118 s), 0.000483 (8.68e-5 s)
+    WENO, center_align: 1 of 4 usable runs: 1.97e-5 (0.000207 s)
     WENO, edge_align: none of 4 usable runs (every run is beaten)
 ```
 
@@ -3668,7 +3668,7 @@ Package Information:
 
 ```
 Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/MethodOfLinesPDE/Project.toml`
-⌃ [f3b72e0c] DiffEqDevTools v3.7.0
+  [f3b72e0c] DiffEqDevTools v5.0.0
 ⌅ [5b8099bc] DomainSets v0.7.18
 ⌃ [7ed4a6bd] LinearSolve v5.21.0
 ⌃ [94925ecb] MethodOfLines v1.9.2
@@ -3731,7 +3731,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [8bb1440f] DelimitedFiles v1.9.1
 ⌃ [2b5f629d] DiffEqBase v7.23.2
 ⌃ [459566f4] DiffEqCallbacks v4.20.0
-⌃ [f3b72e0c] DiffEqDevTools v3.7.0
+  [f3b72e0c] DiffEqDevTools v5.0.0
 ⌃ [77a26b50] DiffEqNoiseProcess v5.36.6
   [163ba53b] DiffResults v1.1.0
   [b552c78f] DiffRules v1.18.1
@@ -3866,6 +3866,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [94e857df] SIMDTypes v0.1.0
   [476501e8] SLEEFPirates v0.6.46
 ⌃ [0bca4576] SciMLBase v3.61.1
+  [b3e5b1b7] SciMLBenchmarkTools v1.2.0
 ⌃ [31c91b34] SciMLBenchmarks v0.2.2
 ⌃ [19f34311] SciMLJacobianOperators v0.1.20
 ⌃ [a6db7da4] SciMLLogging v2.1.0
@@ -4043,14 +4044,14 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [8dfed614] Test v1.11.0
   [cf7118a7] UUIDs v1.11.0
   [4ec0a83e] Unicode v1.11.0
-  [e66e0078] CompilerSupportLibraries_jll v1.3.1+2
+  [e66e0078] CompilerSupportLibraries_jll v1.3.0+1
   [deac9b47] LibCURL_jll v8.15.0+0
   [e37daf67] LibGit2_jll v1.9.0+0
   [29816b5a] LibSSH2_jll v1.11.3+1
   [14a3606d] MozillaCACerts_jll v2025.11.4
   [4536629a] OpenBLAS_jll v0.3.29+0
   [05823500] OpenLibm_jll v0.8.7+0
-  [458c3c95] OpenSSL_jll v3.5.6+0
+  [458c3c95] OpenSSL_jll v3.5.4+0
   [efcefdf7] PCRE2_jll v10.44.0+1
   [bea87d4a] SuiteSparse_jll v7.8.3+2
   [83775a58] Zlib_jll v1.3.1+2
