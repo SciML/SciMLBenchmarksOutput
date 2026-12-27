@@ -781,20 +781,20 @@ println("Max sphere constraint violation: $(max_constraint)")
 === Verification at t = 1000 ===
 Component | Fortran Reference     | Julia Solution        | Rel Error
 ---------------------------------------------------------------------------
-y(  1) |    -0.4070263380333202 |        -0.407026338035 | 3.10583205277970
-84e-12 ✓
-y(  2) |     0.3463758772791802 |         0.346375877283 | 9.99719045392657
-6e-12 ✓
-y(  3) |     0.8451942450030429 |         0.845194245001 | 2.39923824193874
-85e-12 ✓
-y(  4) |     0.0775293475252155 |        0.0775293475237 | 1.92633120282616
-42e-11 ✓
-y(  5) |    -0.2628662719972299 |        -0.262866271993 | 1.48207816320885
-5e-11 ✓
-y(  6) |     0.9617122871829146 |         0.961712287184 | 1.23246226224453
-11e-12 ✓
+y(  1) |    -0.4070263380333202 |        -0.407026338034 | 5.1402454691638e
+-13 ✓
+y(  2) |     0.3463758772791802 |         0.346375877283 | 9.59124490375350
+7e-12 ✓
+y(  3) |     0.8451942450030429 |         0.845194245002 | 1.73010494851219
+58e-12 ✓
+y(  4) |     0.0775293475252155 |        0.0775293475249 | 4.18431443254389
+8e-12 ✓
+y(  5) |    -0.2628662719972299 |        -0.262866271994 | 1.40846207251685
+29e-11 ✓
+y(  6) |     0.9617122871829146 |         0.961712287184 | 1.07950118155194
+93e-12 ✓
 
-λ multipliers: mean = -4.75, std = 6.44e-16
+λ multipliers: mean = -4.75, std = 4.56e-16
 Max sphere constraint violation: 2.220446049250313e-16
 ```
 
@@ -1036,16 +1036,16 @@ trivial_limiter!), typeof(OrdinaryDiffEqCore.trivial_limiter!), OrdinaryDif
 fEqRosenbrock.JacReuseState{Float64, Matrix{Float64}, Vector{Float64}, Matr
 ix{Float64}}}, BitVector}, SciMLBase.DEStats, Nothing, Nothing, Nothing, No
 thing, Nothing, SciMLBase.ReturnCode.T}}:
- [-0.2650941332839412 -0.2650941332841742 … -0.4070263380344616 -0.40702633
-80345844; 0.2759922279796341 0.2759922279798762 … 0.346375877282354 0.34637
-587728264296; … ; 0.0 -3.1091445411176826e-9 … -8.75593291804102e-18 -9.260
-142000206598e-18; 0.0 -1.1794920129626128e-9 … 1.879555194191134e-18 -7.682
-936598174143e-18]
- [-0.2650941332839412 -0.2650941332841742 … -0.4070263380344616 -0.40702633
-80345844; 0.2759922279796341 0.2759922279798762 … 0.346375877282354 0.34637
-587728264296; … ; 0.0 -3.1091445411176826e-9 … -8.75593291804102e-18 -9.260
-142000206598e-18; 0.0 -1.1794920129626128e-9 … 1.879555194191134e-18 -7.682
-936598174143e-18]
+ [-0.2650941332839412 -0.2650941332841742 … -0.4070263380334635 -0.40702633
+803352944; 0.2759922279796341 0.2759922279798762 … 0.3463758772825163 0.346
+37587728250235; … ; 0.0 -3.1091445411163785e-9 … 3.536300646441432e-18 1.36
+18312905961773e-17; 0.0 -1.1794920129635e-9 … -2.599726967802097e-18 -1.185
+652171846192e-18]
+ [-0.2650941332839412 -0.2650941332841742 … -0.4070263380334635 -0.40702633
+803352944; 0.2759922279796341 0.2759922279798762 … 0.3463758772825163 0.346
+37587728250235; … ; 0.0 -3.1091445411163785e-9 … 3.536300646441432e-18 1.36
+18312905961773e-17; 0.0 -1.1794920129635e-9 … -2.599726967802097e-18 -1.185
+652171846192e-18]
 ```
 
 
@@ -1089,10 +1089,10 @@ ModelingToolkit version : 11.49.0
 unknowns(sys_mtk)       : 140
 equations(sys_mtk)      : 140
 initialization system   : 100 equations, 60 unknowns
-init solve retcode      : Success, ‖residual‖∞ = 3.174543961037557e-15
-Rodas5P        retcode = Unstable        reached t = 4.3164 of 1000.0
+init solve retcode      : Success, ‖residual‖∞ = 2.7755575615628914e-15
+Rodas5P        retcode = Unstable        reached t = 4.0428 of 1000.0
 FBDF           retcode = Unstable        reached t = 4.0415 of 1000.0
-QNDF           retcode = Unstable        reached t = 4.0416 of 1000.0
+QNDF           retcode = Unstable        reached t = 4.0415 of 1000.0
 NordsieckBDF   retcode = Unstable        reached t = 4.0416 of 1000.0
 ```
 
@@ -7757,11 +7757,11 @@ Build Info:
   Official https://julialang.org release
 Platform Info:
   OS: Linux (x86_64-linux-gnu)
-  CPU: 28 × AMD Ryzen 9 5950X 16-Core Processor
+  CPU: 10 × AMD Ryzen 5 9600X 6-Core Processor
   WORD_SIZE: 64
-  LLVM: libLLVM-18.1.7 (ORCJIT, znver3)
+  LLVM: libLLVM-18.1.7 (ORCJIT, znver5)
   GC: Built with stock GC
-Threads: 28 default, 1 interactive, 28 GC (on 28 virtual cores)
+Threads: 10 default, 1 interactive, 10 GC (on 10 virtual cores)
 Environment:
   JULIA_NUM_THREADS = auto
 
@@ -7772,8 +7772,8 @@ Package Information:
 ```
 Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/DAE/Project.toml`
   [165a45c3] DASKR v3.2.3
-  [e993076c] DASSL v3.2.1
-⌃ [f3b72e0c] DiffEqDevTools v3.13.0
+⌃ [e993076c] DASSL v3.2.1
+  [f3b72e0c] DiffEqDevTools v5.0.0
 ⌃ [961ee093] ModelingToolkit v11.49.0
 ⌃ [09606e27] ODEInterfaceDiffEq v5.5.1
 ⌃ [1dea7af3] OrdinaryDiffEq v7.8.3
@@ -7785,7 +7785,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [91a5bcdd] Plots v1.41.11
 ⌃ [731186ca] RecursiveArrayTools v4.7.0
   [31c91b34] SciMLBenchmarks v0.2.3
-  [a6db7da4] SciMLLogging v2.1.1
+⌃ [a6db7da4] SciMLLogging v2.1.1
 ⌃ [90137ffa] StaticArrays v1.9.26
   [10745b16] Statistics v1.11.5
 ⌃ [c3572dad] Sundials v6.12.0
@@ -7835,20 +7835,20 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [adafc99b] CpuId v0.3.3
   [a8cc5b0e] Crayons v4.2.0
   [165a45c3] DASKR v3.2.3
-  [e993076c] DASSL v3.2.1
+⌃ [e993076c] DASSL v3.2.1
   [9a962f9c] DataAPI v1.16.0
   [a93c6f00] DataFrames v1.8.3
   [864edb3b] DataStructures v0.19.7
   [e2d170a0] DataValueInterfaces v1.0.0
   [8bb1440f] DelimitedFiles v1.9.1
-  [2b5f629d] DiffEqBase v7.23.3
+⌃ [2b5f629d] DiffEqBase v7.23.3
 ⌃ [459566f4] DiffEqCallbacks v4.20.1
-⌃ [f3b72e0c] DiffEqDevTools v3.13.0
+  [f3b72e0c] DiffEqDevTools v5.0.0
   [77a26b50] DiffEqNoiseProcess v5.36.7
   [163ba53b] DiffResults v1.1.0
   [b552c78f] DiffRules v1.18.1
   [a0c0ee7d] DifferentiationInterface v0.7.22
-  [31c24e10] Distributions v0.25.136
+⌃ [31c24e10] Distributions v0.25.136
 ⌅ [ffbed154] DocStringExtensions v0.9.5
   [5b8099bc] DomainSets v0.8.3
   [7c1d4256] DynamicPolynomials v0.7.1
@@ -7948,7 +7948,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌅ [69de0a69] Parsers v2.8.11
   [eebad327] PkgVersion v0.3.4
   [ccf2f8ad] PlotThemes v3.3.0
-  [995b91a9] PlotUtils v1.5.1
+⌃ [995b91a9] PlotUtils v1.5.1
   [91a5bcdd] Plots v1.41.11
   [e409e4f3] PoissonRandom v0.4.16
   [f517fe37] Polyester v0.7.19
@@ -7980,9 +7980,10 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [9dfe8606] SCCNonlinearSolve v1.17.0
   [94e857df] SIMDTypes v0.1.0
 ⌃ [0bca4576] SciMLBase v3.63.1
+  [b3e5b1b7] SciMLBenchmarkTools v1.2.0
   [31c91b34] SciMLBenchmarks v0.2.3
   [19f34311] SciMLJacobianOperators v0.1.21
-  [a6db7da4] SciMLLogging v2.1.1
+⌃ [a6db7da4] SciMLLogging v2.1.1
 ⌃ [c0aeaf25] SciMLOperators v1.30.7
   [431bcebd] SciMLPublic v1.3.1
   [53ae85a6] SciMLStructures v1.10.7
