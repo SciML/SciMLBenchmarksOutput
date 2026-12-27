@@ -48,7 +48,7 @@ time_adaptive!("SRIW1 (abstol = 2^-13, reltol = 2^-7)", SRIW1(); abstol=2.0^(-13
 ```
 
 ```
-The number of Adaptive Fails is 0. Elapsed time was 1.051192771
+The number of Adaptive Fails is 0. Elapsed time was 1.411790391
 ```
 
 
@@ -58,7 +58,7 @@ time_adaptive!("SRI(error_terms = 2) (abstol = 2^-13, reltol = 2^-7)", SRI(error
 ```
 
 ```
-The number of Adaptive Fails is 0. Elapsed time was 2.742421971
+The number of Adaptive Fails is 0. Elapsed time was 3.015634327
 ```
 
 
@@ -68,7 +68,7 @@ time_adaptive!("SRI (abstol = 2^-14, reltol = 2^-18)", SRI(); abstol=2.0^(-14), 
 ```
 
 ```
-The number of Adaptive Fails is 0. Elapsed time was 31.234959437
+The number of Adaptive Fails is 0. Elapsed time was 37.811578388
 ```
 
 
@@ -78,7 +78,7 @@ time_adaptive!("SRI(tableau = constructSRIOpt1()) (abstol = 2^-7, reltol = 2^-4)
 ```
 
 ```
-The number of Adaptive Fails is 0. Elapsed time was 0.343841934
+The number of Adaptive Fails is 0. Elapsed time was 0.394167389
 ```
 
 
@@ -88,7 +88,7 @@ time_adaptive!("SOSRI (abstol = 2^-7, reltol = 2^-4)", SOSRI(); abstol=2.0^(-7),
 ```
 
 ```
-The number of Adaptive Fails is 0. Elapsed time was 0.193963392
+The number of Adaptive Fails is 0. Elapsed time was 0.223687883
 ```
 
 
@@ -98,7 +98,7 @@ time_adaptive!("SOSRI (abstol = 2^-7, reltol = 2^-6)", SOSRI(); abstol=2.0^(-7),
 ```
 
 ```
-The number of Adaptive Fails is 0. Elapsed time was 0.164078327
+The number of Adaptive Fails is 0. Elapsed time was 0.206259777
 ```
 
 
@@ -108,7 +108,7 @@ time_adaptive!("SOSRI (abstol = 2^-12, reltol = 2^-15)", SOSRI(); abstol=2.0^(-1
 ```
 
 ```
-The number of Adaptive Fails is 0. Elapsed time was 3.046802644
+The number of Adaptive Fails is 0. Elapsed time was 3.774751906
 ```
 
 
@@ -118,7 +118,7 @@ time_adaptive!("SOSRI (abstol = 2^-13, reltol = 2^-7)", SOSRI(); abstol=2.0^(-13
 ```
 
 ```
-The number of Adaptive Fails is 0. Elapsed time was 0.347626375
+The number of Adaptive Fails is 0. Elapsed time was 0.441815645
 ```
 
 
@@ -128,7 +128,7 @@ time_adaptive!("SOSRI (abstol = 2^-12, reltol = 2^-15)", SOSRI(); abstol=2.0^(-1
 ```
 
 ```
-The number of Adaptive Fails is 0. Elapsed time was 3.096576651
+The number of Adaptive Fails is 0. Elapsed time was 4.099228891
 ```
 
 
@@ -138,7 +138,7 @@ time_adaptive!("SOSRI2 (abstol = 2^-12, reltol = 2^-15)", SOSRI2(); abstol=2.0^(
 ```
 
 ```
-The number of Adaptive Fails is 0. Elapsed time was 2.921552966
+The number of Adaptive Fails is 0. Elapsed time was 4.230031367
 ```
 
 
@@ -148,7 +148,7 @@ time_adaptive!("SOSRI2 (abstol = 2^-13, reltol = 2^-11)", SOSRI2(); abstol=2.0^(
 ```
 
 ```
-The number of Adaptive Fails is 0. Elapsed time was 1.561959641
+The number of Adaptive Fails is 0. Elapsed time was 2.329598241
 ```
 
 
@@ -158,7 +158,7 @@ time_adaptive!("SOSRI2 (abstol = 2^-13, reltol = 2^-11)", SOSRI2(); abstol=2.0^(
 ```
 
 ```
-The number of Adaptive Fails is 0. Elapsed time was 1.563793417
+The number of Adaptive Fails is 0. Elapsed time was 2.434839639
 ```
 
 
@@ -177,17 +177,17 @@ end
 
 ```
 j = 1
-The number of Euler-Maruyama Fails is 10. Elapsed time was 1.771726074
+The number of Euler-Maruyama Fails is 10. Elapsed time was 2.605318105
 j = 2
-The number of Euler-Maruyama Fails is 1. Elapsed time was 3.474292589
+The number of Euler-Maruyama Fails is 1. Elapsed time was 5.352597489
 j = 3
-The number of Euler-Maruyama Fails is 1. Elapsed time was 6.98083071
+The number of Euler-Maruyama Fails is 1. Elapsed time was 10.879678835
 j = 4
-The number of Euler-Maruyama Fails is 0. Elapsed time was 13.87115652
+The number of Euler-Maruyama Fails is 0. Elapsed time was 21.647647731
 j = 5
-The number of Euler-Maruyama Fails is 0. Elapsed time was 27.713092714
+The number of Euler-Maruyama Fails is 0. Elapsed time was 42.78149295
 j = 6
-The number of Euler-Maruyama Fails is 0. Elapsed time was 57.232477375
+The number of Euler-Maruyama Fails is 0. Elapsed time was 85.868771782
 ```
 
 
@@ -206,13 +206,13 @@ end
 
 ```
 j = 1
-The number of SRIW1 Fails is 8. Elapsed time was 4.775855437
+The number of SRIW1 Fails is 8. Elapsed time was 5.756627358
 j = 2
-The number of SRIW1 Fails is 4. Elapsed time was 10.028266387
+The number of SRIW1 Fails is 4. Elapsed time was 11.92177247
 j = 3
-The number of SRIW1 Fails is 2. Elapsed time was 19.112408365
+The number of SRIW1 Fails is 2. Elapsed time was 23.586792368
 j = 4
-The number of SRIW1 Fails is 0. Elapsed time was 32.7078302
+The number of SRIW1 Fails is 0. Elapsed time was 47.206917818
 ```
 
 
@@ -235,15 +235,15 @@ end
 
 ```
 j = 1
-The number of Implicit-EM Fails is 0. Elapsed time was 53.016247243
+The number of Implicit-EM Fails is 0. Elapsed time was 68.896571687
 j = 2
-The number of Implicit-EM Fails is 0. Elapsed time was 104.739530457
+The number of Implicit-EM Fails is 0. Elapsed time was 138.216579037
 j = 3
-The number of Implicit-EM Fails is 0. Elapsed time was 219.179046815
+The number of Implicit-EM Fails is 0. Elapsed time was 273.012958422
 j = 4
-The number of Implicit-EM Fails is 0. Elapsed time was 425.032654394
+The number of Implicit-EM Fails is 0. Elapsed time was 544.280612649
 j = 5
-The number of Implicit-EM Fails is 0. Elapsed time was 856.107326633
+The number of Implicit-EM Fails is 0. Elapsed time was 1079.80834381
 ```
 
 
@@ -262,15 +262,15 @@ end
 
 ```
 j = 1
-The number of Implicit-RKMil Fails is 0. Elapsed time was 50.860945744
+The number of Implicit-RKMil Fails is 0. Elapsed time was 70.98794725
 j = 2
-The number of Implicit-RKMil Fails is 0. Elapsed time was 112.392584835
+The number of Implicit-RKMil Fails is 0. Elapsed time was 142.815382266
 j = 3
-The number of Implicit-RKMil Fails is 0. Elapsed time was 225.963705477
+The number of Implicit-RKMil Fails is 0. Elapsed time was 280.004569501
 j = 4
-The number of Implicit-RKMil Fails is 0. Elapsed time was 422.816053593
+The number of Implicit-RKMil Fails is 0. Elapsed time was 556.79169261
 j = 5
-The number of Implicit-RKMil Fails is 0. Elapsed time was 807.921868437
+The number of Implicit-RKMil Fails is 0. Elapsed time was 1126.386368266
 ```
 
 
@@ -289,17 +289,17 @@ end
 
 ```
 j = 1
-The number of RKMil Fails is 10. Elapsed time was 1.975452918
+The number of RKMil Fails is 10. Elapsed time was 2.535017985
 j = 2
-The number of RKMil Fails is 1. Elapsed time was 3.857224374
+The number of RKMil Fails is 1. Elapsed time was 6.007230675
 j = 3
-The number of RKMil Fails is 1. Elapsed time was 7.742987133
+The number of RKMil Fails is 1. Elapsed time was 12.461222214
 j = 4
-The number of RKMil Fails is 0. Elapsed time was 15.628724916
+The number of RKMil Fails is 0. Elapsed time was 22.865894036
 j = 5
-The number of RKMil Fails is 0. Elapsed time was 30.517707514
+The number of RKMil Fails is 0. Elapsed time was 45.057560292
 j = 6
-The number of RKMil Fails is 0. Elapsed time was 61.504625986
+The number of RKMil Fails is 0. Elapsed time was 89.695969761
 ```
 
 
@@ -374,21 +374,21 @@ end
 ```
 Verdict computed from the stored failure and timing data:
   Euler-Maruyama: failures on 3 of 6 tested Δt (largest failing Δt = 2^-16)
-; coarsest failure-free Δt = 2^-19 (13.9 s)
+; coarsest failure-free Δt = 2^-19 (21.6 s)
   RKMil: failures on 3 of 6 tested Δt (largest failing Δt = 2^-16); coarses
-t failure-free Δt = 2^-19 (15.6 s)
+t failure-free Δt = 2^-19 (22.9 s)
   SRIW1: failures on 3 of 4 tested Δt (largest failing Δt = 2^-16); coarses
-t failure-free Δt = 2^-19 (32.7 s)
+t failure-free Δt = 2^-19 (47.2 s)
   ImplicitEM: 0 failed trajectories over all 5 tested Δt; fastest failure-f
-ree run = 53.0 s
+ree run = 68.9 s
   ImplicitRKMil: 0 failed trajectories over all 5 tested Δt; fastest failur
-e-free run = 50.9 s
-  Cheapest failure-free fixed-step run: Euler-Maruyama at Δt = 2^-19 (13.9 
+e-free run = 71.0 s
+  Cheapest failure-free fixed-step run: Euler-Maruyama at Δt = 2^-19 (21.6 
 s)
   Fastest adaptive run without failures: SOSRI (abstol = 2^-7, reltol = 2^-
-6) (0.164 s)
-  Ratio of cheapest failure-free fixed-step to fastest adaptive: 84.5 (more
- than an order of magnitude faster)
+6) (0.206 s)
+  Ratio of cheapest failure-free fixed-step to fastest adaptive: 105.0 (mor
+e than an order of magnitude faster)
 ```
 
 
@@ -429,9 +429,9 @@ Build Info:
   Official https://julialang.org release
 Platform Info:
   OS: Linux (x86_64-linux-gnu)
-  CPU: 10 × AMD Ryzen 5 9600X 6-Core Processor
+  CPU: 10 × 12th Gen Intel(R) Core(TM) i5-12600
   WORD_SIZE: 64
-  LLVM: libLLVM-18.1.7 (ORCJIT, znver5)
+  LLVM: libLLVM-18.1.7 (ORCJIT, alderlake)
   GC: Built with stock GC
 Threads: 10 default, 1 interactive, 10 GC (on 10 virtual cores)
 Environment:
@@ -443,15 +443,15 @@ Package Information:
 
 ```
 Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/StiffSDE/Project.toml`
-  [f3b72e0c] DiffEqDevTools v3.13.0
+  [f3b72e0c] DiffEqDevTools v5.0.0
   [77a26b50] DiffEqNoiseProcess v5.36.7
   [b964fa9f] LaTeXStrings v1.4.1
 ⌃ [bbf590c4] OrdinaryDiffEqCore v4.23.1
   [91a5bcdd] Plots v1.41.11
-  [c72e72a9] SDEProblemLibrary v1.2.5
+⌃ [c72e72a9] SDEProblemLibrary v1.2.5
 ⌃ [0bca4576] SciMLBase v3.63.1
   [31c91b34] SciMLBenchmarks v0.2.3
-  [a6db7da4] SciMLLogging v2.1.1
+⌃ [a6db7da4] SciMLLogging v2.1.1
   [10745b16] Statistics v1.11.5
   [789caeaf] StochasticDiffEq v7.2.1
   [37e2e46d] LinearAlgebra v1.12.0
@@ -489,16 +489,16 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [864edb3b] DataStructures v0.19.7
   [e2d170a0] DataValueInterfaces v1.0.0
   [8bb1440f] DelimitedFiles v1.9.1
-  [2b5f629d] DiffEqBase v7.23.3
-  [f3b72e0c] DiffEqDevTools v3.13.0
+⌃ [2b5f629d] DiffEqBase v7.23.3
+  [f3b72e0c] DiffEqDevTools v5.0.0
   [77a26b50] DiffEqNoiseProcess v5.36.7
   [163ba53b] DiffResults v1.1.0
   [b552c78f] DiffRules v1.18.1
   [a0c0ee7d] DifferentiationInterface v0.7.22
-  [31c24e10] Distributions v0.25.136
+⌃ [31c24e10] Distributions v0.25.136
 ⌅ [ffbed154] DocStringExtensions v0.9.5
   [4e289a0a] EnumX v1.0.7
-  [f151be2c] EnzymeCore v0.8.30
+⌃ [f151be2c] EnzymeCore v0.8.30
   [e2ba6199] ExprTools v0.1.11
   [21656369] ExpressionExplorer v1.1.6
   [c87230d0] FFMPEG v0.4.6
@@ -534,7 +534,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [b964fa9f] LaTeXStrings v1.4.1
 ⌅ [23fbe1c1] Latexify v0.16.18
   [21706172] LazyJLLWrappers v1.2.7
-  [87fe0de2] LineSearch v0.1.22
+⌃ [87fe0de2] LineSearch v0.1.22
 ⌃ [7ed4a6bd] LinearSolve v5.23.0
   [2ab3a3ac] LogExpFunctions v1.0.6
   [e6f89c97] LoggingExtras v1.3.0
@@ -545,7 +545,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [46d2c3a1] MuladdMacro v0.2.8
   [ffc61752] Mustache v1.1.0
   [77ba4419] NaNMath v1.2.0
-  [8913a72c] NonlinearSolve v4.34.0
+⌃ [8913a72c] NonlinearSolve v4.34.0
 ⌃ [be0214bd] NonlinearSolveBase v2.58.2
 ⌃ [5959db7a] NonlinearSolveFirstOrder v2.11.2
   [9a2c21bd] NonlinearSolveQuasiNewton v1.17.2
@@ -557,7 +557,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [90014a1f] PDMats v0.11.41
 ⌅ [69de0a69] Parsers v2.8.11
   [ccf2f8ad] PlotThemes v3.3.0
-  [995b91a9] PlotUtils v1.5.1
+⌃ [995b91a9] PlotUtils v1.5.1
   [91a5bcdd] Plots v1.41.11
   [e409e4f3] PoissonRandom v0.4.16
   [2dfb63ee] PooledArrays v1.4.3
@@ -581,11 +581,12 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [47965b36] RootedTrees v2.27.1
   [f2b01f46] Roots v3.0.18
   [7e49a35a] RuntimeGeneratedFunctions v0.5.28
-  [c72e72a9] SDEProblemLibrary v1.2.5
+⌃ [c72e72a9] SDEProblemLibrary v1.2.5
 ⌃ [0bca4576] SciMLBase v3.63.1
+  [b3e5b1b7] SciMLBenchmarkTools v1.2.0
   [31c91b34] SciMLBenchmarks v0.2.3
   [19f34311] SciMLJacobianOperators v0.1.21
-  [a6db7da4] SciMLLogging v2.1.1
+⌃ [a6db7da4] SciMLLogging v2.1.1
 ⌃ [c0aeaf25] SciMLOperators v1.30.7
   [431bcebd] SciMLPublic v1.3.1
   [53ae85a6] SciMLStructures v1.10.7
@@ -601,7 +602,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [0a514795] SparseMatrixColorings v0.4.30
   [276daf66] SpecialFunctions v2.9.2
 ⌅ [d9f839d0] SpecializedDeepcopy v0.2.3
-  [90137ffa] StaticArrays v1.9.26
+⌃ [90137ffa] StaticArrays v1.9.26
   [1e83bf80] StaticArraysCore v1.4.5
   [10745b16] Statistics v1.11.5
   [82ae8749] StatsAPI v1.8.0
@@ -751,14 +752,14 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [8dfed614] Test v1.11.0
   [cf7118a7] UUIDs v1.11.0
   [4ec0a83e] Unicode v1.11.0
-  [e66e0078] CompilerSupportLibraries_jll v1.3.1+2
+  [e66e0078] CompilerSupportLibraries_jll v1.3.0+1
   [deac9b47] LibCURL_jll v8.15.0+0
   [e37daf67] LibGit2_jll v1.9.0+0
   [29816b5a] LibSSH2_jll v1.11.3+1
   [14a3606d] MozillaCACerts_jll v2025.11.4
   [4536629a] OpenBLAS_jll v0.3.29+0
   [05823500] OpenLibm_jll v0.8.7+0
-  [458c3c95] OpenSSL_jll v3.5.6+0
+  [458c3c95] OpenSSL_jll v3.5.4+0
   [efcefdf7] PCRE2_jll v10.44.0+1
   [bea87d4a] SuiteSparse_jll v7.8.3+2
   [83775a58] Zlib_jll v1.3.1+2
