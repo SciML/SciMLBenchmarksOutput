@@ -47,7 +47,7 @@ report_strong = autobenchmark(
 )
 for view in plot_views(report_strong; lanes = (:strong,))
     display(plot(view))
-end</code></pre><p><img src="../figures/LotkaVolterraSDE_3_1.png" alt/> <img src="../figures/LotkaVolterraSDE_3_2.png" alt/> <img src="../figures/LotkaVolterraSDE_3_3.png" alt/> <img src="../figures/LotkaVolterraSDE_3_4.png" alt/></p><pre><code class="language-julia hljs">Base.Text(report_summary_markdown(report_strong))</code></pre><h2 id="Benchmark-Report:-Lotka-Volterra-SDE-(Strong)"><a class="docs-heading-anchor" href="#Benchmark-Report:-Lotka-Volterra-SDE-(Strong)">Benchmark Report: Lotka-Volterra SDE (Strong)</a><a id="Benchmark-Report:-Lotka-Volterra-SDE-(Strong)-1"></a><a class="docs-heading-anchor-permalink" href="#Benchmark-Report:-Lotka-Volterra-SDE-(Strong)" title="Permalink"></a></h2><h3 id="Lane:-:strong-(:final)"><a class="docs-heading-anchor" href="#Lane:-:strong-(:final)">Lane: <code>:strong</code> (<code>:final</code>)</a><a id="Lane:-:strong-(:final)-1"></a><a class="docs-heading-anchor-permalink" href="#Lane:-:strong-(:final)" title="Permalink"></a></h3><table><tr><th style="text-align: left">Algorithm</th><th style="text-align: left">Usable points</th><th style="text-align: right">Best error</th><th style="text-align: right">Min time (s)</th><th style="text-align: left">Tags</th></tr><tr><td style="text-align: left">EM</td><td style="text-align: left">3/3</td><td style="text-align: right">0.0198</td><td style="text-align: right">0.000346</td><td style="text-align: left">order<em>1</em>2, fixed<em>step, sde, euler</em>maruyama, stochasticdiffeq, nonstiff, stiff, weak, reference</td></tr><tr><td style="text-align: left">RKMil</td><td style="text-align: left">3/3</td><td style="text-align: right">1.47</td><td style="text-align: right">4.97e-05</td><td style="text-align: left">order<em>1</em>1, adaptive, sde, milstein, stochasticdiffeq, nonstiff, stiff, diagonal_only</td></tr><tr><td style="text-align: left">SOSRI</td><td style="text-align: left">3/3</td><td style="text-align: right">0.000134</td><td style="text-align: right">0.00026</td><td style="text-align: left">order<em>3</em>2, adaptive, sde, sri, stochasticdiffeq, nonstiff, recommended, reference, diagonal_only</td></tr><tr><td style="text-align: left">SRIW1</td><td style="text-align: left">3/3</td><td style="text-align: right">0.00221</td><td style="text-align: right">5.74e-05</td><td style="text-align: left">order<em>3</em>2, adaptive, sde, sri, stochasticdiffeq, nonstiff, recommended, reference, diagonal_only</td></tr><tr><td style="text-align: left">LambaEM</td><td style="text-align: left">3/3</td><td style="text-align: right">1.36</td><td style="text-align: right">4.82e-05</td><td style="text-align: left">order<em>1</em>2, adaptive, sde, euler_maruyama, stochasticdiffeq, nonstiff</td></tr><tr><td style="text-align: left">RKMilCommute</td><td style="text-align: left">3/3</td><td style="text-align: right">1.67</td><td style="text-align: right">5.24e-05</td><td style="text-align: left">order<em>1</em>1, adaptive, sde, milstein, stochasticdiffeq, nonstiff</td></tr><tr><td style="text-align: left">RKMilGeneral</td><td style="text-align: left">3/3</td><td style="text-align: right">1.67</td><td style="text-align: right">6.31e-05</td><td style="text-align: left">order<em>1</em>1, adaptive, sde, milstein, stochasticdiffeq, nonstiff</td></tr><tr><td style="text-align: left">SOSRI2</td><td style="text-align: left">3/3</td><td style="text-align: right">0.000136</td><td style="text-align: right">0.000267</td><td style="text-align: left">order<em>3</em>2, adaptive, sde, sri, stochasticdiffeq, nonstiff, diagonal_only</td></tr><tr><td style="text-align: left">SRIW2</td><td style="text-align: left">3/3</td><td style="text-align: right">0.000138</td><td style="text-align: right">0.000271</td><td style="text-align: left">order<em>3</em>2, adaptive, sde, sri, stochasticdiffeq, nonstiff, diagonal_only</td></tr><tr><td style="text-align: left">SRI</td><td style="text-align: left">3/3</td><td style="text-align: right">0.000137</td><td style="text-align: right">0.000436</td><td style="text-align: left">order<em>3</em>2, adaptive, sde, sri, stochasticdiffeq, nonstiff, diagonal_only</td></tr></table><h3 id="Failures-and-Timeouts"><a class="docs-heading-anchor" href="#Failures-and-Timeouts">Failures and Timeouts</a><a id="Failures-and-Timeouts-1"></a><a class="docs-heading-anchor-permalink" href="#Failures-and-Timeouts" title="Permalink"></a></h3><p><em>No solver failures or timeouts recorded.</em></p><h3 id="Skipped-/-Unavailable-Candidates"><a class="docs-heading-anchor" href="#Skipped-/-Unavailable-Candidates">Skipped / Unavailable Candidates</a><a id="Skipped-/-Unavailable-Candidates-1"></a><a class="docs-heading-anchor-permalink" href="#Skipped-/-Unavailable-Candidates" title="Permalink"></a></h3><table><tr><th style="text-align: left">Candidate</th><th style="text-align: left">Provider</th><th style="text-align: left">Reason</th></tr><tr><td style="text-align: left">EulerHeun</td><td style="text-align: left">stochasticdiffeq</td><td style="text-align: left">interpretation :ito skips Stratonovich specification</td></tr><tr><td style="text-align: left">LambaEulerHeun</td><td style="text-align: left">stochasticdiffeq</td><td style="text-align: left">interpretation :ito skips Stratonovich specification</td></tr></table><h3 id="Weak-Error"><a class="docs-heading-anchor" href="#Weak-Error">Weak Error</a><a id="Weak-Error-1"></a><a class="docs-heading-anchor-permalink" href="#Weak-Error" title="Permalink"></a></h3><pre><code class="language-julia hljs">profile_weak = NonstiffSDE(
+end</code></pre><p><img src="../figures/LotkaVolterraSDE_3_1.png" alt/> <img src="../figures/LotkaVolterraSDE_3_2.png" alt/> <img src="../figures/LotkaVolterraSDE_3_3.png" alt/> <img src="../figures/LotkaVolterraSDE_3_4.png" alt/></p><pre><code class="language-julia hljs">Base.Text(report_summary_markdown(report_strong))</code></pre><h2 id="Benchmark-Report:-Lotka-Volterra-SDE-(Strong)"><a class="docs-heading-anchor" href="#Benchmark-Report:-Lotka-Volterra-SDE-(Strong)">Benchmark Report: Lotka-Volterra SDE (Strong)</a><a id="Benchmark-Report:-Lotka-Volterra-SDE-(Strong)-1"></a><a class="docs-heading-anchor-permalink" href="#Benchmark-Report:-Lotka-Volterra-SDE-(Strong)" title="Permalink"></a></h2><h3 id="Lane:-:strong-(:final)"><a class="docs-heading-anchor" href="#Lane:-:strong-(:final)">Lane: <code>:strong</code> (<code>:final</code>)</a><a id="Lane:-:strong-(:final)-1"></a><a class="docs-heading-anchor-permalink" href="#Lane:-:strong-(:final)" title="Permalink"></a></h3><table><tr><th style="text-align: left">Algorithm</th><th style="text-align: left">Usable points</th><th style="text-align: right">Best error</th><th style="text-align: right">Min time (s)</th><th style="text-align: left">Tags</th></tr><tr><td style="text-align: left">EM</td><td style="text-align: left">3/3</td><td style="text-align: right">0.0301</td><td style="text-align: right">0.000331</td><td style="text-align: left">order<em>1</em>2, fixed<em>step, sde, euler</em>maruyama, stochasticdiffeq, nonstiff, stiff, weak, reference</td></tr><tr><td style="text-align: left">RKMil</td><td style="text-align: left">3/3</td><td style="text-align: right">1.56</td><td style="text-align: right">5.09e-05</td><td style="text-align: left">order<em>1</em>1, adaptive, sde, milstein, stochasticdiffeq, nonstiff, stiff, diagonal_only</td></tr><tr><td style="text-align: left">SOSRI</td><td style="text-align: left">3/3</td><td style="text-align: right">0.000155</td><td style="text-align: right">0.000264</td><td style="text-align: left">order<em>3</em>2, adaptive, sde, sri, stochasticdiffeq, nonstiff, recommended, reference, diagonal_only</td></tr><tr><td style="text-align: left">SRIW1</td><td style="text-align: left">3/3</td><td style="text-align: right">0.00278</td><td style="text-align: right">5.96e-05</td><td style="text-align: left">order<em>3</em>2, adaptive, sde, sri, stochasticdiffeq, nonstiff, recommended, reference, diagonal_only</td></tr><tr><td style="text-align: left">LambaEM</td><td style="text-align: left">3/3</td><td style="text-align: right">1.6</td><td style="text-align: right">4.97e-05</td><td style="text-align: left">order<em>1</em>2, adaptive, sde, euler_maruyama, stochasticdiffeq, nonstiff</td></tr><tr><td style="text-align: left">RKMilCommute</td><td style="text-align: left">3/3</td><td style="text-align: right">1.56</td><td style="text-align: right">5.26e-05</td><td style="text-align: left">order<em>1</em>1, adaptive, sde, milstein, stochasticdiffeq, nonstiff</td></tr><tr><td style="text-align: left">RKMilGeneral</td><td style="text-align: left">3/3</td><td style="text-align: right">1.56</td><td style="text-align: right">6.6e-05</td><td style="text-align: left">order<em>1</em>1, adaptive, sde, milstein, stochasticdiffeq, nonstiff</td></tr><tr><td style="text-align: left">SOSRI2</td><td style="text-align: left">3/3</td><td style="text-align: right">0.000158</td><td style="text-align: right">0.000275</td><td style="text-align: left">order<em>3</em>2, adaptive, sde, sri, stochasticdiffeq, nonstiff, diagonal_only</td></tr><tr><td style="text-align: left">SRIW2</td><td style="text-align: left">3/3</td><td style="text-align: right">0.000163</td><td style="text-align: right">0.000253</td><td style="text-align: left">order<em>3</em>2, adaptive, sde, sri, stochasticdiffeq, nonstiff, diagonal_only</td></tr><tr><td style="text-align: left">SRI</td><td style="text-align: left">3/3</td><td style="text-align: right">0.000163</td><td style="text-align: right">0.000464</td><td style="text-align: left">order<em>3</em>2, adaptive, sde, sri, stochasticdiffeq, nonstiff, diagonal_only</td></tr></table><h3 id="Failures-and-Timeouts"><a class="docs-heading-anchor" href="#Failures-and-Timeouts">Failures and Timeouts</a><a id="Failures-and-Timeouts-1"></a><a class="docs-heading-anchor-permalink" href="#Failures-and-Timeouts" title="Permalink"></a></h3><p><em>No solver failures or timeouts recorded.</em></p><h3 id="Skipped-/-Unavailable-Candidates"><a class="docs-heading-anchor" href="#Skipped-/-Unavailable-Candidates">Skipped / Unavailable Candidates</a><a id="Skipped-/-Unavailable-Candidates-1"></a><a class="docs-heading-anchor-permalink" href="#Skipped-/-Unavailable-Candidates" title="Permalink"></a></h3><table><tr><th style="text-align: left">Candidate</th><th style="text-align: left">Provider</th><th style="text-align: left">Reason</th></tr><tr><td style="text-align: left">EulerHeun</td><td style="text-align: left">stochasticdiffeq</td><td style="text-align: left">interpretation :ito skips Stratonovich specification</td></tr><tr><td style="text-align: left">LambaEulerHeun</td><td style="text-align: left">stochasticdiffeq</td><td style="text-align: left">interpretation :ito skips Stratonovich specification</td></tr></table><h3 id="Weak-Error"><a class="docs-heading-anchor" href="#Weak-Error">Weak Error</a><a id="Weak-Error-1"></a><a class="docs-heading-anchor-permalink" href="#Weak-Error" title="Permalink"></a></h3><pre><code class="language-julia hljs">profile_weak = NonstiffSDE(
     coverage = :comprehensive,
     error_mode = :weak,
     # PL1WM hits Unstable (NaN/Inf) and RI5 hits MaxIters (saving full trajectories
@@ -73,14 +73,14 @@ report_weak = autobenchmark(
 )
 for view in plot_views(report_weak; lanes = (:weak,))
     display(plot(view; legend = :topleft))
-end</code></pre><p><img src="../figures/LotkaVolterraSDE_5_1.png" alt/> <img src="../figures/LotkaVolterraSDE_5_2.png" alt/> <img src="../figures/LotkaVolterraSDE_5_3.png" alt/></p><pre><code class="language-julia hljs">Base.Text(report_summary_markdown(report_weak))</code></pre><h2 id="Benchmark-Report:-Lotka-Volterra-SDE-(Weak)"><a class="docs-heading-anchor" href="#Benchmark-Report:-Lotka-Volterra-SDE-(Weak)">Benchmark Report: Lotka-Volterra SDE (Weak)</a><a id="Benchmark-Report:-Lotka-Volterra-SDE-(Weak)-1"></a><a class="docs-heading-anchor-permalink" href="#Benchmark-Report:-Lotka-Volterra-SDE-(Weak)" title="Permalink"></a></h2><h3 id="Lane:-:weak-(:weak_final)"><a class="docs-heading-anchor" href="#Lane:-:weak-(:weak_final)">Lane: <code>:weak</code> (<code>:weak_final</code>)</a><a id="Lane:-:weak-(:weak_final)-1"></a><a class="docs-heading-anchor-permalink" href="#Lane:-:weak-(:weak_final)" title="Permalink"></a></h3><table><tr><th style="text-align: left">Algorithm</th><th style="text-align: left">Usable points</th><th style="text-align: right">Best error</th><th style="text-align: right">Min time (s)</th><th style="text-align: left">Tags</th></tr><tr><td style="text-align: left">DRI1</td><td style="text-align: left">3/3</td><td style="text-align: right">0.0203</td><td style="text-align: right">6.22e-05</td><td style="text-align: left">order<em>1</em>1, adaptive, sde, weak_srk, stochasticdiffeq, weak, recommended, reference</td></tr><tr><td style="text-align: left">EM</td><td style="text-align: left">3/3</td><td style="text-align: right">0.0258</td><td style="text-align: right">0.000339</td><td style="text-align: left">order<em>1</em>2, fixed<em>step, sde, euler</em>maruyama, stochasticdiffeq, nonstiff, stiff, weak, reference</td></tr><tr><td style="text-align: left">RDI1WM</td><td style="text-align: left">3/3</td><td style="text-align: right">0.424</td><td style="text-align: right">0.000449</td><td style="text-align: left">order<em>1</em>1, fixed<em>step, sde, weak</em>srk, stochasticdiffeq, weak</td></tr><tr><td style="text-align: left">RDI2WM</td><td style="text-align: left">3/3</td><td style="text-align: right">0.0388</td><td style="text-align: right">6.32e-05</td><td style="text-align: left">order<em>1</em>1, adaptive, sde, weak_srk, stochasticdiffeq, weak</td></tr><tr><td style="text-align: left">SimplifiedEM</td><td style="text-align: left">3/3</td><td style="text-align: right">0.716</td><td style="text-align: right">0.000346</td><td style="text-align: left">order<em>1</em>2, fixed<em>step, sde, euler</em>maruyama, stochasticdiffeq, weak</td></tr><tr><td style="text-align: left">RI1</td><td style="text-align: left">3/3</td><td style="text-align: right">0.0662</td><td style="text-align: right">6e-05</td><td style="text-align: left">order<em>1</em>1, adaptive, sde, weak_srk, stochasticdiffeq, weak</td></tr><tr><td style="text-align: left">RI3</td><td style="text-align: left">3/3</td><td style="text-align: right">0.0118</td><td style="text-align: right">0.000133</td><td style="text-align: left">order<em>1</em>1, adaptive, sde, weak_srk, stochasticdiffeq, weak</td></tr><tr><td style="text-align: left">RI6</td><td style="text-align: left">3/3</td><td style="text-align: right">0.0388</td><td style="text-align: right">8.48e-05</td><td style="text-align: left">order<em>1</em>1, adaptive, sde, weak_srk, stochasticdiffeq, weak</td></tr><tr><td style="text-align: left">W2Ito1</td><td style="text-align: left">3/3</td><td style="text-align: right">0.0217</td><td style="text-align: right">8.21e-05</td><td style="text-align: left">order<em>1</em>1, adaptive, sde, weak_srk, stochasticdiffeq, weak</td></tr></table><h3 id="Failures-and-Timeouts-2"><a class="docs-heading-anchor" href="#Failures-and-Timeouts-2">Failures and Timeouts</a><a class="docs-heading-anchor-permalink" href="#Failures-and-Timeouts-2" title="Permalink"></a></h3><p><em>No solver failures or timeouts recorded.</em></p><h3 id="Skipped-/-Unavailable-Candidates-2"><a class="docs-heading-anchor" href="#Skipped-/-Unavailable-Candidates-2">Skipped / Unavailable Candidates</a><a class="docs-heading-anchor-permalink" href="#Skipped-/-Unavailable-Candidates-2" title="Permalink"></a></h3><table><tr><th style="text-align: left">Candidate</th><th style="text-align: left">Provider</th><th style="text-align: left">Reason</th></tr><tr><td style="text-align: left">PL1WM</td><td style="text-align: left">stochasticdiffeq</td><td style="text-align: left">excluded by profile/caller</td></tr><tr><td style="text-align: left">RI5</td><td style="text-align: left">stochasticdiffeq</td><td style="text-align: left">excluded by profile/caller</td></tr></table><pre><code class="language-julia hljs">sample_size = Int[10; 1e2; 1e3]
+end</code></pre><p><img src="../figures/LotkaVolterraSDE_5_1.png" alt/> <img src="../figures/LotkaVolterraSDE_5_2.png" alt/> <img src="../figures/LotkaVolterraSDE_5_3.png" alt/></p><pre><code class="language-julia hljs">Base.Text(report_summary_markdown(report_weak))</code></pre><h2 id="Benchmark-Report:-Lotka-Volterra-SDE-(Weak)"><a class="docs-heading-anchor" href="#Benchmark-Report:-Lotka-Volterra-SDE-(Weak)">Benchmark Report: Lotka-Volterra SDE (Weak)</a><a id="Benchmark-Report:-Lotka-Volterra-SDE-(Weak)-1"></a><a class="docs-heading-anchor-permalink" href="#Benchmark-Report:-Lotka-Volterra-SDE-(Weak)" title="Permalink"></a></h2><h3 id="Lane:-:weak-(:weak_final)"><a class="docs-heading-anchor" href="#Lane:-:weak-(:weak_final)">Lane: <code>:weak</code> (<code>:weak_final</code>)</a><a id="Lane:-:weak-(:weak_final)-1"></a><a class="docs-heading-anchor-permalink" href="#Lane:-:weak-(:weak_final)" title="Permalink"></a></h3><table><tr><th style="text-align: left">Algorithm</th><th style="text-align: left">Usable points</th><th style="text-align: right">Best error</th><th style="text-align: right">Min time (s)</th><th style="text-align: left">Tags</th></tr><tr><td style="text-align: left">DRI1</td><td style="text-align: left">3/3</td><td style="text-align: right">0.0264</td><td style="text-align: right">6.02e-05</td><td style="text-align: left">order<em>1</em>1, adaptive, sde, weak_srk, stochasticdiffeq, weak, recommended, reference</td></tr><tr><td style="text-align: left">EM</td><td style="text-align: left">3/3</td><td style="text-align: right">0.0346</td><td style="text-align: right">0.000333</td><td style="text-align: left">order<em>1</em>2, fixed<em>step, sde, euler</em>maruyama, stochasticdiffeq, nonstiff, stiff, weak, reference</td></tr><tr><td style="text-align: left">RDI1WM</td><td style="text-align: left">3/3</td><td style="text-align: right">0.535</td><td style="text-align: right">0.000462</td><td style="text-align: left">order<em>1</em>1, fixed<em>step, sde, weak</em>srk, stochasticdiffeq, weak</td></tr><tr><td style="text-align: left">RDI2WM</td><td style="text-align: left">3/3</td><td style="text-align: right">0.0222</td><td style="text-align: right">6.56e-05</td><td style="text-align: left">order<em>1</em>1, adaptive, sde, weak_srk, stochasticdiffeq, weak</td></tr><tr><td style="text-align: left">SimplifiedEM</td><td style="text-align: left">3/3</td><td style="text-align: right">1.68</td><td style="text-align: right">0.00033</td><td style="text-align: left">order<em>1</em>2, fixed<em>step, sde, euler</em>maruyama, stochasticdiffeq, weak</td></tr><tr><td style="text-align: left">RI1</td><td style="text-align: left">3/3</td><td style="text-align: right">0.0798</td><td style="text-align: right">6.48e-05</td><td style="text-align: left">order<em>1</em>1, adaptive, sde, weak_srk, stochasticdiffeq, weak</td></tr><tr><td style="text-align: left">RI3</td><td style="text-align: left">3/3</td><td style="text-align: right">0.0178</td><td style="text-align: right">0.000136</td><td style="text-align: left">order<em>1</em>1, adaptive, sde, weak_srk, stochasticdiffeq, weak</td></tr><tr><td style="text-align: left">RI6</td><td style="text-align: left">3/3</td><td style="text-align: right">0.0222</td><td style="text-align: right">6.29e-05</td><td style="text-align: left">order<em>1</em>1, adaptive, sde, weak_srk, stochasticdiffeq, weak</td></tr><tr><td style="text-align: left">W2Ito1</td><td style="text-align: left">3/3</td><td style="text-align: right">0.0396</td><td style="text-align: right">9.27e-05</td><td style="text-align: left">order<em>1</em>1, adaptive, sde, weak_srk, stochasticdiffeq, weak</td></tr></table><h3 id="Failures-and-Timeouts-2"><a class="docs-heading-anchor" href="#Failures-and-Timeouts-2">Failures and Timeouts</a><a class="docs-heading-anchor-permalink" href="#Failures-and-Timeouts-2" title="Permalink"></a></h3><p><em>No solver failures or timeouts recorded.</em></p><h3 id="Skipped-/-Unavailable-Candidates-2"><a class="docs-heading-anchor" href="#Skipped-/-Unavailable-Candidates-2">Skipped / Unavailable Candidates</a><a class="docs-heading-anchor-permalink" href="#Skipped-/-Unavailable-Candidates-2" title="Permalink"></a></h3><table><tr><th style="text-align: left">Candidate</th><th style="text-align: left">Provider</th><th style="text-align: left">Reason</th></tr><tr><td style="text-align: left">PL1WM</td><td style="text-align: left">stochasticdiffeq</td><td style="text-align: left">excluded by profile/caller</td></tr><tr><td style="text-align: left">RI5</td><td style="text-align: left">stochasticdiffeq</td><td style="text-align: left">excluded by profile/caller</td></tr></table><pre><code class="language-julia hljs">sample_size = Int[10; 1e2; 1e3]
 se = get_sample_errors(prob, Dict(:alg =&gt; SOSRI()), 1e-2, numruns = sample_size,
     appxsol_setup = appxsol_setup,
     save_everystep = false, parallel_type = :threads,
     sample_error_runs = 100_000, solution_runs = 20)</code></pre><pre><code class="nohighlight hljs">3-element Vector{Float64}:
- 1.113873020916277
- 0.342808445359626
- 0.08852310922778775</code></pre><pre><code class="language-julia hljs">for view in plot_views(report_weak; lanes = (:weak,))
+ 0.948961222765543
+ 0.21461510474492915
+ 0.08982004212386277</code></pre><pre><code class="language-julia hljs">for view in plot_views(report_weak; lanes = (:weak,))
     p_weak = plot(view; legend = :topleft)
     wp_set = last(view)
     finite_times = [t for wp in wp_set.wps for t in wp.times if isfinite(t) &amp;&amp; t &gt; 0]
@@ -104,14 +104,15 @@ Threads: 10 default, 1 interactive, 10 GC (on 10 virtual cores)
 Environment:
   JULIA_NUM_THREADS = auto
 </code></pre><p>Package Information:</p><pre><code class="nohighlight hljs">Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/NonStiffSDE/Project.toml`
-  [f3b72e0c] DiffEqDevTools v3.13.0
+  [f3b72e0c] DiffEqDevTools v5.0.0
   [77a26b50] DiffEqNoiseProcess v5.36.7
   [65888b18] ParameterizedFunctions v5.27.3
   [91a5bcdd] Plots v1.41.11
-  [c72e72a9] SDEProblemLibrary v1.2.5
+⌃ [c72e72a9] SDEProblemLibrary v1.2.5
   [31c91b34] SciMLBenchmarks v0.2.3
-  [a6db7da4] SciMLLogging v2.1.1
-  [789caeaf] StochasticDiffEq v7.2.1</code></pre><p>And the full manifest:</p><pre><code class="nohighlight hljs">Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/NonStiffSDE/Manifest.toml`
+⌃ [a6db7da4] SciMLLogging v2.1.1
+  [789caeaf] StochasticDiffEq v7.2.1
+Info Packages marked with ⌃ have new versions available and may be upgradable.</code></pre><p>And the full manifest:</p><pre><code class="nohighlight hljs">Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/NonStiffSDE/Manifest.toml`
   [47edcb42] ADTypes v1.25.1
   [14f7f29c] AMD v0.5.4
   [6e696c72] AbstractPlutoDingetjes v1.4.1
@@ -125,7 +126,7 @@ Environment:
   [aae01518] BandedMatrices v1.15.0
   [e2ed5e7c] Bijections v0.2.2
   [b2a6c25c] BinaryHeaps v1.1.0
-  [caf10ac8] BipartiteGraphs v0.1.16
+⌃ [caf10ac8] BipartiteGraphs v0.1.16
   [8e7c35d0] BlockArrays v1.11.0
 ⌃ [70df07ce] BracketingNonlinearSolve v1.15.1
   [35d6a980] ColorSchemes v3.32.0
@@ -148,19 +149,19 @@ Environment:
   [864edb3b] DataStructures v0.19.7
   [e2d170a0] DataValueInterfaces v1.0.0
   [8bb1440f] DelimitedFiles v1.9.1
-  [2b5f629d] DiffEqBase v7.23.3
-  [459566f4] DiffEqCallbacks v4.20.1
-  [f3b72e0c] DiffEqDevTools v3.13.0
+⌃ [2b5f629d] DiffEqBase v7.23.3
+⌃ [459566f4] DiffEqCallbacks v4.20.1
+  [f3b72e0c] DiffEqDevTools v5.0.0
   [77a26b50] DiffEqNoiseProcess v5.36.7
   [163ba53b] DiffResults v1.1.0
   [b552c78f] DiffRules v1.18.1
   [a0c0ee7d] DifferentiationInterface v0.7.22
-  [31c24e10] Distributions v0.25.136
+⌃ [31c24e10] Distributions v0.25.136
 ⌅ [ffbed154] DocStringExtensions v0.9.5
   [5b8099bc] DomainSets v0.8.3
   [7c1d4256] DynamicPolynomials v0.7.1
   [4e289a0a] EnumX v1.0.7
-  [f151be2c] EnzymeCore v0.8.30
+⌃ [f151be2c] EnzymeCore v0.8.30
   [e2ba6199] ExprTools v0.1.11
   [21656369] ExpressionExplorer v1.1.6
   [55351af7] ExproniconLite v0.10.16
@@ -203,7 +204,7 @@ Environment:
   [b964fa9f] LaTeXStrings v1.4.1
 ⌅ [23fbe1c1] Latexify v0.16.18
   [21706172] LazyJLLWrappers v1.2.7
-  [87fe0de2] LineSearch v0.1.22
+⌃ [87fe0de2] LineSearch v0.1.22
 ⌃ [7ed4a6bd] LinearSolve v5.23.0
   [2ab3a3ac] LogExpFunctions v1.0.6
   [e6f89c97] LoggingExtras v1.3.0
@@ -221,7 +222,7 @@ Environment:
   [ffc61752] Mustache v1.1.0
   [d8a4904e] MutableArithmetics v1.9.5
   [77ba4419] NaNMath v1.2.0
-  [8913a72c] NonlinearSolve v4.34.0
+⌃ [8913a72c] NonlinearSolve v4.34.0
 ⌃ [be0214bd] NonlinearSolveBase v2.58.2
 ⌃ [5959db7a] NonlinearSolveFirstOrder v2.11.2
   [9a2c21bd] NonlinearSolveQuasiNewton v1.17.2
@@ -235,7 +236,7 @@ Environment:
   [65888b18] ParameterizedFunctions v5.27.3
 ⌅ [69de0a69] Parsers v2.8.11
   [ccf2f8ad] PlotThemes v3.3.0
-  [995b91a9] PlotUtils v1.5.1
+⌃ [995b91a9] PlotUtils v1.5.1
   [91a5bcdd] Plots v1.41.11
   [e409e4f3] PoissonRandom v0.4.16
   [2dfb63ee] PooledArrays v1.4.3
@@ -263,11 +264,12 @@ Environment:
   [f2b01f46] Roots v3.0.18
   [7e49a35a] RuntimeGeneratedFunctions v0.5.28
 ⌃ [9dfe8606] SCCNonlinearSolve v1.17.0
-  [c72e72a9] SDEProblemLibrary v1.2.5
+⌃ [c72e72a9] SDEProblemLibrary v1.2.5
 ⌃ [0bca4576] SciMLBase v3.63.1
+  [b3e5b1b7] SciMLBenchmarkTools v1.2.0
   [31c91b34] SciMLBenchmarks v0.2.3
   [19f34311] SciMLJacobianOperators v0.1.21
-  [a6db7da4] SciMLLogging v2.1.1
+⌃ [a6db7da4] SciMLLogging v2.1.1
 ⌃ [c0aeaf25] SciMLOperators v1.30.7
   [431bcebd] SciMLPublic v1.3.1
   [53ae85a6] SciMLStructures v1.10.7
@@ -286,7 +288,7 @@ Environment:
 ⌅ [d9f839d0] SpecializedDeepcopy v0.2.3
   [0c0c59c1] StarAlgebras v0.4.7
   [64909d44] StateSelection v1.11.1
-  [90137ffa] StaticArrays v1.9.26
+⌃ [90137ffa] StaticArrays v1.9.26
   [1e83bf80] StaticArraysCore v1.4.5
   [10745b16] Statistics v1.11.5
   [82ae8749] StatsAPI v1.8.0
@@ -443,18 +445,18 @@ Environment:
   [8dfed614] Test v1.11.0
   [cf7118a7] UUIDs v1.11.0
   [4ec0a83e] Unicode v1.11.0
-  [e66e0078] CompilerSupportLibraries_jll v1.3.1+2
+  [e66e0078] CompilerSupportLibraries_jll v1.3.0+1
   [deac9b47] LibCURL_jll v8.15.0+0
   [e37daf67] LibGit2_jll v1.9.0+0
   [29816b5a] LibSSH2_jll v1.11.3+1
   [14a3606d] MozillaCACerts_jll v2025.11.4
   [4536629a] OpenBLAS_jll v0.3.29+0
   [05823500] OpenLibm_jll v0.8.7+0
-  [458c3c95] OpenSSL_jll v3.5.6+0
+  [458c3c95] OpenSSL_jll v3.5.4+0
   [efcefdf7] PCRE2_jll v10.44.0+1
   [bea87d4a] SuiteSparse_jll v7.8.3+2
   [83775a58] Zlib_jll v1.3.1+2
   [8e850b90] libblastrampoline_jll v5.15.0+0
   [8e850ede] nghttp2_jll v1.64.0+1
   [3f19e933] p7zip_jll v17.7.0+0
-Info Packages marked with ⌃ and ⌅ have new versions available. Those with ⌃ may be upgradable, but those with ⌅ are restricted by compatibility constraints from upgrading. To see why use `status --outdated -m`</code></pre></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../HighOrderWeakSDEWorkPrecision/">« High-Order Weak SDE Work-Precision Diagrams</a><a class="docs-footer-nextpage" href="../../StiffSDE/Oval2LongRun/">Oval2 Long Run »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Sunday 27 December 2026 15:58">Sunday 27 December 2026</span>. Using Julia version 1.13.5.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
+Info Packages marked with ⌃ and ⌅ have new versions available. Those with ⌃ may be upgradable, but those with ⌅ are restricted by compatibility constraints from upgrading. To see why use `status --outdated -m`</code></pre></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../HighOrderWeakSDEWorkPrecision/">« High-Order Weak SDE Work-Precision Diagrams</a><a class="docs-footer-nextpage" href="../../StiffSDE/Oval2LongRun/">Oval2 Long Run »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Sunday 27 December 2026 16:34">Sunday 27 December 2026</span>. Using Julia version 1.13.5.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
