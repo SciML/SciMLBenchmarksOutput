@@ -209,18 +209,18 @@ for (i, N) in enumerate(Ns)
     end
     println(str)
 end
-nothing</code></pre><pre><code class="nohighlight hljs">2 5.316833333333333e-64.302428571428572e-6        4.095e-64.325285
-714285715e-6      3.26375e-6      2.99575e-64.638714285714285e-6
-         4        2.0259e-5       1.7914e-5       1.5589e-5       1.8815e-5
-        1.579e-5       1.2704e-5       1.7494e-5
-         8         8.459e-5       7.7096e-5       6.1647e-5     0.000114146
-     0.000114938       8.6344e-5      0.00014263
-        16      0.000346927     0.000336127     0.000265012     0.001008662
-     0.001030593     0.000851293     0.001178402
-        32       0.00149404     0.001718606     0.001098651     0.013930306
-      0.01344651     0.011886584     0.017501801
-        64      0.008759116     0.009891873     0.006960369             NaN
-             NaN             NaN     0.431221398</code></pre><p>Plotting the results.</p><pre><code class="language-julia hljs">symbol_to_adname = Dict(
+nothing</code></pre><pre><code class="nohighlight hljs">2 5.318333333333333e-64.331142857142857e-64.2467142857142855e-64.4
+18428571428572e-6     3.253625e-6     3.060875e-64.019142857142857e-6
+         4        2.1511e-5       1.8365e-5       1.6291e-5       1.8805e-5
+       1.6821e-5       1.3195e-5       1.6682e-5
+         8        8.7185e-5       8.0423e-5       6.3099e-5     0.000112263
+     0.000117693       8.7706e-5     0.000130978
+        16      0.000350303     0.000339543     0.000267827     0.000993983
+     0.001063866     0.000886941     0.001233627
+        32       0.00152504      0.00178868     0.001135522     0.013639836
+     0.014194025     0.012505486     0.018418775
+        64       0.00942538     0.010691279     0.007703116             NaN
+             NaN             NaN      0.42147788</code></pre><p>Plotting the results.</p><pre><code class="language-julia hljs">symbol_to_adname = Dict(
     :finitediff =&gt; &quot;Finite Diff&quot;,
     :forwarddiff =&gt; &quot;Forward Mode AD&quot;,
     :polyester =&gt; &quot;Threaded Forward Mode AD&quot;,
@@ -425,18 +425,19 @@ end
 
 # Normalize timeout sentinels for plotting (log-scale).
 runtimes_scaling = map(x -&gt; x == -1 ? NaN : x, runtimes_scaling)</code></pre><pre><code class="nohighlight hljs">12×9 Matrix{Float64}:
- 1.5219e-5    9.7094e-5    0.0296411   …  NaN         NaN         NaN
- 4.8702e-5    0.000259942  0.0016732        0.481861    0.603186    1.2297
- 2.9035e-5    0.000427911  0.00965111     NaN         NaN         NaN
- 2.7932e-5    0.000266776  0.00399252     NaN         NaN         NaN
- 0.000291934  0.00129562   0.0112506      NaN         NaN         NaN
- 0.000197394  0.000308314  0.00118993  …  NaN         NaN         NaN
- 7.3599e-5    0.00128522   0.062019       NaN         NaN         NaN
- 0.000149393  0.000883794  0.0105981      NaN         NaN         NaN
- 6.2428e-5    0.000802901  0.0105227      NaN         NaN         NaN
- 0.000667846  0.00338646   0.0233179      NaN         NaN         NaN
- 0.00018482   0.000675239  0.00401595  …  NaN         NaN         NaN
- 3.1189e-5    0.000853858  0.0490985      NaN         NaN         NaN</code></pre><p>Plot the results.</p><pre><code class="language-julia hljs">fig = begin
+ 1.5188e-5    0.000325326  0.0159551   …  NaN         NaN         NaN
+ 4.79e-5      0.000254442  0.00127629       0.341783    0.669777    0.99932
+2
+ 2.9015e-5    0.000428041  0.00690631     NaN         NaN         NaN
+ 2.101e-5     0.000287094  0.00323385     NaN         NaN         NaN
+ 0.000291002  0.00121565   0.00781526     NaN         NaN         NaN
+ 0.000198566  0.000317441  0.00117736  …  NaN         NaN         NaN
+ 5.4804e-5    0.0011653    0.0615903      NaN         NaN         NaN
+ 0.000112163  0.000889715  0.0110363      NaN         NaN         NaN
+ 4.8142e-5    0.000808041  0.0111029      NaN         NaN         NaN
+ 0.000664479  0.00303679   0.0263276      NaN         NaN         NaN
+ 0.000185602  0.000704625  0.00386038  …  NaN         NaN         NaN
+ 3.1239e-5    0.000857124  0.0482895      NaN         NaN         NaN</code></pre><p>Plot the results.</p><pre><code class="language-julia hljs">fig = begin
     ASPECT_RATIO = 0.7
     WIDTH = 1200
     HEIGHT = round(Int, WIDTH * ASPECT_RATIO)
@@ -691,7 +692,7 @@ Environment:
   [6e4b80f9] BenchmarkTools v1.8.0
   [13f3f980] CairoMakie v0.15.17
 ⌃ [2b5f629d] DiffEqBase v7.23.2
-⌃ [f3b72e0c] DiffEqDevTools v3.7.0
+  [f3b72e0c] DiffEqDevTools v5.0.0
   [a0c0ee7d] DifferentiationInterface v0.7.22
 ⌃ [7da242da] Enzyme v0.13.225
   [f6369f11] ForwardDiff v1.5.1
@@ -704,23 +705,23 @@ Environment:
 ⌃ [b7050fa9] NonlinearProblemLibrary v0.1.8
 ⌃ [8913a72c] NonlinearSolve v4.33.0
 ⌃ [be0214bd] NonlinearSolveBase v2.59.0
-  [5959db7a] NonlinearSolveFirstOrder v2.11.3
+⌃ [5959db7a] NonlinearSolveFirstOrder v2.11.3
 ⌅ [ace2c81b] PETSc v0.4.14
   [91a5bcdd] Plots v1.41.11
   [98d1487c] PolyesterForwardDiff v0.1.5
   [08abe8d2] PrettyTables v3.5.1
   [f2c3362d] RecursiveFactorization v0.2.30
-⌃ [0bca4576] SciMLBase v3.61.1
-  [b3e5b1b7] SciMLBenchmarkTools v1.1.0
+⌃ [0bca4576] SciMLBase v3.63.8
+  [b3e5b1b7] SciMLBenchmarkTools v1.2.0
 ⌃ [31c91b34] SciMLBenchmarks v0.2.2
 ⌃ [a6db7da4] SciMLLogging v2.1.0
   [efcf1570] Setfield v1.2.0
-  [727e6d20] SimpleNonlinearSolve v2.15.2
+⌃ [727e6d20] SimpleNonlinearSolve v2.15.2
   [9f842d2f] SparseConnectivityTracer v1.2.5
   [0a514795] SparseMatrixColorings v0.4.30
   [f1835b91] SpeedMapping v0.4.1
   [860ef19b] StableRNGs v1.1.0
-  [90137ffa] StaticArrays v1.9.26
+⌃ [90137ffa] StaticArrays v1.9.26
   [10745b16] Statistics v1.11.5
 ⌃ [c3572dad] Sundials v6.10.0
 ⌃ [0c5d862f] Symbolics v7.53.4
@@ -784,13 +785,13 @@ Info Packages marked with ⌃ and ⌅ have new versions available. Those with �
   [927a84f5] DelaunayTriangulation v1.7.0
   [8bb1440f] DelimitedFiles v1.9.1
 ⌃ [2b5f629d] DiffEqBase v7.23.2
-⌃ [f3b72e0c] DiffEqDevTools v3.7.0
+  [f3b72e0c] DiffEqDevTools v5.0.0
 ⌃ [77a26b50] DiffEqNoiseProcess v5.36.6
   [163ba53b] DiffResults v1.1.0
   [b552c78f] DiffRules v1.18.1
   [a0c0ee7d] DifferentiationInterface v0.7.22
   [b4f34e82] Distances v0.10.12
-  [31c24e10] Distributions v0.25.136
+⌃ [31c24e10] Distributions v0.25.136
 ⌅ [ffbed154] DocStringExtensions v0.9.5
   [5b8099bc] DomainSets v0.8.3
   [7c1d4256] DynamicPolynomials v0.7.1
@@ -900,7 +901,7 @@ Info Packages marked with ⌃ and ⌅ have new versions available. Those with �
 ⌃ [b7050fa9] NonlinearProblemLibrary v0.1.8
 ⌃ [8913a72c] NonlinearSolve v4.33.0
 ⌃ [be0214bd] NonlinearSolveBase v2.59.0
-  [5959db7a] NonlinearSolveFirstOrder v2.11.3
+⌃ [5959db7a] NonlinearSolveFirstOrder v2.11.3
 ⌃ [9a2c21bd] NonlinearSolveQuasiNewton v1.16.1
 ⌃ [26075421] NonlinearSolveSpectralMethods v1.9.0
 ⌅ [d8793406] ObjectFile v0.5.1
@@ -916,7 +917,7 @@ Info Packages marked with ⌃ and ⌅ have new versions available. Those with �
 ⌅ [69de0a69] Parsers v2.8.11
   [eebad327] PkgVersion v0.3.4
   [ccf2f8ad] PlotThemes v3.3.0
-  [995b91a9] PlotUtils v1.5.1
+⌃ [995b91a9] PlotUtils v1.5.1
   [91a5bcdd] Plots v1.41.11
 ⌃ [e409e4f3] PoissonRandom v0.4.15
   [f517fe37] Polyester v0.7.19
@@ -955,8 +956,8 @@ Info Packages marked with ⌃ and ⌅ have new versions available. Those with �
   [fdea26ae] SIMD v3.10.1
   [94e857df] SIMDTypes v0.1.0
   [476501e8] SLEEFPirates v0.6.46
-⌃ [0bca4576] SciMLBase v3.61.1
-  [b3e5b1b7] SciMLBenchmarkTools v1.1.0
+⌃ [0bca4576] SciMLBase v3.63.8
+  [b3e5b1b7] SciMLBenchmarkTools v1.2.0
 ⌃ [31c91b34] SciMLBenchmarks v0.2.2
 ⌃ [19f34311] SciMLJacobianOperators v0.1.20
 ⌃ [a6db7da4] SciMLLogging v2.1.0
@@ -970,7 +971,7 @@ Info Packages marked with ⌃ and ⌅ have new versions available. Those with �
   [65257c39] ShaderAbstractions v0.5.2
   [992d4aef] Showoff v1.1.1
   [73760f76] SignedDistanceFields v0.4.1
-  [727e6d20] SimpleNonlinearSolve v2.15.2
+⌃ [727e6d20] SimpleNonlinearSolve v2.15.2
   [699a6c99] SimpleTraits v0.9.6
   [45858cf5] Sixel v0.1.7
   [ed01d8cd] Sobol v1.5.0
@@ -987,7 +988,7 @@ Info Packages marked with ⌃ and ⌅ have new versions available. Those with �
 ⌃ [0c0c59c1] StarAlgebras v0.4.6
 ⌃ [aedffcd0] Static v1.4.6
   [0d7ed370] StaticArrayInterface v1.10.0
-  [90137ffa] StaticArrays v1.9.26
+⌃ [90137ffa] StaticArrays v1.9.26
   [1e83bf80] StaticArraysCore v1.4.5
   [10745b16] Statistics v1.11.5
   [82ae8749] StatsAPI v1.8.0
@@ -1216,4 +1217,4 @@ Info Packages marked with ⌃ and ⌅ have new versions available. Those with �
   [8e850b90] libblastrampoline_jll v5.15.0+0
   [8e850ede] nghttp2_jll v1.64.0+1
   [3f19e933] p7zip_jll v17.7.0+0
-Info Packages marked with ⌃ and ⌅ have new versions available. Those with ⌃ may be upgradable, but those with ⌅ are restricted by compatibility constraints from upgrading. To see why use `status --outdated -m`</code></pre></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../bounded_solvers/">« Bounded Nonlinear Solver Benchmarks</a><a class="docs-footer-nextpage" href="../bruss_krylov/">Ill-Conditioned Nonlinear System Work-Precision Diagrams (Krylov Methods) »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Sunday 27 December 2026 13:38">Sunday 27 December 2026</span>. Using Julia version 1.13.5.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
+Info Packages marked with ⌃ and ⌅ have new versions available. Those with ⌃ may be upgradable, but those with ⌅ are restricted by compatibility constraints from upgrading. To see why use `status --outdated -m`</code></pre></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../bounded_solvers/">« Bounded Nonlinear Solver Benchmarks</a><a class="docs-footer-nextpage" href="../bruss_krylov/">Ill-Conditioned Nonlinear System Work-Precision Diagrams (Krylov Methods) »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Sunday 27 December 2026 13:48">Sunday 27 December 2026</span>. Using Julia version 1.13.5.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
