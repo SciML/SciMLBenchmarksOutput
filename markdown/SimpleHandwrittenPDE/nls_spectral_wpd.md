@@ -278,7 +278,7 @@ plt = heatmap(xs, tslices, ys_u', xlabel = "x", ylabel = "t", title="Re(ψ)")
 ```
 
 ```
-9.659059 seconds (12.88 M allocations: 706.118 MiB, 1.63% gc time, 38.75%
+13.259547 seconds (12.89 M allocations: 709.228 MiB, 1.81% gc time, 34.54%
  compilation time)
 ```
 
@@ -320,7 +320,7 @@ Tsit5
 Vern7
 Vern9
 DP8
- 30.781709 seconds (37.57 M allocations: 2.007 GiB, 0.84% gc time, 29.47% c
+ 45.935517 seconds (37.67 M allocations: 2.012 GiB, 1.00% gc time, 24.86% c
 ompilation time)
 ```
 
@@ -361,7 +361,7 @@ IMEXEuler
 CNAB2
 CNLF2
 SBDF2
-979.011407 seconds (53.70 M allocations: 3.531 GiB, 0.08% gc time, 1.01% co
+999.457137 seconds (53.70 M allocations: 3.535 GiB, 0.11% gc time, 1.31% co
 mpilation time)
 ```
 
@@ -400,7 +400,7 @@ NorsettEuler (m=5)
 NorsettEuler (m=20)
 ETDRK2 (m=5)
 ETDRK2 (m=20)
-106.219673 seconds (30.36 M allocations: 1.610 GiB, 0.26% gc time, 5.24% co
+138.411660 seconds (30.46 M allocations: 1.612 GiB, 0.34% gc time, 4.90% co
 mpilation time)
 ```
 
@@ -437,7 +437,7 @@ plot(wp, label=labels, markershape=:auto, title="Split-Step Fourier Methods, Hig
 StrangSplitStep
 Yoshida4SplitStep
 Yoshida6SplitStep
-  2.302220 seconds (8.50 M allocations: 481.705 MiB, 2.08% gc time, 96.05% 
+  2.709611 seconds (8.57 M allocations: 485.059 MiB, 3.64% gc time, 94.20% 
 compilation time)
 ```
 
@@ -482,7 +482,7 @@ CNAB2 (Krylov linsolve)
 ETDRK2 (Krylov, m=20)
 StrangSplitStep
 Yoshida4SplitStep
-316.480273 seconds (9.57 M allocations: 1.609 GiB, 0.14% gc time, 0.59% com
+344.280989 seconds (9.33 M allocations: 1.354 GiB, 0.12% gc time, 0.74% com
 pilation time)
 ```
 
@@ -527,7 +527,7 @@ Vern9
 ARKODE3
 ARKODE4
 ARKODE5
- 93.450980 seconds (18.23 M allocations: 685.206 MiB, 0.07% gc time, 2.12% 
+134.137577 seconds (17.10 M allocations: 656.767 MiB, 0.22% gc time, 1.81% 
 compilation time: <1% of which was recompilation)
 ```
 
@@ -563,7 +563,7 @@ plot(wp, label=labels, markershape=:auto, title="ExpRK Methods, Low Tolerances")
 ETDRK3 (m=20)
 ETDRK4 (m=20)
 HochOst4 (m=20)
-473.726128 seconds (32.03 M allocations: 1.719 GiB, 0.07% gc time, 1.31% co
+719.258058 seconds (31.37 M allocations: 1.678 GiB, 0.08% gc time, 1.03% co
 mpilation time)
 ```
 
@@ -596,7 +596,7 @@ plot(wp, label=labels, markershape=:auto, title="Split-Step Fourier Methods, Low
 ```
 Yoshida4SplitStep
 Yoshida6SplitStep
-  0.348185 seconds (22.08 k allocations: 48.201 MiB, 1.63% gc time)
+  0.488505 seconds (22.19 k allocations: 48.214 MiB, 4.15% gc time)
 ```
 
 
@@ -643,7 +643,7 @@ ETDRK3 (m=20)
 ETDRK4 (m=20)
 Yoshida4SplitStep
 Yoshida6SplitStep
-319.151949 seconds (3.00 M allocations: 252.037 MiB, 0.01% gc time)
+490.283086 seconds (2.89 M allocations: 247.659 MiB, 0.01% gc time)
 ```
 
 
@@ -669,9 +669,9 @@ Build Info:
   Official https://julialang.org release
 Platform Info:
   OS: Linux (x86_64-linux-gnu)
-  CPU: 10 × AMD Ryzen 5 9600X 6-Core Processor
+  CPU: 10 × 12th Gen Intel(R) Core(TM) i5-12600
   WORD_SIZE: 64
-  LLVM: libLLVM-18.1.7 (ORCJIT, znver5)
+  LLVM: libLLVM-18.1.7 (ORCJIT, alderlake)
   GC: Built with stock GC
 Threads: 10 default, 1 interactive, 10 GC (on 10 virtual cores)
 Environment:
@@ -686,7 +686,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [47edcb42] ADTypes v1.25.0
   [2169fc97] AlgebraicMultigrid v2.0.2
   [b30e2e7b] ClassicalOrthogonalPolynomials v0.15.32
-⌃ [f3b72e0c] DiffEqDevTools v3.7.0
+  [f3b72e0c] DiffEqDevTools v5.0.0
   [40713840] IncompleteLU v0.2.1
   [7f56f5a3] LSODA v1.2.0
 ⌃ [7ed4a6bd] LinearSolve v5.21.0
@@ -762,12 +762,12 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [e2d170a0] DataValueInterfaces v1.0.0
   [8bb1440f] DelimitedFiles v1.9.1
 ⌃ [2b5f629d] DiffEqBase v7.23.2
-⌃ [f3b72e0c] DiffEqDevTools v3.7.0
+  [f3b72e0c] DiffEqDevTools v5.0.0
 ⌃ [77a26b50] DiffEqNoiseProcess v5.36.6
   [163ba53b] DiffResults v1.1.0
   [b552c78f] DiffRules v1.18.1
   [a0c0ee7d] DifferentiationInterface v0.7.22
-  [31c24e10] Distributions v0.25.136
+⌃ [31c24e10] Distributions v0.25.136
 ⌅ [ffbed154] DocStringExtensions v0.9.5
   [5b8099bc] DomainSets v0.8.3
   [4e289a0a] EnumX v1.0.7
@@ -866,7 +866,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌅ [d96e819e] Parameters v0.12.3
 ⌅ [69de0a69] Parsers v2.8.11
   [ccf2f8ad] PlotThemes v3.3.0
-  [995b91a9] PlotUtils v1.5.1
+⌃ [995b91a9] PlotUtils v1.5.1
   [91a5bcdd] Plots v1.41.11
 ⌃ [e409e4f3] PoissonRandom v0.4.15
   [f517fe37] Polyester v0.7.19
@@ -901,6 +901,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [94e857df] SIMDTypes v0.1.0
   [476501e8] SLEEFPirates v0.6.46
 ⌃ [0bca4576] SciMLBase v3.61.1
+  [b3e5b1b7] SciMLBenchmarkTools v1.2.0
 ⌃ [31c91b34] SciMLBenchmarks v0.2.2
 ⌃ [19f34311] SciMLJacobianOperators v0.1.20
 ⌃ [a6db7da4] SciMLLogging v2.1.0
@@ -923,7 +924,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌅ [d9f839d0] SpecializedDeepcopy v0.2.2
 ⌃ [aedffcd0] Static v1.4.6
   [0d7ed370] StaticArrayInterface v1.10.0
-  [90137ffa] StaticArrays v1.9.26
+⌃ [90137ffa] StaticArrays v1.9.26
   [1e83bf80] StaticArraysCore v1.4.5
   [10745b16] Statistics v1.11.5
   [82ae8749] StatsAPI v1.8.0
@@ -1073,7 +1074,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [8dfed614] Test v1.11.0
   [cf7118a7] UUIDs v1.11.0
   [4ec0a83e] Unicode v1.11.0
-  [e66e0078] CompilerSupportLibraries_jll v1.3.1+2
+  [e66e0078] CompilerSupportLibraries_jll v1.3.0+1
   [781609d7] GMP_jll v6.3.0+2
   [deac9b47] LibCURL_jll v8.15.0+0
   [e37daf67] LibGit2_jll v1.9.0+0
@@ -1082,7 +1083,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [14a3606d] MozillaCACerts_jll v2025.11.4
   [4536629a] OpenBLAS_jll v0.3.29+0
   [05823500] OpenLibm_jll v0.8.7+0
-  [458c3c95] OpenSSL_jll v3.5.6+0
+  [458c3c95] OpenSSL_jll v3.5.4+0
   [efcefdf7] PCRE2_jll v10.44.0+1
   [bea87d4a] SuiteSparse_jll v7.8.3+2
   [83775a58] Zlib_jll v1.3.1+2
