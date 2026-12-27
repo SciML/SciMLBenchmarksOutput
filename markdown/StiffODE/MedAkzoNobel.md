@@ -212,7 +212,7 @@ report = autobenchmark(
 
 ```
 BenchmarkReport("MedAkzoNobel", lanes=[:endpoint, :dense_output], failures=
-0, skipped=6, fingerprint=0c18861209c4...)
+0, skipped=6, fingerprint=27614d287fbc...)
   :endpoint -> 16 series (default :final)
   :dense_output -> 14 series (default :L2)
 ```
@@ -260,7 +260,6 @@ end
 ![](figures/MedAkzoNobel_6_6.png)
 ![](figures/MedAkzoNobel_6_7.png)
 ![](figures/MedAkzoNobel_6_8.png)
-![](figures/MedAkzoNobel_6_9.png)
 
 
 
@@ -276,41 +275,41 @@ Base.Text(report_summary_markdown(report; error_floor = 1e-13))
 
 | Algorithm | Usable points | Best error | Min time (s) | Tags |
 |:--|:--|--:|--:|:--|
-| FBDF | 8/8 | 1.82e-09 | 0.00463 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, recommended, reference |
-| RadauIIA5 | 8/8 | 1.5e-11 | 0.00606 | order_5, adaptive, implicit, ordinarydiffeq, firk, stiff, recommended |
-| Rodas5P | 8/8 | 9.74e-13 | 0.00368 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, recommended, reference |
-| Rosenbrock23 | 8/8 | 7.19e-10 | 0.00288 | order_2, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, reference |
-| TRBDF2 | 8/8 | 9.12e-08 | 0.00413 | order_2, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, reference |
-| CVODE_BDF (KLU) | 8/8 | 4.24e-11 | 0.00258 | order_5, adaptive, bdf, multistep, sundials, stiff, external, linsolve_variant |
-| CVODE_BDF (GMRES) | 8/8 | 2.68e-11 | 0.0148 | order_5, adaptive, bdf, multistep, sundials, stiff, external, linsolve_variant |
-| KenCarp4 | 8/8 | 1.08e-07 | 0.00646 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff |
-| QNDF | 8/8 | 1.14e-10 | 0.00312 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff |
-| Rodas4P | 8/8 | 9.01e-13 | 0.00334 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff |
-| KenCarp47 | 8/8 | 7.63e-07 | 0.0061 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff |
-| Kvaerno5 | 8/8 | 1.11e-06 | 0.00654 | order_5, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff |
-| NordsieckBDF | 8/8 | 1.28e-10 | 0.00257 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, reference |
-| radau | 8/8 | 4.74e-10 | 0.0687 | order_13, adaptive, firk, odeinterface, stiff, external |
-| rodas | 8/8 | 1e-12 | 0.0177 | order_4, adaptive, rosenbrock, odeinterface, stiff, external |
-| lsoda | 8/8 | 1.24e-11 | 0.0448 | order_12, adaptive, multistep, lsoda, nonstiff, stiff, external, accepted_steps_unavailable |
+| FBDF | 8/8 | 9.02e-10 | 0.00662 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, recommended, reference |
+| RadauIIA5 | 8/8 | 1.5e-11 | 0.00922 | order_5, adaptive, implicit, ordinarydiffeq, firk, stiff, recommended |
+| Rodas5P | 8/8 | 8.12e-13 | 0.00552 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, recommended, reference |
+| Rosenbrock23 | 8/8 | 7.19e-10 | 0.00448 | order_2, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, reference |
+| TRBDF2 | 8/8 | 9.12e-08 | 0.0059 | order_2, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, reference |
+| CVODE_BDF (KLU) | 8/8 | 4.24e-11 | 0.00323 | order_5, adaptive, bdf, multistep, sundials, stiff, external, linsolve_variant |
+| CVODE_BDF (GMRES) | 8/8 | 2.68e-11 | 0.0213 | order_5, adaptive, bdf, multistep, sundials, stiff, external, linsolve_variant |
+| KenCarp4 | 8/8 | 1.08e-07 | 0.00923 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff |
+| QNDF | 8/8 | 1.14e-10 | 0.00459 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff |
+| Rodas4P | 8/8 | 4.73e-13 | 0.005 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff |
+| KenCarp47 | 8/8 | 7.63e-07 | 0.00879 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff |
+| Kvaerno5 | 8/8 | 1.11e-06 | 0.00947 | order_5, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff |
+| NordsieckBDF | 8/8 | 2.11e-10 | 0.00382 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, reference |
+| radau | 8/8 | 4.74e-10 | 0.0858 | order_13, adaptive, firk, odeinterface, stiff, external |
+| rodas | 8/8 | 1e-12 | 0.0221 | order_4, adaptive, rosenbrock, odeinterface, stiff, external |
+| lsoda | 8/8 | 1.24e-11 | 0.0715 | order_12, adaptive, multistep, lsoda, nonstiff, stiff, external, accepted_steps_unavailable |
 
 ## Lane: `:dense_output` (`:L2`)
 
 | Algorithm | Usable points | Best error | Min time (s) | Tags |
 |:--|:--|--:|--:|:--|
-| FBDF | 8/8 | 4.38e-09 | 0.00479 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, recommended, reference |
-| RadauIIA5 | 8/8 | 1.56e-09 | 0.00627 | order_5, adaptive, implicit, ordinarydiffeq, firk, stiff, recommended |
-| Rodas5P | 8/8 | 1.9e-11 | 0.00376 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, recommended, reference |
-| Rosenbrock23 | 8/8 | 2.07e-08 | 0.00298 | order_2, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, reference |
-| TRBDF2 | 8/8 | 2.91e-06 | 0.00412 | order_2, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, reference |
-| CVODE_BDF | 8/8 | 7.73e-10 | 0.0273 | order_5, adaptive, bdf, multistep, sundials, stiff, reference, external |
-| CVODE_BDF (KLU) | 8/8 | 7.52e-10 | 0.00295 | order_5, adaptive, bdf, multistep, sundials, stiff, external, linsolve_variant |
-| CVODE_BDF (GMRES) | 8/8 | 6.12e-10 | 0.0157 | order_5, adaptive, bdf, multistep, sundials, stiff, external, linsolve_variant |
-| KenCarp4 | 8/8 | 1.88e-06 | 0.00652 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff |
-| QNDF | 8/8 | 1.13e-09 | 0.0032 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff |
-| Rodas4P | 8/8 | 2.36e-11 | 0.00336 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff |
-| KenCarp47 | 8/8 | 1.34e-05 | 0.00612 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff |
-| Kvaerno5 | 8/8 | 2.14e-05 | 0.00652 | order_5, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff |
-| NordsieckBDF | 8/8 | 6.97e-10 | 0.00267 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, reference |
+| FBDF | 8/8 | 5.76e-09 | 0.00693 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, recommended, reference |
+| RadauIIA5 | 8/8 | 1.56e-09 | 0.00939 | order_5, adaptive, implicit, ordinarydiffeq, firk, stiff, recommended |
+| Rodas5P | 8/8 | 1.53e-11 | 0.00568 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, recommended, reference |
+| Rosenbrock23 | 8/8 | 2.07e-08 | 0.00543 | order_2, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, reference |
+| TRBDF2 | 8/8 | 2.91e-06 | 0.00583 | order_2, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, reference |
+| CVODE_BDF | 8/8 | 7.73e-10 | 0.0327 | order_5, adaptive, bdf, multistep, sundials, stiff, reference, external |
+| CVODE_BDF (KLU) | 8/8 | 7.52e-10 | 0.00381 | order_5, adaptive, bdf, multistep, sundials, stiff, external, linsolve_variant |
+| CVODE_BDF (GMRES) | 8/8 | 6.12e-10 | 0.0224 | order_5, adaptive, bdf, multistep, sundials, stiff, external, linsolve_variant |
+| KenCarp4 | 8/8 | 1.88e-06 | 0.00926 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff |
+| QNDF | 8/8 | 1.13e-09 | 0.00475 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff |
+| Rodas4P | 8/8 | 3.32e-11 | 0.00499 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff |
+| KenCarp47 | 8/8 | 1.34e-05 | 0.00878 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff |
+| Kvaerno5 | 8/8 | 2.14e-05 | 0.0094 | order_5, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff |
+| NordsieckBDF | 8/8 | 8.18e-10 | 0.00395 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, reference |
 
 ## Failures and Timeouts
 
@@ -350,11 +349,11 @@ Build Info:
   Official https://julialang.org release
 Platform Info:
   OS: Linux (x86_64-linux-gnu)
-  CPU: 10 × AMD Ryzen 5 9600X 6-Core Processor
+  CPU: 28 × AMD Ryzen 9 5950X 16-Core Processor
   WORD_SIZE: 64
-  LLVM: libLLVM-18.1.7 (ORCJIT, znver5)
+  LLVM: libLLVM-18.1.7 (ORCJIT, znver3)
   GC: Built with stock GC
-Threads: 10 default, 1 interactive, 10 GC (on 10 virtual cores)
+Threads: 28 default, 1 interactive, 28 GC (on 28 virtual cores)
 Environment:
   JULIA_NUM_THREADS = auto
 
@@ -366,7 +365,7 @@ Package Information:
 Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/StiffODE/Project.toml`
   [2169fc97] AlgebraicMultigrid v2.0.2
   [6e4b80f9] BenchmarkTools v1.8.0
-⌅ [f3b72e0c] DiffEqDevTools v3.14.0
+  [f3b72e0c] DiffEqDevTools v5.0.0
 ⌅ [5b8099bc] DomainSets v0.7.18
 ⌅ [5a33fad7] GeometricIntegratorsDiffEq v1.3.3
   [40713840] IncompleteLU v0.2.1
@@ -461,7 +460,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [8bb1440f] DelimitedFiles v1.9.1
 ⌃ [2b5f629d] DiffEqBase v7.23.2
 ⌃ [459566f4] DiffEqCallbacks v4.20.0
-⌅ [f3b72e0c] DiffEqDevTools v3.14.0
+  [f3b72e0c] DiffEqDevTools v5.0.0
 ⌃ [77a26b50] DiffEqNoiseProcess v5.36.6
   [163ba53b] DiffResults v1.1.0
   [b552c78f] DiffRules v1.18.1
@@ -645,6 +644,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [476501e8] SLEEFPirates v0.6.46
   [1bc83da4] SafeTestsets v0.1.0
 ⌃ [0bca4576] SciMLBase v3.62.0
+  [b3e5b1b7] SciMLBenchmarkTools v1.2.0
   [31c91b34] SciMLBenchmarks v0.2.3
 ⌃ [19f34311] SciMLJacobianOperators v0.1.20
 ⌃ [a6db7da4] SciMLLogging v2.1.1
