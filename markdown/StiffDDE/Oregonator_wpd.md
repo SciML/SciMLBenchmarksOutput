@@ -93,8 +93,8 @@ report = autobenchmark(
 ```
 
 ```
-BenchmarkReport("Oregonator", lanes=[:endpoint, :dense_output], failures=18
-, skipped=3, fingerprint=3f40ab56c99a...)
+BenchmarkReport("Oregonator", lanes=[:endpoint, :dense_output], failures=16
+, skipped=3, fingerprint=be5a08ca91ed...)
   :endpoint -> 26 series (default :final)
   :dense_output -> 26 series (default :L2)
 ```
@@ -150,63 +150,63 @@ Base.Text(report_summary_markdown(report; error_floor = 1e-13))
 
 | Algorithm | Usable points | Best error | Min time (s) | Tags |
 |:--|:--|--:|--:|:--|
-| Rodas5P | 8/8 | 3.2e-10 | 0.00208 | order_5, adaptive, rosenbrock, ordinarydiffeq, stiff, recommended, reference, dde |
-| Rosenbrock23 | 8/8 | 1.2e-11 | 0.000807 | order_2, adaptive, rosenbrock, ordinarydiffeq, stiff, reference, dde |
-| TRBDF2 | 8/8 | 1.71e-09 | 0.00243 | order_2, adaptive, sdirk, esdirk, ordinarydiffeq, stiff, reference, dde |
-| KenCarp4 | 8/8 | 6.15e-11 | 0.00401 | order_4, adaptive, sdirk, esdirk, ordinarydiffeq, stiff, dde |
-| Rodas4P | 8/8 | 5.83e-11 | 0.00179 | order_4, adaptive, rosenbrock, ordinarydiffeq, stiff, dde |
-| KenCarp3 | 8/8 | 6.67e-11 | 0.000346 | order_3, adaptive, sdirk, esdirk, ordinarydiffeq, stiff, dde |
-| KenCarp47 | 8/8 | 7.72e-11 | 0.000779 | order_4, adaptive, sdirk, esdirk, ordinarydiffeq, stiff, dde |
-| Kvaerno4 | 8/8 | 2.98e-12 | 0.00382 | order_4, adaptive, sdirk, esdirk, ordinarydiffeq, stiff, dde |
-| Kvaerno5 | 8/8 | 1.48e-10 | 0.000381 | order_5, adaptive, sdirk, esdirk, ordinarydiffeq, stiff, dde |
-| Rodas4 | 8/8 | 4.68e-11 | 0.00177 | order_4, adaptive, rosenbrock, ordinarydiffeq, stiff, dde |
-| Rodas5 | 8/8 | 4.3e-09 | 0.00172 | order_5, adaptive, rosenbrock, ordinarydiffeq, stiff, dde |
-| Rosenbrock32 | 7/8 | 9.64e-10 | 0.0119 | order_3, adaptive, rosenbrock, ordinarydiffeq, stiff, dde |
-| SDIRK2 | 8/8 | 2.59e-11 | 0.00364 | order_2, adaptive, sdirk, ordinarydiffeq, stiff, dde |
+| Rodas5P | 8/8 | 3.2e-10 | 0.00116 | order_5, adaptive, rosenbrock, ordinarydiffeq, stiff, recommended, reference, dde |
+| Rosenbrock23 | 8/8 | 1.2e-11 | 0.000449 | order_2, adaptive, rosenbrock, ordinarydiffeq, stiff, reference, dde |
+| TRBDF2 | 8/8 | 1.71e-09 | 0.00134 | order_2, adaptive, sdirk, esdirk, ordinarydiffeq, stiff, reference, dde |
+| KenCarp4 | 8/8 | 6.15e-11 | 0.0023 | order_4, adaptive, sdirk, esdirk, ordinarydiffeq, stiff, dde |
+| Rodas4P | 8/8 | 5.83e-11 | 0.000979 | order_4, adaptive, rosenbrock, ordinarydiffeq, stiff, dde |
+| KenCarp3 | 8/8 | 6.67e-11 | 0.000169 | order_3, adaptive, sdirk, esdirk, ordinarydiffeq, stiff, dde |
+| KenCarp47 | 8/8 | 7.72e-11 | 0.000377 | order_4, adaptive, sdirk, esdirk, ordinarydiffeq, stiff, dde |
+| Kvaerno4 | 8/8 | 2.98e-12 | 0.00225 | order_4, adaptive, sdirk, esdirk, ordinarydiffeq, stiff, dde |
+| Kvaerno5 | 8/8 | 1.48e-10 | 0.000179 | order_5, adaptive, sdirk, esdirk, ordinarydiffeq, stiff, dde |
+| Rodas4 | 8/8 | 4.68e-11 | 0.000961 | order_4, adaptive, rosenbrock, ordinarydiffeq, stiff, dde |
+| Rodas5 | 8/8 | 4.3e-09 | 0.000983 | order_5, adaptive, rosenbrock, ordinarydiffeq, stiff, dde |
+| Rosenbrock32 | 7/8 | 9.64e-10 | 0.0069 | order_3, adaptive, rosenbrock, ordinarydiffeq, stiff, dde |
+| SDIRK2 | 8/8 | 2.59e-11 | 0.00208 | order_2, adaptive, sdirk, ordinarydiffeq, stiff, dde |
 | DP5 | 0/8 | — | — | order_5, adaptive, explicit_rk, ordinarydiffeq, nonstiff, dde |
-| Tsit5 | 6/8 | 7.49e-13 | 0.02 | order_5, adaptive, explicit_rk, ordinarydiffeq, nonstiff, recommended, reference, dde |
-| Vern7 | 6/8 | 1.2e-12 | 0.0553 | order_7, adaptive, explicit_rk, ordinarydiffeq, nonstiff, recommended, reference, dde |
-| Vern9 | 6/8 | 3.2e-13 | 0.0974 | order_9, adaptive, explicit_rk, ordinarydiffeq, nonstiff, dde |
-| BS3 | 6/8 | 3.28e-13 | 0.0166 | order_3, adaptive, explicit_rk, ordinarydiffeq, nonstiff, dde |
-| BS5 | 5/8 | 2.28e-13 | 0.039 | order_5, adaptive, explicit_rk, ordinarydiffeq, nonstiff, dde |
-| DP8 | 6/8 | 3.37e-09 | 0.0451 | order_8, adaptive, explicit_rk, ordinarydiffeq, nonstiff, dde |
-| Vern6 | 4/8 | 9.03e-13 | 0.0391 | order_6, adaptive, explicit_rk, ordinarydiffeq, nonstiff, dde |
-| Vern8 | 7/8 | 2.99e-13 | 0.0695 | order_8, adaptive, explicit_rk, ordinarydiffeq, nonstiff, dde |
-| OwrenZen3 | 6/8 | 5.83e-13 | 0.02 | order_3, adaptive, explicit_rk, ordinarydiffeq, nonstiff, dde |
-| OwrenZen4 | 5/8 | 1.58e-12 | 0.0263 | order_4, adaptive, explicit_rk, ordinarydiffeq, nonstiff, dde |
-| OwrenZen5 | 5/8 | 1.29e-13 | 0.0312 | order_5, adaptive, explicit_rk, ordinarydiffeq, nonstiff, dde |
-| RK4 | 7/8 | 1.29e-13 | 0.0211 | order_4, adaptive, explicit_rk, ordinarydiffeq, nonstiff, dde |
+| Tsit5 | 6/8 | 7.49e-13 | 0.0102 | order_5, adaptive, explicit_rk, ordinarydiffeq, nonstiff, recommended, reference, dde |
+| Vern7 | 6/8 | 1.2e-12 | 0.0304 | order_7, adaptive, explicit_rk, ordinarydiffeq, nonstiff, recommended, reference, dde |
+| Vern9 | 6/8 | 3.2e-13 | 0.0544 | order_9, adaptive, explicit_rk, ordinarydiffeq, nonstiff, dde |
+| BS3 | 6/8 | 3.28e-13 | 0.00947 | order_3, adaptive, explicit_rk, ordinarydiffeq, nonstiff, dde |
+| BS5 | 5/8 | 5.32e-13 | 0.0208 | order_5, adaptive, explicit_rk, ordinarydiffeq, nonstiff, dde |
+| DP8 | 6/8 | 3.37e-09 | 0.024 | order_8, adaptive, explicit_rk, ordinarydiffeq, nonstiff, dde |
+| Vern6 | 5/8 | 9.94e-13 | 0.0199 | order_6, adaptive, explicit_rk, ordinarydiffeq, nonstiff, dde |
+| Vern8 | 7/8 | 2.99e-13 | 0.0368 | order_8, adaptive, explicit_rk, ordinarydiffeq, nonstiff, dde |
+| OwrenZen3 | 6/8 | 5.83e-13 | 0.0109 | order_3, adaptive, explicit_rk, ordinarydiffeq, nonstiff, dde |
+| OwrenZen4 | 5/8 | 1.58e-12 | 0.0136 | order_4, adaptive, explicit_rk, ordinarydiffeq, nonstiff, dde |
+| OwrenZen5 | 5/8 | 1.29e-13 | 0.0169 | order_5, adaptive, explicit_rk, ordinarydiffeq, nonstiff, dde |
+| RK4 | 7/8 | 1.29e-13 | 0.0116 | order_4, adaptive, explicit_rk, ordinarydiffeq, nonstiff, dde |
 
 ## Lane: `:dense_output` (`:L2`)
 
 | Algorithm | Usable points | Best error | Min time (s) | Tags |
 |:--|:--|--:|--:|:--|
-| Rodas5P | 8/8 | 1.35e-12 | 0.00222 | order_5, adaptive, rosenbrock, ordinarydiffeq, stiff, recommended, reference, dde |
-| Rosenbrock23 | 8/8 | 8.11e-11 | 0.000759 | order_2, adaptive, rosenbrock, ordinarydiffeq, stiff, reference, dde |
-| TRBDF2 | 8/8 | 1.27e-08 | 0.00238 | order_2, adaptive, sdirk, esdirk, ordinarydiffeq, stiff, reference, dde |
-| KenCarp4 | 8/8 | 4.19e-10 | 0.00431 | order_4, adaptive, sdirk, esdirk, ordinarydiffeq, stiff, dde |
-| Rodas4P | 8/8 | 2.09e-13 | 0.0018 | order_4, adaptive, rosenbrock, ordinarydiffeq, stiff, dde |
-| KenCarp3 | 8/8 | 4.55e-10 | 0.000371 | order_3, adaptive, sdirk, esdirk, ordinarydiffeq, stiff, dde |
-| KenCarp47 | 8/8 | 4.66e-10 | 0.000752 | order_4, adaptive, sdirk, esdirk, ordinarydiffeq, stiff, dde |
-| Kvaerno4 | 8/8 | 1.8e-11 | 0.00398 | order_4, adaptive, sdirk, esdirk, ordinarydiffeq, stiff, dde |
-| Kvaerno5 | 8/8 | 1.01e-09 | 0.000408 | order_5, adaptive, sdirk, esdirk, ordinarydiffeq, stiff, dde |
-| Rodas4 | 7/8 | 8.8e-13 | 0.000414 | order_4, adaptive, rosenbrock, ordinarydiffeq, stiff, dde |
-| Rodas5 | 8/8 | 1.31e-13 | 0.00207 | order_5, adaptive, rosenbrock, ordinarydiffeq, stiff, dde |
-| Rosenbrock32 | 7/8 | 6.07e-09 | 0.0128 | order_3, adaptive, rosenbrock, ordinarydiffeq, stiff, dde |
-| SDIRK2 | 8/8 | 1.77e-10 | 0.00381 | order_2, adaptive, sdirk, ordinarydiffeq, stiff, dde |
-| DP5 | 8/8 | 8.94e-13 | 0.0276 | order_5, adaptive, explicit_rk, ordinarydiffeq, nonstiff, dde |
-| Tsit5 | 7/8 | 2.56e-13 | 0.0256 | order_5, adaptive, explicit_rk, ordinarydiffeq, nonstiff, recommended, reference, dde |
-| Vern7 | 7/8 | 6.04e-13 | 0.0642 | order_7, adaptive, explicit_rk, ordinarydiffeq, nonstiff, recommended, reference, dde |
-| Vern9 | 7/8 | 2.05e-13 | 0.11 | order_9, adaptive, explicit_rk, ordinarydiffeq, nonstiff, dde |
-| BS3 | 7/8 | 2.63e-13 | 0.023 | order_3, adaptive, explicit_rk, ordinarydiffeq, nonstiff, dde |
-| BS5 | 5/8 | 6.7e-13 | 0.0496 | order_5, adaptive, explicit_rk, ordinarydiffeq, nonstiff, dde |
-| DP8 | 8/8 | 4.02e-13 | 0.0462 | order_8, adaptive, explicit_rk, ordinarydiffeq, nonstiff, dde |
-| Vern6 | 5/8 | 6.23e-13 | 0.0491 | order_6, adaptive, explicit_rk, ordinarydiffeq, nonstiff, dde |
-| Vern8 | 7/8 | 1.89e-12 | 0.0808 | order_8, adaptive, explicit_rk, ordinarydiffeq, nonstiff, dde |
-| OwrenZen3 | 7/8 | 4.1e-13 | 0.0274 | order_3, adaptive, explicit_rk, ordinarydiffeq, nonstiff, dde |
-| OwrenZen4 | 6/8 | 1.97e-13 | 0.0337 | order_4, adaptive, explicit_rk, ordinarydiffeq, nonstiff, dde |
-| OwrenZen5 | 6/8 | 1.42e-13 | 0.0412 | order_5, adaptive, explicit_rk, ordinarydiffeq, nonstiff, dde |
-| RK4 | 7/8 | 8.67e-13 | 0.0257 | order_4, adaptive, explicit_rk, ordinarydiffeq, nonstiff, dde |
+| Rodas5P | 8/8 | 1.35e-12 | 0.00119 | order_5, adaptive, rosenbrock, ordinarydiffeq, stiff, recommended, reference, dde |
+| Rosenbrock23 | 8/8 | 8.11e-11 | 0.00046 | order_2, adaptive, rosenbrock, ordinarydiffeq, stiff, reference, dde |
+| TRBDF2 | 8/8 | 1.27e-08 | 0.00136 | order_2, adaptive, sdirk, esdirk, ordinarydiffeq, stiff, reference, dde |
+| KenCarp4 | 8/8 | 4.19e-10 | 0.00237 | order_4, adaptive, sdirk, esdirk, ordinarydiffeq, stiff, dde |
+| Rodas4P | 8/8 | 2.09e-13 | 0.00101 | order_4, adaptive, rosenbrock, ordinarydiffeq, stiff, dde |
+| KenCarp3 | 8/8 | 4.55e-10 | 0.000177 | order_3, adaptive, sdirk, esdirk, ordinarydiffeq, stiff, dde |
+| KenCarp47 | 8/8 | 4.66e-10 | 0.000385 | order_4, adaptive, sdirk, esdirk, ordinarydiffeq, stiff, dde |
+| Kvaerno4 | 8/8 | 1.8e-11 | 0.00227 | order_4, adaptive, sdirk, esdirk, ordinarydiffeq, stiff, dde |
+| Kvaerno5 | 8/8 | 1.01e-09 | 0.00018 | order_5, adaptive, sdirk, esdirk, ordinarydiffeq, stiff, dde |
+| Rodas4 | 7/8 | 8.8e-13 | 0.000193 | order_4, adaptive, rosenbrock, ordinarydiffeq, stiff, dde |
+| Rodas5 | 8/8 | 1.31e-13 | 0.00117 | order_5, adaptive, rosenbrock, ordinarydiffeq, stiff, dde |
+| Rosenbrock32 | 7/8 | 6.07e-09 | 0.0076 | order_3, adaptive, rosenbrock, ordinarydiffeq, stiff, dde |
+| SDIRK2 | 8/8 | 1.77e-10 | 0.00237 | order_2, adaptive, sdirk, ordinarydiffeq, stiff, dde |
+| DP5 | 8/8 | 8.94e-13 | 0.0154 | order_5, adaptive, explicit_rk, ordinarydiffeq, nonstiff, dde |
+| Tsit5 | 7/8 | 2.56e-13 | 0.0142 | order_5, adaptive, explicit_rk, ordinarydiffeq, nonstiff, recommended, reference, dde |
+| Vern7 | 7/8 | 6.04e-13 | 0.0374 | order_7, adaptive, explicit_rk, ordinarydiffeq, nonstiff, recommended, reference, dde |
+| Vern9 | 7/8 | 2.05e-13 | 0.0635 | order_9, adaptive, explicit_rk, ordinarydiffeq, nonstiff, dde |
+| BS3 | 7/8 | 2.63e-13 | 0.0123 | order_3, adaptive, explicit_rk, ordinarydiffeq, nonstiff, dde |
+| BS5 | 5/8 | 2.65e-12 | 0.0274 | order_5, adaptive, explicit_rk, ordinarydiffeq, nonstiff, dde |
+| DP8 | 8/8 | 4.02e-13 | 0.0235 | order_8, adaptive, explicit_rk, ordinarydiffeq, nonstiff, dde |
+| Vern6 | 6/8 | 5.52e-13 | 0.0262 | order_6, adaptive, explicit_rk, ordinarydiffeq, nonstiff, dde |
+| Vern8 | 7/8 | 1.89e-12 | 0.0442 | order_8, adaptive, explicit_rk, ordinarydiffeq, nonstiff, dde |
+| OwrenZen3 | 7/8 | 4.1e-13 | 0.0157 | order_3, adaptive, explicit_rk, ordinarydiffeq, nonstiff, dde |
+| OwrenZen4 | 6/8 | 1.97e-13 | 0.0186 | order_4, adaptive, explicit_rk, ordinarydiffeq, nonstiff, dde |
+| OwrenZen5 | 6/8 | 1.42e-13 | 0.0228 | order_5, adaptive, explicit_rk, ordinarydiffeq, nonstiff, dde |
+| RK4 | 7/8 | 8.67e-13 | 0.0153 | order_4, adaptive, explicit_rk, ordinarydiffeq, nonstiff, dde |
 
 ## Failures and Timeouts
 
@@ -225,11 +225,9 @@ Base.Text(report_summary_markdown(report; error_floor = 1e-13))
 | endpoint | BS5 | 1e-10 | 0.1 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
 | endpoint | DP8 | 1e-10 | 0.1 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
 | endpoint | DP8 | 1e-17 | 1e-08 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
-| endpoint | Vern6 | 1e-10 | 0.1 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
 | dense_output | Rosenbrock32 | 1e-17 | 1e-08 | failed_or_timed_out | Non-finite result (time=NaN, L2=NaN) |
 | dense_output | BS3 | 1e-10 | 0.1 | failed_or_timed_out | Non-finite result (time=NaN, L2=NaN) |
 | dense_output | BS5 | 1e-10 | 0.1 | failed_or_timed_out | Non-finite result (time=NaN, L2=NaN) |
-| dense_output | Vern6 | 1e-10 | 0.1 | failed_or_timed_out | Non-finite result (time=NaN, L2=NaN) |
 
 ## Skipped / Unavailable Candidates
 
@@ -262,9 +260,9 @@ Build Info:
   Official https://julialang.org release
 Platform Info:
   OS: Linux (x86_64-linux-gnu)
-  CPU: 10 × Intel(R) Core(TM) i7-8700 CPU @ 3.20GHz
+  CPU: 10 × AMD Ryzen 5 9600X 6-Core Processor
   WORD_SIZE: 64
-  LLVM: libLLVM-18.1.7 (ORCJIT, skylake)
+  LLVM: libLLVM-18.1.7 (ORCJIT, znver5)
   GC: Built with stock GC
 Threads: 10 default, 1 interactive, 10 GC (on 10 virtual cores)
 Environment:
@@ -277,18 +275,19 @@ Package Information:
 ```
 Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/StiffDDE/Project.toml`
   [f42792ee] DDEProblemLibrary v0.1.12
-  [bcd4f6db] DelayDiffEq v6.5.0
-  [f3b72e0c] DiffEqDevTools v3.13.0
-  [bbf590c4] OrdinaryDiffEqCore v4.23.1
+⌃ [bcd4f6db] DelayDiffEq v6.5.0
+  [f3b72e0c] DiffEqDevTools v5.0.0
+⌃ [bbf590c4] OrdinaryDiffEqCore v4.23.1
   [d28bc4f8] OrdinaryDiffEqHighOrderRK v2.3.1
   [1344f307] OrdinaryDiffEqLowOrderRK v2.5.1
-  [43230ef6] OrdinaryDiffEqRosenbrock v2.9.3
-  [2d112036] OrdinaryDiffEqSDIRK v2.11.1
+⌃ [43230ef6] OrdinaryDiffEqRosenbrock v2.9.3
+⌃ [2d112036] OrdinaryDiffEqSDIRK v2.11.1
   [b1df2697] OrdinaryDiffEqTsit5 v2.2.1
-  [79d7bb75] OrdinaryDiffEqVerner v2.5.3
+⌃ [79d7bb75] OrdinaryDiffEqVerner v2.5.3
   [91a5bcdd] Plots v1.41.11
   [31c91b34] SciMLBenchmarks v0.2.3
-  [a6db7da4] SciMLLogging v2.1.1
+⌃ [a6db7da4] SciMLLogging v2.1.1
+Info Packages marked with ⌃ have new versions available and may be upgradable.
 ```
 
 And the full manifest:
@@ -302,7 +301,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [66dad0bd] AliasTables v1.1.3
   [4fba245c] ArrayInterface v7.31.0
   [b2a6c25c] BinaryHeaps v1.1.0
-  [70df07ce] BracketingNonlinearSolve v1.15.1
+⌃ [70df07ce] BracketingNonlinearSolve v1.15.1
   [35d6a980] ColorSchemes v3.32.0
   [3da002f7] ColorTypes v0.12.5
   [c3611d14] ColorVectorSpace v0.11.3
@@ -311,7 +310,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [bbf7d656] CommonSubexpressions v0.3.1
   [34da2185] Compat v4.18.1
   [a33af91c] CompositionsBase v0.1.2
-  [2569d6c7] ConcreteStructs v0.2.9
+⌃ [2569d6c7] ConcreteStructs v0.2.9
   [187b0558] ConstructionBase v1.6.1
   [d38c429a] Contour v0.6.3
   [a8cc5b0e] Crayons v4.2.0
@@ -320,18 +319,18 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [a93c6f00] DataFrames v1.8.3
   [864edb3b] DataStructures v0.19.7
   [e2d170a0] DataValueInterfaces v1.0.0
-  [bcd4f6db] DelayDiffEq v6.5.0
+⌃ [bcd4f6db] DelayDiffEq v6.5.0
   [8bb1440f] DelimitedFiles v1.9.1
-  [2b5f629d] DiffEqBase v7.23.3
-  [f3b72e0c] DiffEqDevTools v3.13.0
+⌃ [2b5f629d] DiffEqBase v7.23.3
+  [f3b72e0c] DiffEqDevTools v5.0.0
   [77a26b50] DiffEqNoiseProcess v5.36.7
   [163ba53b] DiffResults v1.1.0
   [b552c78f] DiffRules v1.18.1
   [a0c0ee7d] DifferentiationInterface v0.7.22
-  [31c24e10] Distributions v0.25.136
+⌃ [31c24e10] Distributions v0.25.136
 ⌅ [ffbed154] DocStringExtensions v0.9.5
   [4e289a0a] EnumX v1.0.7
-  [f151be2c] EnzymeCore v0.8.30
+⌃ [f151be2c] EnzymeCore v0.8.30
   [e2ba6199] ExprTools v0.1.11
   [21656369] ExpressionExplorer v1.1.6
   [c87230d0] FFMPEG v0.4.6
@@ -359,12 +358,12 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [1019f520] JLFzf v0.1.11
   [692b3bcd] JLLWrappers v1.8.0
 ⌅ [682c06a0] JSON v0.21.4
-  [ba0b0d4f] Krylov v0.10.13
+⌃ [ba0b0d4f] Krylov v0.10.13
 ⌃ [2faa5264] LHLFactorization v2.5.1
   [b964fa9f] LaTeXStrings v1.4.1
 ⌅ [23fbe1c1] Latexify v0.16.18
   [21706172] LazyJLLWrappers v1.2.7
-  [87fe0de2] LineSearch v0.1.22
+⌃ [87fe0de2] LineSearch v0.1.22
 ⌃ [7ed4a6bd] LinearSolve v5.23.0
   [2ab3a3ac] LogExpFunctions v1.0.6
   [e6f89c97] LoggingExtras v1.3.0
@@ -375,29 +374,29 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [46d2c3a1] MuladdMacro v0.2.8
   [ffc61752] Mustache v1.1.0
   [77ba4419] NaNMath v1.2.0
-  [8913a72c] NonlinearSolve v4.34.0
-  [be0214bd] NonlinearSolveBase v2.58.2
-  [5959db7a] NonlinearSolveFirstOrder v2.11.2
+⌃ [8913a72c] NonlinearSolve v4.34.0
+⌃ [be0214bd] NonlinearSolveBase v2.58.2
+⌃ [5959db7a] NonlinearSolveFirstOrder v2.11.2
   [9a2c21bd] NonlinearSolveQuasiNewton v1.17.2
   [26075421] NonlinearSolveSpectralMethods v1.9.1
   [bac558e1] OrderedCollections v2.0.3
 ⌃ [6ad6398a] OrdinaryDiffEqBDF v2.6.2
-  [bbf590c4] OrdinaryDiffEqCore v4.23.1
-  [50262376] OrdinaryDiffEqDefault v2.6.3
-  [4302a76b] OrdinaryDiffEqDifferentiation v3.16.2
+⌃ [bbf590c4] OrdinaryDiffEqCore v4.23.1
+⌃ [50262376] OrdinaryDiffEqDefault v2.6.3
+⌃ [4302a76b] OrdinaryDiffEqDifferentiation v3.16.2
   [d3585ca7] OrdinaryDiffEqFunctionMap v2.3.2
   [d28bc4f8] OrdinaryDiffEqHighOrderRK v2.3.1
   [1344f307] OrdinaryDiffEqLowOrderRK v2.5.1
-  [127b3ac7] OrdinaryDiffEqNonlinearSolve v2.13.0
-  [43230ef6] OrdinaryDiffEqRosenbrock v2.9.3
+⌃ [127b3ac7] OrdinaryDiffEqNonlinearSolve v2.13.0
+⌃ [43230ef6] OrdinaryDiffEqRosenbrock v2.9.3
   [b4bd8bb3] OrdinaryDiffEqRosenbrockTableaus v2.4.2
-  [2d112036] OrdinaryDiffEqSDIRK v2.11.1
+⌃ [2d112036] OrdinaryDiffEqSDIRK v2.11.1
   [b1df2697] OrdinaryDiffEqTsit5 v2.2.1
-  [79d7bb75] OrdinaryDiffEqVerner v2.5.3
+⌃ [79d7bb75] OrdinaryDiffEqVerner v2.5.3
   [90014a1f] PDMats v0.11.41
 ⌅ [69de0a69] Parsers v2.8.11
   [ccf2f8ad] PlotThemes v3.3.0
-  [995b91a9] PlotUtils v1.5.1
+⌃ [995b91a9] PlotUtils v1.5.1
   [91a5bcdd] Plots v1.41.11
   [e409e4f3] PoissonRandom v0.4.16
   [2dfb63ee] PooledArrays v1.4.3
@@ -411,35 +410,36 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [a3311ec8] ReactantCore v0.1.28
   [3cdcf5f2] RecipesBase v1.4.0
   [01d81517] RecipesPipeline v0.6.12
-  [731186ca] RecursiveArrayTools v4.7.0
+⌃ [731186ca] RecursiveArrayTools v4.7.0
   [189a3867] Reexport v1.2.2
   [05181044] RelocatableFolders v1.0.1
   [ae029012] Requires v1.3.1
   [ae5879a3] ResettableStacks v1.4.1
   [9fe22ead] RespecializeParams v1.3.1
   [79098fc4] Rmath v0.9.0
-  [47965b36] RootedTrees v2.27.1
+⌃ [47965b36] RootedTrees v2.27.1
   [f2b01f46] Roots v3.0.18
   [7e49a35a] RuntimeGeneratedFunctions v0.5.28
-  [0bca4576] SciMLBase v3.63.1
+⌃ [0bca4576] SciMLBase v3.63.1
+  [b3e5b1b7] SciMLBenchmarkTools v1.2.0
   [31c91b34] SciMLBenchmarks v0.2.3
   [19f34311] SciMLJacobianOperators v0.1.21
-  [a6db7da4] SciMLLogging v2.1.1
-  [c0aeaf25] SciMLOperators v1.30.7
+⌃ [a6db7da4] SciMLLogging v2.1.1
+⌃ [c0aeaf25] SciMLOperators v1.30.7
   [431bcebd] SciMLPublic v1.3.1
   [53ae85a6] SciMLStructures v1.10.7
   [6c6a2e73] Scratch v1.3.0
   [91c51154] SentinelArrays v1.4.11
   [efcf1570] Setfield v1.2.0
   [992d4aef] Showoff v1.1.1
-  [727e6d20] SimpleNonlinearSolve v2.15.1
+⌃ [727e6d20] SimpleNonlinearSolve v2.15.1
   [ed01d8cd] Sobol v1.5.0
   [a2af1166] SortingAlgorithms v1.2.3
   [a57abbd0] SparseColumnPivotedQR v2.2.1
   [0a514795] SparseMatrixColorings v0.4.30
   [276daf66] SpecialFunctions v2.9.2
 ⌅ [d9f839d0] SpecializedDeepcopy v0.2.3
-  [90137ffa] StaticArrays v1.9.26
+⌃ [90137ffa] StaticArrays v1.9.26
   [1e83bf80] StaticArraysCore v1.4.5
   [10745b16] Statistics v1.11.5
   [82ae8749] StatsAPI v1.8.0
@@ -448,7 +448,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [69024149] StringEncodings v0.3.7
   [892a3eda] StringManipulation v0.6.1
   [09ab397b] StructArrays v0.7.5
-  [2efcf032] SymbolicIndexingInterface v0.3.58
+⌃ [2efcf032] SymbolicIndexingInterface v0.3.58
   [3783bdb8] TableTraits v1.0.1
   [bd369af6] Tables v1.14.0
   [62fd8b95] TensorCore v0.1.1
