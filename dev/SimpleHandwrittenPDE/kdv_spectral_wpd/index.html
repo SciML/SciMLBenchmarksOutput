@@ -45,7 +45,7 @@ test_sol = TestSolution(sol) # Reference solution for error estimation
 
 tslices = LinRange(prob.tspan..., 50)
 ys = mapreduce(sol, hcat, tslices)
-plt = heatmap(xs, tslices, ys&#39;, xlabel = &quot;x&quot;, ylabel = &quot;t&quot;)</code></pre><pre><code class="nohighlight hljs">7.899625 seconds (18.38 M allocations: 4.435 GiB, 9.25% gc time, 66.77% c
+plt = heatmap(xs, tslices, ys&#39;, xlabel = &quot;x&quot;, ylabel = &quot;t&quot;)</code></pre><pre><code class="nohighlight hljs">5.620791 seconds (18.35 M allocations: 4.419 GiB, 7.08% gc time, 65.59% c
 ompilation time)</code></pre><p><img src="../figures/kdv_spectral_wpd_3_1.png" alt/></p><h2 id="Work-Precision-Diagrams"><a class="docs-heading-anchor" href="#Work-Precision-Diagrams">Work-Precision Diagrams</a><a id="Work-Precision-Diagrams-1"></a><a class="docs-heading-anchor-permalink" href="#Work-Precision-Diagrams" title="Permalink"></a></h2><h3 id="High-Tolerances"><a class="docs-heading-anchor" href="#High-Tolerances">High Tolerances</a><a id="High-Tolerances-1"></a><a class="docs-heading-anchor-permalink" href="#High-Tolerances" title="Permalink"></a></h3><h4 id="Implicit-Explicit-Methods"><a class="docs-heading-anchor" href="#Implicit-Explicit-Methods">Implicit-Explicit Methods</a><a id="Implicit-Explicit-Methods-1"></a><a class="docs-heading-anchor-permalink" href="#Implicit-Explicit-Methods" title="Permalink"></a></h4><pre><code class="language-julia hljs">abstols = 0.1 .^ (5:8) # all fixed dt methods so these don&#39;t matter much
 reltols = 0.1 .^ (1:4)
 multipliers = 0.5 .^ (0:3)
@@ -69,7 +69,7 @@ plot(wp, label=labels, markershape=:auto, title=&quot;Work-Precision Diagram, Hi
 CNAB2
 CNLF2
 SBDF2
-331.485607 seconds (84.67 M allocations: 15.449 GiB, 0.78% gc time, 4.57% c
+219.256057 seconds (89.05 M allocations: 17.493 GiB, 0.69% gc time, 5.06% c
 ompilation time)</code></pre><p><img src="../figures/kdv_spectral_wpd_4_1.png" alt/></p><h4 id="Exponential-Integrators"><a class="docs-heading-anchor" href="#Exponential-Integrators">Exponential Integrators</a><a id="Exponential-Integrators-1"></a><a class="docs-heading-anchor-permalink" href="#Exponential-Integrators" title="Permalink"></a></h4><pre><code class="language-julia hljs">abstols = 0.1 .^ (5:8) # all fixed dt methods so these don&#39;t matter much
 reltols = 0.1 .^ (1:4)
 multipliers = 0.5 .^ (0:3)
@@ -99,7 +99,7 @@ NorsettEuler (m=20)
 ETDRK2 (caching)
 ETDRK2 (m=5)
 ETDRK2 (m=20)
-154.224977 seconds (139.95 M allocations: 55.751 GiB, 5.16% gc time, 6.76% 
+108.432423 seconds (147.53 M allocations: 59.753 GiB, 3.45% gc time, 6.89% 
 compilation time)</code></pre><p><img src="../figures/kdv_spectral_wpd_5_1.png" alt/></p><h4 id="Comparisons-Between-Families"><a class="docs-heading-anchor" href="#Comparisons-Between-Families">Comparisons Between Families</a><a id="Comparisons-Between-Families-1"></a><a class="docs-heading-anchor-permalink" href="#Comparisons-Between-Families" title="Permalink"></a></h4><pre><code class="language-julia hljs">abstols = 0.1 .^ (5:8) # all fixed dt methods so these don&#39;t matter much
 reltols = 0.1 .^ (1:4)
 multipliers = 0.5 .^ (0:3)
@@ -120,7 +120,7 @@ labels = hcat(
 plot(wp, label=labels, markershape=:auto, title=&quot;Between Families, High Tolerances&quot;)</code></pre><pre><code class="nohighlight hljs">CNAB2 (dense linsolve)
 CNAB2 (Krylov linsolve)
 ETDRK2 (caching)
-119.136251 seconds (70.99 M allocations: 31.997 GiB, 3.53% gc time, 2.15% c
+ 81.359134 seconds (71.93 M allocations: 32.480 GiB, 2.46% gc time, 2.28% c
 ompilation time)</code></pre><p><img src="../figures/kdv_spectral_wpd_6_1.png" alt/></p><h3 id="Low-Tolerances"><a class="docs-heading-anchor" href="#Low-Tolerances">Low Tolerances</a><a id="Low-Tolerances-1"></a><a class="docs-heading-anchor-permalink" href="#Low-Tolerances" title="Permalink"></a></h3><h4 id="Implicit-Explicit-Methods-2"><a class="docs-heading-anchor" href="#Implicit-Explicit-Methods-2">Implicit-Explicit Methods</a><a class="docs-heading-anchor-permalink" href="#Implicit-Explicit-Methods-2" title="Permalink"></a></h4><pre><code class="language-julia hljs">abstols = 0.1 .^ (8:10)
 reltols = 0.1 .^ (5:7)
 setups = [
@@ -156,7 +156,7 @@ KenCarp4 (Krylov)
 ARKODE3 (Krylov)
 ARKODE4 (Krylov)
 ARKODE5 (Krylov)
-108.208735 seconds (279.19 M allocations: 23.412 GiB, 4.06% gc time, 45.92%
+ 79.382918 seconds (279.39 M allocations: 23.413 GiB, 3.21% gc time, 44.53%
  compilation time: &lt;1% of which was recompilation)</code></pre><p><img src="../figures/kdv_spectral_wpd_7_1.png" alt/></p><h4 id="Exponential-Integrators-2"><a class="docs-heading-anchor" href="#Exponential-Integrators-2">Exponential Integrators</a><a class="docs-heading-anchor-permalink" href="#Exponential-Integrators-2" title="Permalink"></a></h4><pre><code class="language-julia hljs">abstols = 0.1 .^ (7:11) # all fixed dt methods so these don&#39;t matter much
 reltols = 0.1 .^ (4:8)
 multipliers = 0.5 .^ (0:4)
@@ -177,8 +177,8 @@ labels = hcat(
 plot(wp, label=labels, markershape=:auto, title=&quot;ExpRK Methods, Low Tolerances&quot;)</code></pre><pre><code class="nohighlight hljs">ETDRK3 (caching)
 ETDRK4 (caching)
 HochOst4 (caching)
- 26.157034 seconds (58.94 M allocations: 18.575 GiB, 10.41% gc time, 31.59%
- compilation time)</code></pre><p><img src="../figures/kdv_spectral_wpd_8_1.png" alt/></p><h4 id="Comparisons-Between-Families-2"><a class="docs-heading-anchor" href="#Comparisons-Between-Families-2">Comparisons Between Families</a><a class="docs-heading-anchor-permalink" href="#Comparisons-Between-Families-2" title="Permalink"></a></h4><pre><code class="language-julia hljs">abstols = 0.1 .^ (7:11)
+ 17.943267 seconds (59.01 M allocations: 18.579 GiB, 7.66% gc time, 34.93% 
+compilation time)</code></pre><p><img src="../figures/kdv_spectral_wpd_8_1.png" alt/></p><h4 id="Comparisons-Between-Families-2"><a class="docs-heading-anchor" href="#Comparisons-Between-Families-2">Comparisons Between Families</a><a class="docs-heading-anchor-permalink" href="#Comparisons-Between-Families-2" title="Permalink"></a></h4><pre><code class="language-julia hljs">abstols = 0.1 .^ (7:11)
 reltols = 0.1 .^ (4:8)
 multipliers = 0.5 .^ (0:4)
 setups = [
@@ -198,25 +198,25 @@ labels = hcat(
 plot(wp, label=labels, markershape=:auto, title=&quot;Between Families, Low Tolerances&quot;)</code></pre><pre><code class="nohighlight hljs">ARKODE (Krylov linsolve)
 ETDRK3 (caching)
 ETDRK4 (caching)
- 35.021613 seconds (108.71 M allocations: 20.814 GiB, 8.37% gc time)</code></pre><p><img src="../figures/kdv_spectral_wpd_9_1.png" alt/></p><h2 id="Appendix"><a class="docs-heading-anchor" href="#Appendix">Appendix</a><a id="Appendix-1"></a><a class="docs-heading-anchor-permalink" href="#Appendix" title="Permalink"></a></h2><p>These benchmarks are a part of the SciMLBenchmarks.jl repository, found at: <a href="https://github.com/SciML/SciMLBenchmarks.jl">https://github.com/SciML/SciMLBenchmarks.jl</a>. For more information on high-performance scientific machine learning, check out the SciML Open Source Software Organization <a href="https://sciml.ai">https://sciml.ai</a>.</p><p>To locally run this benchmark, do the following commands:</p><pre><code class="nohighlight hljs">using SciMLBenchmarks
+ 24.434233 seconds (108.54 M allocations: 20.803 GiB, 5.69% gc time)</code></pre><p><img src="../figures/kdv_spectral_wpd_9_1.png" alt/></p><h2 id="Appendix"><a class="docs-heading-anchor" href="#Appendix">Appendix</a><a id="Appendix-1"></a><a class="docs-heading-anchor-permalink" href="#Appendix" title="Permalink"></a></h2><p>These benchmarks are a part of the SciMLBenchmarks.jl repository, found at: <a href="https://github.com/SciML/SciMLBenchmarks.jl">https://github.com/SciML/SciMLBenchmarks.jl</a>. For more information on high-performance scientific machine learning, check out the SciML Open Source Software Organization <a href="https://sciml.ai">https://sciml.ai</a>.</p><p>To locally run this benchmark, do the following commands:</p><pre><code class="nohighlight hljs">using SciMLBenchmarks
 SciMLBenchmarks.weave_file(&quot;benchmarks/SimpleHandwrittenPDE&quot;,&quot;kdv_spectral_wpd.jmd&quot;)</code></pre><p>Computer Information:</p><pre><code class="nohighlight hljs">Julia Version 1.12.7
 Commit 6d172b025e4 (2026-08-15 08:05 UTC)
 Build Info:
   Official https://julialang.org release
 Platform Info:
   OS: Linux (x86_64-linux-gnu)
-  CPU: 28 × AMD Ryzen 9 5950X 16-Core Processor
+  CPU: 10 × AMD Ryzen 5 9600X 6-Core Processor
   WORD_SIZE: 64
-  LLVM: libLLVM-18.1.7 (ORCJIT, znver3)
+  LLVM: libLLVM-18.1.7 (ORCJIT, znver5)
   GC: Built with stock GC
-Threads: 28 default, 1 interactive, 28 GC (on 28 virtual cores)
+Threads: 10 default, 1 interactive, 10 GC (on 10 virtual cores)
 Environment:
   JULIA_NUM_THREADS = auto
 </code></pre><p>Package Information:</p><pre><code class="nohighlight hljs">Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/SimpleHandwrittenPDE/Project.toml`
 ⌃ [47edcb42] ADTypes v1.25.0
   [2169fc97] AlgebraicMultigrid v2.0.2
   [b30e2e7b] ClassicalOrthogonalPolynomials v0.15.32
-⌃ [f3b72e0c] DiffEqDevTools v3.7.0
+  [f3b72e0c] DiffEqDevTools v5.0.0
   [40713840] IncompleteLU v0.2.1
   [7f56f5a3] LSODA v1.2.0
 ⌃ [7ed4a6bd] LinearSolve v5.21.0
@@ -286,12 +286,12 @@ Info Packages marked with ⌃ and ⌅ have new versions available. Those with �
   [e2d170a0] DataValueInterfaces v1.0.0
   [8bb1440f] DelimitedFiles v1.9.1
 ⌃ [2b5f629d] DiffEqBase v7.23.2
-⌃ [f3b72e0c] DiffEqDevTools v3.7.0
+  [f3b72e0c] DiffEqDevTools v5.0.0
 ⌃ [77a26b50] DiffEqNoiseProcess v5.36.6
   [163ba53b] DiffResults v1.1.0
   [b552c78f] DiffRules v1.18.1
   [a0c0ee7d] DifferentiationInterface v0.7.22
-  [31c24e10] Distributions v0.25.136
+⌃ [31c24e10] Distributions v0.25.136
 ⌅ [ffbed154] DocStringExtensions v0.9.5
   [5b8099bc] DomainSets v0.8.3
   [4e289a0a] EnumX v1.0.7
@@ -390,7 +390,7 @@ Info Packages marked with ⌃ and ⌅ have new versions available. Those with �
 ⌅ [d96e819e] Parameters v0.12.3
 ⌅ [69de0a69] Parsers v2.8.11
   [ccf2f8ad] PlotThemes v3.3.0
-  [995b91a9] PlotUtils v1.5.1
+⌃ [995b91a9] PlotUtils v1.5.1
   [91a5bcdd] Plots v1.41.11
 ⌃ [e409e4f3] PoissonRandom v0.4.15
   [f517fe37] Polyester v0.7.19
@@ -425,6 +425,7 @@ Info Packages marked with ⌃ and ⌅ have new versions available. Those with �
   [94e857df] SIMDTypes v0.1.0
   [476501e8] SLEEFPirates v0.6.46
 ⌃ [0bca4576] SciMLBase v3.61.1
+  [b3e5b1b7] SciMLBenchmarkTools v1.2.0
 ⌃ [31c91b34] SciMLBenchmarks v0.2.2
 ⌃ [19f34311] SciMLJacobianOperators v0.1.20
 ⌃ [a6db7da4] SciMLLogging v2.1.0
@@ -597,7 +598,7 @@ Info Packages marked with ⌃ and ⌅ have new versions available. Those with �
   [8dfed614] Test v1.11.0
   [cf7118a7] UUIDs v1.11.0
   [4ec0a83e] Unicode v1.11.0
-  [e66e0078] CompilerSupportLibraries_jll v1.3.1+2
+  [e66e0078] CompilerSupportLibraries_jll v1.3.0+1
   [781609d7] GMP_jll v6.3.0+2
   [deac9b47] LibCURL_jll v8.15.0+0
   [e37daf67] LibGit2_jll v1.9.0+0
@@ -606,11 +607,11 @@ Info Packages marked with ⌃ and ⌅ have new versions available. Those with �
   [14a3606d] MozillaCACerts_jll v2025.11.4
   [4536629a] OpenBLAS_jll v0.3.29+0
   [05823500] OpenLibm_jll v0.8.7+0
-  [458c3c95] OpenSSL_jll v3.5.6+0
+  [458c3c95] OpenSSL_jll v3.5.4+0
   [efcefdf7] PCRE2_jll v10.44.0+1
   [bea87d4a] SuiteSparse_jll v7.8.3+2
   [83775a58] Zlib_jll v1.3.1+2
   [8e850b90] libblastrampoline_jll v5.15.0+0
   [8e850ede] nghttp2_jll v1.64.0+1
   [3f19e933] p7zip_jll v17.7.0+0
-Info Packages marked with ⌃ and ⌅ have new versions available. Those with ⌃ may be upgradable, but those with ⌅ are restricted by compatibility constraints from upgrading. To see why use `status --outdated -m`</code></pre></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../kdv_fdm_wpd/">« Korteweg-de Vries Equation Finite-Difference Method Work-Precision Diagrams</a><a class="docs-footer-nextpage" href="../ks_fdm_wpd/">Kuramoto-Sivashinsky Finite-Difference Method Work-Precision Diagrams »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Sunday 27 December 2026 17:32">Sunday 27 December 2026</span>. Using Julia version 1.13.5.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
+Info Packages marked with ⌃ and ⌅ have new versions available. Those with ⌃ may be upgradable, but those with ⌅ are restricted by compatibility constraints from upgrading. To see why use `status --outdated -m`</code></pre></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../kdv_fdm_wpd/">« Korteweg-de Vries Equation Finite-Difference Method Work-Precision Diagrams</a><a class="docs-footer-nextpage" href="../ks_fdm_wpd/">Kuramoto-Sivashinsky Finite-Difference Method Work-Precision Diagrams »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Sunday 27 December 2026 17:49">Sunday 27 December 2026</span>. Using Julia version 1.13.5.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
