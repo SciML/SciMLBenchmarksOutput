@@ -231,8 +231,8 @@ report = autobenchmark(
 ```
 EXIT OF RODAS AT X=        0.4818E+05
   MORE THAN NMAX =               100000 STEPS ARE NEEDED
-BenchmarkReport("HeatingSystem", lanes=[:endpoint], failures=15, skipped=0,
- fingerprint=c467b1fa23da...)
+BenchmarkReport("HeatingSystem", lanes=[:endpoint], failures=14, skipped=0,
+ fingerprint=7b39e8da7035...)
   :endpoint -> 16 series (default :final)
 ```
 
@@ -256,7 +256,6 @@ end
 ![](figures/HeatingSystem_wpd_7_6.png)
 ![](figures/HeatingSystem_wpd_7_7.png)
 ![](figures/HeatingSystem_wpd_7_8.png)
-![](figures/HeatingSystem_wpd_7_9.png)
 
 
 
@@ -272,22 +271,22 @@ Base.Text(report_summary_markdown(report; error_floor = 1e-12))
 
 | Algorithm | Usable points | Best error | Min time (s) | Tags |
 |:--|:--|--:|--:|:--|
-| FBDF | 6/8 | 2.64e-06 | 0.473 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, recommended, reference |
-| RadauIIA5 | 8/8 | 1.22e-08 | 1.73 | order_5, adaptive, implicit, ordinarydiffeq, firk, stiff, recommended |
-| Rodas5P | 7/8 | 1.52e-08 | 0.537 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, recommended, reference |
-| Rosenbrock23 | 5/8 | 1.62e-05 | 0.426 | order_2, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, reference |
-| TRBDF2 | 8/8 | 4.55e-06 | 0.634 | order_2, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, reference |
-| CVODE_BDF | 6/8 | 9.88e-08 | 0.556 | order_5, adaptive, bdf, multistep, sundials, stiff, reference, external |
-| KenCarp4 | 8/8 | 2.25e-07 | 0.566 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff |
-| QNDF | 7/8 | 1.33e-07 | 0.488 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff |
-| Rodas4P | 7/8 | 1.15e-08 | 0.433 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff |
-| ImplicitEulerExtrapolation | 7/8 | 1.62e-07 | 1.1 | adaptive, implicit, ordinarydiffeq, extrapolation, stiff |
-| KenCarp47 | 8/8 | 1.36e-06 | 0.603 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff |
-| Kvaerno5 | 8/8 | 3.19e-07 | 0.645 | order_5, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff |
-| NordsieckBDF | 7/8 | 8.24e-07 | 0.396 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, reference |
-| radau | 8/8 | 1.39e-08 | 0.955 | order_13, adaptive, firk, odeinterface, stiff, external |
-| rodas | 7/8 | 7.49e-08 | 0.305 | order_4, adaptive, rosenbrock, odeinterface, stiff, external |
-| lsoda | 6/8 | 1.79e-07 | 0.703 | order_12, adaptive, multistep, lsoda, nonstiff, stiff, external, accepted_steps_unavailable |
+| FBDF | 6/8 | 4.96e-06 | 0.404 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, recommended, reference |
+| RadauIIA5 | 8/8 | 1.28e-08 | 1.85 | order_5, adaptive, implicit, ordinarydiffeq, firk, stiff, recommended |
+| Rodas5P | 8/8 | 1.6e-08 | 0.393 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, recommended, reference |
+| Rosenbrock23 | 5/8 | 1.62e-05 | 0.361 | order_2, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, reference |
+| TRBDF2 | 8/8 | 4.55e-06 | 0.478 | order_2, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, reference |
+| CVODE_BDF | 6/8 | 9.88e-08 | 0.466 | order_5, adaptive, bdf, multistep, sundials, stiff, reference, external |
+| KenCarp4 | 8/8 | 2.03e-07 | 0.471 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff |
+| QNDF | 7/8 | 8.11e-08 | 0.411 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff |
+| Rodas4P | 7/8 | 1.15e-08 | 0.333 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff |
+| ImplicitEulerExtrapolation | 7/8 | 1.62e-07 | 0.836 | adaptive, implicit, ordinarydiffeq, extrapolation, stiff |
+| KenCarp47 | 8/8 | 1.34e-06 | 0.503 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff |
+| Kvaerno5 | 8/8 | 2.92e-07 | 0.534 | order_5, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff |
+| NordsieckBDF | 7/8 | 8.3e-07 | 0.309 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, reference |
+| radau | 8/8 | 1.38e-08 | 0.805 | order_13, adaptive, firk, odeinterface, stiff, external |
+| rodas | 7/8 | 7.49e-08 | 0.253 | order_4, adaptive, rosenbrock, odeinterface, stiff, external |
+| lsoda | 6/8 | 1.79e-07 | 0.641 | order_12, adaptive, multistep, lsoda, nonstiff, stiff, external, accepted_steps_unavailable |
 
 ## Failures and Timeouts
 
@@ -295,7 +294,6 @@ Base.Text(report_summary_markdown(report; error_floor = 1e-12))
 |:--|:--|--:|--:|:--|:--|
 | endpoint | FBDF | 1e-10 | 1e-07 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
 | endpoint | FBDF | 1e-11 | 1e-08 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
-| endpoint | Rodas5P | 0.0001 | 0.1 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
 | endpoint | Rosenbrock23 | 1e-09 | 1e-06 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
 | endpoint | Rosenbrock23 | 1e-10 | 1e-07 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
 | endpoint | Rosenbrock23 | 1e-11 | 1e-08 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
@@ -336,9 +334,9 @@ Build Info:
   Official https://julialang.org release
 Platform Info:
   OS: Linux (x86_64-linux-gnu)
-  CPU: 10 × 12th Gen Intel(R) Core(TM) i5-12600
+  CPU: 10 × AMD Ryzen 5 9600X 6-Core Processor
   WORD_SIZE: 64
-  LLVM: libLLVM-18.1.7 (ORCJIT, alderlake)
+  LLVM: libLLVM-18.1.7 (ORCJIT, znver5)
   GC: Built with stock GC
 Threads: 10 default, 1 interactive, 10 GC (on 10 virtual cores)
 Environment:
@@ -352,7 +350,7 @@ Package Information:
 Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/StiffODE/Project.toml`
   [2169fc97] AlgebraicMultigrid v2.0.2
   [6e4b80f9] BenchmarkTools v1.8.0
-  [f3b72e0c] DiffEqDevTools v3.14.0
+  [f3b72e0c] DiffEqDevTools v5.0.0
 ⌅ [5b8099bc] DomainSets v0.7.18
 ⌅ [5a33fad7] GeometricIntegratorsDiffEq v1.3.3
   [40713840] IncompleteLU v0.2.1
@@ -447,7 +445,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [8bb1440f] DelimitedFiles v1.9.1
 ⌃ [2b5f629d] DiffEqBase v7.23.2
 ⌃ [459566f4] DiffEqCallbacks v4.20.0
-  [f3b72e0c] DiffEqDevTools v3.14.0
+  [f3b72e0c] DiffEqDevTools v5.0.0
 ⌃ [77a26b50] DiffEqNoiseProcess v5.36.6
   [163ba53b] DiffResults v1.1.0
   [b552c78f] DiffRules v1.18.1
@@ -631,6 +629,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [476501e8] SLEEFPirates v0.6.46
   [1bc83da4] SafeTestsets v0.1.0
 ⌃ [0bca4576] SciMLBase v3.62.0
+  [b3e5b1b7] SciMLBenchmarkTools v1.2.0
   [31c91b34] SciMLBenchmarks v0.2.3
 ⌃ [19f34311] SciMLJacobianOperators v0.1.20
 ⌃ [a6db7da4] SciMLLogging v2.1.1
