@@ -36,16 +36,16 @@ Parsing and adding reactions...done
 cations
                         ────────────────────────────────    ───────────────
 ───────────────────
-   Tot / % measured:             19.1s / 89.3%                       2.35Gi
-B / 91.9%
+   Tot / % measured:             17.6s / 88.5%                       2.34Gi
+B / 91.8%
  ─────────────────────  ────────────────────────────────    ───────────────
 ───────────────────
  Section        ncalls    time    %tot     avg                alloc    %tot
       avg
 ───────────────────────────────────────────────────────────────────────────
 ────────────────────
- Parse Network       1   17.0s  100.0%   17.0s  ████████    2.16GiB  100.0%
-  2.16GiB  ████████
+ Parse Network       1   15.6s  100.0%   15.6s  ████████    2.15GiB  100.0%
+  2.15GiB  ████████
 ───────────────────────────────────────────────────────────────────────────
 ────────────────────
 ───────────────────────────────────────────────────────────────────────────
@@ -54,7 +54,7 @@ B / 91.9%
 cations
                         ────────────────────────────────    ───────────────
 ───────────────────
-   Tot / % measured:             36.0s / 80.0%                       5.16Gi
+   Tot / % measured:             33.0s / 79.7%                       5.15Gi
 B / 67.1%
  ─────────────────────  ────────────────────────────────    ───────────────
 ───────────────────
@@ -62,9 +62,9 @@ B / 67.1%
       avg
 ───────────────────────────────────────────────────────────────────────────
 ────────────────────
- Parse Network       1   17.0s   59.2%   17.0s  ████▊       2.16GiB   62.3%
-  2.16GiB  █████
- Create ODESys       1   11.8s   40.8%   11.8s  ███▎        1.31GiB   37.7%
+ Parse Network       1   15.6s   59.2%   15.6s  ████▊       2.15GiB   62.2%
+  2.15GiB  █████
+ Create ODESys       1   10.7s   40.8%   10.7s  ███▎        1.31GiB   37.8%
   1.31GiB  ███
 ───────────────────────────────────────────────────────────────────────────
 ────────────────────
@@ -74,20 +74,20 @@ B / 67.1%
 ocations
                          ────────────────────────────────    ──────────────
 ────────────────────
-   Tot / % measured:              80.3s / 91.0%                       11.4G
-iB / 85.1%
+   Tot / % measured:              74.5s / 91.0%                       11.5G
+iB / 85.3%
  ──────────────────────  ────────────────────────────────    ──────────────
 ────────────────────
  Section         ncalls    time    %tot     avg                alloc    %to
 t      avg
 ───────────────────────────────────────────────────────────────────────────
 ─────────────────────
- ODEProb No Jac       1   44.3s   60.6%   44.3s  ████▉       6.21GiB   64.2
-%  6.21GiB  █████▏
- Parse Network        1   17.0s   23.3%   17.0s  █▉          2.16GiB   22.3
-%  2.16GiB  █▊
- Create ODESys        1   11.8s   16.1%   11.8s  █▎          1.31GiB   13.5
-%  1.31GiB  █▏
+ ODEProb No Jac       1   41.5s   61.2%   41.5s  ████▉       6.40GiB   64.9
+%  6.40GiB  █████▎
+ Parse Network        1   15.6s   22.9%   15.6s  █▉          2.15GiB   21.8
+%  2.15GiB  █▊
+ Create ODESys        1   10.7s   15.8%   10.7s  █▎          1.31GiB   13.3
+%  1.31GiB  █
 ───────────────────────────────────────────────────────────────────────────
 ─────────────────────</code></pre><p>Each diagram is followed by a summary computed from its runs. It lists the tolerances at which a method produced no finite error and time (the solve failed, timed out or diverged), the smallest error each method reached, and each method&#39;s unbeaten runs with their errors and times. A run is beaten when another run on the same diagram is at least as accurate, comparing errors as printed to 3 significant digits, and more than 1.2× faster; the factor keeps timing noise from deciding a comparison, so two methods within it of each other both keep their runs. In the smallest-error list, ≈ marks an error within 1.2× of the one listed before it and &lt; one further away.</p><pre><code class="language-julia hljs">function wp_verdict(wp; estimate = wp.error_estimate, margin = 1.2)
     fmt(x) = string(round(x; sigdigits = 3))
@@ -153,22 +153,22 @@ show(to)</code></pre><pre><code class="nohighlight hljs">───────�
 Allocations
                             ────────────────────────────────    ───────────
 ───────────────────────
-     Tot / % measured:               89.3s / 91.6%                       12
-.9GiB / 86.7%
+     Tot / % measured:               81.0s / 91.4%                       12
+.9GiB / 86.6%
  ─────────────────────────  ────────────────────────────────    ───────────
 ───────────────────────
  Section            ncalls    time    %tot     avg                alloc    
 %tot      avg
 ───────────────────────────────────────────────────────────────────────────
 ────────────────────────
- ODEProb No Jac          1   44.3s   54.1%   44.3s  ████▍       6.21GiB   5
-5.5%  6.21GiB  ████▌
- Parse Network           1   17.0s   20.8%   17.0s  █▋          2.16GiB   1
-9.3%  2.16GiB  █▌
- Create ODESys           1   11.8s   14.4%   11.8s  █▏          1.31GiB   1
+ ODEProb No Jac          1   41.5s   56.1%   41.5s  ████▌       6.40GiB   5
+7.2%  6.40GiB  ████▋
+ Parse Network           1   15.6s   21.0%   15.6s  █▋          2.15GiB   1
+9.2%  2.15GiB  █▌
+ Create ODESys           1   10.7s   14.5%   10.7s  █▏          1.31GiB   1
 1.7%  1.31GiB  ▉
- ODEProb SparseJac       1   8.75s   10.7%   8.75s  ▉           1.52GiB   1
-3.6%  1.52GiB  █▏
+ ODEProb SparseJac       1   6.22s    8.4%   6.22s  ▋           1.32GiB   1
+1.9%  1.32GiB  █
 ───────────────────────────────────────────────────────────────────────────
 ────────────────────────</code></pre><pre><code class="language-julia hljs">@show numspecies(rn) # Number of ODEs
 @show numreactions(rn) # Approx. number of terms in the ODE
@@ -199,7 +199,7 @@ sparsejacprob.f(du, u, p, 0.0)</code></pre><pre><code class="nohighlight hljs">3
        0.0
        0.0
        0.0
-       0.0</code></pre><p>We also time the ODE rhs function with BenchmarkTools as it is more accurate given how fast evaluating <code>f</code> is:</p><pre><code class="language-julia hljs">@btime oprob.f($du, $u, $p, 0.0)</code></pre><pre><code class="nohighlight hljs">3.116 μs (2 allocations: 368 bytes)
+       0.0</code></pre><p>We also time the ODE rhs function with BenchmarkTools as it is more accurate given how fast evaluating <code>f</code> is:</p><pre><code class="language-julia hljs">@btime oprob.f($du, $u, $p, 0.0)</code></pre><pre><code class="nohighlight hljs">2.509 μs (2 allocations: 368 bytes)
 356-element Vector{Float64}:
  -360072.0
        1.2719999999999914
@@ -222,8 +222,8 @@ sparsejacprob.f(du, u, p, 0.0)</code></pre><pre><code class="nohighlight hljs">3
        0.0
        0.0</code></pre><h2 id="Picture-of-the-solution"><a class="docs-heading-anchor" href="#Picture-of-the-solution">Picture of the solution</a><a id="Picture-of-the-solution-1"></a><a class="docs-heading-anchor-permalink" href="#Picture-of-the-solution" title="Permalink"></a></h2><pre><code class="language-julia hljs">sol = solve(oprob, CVODE_BDF(), saveat = tf/1000.0, reltol = 1e-5, abstol = 1e-5)
 plot(sol; idxs = obs, legend = false, fmt = :png)</code></pre><p><img src="../figures/egfr_net_7_1.png" alt/></p><p>For these benchmarks we will be using the time-series error with these saving points.</p><h2 id="Generate-Test-Solution"><a class="docs-heading-anchor" href="#Generate-Test-Solution">Generate Test Solution</a><a id="Generate-Test-Solution-1"></a><a class="docs-heading-anchor-permalink" href="#Generate-Test-Solution" title="Permalink"></a></h2><pre><code class="language-julia hljs">@time sol = solve(oprob, CVODE_BDF(), abstol = 1/10^14, reltol = 1/10^14)
-test_sol = TestSolution(sol);</code></pre><pre><code class="nohighlight hljs">1.563676 seconds (2.08 M allocations: 112.687 MiB, 3.18% gc time, 46.36% 
-compilation time: &lt;1% of which was recompilation)</code></pre><h2 id="Setups"><a class="docs-heading-anchor" href="#Setups">Setups</a><a id="Setups-1"></a><a class="docs-heading-anchor-permalink" href="#Setups" title="Permalink"></a></h2><h4 id="Sets-plotting-defaults"><a class="docs-heading-anchor" href="#Sets-plotting-defaults">Sets plotting defaults</a><a id="Sets-plotting-defaults-1"></a><a class="docs-heading-anchor-permalink" href="#Sets-plotting-defaults" title="Permalink"></a></h4><pre><code class="language-julia hljs">default(legendfontsize = 7, framestyle = :box, gridalpha = 0.3, gridlinewidth = 2.5)</code></pre><h4 id="Sets-tolerances"><a class="docs-heading-anchor" href="#Sets-tolerances">Sets tolerances</a><a id="Sets-tolerances-1"></a><a class="docs-heading-anchor-permalink" href="#Sets-tolerances" title="Permalink"></a></h4><pre><code class="language-julia hljs">abstols = 1.0 ./ 10.0 .^ (6:10)
+test_sol = TestSolution(sol);</code></pre><pre><code class="nohighlight hljs">1.254946 seconds (2.08 M allocations: 112.687 MiB, 49.10% compilation tim
+e: &lt;1% of which was recompilation)</code></pre><h2 id="Setups"><a class="docs-heading-anchor" href="#Setups">Setups</a><a id="Setups-1"></a><a class="docs-heading-anchor-permalink" href="#Setups" title="Permalink"></a></h2><h4 id="Sets-plotting-defaults"><a class="docs-heading-anchor" href="#Sets-plotting-defaults">Sets plotting defaults</a><a id="Sets-plotting-defaults-1"></a><a class="docs-heading-anchor-permalink" href="#Sets-plotting-defaults" title="Permalink"></a></h4><pre><code class="language-julia hljs">default(legendfontsize = 7, framestyle = :box, gridalpha = 0.3, gridlinewidth = 2.5)</code></pre><h4 id="Sets-tolerances"><a class="docs-heading-anchor" href="#Sets-tolerances">Sets tolerances</a><a id="Sets-tolerances-1"></a><a class="docs-heading-anchor-permalink" href="#Sets-tolerances" title="Permalink"></a></h4><pre><code class="language-julia hljs">abstols = 1.0 ./ 10.0 .^ (6:10)
 reltols = 1.0 ./ 10.0 .^ (6:10);</code></pre><h2 id="Implicit-Work-Precision-Diagrams"><a class="docs-heading-anchor" href="#Implicit-Work-Precision-Diagrams">Implicit Work-Precision Diagrams</a><a id="Implicit-Work-Precision-Diagrams-1"></a><a class="docs-heading-anchor-permalink" href="#Implicit-Work-Precision-Diagrams" title="Permalink"></a></h2><p>Benchmarks for implicit solvers.</p><h4 id="Declare-solvers-(using-default-linear-solver)"><a class="docs-heading-anchor" href="#Declare-solvers-(using-default-linear-solver)">Declare solvers (using default linear solver)</a><a id="Declare-solvers-(using-default-linear-solver)-1"></a><a class="docs-heading-anchor-permalink" href="#Declare-solvers-(using-default-linear-solver)" title="Permalink"></a></h4><p>We designate the solvers we wish to use.</p><pre><code class="language-julia hljs">setups = [
     Dict(:alg=&gt;lsoda()),
     Dict(:alg=&gt;CVODE_BDF()),
@@ -244,11 +244,11 @@ names = [&quot;lsoda&quot; &quot;CVODE_BDF&quot; &quot;CVODE_BDF (Lapack Dense)&
 plot(wp; label = names)</code></pre><p><img src="../figures/egfr_net_12_1.png" alt/></p><pre><code class="language-julia hljs">foreach((w, n) -&gt; w.name = n, wp.wps, names)
 wp_verdict(wp)</code></pre><pre><code class="nohighlight hljs">Summary computed from the l2 errors and times above:
   Runs without a finite error and time (failed, timed out or diverged): none
-  Smallest error reached, most accurate first: Rodas5P (1.1e-9) &lt; Rodas4 (7.2e-9) &lt; lsoda (3.21e-8) &lt; CVODE_Adams (1.9e-7) &lt; CVODE_BDF (9.29e-7) ≈ CVODE_BDF (Lapack Dense) (9.29e-7) ≈ NordsieckBDF (9.68e-7) ≈ QNDF (1.0e-6) &lt; FBDF (4.39e-6) &lt; KenCarp4 (1.49e-5) &lt; Rosenbrock23 (3.84e-5) &lt; TRBDF2 (0.00343)
+  Smallest error reached, most accurate first: Rodas5P (1.05e-9) &lt; Rodas4 (7.17e-9) &lt; lsoda (3.21e-8) &lt; CVODE_Adams (1.9e-7) &lt; CVODE_BDF (9.29e-7) ≈ CVODE_BDF (Lapack Dense) (9.29e-7) ≈ NordsieckBDF (9.68e-7) ≈ QNDF (1.0e-6) &lt; FBDF (4.39e-6) &lt; KenCarp4 (1.49e-5) &lt; Rosenbrock23 (3.84e-5) &lt; TRBDF2 (0.00343)
   Unbeaten runs by method, as error (time); a run is beaten when another run is at least as accurate (as printed) and more than 1.2x faster:
-    Rodas5P: 2 of 5 usable runs: 1.1e-9 (2.51 s), 7.57e-9 (1.29 s)
-    lsoda: 2 of 5 usable runs: 3.21e-8 (0.0173 s), 4.95e-6 (0.0144 s)
-    CVODE_Adams: 4 of 5 usable runs: 1.94e-6 (0.0182 s), 1.18e-5 (0.015 s), 0.000149 (0.0141 s), 0.00178 (0.0126 s)
+    Rodas5P: 2 of 5 usable runs: 1.05e-9 (2.04 s), 7.57e-9 (1.21 s)
+    lsoda: 2 of 5 usable runs: 3.21e-8 (0.0151 s), 4.95e-6 (0.0126 s)
+    CVODE_Adams: 4 of 5 usable runs: 1.94e-6 (0.0136 s), 1.18e-5 (0.0111 s), 0.000149 (0.0105 s), 0.00178 (0.00923 s)
     CVODE_BDF: none of 5 usable runs (every run is beaten)
     CVODE_BDF (Lapack Dense): none of 5 usable runs (every run is beaten)
     TRBDF2: none of 5 usable runs (every run is beaten)
@@ -277,13 +277,13 @@ wp_verdict(wp)</code></pre><pre><code class="nohighlight hljs">Summary computed 
   Runs without a finite error and time (failed, timed out or diverged): none
   Smallest error reached, most accurate first: Rodas4 (GMRES) (1.38e-8) &lt; lsoda (3.21e-8) &lt; Rodas5P (GMRES) (4.96e-8) &lt; QNDF (GMRES) (4.29e-7) &lt; NordsieckBDF (GMRES) (9.47e-7) ≈ CVODE_BDF (GMRES) (1.02e-6) &lt; KenCarp4 (GMRES) (1.46e-5) &lt; FBDF (GMRES) (2.61e-5) &lt; Rosenbrock23 (GMRES) (3.84e-5) &lt; TRBDF2 (GMRES) (0.00343)
   Unbeaten runs by method, as error (time); a run is beaten when another run is at least as accurate (as printed) and more than 1.2x faster:
-    Rodas4 (GMRES): 1 of 5 usable runs: 1.38e-8 (0.415 s)
-    lsoda: 2 of 5 usable runs: 3.21e-8 (0.0175 s), 4.95e-6 (0.0146 s)
-    CVODE_BDF (GMRES): 4 of 5 usable runs: 1.02e-6 (0.0204 s), 6.35e-5 (0.0157 s), 0.000354 (0.015 s), 0.00391 (0.014 s)
-    QNDF (GMRES): 1 of 5 usable runs: 0.00163 (0.0155 s)
-    NordsieckBDF (GMRES): 1 of 5 usable runs: 0.00246 (0.016 s)
+    Rodas4 (GMRES): 1 of 5 usable runs: 1.38e-8 (0.4 s)
+    lsoda: 2 of 5 usable runs: 3.21e-8 (0.0152 s), 4.95e-6 (0.0126 s)
+    CVODE_BDF (GMRES): 5 of 5 usable runs: 1.02e-6 (0.0156 s), 6.93e-6 (0.0134 s), 6.35e-5 (0.0119 s), 0.000354 (0.0107 s), 0.00391 (0.00972 s)
     TRBDF2 (GMRES): none of 5 usable runs (every run is beaten)
+    QNDF (GMRES): none of 5 usable runs (every run is beaten)
     FBDF (GMRES): none of 5 usable runs (every run is beaten)
+    NordsieckBDF (GMRES): none of 5 usable runs (every run is beaten)
     KenCarp4 (GMRES): none of 5 usable runs (every run is beaten)
     Rosenbrock23 (GMRES): none of 5 usable runs (every run is beaten)
     Rodas5P (GMRES): none of 5 usable runs (every run is beaten)</code></pre><h4 id="Declare-solvers-(using-sparse-Jacobian)"><a class="docs-heading-anchor" href="#Declare-solvers-(using-sparse-Jacobian)">Declare solvers (using sparse Jacobian)</a><a id="Declare-solvers-(using-sparse-Jacobian)-1"></a><a class="docs-heading-anchor-permalink" href="#Declare-solvers-(using-sparse-Jacobian)" title="Permalink"></a></h4><p>We designate the solvers we wish to use.</p><pre><code class="language-julia hljs">setups = [
@@ -305,10 +305,10 @@ wp_verdict(wp)</code></pre><pre><code class="nohighlight hljs">Summary computed 
   Runs without a finite error and time (failed, timed out or diverged): none
   Smallest error reached, most accurate first: Rodas5P (KLU, sparse jac) (1.06e-9) &lt; Rodas4 (KLU, sparse jac) (7.2e-9) &lt; CVODE_BDF (KLU, sparse jac) (9.29e-7) ≈ NordsieckBDF (KLU, sparse jac) (9.68e-7) &lt; QNDF (KLU, sparse jac) (1.65e-6) &lt; FBDF (KLU, sparse jac) (5.09e-6) &lt; KenCarp4 (KLU, sparse jac) (1.49e-5) &lt; Rosenbrock23 (KLU, sparse jac) (3.84e-5) &lt; TRBDF2 (KLU, sparse jac) (0.00343)
   Unbeaten runs by method, as error (time); a run is beaten when another run is at least as accurate (as printed) and more than 1.2x faster:
-    Rodas5P (KLU, sparse jac): 4 of 5 usable runs: 1.06e-9 (0.702 s), 7.58e-9 (0.44 s), 7.55e-8 (0.282 s), 7.48e-7 (0.182 s)
-    CVODE_BDF (KLU, sparse jac): 1 of 5 usable runs: 9.29e-7 (0.193 s)
-    NordsieckBDF (KLU, sparse jac): 5 of 5 usable runs: 9.68e-7 (0.0379 s), 6.89e-6 (0.0316 s), 4.99e-5 (0.0269 s), 0.000386 (0.0238 s), 0.00317 (0.0204 s)
-    QNDF (KLU, sparse jac): 5 of 5 usable runs: 1.65e-6 (0.0425 s), 8.55e-6 (0.0349 s), 9.07e-5 (0.0301 s), 0.000434 (0.0261 s), 0.00448 (0.0223 s)
+    Rodas5P (KLU, sparse jac): 4 of 5 usable runs: 1.06e-9 (0.679 s), 7.58e-9 (0.437 s), 7.55e-8 (0.279 s), 7.48e-7 (0.175 s)
+    CVODE_BDF (KLU, sparse jac): 1 of 5 usable runs: 9.29e-7 (0.174 s)
+    NordsieckBDF (KLU, sparse jac): 5 of 5 usable runs: 9.68e-7 (0.0337 s), 6.89e-6 (0.028 s), 4.99e-5 (0.0244 s), 0.000386 (0.021 s), 0.00317 (0.0183 s)
+    QNDF (KLU, sparse jac): 5 of 5 usable runs: 1.65e-6 (0.0394 s), 8.55e-6 (0.0325 s), 9.07e-5 (0.0285 s), 0.000434 (0.0252 s), 0.00448 (0.0209 s)
     TRBDF2 (KLU, sparse jac): none of 5 usable runs (every run is beaten)
     FBDF (KLU, sparse jac): none of 5 usable runs (every run is beaten)
     KenCarp4 (KLU, sparse jac): none of 5 usable runs (every run is beaten)
@@ -333,13 +333,13 @@ wp_verdict(wp)</code></pre><pre><code class="nohighlight hljs">Summary computed 
   Runs without a finite error and time (failed, timed out or diverged): none
   Smallest error reached, most accurate first: Vern6 (7.18e-10) ≈ Vern9 (7.76e-10) ≈ Vern7 (7.96e-10) ≈ BS5 (8.7e-10) &lt; Tsit5 (1.58e-9) &lt; Vern8 (1.46e-8) &lt; ROCK4 (2.82e-8) ≈ lsoda (3.21e-8) &lt; CVODE_Adams (1.9e-7) &lt; VCABM (5.66e-6)
   Unbeaten runs by method, as error (time); a run is beaten when another run is at least as accurate (as printed) and more than 1.2x faster:
-    Vern6: 3 of 5 usable runs: 7.18e-10 (0.0224 s), 2.14e-9 (0.0178 s), 3.79e-8 (0.0148 s)
-    Vern9: 2 of 5 usable runs: 7.95e-10 (0.025 s), 1.49e-9 (0.0219 s)
-    Vern7: 4 of 5 usable runs: 7.96e-10 (0.022 s), 1.23e-9 (0.0183 s), 1.15e-8 (0.0155 s), 1.42e-7 (0.0135 s)
-    BS5: 3 of 5 usable runs: 8.7e-10 (0.0232 s), 5.68e-9 (0.0175 s), 1.42e-7 (0.0137 s)
-    Tsit5: 5 of 5 usable runs: 1.58e-9 (0.0171 s), 1.43e-8 (0.0129 s), 1.43e-7 (0.0101 s), 1.46e-6 (0.0086 s), 1.41e-5 (0.00748 s)
-    VCABM: 5 of 5 usable runs: 5.66e-6 (0.00774 s), 9.56e-6 (0.00732 s), 1.88e-5 (0.00723 s), 0.000156 (0.00721 s), 0.000934 (0.00674 s)
-    ROCK4: 2 of 5 usable runs: 2.66e-5 (0.00805 s), 0.000261 (0.00648 s)
+    Vern6: 3 of 5 usable runs: 7.18e-10 (0.0169 s), 2.14e-9 (0.0134 s), 3.79e-8 (0.0108 s)
+    Vern9: 1 of 5 usable runs: 7.95e-10 (0.02 s)
+    Vern7: 4 of 5 usable runs: 7.96e-10 (0.0167 s), 1.23e-9 (0.0138 s), 1.15e-8 (0.0115 s), 1.42e-7 (0.00987 s)
+    BS5: 3 of 5 usable runs: 8.7e-10 (0.018 s), 5.68e-9 (0.0132 s), 1.42e-7 (0.0102 s)
+    Tsit5: 5 of 5 usable runs: 1.58e-9 (0.0128 s), 1.43e-8 (0.0094 s), 1.43e-7 (0.0073 s), 1.46e-6 (0.006 s), 1.41e-5 (0.00508 s)
+    VCABM: 3 of 5 usable runs: 5.66e-6 (0.00683 s), 9.56e-6 (0.00638 s), 0.000934 (0.00569 s)
+    ROCK4: 1 of 5 usable runs: 0.000261 (0.00527 s)
     lsoda: none of 5 usable runs (every run is beaten)
     CVODE_Adams: none of 5 usable runs (every run is beaten)
     Vern8: none of 5 usable runs (every run is beaten)</code></pre><h2 id="Methods-timed-in-isolation"><a class="docs-heading-anchor" href="#Methods-timed-in-isolation">Methods timed in isolation</a><a id="Methods-timed-in-isolation-1"></a><a class="docs-heading-anchor-permalink" href="#Methods-timed-in-isolation" title="Permalink"></a></h2><p><code>ROCK2</code> is not part of the multi-tolerance work-precision diagrams; instead it is timed at a single tolerance next to <code>Vern6</code>, the reference. Each method is solved once untimed so that first-call compilation stays out of the measurement, then timed as the best of five solves. The summary below the chart prints each time, its ratio to the reference and the return code of the untimed solve.</p><pre><code class="language-julia hljs">const _loser_tol = 1e-6
@@ -367,10 +367,10 @@ end
 _time_loser!(&quot;Vern6 (reference)&quot;, Vern6())
 _time_loser!(&quot;ROCK2&quot;, ROCK2())</code></pre><pre><code class="nohighlight hljs">--- Vern6 (reference) ---
 sol.retcode = SciMLBase.ReturnCode.Success
-elapsed = 0.002734467 s
+elapsed = 0.002192465 s
 --- ROCK2 ---
 sol.retcode = SciMLBase.ReturnCode.Success
-elapsed = 0.052994967 s
+elapsed = 0.042380187 s
 retcode: Success
 Interpolation: 1st order linear
 t: 2-element Vector{Float64}:
@@ -393,8 +393,8 @@ println(&quot;Summary computed from the timings above (tolerance $_loser_tol, be
 for (label, t, rc) in zip(loser_labels, loser_elapsed, loser_retcodes)
     println(&quot;  $label: $(round(t; sigdigits = 3)) s, $(round(t / ref; sigdigits = 3))x the reference, retcode $rc&quot;)
 end</code></pre><pre><code class="nohighlight hljs">Summary computed from the timings above (tolerance 1.0e-6, best of 5 solves after an untimed one):
-  Vern6 (reference): 0.00273 s, 1.0x the reference, retcode Success
-  ROCK2: 0.053 s, 19.4x the reference, retcode Success</code></pre><h2 id="Summary-of-results"><a class="docs-heading-anchor" href="#Summary-of-results">Summary of results</a><a id="Summary-of-results-1"></a><a class="docs-heading-anchor-permalink" href="#Summary-of-results" title="Permalink"></a></h2><p>Finally, we compute a single diagram comparing the various solvers used.</p><h4 id="Declare-solvers-2"><a class="docs-heading-anchor" href="#Declare-solvers-2">Declare solvers</a><a class="docs-heading-anchor-permalink" href="#Declare-solvers-2" title="Permalink"></a></h4><p>We designate the solvers we wish to compare.</p><pre><code class="language-julia hljs">setups = [
+  Vern6 (reference): 0.00219 s, 1.0x the reference, retcode Success
+  ROCK2: 0.0424 s, 19.3x the reference, retcode Success</code></pre><h2 id="Summary-of-results"><a class="docs-heading-anchor" href="#Summary-of-results">Summary of results</a><a id="Summary-of-results-1"></a><a class="docs-heading-anchor-permalink" href="#Summary-of-results" title="Permalink"></a></h2><p>Finally, we compute a single diagram comparing the various solvers used.</p><h4 id="Declare-solvers-2"><a class="docs-heading-anchor" href="#Declare-solvers-2">Declare solvers</a><a class="docs-heading-anchor-permalink" href="#Declare-solvers-2" title="Permalink"></a></h4><p>We designate the solvers we wish to compare.</p><pre><code class="language-julia hljs">setups = [
     Dict(:alg=&gt;lsoda(), :prob_choice =&gt; 1),
     Dict(:alg=&gt;CVODE_BDF(linear_solver = :GMRES), :prob_choice =&gt; 1),
     Dict(:alg=&gt;QNDF(linsolve = KrylovJL_GMRES()), :prob_choice =&gt; 2),
@@ -421,10 +421,10 @@ wp_verdict(wp)</code></pre><pre><code class="nohighlight hljs">Summary computed 
   Runs without a finite error and time (failed, timed out or diverged): none
   Smallest error reached, most accurate first: Vern6 (7.18e-10) &lt; BS5 (8.7e-10) &lt; ROCK4 (2.82e-8) ≈ lsoda (3.21e-8) &lt; QNDF (GMRES) (4.29e-7) &lt; NordsieckBDF (GMRES) (9.47e-7) ≈ NordsieckBDF (KLU) (9.68e-7) ≈ CVODE_BDF (GMRES) (1.02e-6) &lt; QNDF (KLU) (1.65e-6)
   Unbeaten runs by method, as error (time); a run is beaten when another run is at least as accurate (as printed) and more than 1.2x faster:
-    Vern6: 5 of 5 usable runs: 7.18e-10 (0.0222 s), 2.14e-9 (0.0177 s), 3.79e-8 (0.0146 s), 7.51e-7 (0.0126 s), 1.53e-5 (0.0111 s)
-    BS5: 4 of 5 usable runs: 8.7e-10 (0.0231 s), 5.68e-9 (0.0174 s), 1.42e-7 (0.0138 s), 4.14e-6 (0.0113 s)
-    lsoda: 1 of 5 usable runs: 3.21e-8 (0.0175 s)
-    ROCK4: 3 of 5 usable runs: 2.72e-6 (0.0111 s), 2.66e-5 (0.00804 s), 0.000261 (0.00637 s)
+    Vern6: 5 of 5 usable runs: 7.18e-10 (0.0171 s), 2.14e-9 (0.0134 s), 3.79e-8 (0.0108 s), 7.51e-7 (0.00921 s), 1.53e-5 (0.00805 s)
+    BS5: 5 of 5 usable runs: 8.7e-10 (0.0179 s), 5.68e-9 (0.0133 s), 1.42e-7 (0.0102 s), 4.14e-6 (0.00861 s), 3.81e-5 (0.00763 s)
+    lsoda: 1 of 5 usable runs: 3.21e-8 (0.0151 s)
+    ROCK4: 3 of 5 usable runs: 2.72e-6 (0.00902 s), 2.66e-5 (0.00659 s), 0.000261 (0.00515 s)
     CVODE_BDF (GMRES): none of 5 usable runs (every run is beaten)
     QNDF (GMRES): none of 5 usable runs (every run is beaten)
     NordsieckBDF (GMRES): none of 5 usable runs (every run is beaten)
@@ -436,11 +436,11 @@ Build Info:
   Official https://julialang.org release
 Platform Info:
   OS: Linux (x86_64-linux-gnu)
-  CPU: 28 × AMD Ryzen 9 5950X 16-Core Processor
+  CPU: 10 × 12th Gen Intel(R) Core(TM) i5-12600
   WORD_SIZE: 64
-  LLVM: libLLVM-18.1.7 (ORCJIT, znver3)
+  LLVM: libLLVM-18.1.7 (ORCJIT, alderlake)
   GC: Built with stock GC
-Threads: 28 default, 1 interactive, 28 GC (on 28 virtual cores)
+Threads: 10 default, 1 interactive, 10 GC (on 10 virtual cores)
 Environment:
   JULIA_NUM_THREADS = auto
 </code></pre><p>Package Information:</p><pre><code class="nohighlight hljs">Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/Bio/Project.toml`
@@ -449,7 +449,7 @@ Environment:
 ⌃ [479239e8] Catalyst v17.2.0
 ⌃ [d360d2e6] ChainRulesCore v1.27.0
 ⌃ [2b5f629d] DiffEqBase v7.23.2
-⌃ [f3b72e0c] DiffEqDevTools v3.7.0
+  [f3b72e0c] DiffEqDevTools v5.0.0
   [40713840] IncompleteLU v0.2.1
   [033835bb] JLD2 v0.6.8
   [7f56f5a3] LSODA v1.2.0
@@ -523,7 +523,7 @@ Info Packages marked with ⌃ have new versions available and may be upgradable.
   [8bb1440f] DelimitedFiles v1.9.1
 ⌃ [2b5f629d] DiffEqBase v7.23.2
 ⌃ [459566f4] DiffEqCallbacks v4.20.0
-⌃ [f3b72e0c] DiffEqDevTools v3.7.0
+  [f3b72e0c] DiffEqDevTools v5.0.0
 ⌃ [77a26b50] DiffEqNoiseProcess v5.36.6
   [163ba53b] DiffResults v1.1.0
   [b552c78f] DiffRules v1.18.1
@@ -668,6 +668,7 @@ Info Packages marked with ⌃ have new versions available and may be upgradable.
   [94e857df] SIMDTypes v0.1.0
   [476501e8] SLEEFPirates v0.6.46
 ⌃ [0bca4576] SciMLBase v3.61.1
+  [b3e5b1b7] SciMLBenchmarkTools v1.2.0
 ⌃ [31c91b34] SciMLBenchmarks v0.2.2
 ⌃ [19f34311] SciMLJacobianOperators v0.1.20
 ⌃ [a6db7da4] SciMLLogging v2.1.0
@@ -849,18 +850,18 @@ Info Packages marked with ⌃ have new versions available and may be upgradable.
   [8dfed614] Test v1.11.0
   [cf7118a7] UUIDs v1.11.0
   [4ec0a83e] Unicode v1.11.0
-  [e66e0078] CompilerSupportLibraries_jll v1.3.1+2
+  [e66e0078] CompilerSupportLibraries_jll v1.3.0+1
   [deac9b47] LibCURL_jll v8.15.0+0
   [e37daf67] LibGit2_jll v1.9.0+0
   [29816b5a] LibSSH2_jll v1.11.3+1
   [14a3606d] MozillaCACerts_jll v2025.11.4
   [4536629a] OpenBLAS_jll v0.3.29+0
   [05823500] OpenLibm_jll v0.8.7+0
-  [458c3c95] OpenSSL_jll v3.5.6+0
+  [458c3c95] OpenSSL_jll v3.5.4+0
   [efcefdf7] PCRE2_jll v10.44.0+1
   [bea87d4a] SuiteSparse_jll v7.8.3+2
   [83775a58] Zlib_jll v1.3.1+2
   [8e850b90] libblastrampoline_jll v5.15.0+0
   [8e850ede] nghttp2_jll v1.64.0+1
   [3f19e933] p7zip_jll v17.7.0+0
-Info Packages marked with ⌃ and ⌅ have new versions available. Those with ⌃ may be upgradable, but those with ⌅ are restricted by compatibility constraints from upgrading. To see why use `status --outdated -m`</code></pre></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../Bidkhori2012/">« Bidkhori2012 Work-Precision Diagrams</a><a class="docs-footer-nextpage" href="../fceri_gamma2/">FcεRI Signaling (fceri_gamma2) Work-Precision Diagrams »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Sunday 27 December 2026 15:01">Sunday 27 December 2026</span>. Using Julia version 1.13.5.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
+Info Packages marked with ⌃ and ⌅ have new versions available. Those with ⌃ may be upgradable, but those with ⌅ are restricted by compatibility constraints from upgrading. To see why use `status --outdated -m`</code></pre></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../Bidkhori2012/">« Bidkhori2012 Work-Precision Diagrams</a><a class="docs-footer-nextpage" href="../fceri_gamma2/">FcεRI Signaling (fceri_gamma2) Work-Precision Diagrams »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Sunday 27 December 2026 15:10">Sunday 27 December 2026</span>. Using Julia version 1.13.5.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
