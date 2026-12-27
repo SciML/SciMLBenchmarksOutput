@@ -237,8 +237,8 @@ Summary computed from the final errors and times above:
   Runs without a finite error and time (failed, timed out or diverged): none
   Smallest error reached, most accurate first: Uniform Upwind, edge_align (5.26e-6) ≈ Uniform Upwind, center_align (5.49e-6) < Uniform WENO, center_align (6.04e-5) < Uniform WENO, edge_align (0.000387)
   Unbeaten runs by method, as error (time); a run is beaten when another run is at least as accurate (as printed) and more than 1.2x faster:
-    Uniform Upwind, edge_align: 4 of 4 usable runs: 5.26e-6 (0.000786 s), 5.68e-5 (0.000632 s), 0.000215 (0.00056 s), 0.00123 (0.00045 s)
-    Uniform Upwind, center_align: 4 of 4 usable runs: 5.49e-6 (0.000806 s), 5.68e-5 (0.000625 s), 0.000215 (0.000548 s), 0.00123 (0.000451 s)
+    Uniform Upwind, edge_align: 3 of 4 usable runs: 5.26e-6 (0.00078 s), 5.68e-5 (0.000581 s), 0.000215 (0.000525 s)
+    Uniform Upwind, center_align: 4 of 4 usable runs: 5.49e-6 (0.000763 s), 5.68e-5 (0.000584 s), 0.000215 (0.000508 s), 0.00123 (0.000424 s)
     Uniform WENO, center_align: none of 4 usable runs (every run is beaten)
     Uniform WENO, edge_align: none of 4 usable runs (every run is beaten)
 Running Work Precision Diagram for burgers_2d, Tags: ["2D", "Non-Monotonic", "Viscous", "Burgers", "Advection", "Dirichlet"]
@@ -246,8 +246,8 @@ Summary computed from the final errors and times above:
   Runs without a finite error and time (failed, timed out or diverged): Uniform WENO, center_align at abstol 1.0e-5; Uniform WENO, edge_align at abstol 1.0e-7, 1.0e-8
   Smallest error reached, most accurate first: Uniform Upwind, edge_align (0.0146) < Uniform Upwind, center_align (0.0181) < Uniform WENO, edge_align (0.0928) < Uniform WENO, center_align (1.24)
   Unbeaten runs by method, as error (time); a run is beaten when another run is at least as accurate (as printed) and more than 1.2x faster:
-    Uniform Upwind, edge_align: 3 of 4 usable runs: 0.0146 (0.00229 s), 0.0147 (0.00221 s), 0.0148 (0.00166 s)
-    Uniform Upwind, center_align: 3 of 4 usable runs: 0.0181 (0.000957 s), 0.0182 (0.000898 s), 0.0183 (0.00078 s)
+    Uniform Upwind, edge_align: 3 of 4 usable runs: 0.0146 (0.00213 s), 0.0147 (0.00207 s), 0.0148 (0.00157 s)
+    Uniform Upwind, center_align: 3 of 4 usable runs: 0.0181 (0.000808 s), 0.0182 (0.000748 s), 0.0183 (0.000681 s)
     Uniform WENO, center_align: none of 3 usable runs (every run is beaten)
     Uniform WENO, edge_align: none of 2 usable runs (every run is beaten)
 ```
@@ -276,11 +276,11 @@ Build Info:
   Official https://julialang.org release
 Platform Info:
   OS: Linux (x86_64-linux-gnu)
-  CPU: 28 × AMD Ryzen 9 5950X 16-Core Processor
+  CPU: 10 × 12th Gen Intel(R) Core(TM) i5-12600
   WORD_SIZE: 64
-  LLVM: libLLVM-18.1.7 (ORCJIT, znver3)
+  LLVM: libLLVM-18.1.7 (ORCJIT, alderlake)
   GC: Built with stock GC
-Threads: 28 default, 1 interactive, 28 GC (on 28 virtual cores)
+Threads: 10 default, 1 interactive, 10 GC (on 10 virtual cores)
 Environment:
   JULIA_NUM_THREADS = auto
 
@@ -290,7 +290,7 @@ Package Information:
 
 ```
 Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/MethodOfLinesPDE/Project.toml`
-⌃ [f3b72e0c] DiffEqDevTools v3.7.0
+  [f3b72e0c] DiffEqDevTools v5.0.0
 ⌅ [5b8099bc] DomainSets v0.7.18
 ⌃ [7ed4a6bd] LinearSolve v5.21.0
 ⌃ [94925ecb] MethodOfLines v1.9.2
@@ -353,7 +353,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [8bb1440f] DelimitedFiles v1.9.1
 ⌃ [2b5f629d] DiffEqBase v7.23.2
 ⌃ [459566f4] DiffEqCallbacks v4.20.0
-⌃ [f3b72e0c] DiffEqDevTools v3.7.0
+  [f3b72e0c] DiffEqDevTools v5.0.0
 ⌃ [77a26b50] DiffEqNoiseProcess v5.36.6
   [163ba53b] DiffResults v1.1.0
   [b552c78f] DiffRules v1.18.1
@@ -488,6 +488,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [94e857df] SIMDTypes v0.1.0
   [476501e8] SLEEFPirates v0.6.46
 ⌃ [0bca4576] SciMLBase v3.61.1
+  [b3e5b1b7] SciMLBenchmarkTools v1.2.0
 ⌃ [31c91b34] SciMLBenchmarks v0.2.2
 ⌃ [19f34311] SciMLJacobianOperators v0.1.20
 ⌃ [a6db7da4] SciMLLogging v2.1.0
@@ -665,14 +666,14 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [8dfed614] Test v1.11.0
   [cf7118a7] UUIDs v1.11.0
   [4ec0a83e] Unicode v1.11.0
-  [e66e0078] CompilerSupportLibraries_jll v1.3.1+2
+  [e66e0078] CompilerSupportLibraries_jll v1.3.0+1
   [deac9b47] LibCURL_jll v8.15.0+0
   [e37daf67] LibGit2_jll v1.9.0+0
   [29816b5a] LibSSH2_jll v1.11.3+1
   [14a3606d] MozillaCACerts_jll v2025.11.4
   [4536629a] OpenBLAS_jll v0.3.29+0
   [05823500] OpenLibm_jll v0.8.7+0
-  [458c3c95] OpenSSL_jll v3.5.6+0
+  [458c3c95] OpenSSL_jll v3.5.4+0
   [efcefdf7] PCRE2_jll v10.44.0+1
   [bea87d4a] SuiteSparse_jll v7.8.3+2
   [83775a58] Zlib_jll v1.3.1+2
