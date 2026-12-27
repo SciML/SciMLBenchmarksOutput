@@ -243,23 +243,23 @@ end
 
 # Normalize timeout sentinels for plotting (log-scale).
 runtimes_scaling = map(x -&gt; x == -1 ? NaN : x, runtimes_scaling)</code></pre><pre><code class="nohighlight hljs">17×6 Matrix{Float64}:
- 1.8836e-5      9.9969e-5      0.000624013  …    0.173296     2.67006
- 8.3348e-5      0.000314095    0.00198485        0.0985885    1.30956
- 0.000278017    0.00112019     0.00239332        0.0801685    0.47837
- 0.00029063     0.00124102     0.00905278        0.484194     1.86871
- 0.00011083     0.00119964     0.0198328        95.9875     NaN
- 0.000208655    0.00308327     0.131354     …  NaN          NaN
- 0.000607491    0.00464539   NaN               NaN          NaN
- 0.000664108  NaN            NaN               NaN          NaN
- 0.00966863     0.0089289      0.0213617       NaN          NaN
- 0.0229775      0.00925733     0.0177842       NaN          NaN
- 0.0109923      0.0151382      0.00729847   …  NaN          NaN
- 0.012491       0.00896397     0.00430371      NaN          NaN
- 0.0080441      0.00764574     0.00844259      NaN          NaN
- 0.0067499      0.00313607   NaN               NaN          NaN
- 0.00124777     0.00229125   NaN               NaN          NaN
- 0.00184973     0.00202586     0.0127335    …  NaN          NaN
- 0.00176507     0.00184954   NaN               NaN          NaN</code></pre><p>Plot the results.</p><pre><code class="language-julia hljs">fig = begin
+ 1.9317e-5      0.000100341    0.000776727  …    0.172078     2.65212
+ 8.7567e-5      0.000322333    0.00211929        0.100847     1.33626
+ 0.000268901    0.00111625     0.00241972        0.0794184    0.494119
+ 0.000555767    0.00127099     0.00761577        0.477052     1.92018
+ 0.000128484    0.00120641     0.0196812        95.9006     NaN
+ 0.000179362    0.00241757     0.213501     …  NaN          NaN
+ 0.000736752    0.00432914   NaN               NaN          NaN
+ 0.000673522  NaN            NaN               NaN          NaN
+ 0.00680941     0.00803519     0.0135092       NaN          NaN
+ 0.0167184      0.00670097     0.0162163       NaN          NaN
+ 0.0113051      0.00615815     0.01314      …  NaN          NaN
+ 0.00685127     0.00646506     0.00423008      NaN          NaN
+ 0.010505       0.0115991      0.00645685      NaN          NaN
+ 0.0124639      0.00300161   NaN               NaN          NaN
+ 0.0122152      0.0129015    NaN               NaN          NaN
+ 0.0023992      0.0041101      0.0154527    …  NaN          NaN
+ 0.0134647      0.00286239   NaN               NaN          NaN</code></pre><p>Plot the results.</p><pre><code class="language-julia hljs">fig = begin
     ASPECT_RATIO = 0.7
     WIDTH = 1200
     HEIGHT = round(Int, WIDTH * ASPECT_RATIO)
@@ -352,7 +352,7 @@ Environment:
   [6e4b80f9] BenchmarkTools v1.8.0
   [13f3f980] CairoMakie v0.15.17
 ⌃ [2b5f629d] DiffEqBase v7.23.2
-⌃ [f3b72e0c] DiffEqDevTools v3.7.0
+  [f3b72e0c] DiffEqDevTools v5.0.0
   [a0c0ee7d] DifferentiationInterface v0.7.22
 ⌃ [7da242da] Enzyme v0.13.225
   [f6369f11] ForwardDiff v1.5.1
@@ -365,23 +365,23 @@ Environment:
 ⌃ [b7050fa9] NonlinearProblemLibrary v0.1.8
 ⌃ [8913a72c] NonlinearSolve v4.33.0
 ⌃ [be0214bd] NonlinearSolveBase v2.59.0
-  [5959db7a] NonlinearSolveFirstOrder v2.11.3
+⌃ [5959db7a] NonlinearSolveFirstOrder v2.11.3
 ⌅ [ace2c81b] PETSc v0.4.14
   [91a5bcdd] Plots v1.41.11
   [98d1487c] PolyesterForwardDiff v0.1.5
   [08abe8d2] PrettyTables v3.5.1
   [f2c3362d] RecursiveFactorization v0.2.30
-⌃ [0bca4576] SciMLBase v3.61.1
-  [b3e5b1b7] SciMLBenchmarkTools v1.1.0
+⌃ [0bca4576] SciMLBase v3.63.8
+  [b3e5b1b7] SciMLBenchmarkTools v1.2.0
 ⌃ [31c91b34] SciMLBenchmarks v0.2.2
 ⌃ [a6db7da4] SciMLLogging v2.1.0
   [efcf1570] Setfield v1.2.0
-  [727e6d20] SimpleNonlinearSolve v2.15.2
+⌃ [727e6d20] SimpleNonlinearSolve v2.15.2
   [9f842d2f] SparseConnectivityTracer v1.2.5
   [0a514795] SparseMatrixColorings v0.4.30
   [f1835b91] SpeedMapping v0.4.1
   [860ef19b] StableRNGs v1.1.0
-  [90137ffa] StaticArrays v1.9.26
+⌃ [90137ffa] StaticArrays v1.9.26
   [10745b16] Statistics v1.11.5
 ⌃ [c3572dad] Sundials v6.10.0
 ⌃ [0c5d862f] Symbolics v7.53.4
@@ -445,13 +445,13 @@ Info Packages marked with ⌃ and ⌅ have new versions available. Those with �
   [927a84f5] DelaunayTriangulation v1.7.0
   [8bb1440f] DelimitedFiles v1.9.1
 ⌃ [2b5f629d] DiffEqBase v7.23.2
-⌃ [f3b72e0c] DiffEqDevTools v3.7.0
+  [f3b72e0c] DiffEqDevTools v5.0.0
 ⌃ [77a26b50] DiffEqNoiseProcess v5.36.6
   [163ba53b] DiffResults v1.1.0
   [b552c78f] DiffRules v1.18.1
   [a0c0ee7d] DifferentiationInterface v0.7.22
   [b4f34e82] Distances v0.10.12
-  [31c24e10] Distributions v0.25.136
+⌃ [31c24e10] Distributions v0.25.136
 ⌅ [ffbed154] DocStringExtensions v0.9.5
   [5b8099bc] DomainSets v0.8.3
   [7c1d4256] DynamicPolynomials v0.7.1
@@ -561,7 +561,7 @@ Info Packages marked with ⌃ and ⌅ have new versions available. Those with �
 ⌃ [b7050fa9] NonlinearProblemLibrary v0.1.8
 ⌃ [8913a72c] NonlinearSolve v4.33.0
 ⌃ [be0214bd] NonlinearSolveBase v2.59.0
-  [5959db7a] NonlinearSolveFirstOrder v2.11.3
+⌃ [5959db7a] NonlinearSolveFirstOrder v2.11.3
 ⌃ [9a2c21bd] NonlinearSolveQuasiNewton v1.16.1
 ⌃ [26075421] NonlinearSolveSpectralMethods v1.9.0
 ⌅ [d8793406] ObjectFile v0.5.1
@@ -577,7 +577,7 @@ Info Packages marked with ⌃ and ⌅ have new versions available. Those with �
 ⌅ [69de0a69] Parsers v2.8.11
   [eebad327] PkgVersion v0.3.4
   [ccf2f8ad] PlotThemes v3.3.0
-  [995b91a9] PlotUtils v1.5.1
+⌃ [995b91a9] PlotUtils v1.5.1
   [91a5bcdd] Plots v1.41.11
 ⌃ [e409e4f3] PoissonRandom v0.4.15
   [f517fe37] Polyester v0.7.19
@@ -616,8 +616,8 @@ Info Packages marked with ⌃ and ⌅ have new versions available. Those with �
   [fdea26ae] SIMD v3.10.1
   [94e857df] SIMDTypes v0.1.0
   [476501e8] SLEEFPirates v0.6.46
-⌃ [0bca4576] SciMLBase v3.61.1
-  [b3e5b1b7] SciMLBenchmarkTools v1.1.0
+⌃ [0bca4576] SciMLBase v3.63.8
+  [b3e5b1b7] SciMLBenchmarkTools v1.2.0
 ⌃ [31c91b34] SciMLBenchmarks v0.2.2
 ⌃ [19f34311] SciMLJacobianOperators v0.1.20
 ⌃ [a6db7da4] SciMLLogging v2.1.0
@@ -631,7 +631,7 @@ Info Packages marked with ⌃ and ⌅ have new versions available. Those with �
   [65257c39] ShaderAbstractions v0.5.2
   [992d4aef] Showoff v1.1.1
   [73760f76] SignedDistanceFields v0.4.1
-  [727e6d20] SimpleNonlinearSolve v2.15.2
+⌃ [727e6d20] SimpleNonlinearSolve v2.15.2
   [699a6c99] SimpleTraits v0.9.6
   [45858cf5] Sixel v0.1.7
   [ed01d8cd] Sobol v1.5.0
@@ -648,7 +648,7 @@ Info Packages marked with ⌃ and ⌅ have new versions available. Those with �
 ⌃ [0c0c59c1] StarAlgebras v0.4.6
 ⌃ [aedffcd0] Static v1.4.6
   [0d7ed370] StaticArrayInterface v1.10.0
-  [90137ffa] StaticArrays v1.9.26
+⌃ [90137ffa] StaticArrays v1.9.26
   [1e83bf80] StaticArraysCore v1.4.5
   [10745b16] Statistics v1.11.5
   [82ae8749] StatsAPI v1.8.0
@@ -877,4 +877,4 @@ Info Packages marked with ⌃ and ⌅ have new versions available. Those with �
   [8e850b90] libblastrampoline_jll v5.15.0+0
   [8e850ede] nghttp2_jll v1.64.0+1
   [3f19e933] p7zip_jll v17.7.0+0
-Info Packages marked with ⌃ and ⌅ have new versions available. Those with ⌃ may be upgradable, but those with ⌅ are restricted by compatibility constraints from upgrading. To see why use `status --outdated -m`</code></pre></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../bruss/">« Ill-Conditioned Nonlinear System Work-Precision Diagrams</a><a class="docs-footer-nextpage" href="../homotopy_continuation/">Homotopy Continuation vs Direct Nonlinear Solvers »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Sunday 27 December 2026 15:10">Sunday 27 December 2026</span>. Using Julia version 1.13.5.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
+Info Packages marked with ⌃ and ⌅ have new versions available. Those with ⌃ may be upgradable, but those with ⌅ are restricted by compatibility constraints from upgrading. To see why use `status --outdated -m`</code></pre></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../bruss/">« Ill-Conditioned Nonlinear System Work-Precision Diagrams</a><a class="docs-footer-nextpage" href="../homotopy_continuation/">Homotopy Continuation vs Direct Nonlinear Solvers »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Sunday 27 December 2026 15:32">Sunday 27 December 2026</span>. Using Julia version 1.13.5.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
