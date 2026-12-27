@@ -131,17 +131,17 @@ Base.Text(report_summary_markdown(report_add))
 
 | Algorithm | Usable points | Best error | Min time (s) | Tags |
 |:--|:--|--:|--:|:--|
-| DRI1 | 5/5 | 4.23e-05 | 0.00606 | order_1_1, adaptive, sde, weak_srk, stochasticdiffeq, weak, recommended, reference |
-| EM | 5/5 | 4.09e-05 | 0.00477 | order_1_2, fixed_step, sde, euler_maruyama, stochasticdiffeq, nonstiff, stiff, weak, reference |
-| RDI1WM | 5/5 | 2.18e-05 | 0.00531 | order_1_1, fixed_step, sde, weak_srk, stochasticdiffeq, weak |
-| PL1WM | 5/5 | 4.81e-05 | 0.0052 | order_1_1, fixed_step, sde, weak_srk, stochasticdiffeq, weak |
-| RDI2WM | 5/5 | 2.3e-06 | 0.00432 | order_1_1, adaptive, sde, weak_srk, stochasticdiffeq, weak |
-| SimplifiedEM | 5/5 | 0.000107 | 0.00484 | order_1_2, fixed_step, sde, euler_maruyama, stochasticdiffeq, weak |
-| RI1 | 5/5 | 1.57e-05 | 0.00462 | order_1_1, adaptive, sde, weak_srk, stochasticdiffeq, weak |
-| RI3 | 5/5 | 6.68e-06 | 0.00472 | order_1_1, adaptive, sde, weak_srk, stochasticdiffeq, weak |
-| RI5 | 3/5 | 4.23e-05 | 0.00529 | order_1_1, adaptive, sde, weak_srk, stochasticdiffeq, weak |
-| RI6 | 5/5 | 1.98e-05 | 0.00518 | order_1_1, adaptive, sde, weak_srk, stochasticdiffeq, weak |
-| W2Ito1 | 5/5 | 0.00108 | 0.0054 | order_1_1, adaptive, sde, weak_srk, stochasticdiffeq, weak |
+| DRI1 | 5/5 | 2.67e-05 | 0.00515 | order_1_1, adaptive, sde, weak_srk, stochasticdiffeq, weak, recommended, reference |
+| EM | 5/5 | 0.000114 | 0.00454 | order_1_2, fixed_step, sde, euler_maruyama, stochasticdiffeq, nonstiff, stiff, weak, reference |
+| RDI1WM | 5/5 | 2.63e-06 | 0.00438 | order_1_1, fixed_step, sde, weak_srk, stochasticdiffeq, weak |
+| PL1WM | 5/5 | 1.97e-06 | 0.0041 | order_1_1, fixed_step, sde, weak_srk, stochasticdiffeq, weak |
+| RDI2WM | 5/5 | 6.11e-05 | 0.00455 | order_1_1, adaptive, sde, weak_srk, stochasticdiffeq, weak |
+| SimplifiedEM | 5/5 | 5.81e-06 | 0.00433 | order_1_2, fixed_step, sde, euler_maruyama, stochasticdiffeq, weak |
+| RI1 | 5/5 | 8.23e-05 | 0.00443 | order_1_1, adaptive, sde, weak_srk, stochasticdiffeq, weak |
+| RI3 | 5/5 | 7.19e-05 | 0.00451 | order_1_1, adaptive, sde, weak_srk, stochasticdiffeq, weak |
+| RI5 | 3/5 | 1.97e-05 | 0.00584 | order_1_1, adaptive, sde, weak_srk, stochasticdiffeq, weak |
+| RI6 | 5/5 | 1.28e-05 | 0.00472 | order_1_1, adaptive, sde, weak_srk, stochasticdiffeq, weak |
+| W2Ito1 | 5/5 | 0.00111 | 0.00491 | order_1_1, adaptive, sde, weak_srk, stochasticdiffeq, weak |
 
 ## Failures and Timeouts
 
@@ -223,16 +223,16 @@ Base.Text(report_summary_markdown(report_lin))
 
 | Algorithm | Usable points | Best error | Min time (s) | Tags |
 |:--|:--|--:|--:|:--|
-| DRI1 | 5/5 | 0.0176 | 0.00851 | order_1_1, adaptive, sde, weak_srk, stochasticdiffeq, weak, recommended, reference |
-| EM | 5/5 | 0.0152 | 0.00457 | order_1_2, fixed_step, sde, euler_maruyama, stochasticdiffeq, nonstiff, stiff, weak, reference |
-| RDI1WM | 5/5 | 0.00322 | 0.00458 | order_1_1, fixed_step, sde, weak_srk, stochasticdiffeq, weak |
-| PL1WM | 5/5 | 0.00627 | 0.0047 | order_1_1, fixed_step, sde, weak_srk, stochasticdiffeq, weak |
-| RDI2WM | 5/5 | 0.00787 | 0.00805 | order_1_1, adaptive, sde, weak_srk, stochasticdiffeq, weak |
-| SimplifiedEM | 5/5 | 0.0104 | 0.00538 | order_1_2, fixed_step, sde, euler_maruyama, stochasticdiffeq, weak |
-| RI1 | 5/5 | 0.108 | 0.00929 | order_1_1, adaptive, sde, weak_srk, stochasticdiffeq, weak |
-| RI3 | 5/5 | 0.0218 | 0.00903 | order_1_1, adaptive, sde, weak_srk, stochasticdiffeq, weak |
-| RI6 | 5/5 | 0.0166 | 0.00851 | order_1_1, adaptive, sde, weak_srk, stochasticdiffeq, weak |
-| W2Ito1 | 5/5 | 0.0301 | 0.00973 | order_1_1, adaptive, sde, weak_srk, stochasticdiffeq, weak |
+| DRI1 | 5/5 | 0.0263 | 0.00798 | order_1_1, adaptive, sde, weak_srk, stochasticdiffeq, weak, recommended, reference |
+| EM | 5/5 | 0.0112 | 0.00433 | order_1_2, fixed_step, sde, euler_maruyama, stochasticdiffeq, nonstiff, stiff, weak, reference |
+| RDI1WM | 5/5 | 0.00174 | 0.00432 | order_1_1, fixed_step, sde, weak_srk, stochasticdiffeq, weak |
+| PL1WM | 5/5 | 0.00991 | 0.00411 | order_1_1, fixed_step, sde, weak_srk, stochasticdiffeq, weak |
+| RDI2WM | 5/5 | 0.00578 | 0.00784 | order_1_1, adaptive, sde, weak_srk, stochasticdiffeq, weak |
+| SimplifiedEM | 5/5 | 0.00467 | 0.00398 | order_1_2, fixed_step, sde, euler_maruyama, stochasticdiffeq, weak |
+| RI1 | 5/5 | 0.0353 | 0.00876 | order_1_1, adaptive, sde, weak_srk, stochasticdiffeq, weak |
+| RI3 | 5/5 | 0.0237 | 0.00908 | order_1_1, adaptive, sde, weak_srk, stochasticdiffeq, weak |
+| RI6 | 5/5 | 0.0188 | 0.00797 | order_1_1, adaptive, sde, weak_srk, stochasticdiffeq, weak |
+| W2Ito1 | 5/5 | 0.148 | 0.00902 | order_1_1, adaptive, sde, weak_srk, stochasticdiffeq, weak |
 
 ## Failures and Timeouts
 
@@ -305,25 +305,25 @@ Base.Text(report_summary_markdown(report_wave))
 
 | Algorithm | Usable points | Best error | Min time (s) | Tags |
 |:--|:--|--:|--:|:--|
-| DRI1 | 5/5 | 1.8e-05 | 3.41e-05 | order_1_1, adaptive, sde, weak_srk, stochasticdiffeq, weak, recommended, reference |
-| EM | 5/5 | 2.57e-07 | 2.85e-05 | order_1_2, fixed_step, sde, euler_maruyama, stochasticdiffeq, nonstiff, stiff, weak, reference |
-| RDI1WM | 5/5 | 0.000132 | 3.04e-05 | order_1_1, fixed_step, sde, weak_srk, stochasticdiffeq, weak |
-| PL1WM | 5/5 | 0.000177 | 2.89e-05 | order_1_1, fixed_step, sde, weak_srk, stochasticdiffeq, weak |
-| RDI2WM | 5/5 | 0.000185 | 3.2e-05 | order_1_1, adaptive, sde, weak_srk, stochasticdiffeq, weak |
-| SimplifiedEM | 5/5 | 0.000245 | 2.89e-05 | order_1_2, fixed_step, sde, euler_maruyama, stochasticdiffeq, weak |
-| RI1 | 5/5 | 0.000178 | 3.11e-05 | order_1_1, adaptive, sde, weak_srk, stochasticdiffeq, weak |
-| RI3 | 5/5 | 7.28e-05 | 3.13e-05 | order_1_1, adaptive, sde, weak_srk, stochasticdiffeq, weak |
-| RI5 | 2/5 | 7.63e-05 | 0.000814 | order_1_1, adaptive, sde, weak_srk, stochasticdiffeq, weak |
-| RI6 | 5/5 | 2.85e-06 | 3.1e-05 | order_1_1, adaptive, sde, weak_srk, stochasticdiffeq, weak |
-| W2Ito1 | 5/5 | 3.12e-05 | 3.25e-05 | order_1_1, adaptive, sde, weak_srk, stochasticdiffeq, weak |
+| DRI1 | 5/5 | 0.000118 | 2.74e-05 | order_1_1, adaptive, sde, weak_srk, stochasticdiffeq, weak, recommended, reference |
+| EM | 5/5 | 2.09e-07 | 2.45e-05 | order_1_2, fixed_step, sde, euler_maruyama, stochasticdiffeq, nonstiff, stiff, weak, reference |
+| RDI1WM | 5/5 | 3.07e-05 | 2.5e-05 | order_1_1, fixed_step, sde, weak_srk, stochasticdiffeq, weak |
+| PL1WM | 5/5 | 0.00017 | 2.45e-05 | order_1_1, fixed_step, sde, weak_srk, stochasticdiffeq, weak |
+| RDI2WM | 5/5 | 4.02e-05 | 2.58e-05 | order_1_1, adaptive, sde, weak_srk, stochasticdiffeq, weak |
+| SimplifiedEM | 5/5 | 8.83e-05 | 2.67e-05 | order_1_2, fixed_step, sde, euler_maruyama, stochasticdiffeq, weak |
+| RI1 | 5/5 | 1.6e-05 | 2.61e-05 | order_1_1, adaptive, sde, weak_srk, stochasticdiffeq, weak |
+| RI3 | 5/5 | 0.000131 | 2.61e-05 | order_1_1, adaptive, sde, weak_srk, stochasticdiffeq, weak |
+| RI5 | 2/5 | 0.0014 | 0.000777 | order_1_1, adaptive, sde, weak_srk, stochasticdiffeq, weak |
+| RI6 | 5/5 | 0.000141 | 2.72e-05 | order_1_1, adaptive, sde, weak_srk, stochasticdiffeq, weak |
+| W2Ito1 | 5/5 | 0.000187 | 2.67e-05 | order_1_1, adaptive, sde, weak_srk, stochasticdiffeq, weak |
 
 ## Failures and Timeouts
 
 | Lane | Algorithm | abstol | reltol | Status | Detail |
 |:--|:--|--:|--:|:--|:--|
-| weak | RI5 | 0.001 | 0.001 | nonfinite_error | Non-finite result (time=4.93114199265, weak_final=NaN) |
-| weak | RI5 | 0.0001 | 0.0001 | nonfinite_error | Non-finite result (time=4.8230377322499995, weak_final=NaN) |
-| weak | RI5 | 1e-05 | 1e-05 | nonfinite_error | Non-finite result (time=4.87087844415, weak_final=NaN) |
+| weak | RI5 | 0.001 | 0.001 | nonfinite_error | Non-finite result (time=4.4205496772999995, weak_final=NaN) |
+| weak | RI5 | 0.0001 | 0.0001 | nonfinite_error | Non-finite result (time=4.4589422766, weak_final=NaN) |
+| weak | RI5 | 1e-05 | 1e-05 | nonfinite_error | Non-finite result (time=4.360282015200001, weak_final=NaN) |
 
 ## Skipped / Unavailable Candidates
 
@@ -360,19 +360,19 @@ end
 
 ```
 Weak work-precision results computed from the curves above:
-  Additive noise, sample-error line = 0.0002187: reaching, cheapest first: 
-RDI2WM (0.00432 s) < RI1 (0.00462 s) < RI3 (0.00516 s) < RI6 (0.00518 s) < 
-RDI1WM (0.00531 s) < DRI1 (0.00606 s) < PL1WM (0.00864 s) < EM (0.00924 s) 
-< SimplifiedEM (0.0259 s) < RI5 (0.0688 s); not reaching: W2Ito1
-  Linear scalar noise, sample-error line = 0.0716: reaching, cheapest first
-: EM (0.00457 s) < RDI1WM (0.00458 s) < PL1WM (0.0047 s) < SimplifiedEM (0.
-00538 s) < RDI2WM (0.00805 s) < RI6 (0.00851 s) < DRI1 (0.00851 s) < RI3 (0
-.00903 s) < W2Ito1 (0.00973 s); not reaching: RI1
-  Scalar wave, sample-error line = 0.001701: reaching, cheapest first: EM (
-2.85e-5 s) < PL1WM (2.89e-5 s) < SimplifiedEM (2.89e-5 s) < RDI1WM (3.04e-5
- s) < RI6 (3.1e-5 s) < RI1 (3.11e-5 s) < RI3 (3.13e-5 s) < RDI2WM (3.2e-5 s
-) < W2Ito1 (3.25e-5 s) < DRI1 (3.41e-5 s) < RI5 (0.000814 s); not reaching:
- none
+  Additive noise, sample-error line = 0.0002303: reaching, cheapest first: 
+RDI1WM (0.00438 s) < RI3 (0.00455 s) < RDI2WM (0.00455 s) < RI1 (0.00465 s)
+ < RI6 (0.00472 s) < DRI1 (0.00515 s) < SimplifiedEM (0.00792 s) < EM (0.00
+814 s) < PL1WM (0.00874 s) < RI5 (0.0631 s); not reaching: W2Ito1
+  Linear scalar noise, sample-error line = 0.08229: reaching, cheapest firs
+t: SimplifiedEM (0.00398 s) < PL1WM (0.00411 s) < RDI1WM (0.00432 s) < EM (
+0.00463 s) < RDI2WM (0.00784 s) < RI6 (0.00797 s) < DRI1 (0.00798 s) < RI1 
+(0.00876 s) < RI3 (0.00908 s); not reaching: W2Ito1
+  Scalar wave, sample-error line = 0.001774: reaching, cheapest first: EM (
+2.45e-5 s) < PL1WM (2.45e-5 s) < RDI1WM (2.5e-5 s) < RDI2WM (2.58e-5 s) < R
+I3 (2.61e-5 s) < RI1 (2.61e-5 s) < SimplifiedEM (2.67e-5 s) < W2Ito1 (2.67e
+-5 s) < RI6 (2.72e-5 s) < DRI1 (2.74e-5 s) < RI5 (0.158 s); not reaching: n
+one
 ```
 
 
@@ -397,9 +397,9 @@ Build Info:
   Official https://julialang.org release
 Platform Info:
   OS: Linux (x86_64-linux-gnu)
-  CPU: 10 × 12th Gen Intel(R) Core(TM) i5-12600
+  CPU: 10 × AMD Ryzen 5 9600X 6-Core Processor
   WORD_SIZE: 64
-  LLVM: libLLVM-18.1.7 (ORCJIT, alderlake)
+  LLVM: libLLVM-18.1.7 (ORCJIT, znver5)
   GC: Built with stock GC
 Threads: 10 default, 1 interactive, 10 GC (on 10 virtual cores)
 Environment:
@@ -411,14 +411,15 @@ Package Information:
 
 ```
 Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/NonStiffSDE/Project.toml`
-  [f3b72e0c] DiffEqDevTools v3.13.0
+  [f3b72e0c] DiffEqDevTools v5.0.0
   [77a26b50] DiffEqNoiseProcess v5.36.7
   [65888b18] ParameterizedFunctions v5.27.3
   [91a5bcdd] Plots v1.41.11
-  [c72e72a9] SDEProblemLibrary v1.2.5
+⌃ [c72e72a9] SDEProblemLibrary v1.2.5
   [31c91b34] SciMLBenchmarks v0.2.3
-  [a6db7da4] SciMLLogging v2.1.1
+⌃ [a6db7da4] SciMLLogging v2.1.1
   [789caeaf] StochasticDiffEq v7.2.1
+Info Packages marked with ⌃ have new versions available and may be upgradable.
 ```
 
 And the full manifest:
@@ -438,7 +439,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [aae01518] BandedMatrices v1.15.0
   [e2ed5e7c] Bijections v0.2.2
   [b2a6c25c] BinaryHeaps v1.1.0
-  [caf10ac8] BipartiteGraphs v0.1.16
+⌃ [caf10ac8] BipartiteGraphs v0.1.16
   [8e7c35d0] BlockArrays v1.11.0
 ⌃ [70df07ce] BracketingNonlinearSolve v1.15.1
   [35d6a980] ColorSchemes v3.32.0
@@ -461,19 +462,19 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [864edb3b] DataStructures v0.19.7
   [e2d170a0] DataValueInterfaces v1.0.0
   [8bb1440f] DelimitedFiles v1.9.1
-  [2b5f629d] DiffEqBase v7.23.3
-  [459566f4] DiffEqCallbacks v4.20.1
-  [f3b72e0c] DiffEqDevTools v3.13.0
+⌃ [2b5f629d] DiffEqBase v7.23.3
+⌃ [459566f4] DiffEqCallbacks v4.20.1
+  [f3b72e0c] DiffEqDevTools v5.0.0
   [77a26b50] DiffEqNoiseProcess v5.36.7
   [163ba53b] DiffResults v1.1.0
   [b552c78f] DiffRules v1.18.1
   [a0c0ee7d] DifferentiationInterface v0.7.22
-  [31c24e10] Distributions v0.25.136
+⌃ [31c24e10] Distributions v0.25.136
 ⌅ [ffbed154] DocStringExtensions v0.9.5
   [5b8099bc] DomainSets v0.8.3
   [7c1d4256] DynamicPolynomials v0.7.1
   [4e289a0a] EnumX v1.0.7
-  [f151be2c] EnzymeCore v0.8.30
+⌃ [f151be2c] EnzymeCore v0.8.30
   [e2ba6199] ExprTools v0.1.11
   [21656369] ExpressionExplorer v1.1.6
   [55351af7] ExproniconLite v0.10.16
@@ -516,7 +517,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [b964fa9f] LaTeXStrings v1.4.1
 ⌅ [23fbe1c1] Latexify v0.16.18
   [21706172] LazyJLLWrappers v1.2.7
-  [87fe0de2] LineSearch v0.1.22
+⌃ [87fe0de2] LineSearch v0.1.22
 ⌃ [7ed4a6bd] LinearSolve v5.23.0
   [2ab3a3ac] LogExpFunctions v1.0.6
   [e6f89c97] LoggingExtras v1.3.0
@@ -534,7 +535,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [ffc61752] Mustache v1.1.0
   [d8a4904e] MutableArithmetics v1.9.5
   [77ba4419] NaNMath v1.2.0
-  [8913a72c] NonlinearSolve v4.34.0
+⌃ [8913a72c] NonlinearSolve v4.34.0
 ⌃ [be0214bd] NonlinearSolveBase v2.58.2
 ⌃ [5959db7a] NonlinearSolveFirstOrder v2.11.2
   [9a2c21bd] NonlinearSolveQuasiNewton v1.17.2
@@ -548,7 +549,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [65888b18] ParameterizedFunctions v5.27.3
 ⌅ [69de0a69] Parsers v2.8.11
   [ccf2f8ad] PlotThemes v3.3.0
-  [995b91a9] PlotUtils v1.5.1
+⌃ [995b91a9] PlotUtils v1.5.1
   [91a5bcdd] Plots v1.41.11
   [e409e4f3] PoissonRandom v0.4.16
   [2dfb63ee] PooledArrays v1.4.3
@@ -576,11 +577,12 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [f2b01f46] Roots v3.0.18
   [7e49a35a] RuntimeGeneratedFunctions v0.5.28
 ⌃ [9dfe8606] SCCNonlinearSolve v1.17.0
-  [c72e72a9] SDEProblemLibrary v1.2.5
+⌃ [c72e72a9] SDEProblemLibrary v1.2.5
 ⌃ [0bca4576] SciMLBase v3.63.1
+  [b3e5b1b7] SciMLBenchmarkTools v1.2.0
   [31c91b34] SciMLBenchmarks v0.2.3
   [19f34311] SciMLJacobianOperators v0.1.21
-  [a6db7da4] SciMLLogging v2.1.1
+⌃ [a6db7da4] SciMLLogging v2.1.1
 ⌃ [c0aeaf25] SciMLOperators v1.30.7
   [431bcebd] SciMLPublic v1.3.1
   [53ae85a6] SciMLStructures v1.10.7
@@ -599,7 +601,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌅ [d9f839d0] SpecializedDeepcopy v0.2.3
   [0c0c59c1] StarAlgebras v0.4.7
   [64909d44] StateSelection v1.11.1
-  [90137ffa] StaticArrays v1.9.26
+⌃ [90137ffa] StaticArrays v1.9.26
   [1e83bf80] StaticArraysCore v1.4.5
   [10745b16] Statistics v1.11.5
   [82ae8749] StatsAPI v1.8.0
@@ -756,14 +758,14 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [8dfed614] Test v1.11.0
   [cf7118a7] UUIDs v1.11.0
   [4ec0a83e] Unicode v1.11.0
-  [e66e0078] CompilerSupportLibraries_jll v1.3.1+2
+  [e66e0078] CompilerSupportLibraries_jll v1.3.0+1
   [deac9b47] LibCURL_jll v8.15.0+0
   [e37daf67] LibGit2_jll v1.9.0+0
   [29816b5a] LibSSH2_jll v1.11.3+1
   [14a3606d] MozillaCACerts_jll v2025.11.4
   [4536629a] OpenBLAS_jll v0.3.29+0
   [05823500] OpenLibm_jll v0.8.7+0
-  [458c3c95] OpenSSL_jll v3.5.6+0
+  [458c3c95] OpenSSL_jll v3.5.4+0
   [efcefdf7] PCRE2_jll v10.44.0+1
   [bea87d4a] SuiteSparse_jll v7.8.3+2
   [83775a58] Zlib_jll v1.3.1+2
