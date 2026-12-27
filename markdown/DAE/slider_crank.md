@@ -272,7 +272,7 @@ println("Velocity constraint norm: ", norm(GP0 * vel0 - [0, 0, OMEGA]))
 
 ```
 Position constraints: [0.0, 2.0309998127743256e-10, 0.0]
-Velocity constraint norm: 0.0
+Velocity constraint norm: 8.326672684688674e-16
 ```
 
 
@@ -417,9 +417,9 @@ u0: 17-element Vector{Float64}:
    0.00463434311
   -1.78591076e-6
   -2.68938672e-6
-  -6.552746561986755e-8
+  -6.552746561986626e-8
  382.45895095276836
-  -4.6359378247728e-9
+  -4.635937824773128e-9
 ```
 
 
@@ -456,7 +456,7 @@ println("DAE residual norm at IC: ", norm(res_check))
 ```
 
 ```
-DAE residual norm at IC: 5.727900863986599e-14
+DAE residual norm at IC: 5.728578676879118e-14
 ```
 
 
@@ -616,8 +616,8 @@ println("MTK reference: retcode = $(mtk_ref.retcode), ",
 ```
 
 ```
-Reference solution: retcode = Success, npoints = 11092, t_final = 0.1
-MTK reference: retcode = Success, npoints = 31570, t_final = 0.1
+Reference solution: retcode = Success, npoints = 11147, t_final = 0.1
+MTK reference: retcode = Success, npoints = 31549, t_final = 0.1
 ```
 
 
@@ -679,11 +679,10 @@ end
 ```
 === DAE Solver Results ===
 Testing IDA (Sundials) on DAE residual form:
-  IDA result: retcode = Unstable, t_final = 0.00024730876542599983
+  IDA result: retcode = Unstable, t_final = 0.0002473087680446098
 
 Testing IDA with modified initialization:
-  IDA (init_all=false): retcode = Unstable, t_final = 0.0002473087654259998
-3
+  IDA (init_all=false): retcode = Unstable, t_final = 0.0002473087680446098
 ```
 
 
@@ -725,21 +724,21 @@ ff.Tag{DiffEqBase.OrdinaryDiffEqTag, Float64}}, Nothing, typeof(OrdinaryDif
 fEqCore.trivial_limiter!), typeof(OrdinaryDiffEqCore.trivial_limiter!), Not
 hing}, IType, SciMLBase.DEStats, Nothing, Nothing, Nothing, Nothing, Nothin
 g, SciMLBase.ReturnCode.T} where {P, IType}}:
- [0.0 0.00015000000000000102 … 14.999764886801335 14.999999999998428; 0.0 -
-7.499576682940675e-5 … -0.33126793342314537 -0.3311734988257213; … ; 382.45
-895095276836 382.4589986510433 … -163.82412050862231 -163.79207655132987; -
-4.6359378247728e-9 -0.02695843474870485 … 25.310543826254463 25.29857854399
-7273]
- [-2.68938672e-6 -2.479778494162024e-6 … 0.001102350945956402 0.00110555997
-19813588; -1.78591076e-6 -6.0541695731458625e-6 … 0.0005015381319534914 0.0
-004974111661818698; … ; 0.20983366885299948 0.2090849108301 … 1.25524901608
-66763 1.0039465014846842; -0.0013445415767203137 1.2644137075390702 … 6493.
-401229460604 6488.737541405715]
- [0.0 0.00015000000000000102 … 14.999764886801335 14.999999999998428; 0.0 -
-7.499576682940675e-5 … -0.33126793342314537 -0.3311734988257213; … ; 382.45
-895095276836 382.4589986510433 … -163.82412050862231 -163.79207655132987; -
-4.6359378247728e-9 -0.02695843474870485 … 25.310543826254463 25.29857854399
-7273]
+ [0.0 0.00014999999999999985 … 14.998402219541305 14.999999999998275; 0.0 -
+7.499576682940684e-5 … -0.33181494246591936 -0.3311734988240578; … ; 382.45
+895095276836 382.4589986510299 … -164.00518193329773 -163.79219761516478; -
+4.635937824773128e-9 -0.026958434748704376 … 25.37971669143179 25.298585767
+82705]
+ [-2.68938672e-6 -2.479778494161883e-6 … 0.0011049523401374503 0.0011055599
+719919217; -1.78591076e-6 -6.054169573146251e-6 … 0.0004982538838926525 0.0
+004974111661784313; … ; 0.20983366885336507 0.20908491082999864 … 1.0567416
+345668128 1.0039465009823856; -0.0013445415767203137 1.26441370753907 … 648
+9.706782106664 6488.737541405136]
+ [0.0 0.00014999999999999985 … 14.998402219541305 14.999999999998275; 0.0 -
+7.499576682940684e-5 … -0.33181494246591936 -0.3311734988240578; … ; 382.45
+895095276836 382.4589986510299 … -164.00518193329773 -163.79219761516478; -
+4.635937824773128e-9 -0.026958434748704376 … 25.37971669143179 25.298585767
+82705]
 ```
 
 
@@ -865,23 +864,23 @@ Variable | ARCHIMEDE Reference   | Mass-matrix ref | Rel Error | MTK ref
       | Rel Error
 ---------------------------------------------------------------------------
 --------------------
-φ₂       |    -0.331173498825626 |      -0.3311735 |  2.88e-13 |      -0.33
+φ₂       |    -0.331173498825626 |      -0.3311735 |  4.74e-12 |      -0.33
 11735 | 5.6e-14
-x₃       |     0.169737332842786 |      0.16973733 |  6.12e-12 |      0.169
+x₃       |     0.169737332842786 |      0.16973733 |  7.46e-12 |      0.169
 73733 | 1.19e-9
-q₁       | 0.0001893192899613509 |   0.00018931928 |   3.07e-8 |   0.000189
+q₁       | 0.0001893192899613509 |   0.00018931928 |   3.06e-8 |   0.000189
 31928 | 2.99e-8
 q₂       |  2.375751249879174e-5 |    2.3757513e-5 |   3.26e-8 |    2.37575
 13e-5 | 2.97e-8
-q₃       | -5.323896770569702e-6 |   -5.3238971e-6 |   6.15e-8 |   -5.32389
+q₃       | -5.323896770569702e-6 |   -5.3238971e-6 |   6.05e-8 |   -5.32389
 68e-6 | 1.44e-9
-q₄       | -8.363313279112129e-6 |   -8.3633127e-6 |    7.4e-8 |   -8.36331
+q₄       | -8.363313279112129e-6 |   -8.3633127e-6 |   7.28e-8 |   -8.36331
 33e-6 | 1.5e-9
-λ₁       |    -62.32935833287916 |       -62.32935 |   1.28e-7 |      -62.3
+λ₁       |    -62.32935833287916 |      -62.329403 |   7.12e-7 |      -62.3
 29359 | 1.52e-8
-λ₂       |    -163.7920993367306 |      -163.79208 |   1.39e-7 |       -163
-.7921 | 3.63e-11
-λ₃       |     25.29857947066878 |       25.298579 |   3.66e-8 |       25.2
+λ₂       |    -163.7920993367306 |       -163.7922 |    6.0e-7 |       -163
+.7921 | 3.6e-11
+λ₃       |     25.29857947066878 |       25.298586 |   2.49e-7 |       25.2
 98579 | 6.77e-10
 ```
 
@@ -919,11 +918,11 @@ Build Info:
   Official https://julialang.org release
 Platform Info:
   OS: Linux (x86_64-linux-gnu)
-  CPU: 28 × AMD Ryzen 9 5950X 16-Core Processor
+  CPU: 10 × AMD Ryzen 5 9600X 6-Core Processor
   WORD_SIZE: 64
-  LLVM: libLLVM-18.1.7 (ORCJIT, znver3)
+  LLVM: libLLVM-18.1.7 (ORCJIT, znver5)
   GC: Built with stock GC
-Threads: 28 default, 1 interactive, 28 GC (on 28 virtual cores)
+Threads: 10 default, 1 interactive, 10 GC (on 10 virtual cores)
 Environment:
   JULIA_NUM_THREADS = auto
 
@@ -934,8 +933,8 @@ Package Information:
 ```
 Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/DAE/Project.toml`
   [165a45c3] DASKR v3.2.3
-  [e993076c] DASSL v3.2.1
-⌃ [f3b72e0c] DiffEqDevTools v3.13.0
+⌃ [e993076c] DASSL v3.2.1
+  [f3b72e0c] DiffEqDevTools v5.0.0
 ⌃ [961ee093] ModelingToolkit v11.49.0
 ⌃ [09606e27] ODEInterfaceDiffEq v5.5.1
 ⌃ [1dea7af3] OrdinaryDiffEq v7.8.3
@@ -947,7 +946,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [91a5bcdd] Plots v1.41.11
 ⌃ [731186ca] RecursiveArrayTools v4.7.0
   [31c91b34] SciMLBenchmarks v0.2.3
-  [a6db7da4] SciMLLogging v2.1.1
+⌃ [a6db7da4] SciMLLogging v2.1.1
 ⌃ [90137ffa] StaticArrays v1.9.26
   [10745b16] Statistics v1.11.5
 ⌃ [c3572dad] Sundials v6.12.0
@@ -997,20 +996,20 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [adafc99b] CpuId v0.3.3
   [a8cc5b0e] Crayons v4.2.0
   [165a45c3] DASKR v3.2.3
-  [e993076c] DASSL v3.2.1
+⌃ [e993076c] DASSL v3.2.1
   [9a962f9c] DataAPI v1.16.0
   [a93c6f00] DataFrames v1.8.3
   [864edb3b] DataStructures v0.19.7
   [e2d170a0] DataValueInterfaces v1.0.0
   [8bb1440f] DelimitedFiles v1.9.1
-  [2b5f629d] DiffEqBase v7.23.3
+⌃ [2b5f629d] DiffEqBase v7.23.3
 ⌃ [459566f4] DiffEqCallbacks v4.20.1
-⌃ [f3b72e0c] DiffEqDevTools v3.13.0
+  [f3b72e0c] DiffEqDevTools v5.0.0
   [77a26b50] DiffEqNoiseProcess v5.36.7
   [163ba53b] DiffResults v1.1.0
   [b552c78f] DiffRules v1.18.1
   [a0c0ee7d] DifferentiationInterface v0.7.22
-  [31c24e10] Distributions v0.25.136
+⌃ [31c24e10] Distributions v0.25.136
 ⌅ [ffbed154] DocStringExtensions v0.9.5
   [5b8099bc] DomainSets v0.8.3
   [7c1d4256] DynamicPolynomials v0.7.1
@@ -1110,7 +1109,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌅ [69de0a69] Parsers v2.8.11
   [eebad327] PkgVersion v0.3.4
   [ccf2f8ad] PlotThemes v3.3.0
-  [995b91a9] PlotUtils v1.5.1
+⌃ [995b91a9] PlotUtils v1.5.1
   [91a5bcdd] Plots v1.41.11
   [e409e4f3] PoissonRandom v0.4.16
   [f517fe37] Polyester v0.7.19
@@ -1142,9 +1141,10 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [9dfe8606] SCCNonlinearSolve v1.17.0
   [94e857df] SIMDTypes v0.1.0
 ⌃ [0bca4576] SciMLBase v3.63.1
+  [b3e5b1b7] SciMLBenchmarkTools v1.2.0
   [31c91b34] SciMLBenchmarks v0.2.3
   [19f34311] SciMLJacobianOperators v0.1.21
-  [a6db7da4] SciMLLogging v2.1.1
+⌃ [a6db7da4] SciMLLogging v2.1.1
 ⌃ [c0aeaf25] SciMLOperators v1.30.7
   [431bcebd] SciMLPublic v1.3.1
   [53ae85a6] SciMLStructures v1.10.7
