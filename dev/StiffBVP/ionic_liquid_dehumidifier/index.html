@@ -306,15 +306,15 @@ end</code></pre><p><img src="../figures/ionic_liquid_dehumidifier_6_1.png" alt/>
   Runs without a finite error and time (failed, timed out or diverged): COLNEW at dt 0.01, 0.001, 0.0001
   Smallest error reached, most accurate first: LobattoIIIa4 (0.000517) ≈ LobattoIIIc4 (0.000517) ≈ LobattoIIIb4 (0.000517) ≈ RadauIIa3 (0.000517) ≈ RadauIIa7 (0.000517) ≈ LobattoIIIa3 (0.000517) ≈ LobattoIIIb3 (0.000517) ≈ LobattoIIIc3 (0.000517) ≈ RadauIIa5 (0.000517) ≈ LobattoIIIc5 (0.000517) ≈ LobattoIIIa5 (0.000517) ≈ LobattoIIIb5 (0.000517)
   Unbeaten runs by method, as error (time); a run is beaten when another run is at least as accurate (as printed) and more than 1.2x faster:
-    LobattoIIIa4: 2 of 3 usable runs: 0.000517 (2.88 s), 0.0122 (0.429 s)
-    LobattoIIIc4: 2 of 3 usable runs: 0.000517 (3.22 s), 0.0122 (0.456 s)
-    LobattoIIIb4: 1 of 3 usable runs: 0.000517 (3.02 s)
-    LobattoIIIb3: 1 of 3 usable runs: 0.0122 (0.438 s)
-    RadauIIa3: 1 of 3 usable runs: 0.0122 (0.484 s)
-    LobattoIIIa3: 1 of 3 usable runs: 0.0122 (0.462 s)
+    LobattoIIIa4: 1 of 3 usable runs: 0.000517 (2.55 s)
+    LobattoIIIc4: 1 of 3 usable runs: 0.000517 (2.91 s)
+    LobattoIIIb4: 2 of 3 usable runs: 0.000517 (2.47 s), 0.0122 (0.334 s)
+    RadauIIa3: none of 3 usable runs (every run is beaten)
     RadauIIa5: none of 3 usable runs (every run is beaten)
     RadauIIa7: none of 3 usable runs (every run is beaten)
+    LobattoIIIa3: none of 3 usable runs (every run is beaten)
     LobattoIIIa5: none of 3 usable runs (every run is beaten)
+    LobattoIIIb3: none of 3 usable runs (every run is beaten)
     LobattoIIIb5: none of 3 usable runs (every run is beaten)
     LobattoIIIc3: none of 3 usable runs (every run is beaten)
     LobattoIIIc5: none of 3 usable runs (every run is beaten)</code></pre><pre><code class="language-julia hljs">save(&quot;ionic_liquid_dehumidifier.svg&quot;, fig)</code></pre><pre><code class="nohighlight hljs">CairoMakie.Screen{SVG}</code></pre><h3 id="Appendix"><a class="docs-heading-anchor" href="#Appendix">Appendix</a><a id="Appendix-1"></a><a class="docs-heading-anchor-permalink" href="#Appendix" title="Permalink"></a></h3><p>These benchmarks are a part of the SciMLBenchmarks.jl repository, found at: <a href="https://github.com/SciML/SciMLBenchmarks.jl">https://github.com/SciML/SciMLBenchmarks.jl</a>. For more information on high-performance scientific machine learning, check out the SciML Open Source Software Organization <a href="https://sciml.ai">https://sciml.ai</a>.</p><p>To locally run this benchmark, do the following commands:</p><pre><code class="nohighlight hljs">using SciMLBenchmarks
@@ -324,9 +324,9 @@ Build Info:
   Official https://julialang.org release
 Platform Info:
   OS: Linux (x86_64-linux-gnu)
-  CPU: 10 × 12th Gen Intel(R) Core(TM) i5-12600
+  CPU: 10 × AMD Ryzen 5 9600X 6-Core Processor
   WORD_SIZE: 64
-  LLVM: libLLVM-18.1.7 (ORCJIT, alderlake)
+  LLVM: libLLVM-18.1.7 (ORCJIT, znver5)
   GC: Built with stock GC
 Threads: 10 default, 1 interactive, 10 GC (on 10 virtual cores)
 Environment:
@@ -334,15 +334,15 @@ Environment:
 </code></pre><p>Package Information:</p><pre><code class="nohighlight hljs">Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/StiffBVP/Project.toml`
   [6e4b80f9] BenchmarkTools v1.8.0
 ⌃ [764a87c0] BoundaryValueDiffEq v5.25.1
-  [70df07ce] BracketingNonlinearSolve v1.15.0
+⌃ [70df07ce] BracketingNonlinearSolve v1.15.0
   [13f3f980] CairoMakie v0.15.17
-⌃ [f3b72e0c] DiffEqDevTools v3.7.0
+  [f3b72e0c] DiffEqDevTools v5.0.0
   [a98d9a8b] Interpolations v0.16.3
   [54ca160b] ODEInterface v0.5.2
-  [31c91b34] SciMLBenchmarks v0.2.2
-  [90137ffa] StaticArrays v1.9.26
+⌃ [31c91b34] SciMLBenchmarks v0.2.2
+⌃ [90137ffa] StaticArrays v1.9.26
 Info Packages marked with ⌃ have new versions available and may be upgradable.</code></pre><p>And the full manifest:</p><pre><code class="nohighlight hljs">Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/StiffBVP/Manifest.toml`
-  [47edcb42] ADTypes v1.25.0
+⌃ [47edcb42] ADTypes v1.25.0
   [14f7f29c] AMD v0.5.4
   [621f4979] AbstractFFTs v1.5.0
   [1520ce14] AbstractTrees v0.4.5
@@ -364,18 +364,18 @@ Info Packages marked with ⌃ have new versions available and may be upgradable.
   [6e4b80f9] BenchmarkTools v1.8.0
   [b2a6c25c] BinaryHeaps v1.1.0
 ⌃ [764a87c0] BoundaryValueDiffEq v5.25.1
-  [7227322d] BoundaryValueDiffEqAscher v1.18.3
-  [56b672f2] BoundaryValueDiffEqCore v2.8.5
+⌃ [7227322d] BoundaryValueDiffEqAscher v1.18.3
+⌃ [56b672f2] BoundaryValueDiffEqCore v2.8.5
 ⌃ [85d9eb09] BoundaryValueDiffEqFIRK v1.20.1
-  [1a22d4ce] BoundaryValueDiffEqMIRK v1.19.3
-  [9255f1d6] BoundaryValueDiffEqMIRKN v1.18.0
-  [ed55bfe0] BoundaryValueDiffEqShooting v1.19.0
-  [70df07ce] BracketingNonlinearSolve v1.15.0
+⌃ [1a22d4ce] BoundaryValueDiffEqMIRK v1.19.3
+⌃ [9255f1d6] BoundaryValueDiffEqMIRKN v1.18.0
+⌃ [ed55bfe0] BoundaryValueDiffEqShooting v1.19.0
+⌃ [70df07ce] BracketingNonlinearSolve v1.15.0
 ⌅ [fa961155] CEnum v0.5.0
   [96374032] CRlibm v1.2.0
   [159f3aea] Cairo v1.1.1
   [13f3f980] CairoMakie v0.15.17
-  [d360d2e6] ChainRulesCore v1.27.0
+⌃ [d360d2e6] ChainRulesCore v1.27.0
   [6b39b394] CodecZstd v0.8.7
   [a2cac450] ColorBrewer v0.4.2
   [35d6a980] ColorSchemes v3.32.0
@@ -399,13 +399,13 @@ Info Packages marked with ⌃ have new versions available and may be upgradable.
   [e2d170a0] DataValueInterfaces v1.0.0
   [927a84f5] DelaunayTriangulation v1.7.0
   [8bb1440f] DelimitedFiles v1.9.1
-  [2b5f629d] DiffEqBase v7.23.2
-⌃ [f3b72e0c] DiffEqDevTools v3.7.0
-  [77a26b50] DiffEqNoiseProcess v5.36.6
+⌃ [2b5f629d] DiffEqBase v7.23.2
+  [f3b72e0c] DiffEqDevTools v5.0.0
+⌃ [77a26b50] DiffEqNoiseProcess v5.36.6
   [163ba53b] DiffResults v1.1.0
   [b552c78f] DiffRules v1.18.1
   [a0c0ee7d] DifferentiationInterface v0.7.22
-  [31c24e10] Distributions v0.25.136
+⌃ [31c24e10] Distributions v0.25.136
 ⌅ [ffbed154] DocStringExtensions v0.9.5
   [4e289a0a] EnumX v1.0.7
 ⌃ [f151be2c] EnzymeCore v0.8.29
@@ -413,17 +413,17 @@ Info Packages marked with ⌃ have new versions available and may be upgradable.
   [e2ba6199] ExprTools v0.1.11
   [21656369] ExpressionExplorer v1.1.6
   [b86e33f2] FFTA v0.3.3
-  [9d29842c] FastAlmostBandedMatrices v0.1.14
-  [7034ab61] FastBroadcast v1.5.2
+⌃ [9d29842c] FastAlmostBandedMatrices v0.1.14
+⌅ [7034ab61] FastBroadcast v1.5.2
   [9aa1b823] FastClosures v0.3.2
   [9ea80cae] FastInterpolations v0.4.20
-  [a4df4552] FastPower v1.5.2
+⌃ [a4df4552] FastPower v1.5.2
   [5789e2e9] FileIO v1.20.0
   [8fc22ac5] FilePaths v0.9.0
 ⌃ [48062228] FilePathsBase v0.9.24
   [1a297f60] FillArrays v1.19.0
-  [64ca27bc] FindFirstFunctions v3.4.1
-  [6a86dc24] FiniteDiff v2.33.0
+⌃ [64ca27bc] FindFirstFunctions v3.4.1
+⌃ [6a86dc24] FiniteDiff v2.33.0
 ⌅ [53c48c17] FixedPointNumbers v0.8.6
   [1fa38f19] Format v1.3.7
   [f6369f11] ForwardDiff v1.5.1
@@ -450,9 +450,9 @@ Info Packages marked with ⌃ have new versions available and may be upgradable.
   [d25df0c9] Inflate v0.1.5
   [842dd82b] InlineStrings v2.0.1
   [18e54dd8] IntegerMathUtils v0.1.4
-  [de52edbc] Integrals v5.6.0
+⌃ [de52edbc] Integrals v5.6.0
   [a98d9a8b] Interpolations v0.16.3
-  [d1acc4aa] IntervalArithmetic v1.0.15
+⌃ [d1acc4aa] IntervalArithmetic v1.0.15
   [8197267c] IntervalSets v0.7.15
   [3587e190] InverseFunctions v0.1.18
   [41ab1584] InvertedIndices v1.3.1
@@ -465,16 +465,16 @@ Info Packages marked with ⌃ have new versions available and may be upgradable.
   [b835a17e] JpegTurbo v0.1.6
 ⌅ [63c18a36] KernelAbstractions v0.9.48
   [5ab0869b] KernelDensity v0.6.13
-  [ba0b0d4f] Krylov v0.10.13
+⌃ [ba0b0d4f] Krylov v0.10.13
 ⌃ [2faa5264] LHLFactorization v2.2.3
-  [929cbde3] LLVM v10.12.0
+⌃ [929cbde3] LLVM v10.12.0
   [b964fa9f] LaTeXStrings v1.4.1
 ⌅ [23fbe1c1] Latexify v0.16.18
   [73f95e8e] LatticeRules v0.0.3
   [5078a376] LazyArrays v2.14.14
   [21706172] LazyJLLWrappers v1.2.7
   [8cdb02fc] LazyModules v0.3.1
-  [87fe0de2] LineSearch v0.1.21
+⌃ [87fe0de2] LineSearch v0.1.21
 ⌃ [7ed4a6bd] LinearSolve v5.21.0
   [2ab3a3ac] LogExpFunctions v1.0.6
   [e6f89c97] LoggingExtras v1.3.0
@@ -483,7 +483,7 @@ Info Packages marked with ⌃ have new versions available and may be upgradable.
   [dbb5928d] MappedArrays v0.4.3
   [0a4f8689] MathTeXEngine v0.6.9
   [a3b82374] MatrixFactorizations v3.2.1
-  [bb5d69b7] MaybeInplace v0.1.8
+⌃ [bb5d69b7] MaybeInplace v0.1.8
   [e1d29d7a] Missings v1.2.1
 ⌅ [4886b29c] MonteCarloIntegration v0.3.3
   [e94cdb99] MosaicViews v0.3.4
@@ -499,7 +499,7 @@ Info Packages marked with ⌃ have new versions available and may be upgradable.
   [52e1d378] OpenEXR v0.3.3
 ⌃ [bca83a33] OptimizationBase v5.10.3
   [bac558e1] OrderedCollections v2.0.3
-  [bbf590c4] OrdinaryDiffEqCore v4.22.0
+⌃ [bbf590c4] OrdinaryDiffEqCore v4.22.0
 ⌃ [b1df2697] OrdinaryDiffEqTsit5 v2.1.6
   [90014a1f] PDMats v0.11.41
   [f57f5aa1] PNGFiles v0.4.5
@@ -507,11 +507,11 @@ Info Packages marked with ⌃ have new versions available and may be upgradable.
   [5432bcbf] PaddedViews v0.5.12
 ⌅ [69de0a69] Parsers v2.8.11
   [eebad327] PkgVersion v0.3.4
-  [995b91a9] PlotUtils v1.5.1
+⌃ [995b91a9] PlotUtils v1.5.1
 ⌃ [e409e4f3] PoissonRandom v0.4.15
   [647866c9] PolygonOps v0.1.2
   [2dfb63ee] PooledArrays v1.4.3
-  [d236fae5] PreallocationTools v1.7.2
+⌃ [d236fae5] PreallocationTools v1.7.2
   [aea7be01] PrecompileTools v1.4.0
   [21216c6a] Preferences v1.6.1
   [08abe8d2] PrettyTables v3.5.1
@@ -521,48 +521,49 @@ Info Packages marked with ⌃ have new versions available and may be upgradable.
 ⌃ [0c0d3e7f] PureKLU v1.7.0
   [4b34888f] QOI v1.0.3
   [1fd47b50] QuadGK v2.11.3
-  [8a4e6c94] QuasiMonteCarlo v0.5.1
+⌃ [8a4e6c94] QuasiMonteCarlo v0.5.1
   [b3c3ace0] RangeArrays v0.3.2
   [c84ed2f1] Ratios v0.4.5
   [a3311ec8] ReactantCore v0.1.28
   [3cdcf5f2] RecipesBase v1.4.0
-  [731186ca] RecursiveArrayTools v4.6.2
+⌃ [731186ca] RecursiveArrayTools v4.6.2
   [189a3867] Reexport v1.2.2
   [05181044] RelocatableFolders v1.0.1
   [ae029012] Requires v1.3.1
 ⌃ [ae5879a3] ResettableStacks v1.4.0
 ⌃ [9fe22ead] RespecializeParams v1.3.0
   [79098fc4] Rmath v0.9.0
-  [47965b36] RootedTrees v2.27.0
+⌃ [47965b36] RootedTrees v2.27.0
 ⌃ [f2b01f46] Roots v3.0.17
-  [5eaf0fd0] RoundingEmulator v0.2.1
-  [7e49a35a] RuntimeGeneratedFunctions v0.5.27
+⌃ [5eaf0fd0] RoundingEmulator v0.2.1
+⌃ [7e49a35a] RuntimeGeneratedFunctions v0.5.27
   [fdea26ae] SIMD v3.10.1
 ⌃ [0bca4576] SciMLBase v3.61.1
-  [31c91b34] SciMLBenchmarks v0.2.2
-  [19f34311] SciMLJacobianOperators v0.1.20
+  [b3e5b1b7] SciMLBenchmarkTools v1.2.0
+⌃ [31c91b34] SciMLBenchmarks v0.2.2
+⌃ [19f34311] SciMLJacobianOperators v0.1.20
 ⌃ [a6db7da4] SciMLLogging v2.1.0
-  [c0aeaf25] SciMLOperators v1.30.5
+⌃ [c0aeaf25] SciMLOperators v1.30.5
 ⌃ [431bcebd] SciMLPublic v1.3.0
-  [53ae85a6] SciMLStructures v1.10.6
+⌃ [53ae85a6] SciMLStructures v1.10.6
   [7e506255] ScopedValues v1.6.2
   [6c6a2e73] Scratch v1.3.0
   [91c51154] SentinelArrays v1.4.11
   [efcf1570] Setfield v1.2.0
   [65257c39] ShaderAbstractions v0.5.2
   [73760f76] SignedDistanceFields v0.4.1
-  [727e6d20] SimpleNonlinearSolve v2.15.0
+⌃ [727e6d20] SimpleNonlinearSolve v2.15.0
   [699a6c99] SimpleTraits v0.9.6
   [45858cf5] Sixel v0.1.7
   [ed01d8cd] Sobol v1.5.0
   [a2af1166] SortingAlgorithms v1.2.3
-  [a57abbd0] SparseColumnPivotedQR v2.2.0
+⌃ [a57abbd0] SparseColumnPivotedQR v2.2.0
   [9f842d2f] SparseConnectivityTracer v1.2.5
   [0a514795] SparseMatrixColorings v0.4.30
   [276daf66] SpecialFunctions v2.9.2
 ⌅ [d9f839d0] SpecializedDeepcopy v0.2.2
   [cae243ae] StackViews v0.1.2
-  [90137ffa] StaticArrays v1.9.26
+⌃ [90137ffa] StaticArrays v1.9.26
   [1e83bf80] StaticArraysCore v1.4.5
   [10745b16] Statistics v1.11.5
   [82ae8749] StatsAPI v1.8.0
@@ -571,7 +572,7 @@ Info Packages marked with ⌃ have new versions available and may be upgradable.
   [69024149] StringEncodings v0.3.7
   [892a3eda] StringManipulation v0.6.1
   [09ab397b] StructArrays v0.7.5
-  [2efcf032] SymbolicIndexingInterface v0.3.57
+⌃ [2efcf032] SymbolicIndexingInterface v0.3.57
   [3783bdb8] TableTraits v1.0.1
   [bd369af6] Tables v1.14.0
   [62fd8b95] TensorCore v0.1.1
@@ -587,7 +588,7 @@ Info Packages marked with ⌃ have new versions available and may be upgradable.
   [e3aaa7dc] WebP v0.1.3
   [efce3f68] WoodburyMatrices v1.1.0
   [ddb6d928] YAML v0.4.18
-  [6e34b625] Bzip2_jll v1.0.10
+⌃ [6e34b625] Bzip2_jll v1.0.10
   [4e9b3aee] CRlibm_jll v1.0.3+0
   [83423d85] Cairo_jll v1.18.8+1
   [a38c48d9] CoreMath_jll v0.1.0+0
@@ -612,7 +613,7 @@ Info Packages marked with ⌃ have new versions available and may be upgradable.
   [1d63c593] LLVMOpenMP_jll v23.1.1+0
 ⌅ [e9f186c6] Libffi_jll v3.4.7+0
   [7e76a0d4] Libglvnd_jll v1.7.2+0
-  [94ce4f54] Libiconv_jll v1.18.1
+⌃ [94ce4f54] Libiconv_jll v1.18.1
   [4b2f31a3] Libmount_jll v2.42.4+0
   [89763e89] Libtiff_jll v4.7.3+0
   [38a345b3] Libuuid_jll v2.42.4+0
@@ -689,18 +690,18 @@ Info Packages marked with ⌃ have new versions available and may be upgradable.
   [a4e569a6] Tar v1.10.0
   [cf7118a7] UUIDs v1.11.0
   [4ec0a83e] Unicode v1.11.0
-  [e66e0078] CompilerSupportLibraries_jll v1.3.1+2
+  [e66e0078] CompilerSupportLibraries_jll v1.3.0+1
   [deac9b47] LibCURL_jll v8.15.0+0
   [e37daf67] LibGit2_jll v1.9.0+0
   [29816b5a] LibSSH2_jll v1.11.3+1
   [14a3606d] MozillaCACerts_jll v2025.11.4
   [4536629a] OpenBLAS_jll v0.3.29+0
   [05823500] OpenLibm_jll v0.8.7+0
-  [458c3c95] OpenSSL_jll v3.5.6+0
+  [458c3c95] OpenSSL_jll v3.5.4+0
   [efcefdf7] PCRE2_jll v10.44.0+1
   [bea87d4a] SuiteSparse_jll v7.8.3+2
   [83775a58] Zlib_jll v1.3.1+2
   [8e850b90] libblastrampoline_jll v5.15.0+0
   [8e850ede] nghttp2_jll v1.64.0+1
   [3f19e933] p7zip_jll v17.7.0+0
-Info Packages marked with ⌃ and ⌅ have new versions available. Those with ⌃ may be upgradable, but those with ⌅ are restricted by compatibility constraints from upgrading. To see why use `status --outdated -m`</code></pre></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../../NonStiffBVP/orbital/">« Orbital Dynamics BVP Benchmark</a><a class="docs-footer-nextpage" href="../../ModelingToolkit/RCCircuit/">RC Circuit »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Sunday 27 December 2026 14:28">Sunday 27 December 2026</span>. Using Julia version 1.13.5.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
+Info Packages marked with ⌃ and ⌅ have new versions available. Those with ⌃ may be upgradable, but those with ⌅ are restricted by compatibility constraints from upgrading. To see why use `status --outdated -m`</code></pre></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../../NonStiffBVP/orbital/">« Orbital Dynamics BVP Benchmark</a><a class="docs-footer-nextpage" href="../../ModelingToolkit/RCCircuit/">RC Circuit »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Sunday 27 December 2026 15:01">Sunday 27 December 2026</span>. Using Julia version 1.13.5.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
