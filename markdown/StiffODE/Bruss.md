@@ -6,7 +6,7 @@ title: "Brusselator Work-Precision Diagrams"
 using OrdinaryDiffEq, DiffEqDevTools, Sundials, ParameterizedFunctions, Plots,
       ODEInterfaceDiffEq, LSODA, SparseArrays, LinearSolve,
       LinearAlgebra, IncompleteLU, AlgebraicMultigrid, Symbolics, ModelingToolkit,
-      RecursiveFactorization
+      RecursiveFactorization, SciMLLogging
 using OrdinaryDiffEqBDF, OrdinaryDiffEqSDIRK, OrdinaryDiffEqStabilizedRK
 gr()
 
@@ -615,107 +615,139 @@ plot(wp)
 This is the speed when you just want the answer.
 
 ```julia
-abstols = 1.0 ./ 10.0 .^ (5:8)
-reltols = 1.0 ./ 10.0 .^ (1:4);
-setups = [
-    Dict(:alg=>CVODE_BDF(linear_solver = :KLU), :prob_choice => 2),
-    Dict(:alg=>CVODE_BDF(linear_solver = :GMRES)),
-    Dict(:alg=>CVODE_BDF(linear_solver = :GMRES), :prob_choice => 2),
-    Dict(:alg=>CVODE_BDF(linear_solver = :GMRES, prec = precilu, psetup = psetupilu, prec_side = 1)),
-    Dict(:alg=>CVODE_BDF(linear_solver = :GMRES, prec = precamg, psetup = psetupamg, prec_side = 1)),
-    Dict(
-        :alg=>CVODE_BDF(linear_solver = :GMRES, prec = precilu, psetup = psetupilu, prec_side = 1),
-        :prob_choice => 2),
-    Dict(
-        :alg=>CVODE_BDF(linear_solver = :GMRES, prec = precamg, psetup = psetupamg, prec_side = 1),
-        :prob_choice => 2)
+bruss_precs = [
+    "iLU" => (;
+        precs = incompletelu,
+        concrete_jac = true,
+        sundials_prec = precilu,
+        sundials_psetup = psetupilu,
+        sundials_prec_side = 1,
+    ),
 ]
-names = ["CVODE MTK KLU", "CVODE GMRES", "CVODE MTK GMRES", "CVODE iLU GMRES",
-    "CVODE AMG GMRES", "CVODE iLU MTK GMRES", "CVODE AMG MTK GMRES"];
-wp = WorkPrecisionSet(probs, abstols, reltols, setups; names = names,
-    save_everystep = false, appxsol = test_sol, maxiters = Int(1e5), numruns = 10)
-plot(wp)
+stabilized_extras = [
+    Dict(:alg => ROCK4(), :name => "ROCK4", :tags => [:stabilized_rk, :ordinarydiffeq, :stiff]),
+    Dict(:alg => TSRKC3(), :name => "TSRKC3", :tags => [:stabilized_rk, :ordinarydiffeq, :stiff]),
+]
+
+abstols = 1.0 ./ 10.0 .^ (5:8)
+reltols = 1.0 ./ 10.0 .^ (1:4)
+high_tol_profile = StiffODE(
+    coverage = :comprehensive,
+    accuracies = (:low,),
+    outputs = (:endpoint,),
+    external = :available,
+    linsolves = :auto,
+    preconditioners = bruss_precs,
+    abstols = abstols,
+    reltols = reltols,
+    maxiters = Int(1e5),
+    numruns = 10,
+    timeout = 60.0,
+    exclude = [:radau, :rodas, :lsoda],
+    extra_setups = stabilized_extras,
+)
+high_tol_report = autobenchmark(
+    prob_mtk,
+    high_tol_profile;
+    reference = sol2,
+    env = @__MODULE__,
+    problem_name = "Bruss High Tolerances",
+    best_ranking = :pareto,
+    verbose = SciMLLogging.None(),
+)
 ```
 
-![](figures/Bruss_12_1.png)
+```
+BenchmarkReport("Bruss High Tolerances", lanes=[:endpoint], failures=3, ski
+pped=4, fingerprint=370a5981d8bb...)
+  :endpoint -> 36 series (default :final)
+```
+
+
 
 ```julia
-setups = [
-    Dict(:alg=>KenCarp47(linsolve = KLUFactorization())),
-    Dict(:alg=>KenCarp47(linsolve = KLUFactorization()), :prob_choice => 2),
-    Dict(:alg=>KenCarp47(linsolve = UMFPACKFactorization())),
-    Dict(:alg=>KenCarp47(linsolve = UMFPACKFactorization()), :prob_choice => 2),
-    Dict(:alg=>KenCarp47(linsolve = KrylovJL_GMRES())),
-    Dict(:alg=>KenCarp47(linsolve = KrylovJL_GMRES()), :prob_choice => 2),
-    Dict(:alg=>KenCarp47(linsolve = KrylovJL_GMRES(; precs = incompletelu), concrete_jac = true)),
-    Dict(
-        :alg=>KenCarp47(linsolve = KrylovJL_GMRES(; precs = incompletelu), concrete_jac = true),
-        :prob_choice => 2),
-    #Dict(:alg=>KenCarp47(linsolve = KrylovJL_GMRES(; precs = algebraicmultigrid), concrete_jac = true)),
-    #Dict(
-    #    :alg=>KenCarp47(linsolve = KrylovJL_GMRES(; precs = algebraicmultigrid), concrete_jac = true),
-    #    :prob_choice => 2)
-]
-names = ["KenCarp47 KLU", "KenCarp47 KLU MTK", "KenCarp47 UMFPACK",
-    "KenCarp47 UMFPACK MTK", "KenCarp47 GMRES",
-    "KenCarp47 GMRES MTK", "KenCarp47 iLU GMRES", "KenCarp47 iLU GMRES MTK"
-    #, "KenCarp47 AMG GMRES", "KenCarp47 AMG GMRES MTK"
-];
-wp = WorkPrecisionSet(probs, abstols, reltols, setups; names = names,
-    save_everystep = false, appxsol = test_sol, maxiters = Int(1e5), numruns = 10)
-plot(wp)
+for view in plot_views(high_tol_report; lanes = (:endpoint,))
+    display(plot(view))
+end
 ```
 
 ![](figures/Bruss_13_1.png)
+![](figures/Bruss_13_2.png)
+![](figures/Bruss_13_3.png)
+![](figures/Bruss_13_4.png)
+![](figures/Bruss_13_5.png)
+![](figures/Bruss_13_6.png)
+![](figures/Bruss_13_7.png)
+![](figures/Bruss_13_8.png)
 
 ```julia
-setups = [
-    Dict(:alg=>TRBDF2()),
-    Dict(:alg=>KenCarp4()),
-    Dict(:alg=>KenCarp47()),
-    # Dict(:alg=>QNDF()), # bad
-    Dict(:alg=>FBDF()),
-    Dict(:alg=>NordsieckBDF())
-]
-wp = WorkPrecisionSet(probs, abstols, reltols, setups;
-    save_everystep = false, appxsol = test_sol, maxiters = Int(1e5), numruns = 10)
-plot(wp)
+Base.Text(report_summary_markdown(high_tol_report; error_floor = 1e-12))
 ```
 
-![](figures/Bruss_14_1.png)
+# Benchmark Report: Bruss High Tolerances
 
-```julia
-setups = [
-    Dict(:alg=>KenCarp47(linsolve = KLUFactorization()), :prob_choice => 2),
-    Dict(:alg=>KenCarp47(linsolve = KrylovJL_GMRES()), :prob_choice => 2),
-    Dict(:alg=>FBDF(linsolve = KLUFactorization()), :prob_choice => 2),
-    Dict(:alg=>NordsieckBDF(linsolve = KLUFactorization()), :prob_choice => 2),
-    Dict(:alg=>FBDF(linsolve = KrylovJL_GMRES()), :prob_choice => 2),
-    Dict(:alg=>NordsieckBDF(linsolve = KrylovJL_GMRES()), :prob_choice => 2),
-    Dict(:alg=>CVODE_BDF(linear_solver = :KLU), :prob_choice => 2),
-    Dict(
-        :alg=>CVODE_BDF(linear_solver = :GMRES, prec = precilu, psetup = psetupilu, prec_side = 1),
-        :prob_choice => 2),
-    Dict(:alg=>ROCK4(), :prob_choice => 2),
-    Dict(:alg=>TSRKC3(), :prob_choice => 2),
-]
-names = ["KenCarp47 KLU MTK", "KenCarp47 GMRES MTK",
-    "FBDF KLU MTK", "NordsieckBDF KLU MTK",
-    "FBDF GMRES MTK", "NordsieckBDF GMRES MTK",
-    "CVODE MTK KLU", "CVODE iLU MTK GMRES",
-    "ROCK4 MTK", "TSRKC3 MTK"
-];
-wp = WorkPrecisionSet(probs, abstols, reltols, setups; names = names,
-    save_everystep = false, appxsol = test_sol, maxiters = Int(1e5), numruns = 10)
-plot(wp)
-```
+## Lane: `:endpoint` (`:final`)
 
-![](figures/Bruss_15_1.png)
+| Algorithm | Usable points | Best error | Min time (s) | Tags |
+|:--|:--|--:|--:|:--|
+| FBDF | 4/4 | 0.000391 | 0.00185 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, recommended, reference |
+| FBDF (KLU) | 4/4 | 0.000391 | 0.00145 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, recommended, linsolve_variant |
+| FBDF (UMFPACK) | 4/4 | 0.000391 | 0.00392 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, recommended, linsolve_variant |
+| FBDF (SupernodalLU) | 4/4 | 0.000391 | 0.00162 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, recommended, linsolve_variant |
+| FBDF (GMRES) | 4/4 | 0.000363 | 0.00149 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, recommended, linsolve_variant |
+| FBDF (GMRES + iLU) | 4/4 | 0.000287 | 0.00218 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, recommended, linsolve_variant, preconditioned |
+| Rodas5P | 4/4 | 2.34e-05 | 0.00181 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, recommended, reference |
+| Rodas5P (KLU) | 4/4 | 2.34e-05 | 0.00139 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, recommended, linsolve_variant |
+| Rodas5P (UMFPACK) | 4/4 | 2.45e-05 | 0.00348 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, recommended, linsolve_variant |
+| Rodas5P (SupernodalLU) | 4/4 | 5.61e-05 | 0.00166 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, recommended, linsolve_variant |
+| Rodas5P (GMRES) | 4/4 | 6.38e-05 | 0.00345 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, recommended, linsolve_variant |
+| Rodas5P (GMRES + iLU) | 1/4 | 1.51 | 0.00116 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, recommended, linsolve_variant, preconditioned |
+| Rosenbrock23 | 4/4 | 0.000566 | 0.00124 | order_2, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, reference |
+| TRBDF2 | 4/4 | 0.00225 | 0.00171 | order_2, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, reference |
+| CVODE_BDF (KLU) | 4/4 | 0.00237 | 0.00183 | order_5, adaptive, bdf, multistep, sundials, stiff, external, linsolve_variant |
+| CVODE_BDF (GMRES) | 4/4 | 0.00115 | 0.00153 | order_5, adaptive, bdf, multistep, sundials, stiff, external, linsolve_variant |
+| CVODE_BDF (GMRES + iLU) | 4/4 | 0.000653 | 0.00122 | order_5, adaptive, bdf, multistep, sundials, stiff, external, linsolve_variant, preconditioned |
+| KenCarp4 | 4/4 | 0.00148 | 0.00215 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff |
+| QNDF | 4/4 | 0.000296 | 0.000896 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff |
+| Rodas4P | 4/4 | 1.65e-05 | 0.00174 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff |
+| KenCarp47 | 4/4 | 0.000957 | 0.00182 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff |
+| KenCarp47 (KLU) | 4/4 | 0.000957 | 0.00144 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, linsolve_variant |
+| KenCarp47 (UMFPACK) | 4/4 | 0.000957 | 0.00313 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, linsolve_variant |
+| KenCarp47 (SupernodalLU) | 4/4 | 0.000957 | 0.00181 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, linsolve_variant |
+| KenCarp47 (GMRES) | 4/4 | 0.00375 | 0.0021 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, linsolve_variant |
+| KenCarp47 (GMRES + iLU) | 4/4 | 0.0125 | 0.00164 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, linsolve_variant, preconditioned |
+| Kvaerno5 | 4/4 | 0.000636 | 0.00232 | order_5, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff |
+| NordsieckBDF | 4/4 | 0.000433 | 0.00132 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff |
+| NordsieckBDF (KLU) | 4/4 | 0.000433 | 0.00105 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, linsolve_variant |
+| NordsieckBDF (UMFPACK) | 4/4 | 0.000433 | 0.00304 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, linsolve_variant |
+| NordsieckBDF (SupernodalLU) | 4/4 | 0.000433 | 0.00113 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, linsolve_variant |
+| NordsieckBDF (GMRES) | 4/4 | 0.000774 | 0.00118 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, linsolve_variant |
+| NordsieckBDF (GMRES + iLU) | 4/4 | 0.000827 | 0.00177 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, linsolve_variant, preconditioned |
+| ROCK2 | 4/4 | 1.57e-05 | 0.000709 | order_2, adaptive, explicit, ordinarydiffeq, stabilized_rk, stiff |
+| ROCK4 | 4/4 | 3.1e-05 | 0.00115 | order_4, adaptive, explicit, ordinarydiffeq, stabilized_rk, stiff |
+| TSRKC3 | 4/4 | 3.75e-05 | 0.000992 | order_3, adaptive, explicit, ordinarydiffeq, stabilized_rk, stiff |
+
+## Failures and Timeouts
+
+| Lane | Algorithm | abstol | reltol | Status | Detail |
+|:--|:--|--:|--:|:--|:--|
+| endpoint | Rodas5P (GMRES + iLU) | 1e-06 | 0.01 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
+| endpoint | Rodas5P (GMRES + iLU) | 1e-07 | 0.001 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
+| endpoint | Rodas5P (GMRES + iLU) | 1e-08 | 0.0001 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
+
+## Skipped / Unavailable Candidates
+
+| Candidate | Provider | Reason |
+|:--|:--|:--|
+| CVODE_BDF | sundials | Sundials default :Dense linear solver does not support sparse analytical Jacobians; swept via :KLU/:GMRES variants |
+| radau | odeinterface | excluded by profile/caller |
+| rodas | odeinterface | excluded by profile/caller |
+| lsoda | lsoda | excluded by profile/caller |
 
 
 
-Although the stabilized methods do not use the Jacobian,
-they are competitive with the implicit methods on this test; in the latest run `NordsieckBDF` with KLU is generally the fastest.
+
+
 
 ### Low Tolerances
 
@@ -724,63 +756,125 @@ This is the speed at lower tolerances, measuring what's good when accuracy is ne
 ```julia
 abstols = 1.0 ./ 10.0 .^ (7:12)
 reltols = 1.0 ./ 10.0 .^ (4:9)
+low_tol_profile = StiffODE(
+    coverage = :comprehensive,
+    accuracies = (:high,),
+    outputs = (:endpoint,),
+    external = :available,
+    linsolves = :auto,
+    preconditioners = bruss_precs,
+    abstols = abstols,
+    reltols = reltols,
+    maxiters = Int(1e5),
+    numruns = 10,
+    timeout = 60.0,
+    exclude = [:radau, :rodas, :lsoda],
+    extra_setups = stabilized_extras,
+)
+low_tol_report = autobenchmark(
+    prob_mtk,
+    low_tol_profile;
+    reference = sol2,
+    env = @__MODULE__,
+    problem_name = "Bruss Low Tolerances",
+    best_ranking = :pareto,
+    verbose = SciMLLogging.None(),
+)
+```
 
-setups = [
-    Dict(:alg=>CVODE_BDF(linear_solver = :KLU), :prob_choice => 2),
-    Dict(:alg=>CVODE_BDF(linear_solver = :GMRES)),
-    Dict(:alg=>CVODE_BDF(linear_solver = :GMRES), :prob_choice => 2),
-    Dict(:alg=>CVODE_BDF(linear_solver = :GMRES, prec = precilu, psetup = psetupilu, prec_side = 1)),
-    Dict(:alg=>CVODE_BDF(linear_solver = :GMRES, prec = precamg, psetup = psetupamg, prec_side = 1)),
-    Dict(
-        :alg=>CVODE_BDF(linear_solver = :GMRES, prec = precilu, psetup = psetupilu, prec_side = 1),
-        :prob_choice => 2),
-    Dict(
-        :alg=>CVODE_BDF(linear_solver = :GMRES, prec = precamg, psetup = psetupamg, prec_side = 1),
-        :prob_choice => 2)
-]
-names = ["CVODE MTK KLU", "CVODE GMRES", "CVODE MTK GMRES", "CVODE iLU GMRES",
-    "CVODE AMG GMRES", "CVODE iLU MTK GMRES", "CVODE AMG MTK GMRES"];
-wp = WorkPrecisionSet(probs, abstols, reltols, setups; names = names,
-    save_everystep = false, appxsol = test_sol, maxiters = Int(1e5), numruns = 10)
-plot(wp)
+```
+BenchmarkReport("Bruss Low Tolerances", lanes=[:endpoint], failures=7, skip
+ped=4, fingerprint=d79daacdf84d...)
+  :endpoint -> 36 series (default :final)
+```
+
+
+
+```julia
+for view in plot_views(low_tol_report; lanes = (:endpoint,))
+    display(plot(view))
+end
 ```
 
 ![](figures/Bruss_16_1.png)
+![](figures/Bruss_16_2.png)
+![](figures/Bruss_16_3.png)
+![](figures/Bruss_16_4.png)
+![](figures/Bruss_16_5.png)
+![](figures/Bruss_16_6.png)
+![](figures/Bruss_16_7.png)
+![](figures/Bruss_16_8.png)
 
 ```julia
-setups = [
-    Dict(:alg=>KenCarp47(linsolve = KLUFactorization()), :prob_choice => 2),
-    Dict(:alg=>KenCarp47(linsolve = KrylovJL_GMRES()), :prob_choice => 2),
-    Dict(:alg=>FBDF(linsolve = KLUFactorization()), :prob_choice => 2),
-    Dict(:alg=>NordsieckBDF(linsolve = KLUFactorization()), :prob_choice => 2),
-    Dict(:alg=>FBDF(linsolve = KrylovJL_GMRES()), :prob_choice => 2),
-    Dict(:alg=>NordsieckBDF(linsolve = KrylovJL_GMRES()), :prob_choice => 2),
-    Dict(:alg=>Rodas5P(linsolve = KrylovJL_GMRES()), :prob_choice => 2),
-    Dict(:alg=>CVODE_BDF(linear_solver = :KLU), :prob_choice => 2),
-    Dict(
-        :alg=>CVODE_BDF(linear_solver = :GMRES, prec = precilu, psetup = psetupilu, prec_side = 1),
-        :prob_choice => 2),
-    Dict(:alg=>ROCK4(), :prob_choice => 2),
-    Dict(:alg=>TSRKC3(), :prob_choice => 2),
-]
-names = ["KenCarp47 KLU MTK", "KenCarp47 GMRES MTK",
-    "FBDF KLU MTK", "NordsieckBDF KLU MTK",
-    "FBDF GMRES MTK", "NordsieckBDF GMRES MTK",
-    "Rodas5P GMRES MTK",
-    "CVODE MTK KLU", "CVODE iLU MTK GMRES",
-    "ROCK4 MTK", "TSRKC3 MTK"
-];
-wp = WorkPrecisionSet(probs, abstols, reltols, setups; names = names,
-    save_everystep = false, appxsol = test_sol, maxiters = Int(1e5), numruns = 10)
-plot(wp)
+Base.Text(report_summary_markdown(low_tol_report; error_floor = 1e-12))
 ```
 
-![](figures/Bruss_17_1.png)
+# Benchmark Report: Bruss Low Tolerances
+
+## Lane: `:endpoint` (`:final`)
+
+| Algorithm | Usable points | Best error | Min time (s) | Tags |
+|:--|:--|--:|--:|:--|
+| FBDF | 6/6 | 2.58e-08 | 0.00399 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, recommended, reference |
+| FBDF (KLU) | 6/6 | 2.58e-08 | 0.00322 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, recommended, linsolve_variant |
+| FBDF (UMFPACK) | 6/6 | 2.58e-08 | 0.00863 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, recommended, linsolve_variant |
+| FBDF (SupernodalLU) | 6/6 | 2.58e-08 | 0.00355 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, recommended, linsolve_variant |
+| FBDF (GMRES) | 6/6 | 2.71e-08 | 0.00469 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, recommended, linsolve_variant |
+| FBDF (GMRES + iLU) | 3/6 | 6.76e-06 | 0.00518 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, recommended, linsolve_variant, preconditioned |
+| Rodas5P | 6/6 | 1.09e-09 | 0.00465 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, recommended, reference |
+| Rodas5P (KLU) | 6/6 | 1.28e-09 | 0.00376 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, recommended, linsolve_variant |
+| Rodas5P (UMFPACK) | 6/6 | 1.22e-09 | 0.0093 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, recommended, linsolve_variant |
+| Rodas5P (SupernodalLU) | 6/6 | 1.26e-09 | 0.00434 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, recommended, linsolve_variant |
+| Rodas5P (GMRES) | 6/6 | 1.21e-09 | 0.0102 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, recommended, linsolve_variant |
+| Rodas5P (GMRES + iLU) | 5/6 | 7.44e-09 | 0.0213 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, recommended, linsolve_variant, preconditioned |
+| Rosenbrock23 | 6/6 | 2.55e-07 | 0.00604 | order_2, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, reference |
+| TRBDF2 | 6/6 | 9.6e-06 | 0.00326 | order_2, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, reference |
+| CVODE_BDF (KLU) | 6/6 | 3.75e-08 | 0.00349 | order_5, adaptive, bdf, multistep, sundials, stiff, external, linsolve_variant |
+| CVODE_BDF (GMRES) | 6/6 | 1.07e-08 | 0.00475 | order_5, adaptive, bdf, multistep, sundials, stiff, external, linsolve_variant |
+| CVODE_BDF (GMRES + iLU) | 6/6 | 1.58e-07 | 0.00236 | order_5, adaptive, bdf, multistep, sundials, stiff, external, linsolve_variant, preconditioned |
+| KenCarp4 | 6/6 | 4.78e-07 | 0.00338 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff |
+| QNDF | 6/6 | 3.15e-08 | 0.00321 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff |
+| Rodas4P | 6/6 | 8.44e-11 | 0.00534 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff |
+| KenCarp47 | 6/6 | 5.9e-07 | 0.00316 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff |
+| KenCarp47 (KLU) | 6/6 | 5.9e-07 | 0.00255 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, linsolve_variant |
+| KenCarp47 (UMFPACK) | 6/6 | 5.9e-07 | 0.00492 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, linsolve_variant |
+| KenCarp47 (SupernodalLU) | 6/6 | 5.9e-07 | 0.00335 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, linsolve_variant |
+| KenCarp47 (GMRES) | 6/6 | 1.83e-06 | 0.00612 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, linsolve_variant |
+| KenCarp47 (GMRES + iLU) | 6/6 | 3.82e-06 | 0.00441 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, linsolve_variant, preconditioned |
+| Kvaerno5 | 6/6 | 6.58e-07 | 0.00409 | order_5, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff |
+| NordsieckBDF | 6/6 | 3.56e-08 | 0.00254 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff |
+| NordsieckBDF (KLU) | 6/6 | 3.56e-08 | 0.00203 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, linsolve_variant |
+| NordsieckBDF (UMFPACK) | 6/6 | 3.56e-08 | 0.00524 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, linsolve_variant |
+| NordsieckBDF (SupernodalLU) | 6/6 | 3.56e-08 | 0.00225 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, linsolve_variant |
+| NordsieckBDF (GMRES) | 6/6 | 3.41e-08 | 0.00407 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, linsolve_variant |
+| NordsieckBDF (GMRES + iLU) | 4/6 | 3.36e-06 | 0.00374 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, linsolve_variant, preconditioned |
+| ROCK2 | 5/6 | 7.85e-08 | 0.00247 | order_2, adaptive, explicit, ordinarydiffeq, stabilized_rk, stiff |
+| ROCK4 | 6/6 | 3.59e-09 | 0.00178 | order_4, adaptive, explicit, ordinarydiffeq, stabilized_rk, stiff |
+| TSRKC3 | 6/6 | 3.78e-10 | 0.00207 | order_3, adaptive, explicit, ordinarydiffeq, stabilized_rk, stiff |
+
+## Failures and Timeouts
+
+| Lane | Algorithm | abstol | reltol | Status | Detail |
+|:--|:--|--:|--:|:--|:--|
+| endpoint | FBDF (GMRES + iLU) | 1e-10 | 1e-07 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
+| endpoint | FBDF (GMRES + iLU) | 1e-11 | 1e-08 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
+| endpoint | FBDF (GMRES + iLU) | 1e-12 | 1e-09 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
+| endpoint | Rodas5P (GMRES + iLU) | 1e-07 | 0.0001 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
+| endpoint | NordsieckBDF (GMRES + iLU) | 1e-11 | 1e-08 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
+| endpoint | NordsieckBDF (GMRES + iLU) | 1e-12 | 1e-09 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
+| endpoint | ROCK2 | 1e-12 | 1e-09 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
+
+## Skipped / Unavailable Candidates
+
+| Candidate | Provider | Reason |
+|:--|:--|:--|
+| CVODE_BDF | sundials | Sundials default :Dense linear solver does not support sparse analytical Jacobians; swept via :KLU/:GMRES variants |
+| radau | odeinterface | excluded by profile/caller |
+| rodas | odeinterface | excluded by profile/caller |
+| lsoda | lsoda | excluded by profile/caller |
 
 
 
-In the latest run, `ROCK4` and `NordsieckBDF` with KLU are the fastest methods at moderate tolerances,
-while `TSRKC3` reaches the smallest errors of all the methods in this comparison.
 
 
 ## Appendix
@@ -818,7 +912,7 @@ Package Information:
 Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/StiffODE/Project.toml`
   [2169fc97] AlgebraicMultigrid v2.0.2
   [6e4b80f9] BenchmarkTools v1.8.0
-⌃ [f3b72e0c] DiffEqDevTools v3.10.0
+⌅ [f3b72e0c] DiffEqDevTools v3.14.0
 ⌅ [5b8099bc] DomainSets v0.7.18
 ⌅ [5a33fad7] GeometricIntegratorsDiffEq v1.3.3
   [40713840] IncompleteLU v0.2.1
@@ -844,8 +938,8 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [132c30aa] ProfileSVG v0.2.3
   [f2c3362d] RecursiveFactorization v0.2.30
   [31c91b34] SciMLBenchmarks v0.2.3
-  [a6db7da4] SciMLLogging v2.1.1
-  [90137ffa] StaticArrays v1.9.26
+⌃ [a6db7da4] SciMLLogging v2.1.1
+⌃ [90137ffa] StaticArrays v1.9.26
 ⌃ [c3572dad] Sundials v6.11.0
 ⌃ [0c5d862f] Symbolics v7.53.4
 ⌅ [a759f4b9] TimerOutputs v0.5.29
@@ -913,13 +1007,13 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [8bb1440f] DelimitedFiles v1.9.1
 ⌃ [2b5f629d] DiffEqBase v7.23.2
 ⌃ [459566f4] DiffEqCallbacks v4.20.0
-⌃ [f3b72e0c] DiffEqDevTools v3.10.0
+⌅ [f3b72e0c] DiffEqDevTools v3.14.0
 ⌃ [77a26b50] DiffEqNoiseProcess v5.36.6
   [163ba53b] DiffResults v1.1.0
   [b552c78f] DiffRules v1.18.1
   [a0c0ee7d] DifferentiationInterface v0.7.22
   [b4f34e82] Distances v0.10.12
-  [31c24e10] Distributions v0.25.136
+⌃ [31c24e10] Distributions v0.25.136
 ⌅ [ffbed154] DocStringExtensions v0.9.5
   [e30172f5] Documenter v1.20.0
 ⌅ [5b8099bc] DomainSets v0.7.18
@@ -1052,7 +1146,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌅ [d96e819e] Parameters v0.12.3
 ⌅ [69de0a69] Parsers v2.8.11
   [ccf2f8ad] PlotThemes v3.3.0
-  [995b91a9] PlotUtils v1.5.1
+⌃ [995b91a9] PlotUtils v1.5.1
   [91a5bcdd] Plots v1.41.11
   [e409e4f3] PoissonRandom v0.4.16
   [f517fe37] Polyester v0.7.19
@@ -1099,7 +1193,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [0bca4576] SciMLBase v3.62.0
   [31c91b34] SciMLBenchmarks v0.2.3
 ⌃ [19f34311] SciMLJacobianOperators v0.1.20
-  [a6db7da4] SciMLLogging v2.1.1
+⌃ [a6db7da4] SciMLLogging v2.1.1
 ⌃ [c0aeaf25] SciMLOperators v1.30.5
   [431bcebd] SciMLPublic v1.3.1
 ⌃ [53ae85a6] SciMLStructures v1.10.6
@@ -1123,7 +1217,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [64909d44] StateSelection v1.11.1
   [aedffcd0] Static v1.4.7
   [0d7ed370] StaticArrayInterface v1.10.0
-  [90137ffa] StaticArrays v1.9.26
+⌃ [90137ffa] StaticArrays v1.9.26
   [1e83bf80] StaticArraysCore v1.4.5
   [10745b16] Statistics v1.11.5
   [82ae8749] StatsAPI v1.8.0
@@ -1287,7 +1381,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [8dfed614] Test v1.11.0
   [cf7118a7] UUIDs v1.11.0
   [4ec0a83e] Unicode v1.11.0
-  [e66e0078] CompilerSupportLibraries_jll v1.3.1+2
+  [e66e0078] CompilerSupportLibraries_jll v1.3.0+1
   [781609d7] GMP_jll v6.3.0+2
   [deac9b47] LibCURL_jll v8.15.0+0
   [e37daf67] LibGit2_jll v1.9.0+0
@@ -1296,7 +1390,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [14a3606d] MozillaCACerts_jll v2025.11.4
   [4536629a] OpenBLAS_jll v0.3.29+0
   [05823500] OpenLibm_jll v0.8.7+0
-  [458c3c95] OpenSSL_jll v3.5.6+0
+  [458c3c95] OpenSSL_jll v3.5.4+0
   [efcefdf7] PCRE2_jll v10.44.0+1
   [bea87d4a] SuiteSparse_jll v7.8.3+2
   [83775a58] Zlib_jll v1.3.1+2
