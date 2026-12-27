@@ -509,22 +509,22 @@ Base.Text(report_summary_markdown(report))
 
 | Algorithm | Usable points | Best error | Min time (s) | Tags |
 |:--|:--|--:|--:|:--|
-| radau | 7/7 | 5.64e-11 | 0.000329 | order_13, adaptive, firk, odeinterface, stiff, reference, external |
-| FBDF | 7/7 | 2.1e-08 | 0.000233 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, recommended, reference |
-| RadauIIA5 | 7/7 | 5.32e-11 | 0.000336 | order_5, adaptive, implicit, ordinarydiffeq, firk, stiff, recommended |
-| Rodas5P | 7/7 | 4.89e-11 | 0.000268 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, recommended, reference |
-| Rosenbrock23 | 7/7 | 8.52e-09 | 0.000243 | order_2, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, reference |
-| TRBDF2 | 1/7 | 4.7e-11 | 0.108 | order_2, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, reference |
-| CVODE_BDF | 7/7 | 5e-10 | 0.000177 | order_5, adaptive, bdf, multistep, sundials, stiff, reference, external |
-| rodas | 7/7 | 7.16e-11 | 0.000353 | order_4, adaptive, rosenbrock, odeinterface, stiff, external |
-| KenCarp4 | 3/7 | 2.18e-10 | 0.0218 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff |
-| QNDF | 7/7 | 2.55e-10 | 0.000228 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff |
-| Rodas4P | 7/7 | 6.03e-11 | 0.000281 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff |
-| seulex | 7/7 | 7.93e-11 | 0.00025 | order_12, adaptive, extrapolation, odeinterface, stiff, external |
+| radau | 7/7 | 5.64e-11 | 0.000328 | order_13, adaptive, firk, odeinterface, stiff, reference, external |
+| FBDF | 7/7 | 2.1e-08 | 0.00023 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, recommended, reference |
+| RadauIIA5 | 7/7 | 5.32e-11 | 0.000335 | order_5, adaptive, implicit, ordinarydiffeq, firk, stiff, recommended |
+| Rodas5P | 7/7 | 4.89e-11 | 0.000272 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, recommended, reference |
+| Rosenbrock23 | 7/7 | 8.52e-09 | 0.00024 | order_2, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, reference |
+| TRBDF2 | 1/7 | 4.7e-11 | 0.11 | order_2, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, reference |
+| CVODE_BDF | 7/7 | 5e-10 | 0.000172 | order_5, adaptive, bdf, multistep, sundials, stiff, reference, external |
+| rodas | 7/7 | 7.16e-11 | 0.000325 | order_4, adaptive, rosenbrock, odeinterface, stiff, external |
+| KenCarp4 | 3/7 | 2.18e-10 | 0.0216 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff |
+| QNDF | 7/7 | 2.55e-10 | 0.000225 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff |
+| Rodas4P | 7/7 | 6.03e-11 | 0.000278 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff |
+| seulex | 7/7 | 7.93e-11 | 0.000272 | order_12, adaptive, extrapolation, odeinterface, stiff, external |
 | ImplicitEulerExtrapolation | 7/7 | 7.55e-11 | 0.00019 | adaptive, implicit, ordinarydiffeq, extrapolation, stiff |
 | KenCarp47 | 0/7 | — | — | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff |
-| Kvaerno5 | 3/7 | 3.54e-10 | 0.071 | order_5, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff |
-| NordsieckBDF | 7/7 | 6.18e-10 | 0.000185 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, reference |
+| Kvaerno5 | 3/7 | 3.54e-10 | 0.0709 | order_5, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff |
+| NordsieckBDF | 7/7 | 6.18e-10 | 0.000195 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, reference |
 
 ## Failures and Timeouts
 
@@ -640,7 +640,7 @@ ODEProblem created successfully.
 retcode: Success
 Interpolation: specialized 4th (Rodas6P = 5th) order "free" stiffness-aware
  interpolation
-t: 11479-element Vector{Float64}:
+t: 11475-element Vector{Float64}:
     0.0
     0.03306297961107439
     0.12617696833110145
@@ -652,16 +652,16 @@ t: 11479-element Vector{Float64}:
   634.79236809892
  1373.6507494864936
     ⋮
-    3.150612141009625e13
-    3.1510149279123348e13
-    3.1514177148150445e13
-    3.1518205017177543e13
-    3.152223288620464e13
-    3.152626075523174e13
-    3.1530288624258836e13
-    3.1534316493285934e13
+    3.150662746774097e13
+    3.1510741573627777e13
+    3.1514855679514586e13
+    3.1518969785401395e13
+    3.1523083891288203e13
+    3.152719799717501e13
+    3.153131210306182e13
+    3.153542620894863e13
     3.1536e13
-u: 11479-element Vector{Vector{Float64}}:
+u: 11475-element Vector{Vector{Float64}}:
  [1.0e-25, 100000.0, 1.0e-25, 1.0e-25, 1.0e-25, 1.0e-25, 1.0e-25, 1.0e-25, 
 1.0e-25, 20.0, 10.0, 1.0e-25, 1.0e-25, 1.0e-25, 1.0e-25, 1.0e-25, 100.0]
  [1.851521970869178e-17, 100000.0, 4.907345567696503e-23, 6.61259597128843e
@@ -712,51 +712,51 @@ e-26, 1.0e-25, 1.0004506251546201e-25, 100.00000651864187]
 123484809e-26, 9.999999999999977e-26, 1.0951641874499238e-25, 100.001446277
 15936]
  ⋮
- [3.500107140252132e-12, 99996.78400751152, 5.5993164497077895e-12, 6.43197
-0492851515, 9.13606903835735e-12, 2.1987380646092487e-9, 8.154093122072476,
- 7.21868461328468e-6, 5.2989991316897605e-8, 19.99996971685271, 1.846326827
-04502, 8.153650163700906, 2.30078989867324e-5, 7.390102781126833e-12, 3.888
-45056736771e-9, 1.3479385873600433e-9, 3757.114688639268]
- [3.5001071545978544e-12, 99996.78359758582, 5.5993164582677574e-12, 6.4327
-90344266818, 9.136068292055506e-12, 2.198698952152783e-9, 8.154059287665719
-, 7.21868399372934e-6, 5.2989574007485247e-8, 19.999969716854476, 1.8463607
-464076381, 8.15361624433898, 2.3007898329643456e-5, 7.390101753529887e-12, 
-3.8888458511948655e-9, 1.3479033392187422e-9, 3756.950488679042]
- [3.500107168943564e-12, 99996.78318766058, 5.599316466829638e-12, 6.433610
-194776571, 9.136067545858355e-12, 2.1986598463012134e-9, 8.154025457883712,
- 7.218683374256833e-6, 5.298915676029834e-8, 19.99996971685625, 1.846394661
-1457418, 8.15358232960157, 2.3007897672642723e-5, 7.3901007261122e-12, 3.88
-9241126168491e-9, 1.3478680972913256e-9, 3756.7863201345713]
- [3.500107183289258e-12, 99996.78277773577, 5.599316475393428e-12, 6.434430
-044380658, 9.136066799765859e-12, 2.198620747052481e-9, 8.15399163272519, 7
-.218682754867136e-6, 5.298873957531892e-8, 19.99996971685802, 1.84642857126
-0596, 8.153548419487407, 2.300789701573017e-5, 7.390099698873735e-12, 3.889
-636392289801e-9, 1.3478328615758124e-9, 3756.622182995363]
- [3.5001071976349352e-12, 99996.78236781145, 5.599316483959127e-12, 6.43524
-9893078966, 9.136066053777988e-12, 2.1985816544045215e-9, 8.153957812188887
-, 7.2186821355602235e-6, 5.298832245252866e-8, 19.999969716859788, 1.846462
-476753466, 8.153514513995233, 2.3007896358905776e-5, 7.39009867181441e-12, 
-3.8900316495600125e-9, 1.3477976320702108e-9, 3756.4580772509016]
- [3.500107211980598e-12, 99996.78195788755, 5.599316492526738e-12, 6.436069
-740871382, 9.136065307894722e-12, 2.1985425683553145e-9, 8.153923996273537,
- 7.218681516336074e-6, 5.298790539191003e-8, 19.999969716861557, 1.84649637
-76256176, 8.153480613123774, 2.3007895702169517e-5, 7.390097644934182e-12, 
-3.890426897980342e-9, 1.3477624087725704e-9, 3756.2940028908192]
- [3.500107226326244e-12, 99996.78154796413, 5.599316501096253e-12, 6.436889
-587757792, 9.136064562116023e-12, 2.1985034889028113e-9, 8.153890184977879,
- 7.218680897194668e-6, 5.298748839344522e-8, 19.999969716863326, 1.84653027
-38783143, 8.153446716871773, 2.3007895045521363e-5, 7.390096618233005e-12, 
-3.890822137552003e-9, 1.3477271916809186e-9, 3756.129959904665]
- [3.500107240671876e-12, 99996.78113804114, 5.599316509667677e-12, 6.437709
-433738082, 9.136063816441869e-12, 2.198464416044951e-9, 8.153856378300647, 
-7.218680278135981e-6, 5.298707145711598e-8, 19.999969716865092, 1.846564165
-5128209, 8.153412825237961, 2.3007894388961294e-5, 7.390095591710807e-12, 3
-.891217368276214e-9, 1.3476919807932665e-9, 3755.9659482819375]
- [3.5001072466678367e-12, 99996.78096670797, 5.5993165132507945e-12, 6.4380
-52100076387, 9.136063504807433e-12, 2.19844808692681e-9, 8.153842249674197,
- 7.218680019415865e-6, 5.298689721089368e-8, 19.999969716865827, 1.84657832
-96484741, 8.153398661102596, 2.300789411456852e-5, 7.39009516271388e-12, 3.
-891382558110936e-9, 1.3476772657262594e-9, 3755.8974065192256]
+ [3.5001071420547057e-12, 99996.78395601013, 5.5993164507834555e-12, 6.4320
+73498256997, 9.136068944587435e-12, 2.1987331501944206e-9, 8.15408887089596
+7, 7.218684535440268e-6, 5.2989938883119886e-8, 19.99996971685428, 1.846331
+088895889, 8.153645901850817, 2.3007898904173066e-5, 7.390102652011074e-12,
+ 3.888500230939896e-9, 1.347934158475579e-9, 3757.0940569857466]
+ [3.5001071567075705e-12, 99996.78353730796, 5.59931645952696e-12, 6.432910
+902602418, 9.13606818232182e-12, 2.1986932012584227e-9, 8.154054312737145, 
+7.2186839026317556e-6, 5.2989512647760793e-8, 19.99996971685609, 1.84636573
+38295099, 8.153611256917905, 2.300789823302811e-5, 7.390101602438199e-12, 3
+.888903976578793e-9, 1.34789815653545e-9, 3756.926345872569]
+ [3.5001071713604195e-12, 99996.78311860625, 5.599316468272459e-12, 6.43374
+8306003079, 9.13606742016542e-12, 2.1986532592128422e-9, 8.154019759403033,
+ 7.218683269909658e-6, 5.2989086477317253e-8, 19.999969716857898, 1.8464003
+739386692, 8.153576616809456, 2.3007897561975168e-5, 7.390100553052338e-12,
+ 3.889307712981176e-9, 1.3478621610778193e-9, 3756.75866753312]
+ [3.5001071860132524e-12, 99996.78269990502, 5.59931647701995e-12, 6.434585
+708458861, 9.136066658118199e-12, 2.198613324055515e-9, 8.153985210892282, 
+7.218682637273952e-6, 5.298866037177048e-8, 19.999969716859702, 1.846435009
+2247133, 8.15354198152412, 2.300789689101422e-5, 7.390099503853438e-12, 3.8
+89711440148344e-9, 1.3478261721005993e-9, 3756.5910219563248]
+ [3.5001072006660687e-12, 99996.78228120426, 5.5993164857694336e-12, 6.4354
+23109969639, 9.136065896180129e-12, 2.1985733957842054e-9, 8.15395066720354
+4, 7.218682004724608e-6, 5.2988234331100546e-8, 19.999969716861507, 1.84646
+96396889917, 8.153507351060547, 2.3007896220145245e-5, 7.390098454841424e-1
+2, 3.890115158081592e-9, 1.347790189601637e-9, 3756.4234091308444]
+ [3.5001072153188685e-12, 99996.78186250398, 5.599316494520907e-12, 6.43626
+0510535295, 9.136065134351175e-12, 2.198533474396801e-9, 8.153916128335469,
+ 7.218681372261606e-6, 5.2987808355289336e-8, 19.999969716863312, 1.8465042
+653328527, 8.153472725417396, 2.3007895549368212e-5, 7.390097406016252e-12,
+ 3.890518866782216e-9, 1.3477542135788914e-9, 3756.2558290457846]
+ [3.5001072299716545e-12, 99996.78144380414, 5.599316503274374e-12, 6.43709
+7910155706, 9.13606437263132e-12, 2.198493559891081e-9, 8.15388159428671, 7
+.218680739884919e-6, 5.2987382444317074e-8, 19.999969716865117, 1.846538886
+157643, 8.153438104593313, 2.30078948786831e-5, 7.390096357377847e-12, 3.89
+0922566251511e-9, 1.3477182440302212e-9, 3756.088281689864]
+ [3.5001072446244223e-12, 99996.78102510479, 5.599316512029829e-12, 6.43793
+5308830752, 9.13606361102052e-12, 2.198453652264902e-9, 8.15384706505592, 7
+.218680107594523e-6, 5.2986956598165326e-8, 19.99996971686692, 1.8465735021
+647087, 8.153403488586955, 2.3007894208089877e-5, 7.39009530892617e-12, 3.8
+91326256490772e-9, 1.3476822809535604e-9, 3755.9207670520823]
+ [3.5001072466680314e-12, 99996.78096670916, 5.599316513251104e-12, 6.43805
+2100077821, 9.136063504807935e-12, 2.1984480869267887e-9, 8.153842249674534
+, 7.218680019416344e-6, 5.2986897210893476e-8, 19.999969716867174, 1.846578
+3296487337, 8.153398661103028, 2.3007894114570077e-5, 7.390095162714296e-12
+, 3.891382558111613e-9, 1.3476772657262298e-9, 3755.8974065189605]
 ```
 
 
@@ -814,20 +814,20 @@ Base.Text(report_summary_markdown(report_temp))
 
 | Algorithm | Usable points | Best error | Min time (s) | Tags |
 |:--|:--|--:|--:|:--|
-| radau | 2/2 | 2.3e-09 | 0.00186 | order_13, adaptive, firk, odeinterface, stiff, reference, external |
-| FBDF | 2/2 | 1.25e-07 | 0.00324 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, recommended, reference |
-| RadauIIA5 | 2/2 | 2.9e-07 | 0.00265 | order_5, adaptive, implicit, ordinarydiffeq, firk, stiff, recommended |
-| Rodas5P | 2/2 | 3.72e-10 | 0.0077 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, recommended, reference |
-| Rosenbrock23 | 2/2 | 3.39e-08 | 0.0784 | order_2, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, reference |
+| radau | 2/2 | 8.99e-09 | 0.0028 | order_13, adaptive, firk, odeinterface, stiff, reference, external |
+| FBDF | 2/2 | 1.48e-07 | 0.00331 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, recommended, reference |
+| RadauIIA5 | 2/2 | 2.9e-07 | 0.00272 | order_5, adaptive, implicit, ordinarydiffeq, firk, stiff, recommended |
+| Rodas5P | 2/2 | 4.38e-11 | 0.00779 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, recommended, reference |
+| Rosenbrock23 | 2/2 | 3.4e-08 | 0.0798 | order_2, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, reference |
 | TRBDF2 | 0/2 | — | — | order_2, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, reference |
-| CVODE_BDF | 2/2 | 2.78e-10 | 0.00221 | order_5, adaptive, bdf, multistep, sundials, stiff, reference, external |
-| rodas | 2/2 | 1.09e-08 | 0.0219 | order_4, adaptive, rosenbrock, odeinterface, stiff, external |
+| CVODE_BDF | 2/2 | 3.84e-09 | 0.00257 | order_5, adaptive, bdf, multistep, sundials, stiff, reference, external |
+| rodas | 2/2 | 7.96e-09 | 0.0222 | order_4, adaptive, rosenbrock, odeinterface, stiff, external |
 | KenCarp4 | 0/2 | — | — | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff |
-| QNDF | 2/2 | 1.03e-09 | 0.00199 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff |
-| Rodas4P | 2/2 | 3.14e-09 | 0.0111 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff |
+| QNDF | 2/2 | 2.19e-09 | 0.00202 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff |
+| Rodas4P | 2/2 | 1.47e-08 | 0.0111 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff |
 | KenCarp47 | 0/2 | — | — | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff |
 | Kvaerno5 | 0/2 | — | — | order_5, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff |
-| NordsieckBDF | 2/2 | 1.54e-09 | 0.00174 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, reference |
+| NordsieckBDF | 2/2 | 9.42e-10 | 0.00226 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, reference |
 
 ## Failures and Timeouts
 
@@ -889,12 +889,12 @@ Package Information:
 Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/AstroChem/Project.toml`
   [6e4b80f9] BenchmarkTools v1.8.0
   [479239e8] Catalyst v17.2.1
-⌃ [f3b72e0c] DiffEqDevTools v3.10.0
+  [f3b72e0c] DiffEqDevTools v5.0.0
   [7f56f5a3] LSODA v1.2.0
 ⌃ [7ed4a6bd] LinearSolve v5.21.3
   [77ba4419] NaNMath v1.2.0
   [54ca160b] ODEInterface v0.5.2
-  [09606e27] ODEInterfaceDiffEq v5.5.1
+⌃ [09606e27] ODEInterfaceDiffEq v5.5.1
 ⌃ [1dea7af3] OrdinaryDiffEq v7.8.2
 ⌃ [6ad6398a] OrdinaryDiffEqBDF v2.7.1
 ⌃ [bbf590c4] OrdinaryDiffEqCore v4.23.0
@@ -905,7 +905,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [91a5bcdd] Plots v1.41.11
   [f2c3362d] RecursiveFactorization v0.2.30
   [31c91b34] SciMLBenchmarks v0.2.3
-  [a6db7da4] SciMLLogging v2.1.1
+⌃ [a6db7da4] SciMLLogging v2.1.1
 ⌃ [c3572dad] Sundials v6.12.0
 ⌃ [0c5d862f] Symbolics v7.53.4
 Info Packages marked with ⌃ have new versions available and may be upgradable.
@@ -960,13 +960,13 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [8bb1440f] DelimitedFiles v1.9.1
 ⌃ [2b5f629d] DiffEqBase v7.23.2
 ⌃ [459566f4] DiffEqCallbacks v4.20.0
-⌃ [f3b72e0c] DiffEqDevTools v3.10.0
+  [f3b72e0c] DiffEqDevTools v5.0.0
 ⌃ [77a26b50] DiffEqNoiseProcess v5.36.6
   [163ba53b] DiffResults v1.1.0
   [b552c78f] DiffRules v1.18.1
   [a0c0ee7d] DifferentiationInterface v0.7.22
 ⌃ [8d63f2c5] DispatchDoctor v0.4.29
-  [31c24e10] Distributions v0.25.136
+⌃ [31c24e10] Distributions v0.25.136
 ⌅ [ffbed154] DocStringExtensions v0.9.5
   [5b8099bc] DomainSets v0.8.3
   [7c1d4256] DynamicPolynomials v0.7.1
@@ -1044,7 +1044,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [9a2c21bd] NonlinearSolveQuasiNewton v1.17.1
 ⌃ [26075421] NonlinearSolveSpectralMethods v1.9.0
   [54ca160b] ODEInterface v0.5.2
-  [09606e27] ODEInterfaceDiffEq v5.5.1
+⌃ [09606e27] ODEInterfaceDiffEq v5.5.1
   [6fe1bfb0] OffsetArrays v1.18.0
 ⌅ [bac558e1] OrderedCollections v1.8.2
 ⌃ [1dea7af3] OrdinaryDiffEq v7.8.2
@@ -1064,7 +1064,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌅ [d96e819e] Parameters v0.12.3
 ⌅ [69de0a69] Parsers v2.8.11
   [ccf2f8ad] PlotThemes v3.3.0
-  [995b91a9] PlotUtils v1.5.1
+⌃ [995b91a9] PlotUtils v1.5.1
   [91a5bcdd] Plots v1.41.11
   [e409e4f3] PoissonRandom v0.4.16
   [f517fe37] Polyester v0.7.19
@@ -1098,9 +1098,10 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [94e857df] SIMDTypes v0.1.0
   [476501e8] SLEEFPirates v0.6.46
 ⌃ [0bca4576] SciMLBase v3.62.0
+  [b3e5b1b7] SciMLBenchmarkTools v1.2.0
   [31c91b34] SciMLBenchmarks v0.2.3
 ⌃ [19f34311] SciMLJacobianOperators v0.1.20
-  [a6db7da4] SciMLLogging v2.1.1
+⌃ [a6db7da4] SciMLLogging v2.1.1
 ⌃ [c0aeaf25] SciMLOperators v1.30.5
   [431bcebd] SciMLPublic v1.3.1
 ⌃ [53ae85a6] SciMLStructures v1.10.6
@@ -1121,7 +1122,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [0c0c59c1] StarAlgebras v0.4.7
   [aedffcd0] Static v1.4.7
   [0d7ed370] StaticArrayInterface v1.10.0
-  [90137ffa] StaticArrays v1.9.26
+⌃ [90137ffa] StaticArrays v1.9.26
   [1e83bf80] StaticArraysCore v1.4.5
   [10745b16] Statistics v1.11.5
   [82ae8749] StatsAPI v1.8.0
