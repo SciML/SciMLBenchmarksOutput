@@ -87,7 +87,7 @@ plt = heatmap(xs, tslices, ys', xlabel="x", ylabel="t")
 ```
 
 ```
-5.132350 seconds (16.75 M allocations: 843.716 MiB, 4.28% gc time, 99.97%
+3.615708 seconds (16.75 M allocations: 843.684 MiB, 3.56% gc time, 99.97%
  compilation time)
 ```
 
@@ -130,8 +130,8 @@ IMEXEuler
 CNAB2
 CNLF2
 SBDF2
- 73.751767 seconds (126.97 M allocations: 14.130 GiB, 4.23% gc time, 29.63%
- compilation time: 2% of which was recompilation)
+ 48.091572 seconds (127.85 M allocations: 14.168 GiB, 3.49% gc time, 32.57%
+ compilation time: 3% of which was recompilation)
 ```
 
 
@@ -175,7 +175,7 @@ NorsettEuler (m=20)
 ETDRK2 (caching)
 ETDRK2 (m=5)
 ETDRK2 (m=20)
- 60.931624 seconds (50.50 M allocations: 18.342 GiB, 4.66% gc time, 15.39% 
+ 46.477730 seconds (51.82 M allocations: 19.012 GiB, 3.97% gc time, 14.32% 
 compilation time)
 ```
 
@@ -274,7 +274,7 @@ Tsit5
 Rodas5P
 FBDF
 NordsieckBDF
- 66.710380 seconds (119.88 M allocations: 22.841 GiB, 4.95% gc time, 61.44%
+ 47.086210 seconds (120.15 M allocations: 22.853 GiB, 4.37% gc time, 62.47%
  compilation time)
 ```
 
@@ -329,7 +329,7 @@ CNAB2 (dense linsolve)
 CNAB2 (Krylov linsolve)
 ETDRK2 (caching)
 Tsit5
- 31.500344 seconds (43.32 M allocations: 19.639 GiB, 9.22% gc time, 14.51% 
+ 21.834708 seconds (43.34 M allocations: 19.640 GiB, 7.79% gc time, 14.81% 
 compilation time)
 ```
 
@@ -378,7 +378,7 @@ KenCarp5
 ARKODE3
 ARKODE4
 ARKODE5
- 32.343848 seconds (145.52 M allocations: 7.554 GiB, 6.73% gc time, 96.55% 
+ 22.668139 seconds (145.57 M allocations: 7.554 GiB, 6.12% gc time, 96.51% 
 compilation time: <1% of which was recompilation)
 ```
 
@@ -421,7 +421,7 @@ KenCarp5
 ARKODE3
 ARKODE4
 ARKODE5
- 32.302591 seconds (68.74 M allocations: 3.732 GiB, 3.30% gc time, 97.80% c
+ 22.558331 seconds (68.84 M allocations: 3.736 GiB, 3.24% gc time, 96.97% c
 ompilation time: <1% of which was recompilation)
 ```
 
@@ -539,7 +539,7 @@ KenCarp5 (AMG-Jacobi)
 KenCarp3 (Identity)
 KenCarp4 (Identity)
 KenCarp5 (Identity)
-131.369846 seconds (285.40 M allocations: 18.748 GiB, 4.21% gc time, 94.63%
+ 92.221035 seconds (285.66 M allocations: 18.760 GiB, 3.80% gc time, 94.08%
  compilation time)
 ```
 
@@ -575,7 +575,7 @@ plot(wp, label=labels, markershape=:auto, title="ExpRK Methods, Low Tolerances")
 ETDRK3 (caching)
 ETDRK4 (caching)
 HochOst4 (caching)
- 37.987486 seconds (21.32 M allocations: 36.203 GiB, 10.71% gc time, 14.88%
+ 25.643634 seconds (21.37 M allocations: 36.205 GiB, 12.40% gc time, 14.70%
  compilation time)
 ```
 
@@ -607,7 +607,7 @@ plot(wp, label=labels, markershape=:auto, title="Between Families, Low Tolerance
 ARKODE (nondiagonal linsolve)
 ETDRK3 ()
 ETDRK4 ()
- 19.858090 seconds (1.73 M allocations: 23.300 GiB, 12.48% gc time)
+ 15.232171 seconds (1.73 M allocations: 23.300 GiB, 12.76% gc time)
 ```
 
 
@@ -633,11 +633,11 @@ Build Info:
   Official https://julialang.org release
 Platform Info:
   OS: Linux (x86_64-linux-gnu)
-  CPU: 28 × AMD Ryzen 9 5950X 16-Core Processor
+  CPU: 10 × AMD Ryzen 5 9600X 6-Core Processor
   WORD_SIZE: 64
-  LLVM: libLLVM-18.1.7 (ORCJIT, znver3)
+  LLVM: libLLVM-18.1.7 (ORCJIT, znver5)
   GC: Built with stock GC
-Threads: 28 default, 1 interactive, 28 GC (on 28 virtual cores)
+Threads: 10 default, 1 interactive, 10 GC (on 10 virtual cores)
 Environment:
   JULIA_NUM_THREADS = auto
 
@@ -650,7 +650,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [47edcb42] ADTypes v1.25.0
   [2169fc97] AlgebraicMultigrid v2.0.2
   [b30e2e7b] ClassicalOrthogonalPolynomials v0.15.32
-⌃ [f3b72e0c] DiffEqDevTools v3.7.0
+  [f3b72e0c] DiffEqDevTools v5.0.0
   [40713840] IncompleteLU v0.2.1
   [7f56f5a3] LSODA v1.2.0
 ⌃ [7ed4a6bd] LinearSolve v5.21.0
@@ -726,12 +726,12 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [e2d170a0] DataValueInterfaces v1.0.0
   [8bb1440f] DelimitedFiles v1.9.1
 ⌃ [2b5f629d] DiffEqBase v7.23.2
-⌃ [f3b72e0c] DiffEqDevTools v3.7.0
+  [f3b72e0c] DiffEqDevTools v5.0.0
 ⌃ [77a26b50] DiffEqNoiseProcess v5.36.6
   [163ba53b] DiffResults v1.1.0
   [b552c78f] DiffRules v1.18.1
   [a0c0ee7d] DifferentiationInterface v0.7.22
-  [31c24e10] Distributions v0.25.136
+⌃ [31c24e10] Distributions v0.25.136
 ⌅ [ffbed154] DocStringExtensions v0.9.5
   [5b8099bc] DomainSets v0.8.3
   [4e289a0a] EnumX v1.0.7
@@ -830,7 +830,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌅ [d96e819e] Parameters v0.12.3
 ⌅ [69de0a69] Parsers v2.8.11
   [ccf2f8ad] PlotThemes v3.3.0
-  [995b91a9] PlotUtils v1.5.1
+⌃ [995b91a9] PlotUtils v1.5.1
   [91a5bcdd] Plots v1.41.11
 ⌃ [e409e4f3] PoissonRandom v0.4.15
   [f517fe37] Polyester v0.7.19
@@ -865,6 +865,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [94e857df] SIMDTypes v0.1.0
   [476501e8] SLEEFPirates v0.6.46
 ⌃ [0bca4576] SciMLBase v3.61.1
+  [b3e5b1b7] SciMLBenchmarkTools v1.2.0
 ⌃ [31c91b34] SciMLBenchmarks v0.2.2
 ⌃ [19f34311] SciMLJacobianOperators v0.1.20
 ⌃ [a6db7da4] SciMLLogging v2.1.0
@@ -1037,7 +1038,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [8dfed614] Test v1.11.0
   [cf7118a7] UUIDs v1.11.0
   [4ec0a83e] Unicode v1.11.0
-  [e66e0078] CompilerSupportLibraries_jll v1.3.1+2
+  [e66e0078] CompilerSupportLibraries_jll v1.3.0+1
   [781609d7] GMP_jll v6.3.0+2
   [deac9b47] LibCURL_jll v8.15.0+0
   [e37daf67] LibGit2_jll v1.9.0+0
@@ -1046,7 +1047,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [14a3606d] MozillaCACerts_jll v2025.11.4
   [4536629a] OpenBLAS_jll v0.3.29+0
   [05823500] OpenLibm_jll v0.8.7+0
-  [458c3c95] OpenSSL_jll v3.5.6+0
+  [458c3c95] OpenSSL_jll v3.5.4+0
   [efcefdf7] PCRE2_jll v10.44.0+1
   [bea87d4a] SuiteSparse_jll v7.8.3+2
   [83775a58] Zlib_jll v1.3.1+2
