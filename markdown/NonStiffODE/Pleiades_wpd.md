@@ -150,62 +150,62 @@ Base.Text(report_summary_markdown(report; error_floor = 1e-9))
 
 | Algorithm | Usable points | Best error | Min time (s) | Tags |
 |:--|:--|--:|--:|:--|
-| DP5 | 4/4 | 0.00015 | 0.000272 | order_5, adaptive, explicit, ordinarydiffeq, explicit_rk, nonstiff |
-| Tsit5 | 4/4 | 3.52e-05 | 0.000288 | order_5, adaptive, explicit, ordinarydiffeq, explicit_rk, nonstiff, recommended, reference |
-| Vern7 | 4/4 | 1.38e-06 | 0.000415 | order_7, adaptive, explicit, ordinarydiffeq, explicit_rk, nonstiff, recommended, reference |
-| Vern9 | 4/4 | 1.46e-05 | 0.000482 | order_9, adaptive, explicit, ordinarydiffeq, explicit_rk, nonstiff |
-| ddeabm | 4/4 | 9.24e-05 | 0.000474 | order_12, adaptive, adams, multistep, odeinterface, nonstiff, external, accepted_steps_unavailable |
-| dop853 | 4/4 | 2.4e-05 | 0.000451 | order_8, adaptive, explicit_rk, odeinterface, nonstiff, external |
-| dopri5 | 4/4 | 0.00016 | 0.00032 | order_5, adaptive, explicit_rk, odeinterface, nonstiff, external |
-| odex | 4/4 | 0.000196 | 0.000462 | order_12, adaptive, extrapolation, odeinterface, nonstiff, external |
-| BS5 | 4/4 | 0.000146 | 0.000298 | order_5, adaptive, explicit, ordinarydiffeq, explicit_rk, nonstiff |
-| DP8 | 4/4 | 1.7e-05 | 0.000458 | order_8, adaptive, explicit, ordinarydiffeq, explicit_rk, nonstiff |
-| ExtrapolationMidpointDeuflhard | 4/4 | 0.00145 | 0.000983 | adaptive, explicit, ordinarydiffeq, extrapolation, nonstiff |
-| ExtrapolationMidpointHairerWanner | 4/4 | 0.000233 | 0.000692 | adaptive, explicit, ordinarydiffeq, extrapolation, nonstiff |
-| VCABM | 4/4 | 0.00181 | 0.000166 | adaptive, explicit, ordinarydiffeq, adams, multistep, variable_order, nonstiff |
-| Vern6 | 4/4 | 1.1e-05 | 0.000336 | order_6, adaptive, explicit, ordinarydiffeq, explicit_rk, nonstiff |
-| Vern8 | 4/4 | 7.47e-06 | 0.000438 | order_8, adaptive, explicit, ordinarydiffeq, explicit_rk, nonstiff |
-| ARKODE DP5 | 4/4 | 0.00017 | 0.000346 | order_5, adaptive, explicit_rk, sundials, nonstiff, external |
-| ARKODE order 6 | 4/4 | 6.02e-06 | 0.000451 | order_6, adaptive, explicit_rk, sundials, nonstiff, external |
-| CVODE_Adams | 4/4 | 0.000822 | 0.00028 | order_12, adaptive, adams, multistep, sundials, nonstiff, external |
-| IRKGL16 | 4/4 | 8.14e-08 | 0.00627 | adaptive, implicit_rk, irkgl, nonstiff, external |
-| IRKGL16 SIMD | 4/4 | 8.14e-08 | 0.00541 | adaptive, implicit_rk, irkgl, nonstiff, external, simd |
-| AitkenNeville | 4/4 | 1.08e-06 | 0.00355 | order_4, adaptive, explicit, ordinarydiffeq, extrapolation, nonstiff |
-| Deuflhard (serial) | 4/4 | 0.00145 | 0.000752 | adaptive, explicit, ordinarydiffeq, extrapolation, nonstiff, tuning, extrapolation_tuning |
-| Hairer-Wanner (Bulirsch) | 4/4 | 9.18e-05 | 0.000598 | adaptive, explicit, ordinarydiffeq, extrapolation, nonstiff, tuning, extrapolation_tuning |
-| Hairer-Wanner (order 2-15) | 4/4 | 0.000345 | 0.000959 | adaptive, explicit, ordinarydiffeq, extrapolation, nonstiff, tuning, extrapolation_tuning |
-| Hairer-Wanner (order 5-11) | 4/4 | 0.000592 | 0.00112 | adaptive, explicit, ordinarydiffeq, extrapolation, nonstiff, tuning, extrapolation_tuning |
-| Hairer-Wanner (Romberg) | 4/4 | 7.04e-05 | 0.00101 | adaptive, explicit, ordinarydiffeq, extrapolation, nonstiff, tuning, extrapolation_tuning |
-| Hairer-Wanner (serial) | 4/4 | 0.000233 | 0.000507 | adaptive, explicit, ordinarydiffeq, extrapolation, nonstiff, tuning, extrapolation_tuning |
-| SDC-FE (4 nodes, 4 sweeps) | 4/4 | 1.95e-05 | 0.000921 | adaptive, explicit, ordinarydiffeq, sdc, split, nonstiff, order_5 |
-| SDC-FE (4 nodes, 7 sweeps) | 4/4 | 0.00159 | 0.000911 | adaptive, explicit, ordinarydiffeq, sdc, split, nonstiff, order_7 |
-| lsoda | 4/4 | 0.000235 | 0.000574 | order_12, adaptive, multistep, lsoda, nonstiff, stiff, external, accepted_steps_unavailable |
+| DP5 | 4/4 | 0.00015 | 0.000329 | order_5, adaptive, explicit, ordinarydiffeq, explicit_rk, nonstiff |
+| Tsit5 | 4/4 | 3.52e-05 | 0.000338 | order_5, adaptive, explicit, ordinarydiffeq, explicit_rk, nonstiff, recommended, reference |
+| Vern7 | 4/4 | 1.38e-06 | 0.000495 | order_7, adaptive, explicit, ordinarydiffeq, explicit_rk, nonstiff, recommended, reference |
+| Vern9 | 4/4 | 5.96e-06 | 0.00057 | order_9, adaptive, explicit, ordinarydiffeq, explicit_rk, nonstiff |
+| ddeabm | 4/4 | 9.24e-05 | 0.00067 | order_12, adaptive, adams, multistep, odeinterface, nonstiff, external, accepted_steps_unavailable |
+| dop853 | 4/4 | 2.4e-05 | 0.000542 | order_8, adaptive, explicit_rk, odeinterface, nonstiff, external |
+| dopri5 | 4/4 | 0.00016 | 0.000388 | order_5, adaptive, explicit_rk, odeinterface, nonstiff, external |
+| odex | 4/4 | 0.000196 | 0.000551 | order_12, adaptive, extrapolation, odeinterface, nonstiff, external |
+| BS5 | 4/4 | 0.000146 | 0.000349 | order_5, adaptive, explicit, ordinarydiffeq, explicit_rk, nonstiff |
+| DP8 | 4/4 | 2.07e-05 | 0.000527 | order_8, adaptive, explicit, ordinarydiffeq, explicit_rk, nonstiff |
+| ExtrapolationMidpointDeuflhard | 4/4 | 0.00145 | 0.00115 | adaptive, explicit, ordinarydiffeq, extrapolation, nonstiff |
+| ExtrapolationMidpointHairerWanner | 4/4 | 0.000233 | 0.000717 | adaptive, explicit, ordinarydiffeq, extrapolation, nonstiff |
+| VCABM | 4/4 | 0.00181 | 0.000175 | adaptive, explicit, ordinarydiffeq, adams, multistep, variable_order, nonstiff |
+| Vern6 | 4/4 | 1.1e-05 | 0.000395 | order_6, adaptive, explicit, ordinarydiffeq, explicit_rk, nonstiff |
+| Vern8 | 4/4 | 7.88e-06 | 0.000488 | order_8, adaptive, explicit, ordinarydiffeq, explicit_rk, nonstiff |
+| ARKODE DP5 | 4/4 | 0.00017 | 0.000408 | order_5, adaptive, explicit_rk, sundials, nonstiff, external |
+| ARKODE order 6 | 4/4 | 6.02e-06 | 0.000527 | order_6, adaptive, explicit_rk, sundials, nonstiff, external |
+| CVODE_Adams | 4/4 | 0.000822 | 0.000322 | order_12, adaptive, adams, multistep, sundials, nonstiff, external |
+| IRKGL16 | 4/4 | 8.14e-08 | 0.00741 | adaptive, implicit_rk, irkgl, nonstiff, external |
+| IRKGL16 SIMD | 4/4 | 8.14e-08 | 0.00661 | adaptive, implicit_rk, irkgl, nonstiff, external, simd |
+| AitkenNeville | 4/4 | 1.08e-06 | 0.00416 | order_4, adaptive, explicit, ordinarydiffeq, extrapolation, nonstiff |
+| Deuflhard (serial) | 4/4 | 0.00145 | 0.000878 | adaptive, explicit, ordinarydiffeq, extrapolation, nonstiff, tuning, extrapolation_tuning |
+| Hairer-Wanner (Bulirsch) | 4/4 | 9.18e-05 | 0.000773 | adaptive, explicit, ordinarydiffeq, extrapolation, nonstiff, tuning, extrapolation_tuning |
+| Hairer-Wanner (order 2-15) | 4/4 | 5.99e-05 | 0.00103 | adaptive, explicit, ordinarydiffeq, extrapolation, nonstiff, tuning, extrapolation_tuning |
+| Hairer-Wanner (order 5-11) | 4/4 | 0.0014 | 0.00129 | adaptive, explicit, ordinarydiffeq, extrapolation, nonstiff, tuning, extrapolation_tuning |
+| Hairer-Wanner (Romberg) | 4/4 | 7.04e-05 | 0.000967 | adaptive, explicit, ordinarydiffeq, extrapolation, nonstiff, tuning, extrapolation_tuning |
+| Hairer-Wanner (serial) | 4/4 | 0.000233 | 0.000585 | adaptive, explicit, ordinarydiffeq, extrapolation, nonstiff, tuning, extrapolation_tuning |
+| SDC-FE (4 nodes, 4 sweeps) | 4/4 | 1.95e-05 | 0.00105 | adaptive, explicit, ordinarydiffeq, sdc, split, nonstiff, order_5 |
+| SDC-FE (4 nodes, 7 sweeps) | 4/4 | 0.00159 | 0.00103 | adaptive, explicit, ordinarydiffeq, sdc, split, nonstiff, order_7 |
+| lsoda | 4/4 | 0.000235 | 0.000688 | order_12, adaptive, multistep, lsoda, nonstiff, stiff, external, accepted_steps_unavailable |
 
 ## Lane: `:dense_output` (`:L2`)
 
 | Algorithm | Usable points | Best error | Min time (s) | Tags |
 |:--|:--|--:|--:|:--|
-| DP5 | 4/4 | 0.000104 | 0.000276 | order_5, adaptive, explicit, ordinarydiffeq, explicit_rk, nonstiff |
-| Tsit5 | 4/4 | 3.33e-05 | 0.000287 | order_5, adaptive, explicit, ordinarydiffeq, explicit_rk, nonstiff, recommended, reference |
-| Vern7 | 4/4 | 9.59e-07 | 0.000417 | order_7, adaptive, explicit, ordinarydiffeq, explicit_rk, nonstiff, recommended, reference |
-| Vern9 | 4/4 | 1.42e-05 | 0.000484 | order_9, adaptive, explicit, ordinarydiffeq, explicit_rk, nonstiff |
-| dop853 | 4/4 | 0.0124 | 0.000544 | order_8, adaptive, explicit_rk, odeinterface, nonstiff, external |
-| dopri5 | 4/4 | 0.003 | 0.000417 | order_5, adaptive, explicit_rk, odeinterface, nonstiff, external |
-| BS5 | 4/4 | 0.000134 | 0.0003 | order_5, adaptive, explicit, ordinarydiffeq, explicit_rk, nonstiff |
-| DP8 | 4/4 | 1.26e-05 | 0.000546 | order_8, adaptive, explicit, ordinarydiffeq, explicit_rk, nonstiff |
-| ExtrapolationMidpointDeuflhard | 4/4 | 0.00983 | 0.000981 | adaptive, explicit, ordinarydiffeq, extrapolation, nonstiff |
-| ExtrapolationMidpointHairerWanner | 4/4 | 0.00328 | 0.000703 | adaptive, explicit, ordinarydiffeq, extrapolation, nonstiff |
-| VCABM | 4/4 | 0.0014 | 0.000167 | adaptive, explicit, ordinarydiffeq, adams, multistep, variable_order, nonstiff |
-| Vern6 | 4/4 | 1.01e-05 | 0.000338 | order_6, adaptive, explicit, ordinarydiffeq, explicit_rk, nonstiff |
-| Vern8 | 4/4 | 1.23e-05 | 0.000441 | order_8, adaptive, explicit, ordinarydiffeq, explicit_rk, nonstiff |
-| ARKODE DP5 | 4/4 | 0.000124 | 0.00037 | order_5, adaptive, explicit_rk, sundials, nonstiff, external |
-| ARKODE order 6 | 4/4 | 3.99e-05 | 0.000468 | order_6, adaptive, explicit_rk, sundials, nonstiff, external |
-| CVODE_Adams | 4/4 | 0.00141 | 0.000325 | order_12, adaptive, adams, multistep, sundials, nonstiff, external |
-| IRKGL16 | 4/4 | 8.69e-07 | 0.00632 | adaptive, implicit_rk, irkgl, nonstiff, external |
-| IRKGL16 SIMD | 4/4 | 8.69e-07 | 0.0054 | adaptive, implicit_rk, irkgl, nonstiff, external, simd |
-| AitkenNeville | 4/4 | 2.26e-06 | 0.00357 | order_4, adaptive, explicit, ordinarydiffeq, extrapolation, nonstiff |
-| SDC-FE (4 nodes, 4 sweeps) | 4/4 | 1.93e-05 | 0.000927 | adaptive, explicit, ordinarydiffeq, sdc, split, nonstiff, order_5 |
-| SDC-FE (4 nodes, 7 sweeps) | 4/4 | 0.00134 | 0.000908 | adaptive, explicit, ordinarydiffeq, sdc, split, nonstiff, order_7 |
+| DP5 | 4/4 | 0.000104 | 0.000322 | order_5, adaptive, explicit, ordinarydiffeq, explicit_rk, nonstiff |
+| Tsit5 | 4/4 | 3.33e-05 | 0.000339 | order_5, adaptive, explicit, ordinarydiffeq, explicit_rk, nonstiff, recommended, reference |
+| Vern7 | 4/4 | 9.59e-07 | 0.000494 | order_7, adaptive, explicit, ordinarydiffeq, explicit_rk, nonstiff, recommended, reference |
+| Vern9 | 4/4 | 4.19e-06 | 0.000572 | order_9, adaptive, explicit, ordinarydiffeq, explicit_rk, nonstiff |
+| dop853 | 4/4 | 0.0124 | 0.000637 | order_8, adaptive, explicit_rk, odeinterface, nonstiff, external |
+| dopri5 | 4/4 | 0.003 | 0.000491 | order_5, adaptive, explicit_rk, odeinterface, nonstiff, external |
+| BS5 | 4/4 | 0.000134 | 0.000352 | order_5, adaptive, explicit, ordinarydiffeq, explicit_rk, nonstiff |
+| DP8 | 4/4 | 1.86e-05 | 0.000625 | order_8, adaptive, explicit, ordinarydiffeq, explicit_rk, nonstiff |
+| ExtrapolationMidpointDeuflhard | 4/4 | 0.00983 | 0.00101 | adaptive, explicit, ordinarydiffeq, extrapolation, nonstiff |
+| ExtrapolationMidpointHairerWanner | 4/4 | 0.00328 | 0.000707 | adaptive, explicit, ordinarydiffeq, extrapolation, nonstiff |
+| VCABM | 4/4 | 0.0014 | 0.000178 | adaptive, explicit, ordinarydiffeq, adams, multistep, variable_order, nonstiff |
+| Vern6 | 4/4 | 1.01e-05 | 0.000398 | order_6, adaptive, explicit, ordinarydiffeq, explicit_rk, nonstiff |
+| Vern8 | 4/4 | 1.01e-05 | 0.000491 | order_8, adaptive, explicit, ordinarydiffeq, explicit_rk, nonstiff |
+| ARKODE DP5 | 4/4 | 0.000124 | 0.000431 | order_5, adaptive, explicit_rk, sundials, nonstiff, external |
+| ARKODE order 6 | 4/4 | 3.99e-05 | 0.000546 | order_6, adaptive, explicit_rk, sundials, nonstiff, external |
+| CVODE_Adams | 4/4 | 0.00141 | 0.000382 | order_12, adaptive, adams, multistep, sundials, nonstiff, external |
+| IRKGL16 | 4/4 | 8.69e-07 | 0.00746 | adaptive, implicit_rk, irkgl, nonstiff, external |
+| IRKGL16 SIMD | 4/4 | 8.69e-07 | 0.0067 | adaptive, implicit_rk, irkgl, nonstiff, external, simd |
+| AitkenNeville | 4/4 | 2.26e-06 | 0.00419 | order_4, adaptive, explicit, ordinarydiffeq, extrapolation, nonstiff |
+| SDC-FE (4 nodes, 4 sweeps) | 4/4 | 1.93e-05 | 0.00107 | adaptive, explicit, ordinarydiffeq, sdc, split, nonstiff, order_5 |
+| SDC-FE (4 nodes, 7 sweeps) | 4/4 | 0.00134 | 0.00104 | adaptive, explicit, ordinarydiffeq, sdc, split, nonstiff, order_7 |
 
 ## Failures and Timeouts
 
@@ -250,9 +250,9 @@ Build Info:
   Official https://julialang.org release
 Platform Info:
   OS: Linux (x86_64-linux-gnu)
-  CPU: 10 × AMD Ryzen 5 9600X 6-Core Processor
+  CPU: 10 × 12th Gen Intel(R) Core(TM) i5-12600
   WORD_SIZE: 64
-  LLVM: libLLVM-18.1.7 (ORCJIT, znver5)
+  LLVM: libLLVM-18.1.7 (ORCJIT, alderlake)
   GC: Built with stock GC
 Threads: 10 default, 1 interactive, 10 GC (on 10 virtual cores)
 Environment:
@@ -265,8 +265,8 @@ Package Information:
 ```
 Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/NonStiffODE/Project.toml`
 ⌃ [2b5f629d] DiffEqBase v7.23.2
-⌃ [f3b72e0c] DiffEqDevTools v3.10.0
-  [58bc7355] IRKGaussLegendre v2.4.1
+  [f3b72e0c] DiffEqDevTools v5.0.0
+⌃ [58bc7355] IRKGaussLegendre v2.4.1
   [7f56f5a3] LSODA v1.2.0
 ⌃ [961ee093] ModelingToolkit v11.48.0
   [54ca160b] ODEInterface v0.5.2
@@ -287,7 +287,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [f517fe37] Polyester v0.7.19
 ⌃ [31c91b34] SciMLBenchmarks v0.2.2
 ⌃ [a6db7da4] SciMLLogging v2.1.0
-  [90137ffa] StaticArrays v1.9.26
+⌃ [90137ffa] StaticArrays v1.9.26
 ⌃ [c3572dad] Sundials v6.10.0
 ⌃ [0c5d862f] Symbolics v7.53.4
   [37e2e46d] LinearAlgebra v1.12.0
@@ -342,12 +342,12 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [8bb1440f] DelimitedFiles v1.9.1
 ⌃ [2b5f629d] DiffEqBase v7.23.2
 ⌃ [459566f4] DiffEqCallbacks v4.20.0
-⌃ [f3b72e0c] DiffEqDevTools v3.10.0
+  [f3b72e0c] DiffEqDevTools v5.0.0
 ⌃ [77a26b50] DiffEqNoiseProcess v5.36.6
   [163ba53b] DiffResults v1.1.0
   [b552c78f] DiffRules v1.18.1
   [a0c0ee7d] DifferentiationInterface v0.7.22
-  [31c24e10] Distributions v0.25.136
+⌃ [31c24e10] Distributions v0.25.136
 ⌅ [ffbed154] DocStringExtensions v0.9.5
   [5b8099bc] DomainSets v0.8.3
   [7c1d4256] DynamicPolynomials v0.7.1
@@ -377,7 +377,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌅ [eafb193a] Highlights v0.5.3
   [3e5b6fbb] HostCPUFeatures v0.1.18
   [34004b35] HypergeometricFunctions v0.3.31
-  [58bc7355] IRKGaussLegendre v2.4.1
+⌃ [58bc7355] IRKGaussLegendre v2.4.1
   [615f187c] IfElse v0.1.1
   [3263718b] ImplicitDiscreteSolve v2.3.1
   [d25df0c9] Inflate v0.1.5
@@ -457,7 +457,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌅ [69de0a69] Parsers v2.8.11
   [eebad327] PkgVersion v0.3.4
   [ccf2f8ad] PlotThemes v3.3.0
-  [995b91a9] PlotUtils v1.5.1
+⌃ [995b91a9] PlotUtils v1.5.1
   [91a5bcdd] Plots v1.41.11
 ⌃ [e409e4f3] PoissonRandom v0.4.15
   [f517fe37] Polyester v0.7.19
@@ -491,6 +491,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [94e857df] SIMDTypes v0.1.0
   [476501e8] SLEEFPirates v0.6.46
 ⌃ [0bca4576] SciMLBase v3.61.1
+  [b3e5b1b7] SciMLBenchmarkTools v1.2.0
 ⌃ [31c91b34] SciMLBenchmarks v0.2.2
 ⌃ [19f34311] SciMLJacobianOperators v0.1.20
 ⌃ [a6db7da4] SciMLLogging v2.1.0
@@ -513,7 +514,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [64909d44] StateSelection v1.11.1
 ⌃ [aedffcd0] Static v1.4.6
   [0d7ed370] StaticArrayInterface v1.10.0
-  [90137ffa] StaticArrays v1.9.26
+⌃ [90137ffa] StaticArrays v1.9.26
   [1e83bf80] StaticArraysCore v1.4.5
   [10745b16] Statistics v1.11.5
   [82ae8749] StatsAPI v1.8.0
