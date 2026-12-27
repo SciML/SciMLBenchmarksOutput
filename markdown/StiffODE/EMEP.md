@@ -746,7 +746,7 @@ on the next step. The solver will continue anyway.
 e] Internal t = 14400 and h = 4.31516603312521e-13 are such that t + h = t 
 on the next step. The solver will continue anyway.
 [WARNING][rank 0][/workspacBenchmarkReport("EMEP", lanes=[:endpoint], failu
-res=13, skipped=4, fingerprint=1facda6ecae1...)
+res=13, skipped=4, fingerprint=a2a46a2f01cf...)
   :endpoint -> 13 series (default :final)
 ```
 
@@ -786,19 +786,19 @@ Base.Text(report_summary_markdown(report; error_floor = 1e-10))
 
 | Algorithm | Usable points | Best error | Min time (s) | Tags |
 |:--|:--|--:|--:|:--|
-| FBDF | 5/8 | 1.28e+05 | 0.005 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, recommended, reference |
-| RadauIIA5 | 8/8 | 35.6 | 0.0338 | order_5, adaptive, implicit, ordinarydiffeq, firk, stiff, recommended |
-| Rodas5P | 8/8 | 0.17 | 0.00503 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, recommended, reference |
+| FBDF | 5/8 | 1.28e+05 | 0.00505 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, recommended, reference |
+| RadauIIA5 | 8/8 | 35.6 | 0.0336 | order_5, adaptive, implicit, ordinarydiffeq, firk, stiff, recommended |
+| Rodas5P | 8/8 | 0.17 | 0.00531 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, recommended, reference |
 | Rosenbrock23 | 6/8 | 1.55e+04 | 0.0162 | order_2, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, reference |
-| TRBDF2 | 8/8 | 4.3e+03 | 0.00716 | order_2, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, reference |
-| CVODE_BDF | 6/8 | 261 | 0.0071 | order_5, adaptive, bdf, multistep, sundials, stiff, reference, external |
-| KenCarp4 | 8/8 | 90.3 | 0.00582 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff |
-| QNDF | 4/8 | 1.18e+06 | 0.0042 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff |
-| Rodas4P | 8/8 | 0.142 | 0.00468 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff |
-| ImplicitEulerExtrapolation | 7/8 | 401 | 0.00598 | adaptive, implicit, ordinarydiffeq, extrapolation, stiff |
-| KenCarp47 | 8/8 | 41.1 | 0.00581 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff |
-| Kvaerno5 | 8/8 | 12.5 | 0.0073 | order_5, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff |
-| NordsieckBDF | 7/8 | 1.98e+03 | 0.00483 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, reference |
+| TRBDF2 | 8/8 | 4.3e+03 | 0.00719 | order_2, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, reference |
+| CVODE_BDF | 6/8 | 261 | 0.00707 | order_5, adaptive, bdf, multistep, sundials, stiff, reference, external |
+| KenCarp4 | 8/8 | 90.3 | 0.00593 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff |
+| QNDF | 4/8 | 1.18e+06 | 0.00425 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff |
+| Rodas4P | 8/8 | 0.142 | 0.00478 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff |
+| ImplicitEulerExtrapolation | 7/8 | 401 | 0.00601 | adaptive, implicit, ordinarydiffeq, extrapolation, stiff |
+| KenCarp47 | 8/8 | 41.1 | 0.00588 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff |
+| Kvaerno5 | 8/8 | 12.5 | 0.00737 | order_5, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff |
+| NordsieckBDF | 7/8 | 1.98e+03 | 0.00468 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, reference |
 
 ## Failures and Timeouts
 
@@ -866,7 +866,7 @@ Package Information:
 Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/StiffODE/Project.toml`
   [2169fc97] AlgebraicMultigrid v2.0.2
   [6e4b80f9] BenchmarkTools v1.8.0
-⌃ [f3b72e0c] DiffEqDevTools v3.10.0
+  [f3b72e0c] DiffEqDevTools v3.14.0
 ⌅ [5b8099bc] DomainSets v0.7.18
 ⌅ [5a33fad7] GeometricIntegratorsDiffEq v1.3.3
   [40713840] IncompleteLU v0.2.1
@@ -892,8 +892,8 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [132c30aa] ProfileSVG v0.2.3
   [f2c3362d] RecursiveFactorization v0.2.30
   [31c91b34] SciMLBenchmarks v0.2.3
-  [a6db7da4] SciMLLogging v2.1.1
-  [90137ffa] StaticArrays v1.9.26
+⌃ [a6db7da4] SciMLLogging v2.1.1
+⌃ [90137ffa] StaticArrays v1.9.26
 ⌃ [c3572dad] Sundials v6.11.0
 ⌃ [0c5d862f] Symbolics v7.53.4
 ⌅ [a759f4b9] TimerOutputs v0.5.29
@@ -961,13 +961,13 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [8bb1440f] DelimitedFiles v1.9.1
 ⌃ [2b5f629d] DiffEqBase v7.23.2
 ⌃ [459566f4] DiffEqCallbacks v4.20.0
-⌃ [f3b72e0c] DiffEqDevTools v3.10.0
+  [f3b72e0c] DiffEqDevTools v3.14.0
 ⌃ [77a26b50] DiffEqNoiseProcess v5.36.6
   [163ba53b] DiffResults v1.1.0
   [b552c78f] DiffRules v1.18.1
   [a0c0ee7d] DifferentiationInterface v0.7.22
   [b4f34e82] Distances v0.10.12
-  [31c24e10] Distributions v0.25.136
+⌃ [31c24e10] Distributions v0.25.136
 ⌅ [ffbed154] DocStringExtensions v0.9.5
   [e30172f5] Documenter v1.20.0
 ⌅ [5b8099bc] DomainSets v0.7.18
@@ -1100,7 +1100,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌅ [d96e819e] Parameters v0.12.3
 ⌅ [69de0a69] Parsers v2.8.11
   [ccf2f8ad] PlotThemes v3.3.0
-  [995b91a9] PlotUtils v1.5.1
+⌃ [995b91a9] PlotUtils v1.5.1
   [91a5bcdd] Plots v1.41.11
   [e409e4f3] PoissonRandom v0.4.16
   [f517fe37] Polyester v0.7.19
@@ -1147,7 +1147,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [0bca4576] SciMLBase v3.62.0
   [31c91b34] SciMLBenchmarks v0.2.3
 ⌃ [19f34311] SciMLJacobianOperators v0.1.20
-  [a6db7da4] SciMLLogging v2.1.1
+⌃ [a6db7da4] SciMLLogging v2.1.1
 ⌃ [c0aeaf25] SciMLOperators v1.30.5
   [431bcebd] SciMLPublic v1.3.1
 ⌃ [53ae85a6] SciMLStructures v1.10.6
@@ -1171,7 +1171,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [64909d44] StateSelection v1.11.1
   [aedffcd0] Static v1.4.7
   [0d7ed370] StaticArrayInterface v1.10.0
-  [90137ffa] StaticArrays v1.9.26
+⌃ [90137ffa] StaticArrays v1.9.26
   [1e83bf80] StaticArraysCore v1.4.5
   [10745b16] Statistics v1.11.5
   [82ae8749] StatsAPI v1.8.0
@@ -1335,7 +1335,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [8dfed614] Test v1.11.0
   [cf7118a7] UUIDs v1.11.0
   [4ec0a83e] Unicode v1.11.0
-  [e66e0078] CompilerSupportLibraries_jll v1.3.1+2
+  [e66e0078] CompilerSupportLibraries_jll v1.3.0+1
   [781609d7] GMP_jll v6.3.0+2
   [deac9b47] LibCURL_jll v8.15.0+0
   [e37daf67] LibGit2_jll v1.9.0+0
@@ -1344,7 +1344,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [14a3606d] MozillaCACerts_jll v2025.11.4
   [4536629a] OpenBLAS_jll v0.3.29+0
   [05823500] OpenLibm_jll v0.8.7+0
-  [458c3c95] OpenSSL_jll v3.5.6+0
+  [458c3c95] OpenSSL_jll v3.5.4+0
   [efcefdf7] PCRE2_jll v10.44.0+1
   [bea87d4a] SuiteSparse_jll v7.8.3+2
   [83775a58] Zlib_jll v1.3.1+2
