@@ -413,7 +413,7 @@ result_table(res_quad)
       <td style = "text-align: center;">84</td>
       <td style = "text-align: center;">0.0</td>
       <td style = "text-align: center;">0.0</td>
-      <td style = "text-align: center;">41.2 μs</td>
+      <td style = "text-align: center;">33.8 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">HomotopySweep (NewtonRaphson)</td>
@@ -423,7 +423,7 @@ result_table(res_quad)
       <td style = "text-align: center;">69</td>
       <td style = "text-align: center;">0.0</td>
       <td style = "text-align: center;">0.0</td>
-      <td style = "text-align: center;">9.6 μs</td>
+      <td style = "text-align: center;">7.9 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">KantorovichHomotopy (NewtonRaphson)</td>
@@ -433,7 +433,7 @@ result_table(res_quad)
       <td style = "text-align: center;">62</td>
       <td style = "text-align: center;">0.0</td>
       <td style = "text-align: center;">0.0</td>
-      <td style = "text-align: center;">9.5 μs</td>
+      <td style = "text-align: center;">7.9 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">ArcLengthContinuation (secant)</td>
@@ -443,7 +443,7 @@ result_table(res_quad)
       <td style = "text-align: center;">68</td>
       <td style = "text-align: center;">0.0</td>
       <td style = "text-align: center;">0.0</td>
-      <td style = "text-align: center;">53.5 μs</td>
+      <td style = "text-align: center;">44.7 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">ArcLengthContinuation (tangent)</td>
@@ -453,7 +453,7 @@ result_table(res_quad)
       <td style = "text-align: center;">78</td>
       <td style = "text-align: center;">0.0</td>
       <td style = "text-align: center;">0.0</td>
-      <td style = "text-align: center;">60.4 μs</td>
+      <td style = "text-align: center;">49.9 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">solve(prob) default</td>
@@ -463,7 +463,7 @@ result_table(res_quad)
       <td style = "text-align: center;">84</td>
       <td style = "text-align: center;">0.0</td>
       <td style = "text-align: center;">0.0</td>
-      <td style = "text-align: center;">43.4 μs</td>
+      <td style = "text-align: center;">36.0 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">NewtonRaphson</td>
@@ -473,7 +473,7 @@ result_table(res_quad)
       <td style = "text-align: center;">11</td>
       <td style = "text-align: center;">8.88e-15</td>
       <td style = "text-align: center;">2.22e-15</td>
-      <td style = "text-align: center;">6.0 μs</td>
+      <td style = "text-align: center;">4.9 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">TrustRegion</td>
@@ -483,7 +483,7 @@ result_table(res_quad)
       <td style = "text-align: center;">11</td>
       <td style = "text-align: center;">8.88e-15</td>
       <td style = "text-align: center;">2.22e-15</td>
-      <td style = "text-align: center;">6.0 μs</td>
+      <td style = "text-align: center;">4.9 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">LevenbergMarquardt</td>
@@ -493,7 +493,7 @@ result_table(res_quad)
       <td style = "text-align: center;">28</td>
       <td style = "text-align: center;">2.75e-13</td>
       <td style = "text-align: center;">6.88e-14</td>
-      <td style = "text-align: center;">17.5 μs</td>
+      <td style = "text-align: center;">14.1 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">Broyden</td>
@@ -513,7 +513,7 @@ result_table(res_quad)
       <td style = "text-align: center;">11</td>
       <td style = "text-align: center;">8.88e-15</td>
       <td style = "text-align: center;">2.22e-15</td>
-      <td style = "text-align: center;">6.0 μs</td>
+      <td style = "text-align: center;">5.0 μs</td>
     </tr>
   </tbody>
 </table>
@@ -564,7 +564,7 @@ result_table(res_fold)
       <td style = "text-align: center;">2227</td>
       <td style = "text-align: center;">1.0</td>
       <td style = "text-align: center;">3.1</td>
-      <td style = "text-align: center;">686.3 μs</td>
+      <td style = "text-align: center;">497.0 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">HomotopySweep (NewtonRaphson)</td>
@@ -574,7 +574,7 @@ result_table(res_fold)
       <td style = "text-align: center;">712</td>
       <td style = "text-align: center;">1.0</td>
       <td style = "text-align: center;">3.1</td>
-      <td style = "text-align: center;">37.2 μs</td>
+      <td style = "text-align: center;">32.8 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">KantorovichHomotopy (NewtonRaphson)</td>
@@ -584,7 +584,7 @@ result_table(res_fold)
       <td style = "text-align: center;">78</td>
       <td style = "text-align: center;">1.78e-15</td>
       <td style = "text-align: center;">0.0</td>
-      <td style = "text-align: center;">15.8 μs</td>
+      <td style = "text-align: center;">12.9 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">ArcLengthContinuation (secant)</td>
@@ -594,7 +594,7 @@ result_table(res_fold)
       <td style = "text-align: center;">226</td>
       <td style = "text-align: center;">1.78e-15</td>
       <td style = "text-align: center;">0.0</td>
-      <td style = "text-align: center;">112.5 μs</td>
+      <td style = "text-align: center;">95.3 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">ArcLengthContinuation (tangent)</td>
@@ -604,7 +604,7 @@ result_table(res_fold)
       <td style = "text-align: center;">126</td>
       <td style = "text-align: center;">1.78e-15</td>
       <td style = "text-align: center;">0.0</td>
-      <td style = "text-align: center;">74.4 μs</td>
+      <td style = "text-align: center;">61.5 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">solve(prob) default</td>
@@ -614,7 +614,7 @@ result_table(res_fold)
       <td style = "text-align: center;">2401</td>
       <td style = "text-align: center;">1.78e-15</td>
       <td style = "text-align: center;">0.0</td>
-      <td style = "text-align: center;">714.0 μs</td>
+      <td style = "text-align: center;">585.3 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">NewtonRaphson</td>
@@ -624,7 +624,7 @@ result_table(res_fold)
       <td style = "text-align: center;">23</td>
       <td style = "text-align: center;">1.78e-15</td>
       <td style = "text-align: center;">0.0</td>
-      <td style = "text-align: center;">6.6 μs</td>
+      <td style = "text-align: center;">5.4 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">TrustRegion</td>
@@ -634,7 +634,7 @@ result_table(res_fold)
       <td style = "text-align: center;">72</td>
       <td style = "text-align: center;">1.0</td>
       <td style = "text-align: center;">3.1</td>
-      <td style = "text-align: center;">14.7 μs</td>
+      <td style = "text-align: center;">14.6 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">LevenbergMarquardt</td>
@@ -644,7 +644,7 @@ result_table(res_fold)
       <td style = "text-align: center;">174</td>
       <td style = "text-align: center;">1.0</td>
       <td style = "text-align: center;">3.1</td>
-      <td style = "text-align: center;">90.7 μs</td>
+      <td style = "text-align: center;">99.8 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">Broyden</td>
@@ -654,7 +654,7 @@ result_table(res_fold)
       <td style = "text-align: center;">56</td>
       <td style = "text-align: center;">1.78e-15</td>
       <td style = "text-align: center;">0.0</td>
-      <td style = "text-align: center;">11.4 μs</td>
+      <td style = "text-align: center;">8.5 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">Default PolyAlgorithm</td>
@@ -664,7 +664,7 @@ result_table(res_fold)
       <td style = "text-align: center;">23</td>
       <td style = "text-align: center;">1.78e-15</td>
       <td style = "text-align: center;">0.0</td>
-      <td style = "text-align: center;">6.8 μs</td>
+      <td style = "text-align: center;">5.5 μs</td>
     </tr>
   </tbody>
 </table>
@@ -733,7 +733,7 @@ result_table(res_cubic_good)
       <td style = "text-align: center;">1034</td>
       <td style = "text-align: center;">2.86e-13</td>
       <td style = "text-align: center;">7.03e-14</td>
-      <td style = "text-align: center;">482.6 μs</td>
+      <td style = "text-align: center;">382.1 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">HomotopySweep (NewtonRaphson)</td>
@@ -743,7 +743,7 @@ result_table(res_cubic_good)
       <td style = "text-align: center;">828</td>
       <td style = "text-align: center;">2.86e-13</td>
       <td style = "text-align: center;">7.03e-14</td>
-      <td style = "text-align: center;">248.0 μs</td>
+      <td style = "text-align: center;">195.3 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">KantorovichHomotopy (NewtonRaphson)</td>
@@ -753,27 +753,27 @@ result_table(res_cubic_good)
       <td style = "text-align: center;">779</td>
       <td style = "text-align: center;">3.82e-14</td>
       <td style = "text-align: center;">9.55e-15</td>
-      <td style = "text-align: center;">236.8 μs</td>
+      <td style = "text-align: center;">188.3 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">ArcLengthContinuation (secant)</td>
       <td style = "text-align: center;">homotopy</td>
       <td style = "text-align: center;">Success</td>
       <td style = "text-align: center;">yes</td>
-      <td style = "text-align: center;">1073</td>
-      <td style = "text-align: center;">1.36e-13</td>
-      <td style = "text-align: center;">3.47e-14</td>
-      <td style = "text-align: center;">666.6 μs</td>
+      <td style = "text-align: center;">1281</td>
+      <td style = "text-align: center;">1.07e-13</td>
+      <td style = "text-align: center;">2.6e-14</td>
+      <td style = "text-align: center;">632.7 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">ArcLengthContinuation (tangent)</td>
       <td style = "text-align: center;">homotopy</td>
       <td style = "text-align: center;">Success</td>
       <td style = "text-align: center;">yes</td>
-      <td style = "text-align: center;">2133</td>
+      <td style = "text-align: center;">2191</td>
       <td style = "text-align: center;">2.01e-13</td>
       <td style = "text-align: center;">4.93e-14</td>
-      <td style = "text-align: center;">2.31 ms</td>
+      <td style = "text-align: center;">1.75 ms</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">solve(prob) default</td>
@@ -783,7 +783,7 @@ result_table(res_cubic_good)
       <td style = "text-align: center;">1034</td>
       <td style = "text-align: center;">2.86e-13</td>
       <td style = "text-align: center;">7.03e-14</td>
-      <td style = "text-align: center;">483.6 μs</td>
+      <td style = "text-align: center;">383.8 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">NewtonRaphson</td>
@@ -793,7 +793,7 @@ result_table(res_cubic_good)
       <td style = "text-align: center;">52</td>
       <td style = "text-align: center;">0.0</td>
       <td style = "text-align: center;">0.0</td>
-      <td style = "text-align: center;">16.7 μs</td>
+      <td style = "text-align: center;">11.7 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">TrustRegion</td>
@@ -803,7 +803,7 @@ result_table(res_cubic_good)
       <td style = "text-align: center;">52</td>
       <td style = "text-align: center;">0.0</td>
       <td style = "text-align: center;">0.0</td>
-      <td style = "text-align: center;">68.4 μs</td>
+      <td style = "text-align: center;">56.8 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">LevenbergMarquardt</td>
@@ -813,7 +813,7 @@ result_table(res_cubic_good)
       <td style = "text-align: center;">53</td>
       <td style = "text-align: center;">0.0</td>
       <td style = "text-align: center;">0.0</td>
-      <td style = "text-align: center;">92.8 μs</td>
+      <td style = "text-align: center;">55.3 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">Broyden</td>
@@ -823,7 +823,7 @@ result_table(res_cubic_good)
       <td style = "text-align: center;">2</td>
       <td style = "text-align: center;">0.0</td>
       <td style = "text-align: center;">0.0</td>
-      <td style = "text-align: center;">39.0 μs</td>
+      <td style = "text-align: center;">31.9 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">Default PolyAlgorithm</td>
@@ -833,7 +833,7 @@ result_table(res_cubic_good)
       <td style = "text-align: center;">2</td>
       <td style = "text-align: center;">0.0</td>
       <td style = "text-align: center;">0.0</td>
-      <td style = "text-align: center;">39.0 μs</td>
+      <td style = "text-align: center;">31.8 μs</td>
     </tr>
   </tbody>
 </table>
@@ -882,7 +882,7 @@ result_table(res_cubic_bad)
       <td style = "text-align: center;">1034</td>
       <td style = "text-align: center;">2.86e-13</td>
       <td style = "text-align: center;">7.03e-14</td>
-      <td style = "text-align: center;">482.4 μs</td>
+      <td style = "text-align: center;">382.6 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">HomotopySweep (NewtonRaphson)</td>
@@ -892,7 +892,7 @@ result_table(res_cubic_bad)
       <td style = "text-align: center;">828</td>
       <td style = "text-align: center;">2.86e-13</td>
       <td style = "text-align: center;">7.03e-14</td>
-      <td style = "text-align: center;">248.2 μs</td>
+      <td style = "text-align: center;">194.3 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">KantorovichHomotopy (NewtonRaphson)</td>
@@ -902,27 +902,27 @@ result_table(res_cubic_bad)
       <td style = "text-align: center;">779</td>
       <td style = "text-align: center;">3.82e-14</td>
       <td style = "text-align: center;">9.55e-15</td>
-      <td style = "text-align: center;">238.2 μs</td>
+      <td style = "text-align: center;">188.1 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">ArcLengthContinuation (secant)</td>
       <td style = "text-align: center;">homotopy</td>
       <td style = "text-align: center;">Success</td>
       <td style = "text-align: center;">yes</td>
-      <td style = "text-align: center;">1079</td>
-      <td style = "text-align: center;">1.36e-13</td>
-      <td style = "text-align: center;">3.47e-14</td>
-      <td style = "text-align: center;">675.7 μs</td>
+      <td style = "text-align: center;">1287</td>
+      <td style = "text-align: center;">1.07e-13</td>
+      <td style = "text-align: center;">2.6e-14</td>
+      <td style = "text-align: center;">666.2 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">ArcLengthContinuation (tangent)</td>
       <td style = "text-align: center;">homotopy</td>
       <td style = "text-align: center;">Success</td>
       <td style = "text-align: center;">yes</td>
-      <td style = "text-align: center;">2139</td>
+      <td style = "text-align: center;">2197</td>
       <td style = "text-align: center;">2.01e-13</td>
       <td style = "text-align: center;">4.93e-14</td>
-      <td style = "text-align: center;">2.31 ms</td>
+      <td style = "text-align: center;">1.79 ms</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">solve(prob) default</td>
@@ -932,7 +932,7 @@ result_table(res_cubic_bad)
       <td style = "text-align: center;">1034</td>
       <td style = "text-align: center;">2.86e-13</td>
       <td style = "text-align: center;">7.03e-14</td>
-      <td style = "text-align: center;">485.3 μs</td>
+      <td style = "text-align: center;">384.2 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">NewtonRaphson</td>
@@ -942,7 +942,7 @@ result_table(res_cubic_bad)
       <td style = "text-align: center;">418</td>
       <td style = "text-align: center;">4.44e-16</td>
       <td style = "text-align: center;">1.11e-16</td>
-      <td style = "text-align: center;">122.5 μs</td>
+      <td style = "text-align: center;">91.4 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">TrustRegion</td>
@@ -952,7 +952,7 @@ result_table(res_cubic_bad)
       <td style = "text-align: center;">418</td>
       <td style = "text-align: center;">4.44e-16</td>
       <td style = "text-align: center;">1.11e-16</td>
-      <td style = "text-align: center;">359.9 μs</td>
+      <td style = "text-align: center;">294.1 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">LevenbergMarquardt</td>
@@ -960,29 +960,29 @@ result_table(res_cubic_bad)
       <td style = "text-align: center;">Success</td>
       <td style = "text-align: center;">yes</td>
       <td style = "text-align: center;">636</td>
-      <td style = "text-align: center;">4.97e-14</td>
-      <td style = "text-align: center;">1.2e-14</td>
-      <td style = "text-align: center;">1.4 ms</td>
+      <td style = "text-align: center;">7.86e-14</td>
+      <td style = "text-align: center;">2.0e-14</td>
+      <td style = "text-align: center;">810.6 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">Broyden</td>
       <td style = "text-align: center;">direct</td>
-      <td style = "text-align: center;">Success</td>
-      <td style = "text-align: center;">yes</td>
-      <td style = "text-align: center;">120</td>
-      <td style = "text-align: center;">2.78e-13</td>
-      <td style = "text-align: center;">6.92e-14</td>
-      <td style = "text-align: center;">205.7 μs</td>
+      <td style = "text-align: center;">Stalled</td>
+      <td style = "text-align: center;">no</td>
+      <td style = "text-align: center;">130</td>
+      <td style = "text-align: center;">4.12e-13</td>
+      <td style = "text-align: center;">1.02e-13</td>
+      <td style = "text-align: center;">189.9 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">Default PolyAlgorithm</td>
       <td style = "text-align: center;">direct</td>
       <td style = "text-align: center;">Success</td>
       <td style = "text-align: center;">yes</td>
-      <td style = "text-align: center;">120</td>
-      <td style = "text-align: center;">2.78e-13</td>
-      <td style = "text-align: center;">6.92e-14</td>
-      <td style = "text-align: center;">209.3 μs</td>
+      <td style = "text-align: center;">162</td>
+      <td style = "text-align: center;">8.22e-14</td>
+      <td style = "text-align: center;">2.13e-14</td>
+      <td style = "text-align: center;">202.0 μs</td>
     </tr>
   </tbody>
 </table>
@@ -1033,7 +1033,7 @@ result_table(res_ramp)
       <td style = "text-align: center;">193</td>
       <td style = "text-align: center;">1.6e-14</td>
       <td style = "text-align: center;">1.33e-15</td>
-      <td style = "text-align: center;">66.7 μs</td>
+      <td style = "text-align: center;">54.1 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">HomotopySweep (NewtonRaphson)</td>
@@ -1043,7 +1043,7 @@ result_table(res_ramp)
       <td style = "text-align: center;">108</td>
       <td style = "text-align: center;">1.6e-14</td>
       <td style = "text-align: center;">1.33e-15</td>
-      <td style = "text-align: center;">17.0 μs</td>
+      <td style = "text-align: center;">13.8 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">KantorovichHomotopy (NewtonRaphson)</td>
@@ -1053,7 +1053,7 @@ result_table(res_ramp)
       <td style = "text-align: center;">110</td>
       <td style = "text-align: center;">0.0</td>
       <td style = "text-align: center;">0.0</td>
-      <td style = "text-align: center;">17.3 μs</td>
+      <td style = "text-align: center;">14.2 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">ArcLengthContinuation (secant)</td>
@@ -1063,7 +1063,7 @@ result_table(res_ramp)
       <td style = "text-align: center;">91</td>
       <td style = "text-align: center;">0.0</td>
       <td style = "text-align: center;">0.0</td>
-      <td style = "text-align: center;">53.2 μs</td>
+      <td style = "text-align: center;">44.7 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">ArcLengthContinuation (tangent)</td>
@@ -1073,7 +1073,7 @@ result_table(res_ramp)
       <td style = "text-align: center;">100</td>
       <td style = "text-align: center;">0.0</td>
       <td style = "text-align: center;">0.0</td>
-      <td style = "text-align: center;">59.8 μs</td>
+      <td style = "text-align: center;">49.8 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">solve(prob) default</td>
@@ -1083,7 +1083,7 @@ result_table(res_ramp)
       <td style = "text-align: center;">193</td>
       <td style = "text-align: center;">1.6e-14</td>
       <td style = "text-align: center;">1.33e-15</td>
-      <td style = "text-align: center;">70.1 μs</td>
+      <td style = "text-align: center;">55.5 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">NewtonRaphson</td>
@@ -1093,7 +1093,7 @@ result_table(res_ramp)
       <td style = "text-align: center;">29</td>
       <td style = "text-align: center;">5.33e-15</td>
       <td style = "text-align: center;">4.44e-16</td>
-      <td style = "text-align: center;">6.9 μs</td>
+      <td style = "text-align: center;">5.6 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">TrustRegion</td>
@@ -1103,7 +1103,7 @@ result_table(res_ramp)
       <td style = "text-align: center;">29</td>
       <td style = "text-align: center;">5.33e-15</td>
       <td style = "text-align: center;">4.44e-16</td>
-      <td style = "text-align: center;">7.6 μs</td>
+      <td style = "text-align: center;">6.1 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">LevenbergMarquardt</td>
@@ -1113,7 +1113,7 @@ result_table(res_ramp)
       <td style = "text-align: center;">77</td>
       <td style = "text-align: center;">2.4e-14</td>
       <td style = "text-align: center;">2.0e-15</td>
-      <td style = "text-align: center;">38.6 μs</td>
+      <td style = "text-align: center;">39.5 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">Broyden</td>
@@ -1123,7 +1123,7 @@ result_table(res_ramp)
       <td style = "text-align: center;">20</td>
       <td style = "text-align: center;">5.33e-15</td>
       <td style = "text-align: center;">4.44e-16</td>
-      <td style = "text-align: center;">3.6 μs</td>
+      <td style = "text-align: center;">2.4 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">Default PolyAlgorithm</td>
@@ -1133,7 +1133,7 @@ result_table(res_ramp)
       <td style = "text-align: center;">29</td>
       <td style = "text-align: center;">5.33e-15</td>
       <td style = "text-align: center;">4.44e-16</td>
-      <td style = "text-align: center;">7.0 μs</td>
+      <td style = "text-align: center;">5.7 μs</td>
     </tr>
   </tbody>
 </table>
@@ -1257,9 +1257,9 @@ Build Info:
   Official https://julialang.org release
 Platform Info:
   OS: Linux (x86_64-linux-gnu)
-  CPU: 10 × 12th Gen Intel(R) Core(TM) i5-12600
+  CPU: 10 × AMD Ryzen 5 9600X 6-Core Processor
   WORD_SIZE: 64
-  LLVM: libLLVM-18.1.7 (ORCJIT, alderlake)
+  LLVM: libLLVM-18.1.7 (ORCJIT, znver5)
   GC: Built with stock GC
 Threads: 10 default, 1 interactive, 10 GC (on 10 virtual cores)
 Environment:
@@ -1276,7 +1276,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [6e4b80f9] BenchmarkTools v1.8.0
   [13f3f980] CairoMakie v0.15.17
 ⌃ [2b5f629d] DiffEqBase v7.23.2
-⌃ [f3b72e0c] DiffEqDevTools v3.7.0
+  [f3b72e0c] DiffEqDevTools v5.0.0
   [a0c0ee7d] DifferentiationInterface v0.7.22
 ⌃ [7da242da] Enzyme v0.13.225
   [f6369f11] ForwardDiff v1.5.1
@@ -1289,23 +1289,23 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [b7050fa9] NonlinearProblemLibrary v0.1.8
 ⌃ [8913a72c] NonlinearSolve v4.33.0
 ⌃ [be0214bd] NonlinearSolveBase v2.59.0
-  [5959db7a] NonlinearSolveFirstOrder v2.11.3
+⌃ [5959db7a] NonlinearSolveFirstOrder v2.11.3
 ⌅ [ace2c81b] PETSc v0.4.14
   [91a5bcdd] Plots v1.41.11
   [98d1487c] PolyesterForwardDiff v0.1.5
   [08abe8d2] PrettyTables v3.5.1
   [f2c3362d] RecursiveFactorization v0.2.30
-⌃ [0bca4576] SciMLBase v3.61.1
-  [b3e5b1b7] SciMLBenchmarkTools v1.1.0
+⌃ [0bca4576] SciMLBase v3.63.8
+  [b3e5b1b7] SciMLBenchmarkTools v1.2.0
 ⌃ [31c91b34] SciMLBenchmarks v0.2.2
 ⌃ [a6db7da4] SciMLLogging v2.1.0
   [efcf1570] Setfield v1.2.0
-  [727e6d20] SimpleNonlinearSolve v2.15.2
+⌃ [727e6d20] SimpleNonlinearSolve v2.15.2
   [9f842d2f] SparseConnectivityTracer v1.2.5
   [0a514795] SparseMatrixColorings v0.4.30
   [f1835b91] SpeedMapping v0.4.1
   [860ef19b] StableRNGs v1.1.0
-  [90137ffa] StaticArrays v1.9.26
+⌃ [90137ffa] StaticArrays v1.9.26
   [10745b16] Statistics v1.11.5
 ⌃ [c3572dad] Sundials v6.10.0
 ⌃ [0c5d862f] Symbolics v7.53.4
@@ -1375,13 +1375,13 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [927a84f5] DelaunayTriangulation v1.7.0
   [8bb1440f] DelimitedFiles v1.9.1
 ⌃ [2b5f629d] DiffEqBase v7.23.2
-⌃ [f3b72e0c] DiffEqDevTools v3.7.0
+  [f3b72e0c] DiffEqDevTools v5.0.0
 ⌃ [77a26b50] DiffEqNoiseProcess v5.36.6
   [163ba53b] DiffResults v1.1.0
   [b552c78f] DiffRules v1.18.1
   [a0c0ee7d] DifferentiationInterface v0.7.22
   [b4f34e82] Distances v0.10.12
-  [31c24e10] Distributions v0.25.136
+⌃ [31c24e10] Distributions v0.25.136
 ⌅ [ffbed154] DocStringExtensions v0.9.5
   [5b8099bc] DomainSets v0.8.3
   [7c1d4256] DynamicPolynomials v0.7.1
@@ -1491,7 +1491,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [b7050fa9] NonlinearProblemLibrary v0.1.8
 ⌃ [8913a72c] NonlinearSolve v4.33.0
 ⌃ [be0214bd] NonlinearSolveBase v2.59.0
-  [5959db7a] NonlinearSolveFirstOrder v2.11.3
+⌃ [5959db7a] NonlinearSolveFirstOrder v2.11.3
 ⌃ [9a2c21bd] NonlinearSolveQuasiNewton v1.16.1
 ⌃ [26075421] NonlinearSolveSpectralMethods v1.9.0
 ⌅ [d8793406] ObjectFile v0.5.1
@@ -1507,7 +1507,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌅ [69de0a69] Parsers v2.8.11
   [eebad327] PkgVersion v0.3.4
   [ccf2f8ad] PlotThemes v3.3.0
-  [995b91a9] PlotUtils v1.5.1
+⌃ [995b91a9] PlotUtils v1.5.1
   [91a5bcdd] Plots v1.41.11
 ⌃ [e409e4f3] PoissonRandom v0.4.15
   [f517fe37] Polyester v0.7.19
@@ -1546,8 +1546,8 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [fdea26ae] SIMD v3.10.1
   [94e857df] SIMDTypes v0.1.0
   [476501e8] SLEEFPirates v0.6.46
-⌃ [0bca4576] SciMLBase v3.61.1
-  [b3e5b1b7] SciMLBenchmarkTools v1.1.0
+⌃ [0bca4576] SciMLBase v3.63.8
+  [b3e5b1b7] SciMLBenchmarkTools v1.2.0
 ⌃ [31c91b34] SciMLBenchmarks v0.2.2
 ⌃ [19f34311] SciMLJacobianOperators v0.1.20
 ⌃ [a6db7da4] SciMLLogging v2.1.0
@@ -1561,7 +1561,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [65257c39] ShaderAbstractions v0.5.2
   [992d4aef] Showoff v1.1.1
   [73760f76] SignedDistanceFields v0.4.1
-  [727e6d20] SimpleNonlinearSolve v2.15.2
+⌃ [727e6d20] SimpleNonlinearSolve v2.15.2
   [699a6c99] SimpleTraits v0.9.6
   [45858cf5] Sixel v0.1.7
   [ed01d8cd] Sobol v1.5.0
@@ -1578,7 +1578,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [0c0c59c1] StarAlgebras v0.4.6
 ⌃ [aedffcd0] Static v1.4.6
   [0d7ed370] StaticArrayInterface v1.10.0
-  [90137ffa] StaticArrays v1.9.26
+⌃ [90137ffa] StaticArrays v1.9.26
   [1e83bf80] StaticArraysCore v1.4.5
   [10745b16] Statistics v1.11.5
   [82ae8749] StatsAPI v1.8.0
