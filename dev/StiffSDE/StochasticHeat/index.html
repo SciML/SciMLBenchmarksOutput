@@ -25,38 +25,38 @@ D = 1; k = 1
     dx = 1/N
     A = D/(dx^2) * A;</code></pre><p>Now let&#39;s solve it with high accuracy.</p><pre><code class="language-julia hljs">prob = generate_stiff_stoch_heat(1.0,1.0)
 heat_stability = NamedTuple{(:method, :dt, :stable),Tuple{String,Float64,Bool}}[]
-@time sol = solve(prob,SRIW1(),progress=true,abstol=1e-6,reltol=1e-6);</code></pre><pre><code class="nohighlight hljs">3.398819 seconds (9.74 M allocations: 1.016 GiB, 8.24% gc time, 56.46% co
-mpilation time)</code></pre><h2 id="Step-Size-Stability"><a class="docs-heading-anchor" href="#Step-Size-Stability">Step-Size Stability</a><a id="Step-Size-Stability-1"></a><a class="docs-heading-anchor-permalink" href="#Step-Size-Stability" title="Permalink"></a></h2><p>Let&#39;s solve the problem with each method and step size below and record whether the run stays stable:</p><pre><code class="language-julia hljs">@time sol = solve(generate_stiff_stoch_heat(1.0,1.0),SRIW1());</code></pre><pre><code class="nohighlight hljs">0.408909 seconds (719.73 k allocations: 121.522 MiB, 38.58% compilation t
-ime)</code></pre><pre><code class="language-julia hljs">@time sol = solve(generate_stiff_stoch_heat(1.0,1.0),SRIW1(),progress=true,adaptive=false,dt=0.00005);
-push!(heat_stability, (method=&quot;SRIW1&quot;, dt=0.00005, stable=SciMLBase.successful_retcode(sol) &amp;&amp; sol.t[end] == sol.prob.tspan[2] &amp;&amp; all(isfinite, sol.u[end])))</code></pre><pre><code class="nohighlight hljs">0.349340 seconds (974.17 k allocations: 114.759 MiB, 9.35% gc time, 53.78
-% compilation time)
+@time sol = solve(prob,SRIW1(),progress=true,abstol=1e-6,reltol=1e-6);</code></pre><pre><code class="nohighlight hljs">3.481141 seconds (9.87 M allocations: 1.074 GiB, 8.74% gc time, 57.90% co
+mpilation time)</code></pre><h2 id="Step-Size-Stability"><a class="docs-heading-anchor" href="#Step-Size-Stability">Step-Size Stability</a><a id="Step-Size-Stability-1"></a><a class="docs-heading-anchor-permalink" href="#Step-Size-Stability" title="Permalink"></a></h2><p>Let&#39;s solve the problem with each method and step size below and record whether the run stays stable:</p><pre><code class="language-julia hljs">@time sol = solve(generate_stiff_stoch_heat(1.0,1.0),SRIW1());</code></pre><pre><code class="nohighlight hljs">0.415772 seconds (720.48 k allocations: 121.712 MiB, 8.01% gc time, 40.42
+% compilation time)</code></pre><pre><code class="language-julia hljs">@time sol = solve(generate_stiff_stoch_heat(1.0,1.0),SRIW1(),progress=true,adaptive=false,dt=0.00005);
+push!(heat_stability, (method=&quot;SRIW1&quot;, dt=0.00005, stable=SciMLBase.successful_retcode(sol) &amp;&amp; sol.t[end] == sol.prob.tspan[2] &amp;&amp; all(isfinite, sol.u[end])))</code></pre><pre><code class="nohighlight hljs">0.307633 seconds (974.60 k allocations: 114.545 MiB, 62.43% compilation t
+ime)
 1-element Vector{@NamedTuple{method::String, dt::Float64, stable::Bool}}:
  (method = &quot;SRIW1&quot;, dt = 5.0e-5, stable = 1)</code></pre><pre><code class="language-julia hljs">@time sol = solve(generate_stiff_stoch_heat(1.0,1.0),EM(),progress=true,adaptive=false,dt=0.00005);
-push!(heat_stability, (method=&quot;EM&quot;, dt=0.00005, stable=SciMLBase.successful_retcode(sol) &amp;&amp; sol.t[end] == sol.prob.tspan[2] &amp;&amp; all(isfinite, sol.u[end])))</code></pre><pre><code class="nohighlight hljs">1.069774 seconds (3.80 M allocations: 266.408 MiB, 15.83% gc time, 94.67%
+push!(heat_stability, (method=&quot;EM&quot;, dt=0.00005, stable=SciMLBase.successful_retcode(sol) &amp;&amp; sol.t[end] == sol.prob.tspan[2] &amp;&amp; all(isfinite, sol.u[end])))</code></pre><pre><code class="nohighlight hljs">1.169977 seconds (3.80 M allocations: 266.440 MiB, 23.71% gc time, 88.23%
  compilation time)
 2-element Vector{@NamedTuple{method::String, dt::Float64, stable::Bool}}:
  (method = &quot;SRIW1&quot;, dt = 5.0e-5, stable = 1)
  (method = &quot;EM&quot;, dt = 5.0e-5, stable = 1)</code></pre><pre><code class="language-julia hljs">@time sol = solve(generate_stiff_stoch_heat(1.0,1.0),ImplicitRKMil(),progress=true,adaptive=false,dt=0.1);
-push!(heat_stability, (method=&quot;ImplicitRKMil&quot;, dt=0.1, stable=SciMLBase.successful_retcode(sol) &amp;&amp; sol.t[end] == sol.prob.tspan[2] &amp;&amp; all(isfinite, sol.u[end])))</code></pre><pre><code class="nohighlight hljs">2.842051 seconds (16.68 M allocations: 856.179 MiB, 4.36% gc time, 99.33%
+push!(heat_stability, (method=&quot;ImplicitRKMil&quot;, dt=0.1, stable=SciMLBase.successful_retcode(sol) &amp;&amp; sol.t[end] == sol.prob.tspan[2] &amp;&amp; all(isfinite, sol.u[end])))</code></pre><pre><code class="nohighlight hljs">2.934230 seconds (16.68 M allocations: 856.101 MiB, 1.46% gc time, 99.49%
  compilation time)
 3-element Vector{@NamedTuple{method::String, dt::Float64, stable::Bool}}:
  (method = &quot;SRIW1&quot;, dt = 5.0e-5, stable = 1)
  (method = &quot;EM&quot;, dt = 5.0e-5, stable = 1)
  (method = &quot;ImplicitRKMil&quot;, dt = 0.1, stable = 1)</code></pre><pre><code class="language-julia hljs">@time sol = solve(generate_stiff_stoch_heat(1.0,1.0),ImplicitRKMil(),progress=true,adaptive=false,dt=0.01);
-push!(heat_stability, (method=&quot;ImplicitRKMil&quot;, dt=0.01, stable=SciMLBase.successful_retcode(sol) &amp;&amp; sol.t[end] == sol.prob.tspan[2] &amp;&amp; all(isfinite, sol.u[end])))</code></pre><pre><code class="nohighlight hljs">0.142277 seconds (1.36 k allocations: 790.281 KiB)
+push!(heat_stability, (method=&quot;ImplicitRKMil&quot;, dt=0.01, stable=SciMLBase.successful_retcode(sol) &amp;&amp; sol.t[end] == sol.prob.tspan[2] &amp;&amp; all(isfinite, sol.u[end])))</code></pre><pre><code class="nohighlight hljs">0.143273 seconds (1.36 k allocations: 790.281 KiB)
 4-element Vector{@NamedTuple{method::String, dt::Float64, stable::Bool}}:
  (method = &quot;SRIW1&quot;, dt = 5.0e-5, stable = 1)
  (method = &quot;EM&quot;, dt = 5.0e-5, stable = 1)
  (method = &quot;ImplicitRKMil&quot;, dt = 0.1, stable = 1)
  (method = &quot;ImplicitRKMil&quot;, dt = 0.01, stable = 1)</code></pre><pre><code class="language-julia hljs">@time sol = solve(generate_stiff_stoch_heat(1.0,1.0),ImplicitRKMil(),progress=true,adaptive=false,dt=0.001);
-push!(heat_stability, (method=&quot;ImplicitRKMil&quot;, dt=0.001, stable=SciMLBase.successful_retcode(sol) &amp;&amp; sol.t[end] == sol.prob.tspan[2] &amp;&amp; all(isfinite, sol.u[end])))</code></pre><pre><code class="nohighlight hljs">1.424275 seconds (9.48 k allocations: 3.664 MiB)
+push!(heat_stability, (method=&quot;ImplicitRKMil&quot;, dt=0.001, stable=SciMLBase.successful_retcode(sol) &amp;&amp; sol.t[end] == sol.prob.tspan[2] &amp;&amp; all(isfinite, sol.u[end])))</code></pre><pre><code class="nohighlight hljs">1.426334 seconds (9.48 k allocations: 3.664 MiB)
 5-element Vector{@NamedTuple{method::String, dt::Float64, stable::Bool}}:
  (method = &quot;SRIW1&quot;, dt = 5.0e-5, stable = 1)
  (method = &quot;EM&quot;, dt = 5.0e-5, stable = 1)
  (method = &quot;ImplicitRKMil&quot;, dt = 0.1, stable = 1)
  (method = &quot;ImplicitRKMil&quot;, dt = 0.01, stable = 1)
  (method = &quot;ImplicitRKMil&quot;, dt = 0.001, stable = 1)</code></pre><pre><code class="language-julia hljs">@time sol = solve(generate_stiff_stoch_heat(1.0,1.0),ImplicitEM(),progress=true,adaptive=false,dt=0.001);
-push!(heat_stability, (method=&quot;ImplicitEM&quot;, dt=0.001, stable=SciMLBase.successful_retcode(sol) &amp;&amp; sol.t[end] == sol.prob.tspan[2] &amp;&amp; all(isfinite, sol.u[end])))</code></pre><pre><code class="nohighlight hljs">2.663781 seconds (7.91 M allocations: 417.966 MiB, 0.81% gc time, 46.63% 
+push!(heat_stability, (method=&quot;ImplicitEM&quot;, dt=0.001, stable=SciMLBase.successful_retcode(sol) &amp;&amp; sol.t[end] == sol.prob.tspan[2] &amp;&amp; all(isfinite, sol.u[end])))</code></pre><pre><code class="nohighlight hljs">2.867982 seconds (7.91 M allocations: 417.966 MiB, 1.57% gc time, 46.08% 
 compilation time)
 6-element Vector{@NamedTuple{method::String, dt::Float64, stable::Bool}}:
  (method = &quot;SRIW1&quot;, dt = 5.0e-5, stable = 1)
@@ -70,19 +70,19 @@ compilation time)
     sum(abs2, sol.u[end] .- exp(A * sol.t[end] + W_end * I) * prob.u0)
 end
 heat_errors = Dict{String,Vector{Pair{Float64,Float64}}}()</code></pre><pre><code class="nohighlight hljs">Dict{String, Vector{Pair{Float64, Float64}}}()</code></pre><pre><code class="language-julia hljs">heat_errors[&quot;EulerHeun&quot;] = [0.00005 =&gt; mean(simple_error(EulerHeun(),dt=0.00005) for i in 1:400)]</code></pre><pre><code class="nohighlight hljs">1-element Vector{Pair{Float64, Float64}}:
- 5.0e-5 =&gt; 3.183757381471718e-9</code></pre><pre><code class="language-julia hljs">heat_errors[&quot;ImplicitRKMil&quot;] = [0.1 =&gt; mean(simple_error(ImplicitRKMil(interpretation=SciMLBase.AlgorithmInterpretation.Stratonovich),adaptive=false,dt=0.1) for i in 1:400)]</code></pre><pre><code class="nohighlight hljs">1-element Vector{Pair{Float64, Float64}}:
- 0.1 =&gt; 0.7963205238325815</code></pre><pre><code class="language-julia hljs">push!(heat_errors[&quot;ImplicitRKMil&quot;], 0.01 =&gt; mean(simple_error(ImplicitRKMil(interpretation=SciMLBase.AlgorithmInterpretation.Stratonovich),adaptive=false,dt=0.01) for i in 1:400))</code></pre><pre><code class="nohighlight hljs">2-element Vector{Pair{Float64, Float64}}:
-  0.1 =&gt; 0.7963205238325815
- 0.01 =&gt; 0.013233319510677364</code></pre><pre><code class="language-julia hljs">push!(heat_errors[&quot;ImplicitRKMil&quot;], 0.001 =&gt; mean(simple_error(ImplicitRKMil(interpretation=SciMLBase.AlgorithmInterpretation.Stratonovich),adaptive=false,dt=0.001) for i in 1:400))</code></pre><pre><code class="nohighlight hljs">3-element Vector{Pair{Float64, Float64}}:
-   0.1 =&gt; 0.7963205238325815
-  0.01 =&gt; 0.013233319510677364
- 0.001 =&gt; 0.00014726616861636112</code></pre><pre><code class="language-julia hljs">heat_errors[&quot;ImplicitEulerHeun&quot;] = [0.001 =&gt; mean(simple_error(ImplicitEulerHeun(),adaptive=false,dt=0.001) for i in 1:400)]</code></pre><pre><code class="nohighlight hljs">1-element Vector{Pair{Float64, Float64}}:
- 0.001 =&gt; 0.00014050442493963858</code></pre><pre><code class="language-julia hljs">push!(heat_errors[&quot;ImplicitEulerHeun&quot;], 0.01 =&gt; mean(simple_error(ImplicitEulerHeun(),adaptive=false,dt=0.01) for i in 1:400))</code></pre><pre><code class="nohighlight hljs">2-element Vector{Pair{Float64, Float64}}:
- 0.001 =&gt; 0.00014050442493963858
-  0.01 =&gt; 0.013501923859811986</code></pre><pre><code class="language-julia hljs">push!(heat_errors[&quot;ImplicitEulerHeun&quot;], 0.1 =&gt; mean(simple_error(ImplicitEulerHeun(),adaptive=false,dt=0.1) for i in 1:400))</code></pre><pre><code class="nohighlight hljs">3-element Vector{Pair{Float64, Float64}}:
- 0.001 =&gt; 0.00014050442493963858
-  0.01 =&gt; 0.013501923859811986
-   0.1 =&gt; 0.8908500552246538</code></pre><h2 id="RSwM1-Noise-Process"><a class="docs-heading-anchor" href="#RSwM1-Noise-Process">RSwM1 Noise Process</a><a id="RSwM1-Noise-Process-1"></a><a class="docs-heading-anchor-permalink" href="#RSwM1-Noise-Process" title="Permalink"></a></h2><p>The following adaptive solve uses the RSwM1 noise process. Its stability status is reported in the conclusion.</p><pre><code class="language-julia hljs">sol = solve(generate_stiff_stoch_heat(1.0,1.0,adaptivealg=:RSwM1),SRIW1());
+ 5.0e-5 =&gt; 3.1677672046201772e-9</code></pre><pre><code class="language-julia hljs">heat_errors[&quot;ImplicitRKMil&quot;] = [0.1 =&gt; mean(simple_error(ImplicitRKMil(interpretation=SciMLBase.AlgorithmInterpretation.Stratonovich),adaptive=false,dt=0.1) for i in 1:400)]</code></pre><pre><code class="nohighlight hljs">1-element Vector{Pair{Float64, Float64}}:
+ 0.1 =&gt; 1.0028144102035972</code></pre><pre><code class="language-julia hljs">push!(heat_errors[&quot;ImplicitRKMil&quot;], 0.01 =&gt; mean(simple_error(ImplicitRKMil(interpretation=SciMLBase.AlgorithmInterpretation.Stratonovich),adaptive=false,dt=0.01) for i in 1:400))</code></pre><pre><code class="nohighlight hljs">2-element Vector{Pair{Float64, Float64}}:
+  0.1 =&gt; 1.0028144102035972
+ 0.01 =&gt; 0.013392445547106674</code></pre><pre><code class="language-julia hljs">push!(heat_errors[&quot;ImplicitRKMil&quot;], 0.001 =&gt; mean(simple_error(ImplicitRKMil(interpretation=SciMLBase.AlgorithmInterpretation.Stratonovich),adaptive=false,dt=0.001) for i in 1:400))</code></pre><pre><code class="nohighlight hljs">3-element Vector{Pair{Float64, Float64}}:
+   0.1 =&gt; 1.0028144102035972
+  0.01 =&gt; 0.013392445547106674
+ 0.001 =&gt; 0.00015072272246448952</code></pre><pre><code class="language-julia hljs">heat_errors[&quot;ImplicitEulerHeun&quot;] = [0.001 =&gt; mean(simple_error(ImplicitEulerHeun(),adaptive=false,dt=0.001) for i in 1:400)]</code></pre><pre><code class="nohighlight hljs">1-element Vector{Pair{Float64, Float64}}:
+ 0.001 =&gt; 0.00012947530383256153</code></pre><pre><code class="language-julia hljs">push!(heat_errors[&quot;ImplicitEulerHeun&quot;], 0.01 =&gt; mean(simple_error(ImplicitEulerHeun(),adaptive=false,dt=0.01) for i in 1:400))</code></pre><pre><code class="nohighlight hljs">2-element Vector{Pair{Float64, Float64}}:
+ 0.001 =&gt; 0.00012947530383256153
+  0.01 =&gt; 0.015001199391771977</code></pre><pre><code class="language-julia hljs">push!(heat_errors[&quot;ImplicitEulerHeun&quot;], 0.1 =&gt; mean(simple_error(ImplicitEulerHeun(),adaptive=false,dt=0.1) for i in 1:400))</code></pre><pre><code class="nohighlight hljs">3-element Vector{Pair{Float64, Float64}}:
+ 0.001 =&gt; 0.00012947530383256153
+  0.01 =&gt; 0.015001199391771977
+   0.1 =&gt; 0.839892572988756</code></pre><h2 id="RSwM1-Noise-Process"><a class="docs-heading-anchor" href="#RSwM1-Noise-Process">RSwM1 Noise Process</a><a id="RSwM1-Noise-Process-1"></a><a class="docs-heading-anchor-permalink" href="#RSwM1-Noise-Process" title="Permalink"></a></h2><p>The following adaptive solve uses the RSwM1 noise process. Its stability status is reported in the conclusion.</p><pre><code class="language-julia hljs">sol = solve(generate_stiff_stoch_heat(1.0,1.0,adaptivealg=:RSwM1),SRIW1());
 push!(heat_stability, (method=&quot;SRIW1 (RSwM1 noise process)&quot;, dt=NaN, stable=SciMLBase.successful_retcode(sol) &amp;&amp; sol.t[end] == sol.prob.tspan[2] &amp;&amp; all(isfinite, sol.u[end])))</code></pre><pre><code class="nohighlight hljs">7-element Vector{@NamedTuple{method::String, dt::Float64, stable::Bool}}:
  (method = &quot;SRIW1&quot;, dt = 5.0e-5, stable = 1)
  (method = &quot;EM&quot;, dt = 5.0e-5, stable = 1)
@@ -113,17 +113,17 @@ end</code></pre><pre><code class="nohighlight hljs">Stochastic heat results comp
   ImplicitRKMil with dt = 0.001: stable
   ImplicitEM with dt = 0.001: stable
   SRIW1 (RSwM1 noise process) with adaptive stepping: stable
-  EulerHeun squared error at dt = 5.0e-5: 3.184e-9
-  ImplicitRKMil squared error at dt = 0.1: 0.7963
-  ImplicitRKMil squared error at dt = 0.01: 0.01323
-  ImplicitRKMil squared error at dt = 0.001: 0.0001473
-  ImplicitRKMil error ratio, dt = 0.1 to 0.01: 60.2
-  ImplicitRKMil error ratio, dt = 0.01 to 0.001: 89.9
-  ImplicitEulerHeun squared error at dt = 0.1: 0.8909
-  ImplicitEulerHeun squared error at dt = 0.01: 0.0135
-  ImplicitEulerHeun squared error at dt = 0.001: 0.0001405
-  ImplicitEulerHeun error ratio, dt = 0.1 to 0.01: 66.0
-  ImplicitEulerHeun error ratio, dt = 0.01 to 0.001: 96.1</code></pre><h2 id="Appendix"><a class="docs-heading-anchor" href="#Appendix">Appendix</a><a id="Appendix-1"></a><a class="docs-heading-anchor-permalink" href="#Appendix" title="Permalink"></a></h2><p>These benchmarks are a part of the SciMLBenchmarks.jl repository, found at: <a href="https://github.com/SciML/SciMLBenchmarks.jl">https://github.com/SciML/SciMLBenchmarks.jl</a>. For more information on high-performance scientific machine learning, check out the SciML Open Source Software Organization <a href="https://sciml.ai">https://sciml.ai</a>.</p><p>To locally run this benchmark, do the following commands:</p><pre><code class="nohighlight hljs">using SciMLBenchmarks
+  EulerHeun squared error at dt = 5.0e-5: 3.168e-9
+  ImplicitRKMil squared error at dt = 0.1: 1.003
+  ImplicitRKMil squared error at dt = 0.01: 0.01339
+  ImplicitRKMil squared error at dt = 0.001: 0.0001507
+  ImplicitRKMil error ratio, dt = 0.1 to 0.01: 74.9
+  ImplicitRKMil error ratio, dt = 0.01 to 0.001: 88.9
+  ImplicitEulerHeun squared error at dt = 0.1: 0.8399
+  ImplicitEulerHeun squared error at dt = 0.01: 0.015
+  ImplicitEulerHeun squared error at dt = 0.001: 0.0001295
+  ImplicitEulerHeun error ratio, dt = 0.1 to 0.01: 56.0
+  ImplicitEulerHeun error ratio, dt = 0.01 to 0.001: 116.0</code></pre><h2 id="Appendix"><a class="docs-heading-anchor" href="#Appendix">Appendix</a><a id="Appendix-1"></a><a class="docs-heading-anchor-permalink" href="#Appendix" title="Permalink"></a></h2><p>These benchmarks are a part of the SciMLBenchmarks.jl repository, found at: <a href="https://github.com/SciML/SciMLBenchmarks.jl">https://github.com/SciML/SciMLBenchmarks.jl</a>. For more information on high-performance scientific machine learning, check out the SciML Open Source Software Organization <a href="https://sciml.ai">https://sciml.ai</a>.</p><p>To locally run this benchmark, do the following commands:</p><pre><code class="nohighlight hljs">using SciMLBenchmarks
 SciMLBenchmarks.weave_file(&quot;benchmarks/StiffSDE&quot;,&quot;StochasticHeat.jmd&quot;)</code></pre><p>Computer Information:</p><pre><code class="nohighlight hljs">Julia Version 1.12.7
 Commit 6d172b025e4 (2026-08-15 08:05 UTC)
 Build Info:
@@ -138,15 +138,15 @@ Threads: 10 default, 1 interactive, 10 GC (on 10 virtual cores)
 Environment:
   JULIA_NUM_THREADS = auto
 </code></pre><p>Package Information:</p><pre><code class="nohighlight hljs">Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/StiffSDE/Project.toml`
-  [f3b72e0c] DiffEqDevTools v3.13.0
+  [f3b72e0c] DiffEqDevTools v5.0.0
   [77a26b50] DiffEqNoiseProcess v5.36.7
   [b964fa9f] LaTeXStrings v1.4.1
 ⌃ [bbf590c4] OrdinaryDiffEqCore v4.23.1
   [91a5bcdd] Plots v1.41.11
-  [c72e72a9] SDEProblemLibrary v1.2.5
+⌃ [c72e72a9] SDEProblemLibrary v1.2.5
 ⌃ [0bca4576] SciMLBase v3.63.1
   [31c91b34] SciMLBenchmarks v0.2.3
-  [a6db7da4] SciMLLogging v2.1.1
+⌃ [a6db7da4] SciMLLogging v2.1.1
   [10745b16] Statistics v1.11.5
   [789caeaf] StochasticDiffEq v7.2.1
   [37e2e46d] LinearAlgebra v1.12.0
@@ -178,16 +178,16 @@ Info Packages marked with ⌃ have new versions available and may be upgradable.
   [864edb3b] DataStructures v0.19.7
   [e2d170a0] DataValueInterfaces v1.0.0
   [8bb1440f] DelimitedFiles v1.9.1
-  [2b5f629d] DiffEqBase v7.23.3
-  [f3b72e0c] DiffEqDevTools v3.13.0
+⌃ [2b5f629d] DiffEqBase v7.23.3
+  [f3b72e0c] DiffEqDevTools v5.0.0
   [77a26b50] DiffEqNoiseProcess v5.36.7
   [163ba53b] DiffResults v1.1.0
   [b552c78f] DiffRules v1.18.1
   [a0c0ee7d] DifferentiationInterface v0.7.22
-  [31c24e10] Distributions v0.25.136
+⌃ [31c24e10] Distributions v0.25.136
 ⌅ [ffbed154] DocStringExtensions v0.9.5
   [4e289a0a] EnumX v1.0.7
-  [f151be2c] EnzymeCore v0.8.30
+⌃ [f151be2c] EnzymeCore v0.8.30
   [e2ba6199] ExprTools v0.1.11
   [21656369] ExpressionExplorer v1.1.6
   [c87230d0] FFMPEG v0.4.6
@@ -223,7 +223,7 @@ Info Packages marked with ⌃ have new versions available and may be upgradable.
   [b964fa9f] LaTeXStrings v1.4.1
 ⌅ [23fbe1c1] Latexify v0.16.18
   [21706172] LazyJLLWrappers v1.2.7
-  [87fe0de2] LineSearch v0.1.22
+⌃ [87fe0de2] LineSearch v0.1.22
 ⌃ [7ed4a6bd] LinearSolve v5.23.0
   [2ab3a3ac] LogExpFunctions v1.0.6
   [e6f89c97] LoggingExtras v1.3.0
@@ -234,7 +234,7 @@ Info Packages marked with ⌃ have new versions available and may be upgradable.
   [46d2c3a1] MuladdMacro v0.2.8
   [ffc61752] Mustache v1.1.0
   [77ba4419] NaNMath v1.2.0
-  [8913a72c] NonlinearSolve v4.34.0
+⌃ [8913a72c] NonlinearSolve v4.34.0
 ⌃ [be0214bd] NonlinearSolveBase v2.58.2
 ⌃ [5959db7a] NonlinearSolveFirstOrder v2.11.2
   [9a2c21bd] NonlinearSolveQuasiNewton v1.17.2
@@ -246,7 +246,7 @@ Info Packages marked with ⌃ have new versions available and may be upgradable.
   [90014a1f] PDMats v0.11.41
 ⌅ [69de0a69] Parsers v2.8.11
   [ccf2f8ad] PlotThemes v3.3.0
-  [995b91a9] PlotUtils v1.5.1
+⌃ [995b91a9] PlotUtils v1.5.1
   [91a5bcdd] Plots v1.41.11
   [e409e4f3] PoissonRandom v0.4.16
   [2dfb63ee] PooledArrays v1.4.3
@@ -270,11 +270,12 @@ Info Packages marked with ⌃ have new versions available and may be upgradable.
 ⌃ [47965b36] RootedTrees v2.27.1
   [f2b01f46] Roots v3.0.18
   [7e49a35a] RuntimeGeneratedFunctions v0.5.28
-  [c72e72a9] SDEProblemLibrary v1.2.5
+⌃ [c72e72a9] SDEProblemLibrary v1.2.5
 ⌃ [0bca4576] SciMLBase v3.63.1
+  [b3e5b1b7] SciMLBenchmarkTools v1.2.0
   [31c91b34] SciMLBenchmarks v0.2.3
   [19f34311] SciMLJacobianOperators v0.1.21
-  [a6db7da4] SciMLLogging v2.1.1
+⌃ [a6db7da4] SciMLLogging v2.1.1
 ⌃ [c0aeaf25] SciMLOperators v1.30.7
   [431bcebd] SciMLPublic v1.3.1
   [53ae85a6] SciMLStructures v1.10.7
@@ -290,7 +291,7 @@ Info Packages marked with ⌃ have new versions available and may be upgradable.
   [0a514795] SparseMatrixColorings v0.4.30
   [276daf66] SpecialFunctions v2.9.2
 ⌅ [d9f839d0] SpecializedDeepcopy v0.2.3
-  [90137ffa] StaticArrays v1.9.26
+⌃ [90137ffa] StaticArrays v1.9.26
   [1e83bf80] StaticArraysCore v1.4.5
   [10745b16] Statistics v1.11.5
   [82ae8749] StatsAPI v1.8.0
@@ -440,18 +441,18 @@ Info Packages marked with ⌃ have new versions available and may be upgradable.
   [8dfed614] Test v1.11.0
   [cf7118a7] UUIDs v1.11.0
   [4ec0a83e] Unicode v1.11.0
-  [e66e0078] CompilerSupportLibraries_jll v1.3.1+2
+  [e66e0078] CompilerSupportLibraries_jll v1.3.0+1
   [deac9b47] LibCURL_jll v8.15.0+0
   [e37daf67] LibGit2_jll v1.9.0+0
   [29816b5a] LibSSH2_jll v1.11.3+1
   [14a3606d] MozillaCACerts_jll v2025.11.4
   [4536629a] OpenBLAS_jll v0.3.29+0
   [05823500] OpenLibm_jll v0.8.7+0
-  [458c3c95] OpenSSL_jll v3.5.6+0
+  [458c3c95] OpenSSL_jll v3.5.4+0
   [efcefdf7] PCRE2_jll v10.44.0+1
   [bea87d4a] SuiteSparse_jll v7.8.3+2
   [83775a58] Zlib_jll v1.3.1+2
   [8e850b90] libblastrampoline_jll v5.15.0+0
   [8e850ede] nghttp2_jll v1.64.0+1
   [3f19e933] p7zip_jll v17.7.0+0
-Info Packages marked with ⌃ and ⌅ have new versions available. Those with ⌃ may be upgradable, but those with ⌅ are restricted by compatibility constraints from upgrading. To see why use `status --outdated -m`</code></pre></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../QuadraticStiffness/">« Quadratic Stiffness Benchmarks</a><a class="docs-footer-nextpage" href="../../RODE/rode_biology/">RODE Solvers on Biological Models »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Sunday 27 December 2026 16:34">Sunday 27 December 2026</span>. Using Julia version 1.13.5.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
+Info Packages marked with ⌃ and ⌅ have new versions available. Those with ⌃ may be upgradable, but those with ⌅ are restricted by compatibility constraints from upgrading. To see why use `status --outdated -m`</code></pre></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../QuadraticStiffness/">« Quadratic Stiffness Benchmarks</a><a class="docs-footer-nextpage" href="../../RODE/rode_biology/">RODE Solvers on Biological Models »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Sunday 27 December 2026 16:52">Sunday 27 December 2026</span>. Using Julia version 1.13.5.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
