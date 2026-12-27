@@ -98,7 +98,7 @@ heatmap(xs, tslices, ys', xlabel="x", ylabel="t")
 ```
 
 ```
-4.853172 seconds (8.46 M allocations: 487.723 MiB, 3.45% gc time, 89.59% 
+4.562275 seconds (8.46 M allocations: 485.397 MiB, 5.38% gc time, 84.09% 
 compilation time)
 ```
 
@@ -141,7 +141,7 @@ IMEXEuler
 CNAB2
 CNLF2
 SBDF2
-459.843875 seconds (62.10 M allocations: 4.916 GiB, 0.27% gc time, 3.22% co
+430.065351 seconds (62.37 M allocations: 4.928 GiB, 0.24% gc time, 3.00% co
 mpilation time)
 ```
 
@@ -186,8 +186,8 @@ NorsettEuler (m=20)
 ETDRK2 (caching)
 ETDRK2 (m=5)
 ETDRK2 (m=20)
-177.537093 seconds (54.37 M allocations: 10.709 GiB, 1.54% gc time, 5.95% c
-ompilation time)
+258.280692 seconds (51.05 M allocations: 8.869 GiB, 0.53% gc time, 3.52% co
+mpilation time)
 ```
 
 
@@ -223,7 +223,7 @@ plot(wp, label=labels, markershape=:auto, title="Between Families, High Toleranc
 CNAB2 (dense linsolve)
 CNAB2 (Krylov linsolve)
 ETDRK2 (m=5)
-153.256048 seconds (25.33 M allocations: 8.721 GiB, 1.50% gc time, 1.67% co
+140.723870 seconds (23.43 M allocations: 7.709 GiB, 0.78% gc time, 1.65% co
 mpilation time)
 ```
 
@@ -270,7 +270,7 @@ plot(wp, label=labels, markershape=:auto, title="IMEX Methods, Band Linsolve, Lo
 KenCarp3
 KenCarp4
 KenCarp5
- 47.418253 seconds (163.24 M allocations: 8.434 GiB, 5.72% gc time, 85.97% 
+ 46.627528 seconds (163.31 M allocations: 8.438 GiB, 5.87% gc time, 85.87% 
 compilation time)
 ```
 
@@ -313,7 +313,7 @@ KenCarp5
 ARKODE3
 ARKODE4
 ARKODE5
- 57.451724 seconds (122.46 M allocations: 5.695 GiB, 2.37% gc time, 58.47% 
+ 54.029570 seconds (122.73 M allocations: 5.707 GiB, 2.61% gc time, 56.55% 
 compilation time: <1% of which was recompilation)
 ```
 
@@ -349,7 +349,7 @@ plot(wp, label=labels, markershape=:auto, title="ExpRK Methods, Low Tolerances")
 ETDRK3 (caching)
 ETDRK4 (caching)
 HochOst4 (caching)
- 11.835436 seconds (27.95 M allocations: 2.533 GiB, 5.67% gc time, 69.09% c
+ 12.761035 seconds (28.02 M allocations: 2.536 GiB, 4.54% gc time, 55.67% c
 ompilation time)
 ```
 
@@ -381,7 +381,7 @@ plot(wp, label=labels, markershape=:auto, title="Between Families, Low Tolerance
 ARKODE (Krylov linsolve)
 ETDRK3 ()
 ETDRK4 ()
-  3.755305 seconds (4.30 M allocations: 868.349 MiB, 8.03% gc time)
+  4.644155 seconds (4.34 M allocations: 869.546 MiB, 2.39% gc time)
 ```
 
 
@@ -407,11 +407,11 @@ Build Info:
   Official https://julialang.org release
 Platform Info:
   OS: Linux (x86_64-linux-gnu)
-  CPU: 28 × AMD Ryzen 9 5950X 16-Core Processor
+  CPU: 10 × 12th Gen Intel(R) Core(TM) i5-12600
   WORD_SIZE: 64
-  LLVM: libLLVM-18.1.7 (ORCJIT, znver3)
+  LLVM: libLLVM-18.1.7 (ORCJIT, alderlake)
   GC: Built with stock GC
-Threads: 28 default, 1 interactive, 28 GC (on 28 virtual cores)
+Threads: 10 default, 1 interactive, 10 GC (on 10 virtual cores)
 Environment:
   JULIA_NUM_THREADS = auto
 
@@ -424,7 +424,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [47edcb42] ADTypes v1.25.0
   [2169fc97] AlgebraicMultigrid v2.0.2
   [b30e2e7b] ClassicalOrthogonalPolynomials v0.15.32
-⌃ [f3b72e0c] DiffEqDevTools v3.7.0
+  [f3b72e0c] DiffEqDevTools v5.0.0
   [40713840] IncompleteLU v0.2.1
   [7f56f5a3] LSODA v1.2.0
 ⌃ [7ed4a6bd] LinearSolve v5.21.0
@@ -500,7 +500,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [e2d170a0] DataValueInterfaces v1.0.0
   [8bb1440f] DelimitedFiles v1.9.1
 ⌃ [2b5f629d] DiffEqBase v7.23.2
-⌃ [f3b72e0c] DiffEqDevTools v3.7.0
+  [f3b72e0c] DiffEqDevTools v5.0.0
 ⌃ [77a26b50] DiffEqNoiseProcess v5.36.6
   [163ba53b] DiffResults v1.1.0
   [b552c78f] DiffRules v1.18.1
@@ -639,6 +639,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [94e857df] SIMDTypes v0.1.0
   [476501e8] SLEEFPirates v0.6.46
 ⌃ [0bca4576] SciMLBase v3.61.1
+  [b3e5b1b7] SciMLBenchmarkTools v1.2.0
 ⌃ [31c91b34] SciMLBenchmarks v0.2.2
 ⌃ [19f34311] SciMLJacobianOperators v0.1.20
 ⌃ [a6db7da4] SciMLLogging v2.1.0
@@ -811,7 +812,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [8dfed614] Test v1.11.0
   [cf7118a7] UUIDs v1.11.0
   [4ec0a83e] Unicode v1.11.0
-  [e66e0078] CompilerSupportLibraries_jll v1.3.1+2
+  [e66e0078] CompilerSupportLibraries_jll v1.3.0+1
   [781609d7] GMP_jll v6.3.0+2
   [deac9b47] LibCURL_jll v8.15.0+0
   [e37daf67] LibGit2_jll v1.9.0+0
@@ -820,7 +821,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [14a3606d] MozillaCACerts_jll v2025.11.4
   [4536629a] OpenBLAS_jll v0.3.29+0
   [05823500] OpenLibm_jll v0.8.7+0
-  [458c3c95] OpenSSL_jll v3.5.6+0
+  [458c3c95] OpenSSL_jll v3.5.4+0
   [efcefdf7] PCRE2_jll v10.44.0+1
   [bea87d4a] SuiteSparse_jll v7.8.3+2
   [83775a58] Zlib_jll v1.3.1+2
