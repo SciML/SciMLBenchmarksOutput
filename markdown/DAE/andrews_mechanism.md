@@ -529,19 +529,19 @@ end
 
 ```
 q1 as the free angle: cond(∂g/∂q of the other six) at t = 0 = 4.65080189767
-09575
+0952
 q2 as the free angle: cond(∂g/∂q of the other six) at t = 0 = 4.40353501296
-0177
-q3 as the free angle: cond(∂g/∂q of the other six) at t = 0 = 2.76178433959
-3633e16
-q4 as the free angle: cond(∂g/∂q of the other six) at t = 0 = 1.21894951475
-93387e17
-q5 as the free angle: cond(∂g/∂q of the other six) at t = 0 = 1.55826189707
-7431e17
-q6 as the free angle: cond(∂g/∂q of the other six) at t = 0 = 1.52923304900
-5524e17
-q7 as the free angle: cond(∂g/∂q of the other six) at t = 0 = 1.38601228048
-09416e16
+0176
+q3 as the free angle: cond(∂g/∂q of the other six) at t = 0 = 1.43218212847
+9717e16
+q4 as the free angle: cond(∂g/∂q of the other six) at t = 0 = 1.26646838079
+79258e17
+q5 as the free angle: cond(∂g/∂q of the other six) at t = 0 = 4.97805580240
+3594e17
+q6 as the free angle: cond(∂g/∂q of the other six) at t = 0 = 1.66986862645
+18976e17
+q7 as the free angle: cond(∂g/∂q of the other six) at t = 0 = 2.11263024479
+40028e16
 ```
 
 
@@ -827,8 +827,8 @@ println("cond(∂g/∂(q₂..q₇)) along the reference: min = $(minimum(conds))
 ```
 
 ```
-cond(∂g/∂(q₂..q₇)) along the reference: min = 3.3671410109353, max = 4.9947
-38485141601
+cond(∂g/∂(q₂..q₇)) along the reference: min = 3.367141010935301, max = 4.99
+4738485141602
 ```
 
 
@@ -868,7 +868,7 @@ end
   FBDF: retcode = Success, t_final = 0.03, max rel. error: positions 2.69e-
 7, multipliers 4.21e-6
   NordsieckBDF: retcode = Success, t_final = 0.03, max rel. error: position
-s 3.93e-6, multipliers 4.37e-5
+s 3.96e-6, multipliers 4.38e-5
   Rodas4P: retcode = Success, t_final = 0.03, max rel. error: positions 1.9
 6e-8, multipliers 1.06e-6
 ```
@@ -959,11 +959,11 @@ Build Info:
   Official https://julialang.org release
 Platform Info:
   OS: Linux (x86_64-linux-gnu)
-  CPU: 28 × AMD Ryzen 9 5950X 16-Core Processor
+  CPU: 10 × AMD Ryzen 5 9600X 6-Core Processor
   WORD_SIZE: 64
-  LLVM: libLLVM-18.1.7 (ORCJIT, znver3)
+  LLVM: libLLVM-18.1.7 (ORCJIT, znver5)
   GC: Built with stock GC
-Threads: 28 default, 1 interactive, 28 GC (on 28 virtual cores)
+Threads: 10 default, 1 interactive, 10 GC (on 10 virtual cores)
 Environment:
   JULIA_NUM_THREADS = auto
 
@@ -974,8 +974,8 @@ Package Information:
 ```
 Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/DAE/Project.toml`
   [165a45c3] DASKR v3.2.3
-  [e993076c] DASSL v3.2.1
-⌃ [f3b72e0c] DiffEqDevTools v3.13.0
+⌃ [e993076c] DASSL v3.2.1
+  [f3b72e0c] DiffEqDevTools v5.0.0
 ⌃ [961ee093] ModelingToolkit v11.49.0
 ⌃ [09606e27] ODEInterfaceDiffEq v5.5.1
 ⌃ [1dea7af3] OrdinaryDiffEq v7.8.3
@@ -987,7 +987,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [91a5bcdd] Plots v1.41.11
 ⌃ [731186ca] RecursiveArrayTools v4.7.0
   [31c91b34] SciMLBenchmarks v0.2.3
-  [a6db7da4] SciMLLogging v2.1.1
+⌃ [a6db7da4] SciMLLogging v2.1.1
 ⌃ [90137ffa] StaticArrays v1.9.26
   [10745b16] Statistics v1.11.5
 ⌃ [c3572dad] Sundials v6.12.0
@@ -1037,20 +1037,20 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [adafc99b] CpuId v0.3.3
   [a8cc5b0e] Crayons v4.2.0
   [165a45c3] DASKR v3.2.3
-  [e993076c] DASSL v3.2.1
+⌃ [e993076c] DASSL v3.2.1
   [9a962f9c] DataAPI v1.16.0
   [a93c6f00] DataFrames v1.8.3
   [864edb3b] DataStructures v0.19.7
   [e2d170a0] DataValueInterfaces v1.0.0
   [8bb1440f] DelimitedFiles v1.9.1
-  [2b5f629d] DiffEqBase v7.23.3
+⌃ [2b5f629d] DiffEqBase v7.23.3
 ⌃ [459566f4] DiffEqCallbacks v4.20.1
-⌃ [f3b72e0c] DiffEqDevTools v3.13.0
+  [f3b72e0c] DiffEqDevTools v5.0.0
   [77a26b50] DiffEqNoiseProcess v5.36.7
   [163ba53b] DiffResults v1.1.0
   [b552c78f] DiffRules v1.18.1
   [a0c0ee7d] DifferentiationInterface v0.7.22
-  [31c24e10] Distributions v0.25.136
+⌃ [31c24e10] Distributions v0.25.136
 ⌅ [ffbed154] DocStringExtensions v0.9.5
   [5b8099bc] DomainSets v0.8.3
   [7c1d4256] DynamicPolynomials v0.7.1
@@ -1150,7 +1150,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌅ [69de0a69] Parsers v2.8.11
   [eebad327] PkgVersion v0.3.4
   [ccf2f8ad] PlotThemes v3.3.0
-  [995b91a9] PlotUtils v1.5.1
+⌃ [995b91a9] PlotUtils v1.5.1
   [91a5bcdd] Plots v1.41.11
   [e409e4f3] PoissonRandom v0.4.16
   [f517fe37] Polyester v0.7.19
@@ -1182,9 +1182,10 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [9dfe8606] SCCNonlinearSolve v1.17.0
   [94e857df] SIMDTypes v0.1.0
 ⌃ [0bca4576] SciMLBase v3.63.1
+  [b3e5b1b7] SciMLBenchmarkTools v1.2.0
   [31c91b34] SciMLBenchmarks v0.2.3
   [19f34311] SciMLJacobianOperators v0.1.21
-  [a6db7da4] SciMLLogging v2.1.1
+⌃ [a6db7da4] SciMLLogging v2.1.1
 ⌃ [c0aeaf25] SciMLOperators v1.30.7
   [431bcebd] SciMLPublic v1.3.1
   [53ae85a6] SciMLStructures v1.10.7
