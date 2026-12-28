@@ -17,6 +17,7 @@ using SparseArrays
 using Sundials
 using SummationByPartsOperators
 const SBP = SummationByPartsOperators
+using ADTypes: AutoFiniteDiff
 using Plots
 gr();</code></pre><pre><code class="language-julia hljs"># Nonlinear term: u - u^3
 function forcing_term(du, u, p, t)
@@ -30,27 +31,50 @@ end
 function allen_cahn(N, L)
     # Linear and nonlinear terms
     eps = 1e-3 # Diffusion coefficient
-    D2 = derivative_operator(MattssonSvärdNordström2004(); 
-                             derivative_order = 2, accuracy_order = 2, 
+    D2 = derivative_operator(MattssonSvärdNordström2004();
+                             derivative_order = 2, accuracy_order = 2,
                              xmin = -L, xmax = L, N = N)
 
     x = LinRange(-L, L, N) # Domain discretization
     u0 = @. cos(2π * x) # Initial condition
     p = 3.0 # Nonlinear coefficient
 
-    prob = SplitODEProblem(MatrixOperator(eps * sparse(D2)), forcing_term, u0, (0.0, 1.0), p)
-
-    x, prob
-end;</code></pre><h3 id="Reference-Solution"><a class="docs-heading-anchor" href="#Reference-Solution">Reference Solution</a><a id="Reference-Solution-1"></a><a class="docs-heading-anchor-permalink" href="#Reference-Solution" title="Permalink"></a></h3><pre><code class="language-julia hljs">N = 128 # Number of grid points
+    diffusion = eps * sparse(D2)
+    tspan = (0.0, 1.0)
+    prob = SplitODEProblem(MatrixOperator(diffusion), forcing_term, u0, tspan, p)
+    function joined_rhs!(du, u, p, t)
+        forcing_term(du, u, p, t)
+        mul!(du, diffusion, u, 1, 1)
+        return nothing
+    end
+    return x, prob, ODEProblem(joined_rhs!, copy(u0), tspan, p)
+end;</code></pre><h3 id="Reference-Solution"><a class="docs-heading-anchor" href="#Reference-Solution">Reference Solution</a><a id="Reference-Solution-1"></a><a class="docs-heading-anchor-permalink" href="#Reference-Solution" title="Permalink"></a></h3><p>All methods use the same spatial grid. The trajectory error compares the numerical solution with a tight FBDF reference at 21 equally spaced times, including both endpoints.</p><pre><code class="language-julia hljs">N = 256 # Number of grid points
 L = 2.0  # Domain length
-xs, prob = allen_cahn(N, L)
-@time sol = solve(prob, AutoVern7(RadauIIA5(autodiff=AutoFiniteDiff())); dt=1e-2, abstol=1e-14, reltol=1e-14, adaptive=true)
+xs, prob, prob_joined = allen_cahn(N, L)
+@time sol = solve(prob_joined, FBDF(autodiff = AutoFiniteDiff());
+    abstol = 1e-12, reltol = 1e-12, maxiters = Int(1e6))
+@assert SciMLBase.successful_retcode(sol) &quot;FBDF reference failed: $(sol.retcode)&quot;
 
 test_sol = TestSolution(sol) # Reference solution for error estimation
+saveat_wp = collect(range(prob.tspan[1], prob.tspan[2]; length = 21))
 
 tslices = LinRange(prob.tspan..., 50)
 ys = mapreduce(sol, hcat, tslices)
-plt = heatmap(xs, tslices, ys&#39;, xlabel=&quot;x&quot;, ylabel=&quot;t&quot;)</code></pre><pre><code class="nohighlight hljs">3.615708 seconds (16.75 M allocations: 843.684 MiB, 3.56% gc time, 99.97%
+
+sol_tsit5 = solve(prob, Tsit5(); abstol = 1e-12, reltol = 1e-12)
+mid_err = maximum(abs, sol(0.5) .- sol_tsit5(0.5))
+@assert mid_err &lt; 1e-8 &quot;heatmap midpoint disagrees with independent Tsit5 by $mid_err&quot;
+
+cand_wp = solve(prob, ETDRK4(); dt = 0.0025, adaptive = false,
+                saveat = saveat_wp, save_everystep = false)
+l2_clean = appxtrue(cand_wp, test_sol).errors[:l2]
+cand_pert = deepcopy(cand_wp)
+mid_idx = findfirst(t -&gt; t ≈ 0.5, cand_wp.t)
+cand_pert.u[mid_idx] .= cand_pert.u[mid_idx] .+ 0.1
+l2_pert = appxtrue(cand_pert, test_sol).errors[:l2]
+@assert l2_pert &gt; 0 &quot;interior-only perturbation produced zero :l2&quot;
+@assert l2_pert &gt; l2_clean &quot;interior-only perturbation did not change :l2&quot;
+heatmap(xs, tslices, ys&#39;, xlabel=&quot;x&quot;, ylabel=&quot;t&quot;)</code></pre><pre><code class="nohighlight hljs">2.554357 seconds (11.30 M allocations: 586.024 MiB, 4.07% gc time, 99.09%
  compilation time)</code></pre><p><img src="../figures/allen_cahn_fdm_wpd_3_1.png" alt/></p><h2 id="Work-Precision-Diagrams"><a class="docs-heading-anchor" href="#Work-Precision-Diagrams">Work-Precision Diagrams</a><a id="Work-Precision-Diagrams-1"></a><a class="docs-heading-anchor-permalink" href="#Work-Precision-Diagrams" title="Permalink"></a></h2><h3 id="High-Tolerances"><a class="docs-heading-anchor" href="#High-Tolerances">High Tolerances</a><a id="High-Tolerances-1"></a><a class="docs-heading-anchor-permalink" href="#High-Tolerances" title="Permalink"></a></h3><h4 id="Implicit-Explicit-Methods"><a class="docs-heading-anchor" href="#Implicit-Explicit-Methods">Implicit-Explicit Methods</a><a id="Implicit-Explicit-Methods-1"></a><a class="docs-heading-anchor-permalink" href="#Implicit-Explicit-Methods" title="Permalink"></a></h4><pre><code class="language-julia hljs">abstols = 0.1 .^ (5:8) # all fixed dt methods so these don&#39;t matter much
 reltols = 0.1 .^ (1:4)
 multipliers = 0.5 .^ (0:3)
@@ -68,13 +92,13 @@ labels = hcat(
 )
 @time wp = WorkPrecisionSet(prob, abstols, reltols, setups;
     print_names=true, names=labels, numruns=5, error_estimate=:l2,
-    save_everystep=false, appxsol=test_sol, maxiters=Int(1e5));
+    save_everystep=false, saveat=saveat_wp, appxsol=test_sol, maxiters=Int(1e5));
 
 plot(wp, label=labels, markershape=:auto, title=&quot;Work-Precision Diagram, High Tolerance&quot;)</code></pre><pre><code class="nohighlight hljs">IMEXEuler
 CNAB2
 CNLF2
 SBDF2
- 48.091572 seconds (127.85 M allocations: 14.168 GiB, 3.49% gc time, 32.57%
+ 79.465135 seconds (134.39 M allocations: 21.950 GiB, 2.16% gc time, 18.86%
  compilation time: 3% of which was recompilation)</code></pre><p><img src="../figures/allen_cahn_fdm_wpd_4_1.png" alt/></p><h4 id="Exponential-Integrators"><a class="docs-heading-anchor" href="#Exponential-Integrators">Exponential Integrators</a><a id="Exponential-Integrators-1"></a><a class="docs-heading-anchor-permalink" href="#Exponential-Integrators" title="Permalink"></a></h4><pre><code class="language-julia hljs">abstols = 0.1 .^ (5:8) # all fixed dt methods so these don&#39;t matter much
 reltols = 0.1 .^ (1:4)
 multipliers = 0.5 .^ (0:3)
@@ -87,16 +111,16 @@ setups = [
     Dict(:alg =&gt; ETDRK2(krylov=true, m=20), :dts =&gt; 1e-3 * multipliers)
 ]
 labels = hcat(
-    &quot;NorsettEuler (caching)&quot;, 
+    &quot;NorsettEuler (caching)&quot;,
     &quot;NorsettEuler (m=5)&quot;,
     &quot;NorsettEuler (m=20)&quot;,
-    &quot;ETDRK2 (caching)&quot;, 
-    &quot;ETDRK2 (m=5)&quot;, 
+    &quot;ETDRK2 (caching)&quot;,
+    &quot;ETDRK2 (m=5)&quot;,
     &quot;ETDRK2 (m=20)&quot;
 )
 @time wp = WorkPrecisionSet(prob, abstols, reltols, setups;
     print_names=true, names=labels, numruns=5, error_estimate=:l2,
-    save_everystep=false, appxsol=test_sol, maxiters=Int(1e5));
+    save_everystep=false, saveat=saveat_wp, appxsol=test_sol, maxiters=Int(1e5));
 
 plot(wp, label=labels, markershape=:auto, title=&quot;ExpRK Methods, High Tolerance&quot;)</code></pre><pre><code class="nohighlight hljs">NorsettEuler (caching)
 NorsettEuler (m=5)
@@ -104,21 +128,10 @@ NorsettEuler (m=20)
 ETDRK2 (caching)
 ETDRK2 (m=5)
 ETDRK2 (m=20)
- 46.477730 seconds (51.82 M allocations: 19.012 GiB, 3.97% gc time, 14.32% 
-compilation time)</code></pre><p><img src="../figures/allen_cahn_fdm_wpd_5_1.png" alt/></p><h4 id="Multirate-Methods"><a class="docs-heading-anchor" href="#Multirate-Methods">Multirate Methods</a><a id="Multirate-Methods-1"></a><a class="docs-heading-anchor-permalink" href="#Multirate-Methods" title="Permalink"></a></h4><p>The methods from OrdinaryDiffEqMultirate.jl consume the same <code>SplitODEProblem</code>, advancing the first component (the diffusion term) with <code>m</code> explicit substeps per macro step while the reaction term is evaluated at the macro rate. They are built for a stiff fast first component and an expensive slow second component, and this problem has neither: with <code>eps = 1e-3</code> the diffusion operator has spectral radius about 4, the same order as the reaction Jacobian, and both terms cost <code>O(N)</code> per evaluation. There is no rate to separate, so this is a null case for the family, included to document that boundary. <code>m = 2</code> is the smallest useful setting and anything larger repeats work; the macro steps below go up to <code>1e-1</code>, far inside every stability bound at this spectral radius. Fixed macro steps are used as elsewhere in this file, with <code>CNAB2</code> and <code>ETDRK2</code> from the other sections as local references.</p><p>For cross family context the same six reference methods appear in every multirate figure of this folder: adaptive <code>Tsit5</code>, <code>Rodas5P</code>, <code>FBDF</code>, and <code>NordsieckBDF</code> on the joined right hand side (<code>FBDF</code> cannot consume the split form), <code>KenCarp4</code> on the split problem, and fixed step <code>ETDRK4</code> at the step sizes this file uses for it elsewhere.</p><pre><code class="language-julia hljs">abstols = 0.1 .^ (5:8) # all fixed dt methods so these don&#39;t matter much
+ 95.141645 seconds (49.67 M allocations: 87.019 GiB, 10.86% gc time, 6.65% 
+compilation time)</code></pre><p><img src="../figures/allen_cahn_fdm_wpd_5_1.png" alt/></p><h4 id="Multirate-Methods"><a class="docs-heading-anchor" href="#Multirate-Methods">Multirate Methods</a><a id="Multirate-Methods-1"></a><a class="docs-heading-anchor-permalink" href="#Multirate-Methods" title="Permalink"></a></h4><p>The multirate methods advance diffusion twice per macro step and evaluate the reaction at the macro rate. Both terms cost <code>O(N)</code> per evaluation. We compare this split with single-rate methods on the same grid, using the combined right-hand side for the adaptive methods that require it.</p><pre><code class="language-julia hljs">abstols = 0.1 .^ (5:8) # all fixed dt methods so these don&#39;t matter much
 reltols = 0.1 .^ (1:4)
 multipliers = 0.5 .^ (0:3)
-# The joined problem calls f1 and f2 through its own buffer: a direct call of the
-# SplitFunction uses an internal scratch cache that aliases prob.u0, so it would
-# silently overwrite the initial condition of every later solve in the sweep.
-joined_rhs! = let stiff_cache = zero(prob.u0)
-    (du, u, p, t) -&gt; begin
-        prob.f.f1(stiff_cache, u, p, t)
-        prob.f.f2(du, u, p, t)
-        du .+= stiff_cache
-    end
-end
-prob_joined = ODEProblem(joined_rhs!, copy(prob.u0), prob.tspan, prob.p)
 setups = [
     Dict(:alg =&gt; MREEF(m = 2, order = 4), :adaptive =&gt; false, :dts =&gt; 1e-1 * multipliers),
     Dict(:alg =&gt; MRAB(k = 2, m = 2), :adaptive =&gt; false, :dts =&gt; 1e-1 * multipliers),
@@ -152,7 +165,7 @@ labels = hcat(
 )
 @time wp = WorkPrecisionSet([prob, prob_joined], abstols, reltols, setups;
     print_names=true, names=labels, numruns=5, error_estimate=:l2,
-    save_everystep=false, appxsol=[test_sol, test_sol], maxiters=Int(1e5));
+    save_everystep=false, saveat=saveat_wp, appxsol=[test_sol, test_sol], maxiters=Int(1e5));
 
 plot(wp, label=labels, markershape=:auto, title=&quot;Multirate Methods, High Tolerance&quot;)</code></pre><pre><code class="nohighlight hljs">MREEF
 MRAB
@@ -168,8 +181,8 @@ Tsit5
 Rodas5P
 FBDF
 NordsieckBDF
- 47.086210 seconds (120.15 M allocations: 22.853 GiB, 4.37% gc time, 62.47%
- compilation time)</code></pre><p><img src="../figures/allen_cahn_fdm_wpd_6_1.png" alt/></p><p>The measured curves confirm the null case cleanly. In the latest run <code>Tsit5</code> is the fastest method at every error it reaches, from about <code>1e-4</code> in roughly 50 microseconds down to about <code>5e-7</code> in roughly 0.1 milliseconds, two to three times cheaper than the best multirate member at overlapping errors, and within this sweep its stability limit never bites because the reaction stiffness is of the same mild order as everything else. <code>FBDF</code> and <code>Rodas5P</code> run clean curves in the low millisecond range and <code>KenCarp4</code> tracks the trajectory at all four pairs (from about <code>6e-4</code> down to <code>2e-5</code>). <code>MREEF</code> reaches about <code>1e-9</code> in about a millisecond, below the floor of the adaptive references&#39; sweeps, with fixed step <code>ETDRK4</code> owning the accuracy end at about <code>2e-13</code>, though at over a second per solve. <code>MRAB</code> remains the weak member at first order. With no scale separation to exploit the micro substepping is overhead; on this problem the family is neither the fastest loose answer, which is <code>Tsit5</code>, nor the most accurate one, which is <code>ETDRK4</code>.</p><h4 id="Comparisons-Between-Families"><a class="docs-heading-anchor" href="#Comparisons-Between-Families">Comparisons Between Families</a><a id="Comparisons-Between-Families-1"></a><a class="docs-heading-anchor-permalink" href="#Comparisons-Between-Families" title="Permalink"></a></h4><pre><code class="language-julia hljs">abstols = 0.1 .^ (5:8) # all fixed dt methods so these don&#39;t matter much
+102.645188 seconds (116.51 M allocations: 119.635 GiB, 12.63% gc time, 27.1
+8% compilation time)</code></pre><p><img src="../figures/allen_cahn_fdm_wpd_6_1.png" alt/></p><h4 id="Comparisons-Between-Families"><a class="docs-heading-anchor" href="#Comparisons-Between-Families">Comparisons Between Families</a><a id="Comparisons-Between-Families-1"></a><a class="docs-heading-anchor-permalink" href="#Comparisons-Between-Families" title="Permalink"></a></h4><pre><code class="language-julia hljs">abstols = 0.1 .^ (5:8) # all fixed dt methods so these don&#39;t matter much
 reltols = 0.1 .^ (1:4)
 multipliers = 0.5 .^ (0:3)
 setups = [
@@ -180,19 +193,19 @@ setups = [
 ]
 labels = hcat(
     &quot;CNAB2 (dense linsolve)&quot;,
-    &quot;CNAB2 (Krylov linsolve)&quot;, 
+    &quot;CNAB2 (Krylov linsolve)&quot;,
     &quot;ETDRK2 (caching)&quot;,
     &quot;Tsit5&quot;,
 )
 @time wp = WorkPrecisionSet(prob, abstols, reltols, setups;
     print_names=true, names=labels, numruns=5, error_estimate=:l2,
-    save_everystep=false, appxsol=test_sol, maxiters=Int(1e5));
+    save_everystep=false, saveat=saveat_wp, appxsol=test_sol, maxiters=Int(1e5));
 
 plot(wp, label=labels, markershape=:auto, title=&quot;Between Families, High Tolerances&quot;)</code></pre><pre><code class="nohighlight hljs">CNAB2 (dense linsolve)
 CNAB2 (Krylov linsolve)
 ETDRK2 (caching)
 Tsit5
- 21.834708 seconds (43.34 M allocations: 19.640 GiB, 7.79% gc time, 14.81% 
+ 56.039352 seconds (56.63 M allocations: 63.658 GiB, 11.23% gc time, 5.58% 
 compilation time)</code></pre><p><img src="../figures/allen_cahn_fdm_wpd_7_1.png" alt/></p><h3 id="Low-Tolerances"><a class="docs-heading-anchor" href="#Low-Tolerances">Low Tolerances</a><a id="Low-Tolerances-1"></a><a class="docs-heading-anchor-permalink" href="#Low-Tolerances" title="Permalink"></a></h3><h4 id="Implicit-Explicit-Methods-2"><a class="docs-heading-anchor" href="#Implicit-Explicit-Methods-2">Implicit-Explicit Methods</a><a class="docs-heading-anchor-permalink" href="#Implicit-Explicit-Methods-2" title="Permalink"></a></h4><p>Dense/banded linear solvers.</p><pre><code class="language-julia hljs">abstols = 0.1 .^ (7:13)
 reltols = 0.1 .^ (4:10)
 setups = [
@@ -213,7 +226,7 @@ labels = hcat(
 )
 @time wp = WorkPrecisionSet(prob, abstols, reltols, setups;
     print_names=true, names=labels, numruns=5, error_estimate=:l2,
-    save_everystep=false, appxsol=test_sol, maxiters=Int(1e5));
+    save_everystep=false, saveat=saveat_wp, appxsol=test_sol, maxiters=Int(1e5));
 
 plot(wp, label=labels, markershape=:auto, title=&quot;IMEX Methods, Band Linsolve, Low Tolerances&quot;)</code></pre><pre><code class="nohighlight hljs">KenCarp3
 KenCarp4
@@ -221,7 +234,7 @@ KenCarp5
 ARKODE3
 ARKODE4
 ARKODE5
- 22.668139 seconds (145.57 M allocations: 7.554 GiB, 6.12% gc time, 96.51% 
+ 22.988721 seconds (146.89 M allocations: 7.945 GiB, 5.66% gc time, 94.19% 
 compilation time: &lt;1% of which was recompilation)</code></pre><p><img src="../figures/allen_cahn_fdm_wpd_8_1.png" alt/></p><p>Krylov linear solvers.</p><pre><code class="language-julia hljs">abstols = 0.1 .^ (7:13)
 reltols = 0.1 .^ (4:10)
 setups = [
@@ -242,7 +255,7 @@ labels = hcat(
 )
 @time wp = WorkPrecisionSet(prob, abstols, reltols, setups;
     print_names=true, names=labels, numruns=5, error_estimate=:l2,
-    save_everystep=false, appxsol=test_sol, maxiters=Int(1e5));
+    save_everystep=false, saveat=saveat_wp, appxsol=test_sol, maxiters=Int(1e5));
 
 plot(wp, label=labels, markershape=:auto, title=&quot;IMEX Methods, Krylov Linsolve, Low Tolerances&quot;)</code></pre><pre><code class="nohighlight hljs">KenCarp3
 KenCarp4
@@ -250,7 +263,7 @@ KenCarp5
 ARKODE3
 ARKODE4
 ARKODE5
- 22.558331 seconds (68.84 M allocations: 3.736 GiB, 3.24% gc time, 96.97% c
+ 22.745460 seconds (69.80 M allocations: 4.124 GiB, 3.31% gc time, 94.98% c
 ompilation time: &lt;1% of which was recompilation)</code></pre><p><img src="../figures/allen_cahn_fdm_wpd_9_1.png" alt/></p><p>Krylov solvers with preconditioners.</p><pre><code class="language-julia hljs"># %%
 # Weighted diagonal preconditioner
 import LinearAlgebra as LA
@@ -296,9 +309,6 @@ abstols = 0.1 .^ (8:13)
 reltols = 0.1 .^ (5:10)
 N = length(abstols)
 setups = [
-    # Dict(:alg =&gt; KenCarp3(linsolve=KrylovJL_GMRES(), :dts =&gt; 1e-2 * ones(N), :adaptive =&gt; true),
-    # Dict(:alg =&gt; KenCarp4(linsolve=KrylovJL_GMRES(), :dts =&gt; 1e-2 * ones(N), :adaptive =&gt; true),
-    # Dict(:alg =&gt; KenCarp5(linsolve=KrylovJL_GMRES(), :dts =&gt; 1e-2 * ones(N), :adaptive =&gt; true),
     Dict(:alg =&gt; KenCarp3(linsolve=KrylovJL_GMRES(; precs = inc_lu), concrete_jac = true), :dts =&gt; 1e-2 * ones(N), :adaptive =&gt; true),
     Dict(:alg =&gt; KenCarp4(linsolve=KrylovJL_GMRES(; precs = inc_lu), concrete_jac = true), :dts =&gt; 1e-2 * ones(N), :adaptive =&gt; true),
     Dict(:alg =&gt; KenCarp5(linsolve=KrylovJL_GMRES(; precs = inc_lu), concrete_jac = true), :dts =&gt; 1e-2 * ones(N), :adaptive =&gt; true),
@@ -307,7 +317,7 @@ setups = [
     Dict(:alg =&gt; KenCarp5(linsolve=KrylovJL_GMRES(; precs = w_diag), concrete_jac = true), :dts =&gt; 1e-2 * ones(N), :adaptive =&gt; true),
     Dict(:alg =&gt; KenCarp3(linsolve=KrylovJL_GMRES(; precs = amg), concrete_jac = true), :dts =&gt; 1e-2 * ones(N), :adaptive =&gt; true),
     Dict(:alg =&gt; KenCarp4(linsolve=KrylovJL_GMRES(; precs = amg), concrete_jac = true), :dts =&gt; 1e-2 * ones(N), :adaptive =&gt; true),
-    Dict(:alg =&gt; KenCarp5(linsolve=KrylovJL_GMRES(; precs = amg), concrete_jac = true), :dts =&gt; 1e-2 * ones(N), :adaptive =&gt; true),    
+    Dict(:alg =&gt; KenCarp5(linsolve=KrylovJL_GMRES(; precs = amg), concrete_jac = true), :dts =&gt; 1e-2 * ones(N), :adaptive =&gt; true),
     Dict(:alg =&gt; KenCarp3(linsolve=KrylovJL_GMRES(; precs = amg2), concrete_jac = true), :dts =&gt; 1e-2 * ones(N), :adaptive =&gt; true),
     Dict(:alg =&gt; KenCarp4(linsolve=KrylovJL_GMRES(; precs = amg2), concrete_jac = true), :dts =&gt; 1e-2 * ones(N), :adaptive =&gt; true),
     Dict(:alg =&gt; KenCarp5(linsolve=KrylovJL_GMRES(; precs = amg2), concrete_jac = true), :dts =&gt; 1e-2 * ones(N), :adaptive =&gt; true),
@@ -316,9 +326,6 @@ setups = [
     Dict(:alg =&gt; KenCarp5(linsolve=KrylovJL_GMRES()), :dts =&gt; 1e-2 * ones(N), :adaptive =&gt; true),
 ]
 labels = hcat(
-    # &quot;KenCarp3 (Cholesky)&quot;,
-    # &quot;KenCarp4 (Cholesky)&quot;,
-    # &quot;KenCarp5 (Cholesky)&quot;,
     &quot;KenCarp3 (ILU)&quot;,
     &quot;KenCarp4 (ILU)&quot;,
     &quot;KenCarp5 (ILU)&quot;,
@@ -337,7 +344,7 @@ labels = hcat(
 )
 @time wp = WorkPrecisionSet(prob, abstols, reltols, setups;
     print_names=true, names=labels, numruns=5, error_estimate=:l2,
-    save_everystep=false, appxsol=test_sol, maxiters=Int(1e5));
+    save_everystep=false, saveat=saveat_wp, appxsol=test_sol, maxiters=Int(1e5));
 
 plot(wp, label=labels, markershape=:auto, title=&quot;IMEX Methods, Krylov Linsolve, Low Tolerances&quot;)</code></pre><pre><code class="nohighlight hljs">KenCarp3 (ILU)
 KenCarp4 (ILU)
@@ -354,45 +361,44 @@ KenCarp5 (AMG-Jacobi)
 KenCarp3 (Identity)
 KenCarp4 (Identity)
 KenCarp5 (Identity)
- 92.221035 seconds (285.66 M allocations: 18.760 GiB, 3.80% gc time, 94.08%
- compilation time)</code></pre><p><img src="../figures/allen_cahn_fdm_wpd_10_1.png" alt/></p><h4 id="Exponential-Integrators-2"><a class="docs-heading-anchor" href="#Exponential-Integrators-2">Exponential Integrators</a><a class="docs-heading-anchor-permalink" href="#Exponential-Integrators-2" title="Permalink"></a></h4><pre><code class="language-julia hljs">abstols = 0.1 .^ (7:11) # all fixed dt methods so these don&#39;t matter much
+ 96.998785 seconds (298.08 M allocations: 25.340 GiB, 4.31% gc time, 86.79%
+ compilation time)</code></pre><p><img src="../figures/allen_cahn_fdm_wpd_10_1.png" alt/></p><h4 id="Exponential-Integrators-and-Implicit-Solvers"><a class="docs-heading-anchor" href="#Exponential-Integrators-and-Implicit-Solvers">Exponential Integrators and Implicit Solvers</a><a id="Exponential-Integrators-and-Implicit-Solvers-1"></a><a class="docs-heading-anchor-permalink" href="#Exponential-Integrators-and-Implicit-Solvers" title="Permalink"></a></h4><p>The second-derivative matrix is nonsymmetric, so the Krylov variants of ETDRK4 can use incomplete orthogonalization. Compare the subspace dimension <code>m</code> and the number of previous vectors <code>iop</code> with cached exponential operators, ARKODE and FBDF. The exponential methods halve the time step at each point. The implicit methods vary their tolerances.</p><pre><code class="language-julia hljs">abstols = 0.1 .^ (7:11)
 reltols = 0.1 .^ (4:8)
-multipliers = 0.5 .^ (0:4)
+dts = 1e-2 .* 0.5 .^ (0:4)
+fbdf_tols = 0.1 .^ (6:12)
 setups = [
-    Dict(:alg =&gt; ETDRK3(), :dts =&gt; 1e-2 * multipliers),
-    Dict(:alg =&gt; ETDRK4(), :dts =&gt; 1e-2 * multipliers),
-    Dict(:alg =&gt; HochOst4(), :dts =&gt; 1e-2 * multipliers),
+    Dict(:alg =&gt; ETDRK3(), :dts =&gt; dts, :adaptive =&gt; false),
+    Dict(:alg =&gt; ETDRK4(), :dts =&gt; dts, :adaptive =&gt; false),
+    Dict(:alg =&gt; HochOst4(), :dts =&gt; dts, :adaptive =&gt; false),
+    Dict(:alg =&gt; ETDRK4(krylov = true, m = 15, iop = 2), :dts =&gt; dts, :adaptive =&gt; false),
+    Dict(:alg =&gt; ETDRK4(krylov = true, m = 30, iop = 0), :dts =&gt; dts, :adaptive =&gt; false),
+    Dict(:alg =&gt; ETDRK4(krylov = true, m = 30, iop = 2), :dts =&gt; dts, :adaptive =&gt; false),
+    Dict(:alg =&gt; ETDRK4(krylov = true, m = 30, iop = 10), :dts =&gt; dts, :adaptive =&gt; false),
+    Dict(:alg =&gt; ARKODE(Sundials.Implicit(), order = 5, linear_solver = :GMRES)),
+    Dict(:alg =&gt; FBDF(), :prob_choice =&gt; 2, :abstols =&gt; fbdf_tols, :reltols =&gt; fbdf_tols),
 ]
-labels = hcat(
-    &quot;ETDRK3 (caching)&quot;,
-    &quot;ETDRK4 (caching)&quot;,
-    &quot;HochOst4 (caching)&quot;,
-)
-@time wp = WorkPrecisionSet(prob, abstols, reltols, setups;
-    print_names=true, names=labels, numruns=5, error_estimate=:l2,
-    save_everystep=false, appxsol=test_sol, maxiters=Int(1e5));
+labels = [
+    &quot;ETDRK3 (caching)&quot;, &quot;ETDRK4 (caching)&quot;, &quot;HochOst4 (caching)&quot;,
+    &quot;ETDRK4 (m=15, iop=2)&quot;, &quot;ETDRK4 (m=30, iop=0)&quot;,
+    &quot;ETDRK4 (m=30, iop=2)&quot;, &quot;ETDRK4 (m=30, iop=10)&quot;,
+    &quot;ARKODE (GMRES)&quot;, &quot;FBDF&quot;,
+]
+@time wp = WorkPrecisionSet([prob, prob_joined], abstols, reltols, setups;
+    print_names = true, names = labels, numruns = 5, error_estimate = :l2,
+    save_everystep = false, saveat = saveat_wp, appxsol = [test_sol, test_sol],
+    maxiters = Int(1e6));
 
-plot(wp, label=labels, markershape=:auto, title=&quot;ExpRK Methods, Low Tolerances&quot;)</code></pre><pre><code class="nohighlight hljs">ETDRK3 (caching)
+plot(wp, markershape = :auto, title = &quot;Exponential and Implicit Methods, Low Tolerances&quot;)</code></pre><pre><code class="nohighlight hljs">ETDRK3 (caching)
 ETDRK4 (caching)
 HochOst4 (caching)
- 25.643634 seconds (21.37 M allocations: 36.205 GiB, 12.40% gc time, 14.70%
- compilation time)</code></pre><p><img src="../figures/allen_cahn_fdm_wpd_11_1.png" alt/></p><h4 id="Comparisons-Between-Families-2"><a class="docs-heading-anchor" href="#Comparisons-Between-Families-2">Comparisons Between Families</a><a class="docs-heading-anchor-permalink" href="#Comparisons-Between-Families-2" title="Permalink"></a></h4><pre><code class="language-julia hljs">abstols = 0.1 .^ (7:11)
-reltols = 0.1 .^ (4:8)
-multipliers = 0.5 .^ (0:4)
-setups = [
-    Dict(:alg =&gt; ARKODE(Sundials.Implicit(), order=5, linear_solver=:GMRES)),
-    Dict(:alg =&gt; ETDRK3(), :dts =&gt; 1e-2 * multipliers),
-    Dict(:alg =&gt; ETDRK4(), :dts =&gt; 1e-2 * multipliers),
-]
-labels = hcat(&quot;ARKODE (nondiagonal linsolve)&quot;, &quot;ETDRK3 ()&quot;, &quot;ETDRK4 ()&quot;)
-@time wp = WorkPrecisionSet(prob, abstols, reltols, setups;
-    print_names=true, names=labels, numruns=5, error_estimate=:l2,
-    save_everystep=false, appxsol=test_sol, maxiters=Int(1e5));
-
-plot(wp, label=labels, markershape=:auto, title=&quot;Between Families, Low Tolerances&quot;)</code></pre><pre><code class="nohighlight hljs">ARKODE (nondiagonal linsolve)
-ETDRK3 ()
-ETDRK4 ()
- 15.232171 seconds (1.73 M allocations: 23.300 GiB, 12.76% gc time)</code></pre><p><img src="../figures/allen_cahn_fdm_wpd_12_1.png" alt/></p><h2 id="Appendix"><a class="docs-heading-anchor" href="#Appendix">Appendix</a><a id="Appendix-1"></a><a class="docs-heading-anchor-permalink" href="#Appendix" title="Permalink"></a></h2><p>These benchmarks are a part of the SciMLBenchmarks.jl repository, found at: <a href="https://github.com/SciML/SciMLBenchmarks.jl">https://github.com/SciML/SciMLBenchmarks.jl</a>. For more information on high-performance scientific machine learning, check out the SciML Open Source Software Organization <a href="https://sciml.ai">https://sciml.ai</a>.</p><p>To locally run this benchmark, do the following commands:</p><pre><code class="nohighlight hljs">using SciMLBenchmarks
+ETDRK4 (m=15, iop=2)
+ETDRK4 (m=30, iop=0)
+ETDRK4 (m=30, iop=2)
+ETDRK4 (m=30, iop=10)
+ARKODE (GMRES)
+FBDF
+173.231039 seconds (43.55 M allocations: 275.354 GiB, 17.70% gc time, 4.69%
+ compilation time: &lt;1% of which was recompilation)</code></pre><p><img src="../figures/allen_cahn_fdm_wpd_11_1.png" alt/></p><h2 id="Appendix"><a class="docs-heading-anchor" href="#Appendix">Appendix</a><a id="Appendix-1"></a><a class="docs-heading-anchor-permalink" href="#Appendix" title="Permalink"></a></h2><p>These benchmarks are a part of the SciMLBenchmarks.jl repository, found at: <a href="https://github.com/SciML/SciMLBenchmarks.jl">https://github.com/SciML/SciMLBenchmarks.jl</a>. For more information on high-performance scientific machine learning, check out the SciML Open Source Software Organization <a href="https://sciml.ai">https://sciml.ai</a>.</p><p>To locally run this benchmark, do the following commands:</p><pre><code class="nohighlight hljs">using SciMLBenchmarks
 SciMLBenchmarks.weave_file(&quot;benchmarks/SimpleHandwrittenPDE&quot;,&quot;allen_cahn_fdm_wpd.jmd&quot;)</code></pre><p>Computer Information:</p><pre><code class="nohighlight hljs">Julia Version 1.12.7
 Commit 6d172b025e4 (2026-08-15 08:05 UTC)
 Build Info:
@@ -584,7 +590,7 @@ Info Packages marked with ⌃ and ⌅ have new versions available. Those with �
 ⌅ [d96e819e] Parameters v0.12.3
 ⌅ [69de0a69] Parsers v2.8.11
   [ccf2f8ad] PlotThemes v3.3.0
-⌃ [995b91a9] PlotUtils v1.5.1
+⌅ [995b91a9] PlotUtils v1.5.1
   [91a5bcdd] Plots v1.41.11
 ⌃ [e409e4f3] PoissonRandom v0.4.15
   [f517fe37] Polyester v0.7.19
@@ -601,7 +607,7 @@ Info Packages marked with ⌃ and ⌅ have new versions available. Those with �
 ⌃ [0c0d3e7f] PureKLU v1.7.0
   [1fd47b50] QuadGK v2.11.3
   [c4ea9172] QuasiArrays v0.13.18
-  [a3311ec8] ReactantCore v0.1.28
+⌃ [a3311ec8] ReactantCore v0.1.28
   [3cdcf5f2] RecipesBase v1.4.0
   [01d81517] RecipesPipeline v0.6.12
   [b889d2dc] RecurrenceRelationshipArrays v0.1.6
@@ -677,7 +683,7 @@ Info Packages marked with ⌃ and ⌅ have new versions available. Those with �
   [b22a6f82] FFMPEG_jll v9.1.0+0
   [f5851436] FFTW_jll v3.3.12+0
   [34b6f7d7] FastTransforms_jll v0.6.4+0
-  [a3f928ae] Fontconfig_jll v2.18.4+0
+⌃ [a3f928ae] Fontconfig_jll v2.18.4+0
   [d7e528f0] FreeType2_jll v2.15.0+0
   [559328eb] FriBidi_jll v1.0.19+0
   [0656b61e] GLFW_jll v3.5.1+0
@@ -808,4 +814,4 @@ Info Packages marked with ⌃ and ⌅ have new versions available. Those with �
   [8e850b90] libblastrampoline_jll v5.15.0+0
   [8e850ede] nghttp2_jll v1.64.0+1
   [3f19e933] p7zip_jll v17.7.0+0
-Info Packages marked with ⌃ and ⌅ have new versions available. Those with ⌃ may be upgradable, but those with ⌅ are restricted by compatibility constraints from upgrading. To see why use `status --outdated -m`</code></pre></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../../ModelingToolkit/ThermalFluid/">« Thermal Fluid ODE Compilation and Performance</a><a class="docs-footer-nextpage" href="../allen_cahn_spectral_wpd/">Allen-Cahn Pseudospectral Methods Work-Precision Diagrams »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Monday 28 December 2026 01:38">Monday 28 December 2026</span>. Using Julia version 1.13.5.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
+Info Packages marked with ⌃ and ⌅ have new versions available. Those with ⌃ may be upgradable, but those with ⌅ are restricted by compatibility constraints from upgrading. To see why use `status --outdated -m`</code></pre></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../../ModelingToolkit/ThermalFluid/">« Thermal Fluid ODE Compilation and Performance</a><a class="docs-footer-nextpage" href="../allen_cahn_spectral_wpd/">Allen-Cahn Pseudospectral Methods Work-Precision Diagrams »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Monday 28 December 2026 04:18">Monday 28 December 2026</span>. Using Julia version 1.13.5.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
