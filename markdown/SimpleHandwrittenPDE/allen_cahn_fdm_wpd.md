@@ -36,6 +36,7 @@ using SparseArrays
 using Sundials
 using SummationByPartsOperators
 const SBP = SummationByPartsOperators
+using ADTypes: AutoFiniteDiff
 using Plots
 gr();
 ```
@@ -54,17 +55,23 @@ end
 function allen_cahn(N, L)
     # Linear and nonlinear terms
     eps = 1e-3 # Diffusion coefficient
-    D2 = derivative_operator(MattssonSvärdNordström2004(); 
-                             derivative_order = 2, accuracy_order = 2, 
+    D2 = derivative_operator(MattssonSvärdNordström2004();
+                             derivative_order = 2, accuracy_order = 2,
                              xmin = -L, xmax = L, N = N)
 
     x = LinRange(-L, L, N) # Domain discretization
     u0 = @. cos(2π * x) # Initial condition
     p = 3.0 # Nonlinear coefficient
 
-    prob = SplitODEProblem(MatrixOperator(eps * sparse(D2)), forcing_term, u0, (0.0, 1.0), p)
-
-    x, prob
+    diffusion = eps * sparse(D2)
+    tspan = (0.0, 1.0)
+    prob = SplitODEProblem(MatrixOperator(diffusion), forcing_term, u0, tspan, p)
+    function joined_rhs!(du, u, p, t)
+        forcing_term(du, u, p, t)
+        mul!(du, diffusion, u, 1, 1)
+        return nothing
+    end
+    return x, prob, ODEProblem(joined_rhs!, copy(u0), tspan, p)
 end;
 ```
 
@@ -73,21 +80,41 @@ end;
 
 ### Reference Solution
 
+All methods use the same spatial grid. The trajectory error compares the numerical
+solution with a tight FBDF reference at 21 equally spaced times, including both endpoints.
+
 ```julia
-N = 128 # Number of grid points
+N = 256 # Number of grid points
 L = 2.0  # Domain length
-xs, prob = allen_cahn(N, L)
-@time sol = solve(prob, AutoVern7(RadauIIA5(autodiff=AutoFiniteDiff())); dt=1e-2, abstol=1e-14, reltol=1e-14, adaptive=true)
+xs, prob, prob_joined = allen_cahn(N, L)
+@time sol = solve(prob_joined, FBDF(autodiff = AutoFiniteDiff());
+    abstol = 1e-12, reltol = 1e-12, maxiters = Int(1e6))
+@assert SciMLBase.successful_retcode(sol) "FBDF reference failed: $(sol.retcode)"
 
 test_sol = TestSolution(sol) # Reference solution for error estimation
+saveat_wp = collect(range(prob.tspan[1], prob.tspan[2]; length = 21))
 
 tslices = LinRange(prob.tspan..., 50)
 ys = mapreduce(sol, hcat, tslices)
-plt = heatmap(xs, tslices, ys', xlabel="x", ylabel="t")
+
+sol_tsit5 = solve(prob, Tsit5(); abstol = 1e-12, reltol = 1e-12)
+mid_err = maximum(abs, sol(0.5) .- sol_tsit5(0.5))
+@assert mid_err < 1e-8 "heatmap midpoint disagrees with independent Tsit5 by $mid_err"
+
+cand_wp = solve(prob, ETDRK4(); dt = 0.0025, adaptive = false,
+                saveat = saveat_wp, save_everystep = false)
+l2_clean = appxtrue(cand_wp, test_sol).errors[:l2]
+cand_pert = deepcopy(cand_wp)
+mid_idx = findfirst(t -> t ≈ 0.5, cand_wp.t)
+cand_pert.u[mid_idx] .= cand_pert.u[mid_idx] .+ 0.1
+l2_pert = appxtrue(cand_pert, test_sol).errors[:l2]
+@assert l2_pert > 0 "interior-only perturbation produced zero :l2"
+@assert l2_pert > l2_clean "interior-only perturbation did not change :l2"
+heatmap(xs, tslices, ys', xlabel="x", ylabel="t")
 ```
 
 ```
-3.615708 seconds (16.75 M allocations: 843.684 MiB, 3.56% gc time, 99.97%
+2.554357 seconds (11.30 M allocations: 586.024 MiB, 4.07% gc time, 99.09%
  compilation time)
 ```
 
@@ -120,7 +147,7 @@ labels = hcat(
 )
 @time wp = WorkPrecisionSet(prob, abstols, reltols, setups;
     print_names=true, names=labels, numruns=5, error_estimate=:l2,
-    save_everystep=false, appxsol=test_sol, maxiters=Int(1e5));
+    save_everystep=false, saveat=saveat_wp, appxsol=test_sol, maxiters=Int(1e5));
 
 plot(wp, label=labels, markershape=:auto, title="Work-Precision Diagram, High Tolerance")
 ```
@@ -130,7 +157,7 @@ IMEXEuler
 CNAB2
 CNLF2
 SBDF2
- 48.091572 seconds (127.85 M allocations: 14.168 GiB, 3.49% gc time, 32.57%
+ 79.465135 seconds (134.39 M allocations: 21.950 GiB, 2.16% gc time, 18.86%
  compilation time: 3% of which was recompilation)
 ```
 
@@ -154,16 +181,16 @@ setups = [
     Dict(:alg => ETDRK2(krylov=true, m=20), :dts => 1e-3 * multipliers)
 ]
 labels = hcat(
-    "NorsettEuler (caching)", 
+    "NorsettEuler (caching)",
     "NorsettEuler (m=5)",
     "NorsettEuler (m=20)",
-    "ETDRK2 (caching)", 
-    "ETDRK2 (m=5)", 
+    "ETDRK2 (caching)",
+    "ETDRK2 (m=5)",
     "ETDRK2 (m=20)"
 )
 @time wp = WorkPrecisionSet(prob, abstols, reltols, setups;
     print_names=true, names=labels, numruns=5, error_estimate=:l2,
-    save_everystep=false, appxsol=test_sol, maxiters=Int(1e5));
+    save_everystep=false, saveat=saveat_wp, appxsol=test_sol, maxiters=Int(1e5));
 
 plot(wp, label=labels, markershape=:auto, title="ExpRK Methods, High Tolerance")
 ```
@@ -175,7 +202,7 @@ NorsettEuler (m=20)
 ETDRK2 (caching)
 ETDRK2 (m=5)
 ETDRK2 (m=20)
- 46.477730 seconds (51.82 M allocations: 19.012 GiB, 3.97% gc time, 14.32% 
+ 95.141645 seconds (49.67 M allocations: 87.019 GiB, 10.86% gc time, 6.65% 
 compilation time)
 ```
 
@@ -186,41 +213,15 @@ compilation time)
 
 #### Multirate Methods
 
-The methods from OrdinaryDiffEqMultirate.jl consume the same
-`SplitODEProblem`, advancing the first component (the diffusion term) with `m`
-explicit substeps per macro step while the reaction term is evaluated at the
-macro rate. They are built for a stiff fast first component and an expensive
-slow second component, and this problem has neither: with `eps = 1e-3` the
-diffusion operator has spectral radius about 4, the same order as the reaction
-Jacobian, and both terms cost `O(N)` per evaluation. There is no rate to
-separate, so this is a null case for the family, included to document that
-boundary. `m = 2` is the smallest useful setting and anything larger repeats
-work; the macro steps below go up to `1e-1`, far inside every stability bound
-at this spectral radius. Fixed macro steps are used as elsewhere in this file,
-with `CNAB2` and `ETDRK2` from the other sections as local references.
-
-For cross family context the same six reference methods appear in every
-multirate figure of this folder: adaptive `Tsit5`, `Rodas5P`, `FBDF`, and
-`NordsieckBDF` on the joined right hand side (`FBDF` cannot consume the split
-form), `KenCarp4`
-on the split problem, and fixed step `ETDRK4` at the step sizes this file uses
-for it elsewhere.
+The multirate methods advance diffusion twice per macro step and evaluate the reaction
+at the macro rate. Both terms cost `O(N)` per evaluation. We compare this split with
+single-rate methods on the same grid, using the combined right-hand side for the
+adaptive methods that require it.
 
 ```julia
 abstols = 0.1 .^ (5:8) # all fixed dt methods so these don't matter much
 reltols = 0.1 .^ (1:4)
 multipliers = 0.5 .^ (0:3)
-# The joined problem calls f1 and f2 through its own buffer: a direct call of the
-# SplitFunction uses an internal scratch cache that aliases prob.u0, so it would
-# silently overwrite the initial condition of every later solve in the sweep.
-joined_rhs! = let stiff_cache = zero(prob.u0)
-    (du, u, p, t) -> begin
-        prob.f.f1(stiff_cache, u, p, t)
-        prob.f.f2(du, u, p, t)
-        du .+= stiff_cache
-    end
-end
-prob_joined = ODEProblem(joined_rhs!, copy(prob.u0), prob.tspan, prob.p)
 setups = [
     Dict(:alg => MREEF(m = 2, order = 4), :adaptive => false, :dts => 1e-1 * multipliers),
     Dict(:alg => MRAB(k = 2, m = 2), :adaptive => false, :dts => 1e-1 * multipliers),
@@ -254,7 +255,7 @@ labels = hcat(
 )
 @time wp = WorkPrecisionSet([prob, prob_joined], abstols, reltols, setups;
     print_names=true, names=labels, numruns=5, error_estimate=:l2,
-    save_everystep=false, appxsol=[test_sol, test_sol], maxiters=Int(1e5));
+    save_everystep=false, saveat=saveat_wp, appxsol=[test_sol, test_sol], maxiters=Int(1e5));
 
 plot(wp, label=labels, markershape=:auto, title="Multirate Methods, High Tolerance")
 ```
@@ -274,30 +275,14 @@ Tsit5
 Rodas5P
 FBDF
 NordsieckBDF
- 47.086210 seconds (120.15 M allocations: 22.853 GiB, 4.37% gc time, 62.47%
- compilation time)
+102.645188 seconds (116.51 M allocations: 119.635 GiB, 12.63% gc time, 27.1
+8% compilation time)
 ```
 
 
 ![](figures/allen_cahn_fdm_wpd_6_1.png)
 
 
-
-The measured curves confirm the null case cleanly. In the latest run `Tsit5`
-is the fastest method at every error it reaches, from about `1e-4` in roughly
-50 microseconds down to about `5e-7` in roughly 0.1 milliseconds, two to three
-times cheaper than the
-best multirate member at overlapping errors, and within this sweep its
-stability limit never bites because the reaction stiffness is of the same
-mild order as everything else. `FBDF` and `Rodas5P` run clean curves in the
-low millisecond range and `KenCarp4` tracks the trajectory at all four pairs
-(from about `6e-4` down to `2e-5`). `MREEF` reaches about `1e-9` in about a
-millisecond, below the floor of the adaptive references' sweeps, with fixed
-step `ETDRK4` owning the accuracy end at about `2e-13`, though at over a second
-per solve. `MRAB` remains the weak member at first
-order. With no scale separation to exploit the micro substepping is overhead;
-on this problem the family is neither the fastest loose answer, which is
-`Tsit5`, nor the most accurate one, which is `ETDRK4`.
 
 #### Comparisons Between Families
 
@@ -313,13 +298,13 @@ setups = [
 ]
 labels = hcat(
     "CNAB2 (dense linsolve)",
-    "CNAB2 (Krylov linsolve)", 
+    "CNAB2 (Krylov linsolve)",
     "ETDRK2 (caching)",
     "Tsit5",
 )
 @time wp = WorkPrecisionSet(prob, abstols, reltols, setups;
     print_names=true, names=labels, numruns=5, error_estimate=:l2,
-    save_everystep=false, appxsol=test_sol, maxiters=Int(1e5));
+    save_everystep=false, saveat=saveat_wp, appxsol=test_sol, maxiters=Int(1e5));
 
 plot(wp, label=labels, markershape=:auto, title="Between Families, High Tolerances")
 ```
@@ -329,7 +314,7 @@ CNAB2 (dense linsolve)
 CNAB2 (Krylov linsolve)
 ETDRK2 (caching)
 Tsit5
- 21.834708 seconds (43.34 M allocations: 19.640 GiB, 7.79% gc time, 14.81% 
+ 56.039352 seconds (56.63 M allocations: 63.658 GiB, 11.23% gc time, 5.58% 
 compilation time)
 ```
 
@@ -366,7 +351,7 @@ labels = hcat(
 )
 @time wp = WorkPrecisionSet(prob, abstols, reltols, setups;
     print_names=true, names=labels, numruns=5, error_estimate=:l2,
-    save_everystep=false, appxsol=test_sol, maxiters=Int(1e5));
+    save_everystep=false, saveat=saveat_wp, appxsol=test_sol, maxiters=Int(1e5));
 
 plot(wp, label=labels, markershape=:auto, title="IMEX Methods, Band Linsolve, Low Tolerances")
 ```
@@ -378,7 +363,7 @@ KenCarp5
 ARKODE3
 ARKODE4
 ARKODE5
- 22.668139 seconds (145.57 M allocations: 7.554 GiB, 6.12% gc time, 96.51% 
+ 22.988721 seconds (146.89 M allocations: 7.945 GiB, 5.66% gc time, 94.19% 
 compilation time: <1% of which was recompilation)
 ```
 
@@ -409,7 +394,7 @@ labels = hcat(
 )
 @time wp = WorkPrecisionSet(prob, abstols, reltols, setups;
     print_names=true, names=labels, numruns=5, error_estimate=:l2,
-    save_everystep=false, appxsol=test_sol, maxiters=Int(1e5));
+    save_everystep=false, saveat=saveat_wp, appxsol=test_sol, maxiters=Int(1e5));
 
 plot(wp, label=labels, markershape=:auto, title="IMEX Methods, Krylov Linsolve, Low Tolerances")
 ```
@@ -421,7 +406,7 @@ KenCarp5
 ARKODE3
 ARKODE4
 ARKODE5
- 22.558331 seconds (68.84 M allocations: 3.736 GiB, 3.24% gc time, 96.97% c
+ 22.745460 seconds (69.80 M allocations: 4.124 GiB, 3.31% gc time, 94.98% c
 ompilation time: <1% of which was recompilation)
 ```
 
@@ -477,9 +462,6 @@ abstols = 0.1 .^ (8:13)
 reltols = 0.1 .^ (5:10)
 N = length(abstols)
 setups = [
-    # Dict(:alg => KenCarp3(linsolve=KrylovJL_GMRES(), :dts => 1e-2 * ones(N), :adaptive => true),
-    # Dict(:alg => KenCarp4(linsolve=KrylovJL_GMRES(), :dts => 1e-2 * ones(N), :adaptive => true),
-    # Dict(:alg => KenCarp5(linsolve=KrylovJL_GMRES(), :dts => 1e-2 * ones(N), :adaptive => true),
     Dict(:alg => KenCarp3(linsolve=KrylovJL_GMRES(; precs = inc_lu), concrete_jac = true), :dts => 1e-2 * ones(N), :adaptive => true),
     Dict(:alg => KenCarp4(linsolve=KrylovJL_GMRES(; precs = inc_lu), concrete_jac = true), :dts => 1e-2 * ones(N), :adaptive => true),
     Dict(:alg => KenCarp5(linsolve=KrylovJL_GMRES(; precs = inc_lu), concrete_jac = true), :dts => 1e-2 * ones(N), :adaptive => true),
@@ -488,7 +470,7 @@ setups = [
     Dict(:alg => KenCarp5(linsolve=KrylovJL_GMRES(; precs = w_diag), concrete_jac = true), :dts => 1e-2 * ones(N), :adaptive => true),
     Dict(:alg => KenCarp3(linsolve=KrylovJL_GMRES(; precs = amg), concrete_jac = true), :dts => 1e-2 * ones(N), :adaptive => true),
     Dict(:alg => KenCarp4(linsolve=KrylovJL_GMRES(; precs = amg), concrete_jac = true), :dts => 1e-2 * ones(N), :adaptive => true),
-    Dict(:alg => KenCarp5(linsolve=KrylovJL_GMRES(; precs = amg), concrete_jac = true), :dts => 1e-2 * ones(N), :adaptive => true),    
+    Dict(:alg => KenCarp5(linsolve=KrylovJL_GMRES(; precs = amg), concrete_jac = true), :dts => 1e-2 * ones(N), :adaptive => true),
     Dict(:alg => KenCarp3(linsolve=KrylovJL_GMRES(; precs = amg2), concrete_jac = true), :dts => 1e-2 * ones(N), :adaptive => true),
     Dict(:alg => KenCarp4(linsolve=KrylovJL_GMRES(; precs = amg2), concrete_jac = true), :dts => 1e-2 * ones(N), :adaptive => true),
     Dict(:alg => KenCarp5(linsolve=KrylovJL_GMRES(; precs = amg2), concrete_jac = true), :dts => 1e-2 * ones(N), :adaptive => true),
@@ -497,9 +479,6 @@ setups = [
     Dict(:alg => KenCarp5(linsolve=KrylovJL_GMRES()), :dts => 1e-2 * ones(N), :adaptive => true),
 ]
 labels = hcat(
-    # "KenCarp3 (Cholesky)",
-    # "KenCarp4 (Cholesky)",
-    # "KenCarp5 (Cholesky)",
     "KenCarp3 (ILU)",
     "KenCarp4 (ILU)",
     "KenCarp5 (ILU)",
@@ -518,7 +497,7 @@ labels = hcat(
 )
 @time wp = WorkPrecisionSet(prob, abstols, reltols, setups;
     print_names=true, names=labels, numruns=5, error_estimate=:l2,
-    save_everystep=false, appxsol=test_sol, maxiters=Int(1e5));
+    save_everystep=false, saveat=saveat_wp, appxsol=test_sol, maxiters=Int(1e5));
 
 plot(wp, label=labels, markershape=:auto, title="IMEX Methods, Krylov Linsolve, Low Tolerances")
 ```
@@ -539,7 +518,7 @@ KenCarp5 (AMG-Jacobi)
 KenCarp3 (Identity)
 KenCarp4 (Identity)
 KenCarp5 (Identity)
- 92.221035 seconds (285.66 M allocations: 18.760 GiB, 3.80% gc time, 94.08%
+ 96.998785 seconds (298.08 M allocations: 25.340 GiB, 4.31% gc time, 86.79%
  compilation time)
 ```
 
@@ -548,70 +527,60 @@ KenCarp5 (Identity)
 
 
 
-#### Exponential Integrators
+#### Exponential Integrators and Implicit Solvers
+
+The second-derivative matrix is nonsymmetric, so the Krylov variants of ETDRK4
+can use incomplete orthogonalization. Compare the subspace dimension `m` and
+the number of previous vectors `iop` with cached exponential operators, ARKODE
+and FBDF. The exponential methods halve the time step at each point. The implicit
+methods vary their tolerances.
 
 ```julia
-abstols = 0.1 .^ (7:11) # all fixed dt methods so these don't matter much
+abstols = 0.1 .^ (7:11)
 reltols = 0.1 .^ (4:8)
-multipliers = 0.5 .^ (0:4)
+dts = 1e-2 .* 0.5 .^ (0:4)
+fbdf_tols = 0.1 .^ (6:12)
 setups = [
-    Dict(:alg => ETDRK3(), :dts => 1e-2 * multipliers),
-    Dict(:alg => ETDRK4(), :dts => 1e-2 * multipliers),
-    Dict(:alg => HochOst4(), :dts => 1e-2 * multipliers),
+    Dict(:alg => ETDRK3(), :dts => dts, :adaptive => false),
+    Dict(:alg => ETDRK4(), :dts => dts, :adaptive => false),
+    Dict(:alg => HochOst4(), :dts => dts, :adaptive => false),
+    Dict(:alg => ETDRK4(krylov = true, m = 15, iop = 2), :dts => dts, :adaptive => false),
+    Dict(:alg => ETDRK4(krylov = true, m = 30, iop = 0), :dts => dts, :adaptive => false),
+    Dict(:alg => ETDRK4(krylov = true, m = 30, iop = 2), :dts => dts, :adaptive => false),
+    Dict(:alg => ETDRK4(krylov = true, m = 30, iop = 10), :dts => dts, :adaptive => false),
+    Dict(:alg => ARKODE(Sundials.Implicit(), order = 5, linear_solver = :GMRES)),
+    Dict(:alg => FBDF(), :prob_choice => 2, :abstols => fbdf_tols, :reltols => fbdf_tols),
 ]
-labels = hcat(
-    "ETDRK3 (caching)",
-    "ETDRK4 (caching)",
-    "HochOst4 (caching)",
-)
-@time wp = WorkPrecisionSet(prob, abstols, reltols, setups;
-    print_names=true, names=labels, numruns=5, error_estimate=:l2,
-    save_everystep=false, appxsol=test_sol, maxiters=Int(1e5));
+labels = [
+    "ETDRK3 (caching)", "ETDRK4 (caching)", "HochOst4 (caching)",
+    "ETDRK4 (m=15, iop=2)", "ETDRK4 (m=30, iop=0)",
+    "ETDRK4 (m=30, iop=2)", "ETDRK4 (m=30, iop=10)",
+    "ARKODE (GMRES)", "FBDF",
+]
+@time wp = WorkPrecisionSet([prob, prob_joined], abstols, reltols, setups;
+    print_names = true, names = labels, numruns = 5, error_estimate = :l2,
+    save_everystep = false, saveat = saveat_wp, appxsol = [test_sol, test_sol],
+    maxiters = Int(1e6));
 
-plot(wp, label=labels, markershape=:auto, title="ExpRK Methods, Low Tolerances")
+plot(wp, markershape = :auto, title = "Exponential and Implicit Methods, Low Tolerances")
 ```
 
 ```
 ETDRK3 (caching)
 ETDRK4 (caching)
 HochOst4 (caching)
- 25.643634 seconds (21.37 M allocations: 36.205 GiB, 12.40% gc time, 14.70%
- compilation time)
+ETDRK4 (m=15, iop=2)
+ETDRK4 (m=30, iop=0)
+ETDRK4 (m=30, iop=2)
+ETDRK4 (m=30, iop=10)
+ARKODE (GMRES)
+FBDF
+173.231039 seconds (43.55 M allocations: 275.354 GiB, 17.70% gc time, 4.69%
+ compilation time: <1% of which was recompilation)
 ```
 
 
 ![](figures/allen_cahn_fdm_wpd_11_1.png)
-
-
-
-#### Comparisons Between Families
-
-```julia
-abstols = 0.1 .^ (7:11)
-reltols = 0.1 .^ (4:8)
-multipliers = 0.5 .^ (0:4)
-setups = [
-    Dict(:alg => ARKODE(Sundials.Implicit(), order=5, linear_solver=:GMRES)),
-    Dict(:alg => ETDRK3(), :dts => 1e-2 * multipliers),
-    Dict(:alg => ETDRK4(), :dts => 1e-2 * multipliers),
-]
-labels = hcat("ARKODE (nondiagonal linsolve)", "ETDRK3 ()", "ETDRK4 ()")
-@time wp = WorkPrecisionSet(prob, abstols, reltols, setups;
-    print_names=true, names=labels, numruns=5, error_estimate=:l2,
-    save_everystep=false, appxsol=test_sol, maxiters=Int(1e5));
-
-plot(wp, label=labels, markershape=:auto, title="Between Families, Low Tolerances")
-```
-
-```
-ARKODE (nondiagonal linsolve)
-ETDRK3 ()
-ETDRK4 ()
- 15.232171 seconds (1.73 M allocations: 23.300 GiB, 12.76% gc time)
-```
-
-
-![](figures/allen_cahn_fdm_wpd_12_1.png)
 
 
 ## Appendix
@@ -830,7 +799,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌅ [d96e819e] Parameters v0.12.3
 ⌅ [69de0a69] Parsers v2.8.11
   [ccf2f8ad] PlotThemes v3.3.0
-⌃ [995b91a9] PlotUtils v1.5.1
+⌅ [995b91a9] PlotUtils v1.5.1
   [91a5bcdd] Plots v1.41.11
 ⌃ [e409e4f3] PoissonRandom v0.4.15
   [f517fe37] Polyester v0.7.19
@@ -847,7 +816,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [0c0d3e7f] PureKLU v1.7.0
   [1fd47b50] QuadGK v2.11.3
   [c4ea9172] QuasiArrays v0.13.18
-  [a3311ec8] ReactantCore v0.1.28
+⌃ [a3311ec8] ReactantCore v0.1.28
   [3cdcf5f2] RecipesBase v1.4.0
   [01d81517] RecipesPipeline v0.6.12
   [b889d2dc] RecurrenceRelationshipArrays v0.1.6
@@ -923,7 +892,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [b22a6f82] FFMPEG_jll v9.1.0+0
   [f5851436] FFTW_jll v3.3.12+0
   [34b6f7d7] FastTransforms_jll v0.6.4+0
-  [a3f928ae] Fontconfig_jll v2.18.4+0
+⌃ [a3f928ae] Fontconfig_jll v2.18.4+0
   [d7e528f0] FreeType2_jll v2.15.0+0
   [559328eb] FriBidi_jll v1.0.19+0
   [0656b61e] GLFW_jll v3.5.1+0

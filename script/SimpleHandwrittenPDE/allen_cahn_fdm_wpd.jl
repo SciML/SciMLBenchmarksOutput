@@ -9,6 +9,7 @@ using SparseArrays
 using Sundials
 using SummationByPartsOperators
 const SBP = SummationByPartsOperators
+using ADTypes: AutoFiniteDiff
 using Plots
 gr();
 
@@ -25,30 +26,53 @@ end
 function allen_cahn(N, L)
     # Linear and nonlinear terms
     eps = 1e-3 # Diffusion coefficient
-    D2 = derivative_operator(MattssonSvärdNordström2004(); 
-                             derivative_order = 2, accuracy_order = 2, 
+    D2 = derivative_operator(MattssonSvärdNordström2004();
+                             derivative_order = 2, accuracy_order = 2,
                              xmin = -L, xmax = L, N = N)
 
     x = LinRange(-L, L, N) # Domain discretization
     u0 = @. cos(2π * x) # Initial condition
     p = 3.0 # Nonlinear coefficient
 
-    prob = SplitODEProblem(MatrixOperator(eps * sparse(D2)), forcing_term, u0, (0.0, 1.0), p)
-
-    x, prob
+    diffusion = eps * sparse(D2)
+    tspan = (0.0, 1.0)
+    prob = SplitODEProblem(MatrixOperator(diffusion), forcing_term, u0, tspan, p)
+    function joined_rhs!(du, u, p, t)
+        forcing_term(du, u, p, t)
+        mul!(du, diffusion, u, 1, 1)
+        return nothing
+    end
+    return x, prob, ODEProblem(joined_rhs!, copy(u0), tspan, p)
 end;
 
 
-N = 128 # Number of grid points
+N = 256 # Number of grid points
 L = 2.0  # Domain length
-xs, prob = allen_cahn(N, L)
-@time sol = solve(prob, AutoVern7(RadauIIA5(autodiff=AutoFiniteDiff())); dt=1e-2, abstol=1e-14, reltol=1e-14, adaptive=true)
+xs, prob, prob_joined = allen_cahn(N, L)
+@time sol = solve(prob_joined, FBDF(autodiff = AutoFiniteDiff());
+    abstol = 1e-12, reltol = 1e-12, maxiters = Int(1e6))
+@assert SciMLBase.successful_retcode(sol) "FBDF reference failed: $(sol.retcode)"
 
 test_sol = TestSolution(sol) # Reference solution for error estimation
+saveat_wp = collect(range(prob.tspan[1], prob.tspan[2]; length = 21))
 
 tslices = LinRange(prob.tspan..., 50)
 ys = mapreduce(sol, hcat, tslices)
-plt = heatmap(xs, tslices, ys', xlabel="x", ylabel="t")
+
+sol_tsit5 = solve(prob, Tsit5(); abstol = 1e-12, reltol = 1e-12)
+mid_err = maximum(abs, sol(0.5) .- sol_tsit5(0.5))
+@assert mid_err < 1e-8 "heatmap midpoint disagrees with independent Tsit5 by $mid_err"
+
+cand_wp = solve(prob, ETDRK4(); dt = 0.0025, adaptive = false,
+                saveat = saveat_wp, save_everystep = false)
+l2_clean = appxtrue(cand_wp, test_sol).errors[:l2]
+cand_pert = deepcopy(cand_wp)
+mid_idx = findfirst(t -> t ≈ 0.5, cand_wp.t)
+cand_pert.u[mid_idx] .= cand_pert.u[mid_idx] .+ 0.1
+l2_pert = appxtrue(cand_pert, test_sol).errors[:l2]
+@assert l2_pert > 0 "interior-only perturbation produced zero :l2"
+@assert l2_pert > l2_clean "interior-only perturbation did not change :l2"
+heatmap(xs, tslices, ys', xlabel="x", ylabel="t")
 
 
 abstols = 0.1 .^ (5:8) # all fixed dt methods so these don't matter much
@@ -68,7 +92,7 @@ labels = hcat(
 )
 @time wp = WorkPrecisionSet(prob, abstols, reltols, setups;
     print_names=true, names=labels, numruns=5, error_estimate=:l2,
-    save_everystep=false, appxsol=test_sol, maxiters=Int(1e5));
+    save_everystep=false, saveat=saveat_wp, appxsol=test_sol, maxiters=Int(1e5));
 
 plot(wp, label=labels, markershape=:auto, title="Work-Precision Diagram, High Tolerance")
 
@@ -85,16 +109,16 @@ setups = [
     Dict(:alg => ETDRK2(krylov=true, m=20), :dts => 1e-3 * multipliers)
 ]
 labels = hcat(
-    "NorsettEuler (caching)", 
+    "NorsettEuler (caching)",
     "NorsettEuler (m=5)",
     "NorsettEuler (m=20)",
-    "ETDRK2 (caching)", 
-    "ETDRK2 (m=5)", 
+    "ETDRK2 (caching)",
+    "ETDRK2 (m=5)",
     "ETDRK2 (m=20)"
 )
 @time wp = WorkPrecisionSet(prob, abstols, reltols, setups;
     print_names=true, names=labels, numruns=5, error_estimate=:l2,
-    save_everystep=false, appxsol=test_sol, maxiters=Int(1e5));
+    save_everystep=false, saveat=saveat_wp, appxsol=test_sol, maxiters=Int(1e5));
 
 plot(wp, label=labels, markershape=:auto, title="ExpRK Methods, High Tolerance")
 
@@ -102,17 +126,6 @@ plot(wp, label=labels, markershape=:auto, title="ExpRK Methods, High Tolerance")
 abstols = 0.1 .^ (5:8) # all fixed dt methods so these don't matter much
 reltols = 0.1 .^ (1:4)
 multipliers = 0.5 .^ (0:3)
-# The joined problem calls f1 and f2 through its own buffer: a direct call of the
-# SplitFunction uses an internal scratch cache that aliases prob.u0, so it would
-# silently overwrite the initial condition of every later solve in the sweep.
-joined_rhs! = let stiff_cache = zero(prob.u0)
-    (du, u, p, t) -> begin
-        prob.f.f1(stiff_cache, u, p, t)
-        prob.f.f2(du, u, p, t)
-        du .+= stiff_cache
-    end
-end
-prob_joined = ODEProblem(joined_rhs!, copy(prob.u0), prob.tspan, prob.p)
 setups = [
     Dict(:alg => MREEF(m = 2, order = 4), :adaptive => false, :dts => 1e-1 * multipliers),
     Dict(:alg => MRAB(k = 2, m = 2), :adaptive => false, :dts => 1e-1 * multipliers),
@@ -146,7 +159,7 @@ labels = hcat(
 )
 @time wp = WorkPrecisionSet([prob, prob_joined], abstols, reltols, setups;
     print_names=true, names=labels, numruns=5, error_estimate=:l2,
-    save_everystep=false, appxsol=[test_sol, test_sol], maxiters=Int(1e5));
+    save_everystep=false, saveat=saveat_wp, appxsol=[test_sol, test_sol], maxiters=Int(1e5));
 
 plot(wp, label=labels, markershape=:auto, title="Multirate Methods, High Tolerance")
 
@@ -162,13 +175,13 @@ setups = [
 ]
 labels = hcat(
     "CNAB2 (dense linsolve)",
-    "CNAB2 (Krylov linsolve)", 
+    "CNAB2 (Krylov linsolve)",
     "ETDRK2 (caching)",
     "Tsit5",
 )
 @time wp = WorkPrecisionSet(prob, abstols, reltols, setups;
     print_names=true, names=labels, numruns=5, error_estimate=:l2,
-    save_everystep=false, appxsol=test_sol, maxiters=Int(1e5));
+    save_everystep=false, saveat=saveat_wp, appxsol=test_sol, maxiters=Int(1e5));
 
 plot(wp, label=labels, markershape=:auto, title="Between Families, High Tolerances")
 
@@ -193,7 +206,7 @@ labels = hcat(
 )
 @time wp = WorkPrecisionSet(prob, abstols, reltols, setups;
     print_names=true, names=labels, numruns=5, error_estimate=:l2,
-    save_everystep=false, appxsol=test_sol, maxiters=Int(1e5));
+    save_everystep=false, saveat=saveat_wp, appxsol=test_sol, maxiters=Int(1e5));
 
 plot(wp, label=labels, markershape=:auto, title="IMEX Methods, Band Linsolve, Low Tolerances")
 
@@ -218,7 +231,7 @@ labels = hcat(
 )
 @time wp = WorkPrecisionSet(prob, abstols, reltols, setups;
     print_names=true, names=labels, numruns=5, error_estimate=:l2,
-    save_everystep=false, appxsol=test_sol, maxiters=Int(1e5));
+    save_everystep=false, saveat=saveat_wp, appxsol=test_sol, maxiters=Int(1e5));
 
 plot(wp, label=labels, markershape=:auto, title="IMEX Methods, Krylov Linsolve, Low Tolerances")
 
@@ -268,9 +281,6 @@ abstols = 0.1 .^ (8:13)
 reltols = 0.1 .^ (5:10)
 N = length(abstols)
 setups = [
-    # Dict(:alg => KenCarp3(linsolve=KrylovJL_GMRES(), :dts => 1e-2 * ones(N), :adaptive => true),
-    # Dict(:alg => KenCarp4(linsolve=KrylovJL_GMRES(), :dts => 1e-2 * ones(N), :adaptive => true),
-    # Dict(:alg => KenCarp5(linsolve=KrylovJL_GMRES(), :dts => 1e-2 * ones(N), :adaptive => true),
     Dict(:alg => KenCarp3(linsolve=KrylovJL_GMRES(; precs = inc_lu), concrete_jac = true), :dts => 1e-2 * ones(N), :adaptive => true),
     Dict(:alg => KenCarp4(linsolve=KrylovJL_GMRES(; precs = inc_lu), concrete_jac = true), :dts => 1e-2 * ones(N), :adaptive => true),
     Dict(:alg => KenCarp5(linsolve=KrylovJL_GMRES(; precs = inc_lu), concrete_jac = true), :dts => 1e-2 * ones(N), :adaptive => true),
@@ -279,7 +289,7 @@ setups = [
     Dict(:alg => KenCarp5(linsolve=KrylovJL_GMRES(; precs = w_diag), concrete_jac = true), :dts => 1e-2 * ones(N), :adaptive => true),
     Dict(:alg => KenCarp3(linsolve=KrylovJL_GMRES(; precs = amg), concrete_jac = true), :dts => 1e-2 * ones(N), :adaptive => true),
     Dict(:alg => KenCarp4(linsolve=KrylovJL_GMRES(; precs = amg), concrete_jac = true), :dts => 1e-2 * ones(N), :adaptive => true),
-    Dict(:alg => KenCarp5(linsolve=KrylovJL_GMRES(; precs = amg), concrete_jac = true), :dts => 1e-2 * ones(N), :adaptive => true),    
+    Dict(:alg => KenCarp5(linsolve=KrylovJL_GMRES(; precs = amg), concrete_jac = true), :dts => 1e-2 * ones(N), :adaptive => true),
     Dict(:alg => KenCarp3(linsolve=KrylovJL_GMRES(; precs = amg2), concrete_jac = true), :dts => 1e-2 * ones(N), :adaptive => true),
     Dict(:alg => KenCarp4(linsolve=KrylovJL_GMRES(; precs = amg2), concrete_jac = true), :dts => 1e-2 * ones(N), :adaptive => true),
     Dict(:alg => KenCarp5(linsolve=KrylovJL_GMRES(; precs = amg2), concrete_jac = true), :dts => 1e-2 * ones(N), :adaptive => true),
@@ -288,9 +298,6 @@ setups = [
     Dict(:alg => KenCarp5(linsolve=KrylovJL_GMRES()), :dts => 1e-2 * ones(N), :adaptive => true),
 ]
 labels = hcat(
-    # "KenCarp3 (Cholesky)",
-    # "KenCarp4 (Cholesky)",
-    # "KenCarp5 (Cholesky)",
     "KenCarp3 (ILU)",
     "KenCarp4 (ILU)",
     "KenCarp5 (ILU)",
@@ -309,45 +316,38 @@ labels = hcat(
 )
 @time wp = WorkPrecisionSet(prob, abstols, reltols, setups;
     print_names=true, names=labels, numruns=5, error_estimate=:l2,
-    save_everystep=false, appxsol=test_sol, maxiters=Int(1e5));
+    save_everystep=false, saveat=saveat_wp, appxsol=test_sol, maxiters=Int(1e5));
 
 plot(wp, label=labels, markershape=:auto, title="IMEX Methods, Krylov Linsolve, Low Tolerances")
 
 
-abstols = 0.1 .^ (7:11) # all fixed dt methods so these don't matter much
-reltols = 0.1 .^ (4:8)
-multipliers = 0.5 .^ (0:4)
-setups = [
-    Dict(:alg => ETDRK3(), :dts => 1e-2 * multipliers),
-    Dict(:alg => ETDRK4(), :dts => 1e-2 * multipliers),
-    Dict(:alg => HochOst4(), :dts => 1e-2 * multipliers),
-]
-labels = hcat(
-    "ETDRK3 (caching)",
-    "ETDRK4 (caching)",
-    "HochOst4 (caching)",
-)
-@time wp = WorkPrecisionSet(prob, abstols, reltols, setups;
-    print_names=true, names=labels, numruns=5, error_estimate=:l2,
-    save_everystep=false, appxsol=test_sol, maxiters=Int(1e5));
-
-plot(wp, label=labels, markershape=:auto, title="ExpRK Methods, Low Tolerances")
-
-
 abstols = 0.1 .^ (7:11)
 reltols = 0.1 .^ (4:8)
-multipliers = 0.5 .^ (0:4)
+dts = 1e-2 .* 0.5 .^ (0:4)
+fbdf_tols = 0.1 .^ (6:12)
 setups = [
-    Dict(:alg => ARKODE(Sundials.Implicit(), order=5, linear_solver=:GMRES)),
-    Dict(:alg => ETDRK3(), :dts => 1e-2 * multipliers),
-    Dict(:alg => ETDRK4(), :dts => 1e-2 * multipliers),
+    Dict(:alg => ETDRK3(), :dts => dts, :adaptive => false),
+    Dict(:alg => ETDRK4(), :dts => dts, :adaptive => false),
+    Dict(:alg => HochOst4(), :dts => dts, :adaptive => false),
+    Dict(:alg => ETDRK4(krylov = true, m = 15, iop = 2), :dts => dts, :adaptive => false),
+    Dict(:alg => ETDRK4(krylov = true, m = 30, iop = 0), :dts => dts, :adaptive => false),
+    Dict(:alg => ETDRK4(krylov = true, m = 30, iop = 2), :dts => dts, :adaptive => false),
+    Dict(:alg => ETDRK4(krylov = true, m = 30, iop = 10), :dts => dts, :adaptive => false),
+    Dict(:alg => ARKODE(Sundials.Implicit(), order = 5, linear_solver = :GMRES)),
+    Dict(:alg => FBDF(), :prob_choice => 2, :abstols => fbdf_tols, :reltols => fbdf_tols),
 ]
-labels = hcat("ARKODE (nondiagonal linsolve)", "ETDRK3 ()", "ETDRK4 ()")
-@time wp = WorkPrecisionSet(prob, abstols, reltols, setups;
-    print_names=true, names=labels, numruns=5, error_estimate=:l2,
-    save_everystep=false, appxsol=test_sol, maxiters=Int(1e5));
+labels = [
+    "ETDRK3 (caching)", "ETDRK4 (caching)", "HochOst4 (caching)",
+    "ETDRK4 (m=15, iop=2)", "ETDRK4 (m=30, iop=0)",
+    "ETDRK4 (m=30, iop=2)", "ETDRK4 (m=30, iop=10)",
+    "ARKODE (GMRES)", "FBDF",
+]
+@time wp = WorkPrecisionSet([prob, prob_joined], abstols, reltols, setups;
+    print_names = true, names = labels, numruns = 5, error_estimate = :l2,
+    save_everystep = false, saveat = saveat_wp, appxsol = [test_sol, test_sol],
+    maxiters = Int(1e6));
 
-plot(wp, label=labels, markershape=:auto, title="Between Families, Low Tolerances")
+plot(wp, markershape = :auto, title = "Exponential and Implicit Methods, Low Tolerances")
 
 
 using SciMLBenchmarks
