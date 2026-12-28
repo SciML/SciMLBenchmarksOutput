@@ -31,14 +31,14 @@ import Test
 ## Optimization.jl
 
 ```julia
-function run_optimization(N::Int, automatic_differentiation)
+function beam_optimization_problem(N::Int, automatic_differentiation)
     h = 1 / N
     alpha = 350
     x_offset = N + 1
     u_offset = 2(N + 1)
     function objective_fn(x, p)
         return sum(
-            0.5 * h * (x[x_offset + i + 1]^2 + x[x_offset + i]^2) +
+            0.5 * h * (x[u_offset + i + 1]^2 + x[u_offset + i]^2) +
             0.5 * alpha * h * (cos(x[i + 1]) + cos(x[i])) for i in 1:N
         )
     end
@@ -53,7 +53,7 @@ function run_optimization(N::Int, automatic_differentiation)
         end
         return
     end
-    prob = Optimization.OptimizationProblem(
+    return Optimization.OptimizationProblem(
         Optimization.OptimizationFunction(
             objective_fn,
             automatic_differentiation;
@@ -66,6 +66,16 @@ function run_optimization(N::Int, automatic_differentiation)
         lcons = zeros(2 * N),
         ucons = zeros(2 * N)
     )
+end
+
+let prob = beam_optimization_problem(2, Optimization.AutoForwardDiff())
+    # Zero angles contribute 350. The two control intervals add 1.25 and 3.25.
+    x = vcat(zeros(6), [1.0, 2.0, 3.0])
+    Test.@test prob.f(x, prob.p) == 354.5
+end
+
+function run_optimization(N::Int, automatic_differentiation)
+    prob = beam_optimization_problem(N, automatic_differentiation)
     sol = Optimization.solve(prob, Ipopt.Optimizer(); print_level = 0)
     Test.@test ≈(sol.objective, 350.0; atol = 1e-6)
     Test.@test ≈(sol.u, zeros(3 * (N + 1)); atol = 1e-6)
@@ -293,9 +303,9 @@ Build Info:
   Official https://julialang.org release
 Platform Info:
   OS: Linux (x86_64-linux-gnu)
-  CPU: 10 × 12th Gen Intel(R) Core(TM) i5-12600
+  CPU: 10 × AMD Ryzen 5 9600X 6-Core Processor
   WORD_SIZE: 64
-  LLVM: libLLVM-18.1.7 (ORCJIT, alderlake)
+  LLVM: libLLVM-18.1.7 (ORCJIT, znver5)
   GC: Built with stock GC
 Threads: 10 default, 1 interactive, 10 GC (on 10 virtual cores)
 Environment:
@@ -364,7 +374,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [8e7c35d0] BlockArrays v1.11.0
 ⌃ [70df07ce] BracketingNonlinearSolve v1.14.1
   [fa961155] CEnum v1.0.0
-  [082447d4] ChainRules v1.74.15
+⌃ [082447d4] ChainRules v1.74.15
 ⌃ [d360d2e6] ChainRulesCore v1.27.0
   [523fee87] CodecBzip2 v0.8.5
   [944b1d66] CodecZlib v0.7.9
@@ -373,7 +383,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [c3611d14] ColorVectorSpace v0.11.3
   [5ae59095] Colors v0.13.4
 ⌅ [861a8166] Combinatorics v1.0.2
-  [38540f10] CommonSolve v0.2.14
+⌃ [38540f10] CommonSolve v0.2.14
   [bbf7d656] CommonSubexpressions v0.3.1
 ⌃ [f70d9fcc] CommonWorldInvalidations v1.2.2
   [34da2185] Compat v4.18.1
@@ -494,7 +504,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [d96e819e] Parameters v0.13.1
   [69de0a69] Parsers v3.0.6
   [ccf2f8ad] PlotThemes v3.3.0
-  [995b91a9] PlotUtils v1.5.1
+⌅ [995b91a9] PlotUtils v1.5.1
   [91a5bcdd] Plots v1.41.11
 ⌃ [e409e4f3] PoissonRandom v0.4.15
   [2dfb63ee] PooledArrays v1.4.3
@@ -510,7 +520,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [43287f4e] PtrArrays v1.4.0
 ⌃ [0c0d3e7f] PureKLU v1.7.0
 ⌃ [6099a3de] PythonCall v0.9.37
-  [a3311ec8] ReactantCore v0.1.28
+⌃ [a3311ec8] ReactantCore v0.1.28
   [988b38a3] ReadOnlyArrays v0.2.0
   [795d4caa] ReadOnlyDicts v1.0.1
   [c1ae055f] RealDot v0.1.0
@@ -550,7 +560,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [860ef19b] StableRNGs v1.1.0
 ⌅ [0c0c59c1] StarAlgebras v0.3.1
   [64909d44] StateSelection v1.11.1
-  [90137ffa] StaticArrays v1.9.26
+⌃ [90137ffa] StaticArrays v1.9.26
   [1e83bf80] StaticArraysCore v1.4.5
   [10745b16] Statistics v1.11.5
   [82ae8749] StatsAPI v1.8.0
@@ -559,7 +569,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [892a3eda] StringManipulation v0.6.1
   [09ab397b] StructArrays v0.7.5
   [53d494c1] StructIO v0.3.1
-  [ec057cc2] StructUtils v2.12.1
+⌃ [ec057cc2] StructUtils v2.12.1
 ⌃ [2efcf032] SymbolicIndexingInterface v0.3.57
 ⌃ [19f23fe9] SymbolicLimits v1.2.3
 ⌃ [d1185830] SymbolicUtils v4.57.0
@@ -592,7 +602,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [2702e6a9] EpollShim_jll v0.0.20230411+1
   [2e619515] Expat_jll v2.11.0+0
   [b22a6f82] FFMPEG_jll v9.1.0+0
-  [a3f928ae] Fontconfig_jll v2.18.4+0
+⌃ [a3f928ae] Fontconfig_jll v2.18.4+0
   [d7e528f0] FreeType2_jll v2.15.0+0
   [559328eb] FriBidi_jll v1.0.19+0
   [0656b61e] GLFW_jll v3.5.1+0
