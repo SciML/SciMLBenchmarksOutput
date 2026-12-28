@@ -357,6 +357,7 @@ prob_sparse = LinearProblem(A_s, b_s)
 sparse_profile = SparseLinearSolve(
     coverage = :comprehensive,
     outputs = (:factorize, :resolve),
+    include_iterative = true,
     include_cache_reuse = true,
     exclude = [:paru],
     numruns = 10,

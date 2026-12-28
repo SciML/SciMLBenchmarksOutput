@@ -166,22 +166,22 @@ alg           | family |  naive (s) | new-b (s) | new-A (s) | b-speedup | A
 -speedup | allocs/solve
 --------------+--------+------------+-----------+-----------+-----------+--
 ---------+-------------
-LU            | dense  |   0.000714 |  2.04e-05 |  0.000719 |     35.1x |  
-   0.99x | 0
-RFLU          | dense  |   0.000417 |  1.48e-05 |  0.000337 |     28.2x |  
-   1.24x | 0
-MKL LU        | dense  |   0.000506 |  3.15e-05 |  0.000426 |     16.1x |  
-   1.19x | 0
-UMFPACK       | sparse |     0.0712 |   0.00139 |    0.0401 |     51.3x |  
-   1.78x | 0
-KLU           | sparse |       0.08 |   0.00223 |    0.0491 |     35.9x |  
+LU            | dense  |   0.000926 |  2.08e-05 |  0.000714 |     44.6x |  
+   1.30x | 0
+RFLU          | dense  |   0.000424 |   1.5e-05 |  0.000344 |     28.2x |  
+   1.23x | 0
+MKL LU        | dense  |   0.000532 |   2.3e-05 |  0.000493 |     23.1x |  
+   1.08x | 0
+UMFPACK       | sparse |     0.0619 |   0.00104 |    0.0421 |     59.6x |  
+   1.47x | 0
+KLU           | sparse |     0.0828 |   0.00235 |    0.0507 |     35.3x |  
    1.63x | 0
-SupernodalLU  | sparse |     0.0344 |   0.00253 |    0.0147 |     13.6x |  
-   2.33x | 0
-Sparspak      | sparse |     0.0309 |   0.00463 |    0.0198 |      6.7x |  
-   1.56x | 965928
-ParU          | sparse |      0.171 |   0.00316 |    0.0602 |     53.9x |  
-   2.83x | 640144
+SupernodalLU  | sparse |     0.0343 |   0.00243 |    0.0146 |     14.1x |  
+   2.36x | 0
+Sparspak      | sparse |     0.0291 |    0.0045 |    0.0201 |      6.5x |  
+   1.45x | 965928
+ParU          | sparse |      0.159 |   0.00314 |    0.0677 |     50.6x |  
+   2.35x | 640144
 ```
 
 
@@ -425,88 +425,93 @@ t64, t_lhl_step::Float64, t_lu_step::Float64, t_lhl_short::Float64, t_lu_sh
 ort::Float64, t_lhl_long::Float64, t_lu_long::Float64, cum_lhl::Vector{Floa
 t64}, cum_lu::Vector{Float64}, breakeven::Int64, max_r_lhl::Float64, max_r_
 lu::Float64}}:
- (n = 16, t_lhl_init = 3.968e-6, t_lu_init = 1.903e-6, t_lhl_step = 4.17631
-57894736847e-7, t_lu_step = 8.996315789473686e-7, t_lhl_short = 4.809e-6, t
-_lu_short = 3.717e-6, t_lhl_long = 1.1903000000000001e-5, t_lu_long = 1.899
-6000000000002e-5, cum_lhl = [3.968e-6, 4.398e-6, 4.809e-6, 5.23000000000000
-1e-6, 5.651000000000001e-6, 6.071e-6, 6.4830000000000004e-6, 6.903000000000
-001e-6, 7.3240000000000005e-6, 7.735000000000001e-6, 8.155e-6, 8.576e-6, 8.
-997e-6, 9.408e-6, 9.819e-6, 1.0239000000000001e-5, 1.0651e-5, 1.10710000000
-00001e-5, 1.1482000000000001e-5, 1.1903000000000001e-5], cum_lu = [1.903e-6
-, 2.825e-6, 3.717e-6, 4.639e-6, 5.54e-6, 6.442e-6, 7.343000000000001e-6, 8.
-235e-6, 9.127000000000001e-6, 1.0029e-5, 1.092e-5, 1.1812000000000001e-5, 1
-.2714e-5, 1.3616000000000001e-5, 1.4518e-5, 1.5399e-5, 1.631e-5, 1.7203e-5,
- 1.8105e-5, 1.8996000000000002e-5], breakeven = 6, max_r_lhl = 2.2974289224
-843407e-16, max_r_lu = 3.2748446262350306e-16)
- (n = 32, t_lhl_init = 8.065e-6, t_lu_init = 4.519e-6, t_lhl_step = 8.40052
-6315789473e-7, t_lu_step = 2.979842105263158e-6, t_lhl_short = 9.779e-6, t_
-lu_short = 1.0611e-5, t_lhl_long = 2.4026e-5, t_lu_long = 6.1136e-5, cum_lh
-l = [8.065e-6, 8.947000000000001e-6, 9.779e-6, 1.061e-5, 1.1442e-5, 1.22740
-00000000001e-5, 1.3124e-5, 1.3957e-5, 1.4788000000000001e-5, 1.563e-5, 1.64
-62000000000003e-5, 1.7323e-5, 1.8154000000000003e-5, 1.8986e-5, 1.981800000
-0000002e-5, 2.0649e-5, 2.1491e-5, 2.2333e-5, 2.3194000000000002e-5, 2.4026e
--5], cum_lu = [4.519e-6, 7.5840000000000006e-6, 1.0611e-5, 1.3576e-5, 1.656
-1e-5, 1.9537000000000003e-5, 2.2492e-5, 2.5468e-5, 2.8464e-5, 3.141e-5, 3.4
-405e-5, 3.7371000000000005e-5, 4.0327e-5, 4.3312e-5, 4.6258e-5, 4.9234e-5, 
-5.2209e-5, 5.5155e-5, 5.8110000000000004e-5, 6.1136e-5], breakeven = 3, max
-_r_lhl = 2.50048936634185e-16, max_r_lu = 5.505175793305611e-16)
- (n = 64, t_lhl_init = 2.4045e-5, t_lu_init = 1.4667e-5, t_lhl_step = 2.013
-3157894736844e-6, t_lu_step = 1.129142105263158e-5, t_lhl_short = 2.8083000
-000000002e-5, t_lu_short = 3.727e-5, t_lhl_long = 6.2298e-5, t_lu_long = 0.
-00022920400000000002, cum_lhl = [2.4045e-5, 2.6069e-5, 2.8083000000000002e-
-5, 3.0107e-5, 3.211e-5, 3.4114e-5, 3.6108e-5, 3.8132e-5, 4.0126e-5, 4.21300
-00000000005e-5, 4.4144e-5, 4.6147000000000004e-5, 4.8151e-5, 5.0135e-5, 5.2
-15900000000001e-5, 5.4183000000000006e-5, 5.622600000000001e-5, 5.825000000
-0000006e-5, 6.0264000000000004e-5, 6.2298e-5], cum_lu = [1.4667e-5, 2.59490
-00000000002e-5, 3.727e-5, 4.8542000000000004e-5, 5.9804000000000005e-5, 7.1
-185e-5, 8.2466e-5, 9.3768e-5, 0.000105049, 0.000116391, 0.000127632, 0.0001
-3888300000000002, 0.000150165, 0.000161526, 0.00017275800000000002, 0.00018
-4019, 0.00019536, 0.000206652, 0.000217943, 0.00022920400000000002], breake
-ven = 3, max_r_lhl = 2.160472445033445e-16, max_r_lu = 5.377378114837546e-1
-6)
- (n = 128, t_lhl_init = 0.000125658, t_lu_init = 6.1457e-5, t_lhl_step = 6.
-576105263157896e-6, t_lu_step = 4.9653e-5, t_lhl_short = 0.000139144, t_lu_
-short = 0.00016072500000000002, t_lhl_long = 0.00025060400000000003, t_lu_l
-ong = 0.001004864, cum_lhl = [0.000125658, 0.000132551, 0.000139144, 0.0001
-45456, 0.00015176800000000001, 0.00015809, 0.000164622, 0.000171084, 0.0001
-7757700000000002, 0.00018403900000000002, 0.00019043100000000002, 0.0001969
-63, 0.000203436, 0.00020996800000000002, 0.00021638, 0.000222792, 0.0002292
-25, 0.00023563700000000002, 0.00024278, 0.00025060400000000003], cum_lu = [
-6.1457e-5, 0.00011165200000000001, 0.00016072500000000002, 0.000215538, 0.0
-0026441100000000004, 0.000312813, 0.00036128500000000003, 0.000409656000000
-00005, 0.000458158, 0.000513744, 0.000563558, 0.00061216, 0.000660912, 0.00
-07092130000000001, 0.000757445, 0.0008058360000000001, 0.000854418, 0.00090
-278, 0.000952054, 0.001004864], breakeven = 3, max_r_lhl = 3.21120022348590
-25e-16, max_r_lu = 6.928692247118849e-16)
- (n = 256, t_lhl_init = 0.000734812, t_lu_init = 0.000282124, t_lhl_step = 
-2.1264000000000005e-5, t_lu_step = 0.0002477573157894737, t_lhl_short = 0.0
-00779026, t_lu_short = 0.000794395, t_lhl_long = 0.0011388280000000001, t_l
-u_long = 0.004989513, cum_lhl = [0.000734812, 0.0007574950000000001, 0.0007
-79026, 0.000799966, 0.0008212860000000001, 0.000842466, 0.000863516, 0.0008
-84426, 0.000905396, 0.000926335, 0.0009473950000000001, 0.00096826500000000
-01, 0.0009903960000000002, 0.001011496, 0.001032396, 0.001054919, 0.0010756
-580000000002, 0.001096407, 0.001117417, 0.0011388280000000001], cum_lu = [0
-.000282124, 0.000537618, 0.000794395, 0.001040631, 0.001288592, 0.0015363, 
-0.0017819560000000001, 0.002031189, 0.00227989, 0.002531367, 0.002771321, 0
-.00301315, 0.003261078, 0.003503569, 0.0037535520000000003, 0.003993787, 0.
-004244623, 0.0044945770000000005, 0.004742095, 0.004989513], breakeven = 3,
- max_r_lhl = 4.2013381864959604e-16, max_r_lu = 9.851919233712872e-16)
- (n = 512, t_lhl_init = 0.005848771, t_lu_init = 0.0016230550000000002, t_l
-hl_step = 0.00010067605263157898, t_lu_step = 0.001395730894736842, t_lhl_s
-hort = 0.0060587290000000005, t_lu_short = 0.004486941, t_lhl_long = 0.0077
-61616000000001, t_lu_long = 0.028141942000000003, cum_lhl = [0.005848771, 0
-.005952778000000001, 0.0060587290000000005, 0.006159029000000001, 0.0062574
-85, 0.006357334, 0.006456613000000001, 0.006555219, 0.006654027000000001, 0
-.006752493, 0.0068518220000000005, 0.006950198, 0.007066248000000001, 0.007
-168722000000001, 0.0072669380000000006, 0.007363972000000001, 0.00746285900
-00000005, 0.0075606250000000005, 0.007662919000000001, 0.007761616000000001
-], cum_lu = [0.0016230550000000002, 0.0030615710000000003, 0.004486941, 0.0
-058796510000000005, 0.007299812, 0.008710503000000001, 0.010119423, 0.01149
-9928000000001, 0.012920701000000001, 0.014320924, 0.015691721000000002, 0.0
-17057779000000002, 0.018456379000000002, 0.019827678, 0.021193406, 0.022611
-343000000002, 0.023984224000000002, 0.025376561000000002, 0.026762087, 0.02
-8141942000000003], breakeven = 5, max_r_lhl = 5.954844434922226e-16, max_r_
-lu = 9.136450094573728e-16)
+ (n = 16, t_lhl_init = 3.898000000000001e-6, t_lu_init = 1.7530000000000002
+e-6, t_lhl_step = 4.154736842105263e-7, t_lu_step = 8.89578947368421e-7, t_
+lhl_short = 4.739000000000001e-6, t_lu_short = 3.576e-6, t_lhl_long = 1.179
+2e-5, t_lu_long = 1.8655e-5, cum_lhl = [3.898000000000001e-6, 4.329e-6, 4.7
+39000000000001e-6, 5.1600000000000006e-6, 5.5710000000000005e-6, 5.98200000
+00000005e-6, 6.403e-6, 6.813000000000001e-6, 7.2340000000000005e-6, 7.655e-
+6, 8.066e-6, 8.486e-6, 8.897000000000001e-6, 9.308000000000001e-6, 9.728e-6
+, 1.0139e-5, 1.055e-5, 1.096e-5, 1.1381e-5, 1.1792e-5], cum_lu = [1.7530000
+000000002e-6, 2.6750000000000002e-6, 3.576e-6, 4.468e-6, 5.36e-6, 6.2710000
+00000001e-6, 7.163000000000001e-6, 8.055e-6, 8.936e-6, 9.828000000000001e-6
+, 1.0700000000000001e-5, 1.1592e-5, 1.2453000000000001e-5, 1.3345e-5, 1.425
+7000000000001e-5, 1.5138000000000001e-5, 1.603e-5, 1.6902000000000002e-5, 1
+.7773e-5, 1.8655e-5], breakeven = 6, max_r_lhl = 2.2974289224843407e-16, ma
+x_r_lu = 3.2748446262350306e-16)
+ (n = 32, t_lhl_init = 7.5040000000000005e-6, t_lu_init = 4.398e-6, t_lhl_s
+tep = 8.221052631578947e-7, t_lu_step = 2.942947368421053e-6, t_lhl_short =
+ 9.147e-6, t_lu_short = 1.0290000000000001e-5, t_lhl_long = 2.3124e-5, t_lu
+_long = 6.0314000000000006e-5, cum_lhl = [7.5040000000000005e-6, 8.33600000
+0000001e-6, 9.147e-6, 9.979e-6, 1.079e-5, 1.1612e-5, 1.2453000000000001e-5,
+ 1.3275e-5, 1.4117e-5, 1.4928000000000002e-5, 1.573e-5, 1.6561e-5, 1.7363e-
+5, 1.8184e-5, 1.8996000000000002e-5, 1.9828e-5, 2.0649e-5, 2.1461e-5, 2.230
+2e-5, 2.3124e-5], cum_lu = [4.398e-6, 7.364e-6, 1.0290000000000001e-5, 1.32
+35000000000001e-5, 1.6191e-5, 1.9146000000000003e-5, 2.2092e-5, 2.5037e-5, 
+2.7963000000000003e-5, 3.0869e-5, 3.3844e-5, 3.6789e-5, 3.9705e-5, 4.279100
+0000000004e-5, 4.5696000000000004e-5, 4.8592000000000005e-5, 5.149700000000
+0005e-5, 5.4453e-5, 5.7368000000000004e-5, 6.0314000000000006e-5], breakeve
+n = 3, max_r_lhl = 2.50048936634185e-16, max_r_lu = 5.505175793305611e-16)
+ (n = 64, t_lhl_init = 2.3755000000000002e-5, t_lu_init = 1.4307e-5, t_lhl_
+step = 1.9579473684210527e-6, t_lu_step = 1.1078947368421053e-5, t_lhl_shor
+t = 2.7652000000000002e-5, t_lu_short = 3.6629000000000005e-5, t_lhl_long =
+ 6.0956000000000004e-5, t_lu_long = 0.00022480700000000002, cum_lhl = [2.37
+55000000000002e-5, 2.5698e-5, 2.7652000000000002e-5, 2.9606e-5, 3.157900000
+0000004e-5, 3.3563000000000004e-5, 3.5547000000000004e-5, 3.749100000000000
+4e-5, 3.9455e-5, 4.1408e-5, 4.3323000000000005e-5, 4.5226000000000004e-5, 4
+.7170000000000004e-5, 4.9113e-5, 5.1077000000000006e-5, 5.3051000000000004e
+-5, 5.5104000000000006e-5, 5.7038000000000005e-5, 5.9012000000000004e-5, 6.
+0956000000000004e-5], cum_lu = [1.4307e-5, 2.5519e-5, 3.6629000000000005e-5
+, 4.766e-5, 5.886200000000001e-5, 6.9862e-5, 8.0893e-5, 9.2014e-5, 0.000103
+145, 0.000114196, 0.00012523700000000002, 0.000136328, 0.00014731, 0.000158
+49, 0.000169561, 0.00018068200000000002, 0.000191713, 0.0002027550000000000
+2, 0.000213756, 0.00022480700000000002], breakeven = 3, max_r_lhl = 2.16047
+2445033445e-16, max_r_lu = 5.377378114837546e-16)
+ (n = 128, t_lhl_init = 0.00011539900000000001, t_lu_init = 5.8491000000000
+006e-5, t_lhl_step = 5.6950000000000005e-6, t_lu_step = 4.7871736842105265e
+-5, t_lhl_short = 0.00012720100000000002, t_lu_short = 0.000153271000000000
+02, t_lhl_long = 0.00022360400000000002, t_lu_long = 0.0009680540000000001,
+ cum_lhl = [0.00011539900000000001, 0.00012136, 0.00012720100000000002, 0.0
+0013293200000000002, 0.000138553, 0.000144284, 0.000150044, 0.0001557050000
+0000001, 0.000161366, 0.000167047, 0.00017280800000000002, 0.000178468, 0.0
+0018408900000000002, 0.00018977000000000002, 0.0001954, 0.00020112100000000
+001, 0.00020673200000000003, 0.000212403, 0.000217993, 0.000223604000000000
+02], cum_lu = [5.8491000000000006e-5, 0.000106131, 0.00015327100000000002, 
+0.00020028, 0.000247729, 0.000294538, 0.00034199800000000004, 0.00038964800
+000000003, 0.000436537, 0.0004940470000000001, 0.000542137, 0.0005930740000
+000001, 0.0006396220000000001, 0.0006871220000000001, 0.0007336500000000001
+, 0.0007806890000000001, 0.0008274580000000001, 0.000874587, 0.000921426, 0
+.0009680540000000001], breakeven = 3, max_r_lhl = 3.2112002234859025e-16, m
+ax_r_lu = 6.928692247118849e-16)
+ (n = 256, t_lhl_init = 0.000706769, t_lu_init = 0.00027710500000000004, t_
+lhl_step = 2.0825842105263157e-5, t_lu_step = 0.000242460052631579, t_lhl_s
+hort = 0.0007488890000000001, t_lu_short = 0.0007589080000000001, t_lhl_lon
+g = 0.00110246, t_lu_long = 0.004883846000000001, cum_lhl = [0.000706769, 0
+.00072837, 0.0007488890000000001, 0.0007699590000000001, 0.0007903680000000
+001, 0.0008108560000000001, 0.0008311750000000001, 0.000851333, 0.000872123
+, 0.000893063, 0.0009138820000000001, 0.000936094, 0.0009565330000000001, 0
+.0009771720000000001, 0.000998883, 0.001019773, 0.0010402920000000002, 0.00
+1060991, 0.0010818400000000001, 0.00110246], cum_lu = [0.000277105000000000
+04, 0.000518512, 0.0007589080000000001, 0.0010045730000000001, 0.0012513020
+000000001, 0.001502017, 0.001740519, 0.0019814150000000003, 0.002219486, 0.
+002460373, 0.002705697, 0.002947977, 0.003194904, 0.003435921, 0.0036737220
+000000004, 0.003916271, 0.004153501, 0.004403866, 0.00464374, 0.00488384600
+0000001], breakeven = 3, max_r_lhl = 4.2013381864959604e-16, max_r_lu = 9.8
+51919233712872e-16)
+ (n = 512, t_lhl_init = 0.005502938000000001, t_lu_init = 0.001553784000000
+0001, t_lhl_step = 9.736610526315788e-5, t_lu_step = 0.001365310105263158, 
+t_lhl_short = 0.005702506, t_lu_short = 0.00433225, t_lhl_long = 0.00735289
+40000000004, t_lu_long = 0.027494676000000003, cum_lhl = [0.005502938000000
+001, 0.005606524000000001, 0.005702506, 0.005797687, 0.005892456000000001, 
+0.005998578, 0.006094840000000001, 0.006189941, 0.006286253, 0.006380643, 0
+.006473038, 0.006565483, 0.006657568, 0.00677009, 0.006873917, 0.006971642,
+ 0.007066712, 0.007162303, 0.0072575930000000006, 0.0073528940000000004], c
+um_lu = [0.0015537840000000001, 0.0029408530000000002, 0.00433225, 0.005709
+891, 0.007097190000000001, 0.008473057, 0.009823637000000001, 0.011198622, 
+0.012561685000000001, 0.013923255, 0.015279084000000002, 0.016629343, 0.017
+982928000000002, 0.01935061, 0.020714646, 0.022068441, 0.023432617000000003
+, 0.024787143, 0.026137093, 0.027494676000000003], breakeven = 5, max_r_lhl
+ = 5.954844434922226e-16, max_r_lu = 9.136450094573728e-16)
 ```
 
 
@@ -531,12 +536,12 @@ Shifted-system settings: Julia threads = 10, BLAS threads = 1 (restored to 5), L
 
   n | LHL init (s) | LU init (s) | LHL/shift (s) | LU/shift (s) | k=3 LHL (s) | k=3 LU (s) | k=20 LHL (s) | k=20 LU (s) |  k* | max res LHL | max res LU
 ----+--------------+-------------+---------------+--------------+-------------+------------+--------------+-------------+-----+-------------+-----------
- 16 |     3.97e-06 |     1.9e-06 |      4.18e-07 |        9e-07 |    4.81e-06 |   3.72e-06 |     1.19e-05 |     1.9e-05 |   6 |    2.30e-16 |   3.27e-16
- 32 |     8.06e-06 |    4.52e-06 |       8.4e-07 |     2.98e-06 |    9.78e-06 |   1.06e-05 |      2.4e-05 |    6.11e-05 |   3 |    2.50e-16 |   5.51e-16
- 64 |      2.4e-05 |    1.47e-05 |      2.01e-06 |     1.13e-05 |    2.81e-05 |   3.73e-05 |     6.23e-05 |    0.000229 |   3 |    2.16e-16 |   5.38e-16
-128 |     0.000126 |    6.15e-05 |      6.58e-06 |     4.97e-05 |    0.000139 |   0.000161 |     0.000251 |       0.001 |   3 |    3.21e-16 |   6.93e-16
-256 |     0.000735 |    0.000282 |      2.13e-05 |     0.000248 |    0.000779 |   0.000794 |      0.00114 |     0.00499 |   3 |    4.20e-16 |   9.85e-16
-512 |      0.00585 |     0.00162 |      0.000101 |       0.0014 |     0.00606 |    0.00449 |      0.00776 |      0.0281 |   5 |    5.95e-16 |   9.14e-16
+ 16 |      3.9e-06 |    1.75e-06 |      4.15e-07 |      8.9e-07 |    4.74e-06 |   3.58e-06 |     1.18e-05 |    1.87e-05 |   6 |    2.30e-16 |   3.27e-16
+ 32 |      7.5e-06 |     4.4e-06 |      8.22e-07 |     2.94e-06 |    9.15e-06 |   1.03e-05 |     2.31e-05 |    6.03e-05 |   3 |    2.50e-16 |   5.51e-16
+ 64 |     2.38e-05 |    1.43e-05 |      1.96e-06 |     1.11e-05 |    2.77e-05 |   3.66e-05 |      6.1e-05 |    0.000225 |   3 |    2.16e-16 |   5.38e-16
+128 |     0.000115 |    5.85e-05 |       5.7e-06 |     4.79e-05 |    0.000127 |   0.000153 |     0.000224 |    0.000968 |   3 |    3.21e-16 |   6.93e-16
+256 |     0.000707 |    0.000277 |      2.08e-05 |     0.000242 |    0.000749 |   0.000759 |       0.0011 |     0.00488 |   3 |    4.20e-16 |   9.85e-16
+512 |       0.0055 |     0.00155 |      9.74e-05 |      0.00137 |      0.0057 |    0.00433 |      0.00735 |      0.0275 |   5 |    5.95e-16 |   9.14e-16
 ```
 
 
@@ -637,37 +642,37 @@ Base.Text(report_summary_markdown(dense_report))
 
 | Algorithm | Usable points | Best error | Min time (s) | Tags |
 |:--|:--|--:|--:|:--|
-| Default | 4/4 | 9.37e-16 | 0.000558 | polyalgorithm, linearsolve, reference, dense, factorize, linear_solver |
-| LUFactorization | 4/4 | 6.25e-16 | 0.000794 | lu, linearsolve, reference, direct, dense, factorize, linear_solver |
-| QRFactorization | 4/4 | 6.14e-16 | 0.00169 | qr, linearsolve, reference, direct, dense, factorize, linear_solver |
-| LHLFactorization | 4/4 | 2.8e-16 | 0.00509 | lu, linearsolve, direct, dense, factorize, linear_solver |
-| MKLLUFactorization | 4/4 | 1.03e-15 | 0.000565 | lu, linearsolve, mkl, direct, dense, factorize, linear_solver |
-| OpenBLASLUFactorization | 4/4 | 6.25e-16 | 0.000712 | lu, linearsolve, direct, dense, factorize, linear_solver |
-| RFLUFactorization | 4/4 | 9.37e-16 | 0.000422 | lu, linearsolve, recursive_factorization, direct, dense, factorize, linear_solver |
-| ButterflyFactorization | 4/4 | 9.97e-16 | 0.000807 | lu, linearsolve, direct, dense, factorize, linear_solver |
-| FastLUFactorization | 4/4 | 6.25e-16 | 0.00105 | lu, linearsolve, direct, dense, factorize, linear_solver |
-| GenericLUFactorization | 4/4 | 1.02e-15 | 0.00151 | lu, linearsolve, direct, dense, factorize, linear_solver |
-| NormalCholeskyFactorization | 4/4 | 6.83e-16 | 0.00089 | cholesky, least_squares, linearsolve, direct, dense, factorize, linear_solver |
-| SimpleLUFactorization | 4/4 | 5.16e-16 | 0.0134 | lu, linearsolve, direct, dense, factorize, linear_solver |
-| SVDFactorization | 4/4 | 2.22e-15 | 0.0247 | svd, linearsolve, direct, dense, factorize, linear_solver |
+| Default | 4/4 | 9.37e-16 | 0.000564 | polyalgorithm, linearsolve, reference, dense, factorize, linear_solver |
+| LUFactorization | 4/4 | 6.25e-16 | 0.000767 | lu, linearsolve, reference, direct, dense, factorize, linear_solver |
+| QRFactorization | 4/4 | 6.14e-16 | 0.00157 | qr, linearsolve, reference, direct, dense, factorize, linear_solver |
+| LHLFactorization | 4/4 | 2.8e-16 | 0.00498 | lu, linearsolve, direct, dense, factorize, linear_solver |
+| MKLLUFactorization | 4/4 | 1.03e-15 | 0.00048 | lu, linearsolve, mkl, direct, dense, factorize, linear_solver |
+| OpenBLASLUFactorization | 4/4 | 6.25e-16 | 0.000693 | lu, linearsolve, direct, dense, factorize, linear_solver |
+| RFLUFactorization | 4/4 | 9.37e-16 | 0.000411 | lu, linearsolve, recursive_factorization, direct, dense, factorize, linear_solver |
+| ButterflyFactorization | 4/4 | 9.97e-16 | 0.000747 | lu, linearsolve, direct, dense, factorize, linear_solver |
+| FastLUFactorization | 4/4 | 6.25e-16 | 0.000728 | lu, linearsolve, direct, dense, factorize, linear_solver |
+| GenericLUFactorization | 4/4 | 1.02e-15 | 0.00144 | lu, linearsolve, direct, dense, factorize, linear_solver |
+| NormalCholeskyFactorization | 4/4 | 6.83e-16 | 0.000843 | cholesky, least_squares, linearsolve, direct, dense, factorize, linear_solver |
+| SimpleLUFactorization | 4/4 | 5.16e-16 | 0.0131 | lu, linearsolve, direct, dense, factorize, linear_solver |
+| SVDFactorization | 4/4 | 2.22e-15 | 0.0238 | svd, linearsolve, direct, dense, factorize, linear_solver |
 
 ## Lane: `:resolve` (`:relres`)
 
 | Algorithm | Usable points | Best error | Min time (s) | Tags |
 |:--|:--|--:|--:|:--|
-| Default | 4/4 | 1.17e-15 | 1.75e-05 | polyalgorithm, linearsolve, reference, dense, resolve, cache_reuse, linear_solver |
-| LUFactorization | 4/4 | 7.29e-16 | 2.08e-05 | lu, linearsolve, reference, direct, dense, resolve, cache_reuse, linear_solver |
-| QRFactorization | 4/4 | 7.07e-16 | 3.96e-05 | qr, linearsolve, reference, direct, dense, resolve, cache_reuse, linear_solver |
-| LHLFactorization | 4/4 | 3.85e-16 | 7.1e-05 | lu, linearsolve, direct, dense, resolve, cache_reuse, linear_solver |
-| MKLLUFactorization | 4/4 | 1.27e-15 | 2.43e-05 | lu, linearsolve, mkl, direct, dense, resolve, cache_reuse, linear_solver |
-| OpenBLASLUFactorization | 4/4 | 7.29e-16 | 2.39e-05 | lu, linearsolve, direct, dense, resolve, cache_reuse, linear_solver |
-| RFLUFactorization | 4/4 | 1.17e-15 | 1.64e-05 | lu, linearsolve, recursive_factorization, direct, dense, resolve, cache_reuse, linear_solver |
-| ButterflyFactorization | 4/4 | 1.15e-15 | 5.34e-05 | lu, linearsolve, direct, dense, resolve, cache_reuse, linear_solver |
-| FastLUFactorization | 4/4 | 7.29e-16 | 2.11e-05 | lu, linearsolve, direct, dense, resolve, cache_reuse, linear_solver |
-| GenericLUFactorization | 4/4 | 1.27e-15 | 2.46e-05 | lu, linearsolve, direct, dense, resolve, cache_reuse, linear_solver |
-| NormalCholeskyFactorization | 4/4 | 7.26e-16 | 7.46e-05 | cholesky, least_squares, linearsolve, direct, dense, resolve, cache_reuse, linear_solver |
-| SimpleLUFactorization | 4/4 | 5.4e-16 | 9.41e-05 | lu, linearsolve, direct, dense, resolve, cache_reuse, linear_solver |
-| SVDFactorization | 4/4 | 2.74e-15 | 3.29e-05 | svd, linearsolve, direct, dense, resolve, cache_reuse, linear_solver |
+| Default | 4/4 | 1.17e-15 | 1.63e-05 | polyalgorithm, linearsolve, reference, dense, resolve, cache_reuse, linear_solver |
+| LUFactorization | 4/4 | 7.29e-16 | 2.05e-05 | lu, linearsolve, reference, direct, dense, resolve, cache_reuse, linear_solver |
+| QRFactorization | 4/4 | 7.07e-16 | 3.79e-05 | qr, linearsolve, reference, direct, dense, resolve, cache_reuse, linear_solver |
+| LHLFactorization | 4/4 | 3.85e-16 | 6.97e-05 | lu, linearsolve, direct, dense, resolve, cache_reuse, linear_solver |
+| MKLLUFactorization | 4/4 | 1.27e-15 | 2.29e-05 | lu, linearsolve, mkl, direct, dense, resolve, cache_reuse, linear_solver |
+| OpenBLASLUFactorization | 4/4 | 7.29e-16 | 2.25e-05 | lu, linearsolve, direct, dense, resolve, cache_reuse, linear_solver |
+| RFLUFactorization | 4/4 | 1.17e-15 | 1.79e-05 | lu, linearsolve, recursive_factorization, direct, dense, resolve, cache_reuse, linear_solver |
+| ButterflyFactorization | 4/4 | 1.15e-15 | 5.32e-05 | lu, linearsolve, direct, dense, resolve, cache_reuse, linear_solver |
+| FastLUFactorization | 4/4 | 7.29e-16 | 2.05e-05 | lu, linearsolve, direct, dense, resolve, cache_reuse, linear_solver |
+| GenericLUFactorization | 4/4 | 1.27e-15 | 2.32e-05 | lu, linearsolve, direct, dense, resolve, cache_reuse, linear_solver |
+| NormalCholeskyFactorization | 4/4 | 7.26e-16 | 7.17e-05 | cholesky, least_squares, linearsolve, direct, dense, resolve, cache_reuse, linear_solver |
+| SimpleLUFactorization | 4/4 | 5.4e-16 | 9.02e-05 | lu, linearsolve, direct, dense, resolve, cache_reuse, linear_solver |
+| SVDFactorization | 4/4 | 2.74e-15 | 3.08e-05 | svd, linearsolve, direct, dense, resolve, cache_reuse, linear_solver |
 
 ## Failures and Timeouts
 
@@ -719,6 +724,10 @@ _No solver failures or timeouts recorded._
 
 ### Sparse
 
+LinearSolve's default can select an iterative method for this matrix. Enable
+iterative benchmarking so both lanes measure the default at each tolerance
+instead of reusing the first result across the sweep.
+
 `:paru` is excluded from the repeated `autobenchmark` sweep for the GC-accounting
 reason documented in `SparseDirect.jmd`.
 
@@ -729,6 +738,7 @@ prob_sparse = LinearProblem(A_s, b_s)
 sparse_profile = SparseLinearSolve(
     coverage = :comprehensive,
     outputs = (:factorize, :resolve),
+    include_iterative = true,
     include_cache_reuse = true,
     exclude = [:paru],
     numruns = 10,
@@ -764,45 +774,75 @@ Base.Text(report_summary_markdown(sparse_report))
 
 | Algorithm | Usable points | Best error | Min time (s) | Tags |
 |:--|:--|--:|--:|:--|
-| Default | 4/4 | 9.76e-05 | 0.0149 | polyalgorithm, linearsolve, reference, sparse, factorize, linear_solver |
-| KLUFactorization | 4/4 | 8.55e-14 | 0.0785 | sparse_lu, linearsolve, reference, direct, sparse, factorize, linear_solver |
-| QRFactorization | 4/4 | 1.51e-13 | 0.143 | qr, linearsolve, direct, sparse, factorize, linear_solver |
-| UMFPACKFactorization | 4/4 | 5.19e-14 | 0.0494 | sparse_lu, linearsolve, reference, direct, sparse, factorize, linear_solver |
-| PureKLUFactorization | 4/4 | 7.61e-14 | 0.0743 | sparse_lu, linearsolve, pure_julia, direct, sparse, factorize, linear_solver |
-| SupernodalLUFactorization | 4/4 | 4.45e-14 | 0.037 | sparse_lu, linearsolve, pure_julia, direct, sparse, factorize, linear_solver |
-| MKLPardisoFactorize | 4/4 | 3.13e-14 | 0.0541 | sparse_lu, pardiso, external, direct, sparse, factorize, linear_solver |
-| SparspakFactorization | 4/4 | 4.04e-14 | 0.0298 | sparse_lu, sparspak, external, direct, sparse, factorize, linear_solver |
-| SparseColumnPivotedQRFactorization | 4/4 | 1.15e-13 | 10 | sparse_qr, linearsolve, direct, sparse, factorize, linear_solver |
-| SupernodalLUFactorization (threaded) | 4/4 | 4.45e-14 | 0.0294 | sparse_lu, linearsolve, pure_julia, threaded, direct, sparse, factorize, linear_solver |
+| KrylovJL_GMRES | 4/4 | 1.01e-10 | 0.0252 | krylov, reference, iterative, sparse, factorize, linear_solver |
+| Default | 4/4 | 9.11e-11 | 0.0145 | polyalgorithm, linearsolve, reference, sparse, factorize, linear_solver |
+| KLUFactorization | 4/4 | 8.55e-14 | 0.0727 | sparse_lu, linearsolve, reference, direct, sparse, factorize, linear_solver |
+| QRFactorization | 4/4 | 1.51e-13 | 0.113 | qr, linearsolve, direct, sparse, factorize, linear_solver |
+| UMFPACKFactorization | 4/4 | 5.19e-14 | 0.0439 | sparse_lu, linearsolve, reference, direct, sparse, factorize, linear_solver |
+| KrylovJL_BICGSTAB | 4/4 | 2.97e-11 | 0.0189 | krylov, iterative, sparse, factorize, linear_solver |
+| PureKLUFactorization | 4/4 | 7.61e-14 | 0.0691 | sparse_lu, linearsolve, pure_julia, direct, sparse, factorize, linear_solver |
+| SupernodalLUFactorization | 4/4 | 4.45e-14 | 0.0339 | sparse_lu, linearsolve, pure_julia, direct, sparse, factorize, linear_solver |
+| MKLPardisoFactorize | 4/4 | 3.12e-14 | 0.0514 | sparse_lu, pardiso, external, direct, sparse, factorize, linear_solver |
+| SparspakFactorization | 4/4 | 4.04e-14 | 0.0292 | sparse_lu, sparspak, external, direct, sparse, factorize, linear_solver |
+| KrylovJL_CRAIGMR | 0/4 | — | — | krylov, least_norm, iterative, sparse, factorize, linear_solver |
+| KrylovJL_FGMRES | 4/4 | 1.01e-10 | 0.0264 | krylov, iterative, sparse, factorize, linear_solver |
+| KrylovJL_LSMR | 0/4 | — | — | krylov, least_squares, iterative, sparse, factorize, linear_solver |
+| KrylovJL_MINARES | 4/4 | 1.79e-06 | 0.0169 | krylov, iterative, sparse, factorize, linear_solver |
+| KrylovJL_MINRES | 4/4 | 1.51e-08 | 0.000424 | krylov, iterative, sparse, factorize, linear_solver |
+| SimpleGMRES | 4/4 | 9.84e-11 | 0.0254 | krylov, linearsolve, iterative, sparse, factorize, linear_solver |
+| SparseColumnPivotedQRFactorization | 4/4 | 1.15e-13 | 10.1 | sparse_qr, linearsolve, direct, sparse, factorize, linear_solver |
+| SupernodalLUFactorization (threaded) | 4/4 | 4.45e-14 | 0.0389 | sparse_lu, linearsolve, pure_julia, threaded, direct, sparse, factorize, linear_solver |
 
 ## Lane: `:resolve` (`:relres`)
 
 | Algorithm | Usable points | Best error | Min time (s) | Tags |
 |:--|:--|--:|--:|:--|
-| Default | 4/4 | 9.12e-05 | 0.0126 | polyalgorithm, linearsolve, reference, sparse, resolve, cache_reuse, linear_solver |
-| KLUFactorization | 4/4 | 6.5e-14 | 0.00222 | sparse_lu, linearsolve, reference, direct, sparse, resolve, cache_reuse, linear_solver |
-| QRFactorization | 4/4 | 1.14e-13 | 0.00727 | qr, linearsolve, direct, sparse, resolve, cache_reuse, linear_solver |
-| UMFPACKFactorization | 4/4 | 3.96e-14 | 0.00136 | sparse_lu, linearsolve, reference, direct, sparse, resolve, cache_reuse, linear_solver |
-| PureKLUFactorization | 4/4 | 5.81e-14 | 0.00223 | sparse_lu, linearsolve, pure_julia, direct, sparse, resolve, cache_reuse, linear_solver |
-| SupernodalLUFactorization | 4/4 | 3.37e-14 | 0.00309 | sparse_lu, linearsolve, pure_julia, direct, sparse, resolve, cache_reuse, linear_solver |
-| MKLPardisoFactorize | 4/4 | 2.38e-14 | 0.00271 | sparse_lu, pardiso, external, direct, sparse, resolve, cache_reuse, linear_solver |
-| SparspakFactorization | 4/4 | 3.08e-14 | 0.00443 | sparse_lu, sparspak, external, direct, sparse, resolve, cache_reuse, linear_solver |
-| SparseColumnPivotedQRFactorization | 4/4 | 8.66e-14 | 0.0321 | sparse_qr, linearsolve, direct, sparse, resolve, cache_reuse, linear_solver |
-| SupernodalLUFactorization (threaded) | 4/4 | 3.37e-14 | 0.0037 | sparse_lu, linearsolve, pure_julia, threaded, direct, sparse, resolve, cache_reuse, linear_solver |
+| KrylovJL_GMRES | 4/4 | 9.4e-11 | 0.029 | krylov, reference, iterative, sparse, resolve, cache_reuse, linear_solver |
+| Default | 4/4 | 8.39e-11 | 0.0128 | polyalgorithm, linearsolve, reference, sparse, resolve, cache_reuse, linear_solver |
+| KLUFactorization | 4/4 | 6.5e-14 | 0.00234 | sparse_lu, linearsolve, reference, direct, sparse, resolve, cache_reuse, linear_solver |
+| QRFactorization | 4/4 | 1.14e-13 | 0.00722 | qr, linearsolve, direct, sparse, resolve, cache_reuse, linear_solver |
+| UMFPACKFactorization | 4/4 | 3.96e-14 | 0.0014 | sparse_lu, linearsolve, reference, direct, sparse, resolve, cache_reuse, linear_solver |
+| KrylovJL_BICGSTAB | 4/4 | 9.5e-11 | 0.0253 | krylov, iterative, sparse, resolve, cache_reuse, linear_solver |
+| PureKLUFactorization | 4/4 | 5.81e-14 | 0.00226 | sparse_lu, linearsolve, pure_julia, direct, sparse, resolve, cache_reuse, linear_solver |
+| SupernodalLUFactorization | 4/4 | 3.37e-14 | 0.0034 | sparse_lu, linearsolve, pure_julia, direct, sparse, resolve, cache_reuse, linear_solver |
+| MKLPardisoFactorize | 4/4 | 2.38e-14 | 0.00285 | sparse_lu, pardiso, external, direct, sparse, resolve, cache_reuse, linear_solver |
+| SparspakFactorization | 4/4 | 3.08e-14 | 0.00445 | sparse_lu, sparspak, external, direct, sparse, resolve, cache_reuse, linear_solver |
+| KrylovJL_CRAIGMR | 0/4 | — | — | krylov, least_norm, iterative, sparse, resolve, cache_reuse, linear_solver |
+| KrylovJL_FGMRES | 4/4 | 9.4e-11 | 0.0246 | krylov, iterative, sparse, resolve, cache_reuse, linear_solver |
+| KrylovJL_LSMR | 1/4 | 0.0136 | 0.243 | krylov, least_squares, iterative, sparse, resolve, cache_reuse, linear_solver |
+| KrylovJL_MINARES | 4/4 | 2.29e-06 | 0.0169 | krylov, iterative, sparse, resolve, cache_reuse, linear_solver |
+| KrylovJL_MINRES | 4/4 | 1.4e-08 | 0.000318 | krylov, iterative, sparse, resolve, cache_reuse, linear_solver |
+| SimpleGMRES | 4/4 | 9.66e-11 | 0.0244 | krylov, linearsolve, iterative, sparse, resolve, cache_reuse, linear_solver |
+| SparseColumnPivotedQRFactorization | 4/4 | 8.66e-14 | 0.0322 | sparse_qr, linearsolve, direct, sparse, resolve, cache_reuse, linear_solver |
+| SupernodalLUFactorization (threaded) | 4/4 | 3.37e-14 | 0.004 | sparse_lu, linearsolve, pure_julia, threaded, direct, sparse, resolve, cache_reuse, linear_solver |
 
 ## Failures and Timeouts
 
-_No solver failures or timeouts recorded._
+| Lane | Algorithm | abstol | reltol | Status | Detail |
+|:--|:--|--:|--:|:--|:--|
+| factorize | KrylovJL_CRAIGMR | 0.0001 | 0.0001 | failed_or_timed_out | Non-finite result (time=NaN, relres=NaN) |
+| factorize | KrylovJL_CRAIGMR | 1e-06 | 1e-06 | failed_or_timed_out | Non-finite result (time=NaN, relres=NaN) |
+| factorize | KrylovJL_CRAIGMR | 1e-08 | 1e-08 | failed_or_timed_out | Non-finite result (time=NaN, relres=NaN) |
+| factorize | KrylovJL_CRAIGMR | 1e-10 | 1e-10 | failed_or_timed_out | Non-finite result (time=NaN, relres=NaN) |
+| factorize | KrylovJL_LSMR | 0.0001 | 0.0001 | failed_or_timed_out | Non-finite result (time=NaN, relres=NaN) |
+| factorize | KrylovJL_LSMR | 1e-06 | 1e-06 | failed_or_timed_out | Non-finite result (time=NaN, relres=NaN) |
+| factorize | KrylovJL_LSMR | 1e-08 | 1e-08 | failed_or_timed_out | Non-finite result (time=NaN, relres=NaN) |
+| factorize | KrylovJL_LSMR | 1e-10 | 1e-10 | failed_or_timed_out | Non-finite result (time=NaN, relres=NaN) |
+| resolve | KrylovJL_CRAIGMR | 0.0001 | 0.0001 | failed_or_timed_out | Non-finite result (time=NaN, relres=NaN) |
+| resolve | KrylovJL_CRAIGMR | 1e-06 | 1e-06 | failed_or_timed_out | Non-finite result (time=NaN, relres=NaN) |
+| resolve | KrylovJL_CRAIGMR | 1e-08 | 1e-08 | failed_or_timed_out | Non-finite result (time=NaN, relres=NaN) |
+| resolve | KrylovJL_CRAIGMR | 1e-10 | 1e-10 | failed_or_timed_out | Non-finite result (time=NaN, relres=NaN) |
+| resolve | KrylovJL_LSMR | 1e-06 | 1e-06 | failed_or_timed_out | Non-finite result (time=NaN, relres=NaN) |
+| resolve | KrylovJL_LSMR | 1e-08 | 1e-08 | failed_or_timed_out | Non-finite result (time=NaN, relres=NaN) |
+| resolve | KrylovJL_LSMR | 1e-10 | 1e-10 | failed_or_timed_out | Non-finite result (time=NaN, relres=NaN) |
 
 ## Skipped / Unavailable Candidates
 
 | Candidate | Provider | Reason |
 |:--|:--|:--|
-| KrylovJL_GMRES | krylov | iterative solver disabled (set include_iterative = true) |
 | LUFactorization | linearsolve | dense-only solver skipped on SparseLinearSolve profile |
 | CudaOffloadLUFactorization | cuda | dense-only solver skipped on SparseLinearSolve profile |
-| KrylovJL_BICGSTAB | krylov | iterative solver disabled (set include_iterative = true) |
-| KrylovJL_CG | krylov | iterative solver disabled (set include_iterative = true) |
+| KrylovJL_CG | krylov | SPD-only solver skipped: matrix definiteness not auto-checked above 256×256 (set spd = true to include) |
 | AppleAccelerateLUFactorization | linearsolve | dense-only solver skipped on SparseLinearSolve profile |
 | CholeskyFactorization | linearsolve | dense-only solver skipped on SparseLinearSolve profile |
 | CHOLMODFactorization | linearsolve | SPD-only solver skipped: matrix definiteness not auto-checked above 256×256 (set spd = true to include) |
@@ -815,12 +855,7 @@ _No solver failures or timeouts recorded._
 | CUDAOffload32MixedLUFactorization | cuda | dense-only solver skipped on SparseLinearSolve profile |
 | CudaOffloadQRFactorization | cuda | dense-only solver skipped on SparseLinearSolve profile |
 | CUSOLVERRFFactorization | cuda | GPU offload solver disabled (set include_gpu = true) |
-| HYPREAlgorithm | hypre | iterative solver disabled (set include_iterative = true) |
-| KrylovJL_CRAIGMR | krylov | iterative solver disabled (set include_iterative = true) |
-| KrylovJL_FGMRES | krylov | iterative solver disabled (set include_iterative = true) |
-| KrylovJL_LSMR | krylov | iterative solver disabled (set include_iterative = true) |
-| KrylovJL_MINARES | krylov | iterative solver disabled (set include_iterative = true) |
-| KrylovJL_MINRES | krylov | iterative solver disabled (set include_iterative = true) |
+| HYPREAlgorithm | hypre | distributed solver disabled (set include_distributed = true) |
 | BLISLUFactorization | linearsolve | dense-only solver skipped on SparseLinearSolve profile |
 | BunchKaufmanFactorization | linearsolve | dense-only solver skipped on SparseLinearSolve profile |
 | ButterflyFactorization | linearsolve | dense-only solver skipped on SparseLinearSolve profile |
@@ -828,12 +863,11 @@ _No solver failures or timeouts recorded._
 | GenericLUFactorization | linearsolve | dense-only solver skipped on SparseLinearSolve profile |
 | LDLtFactorization | linearsolve | dense-only solver skipped on SparseLinearSolve profile |
 | NormalCholeskyFactorization | linearsolve | dense-only solver skipped on SparseLinearSolve profile |
-| SimpleGMRES | linearsolve | iterative solver disabled (set include_iterative = true) |
 | SimpleLUFactorization | linearsolve | dense-only solver skipped on SparseLinearSolve profile |
 | SVDFactorization | linearsolve | dense-only solver skipped on SparseLinearSolve profile |
 | MUMPSFactorization | mumps | distributed solver disabled (set include_distributed = true) |
 | ParUFactorization | paru | excluded by profile/caller |
-| PETScAlgorithm | petsc | iterative solver disabled (set include_iterative = true) |
+| PETScAlgorithm | petsc | distributed solver disabled (set include_distributed = true) |
 | SuperLUDISTFactorization | superlu_dist | distributed solver disabled (set include_distributed = true) |
 
 
@@ -886,8 +920,8 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [b7e1f0a2] PureUMFPACK v1.2.1
   [f2c3362d] RecursiveFactorization v0.2.30
 ⌃ [0bca4576] SciMLBase v3.63.0
-  [b3e5b1b7] SciMLBenchmarkTools v1.1.0
-  [31c91b34] SciMLBenchmarks v0.2.3
+⌃ [b3e5b1b7] SciMLBenchmarkTools v1.1.0
+⌃ [31c91b34] SciMLBenchmarks v0.2.3
   [e56a9233] Sparspak v0.3.15
   [10745b16] Statistics v1.11.5
   [3d5dd08c] VectorizationBase v0.21.74
@@ -923,8 +957,8 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [3da002f7] ColorTypes v0.12.5
   [c3611d14] ColorVectorSpace v0.11.3
   [5ae59095] Colors v0.13.4
-  [38540f10] CommonSolve v0.2.14
-  [f70d9fcc] CommonWorldInvalidations v1.2.3
+⌃ [38540f10] CommonSolve v0.2.14
+⌃ [f70d9fcc] CommonWorldInvalidations v1.2.3
   [34da2185] Compat v4.18.1
   [a33af91c] CompositionsBase v0.1.2
 ⌃ [2569d6c7] ConcreteStructs v0.2.9
@@ -943,7 +977,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [c87230d0] FFMPEG v0.4.6
   [29a986be] FastLapackInterface v2.1.1
   [5789e2e9] FileIO v1.20.0
-  [64ca27bc] FindFirstFunctions v3.4.2
+⌃ [64ca27bc] FindFirstFunctions v3.4.2
   [53c48c17] FixedPointNumbers v0.9.4
   [1fa38f19] Format v1.3.7
   [069b7b12] FunctionWrappers v1.1.3
@@ -989,12 +1023,12 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [46dd5b70] Pardiso v1.1.2
 ⌅ [69de0a69] Parsers v2.8.11
   [ccf2f8ad] PlotThemes v3.3.0
-  [995b91a9] PlotUtils v1.5.1
+⌅ [995b91a9] PlotUtils v1.5.1
   [91a5bcdd] Plots v1.41.11
   [f517fe37] Polyester v0.7.19
   [1d0040c9] PolyesterWeave v0.2.2
   [2dfb63ee] PooledArrays v1.4.3
-  [d236fae5] PreallocationTools v1.7.3
+⌃ [d236fae5] PreallocationTools v1.7.3
   [aea7be01] PrecompileTools v1.4.0
   [21216c6a] Preferences v1.6.1
   [08abe8d2] PrettyTables v3.5.1
@@ -1008,13 +1042,13 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [189a3867] Reexport v1.2.2
   [05181044] RelocatableFolders v1.0.1
   [ae029012] Requires v1.3.1
-  [7e49a35a] RuntimeGeneratedFunctions v0.5.28
+⌃ [7e49a35a] RuntimeGeneratedFunctions v0.5.28
   [94e857df] SIMDTypes v0.1.0
   [476501e8] SLEEFPirates v0.6.46
 ⌃ [0bca4576] SciMLBase v3.63.0
-  [b3e5b1b7] SciMLBenchmarkTools v1.1.0
-  [31c91b34] SciMLBenchmarks v0.2.3
-  [a6db7da4] SciMLLogging v2.1.1
+⌃ [b3e5b1b7] SciMLBenchmarkTools v1.1.0
+⌃ [31c91b34] SciMLBenchmarks v0.2.3
+⌃ [a6db7da4] SciMLLogging v2.1.1
 ⌃ [c0aeaf25] SciMLOperators v1.30.7
   [431bcebd] SciMLPublic v1.3.1
   [53ae85a6] SciMLStructures v1.10.7
@@ -1030,7 +1064,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [d9f839d0] SpecializedDeepcopy v0.2.2
   [aedffcd0] Static v1.4.7
   [0d7ed370] StaticArrayInterface v1.10.0
-  [90137ffa] StaticArrays v1.9.26
+⌃ [90137ffa] StaticArrays v1.9.26
   [1e83bf80] StaticArraysCore v1.4.5
   [10745b16] Statistics v1.11.5
   [82ae8749] StatsAPI v1.8.0
@@ -1039,7 +1073,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [69024149] StringEncodings v0.3.7
   [892a3eda] StringManipulation v0.6.1
   [09ab397b] StructArrays v0.7.5
-  [ec057cc2] StructUtils v2.12.1
+⌃ [ec057cc2] StructUtils v2.12.1
 ⌃ [2efcf032] SymbolicIndexingInterface v0.3.58
   [3783bdb8] TableTraits v1.0.1
   [bd369af6] Tables v1.14.0
@@ -1060,7 +1094,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [2702e6a9] EpollShim_jll v0.0.20230411+1
   [2e619515] Expat_jll v2.11.0+0
   [b22a6f82] FFMPEG_jll v9.1.0+0
-  [a3f928ae] Fontconfig_jll v2.18.4+0
+⌃ [a3f928ae] Fontconfig_jll v2.18.4+0
   [d7e528f0] FreeType2_jll v2.15.0+0
   [559328eb] FriBidi_jll v1.0.19+0
   [0656b61e] GLFW_jll v3.5.1+0
