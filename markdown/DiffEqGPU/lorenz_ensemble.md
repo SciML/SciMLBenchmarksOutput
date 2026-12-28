@@ -365,27 +365,27 @@ end
 Fixed step (ms)
          N       Kernel  Kernel-only        Array          CPU          JAX
       PyTorch
-         8        0.444        0.132       87.825        0.068      752.362
-      602.876
-        32        0.445        0.161      122.838        0.291      751.550
-      606.121
-       128        0.448        0.161       54.715        1.089      746.603
-      607.496
-       512        0.460        0.121      107.101        3.868      867.760
-      584.892
-      2048        0.487        0.162       60.814       15.689      853.758
-      591.634
-      8192        1.739        0.125       59.922       58.052      733.302
-      594.348
-     32768        1.947        0.335      118.625      226.763      715.170
-      601.330
-    131072       17.975        0.942      122.213      999.457      699.775
-      537.856
-    524288       98.686        2.895      389.217     4011.180     2276.446
-      521.685
-   2097152      386.683       18.113     1902.372          NaN     9822.898
+         8        0.410        0.129      106.041        0.067      713.585
+      568.526
+        32        0.379        0.127       54.695        0.295      693.941
+      564.940
+       128        0.398        0.134       59.691        1.111      820.579
+      562.997
+       512        0.406        0.127       62.453        4.426      780.176
+      514.806
+      2048        0.439        0.131       93.830       16.004      830.795
+      557.170
+      8192        2.432        0.132       94.290       56.690     1069.710
+      455.516
+     32768        2.370        0.361      107.279      225.231      689.422
+      317.648
+    131072       22.866        1.024      120.782      918.873     1435.417
+      537.845
+    524288      124.689        2.913      388.895     4024.042     2449.091
+      525.092
+   2097152      458.098       18.248     1928.492          NaN     9816.737
           NaN
-   8388608     1462.064       47.229          NaN          NaN          NaN
+   8388608     1621.966       46.984          NaN          NaN          NaN
           NaN
 ```
 
@@ -452,17 +452,17 @@ end
 ```
 Adaptive (ms)
          N       Kernel  Kernel-only        Array          CPU          JAX
-         8        0.336        0.184       45.490        0.023      117.411
-        32        0.296        0.163       54.082        0.087      122.556
-       128        0.316        0.190       60.184        0.341      121.182
-       512        0.327        0.190       59.140        1.460      123.083
-      2048        0.343        0.191      279.867        3.749      125.761
-      8192        0.694        0.203       53.708       14.743      120.752
-     32768        1.298        0.252       55.685       60.717      125.071
-    131072       14.023        0.529      119.010      307.165      129.787
-    524288       69.833        1.374      390.111     1531.357      420.616
-   2097152      270.472        6.553     1205.835          NaN     1775.480
-   8388608     1514.537       18.426          NaN          NaN          NaN
+         8        0.531        0.198       43.075        0.027      112.594
+        32        0.477        0.252       42.053        0.071      109.514
+       128        0.529        0.192       53.732        0.301      111.326
+       512        0.323        0.194       58.497        1.214      125.426
+      2048        0.532        0.230       56.621        4.559      125.262
+      8192        0.821        0.214       54.230       15.798      135.265
+     32768        1.455        0.269       59.492       60.985      119.403
+    131072        4.689        0.542       96.803      302.665      132.710
+    524288       53.706        1.390      263.251     1389.934      423.946
+   2097152      318.816        5.001     1253.895          NaN     1765.632
+   8388608     1532.482       18.434          NaN          NaN          NaN
 ```
 
 
@@ -542,7 +542,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌅ [9ec180c6] CUDATools v6.2.2
 ⌃ [1af6417a] CUDA_Runtime_Discovery v2.1.1
 ⌅ [9e67e8f6] CUPTI v6.2.2
-  [d360d2e6] ChainRulesCore v1.27.0
+⌃ [d360d2e6] ChainRulesCore v1.27.0
 ⌃ [35d6a980] ColorSchemes v3.31.0
   [3da002f7] ColorTypes v0.12.5
 ⌃ [c3611d14] ColorVectorSpace v0.11.2
@@ -561,7 +561,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [864edb3b] DataStructures v0.19.6
   [e2d170a0] DataValueInterfaces v1.0.0
   [8bb1440f] DelimitedFiles v1.9.1
-  [2b5f629d] DiffEqBase v7.23.3
+⌃ [2b5f629d] DiffEqBase v7.23.3
 ⌃ [459566f4] DiffEqCallbacks v4.19.5
 ⌃ [071ae1c0] DiffEqGPU v3.24.0
 ⌃ [77a26b50] DiffEqNoiseProcess v5.36.5
@@ -571,7 +571,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [31c24e10] Distributions v0.25.132
 ⌅ [ffbed154] DocStringExtensions v0.9.5
   [4e289a0a] EnumX v1.0.7
-  [f151be2c] EnzymeCore v0.8.30
+⌃ [f151be2c] EnzymeCore v0.8.30
   [e2ba6199] ExprTools v0.1.11
   [21656369] ExpressionExplorer v1.1.6
   [c87230d0] FFMPEG v0.4.6
@@ -608,20 +608,20 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [0f8b85d8] JSON3 v1.14.4
 ⌃ [ccbc3e58] JumpProcesses v10.0.1
 ⌅ [63c18a36] KernelAbstractions v0.9.48
-  [ba0b0d4f] Krylov v0.10.13
+⌃ [ba0b0d4f] Krylov v0.10.13
 ⌃ [2faa5264] LHLFactorization v2.5.1
 ⌅ [929cbde3] LLVM v9.13.2
   [8b046642] LLVMLoopInfo v1.0.0
   [b964fa9f] LaTeXStrings v1.4.1
 ⌅ [23fbe1c1] Latexify v0.16.12
-  [87fe0de2] LineSearch v0.1.22
+⌃ [87fe0de2] LineSearch v0.1.22
 ⌃ [7ed4a6bd] LinearSolve v5.20.3
   [2ab3a3ac] LogExpFunctions v1.0.6
   [e6f89c97] LoggingExtras v1.3.0
   [1914dd2f] MacroTools v0.5.17
   [bb5d69b7] MaybeInplace v0.1.9
   [442fdcdd] Measures v0.3.3
-  [0b3b1443] MicroMamba v0.1.15
+⌃ [0b3b1443] MicroMamba v0.1.15
   [e1d29d7a] Missings v1.2.1
 ⌃ [46d2c3a1] MuladdMacro v0.2.7
   [ffc61752] Mustache v1.1.0
@@ -651,7 +651,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌅ [69de0a69] Parsers v2.8.11
   [fa939f87] Pidfile v1.3.0
   [ccf2f8ad] PlotThemes v3.3.0
-  [995b91a9] PlotUtils v1.5.1
+⌅ [995b91a9] PlotUtils v1.5.1
 ⌃ [91a5bcdd] Plots v1.41.7
 ⌃ [e409e4f3] PoissonRandom v0.4.14
   [2dfb63ee] PooledArrays v1.4.3
@@ -665,10 +665,10 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [1fd47b50] QuadGK v2.11.3
   [74087812] Random123 v1.7.1
   [e6cf234a] RandomNumbers v1.6.0
-  [a3311ec8] ReactantCore v0.1.28
+⌃ [a3311ec8] ReactantCore v0.1.28
   [3cdcf5f2] RecipesBase v1.4.0
   [01d81517] RecipesPipeline v0.6.12
-  [731186ca] RecursiveArrayTools v4.7.0
+⌃ [731186ca] RecursiveArrayTools v4.7.0
   [189a3867] Reexport v1.2.2
   [05181044] RelocatableFolders v1.0.1
   [ae029012] Requires v1.3.1
@@ -680,7 +680,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [0bca4576] SciMLBase v3.58.0
 ⌃ [31c91b34] SciMLBenchmarks v0.2.1
   [19f34311] SciMLJacobianOperators v0.1.21
-  [a6db7da4] SciMLLogging v2.1.1
+⌃ [a6db7da4] SciMLLogging v2.1.1
 ⌃ [c0aeaf25] SciMLOperators v1.30.7
   [431bcebd] SciMLPublic v1.3.1
   [53ae85a6] SciMLStructures v1.10.7
@@ -690,7 +690,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [efcf1570] Setfield v1.2.0
   [992d4aef] Showoff v1.1.1
   [05bca326] SimpleDiffEq v1.18.2
-  [727e6d20] SimpleNonlinearSolve v2.15.1
+⌃ [727e6d20] SimpleNonlinearSolve v2.15.1
   [699a6c99] SimpleTraits v0.9.6
   [ed01d8cd] Sobol v1.5.0
   [a2af1166] SortingAlgorithms v1.2.3
