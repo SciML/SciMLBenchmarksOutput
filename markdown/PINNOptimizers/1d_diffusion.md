@@ -37,7 +37,7 @@ end
 ```
 
 ```
-GPU: NVIDIA GeForce RTX 2080 SUPER
+GPU: NVIDIA GeForce RTX 5080
 to_gpu (generic function with 1 method)
 ```
 
@@ -68,25 +68,21 @@ function solve(opt)
     indvars = [x, t]   #physically independent variables
     depvars = [u(x, t)]       #dependent (target) variable
 
-    loss = []
-    initial_time = nothing
-
-    times = []
-
-    cb_ = function (p, l)
-        if initial_time == nothing
-            initial_time = time()
-        end
-        push!(times, time() - initial_time)
-        #println("Current loss for $opt is: $l")
-        push!(loss, l)
-        #  println(l )
-        #  println(time() - initial_time)
-        return false
-    end
-
     @named pde_system = PDESystem(eq, bcs, domains, indvars, depvars)
     prob = to_gpu(discretize(pde_system, discretization; adtype = AutoZygote()))
+
+    loss = []
+    times = Float64[]
+    callback_ns = Ref(UInt64(0))
+    start_ns = time_ns()
+
+    cb_ = function (_, l)
+        sample_ns = time_ns()
+        push!(times, (sample_ns - start_ns - callback_ns[]) / 1e9)
+        push!(loss, l)
+        callback_ns[] += time_ns() - sample_ns
+        return false
+    end
 
     if opt == "both"
         res = Optimization.solve(prob, ADAM(); callback = cb_, maxiters = 50)
@@ -95,8 +91,6 @@ function solve(opt)
     else
         res = Optimization.solve(prob, opt; callback = cb_, maxiters = 200)
     end
-
-    times[1] = 0.01
 
     return loss, times #add numeric solution
 end
@@ -147,18 +141,16 @@ loss_9, times_9 = solve("both")
 ```
 
 ```
-(Any[25.287547200587102, 24.843557234414156, 24.405240398422258, 23.9726849
-44852574, 23.546016133087527, 23.125289694900335, 22.710497441605177, 22.30
-1625287381466, 21.89867421256397, 21.50164720116362  …  0.00014960233645153
-347, 0.00014706170153306196, 0.00014420043813575409, 0.00014217414327480588
-, 0.00014039585761257753, 0.0001387074473572736, 0.00013725028393730227, 0.
-0001357769335433591, 0.0001338525506482812, 0.0001316392446483076], Any[0.0
-1, 0.00674891471862793, 0.013309001922607422, 0.019115924835205078, 0.02498
-9843368530273, 0.030545949935913086, 0.03649187088012695, 0.042675971984863
-28, 0.04933595657348633, 0.056981801986694336  …  6.816137790679932, 6.8250
-31995773315, 6.83388090133667, 6.843127965927124, 6.851947784423828, 6.8607
-7880859375, 6.869649887084961, 6.878689765930176, 6.887627840042114, 6.8965
-418338775635])
+(Any[11.760375711041327, 11.468067413428436, 11.181212126472586, 10.8999909
+87112599, 10.624587443225023, 10.355153434769353, 10.091824532941352, 9.834
+70778793614, 9.583881239750388, 9.339408624684975  …  0.000200153602956481,
+ 0.00019724077007187882, 0.00019351014354416287, 0.00019057251012351146, 0.
+00018898647968698865, 0.00018740417824174781, 0.00018644628839839197, 0.000
+1852108915589779, 0.00018288145959298574, 0.00018008042729480915], [0.05207
+7791, 0.103928733, 0.155172932, 0.206820499, 0.258018881, 0.309956158, 0.36
+1648837, 0.413296204, 0.464797109, 0.51637282  …  5.751839171, 5.758875114,
+ 5.765994676, 5.773002186, 5.780021297, 5.7870679, 5.796890023, 5.849071312
+, 5.900502913, 5.951875859])
 ```
 
 
@@ -167,8 +159,14 @@ loss_9, times_9 = solve("both")
 
 ## Results
 
+Elapsed time covers optimizer setup and all work up to each loss sample, excluding
+time spent recording samples in the callback. Zero elapsed times are omitted from
+the logarithmic time plot.
+
 ```julia
-p = plot([times_1, times_2, times_3, times_4, times_5, times_6, times_7, times_8, times_9],
+plot_times = [replace(times, 0.0 => NaN) for times in
+    (times_1, times_2, times_3, times_4, times_5, times_6, times_7, times_8, times_9)]
+p = plot(plot_times,
     [loss_1, loss_2, loss_3, loss_4, loss_5, loss_6, loss_7, loss_8, loss_9],
     xlabel = "time (s)",
     ylabel = "loss",
@@ -200,13 +198,13 @@ loss_6[end], loss_7[end], loss_8[end], loss_9[end]
 
 ```
 (loss_1[end], loss_2[end], loss_3[end], loss_4[end], loss_5[end], loss_6[en
-d], loss_7[end], loss_8[end], loss_9[end]) = (1.7843194047345268, 0.0288076
-8178043063, 0.007299943235375544, 0.5623091391439202, 0.06596659407655454, 
-0.6059590076993335, 2.818060521821181e-5, 0.0007787181030441795, 0.00013163
-92446483076)
-(1.7843194047345268, 0.02880768178043063, 0.007299943235375544, 0.562309139
-1439202, 0.06596659407655454, 0.6059590076993335, 2.818060521821181e-5, 0.0
-007787181030441795, 0.0001316392446483076)
+d], loss_7[end], loss_8[end], loss_9[end]) = (1.983276372337772, 0.03767401
+109853215, 0.009442291118610273, 0.8101085498803778, 0.07090333771267426, 0
+.8243198214345685, 3.487894962014081e-5, 0.0008807371930128093, 0.000180080
+42729480915)
+(1.983276372337772, 0.03767401109853215, 0.009442291118610273, 0.8101085498
+803778, 0.07090333771267426, 0.8243198214345685, 3.487894962014081e-5, 0.00
+08807371930128093, 0.00018008042729480915)
 ```
 
 
@@ -244,22 +242,22 @@ Package Information:
 
 ```
 Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/PINNOptimizers/Project.toml`
-  [47edcb42] ADTypes v1.25.0
+⌃ [47edcb42] ADTypes v1.25.0
 ⌃ [052768ef] CUDA v6.2.2
 ⌅ [5b8099bc] DomainSets v0.7.18
-  [de52edbc] Integrals v5.6.0
+⌃ [de52edbc] Integrals v5.6.0
 ⌃ [b2108857] Lux v1.31.6
 ⌃ [d0bbae9a] LuxCUDA v0.3.6
 ⌃ [7e8f7934] MLDataDevices v1.18.0
-  [961ee093] ModelingToolkit v11.48.0
-  [315f7962] NeuralPDE v7.7.1
-  [7f7a1694] Optimization v5.9.1
-  [36348300] OptimizationOptimJL v0.4.24
-  [42dfb2eb] OptimizationOptimisers v0.3.27
+⌃ [961ee093] ModelingToolkit v11.48.0
+⌃ [315f7962] NeuralPDE v7.7.1
+⌃ [7f7a1694] Optimization v5.9.1
+⌃ [36348300] OptimizationOptimJL v0.4.24
+⌃ [42dfb2eb] OptimizationOptimisers v0.3.27
   [91a5bcdd] Plots v1.41.11
-  [31c91b34] SciMLBenchmarks v0.2.2
-  [2efcf032] SymbolicIndexingInterface v0.3.57
-  [e88e6eb3] Zygote v0.7.22
+⌃ [31c91b34] SciMLBenchmarks v0.2.2
+⌃ [2efcf032] SymbolicIndexingInterface v0.3.57
+⌃ [e88e6eb3] Zygote v0.7.22
 Info Packages marked with ⌃ and ⌅ have new versions available. Those with ⌃ may be upgradable, but those with ⌅ are restricted by compatibility constraints from upgrading. To see why use `status --outdated`
 ```
 
@@ -267,7 +265,7 @@ And the full manifest:
 
 ```
 Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/PINNOptimizers/Manifest.toml`
-  [47edcb42] ADTypes v1.25.0
+⌃ [47edcb42] ADTypes v1.25.0
   [14f7f29c] AMD v0.5.4
   [621f4979] AbstractFFTs v1.5.0
   [6e696c72] AbstractPlutoDingetjes v1.4.1
@@ -279,11 +277,11 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [4fba245c] ArrayInterface v7.31.0
   [4c555306] ArrayLayouts v1.16.2
 ⌃ [a9b6321e] Atomix v1.2.1
-  [ab4f0b2a] BFloat16s v0.6.5
+⌃ [ab4f0b2a] BFloat16s v0.6.5
   [aae01518] BandedMatrices v1.15.0
   [e2ed5e7c] Bijections v0.2.2
   [b2a6c25c] BinaryHeaps v1.1.0
-  [caf10ac8] BipartiteGraphs v0.1.15
+⌃ [caf10ac8] BipartiteGraphs v0.1.15
   [62783981] BitTwiddlingConvenienceFunctions v0.1.6
   [8e7c35d0] BlockArrays v1.11.0
 ⌃ [70df07ce] BracketingNonlinearSolve v1.14.1
@@ -294,21 +292,21 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌅ [9ec180c6] CUDATools v6.2.2
   [1af6417a] CUDA_Runtime_Discovery v2.1.2
 ⌅ [9e67e8f6] CUPTI v6.2.2
-  [082447d4] ChainRules v1.74.15
-  [d360d2e6] ChainRulesCore v1.27.0
+⌃ [082447d4] ChainRules v1.74.15
+⌃ [d360d2e6] ChainRulesCore v1.27.0
   [35d6a980] ColorSchemes v3.32.0
   [3da002f7] ColorTypes v0.12.5
   [c3611d14] ColorVectorSpace v0.11.3
   [5ae59095] Colors v0.13.4
 ⌅ [861a8166] Combinatorics v1.0.2
-  [38540f10] CommonSolve v0.2.14
+⌃ [38540f10] CommonSolve v0.2.14
   [bbf7d656] CommonSubexpressions v0.3.1
-  [f70d9fcc] CommonWorldInvalidations v1.2.2
+⌃ [f70d9fcc] CommonWorldInvalidations v1.2.2
   [34da2185] Compat v4.18.1
-  [b0b7db55] ComponentArrays v0.15.51
+⌃ [b0b7db55] ComponentArrays v0.15.51
   [b152e2b5] CompositeTypes v0.1.4
   [a33af91c] CompositionsBase v0.1.2
-  [2569d6c7] ConcreteStructs v0.2.8
+⌃ [2569d6c7] ConcreteStructs v0.2.8
   [88cd18e8] ConsoleProgressMonitor v0.1.2
   [187b0558] ConstructionBase v1.6.1
   [d38c429a] Contour v0.6.3
@@ -321,41 +319,41 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [e2d170a0] DataValueInterfaces v1.0.0
   [8bb1440f] DelimitedFiles v1.9.1
 ⌃ [2b5f629d] DiffEqBase v7.23.1
-  [459566f4] DiffEqCallbacks v4.20.0
+⌃ [459566f4] DiffEqCallbacks v4.20.0
   [163ba53b] DiffResults v1.1.0
   [b552c78f] DiffRules v1.18.1
   [a0c0ee7d] DifferentiationInterface v0.7.22
-  [8d63f2c5] DispatchDoctor v0.4.29
-  [31c24e10] Distributions v0.25.136
+⌃ [8d63f2c5] DispatchDoctor v0.4.29
+⌃ [31c24e10] Distributions v0.25.136
 ⌅ [ffbed154] DocStringExtensions v0.9.5
 ⌅ [5b8099bc] DomainSets v0.7.18
 ⌅ [7c1d4256] DynamicPolynomials v0.6.8
   [4e289a0a] EnumX v1.0.7
 ⌃ [7da242da] Enzyme v0.13.220
-  [f151be2c] EnzymeCore v0.8.29
+⌃ [f151be2c] EnzymeCore v0.8.29
   [e2ba6199] ExprTools v0.1.11
   [21656369] ExpressionExplorer v1.1.6
   [55351af7] ExproniconLite v0.10.16
   [c87230d0] FFMPEG v0.4.6
   [7a1cc6ca] FFTW v1.10.0
-  [7034ab61] FastBroadcast v1.5.2
+⌅ [7034ab61] FastBroadcast v1.5.2
   [9aa1b823] FastClosures v0.3.2
   [442a2c76] FastGaussQuadrature v1.3.0
-  [a4df4552] FastPower v1.5.2
+⌃ [a4df4552] FastPower v1.5.2
   [1a297f60] FillArrays v1.19.0
-  [64ca27bc] FindFirstFunctions v3.4.1
-  [6a86dc24] FiniteDiff v2.33.0
+⌃ [64ca27bc] FindFirstFunctions v3.4.1
+⌃ [6a86dc24] FiniteDiff v2.33.0
   [53c48c17] FixedPointNumbers v0.9.4
   [1fa38f19] Format v1.3.7
   [f6369f11] ForwardDiff v1.5.1
   [a85aefff] FunctionMaps v0.1.2
   [069b7b12] FunctionWrappers v1.1.3
-  [77dc65aa] FunctionWrappersWrappers v1.13.0
+⌃ [77dc65aa] FunctionWrappersWrappers v1.13.0
   [d9f16b24] Functors v0.5.5
 ⌅ [0c68f7d7] GPUArrays v11.5.16
 ⌅ [46192b85] GPUArraysCore v0.2.1
 ⌅ [61eb1bfa] GPUCompiler v1.23.0
-  [096a3bc2] GPUToolbox v3.10.0
+⌃ [096a3bc2] GPUToolbox v3.10.0
   [28b8d3ca] GR v0.73.30
   [a0844989] Gamma v1.2.2
   [c145ed77] GenericSchur v0.6.0
@@ -365,13 +363,13 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌅ [eafb193a] Highlights v0.5.3
   [3e5b6fbb] HostCPUFeatures v0.1.18
   [34004b35] HypergeometricFunctions v0.3.31
-  [7869d1d1] IRTools v0.4.25
+⌃ [7869d1d1] IRTools v0.4.25
   [615f187c] IfElse v0.1.1
   [3263718b] ImplicitDiscreteSolve v2.3.1
   [d25df0c9] Inflate v0.1.5
   [842dd82b] InlineStrings v2.0.1
   [18e54dd8] IntegerMathUtils v0.1.4
-  [de52edbc] Integrals v5.6.0
+⌃ [de52edbc] Integrals v5.6.0
   [8197267c] IntervalSets v0.7.15
   [3587e190] InverseFunctions v0.1.18
   [41ab1584] InvertedIndices v1.3.1
@@ -381,10 +379,10 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [692b3bcd] JLLWrappers v1.8.0
 ⌅ [682c06a0] JSON v0.21.4
   [ae98c720] Jieko v0.2.1
-  [ccbc3e58] JumpProcesses v10.2.1
+⌃ [ccbc3e58] JumpProcesses v10.2.1
 ⌅ [63c18a36] KernelAbstractions v0.9.48
-  [ba0b0d4f] Krylov v0.10.13
-  [2faa5264] LHLFactorization v2.2.3
+⌃ [ba0b0d4f] Krylov v0.10.13
+⌃ [2faa5264] LHLFactorization v2.2.3
 ⌅ [929cbde3] LLVM v9.13.2
   [8b046642] LLVMLoopInfo v1.0.0
   [b964fa9f] LaTeXStrings v1.4.1
@@ -393,7 +391,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [10f19ff3] LayoutPointers v0.1.17
   [21706172] LazyJLLWrappers v1.2.7
   [1d6d02ad] LeftChildRightSiblingTrees v0.3.0
-  [87fe0de2] LineSearch v0.1.21
+⌃ [87fe0de2] LineSearch v0.1.21
   [d3d80556] LineSearches v7.8.2
 ⌃ [7ed4a6bd] LinearSolve v5.20.0
   [2ab3a3ac] LogExpFunctions v1.0.6
@@ -407,17 +405,17 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [d125e4d3] ManualMemory v0.1.8
 ⌃ [a3da1e36] MatchMaker v1.3.2
   [a3b82374] MatrixFactorizations v3.2.1
-  [bb5d69b7] MaybeInplace v0.1.8
+⌃ [bb5d69b7] MaybeInplace v0.1.8
   [442fdcdd] Measures v0.3.3
   [e1d29d7a] Missings v1.2.1
-  [961ee093] ModelingToolkit v11.48.0
-  [7771a370] ModelingToolkitBase v1.84.0
+⌃ [961ee093] ModelingToolkit v11.48.0
+⌃ [7771a370] ModelingToolkitBase v1.84.0
 ⌅ [f162e290] ModelingToolkitNeuralNets v2.8.1
   [6bb917b9] ModelingToolkitTearing v1.20.10
 ⌅ [4886b29c] MonteCarloIntegration v0.3.3
   [0987c9cc] MonteCarloMeasurements v1.5.5
   [2e0e35c7] Moshi v0.3.13
-  [46d2c3a1] MuladdMacro v0.2.7
+⌃ [46d2c3a1] MuladdMacro v0.2.7
 ⌅ [102ac46a] MultivariatePolynomials v0.5.20
   [ffc61752] Mustache v1.1.0
   [d8a4904e] MutableArithmetics v1.9.5
@@ -426,27 +424,27 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌅ [611af6d1] NVML v6.2.2
   [5da4648a] NVTX v1.0.3
   [77ba4419] NaNMath v1.2.0
-  [ea5c82af] NeuralOperators v0.7.4
-  [315f7962] NeuralPDE v7.7.1
-  [be0214bd] NonlinearSolveBase v2.56.0
-  [5959db7a] NonlinearSolveFirstOrder v2.10.0
+⌃ [ea5c82af] NeuralOperators v0.7.4
+⌃ [315f7962] NeuralPDE v7.7.1
+⌃ [be0214bd] NonlinearSolveBase v2.56.0
+⌃ [5959db7a] NonlinearSolveFirstOrder v2.10.0
 ⌅ [d8793406] ObjectFile v0.5.1
   [6fe1bfb0] OffsetArrays v1.18.0
   [429524aa] Optim v2.3.2
-  [3bd65402] Optimisers v0.4.13
-  [7f7a1694] Optimization v5.9.1
-  [bca83a33] OptimizationBase v5.10.3
-  [36348300] OptimizationOptimJL v0.4.24
-  [42dfb2eb] OptimizationOptimisers v0.3.27
+⌃ [3bd65402] Optimisers v0.4.13
+⌃ [7f7a1694] Optimization v5.9.1
+⌃ [bca83a33] OptimizationBase v5.10.3
+⌃ [36348300] OptimizationOptimJL v0.4.24
+⌃ [42dfb2eb] OptimizationOptimisers v0.3.27
   [bac558e1] OrderedCollections v2.0.3
 ⌃ [bbf590c4] OrdinaryDiffEqCore v4.20.0
 ⌃ [a7812802] PDEBase v0.1.45
   [90014a1f] PDMats v0.11.41
 ⌅ [69de0a69] Parsers v2.8.11
   [ccf2f8ad] PlotThemes v3.3.0
-  [995b91a9] PlotUtils v1.5.1
+⌅ [995b91a9] PlotUtils v1.5.1
   [91a5bcdd] Plots v1.41.11
-  [e409e4f3] PoissonRandom v0.4.15
+⌃ [e409e4f3] PoissonRandom v0.4.15
   [2dfb63ee] PooledArrays v1.4.3
   [85a6dd25] PositiveFactorizations v0.2.4
 ⌃ [d236fae5] PreallocationTools v1.7.1
@@ -457,45 +455,45 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [33c8b6b6] ProgressLogging v0.1.6
   [92933f4c] ProgressMeter v1.13.0
   [43287f4e] PtrArrays v1.4.0
-  [0c0d3e7f] PureKLU v1.7.0
+⌃ [0c0d3e7f] PureKLU v1.7.0
   [1fd47b50] QuadGK v2.11.3
-  [8a4e6c94] QuasiMonteCarlo v0.5.1
+⌃ [8a4e6c94] QuasiMonteCarlo v0.5.1
   [74087812] Random123 v1.7.1
   [e6cf234a] RandomNumbers v1.6.0
-  [a3311ec8] ReactantCore v0.1.28
+⌃ [a3311ec8] ReactantCore v0.1.28
   [988b38a3] ReadOnlyArrays v0.2.0
   [795d4caa] ReadOnlyDicts v1.0.1
   [c1ae055f] RealDot v0.1.0
 ⌅ [3cdcf5f2] RecipesBase v1.3.4
   [01d81517] RecipesPipeline v0.6.12
-  [731186ca] RecursiveArrayTools v4.6.2
+⌃ [731186ca] RecursiveArrayTools v4.6.2
   [189a3867] Reexport v1.2.2
   [05181044] RelocatableFolders v1.0.1
   [ae029012] Requires v1.3.1
-  [9fe22ead] RespecializeParams v1.3.0
+⌃ [9fe22ead] RespecializeParams v1.3.0
   [79098fc4] Rmath v0.9.0
-  [f2b01f46] Roots v3.0.16
-  [7e49a35a] RuntimeGeneratedFunctions v0.5.27
-  [9dfe8606] SCCNonlinearSolve v1.16.0
+⌃ [f2b01f46] Roots v3.0.16
+⌃ [7e49a35a] RuntimeGeneratedFunctions v0.5.27
+⌃ [9dfe8606] SCCNonlinearSolve v1.16.0
   [94e857df] SIMDTypes v0.1.0
   [476501e8] SLEEFPirates v0.6.46
 ⌃ [0bca4576] SciMLBase v3.59.1
-  [31c91b34] SciMLBenchmarks v0.2.2
-  [19f34311] SciMLJacobianOperators v0.1.20
-  [a6db7da4] SciMLLogging v2.1.0
-  [c0aeaf25] SciMLOperators v1.30.5
-  [431bcebd] SciMLPublic v1.3.0
-  [53ae85a6] SciMLStructures v1.10.6
+⌃ [31c91b34] SciMLBenchmarks v0.2.2
+⌃ [19f34311] SciMLJacobianOperators v0.1.20
+⌃ [a6db7da4] SciMLLogging v2.1.0
+⌃ [c0aeaf25] SciMLOperators v1.30.5
+⌃ [431bcebd] SciMLPublic v1.3.0
+⌃ [53ae85a6] SciMLStructures v1.10.6
   [7e506255] ScopedValues v1.6.2
   [6c6a2e73] Scratch v1.3.0
   [91c51154] SentinelArrays v1.4.11
   [efcf1570] Setfield v1.2.0
   [992d4aef] Showoff v1.1.1
-  [727e6d20] SimpleNonlinearSolve v2.14.6
+⌃ [727e6d20] SimpleNonlinearSolve v2.14.6
   [699a6c99] SimpleTraits v0.9.6
   [ed01d8cd] Sobol v1.5.0
   [a2af1166] SortingAlgorithms v1.2.3
-  [a57abbd0] SparseColumnPivotedQR v2.2.0
+⌃ [a57abbd0] SparseColumnPivotedQR v2.2.0
   [9f842d2f] SparseConnectivityTracer v1.2.5
   [dc90abb0] SparseInverseSubset v0.1.3
   [0a514795] SparseMatrixColorings v0.4.30
@@ -503,9 +501,9 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌅ [d9f839d0] SpecializedDeepcopy v0.2.2
 ⌅ [0c0c59c1] StarAlgebras v0.3.1
   [64909d44] StateSelection v1.11.1
-  [aedffcd0] Static v1.4.6
+⌃ [aedffcd0] Static v1.4.6
   [0d7ed370] StaticArrayInterface v1.10.0
-  [90137ffa] StaticArrays v1.9.26
+⌃ [90137ffa] StaticArrays v1.9.26
   [1e83bf80] StaticArraysCore v1.4.5
   [10745b16] Statistics v1.11.5
   [82ae8749] StatsAPI v1.8.0
@@ -515,8 +513,8 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [892a3eda] StringManipulation v0.6.1
   [09ab397b] StructArrays v0.7.5
   [53d494c1] StructIO v0.3.1
-  [2efcf032] SymbolicIndexingInterface v0.3.57
-  [19f23fe9] SymbolicLimits v1.2.3
+⌃ [2efcf032] SymbolicIndexingInterface v0.3.57
+⌃ [19f23fe9] SymbolicLimits v1.2.3
 ⌃ [d1185830] SymbolicUtils v4.57.0
 ⌃ [0c5d862f] Symbolics v7.53.1
   [3783bdb8] TableTraits v1.0.1
@@ -537,7 +535,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [44d3d7a6] Weave v0.10.12
 ⌃ [d49dbf32] WeightInitializers v1.3.5
   [ddb6d928] YAML v0.4.18
-  [e88e6eb3] Zygote v0.7.22
+⌃ [e88e6eb3] Zygote v0.7.22
   [700de1a5] ZygoteRules v0.2.8
 ⌅ [182d3088] cuBLAS v6.2.2
 ⌃ [02a925ec] cuDNN v6.2.2
@@ -545,7 +543,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌅ [20fd9a0b] cuRAND v6.2.2
 ⌅ [887afef0] cuSOLVER v6.2.2
 ⌅ [b26da814] cuSPARSE v6.2.2
-  [6e34b625] Bzip2_jll v1.0.10
+⌃ [6e34b625] Bzip2_jll v1.0.10
 ⌅ [d1e2174e] CUDA_Compiler_jll v0.4.4+1
 ⌅ [4ee394cb] CUDA_Driver_jll v13.3.1+0
 ⌅ [76a88914] CUDA_Runtime_jll v0.23.0+1
@@ -558,19 +556,19 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [2e619515] Expat_jll v2.11.0+0
   [b22a6f82] FFMPEG_jll v9.1.0+0
   [f5851436] FFTW_jll v3.3.12+0
-  [a3f928ae] Fontconfig_jll v2.18.4+0
+⌃ [a3f928ae] Fontconfig_jll v2.18.4+0
   [d7e528f0] FreeType2_jll v2.15.0+0
   [559328eb] FriBidi_jll v1.0.19+0
   [0656b61e] GLFW_jll v3.5.1+0
   [d2c73de3] GR_jll v0.73.30+0
 ⌅ [b0724c58] GettextRuntime_jll v0.22.4+0
   [61579ee1] Ghostscript_jll v10.8.0+0
-  [7746bdde] Glib_jll v2.90.2+0
+⌃ [7746bdde] Glib_jll v2.90.2+0
   [3b182d85] Graphite2_jll v1.3.16+0
   [2e76f6c2] HarfBuzz_jll v100.15002.0+0
   [1d5cc7b8] IntelOpenMP_jll v2025.2.0+0
-  [aacddb02] JpegTurbo_jll v3.2.1+0
-  [9c1d0b0a] JuliaNVTXCallbacks_jll v0.2.1+0
+⌃ [aacddb02] JpegTurbo_jll v3.2.1+0
+⌃ [9c1d0b0a] JuliaNVTXCallbacks_jll v0.2.1+0
   [c1c5ebd0] LAME_jll v4.1.0
   [88015f11] LERC_jll v4.3.1
 ⌅ [dad2f222] LLVMExtra_jll v0.0.47+0
@@ -578,7 +576,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [ad6e5548] LibTracyClient_jll v0.13.1+0
 ⌅ [e9f186c6] Libffi_jll v3.4.7+0
   [7e76a0d4] Libglvnd_jll v1.7.2+0
-  [94ce4f54] Libiconv_jll v1.18.1
+⌃ [94ce4f54] Libiconv_jll v1.18.1
   [4b2f31a3] Libmount_jll v2.42.4+0
   [89763e89] Libtiff_jll v4.7.3+0
   [38a345b3] Libuuid_jll v2.42.4+0
