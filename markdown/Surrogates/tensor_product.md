@@ -25,6 +25,8 @@ using Plots
 using Statistics
 using PrettyTables
 using BenchmarkTools
+using LinearAlgebra: I
+using Random: MersenneTwister
 
 ## Python SMT
 using PythonCall
@@ -83,32 +85,32 @@ n_test = 150 # Number of testing points
 ```julia
 x_train = sample(n_train, lb, ub, SobolSample())  # Sample training data points
 y_train = tensor_product_function.(x_train)  # Calculate corresponding function values
-x_test = sample(n_test, lb, ub, RandomSample())  # Sample larger test data set
+x_test = lb .+ (ub - lb) .* rand(MersenneTwister(23), n_test)
 y_test = tensor_product_function.(x_test)  # Calculate corresponding true function values
 ```
 
 ```
 150-element Vector{Float64}:
- -0.038032804130352996
- -0.980434649515901
-  0.2039084274136152
-  0.6952438170202914
- -0.9906071054933276
- -0.8624253266452165
- -0.9803015787338416
- -0.8507802027246757
- -0.9654693214190279
- -0.0594569833849711
+ -0.2763051568860102
+  0.9716575730928819
+  0.9078795557634067
+ -0.9943706749889548
+ -0.339371755198579
+  0.09175043661582413
+  0.32981599068015865
+ -0.9262256210381523
+  0.998039357831209
+  0.47564324449933865
   ⋮
- -0.9236975683739908
- -0.8715779593917475
- -0.23727992113183433
-  0.20863261125354043
-  0.7683533856789054
-  0.9821304001719275
-  0.24806318807047076
-  0.8861643734209163
-  0.47221350149659624
+ -0.05064329183538354
+ -0.9895070393772013
+  0.9391870709270019
+ -0.29301610221754476
+  0.989000035477472
+  0.9317025312633186
+ -0.3623383362814074
+  0.3189894930338887
+ -0.2970938104781339
 ```
 
 
@@ -129,7 +131,9 @@ scatter!(x_test, y_test, label="Testing Points")
 
 ```julia
 # SMT
-radial_surrogate_smt = smt.RBF(d0=1.0, poly_degree=1.0, print_global=Py(false))
+rbf_width = 1.0
+rbf_reg = 1.0e-10
+radial_surrogate_smt = smt.RBF(d0=rbf_width, poly_degree=1, reg=rbf_reg, print_global=Py(false))
 radial_surrogate_smt.set_training_values(np.array(x_train), np.array(y_train))
 radial_surrogate_smt.train()
 
@@ -155,6 +159,34 @@ loba_surrogate = LobachevskySurrogate(x_train, y_train, lb, ub, alpha = 2.0, n =
 
 
 
+## Matched Gaussian RBF reference
+
+Surrogates.jl's default RBF uses a linear kernel with no polynomial tail. SMT uses
+a Gaussian kernel with an affine tail. The Julia reference matches SMT's kernel
+width, diagonal regularization, and affine block `[1 x]` for the one-dimensional
+accuracy comparison.
+
+```julia
+gaussian_kernel(xs) = exp.(-((xs .- x_train') ./ rbf_width).^2)
+affine_basis(xs) = hcat(ones(length(xs)), xs)
+affine_train = affine_basis(x_train)
+gaussian_train = gaussian_kernel(x_train)
+gaussian_coefficients = [
+    gaussian_train + rbf_reg * I  affine_train
+    affine_train'                zeros(2, 2)
+] \ [y_train; 0.0; 0.0]
+
+gaussian_reference(xs) = [gaussian_kernel(xs) affine_basis(xs)] * gaussian_coefficients
+```
+
+```
+gaussian_reference (generic function with 1 method)
+```
+
+
+
+
+
 ## Predictions on training and test data
 
 ```julia
@@ -167,6 +199,7 @@ xgboost_train_pred = xgboost_surrogate.(x_train)
 radial_train_pred = radial_surrogate.(x_train)
 kriging_train_pred = kriging_surrogate.(x_train)
 loba_train_pred = loba_surrogate.(x_train)
+gaussian_train_pred = gaussian_reference(x_train)
 
 ## Test data
 radial_test_pred_smt = radial_surrogate_smt.predict_values(np.array(x_test))
@@ -177,32 +210,11 @@ xgboost_test_pred = xgboost_surrogate.(x_test)
 radial_test_pred = radial_surrogate.(x_test)
 kriging_test_pred = kriging_surrogate.(x_test)
 loba_test_pred = loba_surrogate.(x_test)
-```
+gaussian_test_pred = gaussian_reference(x_test)
 
+# Allow for roundoff from the two solvers on the regularized system.
+@assert maximum(abs, gaussian_test_pred .- radial_test_pred_smt) <= 1.0e-9 "Matched Gaussian RBF predictions differ on the shared holdout"
 ```
-150-element Vector{Float64}:
- -0.03800359319567548
- -0.9804227585797423
-  0.2039118616454214
-  0.6952505159557658
- -0.9906228580432749
- -0.8624048097932648
- -0.9803222264124091
- -0.8507613288846105
- -0.9654632597769144
- -0.05941559887062997
-  ⋮
- -0.92367260916872
- -0.8715472313975532
- -0.23727880633032505
-  0.20866724837400108
-  0.7683530806726983
-  0.982102606052083
-  0.24811768786785038
-  0.8861618270266289
-  0.47221091282196886
-```
-
 
 
 
@@ -233,6 +245,7 @@ mse_xgb_train = calculate_mse(xgboost_train_pred, y_train)
 mse_radial_train = calculate_mse(radial_train_pred, y_train)
 mse_krig_train = calculate_mse(kriging_train_pred, y_train)
 mse_loba_train = calculate_mse(loba_train_pred, y_train)
+mse_gaussian_train = calculate_mse(gaussian_train_pred, y_train)
 
 ## Test MSE
 mse_radial_test_smt = calculate_mse(radial_test_pred_smt, y_test)
@@ -241,10 +254,11 @@ mse_xgb_test = calculate_mse(xgboost_test_pred, y_test)
 mse_radial_test = calculate_mse(radial_test_pred, y_test)
 mse_krig_test = calculate_mse(kriging_test_pred, y_test)
 mse_loba_test = calculate_mse(loba_test_pred, y_test)
+mse_gaussian_test = calculate_mse(gaussian_test_pred, y_test)
 ```
 
 ```
-1.0044021572504401e-8
+6.967684569163895e-13
 ```
 
 
@@ -254,24 +268,48 @@ mse_loba_test = calculate_mse(loba_test_pred, y_test)
 ## Compare MSE
 
 ```julia
-models = ["XGBoost", "Radial Basis", "Kriging", "Lobachevsky", "Radial Basis (SMT)", "Kriging (SMT)"]
-train_mses = [mse_xgb_train, mse_radial_train, mse_krig_train, mse_loba_train, mse_radial_train_smt, mse_krig_train_smt]
-test_mses = [mse_xgb_test, mse_radial_test, mse_krig_test, mse_loba_test, mse_radial_test_smt, mse_krig_test_smt]
+radial_label = "Surrogates.jl linear RBF (no tail)"
+radial_smt_label = "SMT Gaussian RBF (affine tail)"
+gaussian_reference_label = "Julia Gaussian RBF reference (accuracy only)"
+models = [
+    "XGBoost", radial_label, "Kriging", "Lobachevsky", radial_smt_label,
+    "Kriging (SMT)", gaussian_reference_label,
+]
+train_mses = [
+    mse_xgb_train, mse_radial_train, mse_krig_train, mse_loba_train,
+    mse_radial_train_smt, mse_krig_train_smt, mse_gaussian_train,
+]
+test_mses = [
+    mse_xgb_test, mse_radial_test, mse_krig_test, mse_loba_test,
+    mse_radial_test_smt, mse_krig_test_smt, mse_gaussian_test,
+]
 mses = sort(collect(zip(test_mses, train_mses, models)))
 pretty_table(hcat(getindex.(mses, 3), getindex.(mses, 2), getindex.(mses, 1)), column_labels=["Model", "Training MSE", "Test MSE"])
 ```
 
 ```
-┌────────────────────┬──────────────┬─────────────┐
-│              Model │ Training MSE │    Test MSE │
-├────────────────────┼──────────────┼─────────────┤
-│      Kriging (SMT) │  3.51665e-18 │ 4.44582e-18 │
-│            Kriging │  3.50414e-14 │ 2.79289e-13 │
-│ Radial Basis (SMT) │  2.34051e-14 │ 7.87439e-13 │
-│        Lobachevsky │  3.31846e-19 │   1.0044e-8 │
-│       Radial Basis │  1.02176e-30 │  8.90867e-5 │
-│            XGBoost │   0.00176894 │  0.00932785 │
-└────────────────────┴──────────────┴─────────────┘
+┌──────────────────────────────────────────────┬──────────────┬────────────
+─┐
+│                                        Model │ Training MSE │    Test MSE
+ │
+├──────────────────────────────────────────────┼──────────────┼────────────
+─┤
+│                                Kriging (SMT) │  3.52659e-18 │ 4.17573e-18
+ │
+│                                      Kriging │  3.49817e-14 │ 3.33884e-13
+ │
+│               SMT Gaussian RBF (affine tail) │   2.3405e-14 │ 6.96767e-13
+ │
+│ Julia Gaussian RBF reference (accuracy only) │  2.34052e-14 │ 6.96768e-13
+ │
+│                                  Lobachevsky │  3.31848e-19 │  8.43718e-9
+ │
+│           Surrogates.jl linear RBF (no tail) │  2.38613e-30 │  8.65473e-5
+ │
+│                                      XGBoost │   0.00176894 │  0.00873083
+ │
+└──────────────────────────────────────────────┴──────────────┴────────────
+─┘
 ```
 
 
@@ -288,16 +326,17 @@ radial_pred_smt = pyconvert(Matrix{Float64}, radial_pred_smt)[:, 1]
 kriging_pred_smt = kriging_surrogate_smt.predict_values(np.array(xs))
 kriging_pred_smt = pyconvert(Matrix{Float64}, kriging_pred_smt)[:, 1]
 
-plot(xs, radial_pred_smt, label="Radial Basis (SMT)", legend=:top, color=:cyan)
-plot!(xs, kriging_surrogate.(xs), label="Kriging (SMT)", legend=:top, color=:magenta)
+plot(xs, radial_pred_smt, label=radial_smt_label, legend=:top, color=:cyan)
+plot!(xs, kriging_pred_smt, label="Kriging (SMT)", legend=:top, color=:magenta)
 plot!(xs, tensor_product_function.(xs), label="True function", legend=:top, color=:black)
 plot!(xs, xgboost_surrogate.(xs), label="XGBoost", legend=:top, color=:green)
-plot!(xs, radial_surrogate.(xs), label="Radial Basis", legend=:top, color=:red)
+plot!(xs, radial_surrogate.(xs), label=radial_label, legend=:top, color=:red)
 plot!(xs, kriging_surrogate.(xs), label="Kriging", legend=:top, color=:blue)
 plot!(xs, loba_surrogate.(xs), label="Lobachevsky", legend=:top, color=:purple)
+plot!(xs, gaussian_reference(xs), label=gaussian_reference_label, color=:orange, linestyle=:dash)
 ```
 
-![](figures/tensor_product_11_1.png)
+![](figures/tensor_product_12_1.png)
 
 
 
@@ -314,7 +353,7 @@ time_loba = @belapsed loba_surrogate.(x_test)
 ```
 
 ```
-0.000407331
+0.000286873
 ```
 
 
@@ -324,23 +363,31 @@ time_loba = @belapsed loba_surrogate.(x_test)
 ## Compare time performance
 
 ```julia
-times = ["XGBoost" => time_xgb, "Radial Basis" => time_radial, "Kriging" => time_krig, "Lobachevsky" => time_loba, "Radial Basis (SMT)" => time_radial_smt, "Kriging (SMT)" => time_krig_smt, "Original Function" => time_original]
+times = [
+    "XGBoost" => time_xgb,
+    radial_label => time_radial,
+    "Kriging" => time_krig,
+    "Lobachevsky" => time_loba,
+    radial_smt_label => time_radial_smt,
+    "Kriging (SMT)" => time_krig_smt,
+    "Original Function" => time_original,
+]
 sorted_times = sort(times, by=x->x[2])
 pretty_table(hcat(first.(sorted_times), last.(sorted_times)), column_labels=["Model", "Time(s)"])
 ```
 
 ```
-┌────────────────────┬─────────────┐
-│              Model │     Time(s) │
-├────────────────────┼─────────────┤
-│  Original Function │  6.15345e-7 │
-│       Radial Basis │   1.1541e-5 │
-│ Radial Basis (SMT) │ 0.000165329 │
-│            Kriging │ 0.000189695 │
-│      Kriging (SMT) │ 0.000345285 │
-│        Lobachevsky │ 0.000407331 │
-│            XGBoost │   0.0156794 │
-└────────────────────┴─────────────┘
+┌────────────────────────────────────┬─────────────┐
+│                              Model │     Time(s) │
+├────────────────────────────────────┼─────────────┤
+│                  Original Function │  3.78657e-7 │
+│ Surrogates.jl linear RBF (no tail) │  5.30667e-6 │
+│     SMT Gaussian RBF (affine tail) │ 0.000122412 │
+│                      Kriging (SMT) │ 0.000124396 │
+│                            Kriging │ 0.000129746 │
+│                        Lobachevsky │ 0.000286873 │
+│                            XGBoost │  0.00899098 │
+└────────────────────────────────────┴─────────────┘
 ```
 
 
@@ -365,11 +412,11 @@ Build Info:
   Official https://julialang.org release
 Platform Info:
   OS: Linux (x86_64-linux-gnu)
-  CPU: 28 × AMD Ryzen 9 5950X 16-Core Processor
+  CPU: 10 × AMD Ryzen 5 9600X 6-Core Processor
   WORD_SIZE: 64
-  LLVM: libLLVM-18.1.7 (ORCJIT, znver3)
+  LLVM: libLLVM-18.1.7 (ORCJIT, znver5)
   GC: Built with stock GC
-Threads: 28 default, 1 interactive, 28 GC (on 28 virtual cores)
+Threads: 10 default, 1 interactive, 10 GC (on 10 virtual cores)
 Environment:
   JULIA_NUM_THREADS = auto
   JULIA_PYTHONCALL_EXE = /home/fleet/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/Surrogates/.CondaPkg/.pixi/envs/default/bin/python
@@ -385,9 +432,9 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [91a5bcdd] Plots v1.41.11
   [08abe8d2] PrettyTables v3.5.1
 ⌃ [6099a3de] PythonCall v0.9.36
-  [31c91b34] SciMLBenchmarks v0.2.2
+⌃ [31c91b34] SciMLBenchmarks v0.2.2
   [10745b16] Statistics v1.11.5
-  [6fc51010] Surrogates v9.0.0
+⌃ [6fc51010] Surrogates v9.0.0
 ⌃ [009559a3] XGBoost v2.5.2
 Info Packages marked with ⌃ have new versions available and may be upgradable.
 ```
@@ -396,7 +443,7 @@ And the full manifest:
 
 ```
 Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/Surrogates/Manifest.toml`
-  [47edcb42] ADTypes v1.25.0
+⌃ [47edcb42] ADTypes v1.25.0
   [621f4979] AbstractFFTs v1.5.0
   [1520ce14] AbstractTrees v0.4.5
   [7d9f7c33] Accessors v0.1.46
@@ -408,19 +455,19 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [62783981] BitTwiddlingConvenienceFunctions v0.1.6
 ⌅ [fa961155] CEnum v0.5.0
   [2a0fbf3d] CPUSummary v0.2.7
-  [082447d4] ChainRules v1.74.15
-  [d360d2e6] ChainRulesCore v1.27.0
+⌃ [082447d4] ChainRules v1.74.15
+⌃ [d360d2e6] ChainRulesCore v1.27.0
   [fb6a15b2] CloseOpenIntervals v0.1.13
   [35d6a980] ColorSchemes v3.32.0
   [3da002f7] ColorTypes v0.12.5
   [c3611d14] ColorVectorSpace v0.11.3
   [5ae59095] Colors v0.13.4
-  [38540f10] CommonSolve v0.2.14
+⌃ [38540f10] CommonSolve v0.2.14
   [bbf7d656] CommonSubexpressions v0.3.1
-  [f70d9fcc] CommonWorldInvalidations v1.2.2
+⌃ [f70d9fcc] CommonWorldInvalidations v1.2.2
   [34da2185] Compat v4.18.1
   [a33af91c] CompositionsBase v0.1.2
-  [2569d6c7] ConcreteStructs v0.2.8
+⌃ [2569d6c7] ConcreteStructs v0.2.8
 ⌃ [992eb4ea] CondaPkg v0.2.33
   [187b0558] ConstructionBase v1.6.1
   [d38c429a] Contour v0.6.3
@@ -434,7 +481,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [163ba53b] DiffResults v1.1.0
   [b552c78f] DiffRules v1.18.1
   [a0c0ee7d] DifferentiationInterface v0.7.22
-  [31c24e10] Distributions v0.25.136
+⌃ [31c24e10] Distributions v0.25.136
 ⌅ [ffbed154] DocStringExtensions v0.9.5
   [4e289a0a] EnumX v1.0.7
   [e2ba6199] ExprTools v0.1.11
@@ -442,13 +489,13 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [c87230d0] FFMPEG v0.4.6
   [9aa1b823] FastClosures v0.3.2
   [1a297f60] FillArrays v1.19.0
-  [64ca27bc] FindFirstFunctions v3.4.1
-  [6a86dc24] FiniteDiff v2.33.0
+⌃ [64ca27bc] FindFirstFunctions v3.4.1
+⌃ [6a86dc24] FiniteDiff v2.33.0
   [53c48c17] FixedPointNumbers v0.9.4
   [1fa38f19] Format v1.3.7
   [f6369f11] ForwardDiff v1.5.1
   [069b7b12] FunctionWrappers v1.1.3
-  [77dc65aa] FunctionWrappersWrappers v1.13.0
+⌃ [77dc65aa] FunctionWrappersWrappers v1.13.0
   [46192b85] GPUArraysCore v0.2.2
   [28b8d3ca] GR v0.73.30
   [a0844989] Gamma v1.2.2
@@ -456,7 +503,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌅ [eafb193a] Highlights v0.5.3
   [34004b35] HypergeometricFunctions v0.3.31
   [88f59080] ILUZero v0.2.0
-  [7869d1d1] IRTools v0.4.25
+⌃ [7869d1d1] IRTools v0.4.25
   [615f187c] IfElse v0.1.1
   [842dd82b] InlineStrings v2.0.1
   [18e54dd8] IntegerMathUtils v0.1.4
@@ -469,7 +516,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [692b3bcd] JLLWrappers v1.8.0
 ⌅ [682c06a0] JSON v0.21.4
   [0f8b85d8] JSON3 v1.14.4
-  [929cbde3] LLVM v10.12.0
+⌃ [929cbde3] LLVM v10.12.0
   [b964fa9f] LaTeXStrings v1.4.1
 ⌅ [23fbe1c1] Latexify v0.16.18
   [73f95e8e] LatticeRules v0.0.3
@@ -481,27 +528,27 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [1914dd2f] MacroTools v0.5.17
   [d125e4d3] ManualMemory v0.1.8
   [442fdcdd] Measures v0.3.3
-  [0b3b1443] MicroMamba v0.1.15
+⌃ [0b3b1443] MicroMamba v0.1.15
   [e1d29d7a] Missings v1.2.1
   [ffc61752] Mustache v1.1.0
   [d41bc354] NLSolversBase v8.0.1
   [77ba4419] NaNMath v1.2.0
   [6fe1bfb0] OffsetArrays v1.18.0
   [429524aa] Optim v2.3.2
-  [bca83a33] OptimizationBase v5.10.3
-  [36348300] OptimizationOptimJL v0.4.24
+⌃ [bca83a33] OptimizationBase v5.10.3
+⌃ [36348300] OptimizationOptimJL v0.4.24
 ⌅ [bac558e1] OrderedCollections v1.8.2
   [90014a1f] PDMats v0.11.41
 ⌅ [69de0a69] Parsers v2.8.11
   [fa939f87] Pidfile v1.3.0
   [ccf2f8ad] PlotThemes v3.3.0
-  [995b91a9] PlotUtils v1.5.1
+⌅ [995b91a9] PlotUtils v1.5.1
   [91a5bcdd] Plots v1.41.11
   [f517fe37] Polyester v0.7.19
   [1d0040c9] PolyesterWeave v0.2.2
   [2dfb63ee] PooledArrays v1.4.3
   [85a6dd25] PositiveFactorizations v0.2.4
-  [d236fae5] PreallocationTools v1.7.1
+⌃ [d236fae5] PreallocationTools v1.7.1
   [aea7be01] PrecompileTools v1.4.0
   [21216c6a] Preferences v1.6.1
   [08abe8d2] PrettyTables v3.5.1
@@ -509,24 +556,24 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [43287f4e] PtrArrays v1.4.0
 ⌃ [6099a3de] PythonCall v0.9.36
   [1fd47b50] QuadGK v2.11.3
-  [8a4e6c94] QuasiMonteCarlo v0.5.1
+⌅ [8a4e6c94] QuasiMonteCarlo v0.5.1
   [c1ae055f] RealDot v0.1.0
   [3cdcf5f2] RecipesBase v1.4.0
   [01d81517] RecipesPipeline v0.6.12
-  [731186ca] RecursiveArrayTools v4.6.2
+⌃ [731186ca] RecursiveArrayTools v4.6.2
   [189a3867] Reexport v1.2.2
   [05181044] RelocatableFolders v1.0.1
   [ae029012] Requires v1.3.1
   [79098fc4] Rmath v0.9.0
-  [f2b01f46] Roots v3.0.16
-  [7e49a35a] RuntimeGeneratedFunctions v0.5.27
+⌃ [f2b01f46] Roots v3.0.16
+⌃ [7e49a35a] RuntimeGeneratedFunctions v0.5.27
   [94e857df] SIMDTypes v0.1.0
-  [0bca4576] SciMLBase v3.59.1
-  [31c91b34] SciMLBenchmarks v0.2.2
-  [a6db7da4] SciMLLogging v2.1.0
-  [c0aeaf25] SciMLOperators v1.30.5
-  [431bcebd] SciMLPublic v1.3.0
-  [53ae85a6] SciMLStructures v1.10.6
+⌃ [0bca4576] SciMLBase v3.59.1
+⌃ [31c91b34] SciMLBenchmarks v0.2.2
+⌃ [a6db7da4] SciMLLogging v2.1.0
+⌃ [c0aeaf25] SciMLOperators v1.30.5
+⌃ [431bcebd] SciMLPublic v1.3.0
+⌃ [53ae85a6] SciMLStructures v1.10.6
   [7e506255] ScopedValues v1.6.2
   [6c6a2e73] Scratch v1.3.0
   [91c51154] SentinelArrays v1.4.11
@@ -540,9 +587,9 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [0a514795] SparseMatrixColorings v0.4.30
   [e56a9233] Sparspak v0.3.15
   [276daf66] SpecialFunctions v2.9.2
-  [aedffcd0] Static v1.4.6
+⌃ [aedffcd0] Static v1.4.6
   [0d7ed370] StaticArrayInterface v1.10.0
-  [90137ffa] StaticArrays v1.9.26
+⌃ [90137ffa] StaticArrays v1.9.26
   [1e83bf80] StaticArraysCore v1.4.5
   [10745b16] Statistics v1.11.5
   [82ae8749] StatsAPI v1.8.0
@@ -553,13 +600,13 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [892a3eda] StringManipulation v0.6.1
   [09ab397b] StructArrays v0.7.5
   [856f2bd8] StructTypes v1.11.1
-  [6fc51010] Surrogates v9.0.0
-  [89f642e6] SurrogatesBase v1.2.0
-  [2efcf032] SymbolicIndexingInterface v0.3.57
+⌃ [6fc51010] Surrogates v9.0.0
+⌃ [89f642e6] SurrogatesBase v1.2.0
+⌃ [2efcf032] SymbolicIndexingInterface v0.3.57
   [3783bdb8] TableTraits v1.0.1
   [bd369af6] Tables v1.14.0
   [62fd8b95] TensorCore v0.1.1
-  [8290d209] ThreadingUtilities v0.5.7
+⌃ [8290d209] ThreadingUtilities v0.5.7
   [1cfade01] UnicodeFun v0.4.1
   [013be700] UnsafeAtomics v0.4.0
   [e17b2a0c] UnsafePointers v1.0.0
@@ -567,9 +614,9 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [44d3d7a6] Weave v0.10.12
 ⌃ [009559a3] XGBoost v2.5.2
   [ddb6d928] YAML v0.4.18
-  [e88e6eb3] Zygote v0.7.22
+⌃ [e88e6eb3] Zygote v0.7.22
   [700de1a5] ZygoteRules v0.2.8
-  [6e34b625] Bzip2_jll v1.0.10
+⌃ [6e34b625] Bzip2_jll v1.0.10
   [d1e2174e] CUDA_Compiler_jll v0.6.9+0
   [4ee394cb] CUDA_Driver_jll v13.5.1+0
   [76a88914] CUDA_Runtime_jll v0.26.2+0
@@ -578,24 +625,24 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [2702e6a9] EpollShim_jll v0.0.20230411+1
   [2e619515] Expat_jll v2.11.0+0
   [b22a6f82] FFMPEG_jll v9.1.0+0
-  [a3f928ae] Fontconfig_jll v2.18.4+0
+⌃ [a3f928ae] Fontconfig_jll v2.18.4+0
   [d7e528f0] FreeType2_jll v2.15.0+0
   [559328eb] FriBidi_jll v1.0.19+0
   [0656b61e] GLFW_jll v3.5.1+0
   [d2c73de3] GR_jll v0.73.30+0
 ⌅ [b0724c58] GettextRuntime_jll v0.22.4+0
   [61579ee1] Ghostscript_jll v10.8.0+0
-  [7746bdde] Glib_jll v2.90.2+0
+⌃ [7746bdde] Glib_jll v2.90.2+0
   [3b182d85] Graphite2_jll v1.3.16+0
   [2e76f6c2] HarfBuzz_jll v100.15002.0+0
-  [aacddb02] JpegTurbo_jll v3.2.1+0
+⌃ [aacddb02] JpegTurbo_jll v3.2.1+0
   [c1c5ebd0] LAME_jll v4.1.0
   [88015f11] LERC_jll v4.3.1
   [dad2f222] LLVMExtra_jll v0.0.62+0
   [1d63c593] LLVMOpenMP_jll v23.1.1+0
 ⌅ [e9f186c6] Libffi_jll v3.4.7+0
   [7e76a0d4] Libglvnd_jll v1.7.2+0
-  [94ce4f54] Libiconv_jll v1.18.1
+⌃ [94ce4f54] Libiconv_jll v1.18.1
   [4b2f31a3] Libmount_jll v2.42.4+0
   [89763e89] Libtiff_jll v4.7.3+0
   [38a345b3] Libuuid_jll v2.42.4+0
@@ -628,7 +675,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [d1454406] Xorg_libXinerama_jll v1.1.7+0
   [ec84b674] Xorg_libXrandr_jll v1.5.6+0
   [ea2f1a96] Xorg_libXrender_jll v0.9.13+0
-  [a65dc6b1] Xorg_libpciaccess_jll v0.19.0+0
+⌃ [a65dc6b1] Xorg_libpciaccess_jll v0.19.0+0
   [c7cfdc94] Xorg_libxcb_jll v1.17.1+0
   [cc61e674] Xorg_libxkbfile_jll v1.2.0+0
   [e920d4aa] Xorg_xcb_util_cursor_jll v0.1.6+0
