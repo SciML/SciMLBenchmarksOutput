@@ -143,17 +143,17 @@ end
 ```
 Linear SDE (ms)
          N          GPU          CPU
-         8        0.454        0.032
-        32        0.430        0.088
-       128        0.434        0.559
-       512        0.452        1.552
-      2048        0.574        5.835
-      8192        1.817       20.821
-     32768        4.315      155.688
-    131072       15.414      451.688
-    524288      105.817     2594.198
-   2097152      329.643     9725.417
-   8388608     1285.153          NaN
+         8        0.427        0.033
+        32        0.449        0.126
+       128        0.455        0.467
+       512        0.469        1.444
+      2048        0.581        5.185
+      8192        1.824       22.059
+     32768        2.432      146.218
+    131072       16.165      575.705
+    524288      117.147     2277.021
+   2097152      338.429     9721.599
+   8388608     1306.983          NaN
 ```
 
 
@@ -232,7 +232,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌅ [9ec180c6] CUDATools v6.2.2
 ⌃ [1af6417a] CUDA_Runtime_Discovery v2.1.1
 ⌅ [9e67e8f6] CUPTI v6.2.2
-  [d360d2e6] ChainRulesCore v1.27.0
+⌃ [d360d2e6] ChainRulesCore v1.27.0
 ⌃ [35d6a980] ColorSchemes v3.31.0
   [3da002f7] ColorTypes v0.12.5
 ⌃ [c3611d14] ColorVectorSpace v0.11.2
@@ -251,7 +251,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [864edb3b] DataStructures v0.19.6
   [e2d170a0] DataValueInterfaces v1.0.0
   [8bb1440f] DelimitedFiles v1.9.1
-  [2b5f629d] DiffEqBase v7.23.3
+⌃ [2b5f629d] DiffEqBase v7.23.3
 ⌃ [459566f4] DiffEqCallbacks v4.19.5
 ⌃ [071ae1c0] DiffEqGPU v3.24.0
 ⌃ [77a26b50] DiffEqNoiseProcess v5.36.5
@@ -261,7 +261,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [31c24e10] Distributions v0.25.132
 ⌅ [ffbed154] DocStringExtensions v0.9.5
   [4e289a0a] EnumX v1.0.7
-  [f151be2c] EnzymeCore v0.8.30
+⌃ [f151be2c] EnzymeCore v0.8.30
   [e2ba6199] ExprTools v0.1.11
   [21656369] ExpressionExplorer v1.1.6
   [c87230d0] FFMPEG v0.4.6
@@ -298,20 +298,20 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [0f8b85d8] JSON3 v1.14.4
 ⌃ [ccbc3e58] JumpProcesses v10.0.1
 ⌅ [63c18a36] KernelAbstractions v0.9.48
-  [ba0b0d4f] Krylov v0.10.13
+⌃ [ba0b0d4f] Krylov v0.10.13
 ⌃ [2faa5264] LHLFactorization v2.5.1
 ⌅ [929cbde3] LLVM v9.13.2
   [8b046642] LLVMLoopInfo v1.0.0
   [b964fa9f] LaTeXStrings v1.4.1
 ⌅ [23fbe1c1] Latexify v0.16.12
-  [87fe0de2] LineSearch v0.1.22
+⌃ [87fe0de2] LineSearch v0.1.22
 ⌃ [7ed4a6bd] LinearSolve v5.20.3
   [2ab3a3ac] LogExpFunctions v1.0.6
   [e6f89c97] LoggingExtras v1.3.0
   [1914dd2f] MacroTools v0.5.17
   [bb5d69b7] MaybeInplace v0.1.9
   [442fdcdd] Measures v0.3.3
-  [0b3b1443] MicroMamba v0.1.15
+⌃ [0b3b1443] MicroMamba v0.1.15
   [e1d29d7a] Missings v1.2.1
 ⌃ [46d2c3a1] MuladdMacro v0.2.7
   [ffc61752] Mustache v1.1.0
@@ -341,7 +341,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌅ [69de0a69] Parsers v2.8.11
   [fa939f87] Pidfile v1.3.0
   [ccf2f8ad] PlotThemes v3.3.0
-  [995b91a9] PlotUtils v1.5.1
+⌅ [995b91a9] PlotUtils v1.5.1
 ⌃ [91a5bcdd] Plots v1.41.7
 ⌃ [e409e4f3] PoissonRandom v0.4.14
   [2dfb63ee] PooledArrays v1.4.3
@@ -355,10 +355,10 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [1fd47b50] QuadGK v2.11.3
   [74087812] Random123 v1.7.1
   [e6cf234a] RandomNumbers v1.6.0
-  [a3311ec8] ReactantCore v0.1.28
+⌃ [a3311ec8] ReactantCore v0.1.28
   [3cdcf5f2] RecipesBase v1.4.0
   [01d81517] RecipesPipeline v0.6.12
-  [731186ca] RecursiveArrayTools v4.7.0
+⌃ [731186ca] RecursiveArrayTools v4.7.0
   [189a3867] Reexport v1.2.2
   [05181044] RelocatableFolders v1.0.1
   [ae029012] Requires v1.3.1
@@ -370,7 +370,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [0bca4576] SciMLBase v3.58.0
 ⌃ [31c91b34] SciMLBenchmarks v0.2.1
   [19f34311] SciMLJacobianOperators v0.1.21
-  [a6db7da4] SciMLLogging v2.1.1
+⌃ [a6db7da4] SciMLLogging v2.1.1
 ⌃ [c0aeaf25] SciMLOperators v1.30.7
   [431bcebd] SciMLPublic v1.3.1
   [53ae85a6] SciMLStructures v1.10.7
@@ -380,7 +380,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [efcf1570] Setfield v1.2.0
   [992d4aef] Showoff v1.1.1
   [05bca326] SimpleDiffEq v1.18.2
-  [727e6d20] SimpleNonlinearSolve v2.15.1
+⌃ [727e6d20] SimpleNonlinearSolve v2.15.1
   [699a6c99] SimpleTraits v0.9.6
   [ed01d8cd] Sobol v1.5.0
   [a2af1166] SortingAlgorithms v1.2.3
