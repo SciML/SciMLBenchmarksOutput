@@ -249,11 +249,10 @@ daeprob = DAEProblem(charge_pump_dae!, du0, y0, tspan,
                      differential_vars = differential_vars)
 
 
-dvin_left(t) = t <= 0 ? 0.0 : dvin(prevfloat(t, 4096))
 g_src(U2, v) = CAPS * U2 + qsrc(v, v - U2, v - 4U2)
 
 function solve_U2(v)
-    v <= 0 && return 0.0
+    v <= VT0 && return 0.0
     lo, hi = 0.0, v
     while true
         mid = (lo + hi) / 2
@@ -262,24 +261,54 @@ function solve_U2(v)
     end
 end
 
+const PUMP_PHASE_NS = (0.0, 50.0, 50.1, 60.0, 110.0, 119.9, 120.0)
+const PUMP_PHASE_V = (0.0, 0.0, VT0, VHIGH, VHIGH, VT0, 0.0)
+const PUMP_PHASE_SLOPE = (0.0, 2.0, 2.0, 0.0, -2.0, -2.0)
+const PUMP_CHARGE_SCALE = 1e12
+
+function pump_phase_state(v, slope, inversion)
+    source = solve_U2(v)
+    root = sqrt(PHI + source)
+    source_dv = inversion ? inv(1 + 3CAPS / COX + GAMMA_MOS / (2root)) : 0.0
+    gate_dv = inversion ? (2CAPS + COX * GAMMA_MOS / (2root)) * source_dv :
+        COX * GAMMA_MOS / (2sqrt((GAMMA_MOS / 2)^2 + v - (VT0 - GAMMA_MOS * sqrt(PHI) - PHI)))
+    gate = PUMP_CHARGE_SCALE * qgate(v, v - source, v - 4source)
+    charge = PUMP_CHARGE_SCALE * CAPS * source
+    charge_rate = PUMP_CHARGE_SCALE * CAPS * source_dv * slope
+    current = -PUMP_CHARGE_SCALE * gate_dv * slope
+    u = [gate, charge, -charge, charge, -charge, v, source, 4source, current]
+    du = [-current, charge_rate, -charge_rate, charge_rate, -charge_rate,
+        slope, source_dv * slope, 4source_dv * slope, 0.0]
+    return u, du
+end
+
+# Index the same 0.05 ns grid used for plotting so the nominal corners
+# have exactly the same floating-point times in the reference.
+samples_per_ns = 20
+samples_per_period = round(Int, last(PUMP_PHASE_NS) * samples_per_ns)
+nominal_grid = range(tspan..., length = 10 * samples_per_period + 1)
+phase_end_indices = [
+    1 + cycle * samples_per_period + round(Int, stop * samples_per_ns)
+        for cycle in 0:9 for stop in PUMP_PHASE_NS[2:end]
+]
+phase_ends = nominal_grid[phase_end_indices]
+
 function exact_u(t)
-    v = vin(t)
-    vd = dvin_left(t)
-    U2 = solve_U2(v)
-    U3 = 4U2
-    gU, gv = ForwardDiff.gradient(x -> g_src(x[1], x[2]), [U2, v])
-    U2d = gU == 0 ? 0.0 : -gv * vd / gU
-    U3d = 4U2d
-    dq = ForwardDiff.gradient(x -> qgate(x...), [v, v - U2, v - U3])
-    I = -(dq[1] * vd + dq[2] * (vd - U2d) + dq[3] * (vd - U3d))
-    [qgate(v, v - U2, v - U3), CAPS * U2, qsrc(v, v - U2, v - U3),
-     CAPD * U3, qdrain(v, v - U2, v - U3), v, U2, U3, I]
+    i = searchsortedfirst(phase_ends, t)
+    k = mod1(i, 6)
+    start = i == 1 ? tspan[1] : phase_ends[i - 1]
+    vstart, slope = PUMP_PHASE_V[k], PUMP_PHASE_SLOPE[k]
+    v = t == phase_ends[i] ? PUMP_PHASE_V[k + 1] : vstart + slope * ((t - start) * 1e9)
+    u, _ = pump_phase_state(v, slope, k in (3, 4, 5))
+    u[1:5] ./= PUMP_CHARGE_SCALE
+    u[9] /= 1e3
+    return u
 end
 
 exact_interp(ts::AbstractVector) = DiffEqArray([exact_u(ti) for ti in ts], ts)
 exact_interp(ti::Number) = exact_u(ti)
 
-t_grid = sort(unique([collect(range(tspan..., length = 24001)); disc_times]))
+t_grid = sort(unique([nominal_grid; disc_times]))
 exact_ref = TestSolution(t_grid, [exact_u(ti) for ti in t_grid], exact_interp)
 
 probs = [daeprob]
@@ -305,12 +334,23 @@ for ti in [55e-9, 115e-9, 1.2e-6]
     println("  t = $ti: I = $(exact_u(ti)[9]),  finite difference = $fd")
 end
 
+corner_step = 1.0e-15
+corner_current_error = maximum(nominal_grid[phase_end_indices]) do ti
+    u = exact_ref.u[searchsortedfirst(t_grid, ti)]
+    incoming_current = (exact_u(ti - corner_step)[1] - u[1]) / corner_step
+    return abs(u[9] - incoming_current)
+end
+println("Maximum incoming current finite-difference error at phase ends [A] = ", corner_current_error)
+@assert corner_current_error < 1.0e-8
+
 ida_sol = solve(daeprob, IDA(), abstol = 5e-4, reltol = 5e-4,
                 dt = 1e-15, tstops = disc_times, maxiters = Int(1e7))
 println("=== IDA (tol = 5e-4): retcode = $(ida_sol.retcode), steps = $(length(ida_sol.t)) ===")
+ida_complete = SciMLBase.successful_retcode(ida_sol) && ida_sol.t[end] == tspan[end]
 ida_err = [abs.(ida_sol.u[k] .- exact_u(ida_sol.t[k])) for k in eachindex(ida_sol.t)]
 for i in 1:9
-    println("  y[$i]: max abs error = $(maximum(e[i] for e in ida_err)),  error at t_end = $(ida_err[end][i])")
+    err_end = ida_complete ? ida_err[end][i] : missing
+    println("  y[$i]: max abs sampled error = $(maximum(e[i] for e in ida_err)),  error at t_end = $err_end")
 end
 k9 = argmax([e[9] for e in ida_err])
 println("  largest y[9] error at t = $(ida_sol.t[k9]) (phase $(mod(ida_sol.t[k9], DELTAT_PULSE) * 1e9) ns)")
@@ -333,13 +373,85 @@ plot(t_grid, [u[1] for u in exact_ref.u],
      xlabel = "t [s]", ylabel = "C", legend = false)
 
 
+function pump_phase_dae!(out, du, u, p, time)
+    vstart, slope, inversion = p
+    y1, y2, y3, y4, y5, v, source, drain, current = u
+    # On the inversion trajectory v - Vte = (1 + 3CS/COX)U2, so the
+    # drain overdrive is negative and the source terminal stays selected.
+    # Continue this branch smoothly to the two endpoints.
+    if inversion
+        root = sqrt(max(PHI + source, 0.0))
+        overdrive = v - source - (VT0 + GAMMA_MOS * (root - sqrt(PHI)))
+        qg = COX * ((2 / 3) * overdrive + GAMMA_MOS * root)
+        qs = -(COX / 3) * overdrive
+    else
+        vfb = VT0 - GAMMA_MOS * sqrt(PHI) - PHI
+        qg = COX * GAMMA_MOS * (sqrt(max((GAMMA_MOS / 2)^2 + v - vfb, 0.0)) - GAMMA_MOS / 2)
+        qs = 0.0
+    end
+
+    out[1] = du[1] + current
+    out[2] = du[2] + du[3]
+    out[3] = du[4] + du[5]
+    out[4] = v - (vstart + slope * time)
+    out[5] = PUMP_CHARGE_SCALE * qg - y1
+    out[6] = PUMP_CHARGE_SCALE * CAPS * source - y2
+    out[7] = PUMP_CHARGE_SCALE * qs - y3
+    out[8] = PUMP_CHARGE_SCALE * CAPD * drain - y4
+    out[9] = PUMP_CHARGE_SCALE * qs - y5
+    return nothing
+end
+
+function pump_phase_solve(k, tol)
+    start, stop = PUMP_PHASE_NS[k], PUMP_PHASE_NS[k + 1]
+    vstart, slope = PUMP_PHASE_V[k], PUMP_PHASE_SLOPE[k]
+    inversion = k in (3, 4, 5)
+    u0, du0 = pump_phase_state(vstart, slope, inversion)
+    prob = DAEProblem(pump_phase_dae!, du0, u0, (0.0, stop - start),
+        (vstart, slope, inversion); differential_vars)
+    return solve(prob, IDA(); abstol = tol, reltol = tol, dt = 1e-6,
+        maxiters = Int(1e7))
+end
+
+interior_errors = [1e3 * ida_err[i][9] for i in eachindex(ida_sol.t)
+    if all(t -> abs(t - ida_sol.t[i]) > 8eps(t), phase_ends)]
+ida_interior_error = ida_complete && !isempty(interior_errors) ? maximum(interior_errors) : missing
+println("IDA without restarts, max interior current error [mA] = ", ida_interior_error)
+
+for tol in (5e-4, 1e-5)
+    max_error = 0.0
+    completed = 0
+    for i in eachindex(phase_ends)
+        k = mod1(i, 6)
+        sol = pump_phase_solve(k, tol)
+        if !SciMLBase.successful_retcode(sol) || sol.t[end] != sol.prob.tspan[end]
+            println("IDA phase $i, tol = $tol: retcode = $(sol.retcode), ",
+                "last saved phase time [ns] = $(sol.t[end])")
+            continue
+        end
+        completed += 1
+        vstart, slope = PUMP_PHASE_V[k], PUMP_PHASE_SLOPE[k]
+        for (time, u) in zip(sol.t, sol.u)
+            v = time == sol.t[end] ? PUMP_PHASE_V[k + 1] : vstart + slope * time
+            ref, _ = pump_phase_state(v, slope, k in (3, 4, 5))
+            max_error = max(max_error, abs(u[9] - ref[9]))
+        end
+    end
+    err = completed == length(phase_ends) ? max_error : missing
+    println("IDA with phase restarts, tol = $tol: completed $completed/$(length(phase_ends)), ",
+        "max sampled current error [mA] = $err")
+end
+
+
 for tol in 1.0 ./ 10.0 .^ (1:3),
     (name, alg, save_everystep) in [("IDA", IDA(), false), ("DASKR", DASKR.daskr(), false),
                                     ("DASKR, save_everystep = true", DASKR.daskr(), true)]
     sol = solve(daeprob, alg; abstol = tol, reltol = tol, save_everystep,
                 maxiters = Int(1e5), dt = 1e-15, tstops = disc_times)
-    println(rpad(name, 29), " tol = $tol: retcode = $(sol.retcode), t_final = $(sol.t[end]), ",
-            "saved points = $(length(sol.t)), final error in y[9] = $(abs(sol.u[end][9] - u_end[9]))")
+    completed = SciMLBase.successful_retcode(sol) && sol.t[end] == tspan[end]
+    err = completed ? abs(sol.u[end][9] - u_end[9]) : missing
+    println(rpad(name, 29), " tol = $tol: retcode = $(sol.retcode), last saved t = $(sol.t[end]), ",
+        "saved points = $(length(sol.t)), final current error [A] = $err")
 end
 
 

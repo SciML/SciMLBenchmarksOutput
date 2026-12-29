@@ -32,15 +32,7 @@ problem particularly challenging — in the original IVP Test Set benchmarks, ma
 Fortran solvers (RADAU, RADAU5, MEBDFDAE, MEBDFI) fail at all tolerances. Only BIMD, DASSL, GAMD,
 and PSIDE-1 succeed, and even those only at loose tolerances.
 
-**ModelingToolkit Index Reduction:** This is an index-2 DAE. ModelingToolkit's Pantelides
-algorithm successfully reduces it to index-1, collapsing 9 unknowns to 6 (the transistor
-charges $Y_{T2}$, $Y_{T3}$, the node potentials $U_2$, $U_3$ and their dummy derivatives). However, the index-reduced system introduces
-explicit derivatives of the piecewise charge functions $Q_G$, $Q_S$, $Q_D$, which have
-discontinuous first-order partial derivatives at the MOS operating-region boundaries.
-Rodas5P, the implicit ODE solver tested below, fails on the reduced system, which we
-attribute to the resulting non-smooth algebraic constraints. The MTK formulation is
-included below to demonstrate the structural analysis; the WPD benchmarks use the direct
-DAE residual form with IDA and DASKR.
+**ModelingToolkit Index Reduction** reduces this index-2 DAE to index-1, with 6 unknowns. The reduced system includes derivatives of the piecewise charge functions $Q_G$, $Q_S$ and $Q_D$, which are discontinuous at MOS operating-region boundaries. The MTK formulation demonstrates structural analysis. The work-precision benchmarks use the direct DAE residual form with IDA and DASKR.
 
 ```julia
 using OrdinaryDiffEq, DiffEqDevTools, Sundials, RecursiveArrayTools,
@@ -196,8 +188,8 @@ vin (generic function with 1 method)
 
 The input voltage has derivative discontinuities at $\tau = 50, 60, 110, 120\,\text{ns}$ within
 each period. We compute all discontinuity times across the integration interval
-$[0, 1.2\,\mu\text{s}]$. These are passed to the solver via `tstops` so that it restarts at
-each derivative jump — this is critical for convergence on this problem.
+$[0, 1.2\,\mu\text{s}]$. These are passed to the solver via `tstops` to land on
+each listed input breakpoint. A stop alone does not restart the solver with a new current.
 
 ```julia
 tspan = (0.0, 1200.0e-9)
@@ -347,11 +339,7 @@ olicUtils.SymReal}[YT3(t), YT2(t), U2(t), U3(t), U2ˍt(t), U3ˍt(t)]
 
 
 
-The index-reduced ODEProblem is an index-1 DAE in mass-matrix form. Its RHS involves the
-partial derivatives `dqgate_i`, `dqsrc_i`, `dqdrain_i`, which are discontinuous at the MOS
-operating-region boundaries ($V_{gb} = V_{fb}$, $V_{gs} = V_{te}$), and Rodas5P fails on it:
-in the latest run it returns `Unstable` after 8 steps at $t = 6 \times 10^{-8}$ (60 ns, the
-end of the first input ramp).
+The index-reduced ODEProblem is an index-1 DAE in mass-matrix form. Its RHS involves the partial derivatives `dqgate_i`, `dqsrc_i` and `dqdrain_i`, which are discontinuous at the MOS operating-region boundaries ($V_{gb} = V_{fb}$, $V_{gs} = V_{te}$). The solve below reports the outcome for Rodas5P.
 
 ```julia
 mtkprob = ODEProblem(sys, [], tspan)
@@ -389,9 +377,7 @@ M = \begin{pmatrix}
 \end{pmatrix}
 ```
 
-**Note:** Standard mass-matrix ODE solvers (Rodas4, Rodas5P, FBDF, QNDF, RadauIIA5)
-return `Unstable` on this index-2 problem. The mass-matrix form is included for documentation
-but the work-precision benchmarks use only the DAE residual form.
+The mass-matrix form is included for documentation. The work-precision benchmarks use only the DAE residual form.
 
 ```julia
 function charge_pump_rhs!(du, u, p, t)
@@ -524,16 +510,16 @@ C_S U_2 + Q_S\left(V_{in}(t),\; V_{in}(t) - U_2,\; V_{in}(t) - 4 U_2\right) = 0 
 Every component is therefore a function of $t$ alone: the charges follow from the charge
 functions, and the index-2 current is $I = -\frac{d}{dt} Q_G(U_1, U_1 - U_2, U_1 - U_3)$,
 evaluated with the chain rule and the implicit-function derivative of $U_2$. The current jumps
-wherever $V'_{in}$ jumps. A solver that steps onto a breakpoint computes the left-hand limit, so
-`exact_u` evaluates $V'_{in}$ just to the left of $t$. This exact solution is the reference for
-the work-precision diagrams.
+at the four pulse corners and when the ramp crosses the inversion threshold
+$V_{in}=V_{T0}$ (50.1 and 119.9 ns in each period). At a breakpoint the reference
+uses the incoming phase for both the input slope and the charge derivative.
+This exact solution is the reference for the work-precision diagrams.
 
 ```julia
-dvin_left(t) = t <= 0 ? 0.0 : dvin(prevfloat(t, 4096))
 g_src(U2, v) = CAPS * U2 + qsrc(v, v - U2, v - 4U2)
 
 function solve_U2(v)
-    v <= 0 && return 0.0
+    v <= VT0 && return 0.0
     lo, hi = 0.0, v
     while true
         mid = (lo + hi) / 2
@@ -542,24 +528,54 @@ function solve_U2(v)
     end
 end
 
+const PUMP_PHASE_NS = (0.0, 50.0, 50.1, 60.0, 110.0, 119.9, 120.0)
+const PUMP_PHASE_V = (0.0, 0.0, VT0, VHIGH, VHIGH, VT0, 0.0)
+const PUMP_PHASE_SLOPE = (0.0, 2.0, 2.0, 0.0, -2.0, -2.0)
+const PUMP_CHARGE_SCALE = 1e12
+
+function pump_phase_state(v, slope, inversion)
+    source = solve_U2(v)
+    root = sqrt(PHI + source)
+    source_dv = inversion ? inv(1 + 3CAPS / COX + GAMMA_MOS / (2root)) : 0.0
+    gate_dv = inversion ? (2CAPS + COX * GAMMA_MOS / (2root)) * source_dv :
+        COX * GAMMA_MOS / (2sqrt((GAMMA_MOS / 2)^2 + v - (VT0 - GAMMA_MOS * sqrt(PHI) - PHI)))
+    gate = PUMP_CHARGE_SCALE * qgate(v, v - source, v - 4source)
+    charge = PUMP_CHARGE_SCALE * CAPS * source
+    charge_rate = PUMP_CHARGE_SCALE * CAPS * source_dv * slope
+    current = -PUMP_CHARGE_SCALE * gate_dv * slope
+    u = [gate, charge, -charge, charge, -charge, v, source, 4source, current]
+    du = [-current, charge_rate, -charge_rate, charge_rate, -charge_rate,
+        slope, source_dv * slope, 4source_dv * slope, 0.0]
+    return u, du
+end
+
+# Index the same 0.05 ns grid used for plotting so the nominal corners
+# have exactly the same floating-point times in the reference.
+samples_per_ns = 20
+samples_per_period = round(Int, last(PUMP_PHASE_NS) * samples_per_ns)
+nominal_grid = range(tspan..., length = 10 * samples_per_period + 1)
+phase_end_indices = [
+    1 + cycle * samples_per_period + round(Int, stop * samples_per_ns)
+        for cycle in 0:9 for stop in PUMP_PHASE_NS[2:end]
+]
+phase_ends = nominal_grid[phase_end_indices]
+
 function exact_u(t)
-    v = vin(t)
-    vd = dvin_left(t)
-    U2 = solve_U2(v)
-    U3 = 4U2
-    gU, gv = ForwardDiff.gradient(x -> g_src(x[1], x[2]), [U2, v])
-    U2d = gU == 0 ? 0.0 : -gv * vd / gU
-    U3d = 4U2d
-    dq = ForwardDiff.gradient(x -> qgate(x...), [v, v - U2, v - U3])
-    I = -(dq[1] * vd + dq[2] * (vd - U2d) + dq[3] * (vd - U3d))
-    [qgate(v, v - U2, v - U3), CAPS * U2, qsrc(v, v - U2, v - U3),
-     CAPD * U3, qdrain(v, v - U2, v - U3), v, U2, U3, I]
+    i = searchsortedfirst(phase_ends, t)
+    k = mod1(i, 6)
+    start = i == 1 ? tspan[1] : phase_ends[i - 1]
+    vstart, slope = PUMP_PHASE_V[k], PUMP_PHASE_SLOPE[k]
+    v = t == phase_ends[i] ? PUMP_PHASE_V[k + 1] : vstart + slope * ((t - start) * 1e9)
+    u, _ = pump_phase_state(v, slope, k in (3, 4, 5))
+    u[1:5] ./= PUMP_CHARGE_SCALE
+    u[9] /= 1e3
+    return u
 end
 
 exact_interp(ts::AbstractVector) = DiffEqArray([exact_u(ti) for ti in ts], ts)
 exact_interp(ti::Number) = exact_u(ti)
 
-t_grid = sort(unique([collect(range(tspan..., length = 24001)); disc_times]))
+t_grid = sort(unique([nominal_grid; disc_times]))
 exact_ref = TestSolution(t_grid, [exact_u(ti) for ti in t_grid], exact_interp)
 
 probs = [daeprob]
@@ -585,9 +601,9 @@ y_1^{\mathrm{ref}} = 0.126280 \times 10^{-12},\quad y_2 \!=\! \cdots \!=\! y_8 =
 
 At $t_{end}$ the transistor is in depletion with $U_2 = U_3 = 0$, so the exact current has the
 closed form $I = C_{ox}\gamma\,|V'_{in}| / \left(2\sqrt{\gamma^2/4 - V_{fb}}\right)$. The
-finite-difference check confirms that the current in `exact_u` is $-dY_{T1}/dt$. IDA at
-$5 \times 10^{-4}$, the tightest tolerance at which it completes the interval (see Omissions
-below), is compared against the exact solution along its whole trajectory.
+finite-difference check compares the current in `exact_u` with $-dY_{T1}/dt$
+inside the ramps and from the incoming side at all nominal phase ends. IDA at
+$5 \times 10^{-4}$ is compared against the exact solution at its saved times.
 
 ```julia
 y_ref = zeros(9)
@@ -608,12 +624,23 @@ for ti in [55e-9, 115e-9, 1.2e-6]
     println("  t = $ti: I = $(exact_u(ti)[9]),  finite difference = $fd")
 end
 
+corner_step = 1.0e-15
+corner_current_error = maximum(nominal_grid[phase_end_indices]) do ti
+    u = exact_ref.u[searchsortedfirst(t_grid, ti)]
+    incoming_current = (exact_u(ti - corner_step)[1] - u[1]) / corner_step
+    return abs(u[9] - incoming_current)
+end
+println("Maximum incoming current finite-difference error at phase ends [A] = ", corner_current_error)
+@assert corner_current_error < 1.0e-8
+
 ida_sol = solve(daeprob, IDA(), abstol = 5e-4, reltol = 5e-4,
                 dt = 1e-15, tstops = disc_times, maxiters = Int(1e7))
 println("=== IDA (tol = 5e-4): retcode = $(ida_sol.retcode), steps = $(length(ida_sol.t)) ===")
+ida_complete = SciMLBase.successful_retcode(ida_sol) && ida_sol.t[end] == tspan[end]
 ida_err = [abs.(ida_sol.u[k] .- exact_u(ida_sol.t[k])) for k in eachindex(ida_sol.t)]
 for i in 1:9
-    println("  y[$i]: max abs error = $(maximum(e[i] for e in ida_err)),  error at t_end = $(ida_err[end][i])")
+    err_end = ida_complete ? ida_err[end][i] : missing
+    println("  y[$i]: max abs sampled error = $(maximum(e[i] for e in ida_err)),  error at t_end = $err_end")
 end
 k9 = argmax([e[9] for e in ida_err])
 println("  largest y[9] error at t = $(ida_sol.t[k9]) (phase $(mod(ida_sol.t[k9], DELTAT_PULSE) * 1e9) ns)")
@@ -624,38 +651,42 @@ println("  largest y[9] error at t = $(ida_sol.t[k9]) (phase $(mod(ida_sol.t[k9]
   y[1]: exact = 1.2628004298767594e-13,  GAMD = 1.2628004298767594e-13,  re
 l_error = 0.0
   y[2]: exact = 0.0,  GAMD = 0.0,  abs_error = 0.0
-  y[3]: exact = 0.0,  GAMD = 0.0,  abs_error = 0.0
+  y[3]: exact = -0.0,  GAMD = 0.0,  abs_error = 0.0
   y[4]: exact = 0.0,  GAMD = 0.0,  abs_error = 0.0
-  y[5]: exact = 0.0,  GAMD = 0.0,  abs_error = 0.0
+  y[5]: exact = -0.0,  GAMD = 0.0,  abs_error = 0.0
   y[6]: exact = 0.0,  GAMD = 0.0,  abs_error = 0.0
   y[7]: exact = 0.0,  GAMD = 0.0,  abs_error = 0.0
   y[8]: exact = 0.0,  GAMD = 0.0,  abs_error = 0.0
   y[9]: exact = 0.0001522566103848534,  GAMD = 0.00015225568681557768,  rel
 _error = 6.06590988510058e-6
 === Current vs finite difference of -Y_T1 (h = 1e-15) ===
-  t = 5.5e-8: I = -0.0029263889439808486,  finite difference = -0.002926388
-9372955856
-  t = 1.15e-7: I = 0.0029263889439808486,  finite difference = 0.0029263889
-53451457
-  t = 1.2e-6: I = 0.0001522566103848534,  finite difference = 0.00015225649
-672019292
+  t = 5.5e-8: I = -0.002926388943980847,  finite difference = -0.0029263889
+324488246
+  t = 1.15e-7: I = 0.002926388943980847,  finite difference = 0.00292638895
+3451457
+  t = 1.2e-6: I = 0.0001522566103848534,  finite difference = 0.00015225650
+363692532
+Maximum incoming current finite-difference error at phase ends [A] = 6.3019
+62788418658e-10
 === IDA (tol = 5e-4): retcode = Success, steps = 825 ===
-  y[1]: max abs error = 1.4420410893232598e-15,  error at t_end = 7.7750130
-81858292e-27
-  y[2]: max abs error = 7.400701919099273e-16,  error at t_end = 1.17096540
-61874394e-31
-  y[3]: max abs error = 7.400701919099273e-16,  error at t_end = 0.0
-  y[4]: max abs error = 7.400701919099273e-16,  error at t_end = 1.17096540
-61874394e-31
-  y[5]: max abs error = 7.400701919099273e-16,  error at t_end = 0.0
-  y[6]: max abs error = 1.0588166628189324e-13,  error at t_end = 1.0588166
-628189324e-13
-  y[7]: max abs error = 0.0004625438699437045,  error at t_end = 7.31853378
-8671496e-20
-  y[8]: max abs error = 0.0018501754797748174,  error at t_end = 2.92741351
-54685985e-19
-  y[9]: max abs error = 0.0027785584490768655,  error at t_end = 1.39150246
-25875427e-6
+  y[1]: max abs sampled error = 1.442041089329495e-15,  error at t_end = 7.
+775013081858292e-27
+  y[2]: max abs sampled error = 7.400701919099273e-16,  error at t_end = 1.
+1709654061874394e-31
+  y[3]: max abs sampled error = 7.400701919099273e-16,  error at t_end = 0.
+0
+  y[4]: max abs sampled error = 7.400701919099273e-16,  error at t_end = 1.
+1709654061874394e-31
+  y[5]: max abs sampled error = 7.400701919099273e-16,  error at t_end = 0.
+0
+  y[6]: max abs sampled error = 3.3306690738754696e-13,  error at t_end = 1
+.0588166628189324e-13
+  y[7]: max abs sampled error = 0.0004625438699437045,  error at t_end = 7.
+318533788671496e-20
+  y[8]: max abs sampled error = 0.0018501754797748174,  error at t_end = 2.
+9274135154685985e-19
+  y[9]: max abs sampled error = 0.002778558449076871,  error at t_end = 1.3
+915024625875427e-6
   largest y[9] error at t = 1.199900050683731e-6 (phase 119.90005068373114 
 ns)
 ```
@@ -664,11 +695,7 @@ ns)
 
 
 
-The exact solution reproduces $y_1, \dots, y_8$ of the GAMD reference exactly and $y_9$ to a
-relative error of $6.1 \times 10^{-6}$. IDA at $5 \times 10^{-4}$ follows the charges and
-$U_1$ closely, but its current has a maximum error of $2.8 \times 10^{-3}$ A, as large as the
-current itself. The error peaks at 119.9 ns into a period, where the transistor switches off
-during the falling ramp and the current jumps.
+The output above compares the exact solution with the GAMD reference and reports IDA errors for each component. The current can jump when the transistor switches off during the falling ramp.
 
 ## Solution Plots
 
@@ -697,21 +724,121 @@ plot(t_grid, [u[1] for u in exact_ref.u],
 
 
 
+## IDA verification with phase restarts
+
+The current has different limits on either side of a switch. For the original solve,
+measure the largest current error strictly inside the smooth phases as well as
+the error over all saved points.
+
+This check retains the nine-variable charge DAE and gives IDA a fresh solve
+on each of the 60 phases. It uses ns, pC, V and mA, so
+$1\,\mathrm{pC/ns}=1\,\mathrm{mA}$. In inversion, $U_3=4U_2$ and the source
+balance gives $V_{in}-V_{te}=(1+3C_S/C_{ox})U_2$. This makes the drain
+overdrive negative and gives a smooth inversion formula through the phase
+endpoints. Depletion uses its own smooth formula through the shared endpoints.
+Each phase starts with the charges and voltages fixed by conservation and
+with the outgoing current and charge rates. The end of the phase is scored
+with the incoming current.
+
+The phase solve uses the stated scalar tolerances in the scaled units.
+The work-precision diagrams continue to use the original residual, units,
+solvers and tolerances.
+
+```julia
+function pump_phase_dae!(out, du, u, p, time)
+    vstart, slope, inversion = p
+    y1, y2, y3, y4, y5, v, source, drain, current = u
+    # On the inversion trajectory v - Vte = (1 + 3CS/COX)U2, so the
+    # drain overdrive is negative and the source terminal stays selected.
+    # Continue this branch smoothly to the two endpoints.
+    if inversion
+        root = sqrt(max(PHI + source, 0.0))
+        overdrive = v - source - (VT0 + GAMMA_MOS * (root - sqrt(PHI)))
+        qg = COX * ((2 / 3) * overdrive + GAMMA_MOS * root)
+        qs = -(COX / 3) * overdrive
+    else
+        vfb = VT0 - GAMMA_MOS * sqrt(PHI) - PHI
+        qg = COX * GAMMA_MOS * (sqrt(max((GAMMA_MOS / 2)^2 + v - vfb, 0.0)) - GAMMA_MOS / 2)
+        qs = 0.0
+    end
+
+    out[1] = du[1] + current
+    out[2] = du[2] + du[3]
+    out[3] = du[4] + du[5]
+    out[4] = v - (vstart + slope * time)
+    out[5] = PUMP_CHARGE_SCALE * qg - y1
+    out[6] = PUMP_CHARGE_SCALE * CAPS * source - y2
+    out[7] = PUMP_CHARGE_SCALE * qs - y3
+    out[8] = PUMP_CHARGE_SCALE * CAPD * drain - y4
+    out[9] = PUMP_CHARGE_SCALE * qs - y5
+    return nothing
+end
+
+function pump_phase_solve(k, tol)
+    start, stop = PUMP_PHASE_NS[k], PUMP_PHASE_NS[k + 1]
+    vstart, slope = PUMP_PHASE_V[k], PUMP_PHASE_SLOPE[k]
+    inversion = k in (3, 4, 5)
+    u0, du0 = pump_phase_state(vstart, slope, inversion)
+    prob = DAEProblem(pump_phase_dae!, du0, u0, (0.0, stop - start),
+        (vstart, slope, inversion); differential_vars)
+    return solve(prob, IDA(); abstol = tol, reltol = tol, dt = 1e-6,
+        maxiters = Int(1e7))
+end
+
+interior_errors = [1e3 * ida_err[i][9] for i in eachindex(ida_sol.t)
+    if all(t -> abs(t - ida_sol.t[i]) > 8eps(t), phase_ends)]
+ida_interior_error = ida_complete && !isempty(interior_errors) ? maximum(interior_errors) : missing
+println("IDA without restarts, max interior current error [mA] = ", ida_interior_error)
+
+for tol in (5e-4, 1e-5)
+    max_error = 0.0
+    completed = 0
+    for i in eachindex(phase_ends)
+        k = mod1(i, 6)
+        sol = pump_phase_solve(k, tol)
+        if !SciMLBase.successful_retcode(sol) || sol.t[end] != sol.prob.tspan[end]
+            println("IDA phase $i, tol = $tol: retcode = $(sol.retcode), ",
+                "last saved phase time [ns] = $(sol.t[end])")
+            continue
+        end
+        completed += 1
+        vstart, slope = PUMP_PHASE_V[k], PUMP_PHASE_SLOPE[k]
+        for (time, u) in zip(sol.t, sol.u)
+            v = time == sol.t[end] ? PUMP_PHASE_V[k + 1] : vstart + slope * time
+            ref, _ = pump_phase_state(v, slope, k in (3, 4, 5))
+            max_error = max(max_error, abs(u[9] - ref[9]))
+        end
+    end
+    err = completed == length(phase_ends) ? max_error : missing
+    println("IDA with phase restarts, tol = $tol: completed $completed/$(length(phase_ends)), ",
+        "max sampled current error [mA] = $err")
+end
+```
+
+```
+IDA without restarts, max interior current error [mA] = 2.778558449076871
+IDA with phase restarts, tol = 0.0005: completed 60/60, max sampled current
+ error [mA] = 0.008367611088921922
+IDA with phase restarts, tol = 1.0e-5: completed 60/60, max sampled current
+ error [mA] = 0.0007033009596916495
+```
+
+
+
+
+
 ## Omissions
 
-This is one of the hardest problems in the IVP Test Set. The following solver classes
-are **not** included in the WPD because they fail on this index-2 system:
+The work-precision diagrams use the DAE residual form with `tstops`. The omitted configurations and tolerance choices reflect the difficulty of this index-2 system and its switching points.
 
-- **Mass-matrix ODE solvers** (Rodas4, Rodas5P, FBDF, QNDF, RadauIIA5): all return `Unstable`
-- **DASSL.dassl()**: returns without progressing (2 steps, initial conditions unchanged)
-- **DFBDF**: returns `Unstable`
-- **IDA without `tstops`**: returns `MaxIters` (cannot pass the first discontinuity at $t = 50\,\text{ns}$)
-- **DASKR at tolerances below $10^{-3}$**: `ConvergenceFailure`
-- **IDA at tolerances of $10^{-4}$ and below**: `Unstable` at $t \approx 1.2 \times 10^{-7}$
-  ($10^{-4}$) or `ConvergenceFailure` at $t \approx 5.01 \times 10^{-8}$ ($10^{-5}$ to
-  $10^{-8}$), both at points where the transistor switches operating region
+The mass-matrix ODE solvers, `DASSL.dassl()`, `DFBDF` and IDA without `tstops` are excluded from the diagrams. The input has a derivative discontinuity at $t = 50\,\text{ns}$, and the transistor also switches operating regions.
 
 ## Work-Precision Benchmarks
+
+The [DASKR continuation fix](https://github.com/SciML/DASKR.jl/pull/122)
+allows the wrapper to resume after a 500-step return even with only the final
+value requested. The comparison prints a final current error only for a
+successful solve that reaches the endpoint.
 
 Only the DAE residual form is benchmarked, with IDA and DASKR both run at tolerances
 $10^{-1}$ to $10^{-3}$. Errors are measured against the exact solution. A run that does not
@@ -724,14 +851,16 @@ for tol in 1.0 ./ 10.0 .^ (1:3),
                                     ("DASKR, save_everystep = true", DASKR.daskr(), true)]
     sol = solve(daeprob, alg; abstol = tol, reltol = tol, save_everystep,
                 maxiters = Int(1e5), dt = 1e-15, tstops = disc_times)
-    println(rpad(name, 29), " tol = $tol: retcode = $(sol.retcode), t_final = $(sol.t[end]), ",
-            "saved points = $(length(sol.t)), final error in y[9] = $(abs(sol.u[end][9] - u_end[9]))")
+    completed = SciMLBase.successful_retcode(sol) && sol.t[end] == tspan[end]
+    err = completed ? abs(sol.u[end][9] - u_end[9]) : missing
+    println(rpad(name, 29), " tol = $tol: retcode = $(sol.retcode), last saved t = $(sol.t[end]), ",
+        "saved points = $(length(sol.t)), final current error [A] = $err")
 end
 ```
 
 ```
-IDA                           tol = 0.1: retcode = Success, t_final = 1.2e-
-6, saved points = 2, final error in y[9] = 0.002706072723387349
+IDA                           tol = 0.1: retcode = Success, last saved t = 
+1.2e-6, saved points = 2, final current error [A] = 0.002706072723387349
  DASKR--  AT T (=R1) AND STEPSIZE H (=R2) THE                              
       
       In above,  R1 =  0.1010147443211D-05   R2 =  0.5239114223067D-16
@@ -739,8 +868,8 @@ IDA                           tol = 0.1: retcode = Success, t_final = 1.2e-
       
  DASKR--  REPEATEDLY OR WITH ABS(H)=HMIN                                   
       
-DASKR                         tol = 0.1: retcode = ConvergenceFailure, t_fi
-nal = 0.0, saved points = 1, final error in y[9] = 0.0001522566103848534
+DASKR                         tol = 0.1: retcode = ConvergenceFailure, last
+ saved t = 0.0, saved points = 1, final current error [A] = missing
  DASKR--  AT T (=R1) AND STEPSIZE H (=R2) THE                              
       
       In above,  R1 =  0.1010147443211D-05   R2 =  0.5239114223067D-16
@@ -748,48 +877,42 @@ nal = 0.0, saved points = 1, final error in y[9] = 0.0001522566103848534
       
  DASKR--  REPEATEDLY OR WITH ABS(H)=HMIN                                   
       
-DASKR, save_everystep = true  tol = 0.1: retcode = ConvergenceFailure, t_fi
-nal = 1.010147443210919e-6, saved points = 314, final error in y[9] = 0.005
-607992494075101
-IDA                           tol = 0.01: retcode = Success, t_final = 1.2e
--6, saved points = 2, final error in y[9] = 0.002743393759535067
+DASKR, save_everystep = true  tol = 0.1: retcode = ConvergenceFailure, last
+ saved t = 1.010147443210919e-6, saved points = 314, final current error [A
+] = missing
+IDA                           tol = 0.01: retcode = Success, last saved t =
+ 1.2e-6, saved points = 2, final current error [A] = 0.002743393759535067
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
       In above message,  R1 =  0.9606348979076D-06
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
-DASKR                         tol = 0.01: retcode = Success, t_final = 1.2e
--6, saved points = 2, final error in y[9] = 0.00025747459620389956
-DASKR, save_everystep = true  tol = 0.01: retcode = Success, t_final = 1.2e
--6, saved points = 622, final error in y[9] = 0.00025747459620389956
-IDA                           tol = 0.001: retcode = Success, t_final = 1.2
-e-6, saved points = 2, final error in y[9] = 2.55367255878056e-6
+DASKR                         tol = 0.01: retcode = Success, last saved t =
+ 1.2e-6, saved points = 2, final current error [A] = 0.00025747459620389956
+DASKR, save_everystep = true  tol = 0.01: retcode = Success, last saved t =
+ 1.2e-6, saved points = 622, final current error [A] = 0.000257474596203899
+56
+IDA                           tol = 0.001: retcode = Success, last saved t 
+= 1.2e-6, saved points = 2, final current error [A] = 2.55367255878056e-6
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
       In above message,  R1 =  0.6000050643872D-06
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
-DASKR                         tol = 0.001: retcode = Success, t_final = 1.2
-e-6, saved points = 2, final error in y[9] = 6.3979692515409524e-6
-DASKR, save_everystep = true  tol = 0.001: retcode = Success, t_final = 1.2
-e-6, saved points = 986, final error in y[9] = 6.3979692515409524e-6
+DASKR                         tol = 0.001: retcode = Success, last saved t 
+= 1.2e-6, saved points = 2, final current error [A] = 6.3979692515409524e-6
+DASKR, save_everystep = true  tol = 0.001: retcode = Success, last saved t 
+= 1.2e-6, saved points = 986, final current error [A] = 6.3979692515409524e
+-6
 ```
 
 
 
 
 
-IDA completes every tolerance. DASKR does not produce a single point in the final-value
-diagram:
+The printed return codes above show which solves reach the end of the interval.
 
-- At $10^{-1}$, DASKR stops with `ConvergenceFailure` at $t \approx 1.01 \times 10^{-6}$
-  (`ABS(H)=HMIN`). It fails there with `save_everystep = true` as well, so this is a genuine
-  solver failure at that tolerance.
-- At $10^{-2}$ and $10^{-3}$, DASKR returns `MaxIters` with only the initial point saved. With
-  `save_everystep = false`, each DDASKR call integrates to $t_{end}$, and DDASKR returns after 500
-  internal steps expecting to be called again. The DASKR.jl wrapper (v3.2.0) treats that return
-  as final. With `save_everystep = true`, the same solves reach $t_{end}$. The timeseries diagram
-  below saves every step, so it contains these two DASKR points.
+DDASKR returns control after 500 internal steps. DASKR.jl v3.2.0 treats that return as final when `save_everystep = false`, whereas saving every step allows the wrapper to resume. The timeseries diagram below saves every step.
 
 ### Loose Tolerances (Final-Value Error)
 
@@ -848,7 +971,7 @@ DASKR--  AT T (=R1) AND STEPSIZE H (=R2) THE
 ```
 
 
-![](figures/charge_pump_16_1.png)
+![](figures/charge_pump_17_1.png)
 
 
 
@@ -882,18 +1005,13 @@ DASKR--  AT T (=R1) AND STEPSIZE H (=R2) THE
 ```
 
 
-![](figures/charge_pump_17_1.png)
+![](figures/charge_pump_18_1.png)
 
 
 
 ### Conclusion
 
-Against the exact solution, IDA's final-value error drops from about $2 \times 10^{-2}$ at
-tolerances $10^{-1}$ and $10^{-2}$ to below $10^{-6}$ at $10^{-3}$. DASKR fails at $10^{-1}$
-and, with `save_everystep = false`, stops at the first 500-step return at $10^{-2}$ and
-$10^{-3}$. In the timeseries diagram, where every step is saved, DASKR reaches $t_{end}$ at
-$10^{-2}$ and $10^{-3}$, with smaller errors than IDA at the same tolerances and longer run
-times.
+Compare the diagrams against the exact solution. The timeseries diagram saves every step, unlike the final-value diagram.
 
 
 ## Appendix
@@ -929,7 +1047,7 @@ Package Information:
 
 ```
 Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/DAE/Project.toml`
-  [165a45c3] DASKR v3.2.3
+⌃ [165a45c3] DASKR v3.2.3
 ⌃ [e993076c] DASSL v3.2.1
   [f3b72e0c] DiffEqDevTools v5.0.0
 ⌃ [961ee093] ModelingToolkit v11.49.0
@@ -942,7 +1060,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [0a65194f] PETScDiffEq v0.16.4
   [91a5bcdd] Plots v1.41.11
 ⌃ [731186ca] RecursiveArrayTools v4.7.0
-  [31c91b34] SciMLBenchmarks v0.2.3
+⌃ [31c91b34] SciMLBenchmarks v0.2.3
 ⌃ [a6db7da4] SciMLLogging v2.1.1
 ⌃ [90137ffa] StaticArrays v1.9.26
   [10745b16] Statistics v1.11.5
@@ -968,7 +1086,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [4c555306] ArrayLayouts v1.16.2
   [aae01518] BandedMatrices v1.15.0
   [e2ed5e7c] Bijections v0.2.2
-  [b2a6c25c] BinaryHeaps v1.1.0
+⌃ [b2a6c25c] BinaryHeaps v1.1.0
 ⌃ [caf10ac8] BipartiteGraphs v0.1.16
   [62783981] BitTwiddlingConvenienceFunctions v0.1.6
   [8e7c35d0] BlockArrays v1.11.0
@@ -977,13 +1095,13 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [2a0fbf3d] CPUSummary v0.2.7
   [fb6a15b2] CloseOpenIntervals v0.1.13
   [35d6a980] ColorSchemes v3.32.0
-  [3da002f7] ColorTypes v0.12.5
+⌃ [3da002f7] ColorTypes v0.12.5
   [c3611d14] ColorVectorSpace v0.11.3
-  [5ae59095] Colors v0.13.4
+⌃ [5ae59095] Colors v0.13.4
 ⌅ [861a8166] Combinatorics v1.0.2
-  [38540f10] CommonSolve v0.2.14
+⌃ [38540f10] CommonSolve v0.2.14
   [bbf7d656] CommonSubexpressions v0.3.1
-  [f70d9fcc] CommonWorldInvalidations v1.2.3
+⌃ [f70d9fcc] CommonWorldInvalidations v1.2.3
   [34da2185] Compat v4.18.1
   [b152e2b5] CompositeTypes v0.1.4
   [a33af91c] CompositionsBase v0.1.2
@@ -992,7 +1110,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [d38c429a] Contour v0.6.3
   [adafc99b] CpuId v0.3.3
   [a8cc5b0e] Crayons v4.2.0
-  [165a45c3] DASKR v3.2.3
+⌃ [165a45c3] DASKR v3.2.3
 ⌃ [e993076c] DASSL v3.2.1
   [9a962f9c] DataAPI v1.16.0
   [a93c6f00] DataFrames v1.8.3
@@ -1002,7 +1120,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [2b5f629d] DiffEqBase v7.23.3
 ⌃ [459566f4] DiffEqCallbacks v4.20.1
   [f3b72e0c] DiffEqDevTools v5.0.0
-  [77a26b50] DiffEqNoiseProcess v5.36.7
+⌃ [77a26b50] DiffEqNoiseProcess v5.36.7
   [163ba53b] DiffResults v1.1.0
   [b552c78f] DiffRules v1.18.1
   [a0c0ee7d] DifferentiationInterface v0.7.22
@@ -1016,21 +1134,21 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [21656369] ExpressionExplorer v1.1.6
   [55351af7] ExproniconLite v0.10.16
   [c87230d0] FFMPEG v0.4.6
-  [7034ab61] FastBroadcast v2.0.0
+⌃ [7034ab61] FastBroadcast v2.0.0
   [9aa1b823] FastClosures v0.3.2
   [442a2c76] FastGaussQuadrature v1.3.0
   [a4df4552] FastPower v1.5.3
   [1a297f60] FillArrays v1.19.0
-  [64ca27bc] FindFirstFunctions v3.4.2
+⌃ [64ca27bc] FindFirstFunctions v3.4.2
   [6a86dc24] FiniteDiff v2.33.1
   [53c48c17] FixedPointNumbers v0.9.4
   [1fa38f19] Format v1.3.7
   [f6369f11] ForwardDiff v1.5.1
   [a85aefff] FunctionMaps v0.1.2
   [069b7b12] FunctionWrappers v1.1.3
-  [77dc65aa] FunctionWrappersWrappers v1.13.1
+⌃ [77dc65aa] FunctionWrappersWrappers v1.13.1
   [46192b85] GPUArraysCore v0.2.2
-  [28b8d3ca] GR v0.73.30
+⌃ [28b8d3ca] GR v0.73.30
   [a0844989] Gamma v1.2.2
   [86223c79] Graphs v1.15.0
   [076d061b] HashArrayMappedTries v0.2.0
@@ -1056,7 +1174,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [b964fa9f] LaTeXStrings v1.4.1
 ⌅ [23fbe1c1] Latexify v0.16.18
   [10f19ff3] LayoutPointers v0.1.17
-  [21706172] LazyJLLWrappers v1.2.7
+⌃ [21706172] LazyJLLWrappers v1.2.7
 ⌃ [87fe0de2] LineSearch v0.1.22
 ⌃ [7ed4a6bd] LinearSolve v5.23.0
   [2ab3a3ac] LogExpFunctions v1.0.6
@@ -1067,14 +1185,14 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [d125e4d3] ManualMemory v0.1.8
   [299715c1] MarchingCubes v0.1.11
   [a3da1e36] MatchMaker v1.3.3
-  [bb5d69b7] MaybeInplace v0.1.9
+⌃ [bb5d69b7] MaybeInplace v0.1.9
   [442fdcdd] Measures v0.3.3
   [e1d29d7a] Missings v1.2.1
 ⌃ [961ee093] ModelingToolkit v11.49.0
 ⌃ [7771a370] ModelingToolkitBase v1.85.2
   [6bb917b9] ModelingToolkitTearing v1.20.10
   [2e0e35c7] Moshi v0.3.13
-  [46d2c3a1] MuladdMacro v0.2.8
+⌃ [46d2c3a1] MuladdMacro v0.2.8
   [102ac46a] MultivariatePolynomials v0.6.7
   [ffc61752] Mustache v1.1.0
   [d8a4904e] MutableArithmetics v1.9.5
@@ -1106,13 +1224,13 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌅ [69de0a69] Parsers v2.8.11
   [eebad327] PkgVersion v0.3.4
   [ccf2f8ad] PlotThemes v3.3.0
-⌃ [995b91a9] PlotUtils v1.5.1
+⌅ [995b91a9] PlotUtils v1.5.1
   [91a5bcdd] Plots v1.41.11
   [e409e4f3] PoissonRandom v0.4.16
   [f517fe37] Polyester v0.7.19
   [1d0040c9] PolyesterWeave v0.2.2
   [2dfb63ee] PooledArrays v1.4.3
-  [d236fae5] PreallocationTools v1.7.3
+⌃ [d236fae5] PreallocationTools v1.7.3
   [aea7be01] PrecompileTools v1.4.0
   [21216c6a] Preferences v1.6.1
   [08abe8d2] PrettyTables v3.5.1
@@ -1120,7 +1238,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [43287f4e] PtrArrays v1.4.0
   [0c0d3e7f] PureKLU v1.8.0
   [1fd47b50] QuadGK v2.11.3
-  [a3311ec8] ReactantCore v0.1.28
+⌃ [a3311ec8] ReactantCore v0.1.28
   [988b38a3] ReadOnlyArrays v0.2.0
   [795d4caa] ReadOnlyDicts v1.0.1
   [3cdcf5f2] RecipesBase v1.4.0
@@ -1134,12 +1252,12 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [79098fc4] Rmath v0.9.0
 ⌃ [47965b36] RootedTrees v2.27.1
   [f2b01f46] Roots v3.0.18
-  [7e49a35a] RuntimeGeneratedFunctions v0.5.28
+⌃ [7e49a35a] RuntimeGeneratedFunctions v0.5.28
 ⌃ [9dfe8606] SCCNonlinearSolve v1.17.0
   [94e857df] SIMDTypes v0.1.0
 ⌃ [0bca4576] SciMLBase v3.63.1
-  [b3e5b1b7] SciMLBenchmarkTools v1.2.0
-  [31c91b34] SciMLBenchmarks v0.2.3
+⌃ [b3e5b1b7] SciMLBenchmarkTools v1.2.0
+⌃ [31c91b34] SciMLBenchmarks v0.2.3
   [19f34311] SciMLJacobianOperators v0.1.21
 ⌃ [a6db7da4] SciMLLogging v2.1.1
 ⌃ [c0aeaf25] SciMLOperators v1.30.7
@@ -1199,11 +1317,11 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [2702e6a9] EpollShim_jll v0.0.20230411+1
   [2e619515] Expat_jll v2.11.0+0
   [b22a6f82] FFMPEG_jll v9.1.0+0
-  [a3f928ae] Fontconfig_jll v2.18.4+0
+⌃ [a3f928ae] Fontconfig_jll v2.18.4+0
   [d7e528f0] FreeType2_jll v2.15.0+0
   [559328eb] FriBidi_jll v1.0.19+0
   [0656b61e] GLFW_jll v3.5.1+0
-  [d2c73de3] GR_jll v0.73.30+0
+⌅ [d2c73de3] GR_jll v0.73.30+0
 ⌅ [b0724c58] GettextRuntime_jll v0.22.4+0
   [61579ee1] Ghostscript_jll v10.8.0+0
   [7746bdde] Glib_jll v2.90.3+0
