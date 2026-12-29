@@ -24,13 +24,13 @@ algs = [
     SupernodalLUFactorization(),
     MKLPardisoFactorize(),
     SparspakFactorization(),
-    ParUFactorization()
+    ParUFactorization(),
+    SupernodalLUFactorization(matching = true),
+    MKLPardisoFactorize(iparm = [(8, 4)])
 ]
 algnames = ["UMFPACK", "KLU", "PureKLU", "PureUMFPACK", "SupernodalLU",
-    "Pardiso", "Sparspak", "ParU"]
+    "Pardiso", "Sparspak", "ParU", "SupernodalLU (matching)", "Pardiso (iparm[8] = 4)"]
 algnames_transpose = reshape(algnames, 1, length(algnames))
-
-cols = [:red, :blue, :green, :magenta, :turquoise, :orange, :purple, :cyan] # one color per alg
 
 # Filter on the (already-local) index metadata rather than downloading everything:
 # square matrices (`m == n`) with at most 100 rows. `mdlist` returns the names as a
@@ -172,7 +172,7 @@ for z in 1:nmatrices
         display(p)
         =#
 
-        println("successfully factorized $(currMTX) ($(count(!isnan, times[z, :]))/$(length(algs)) backends)")
+        println("successfully factorized $(currMTX) ($(count(!isnan, times[z, :]))/$(length(algs)) configurations)")
     catch e
         println("$(currMTX) failed to factorize.")
         println(e)
@@ -193,7 +193,7 @@ bandedness_twenty = replace(bandedness_twenty, 0 => 1e-10)
 matrix_size = matrix_size[kept]
 
 println("$(count(kept)) of $nmatrices matrices are nonsingular and timed.")
-println("Solves rejected by the correctness gate (per backend):")
+println("Solves rejected by the correctness gate (per configuration):")
 for j in 1:length(algs)
     println("  $(rpad(algnames[j], 14)) $(count(isnan, times[:, j]))")
 end
