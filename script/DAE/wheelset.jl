@@ -624,7 +624,7 @@ refs  = [ref_sol, ref_sol, ref_sol_mtk];
 # (algebraic zero rows); keep Rosenbrock/BDF/IDA and MTK solvers only.
 abstols = 1.0 ./ 10.0 .^ (5:8)
 reltols = 1.0 ./ 10.0 .^ (1:4);
-setups = [
+high_setups = [
     Dict(:prob_choice => 2, :alg => Rodas5P()),
     Dict(:prob_choice => 2, :alg => Rodas4P()),
     Dict(:prob_choice => 2, :alg => FBDF()),
@@ -636,9 +636,15 @@ setups = [
     Dict(:prob_choice => 3, :alg => FBDF()),
     Dict(:prob_choice => 3, :alg => NordsieckBDF()),
 ]
+high_names = [
+    "Rodas5P (MM)", "Rodas4P (MM)", "FBDF (MM)", "QNDF (MM)",
+    "NordsieckBDF (MM)", "rodas (MM)", "IDA (DAE)",
+    "Rodas5P (MTK)", "FBDF (MTK)", "NordsieckBDF (MTK)",
+]
 
-wp = WorkPrecisionSet(probs, abstols, reltols, setups;
-    save_everystep = false, appxsol = refs, maxiters = Int(1e6), numruns = 5)
+wp = WorkPrecisionSet(probs, abstols, reltols, high_setups;
+    names = high_names, save_everystep = false, appxsol = refs,
+    maxiters = Int(1e6), numruns = 5)
 plot(wp, title = "Wheelset: High Tolerances")
 
 
@@ -654,29 +660,24 @@ setups = [
     Dict(:prob_choice => 3, :alg => FBDF()),
     Dict(:prob_choice => 3, :alg => NordsieckBDF()),
 ]
+labels = [
+    "Rodas5P (MM)", "Rodas4P (MM)", "FBDF (MM)", "NordsieckBDF (MM)",
+    "IDA (DAE)", "Rodas5P (MTK)", "FBDF (MTK)", "NordsieckBDF (MTK)",
+]
 
 wp = WorkPrecisionSet(probs, abstols, reltols, setups;
-    save_everystep = false, appxsol = refs, maxiters = Int(1e6), numruns = 5)
+    names = labels, save_everystep = false, appxsol = refs,
+    maxiters = Int(1e6), numruns = 5)
 plot(wp, title = "Wheelset: Medium Tolerances")
 
 
 abstols = 1.0 ./ 10.0 .^ (5:8)
 reltols = 1.0 ./ 10.0 .^ (1:4);
-setups = [
-    Dict(:prob_choice => 2, :alg => Rodas5P()),
-    Dict(:prob_choice => 2, :alg => Rodas4P()),
-    Dict(:prob_choice => 2, :alg => FBDF()),
-    Dict(:prob_choice => 2, :alg => QNDF()),
-    Dict(:prob_choice => 2, :alg => NordsieckBDF()),
-    Dict(:prob_choice => 2, :alg => rodas()),
-    Dict(:prob_choice => 1, :alg => IDA()),
-    Dict(:prob_choice => 3, :alg => Rodas5P()),
-    Dict(:prob_choice => 3, :alg => FBDF()),
-    Dict(:prob_choice => 3, :alg => NordsieckBDF()),
-]
+series_saveat = range(tspan...; length = 1001)
 
-wp = WorkPrecisionSet(probs, abstols, reltols, setups; error_estimate = :l2,
-    save_everystep = false, appxsol = refs, maxiters = Int(1e6), numruns = 5)
+wp = WorkPrecisionSet(probs, abstols, reltols, high_setups; error_estimate = :l2,
+    names = high_names, saveat = series_saveat, save_everystep = false,
+    appxsol = refs, maxiters = Int(1e6), numruns = 5)
 plot(wp, title = "Wheelset: Timeseries Errors (L2)")
 
 
@@ -694,14 +695,21 @@ setups = [
     Dict(:prob_choice => 3, :alg => FBDF()),
     Dict(:prob_choice => 3, :alg => NordsieckBDF()),
 ]
+labels = [
+    "Rodas5P (MM)", "Rodas5 (MM)", "Rodas4P (MM)", "FBDF (MM)",
+    "NordsieckBDF (MM)", "IDA (DAE)", "Rodas5P (MTK)", "FBDF (MTK)",
+    "NordsieckBDF (MTK)",
+]
 
 wp = WorkPrecisionSet(probs, abstols, reltols, setups;
-    save_everystep = false, appxsol = refs, maxiters = Int(1e6), numruns = 5)
+    names = labels, save_everystep = false, appxsol = refs,
+    maxiters = Int(1e6), numruns = 5)
 plot(wp, title = "Wheelset: Low Tolerances")
 
 
 wp = WorkPrecisionSet(probs, abstols, reltols, setups; error_estimate = :l2,
-    save_everystep = false, appxsol = refs, maxiters = Int(1e6), numruns = 5)
+    names = labels, saveat = series_saveat, save_everystep = false,
+    appxsol = refs, maxiters = Int(1e6), numruns = 5)
 plot(wp, title = "Wheelset: Low Tolerances (L2)")
 
 

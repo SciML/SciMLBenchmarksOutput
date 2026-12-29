@@ -977,6 +977,11 @@ refs  = [ref_sol, ref_sol, ref_sol_mtk];
 
 ## Work-Precision Diagrams
 
+The endpoint diagrams report mean absolute error at the final time. With
+`save_everystep = false` and no `saveat`, only the two endpoints are saved.
+Both timeseries diagrams compute `:l2` on the same grid of 1001 equally spaced
+output times, including both endpoints, to capture error during the oscillations.
+
 ### High Tolerances
 
 ```julia
@@ -984,7 +989,7 @@ refs  = [ref_sol, ref_sol, ref_sol_mtk];
 # (algebraic zero rows); keep Rosenbrock/BDF/IDA and MTK solvers only.
 abstols = 1.0 ./ 10.0 .^ (5:8)
 reltols = 1.0 ./ 10.0 .^ (1:4);
-setups = [
+high_setups = [
     Dict(:prob_choice => 2, :alg => Rodas5P()),
     Dict(:prob_choice => 2, :alg => Rodas4P()),
     Dict(:prob_choice => 2, :alg => FBDF()),
@@ -996,9 +1001,15 @@ setups = [
     Dict(:prob_choice => 3, :alg => FBDF()),
     Dict(:prob_choice => 3, :alg => NordsieckBDF()),
 ]
+high_names = [
+    "Rodas5P (MM)", "Rodas4P (MM)", "FBDF (MM)", "QNDF (MM)",
+    "NordsieckBDF (MM)", "rodas (MM)", "IDA (DAE)",
+    "Rodas5P (MTK)", "FBDF (MTK)", "NordsieckBDF (MTK)",
+]
 
-wp = WorkPrecisionSet(probs, abstols, reltols, setups;
-    save_everystep = false, appxsol = refs, maxiters = Int(1e6), numruns = 5)
+wp = WorkPrecisionSet(probs, abstols, reltols, high_setups;
+    names = high_names, save_everystep = false, appxsol = refs,
+    maxiters = Int(1e6), numruns = 5)
 plot(wp, title = "Wheelset: High Tolerances")
 ```
 
@@ -1021,9 +1032,14 @@ setups = [
     Dict(:prob_choice => 3, :alg => FBDF()),
     Dict(:prob_choice => 3, :alg => NordsieckBDF()),
 ]
+labels = [
+    "Rodas5P (MM)", "Rodas4P (MM)", "FBDF (MM)", "NordsieckBDF (MM)",
+    "IDA (DAE)", "Rodas5P (MTK)", "FBDF (MTK)", "NordsieckBDF (MTK)",
+]
 
 wp = WorkPrecisionSet(probs, abstols, reltols, setups;
-    save_everystep = false, appxsol = refs, maxiters = Int(1e6), numruns = 5)
+    names = labels, save_everystep = false, appxsol = refs,
+    maxiters = Int(1e6), numruns = 5)
 plot(wp, title = "Wheelset: Medium Tolerances")
 ```
 
@@ -1036,21 +1052,11 @@ plot(wp, title = "Wheelset: Medium Tolerances")
 ```julia
 abstols = 1.0 ./ 10.0 .^ (5:8)
 reltols = 1.0 ./ 10.0 .^ (1:4);
-setups = [
-    Dict(:prob_choice => 2, :alg => Rodas5P()),
-    Dict(:prob_choice => 2, :alg => Rodas4P()),
-    Dict(:prob_choice => 2, :alg => FBDF()),
-    Dict(:prob_choice => 2, :alg => QNDF()),
-    Dict(:prob_choice => 2, :alg => NordsieckBDF()),
-    Dict(:prob_choice => 2, :alg => rodas()),
-    Dict(:prob_choice => 1, :alg => IDA()),
-    Dict(:prob_choice => 3, :alg => Rodas5P()),
-    Dict(:prob_choice => 3, :alg => FBDF()),
-    Dict(:prob_choice => 3, :alg => NordsieckBDF()),
-]
+series_saveat = range(tspan...; length = 1001)
 
-wp = WorkPrecisionSet(probs, abstols, reltols, setups; error_estimate = :l2,
-    save_everystep = false, appxsol = refs, maxiters = Int(1e6), numruns = 5)
+wp = WorkPrecisionSet(probs, abstols, reltols, high_setups; error_estimate = :l2,
+    names = high_names, saveat = series_saveat, save_everystep = false,
+    appxsol = refs, maxiters = Int(1e6), numruns = 5)
 plot(wp, title = "Wheelset: Timeseries Errors (L2)")
 ```
 
@@ -1075,9 +1081,15 @@ setups = [
     Dict(:prob_choice => 3, :alg => FBDF()),
     Dict(:prob_choice => 3, :alg => NordsieckBDF()),
 ]
+labels = [
+    "Rodas5P (MM)", "Rodas5 (MM)", "Rodas4P (MM)", "FBDF (MM)",
+    "NordsieckBDF (MM)", "IDA (DAE)", "Rodas5P (MTK)", "FBDF (MTK)",
+    "NordsieckBDF (MTK)",
+]
 
 wp = WorkPrecisionSet(probs, abstols, reltols, setups;
-    save_everystep = false, appxsol = refs, maxiters = Int(1e6), numruns = 5)
+    names = labels, save_everystep = false, appxsol = refs,
+    maxiters = Int(1e6), numruns = 5)
 plot(wp, title = "Wheelset: Low Tolerances")
 ```
 
@@ -1085,7 +1097,8 @@ plot(wp, title = "Wheelset: Low Tolerances")
 
 ```julia
 wp = WorkPrecisionSet(probs, abstols, reltols, setups; error_estimate = :l2,
-    save_everystep = false, appxsol = refs, maxiters = Int(1e6), numruns = 5)
+    names = labels, saveat = series_saveat, save_everystep = false,
+    appxsol = refs, maxiters = Int(1e6), numruns = 5)
 plot(wp, title = "Wheelset: Low Tolerances (L2)")
 ```
 
@@ -1129,7 +1142,7 @@ Package Information:
 
 ```
 Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/DAE/Project.toml`
-  [165a45c3] DASKR v3.2.3
+⌃ [165a45c3] DASKR v3.2.3
 ⌃ [e993076c] DASSL v3.2.1
   [f3b72e0c] DiffEqDevTools v5.0.0
 ⌃ [961ee093] ModelingToolkit v11.49.0
@@ -1142,7 +1155,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [0a65194f] PETScDiffEq v0.16.4
   [91a5bcdd] Plots v1.41.11
 ⌃ [731186ca] RecursiveArrayTools v4.7.0
-  [31c91b34] SciMLBenchmarks v0.2.3
+⌃ [31c91b34] SciMLBenchmarks v0.2.3
 ⌃ [a6db7da4] SciMLLogging v2.1.1
 ⌃ [90137ffa] StaticArrays v1.9.26
   [10745b16] Statistics v1.11.5
@@ -1177,13 +1190,13 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [2a0fbf3d] CPUSummary v0.2.7
   [fb6a15b2] CloseOpenIntervals v0.1.13
   [35d6a980] ColorSchemes v3.32.0
-  [3da002f7] ColorTypes v0.12.5
+⌃ [3da002f7] ColorTypes v0.12.5
   [c3611d14] ColorVectorSpace v0.11.3
-  [5ae59095] Colors v0.13.4
+⌃ [5ae59095] Colors v0.13.4
 ⌅ [861a8166] Combinatorics v1.0.2
-  [38540f10] CommonSolve v0.2.14
+⌃ [38540f10] CommonSolve v0.2.14
   [bbf7d656] CommonSubexpressions v0.3.1
-  [f70d9fcc] CommonWorldInvalidations v1.2.3
+⌃ [f70d9fcc] CommonWorldInvalidations v1.2.3
   [34da2185] Compat v4.18.1
   [b152e2b5] CompositeTypes v0.1.4
   [a33af91c] CompositionsBase v0.1.2
@@ -1192,7 +1205,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [d38c429a] Contour v0.6.3
   [adafc99b] CpuId v0.3.3
   [a8cc5b0e] Crayons v4.2.0
-  [165a45c3] DASKR v3.2.3
+⌃ [165a45c3] DASKR v3.2.3
 ⌃ [e993076c] DASSL v3.2.1
   [9a962f9c] DataAPI v1.16.0
   [a93c6f00] DataFrames v1.8.3
@@ -1202,7 +1215,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [2b5f629d] DiffEqBase v7.23.3
 ⌃ [459566f4] DiffEqCallbacks v4.20.1
   [f3b72e0c] DiffEqDevTools v5.0.0
-  [77a26b50] DiffEqNoiseProcess v5.36.7
+⌃ [77a26b50] DiffEqNoiseProcess v5.36.7
   [163ba53b] DiffResults v1.1.0
   [b552c78f] DiffRules v1.18.1
   [a0c0ee7d] DifferentiationInterface v0.7.22
@@ -1216,12 +1229,12 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [21656369] ExpressionExplorer v1.1.6
   [55351af7] ExproniconLite v0.10.16
   [c87230d0] FFMPEG v0.4.6
-  [7034ab61] FastBroadcast v2.0.0
+⌃ [7034ab61] FastBroadcast v2.0.0
   [9aa1b823] FastClosures v0.3.2
   [442a2c76] FastGaussQuadrature v1.3.0
   [a4df4552] FastPower v1.5.3
   [1a297f60] FillArrays v1.19.0
-  [64ca27bc] FindFirstFunctions v3.4.2
+⌃ [64ca27bc] FindFirstFunctions v3.4.2
   [6a86dc24] FiniteDiff v2.33.1
   [53c48c17] FixedPointNumbers v0.9.4
   [1fa38f19] Format v1.3.7
@@ -1256,7 +1269,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [b964fa9f] LaTeXStrings v1.4.1
 ⌅ [23fbe1c1] Latexify v0.16.18
   [10f19ff3] LayoutPointers v0.1.17
-  [21706172] LazyJLLWrappers v1.2.7
+⌃ [21706172] LazyJLLWrappers v1.2.7
 ⌃ [87fe0de2] LineSearch v0.1.22
 ⌃ [7ed4a6bd] LinearSolve v5.23.0
   [2ab3a3ac] LogExpFunctions v1.0.6
@@ -1274,7 +1287,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [7771a370] ModelingToolkitBase v1.85.2
   [6bb917b9] ModelingToolkitTearing v1.20.10
   [2e0e35c7] Moshi v0.3.13
-  [46d2c3a1] MuladdMacro v0.2.8
+⌃ [46d2c3a1] MuladdMacro v0.2.8
   [102ac46a] MultivariatePolynomials v0.6.7
   [ffc61752] Mustache v1.1.0
   [d8a4904e] MutableArithmetics v1.9.5
@@ -1306,13 +1319,13 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌅ [69de0a69] Parsers v2.8.11
   [eebad327] PkgVersion v0.3.4
   [ccf2f8ad] PlotThemes v3.3.0
-⌃ [995b91a9] PlotUtils v1.5.1
+⌅ [995b91a9] PlotUtils v1.5.1
   [91a5bcdd] Plots v1.41.11
   [e409e4f3] PoissonRandom v0.4.16
   [f517fe37] Polyester v0.7.19
   [1d0040c9] PolyesterWeave v0.2.2
   [2dfb63ee] PooledArrays v1.4.3
-  [d236fae5] PreallocationTools v1.7.3
+⌃ [d236fae5] PreallocationTools v1.7.3
   [aea7be01] PrecompileTools v1.4.0
   [21216c6a] Preferences v1.6.1
   [08abe8d2] PrettyTables v3.5.1
@@ -1320,7 +1333,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [43287f4e] PtrArrays v1.4.0
   [0c0d3e7f] PureKLU v1.8.0
   [1fd47b50] QuadGK v2.11.3
-  [a3311ec8] ReactantCore v0.1.28
+⌃ [a3311ec8] ReactantCore v0.1.28
   [988b38a3] ReadOnlyArrays v0.2.0
   [795d4caa] ReadOnlyDicts v1.0.1
   [3cdcf5f2] RecipesBase v1.4.0
@@ -1334,12 +1347,12 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [79098fc4] Rmath v0.9.0
 ⌃ [47965b36] RootedTrees v2.27.1
   [f2b01f46] Roots v3.0.18
-  [7e49a35a] RuntimeGeneratedFunctions v0.5.28
+⌃ [7e49a35a] RuntimeGeneratedFunctions v0.5.28
 ⌃ [9dfe8606] SCCNonlinearSolve v1.17.0
   [94e857df] SIMDTypes v0.1.0
 ⌃ [0bca4576] SciMLBase v3.63.1
-  [b3e5b1b7] SciMLBenchmarkTools v1.2.0
-  [31c91b34] SciMLBenchmarks v0.2.3
+⌃ [b3e5b1b7] SciMLBenchmarkTools v1.2.0
+⌃ [31c91b34] SciMLBenchmarks v0.2.3
   [19f34311] SciMLJacobianOperators v0.1.21
 ⌃ [a6db7da4] SciMLLogging v2.1.1
 ⌃ [c0aeaf25] SciMLOperators v1.30.7
@@ -1399,7 +1412,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [2702e6a9] EpollShim_jll v0.0.20230411+1
   [2e619515] Expat_jll v2.11.0+0
   [b22a6f82] FFMPEG_jll v9.1.0+0
-  [a3f928ae] Fontconfig_jll v2.18.4+0
+⌃ [a3f928ae] Fontconfig_jll v2.18.4+0
   [d7e528f0] FreeType2_jll v2.15.0+0
   [559328eb] FriBidi_jll v1.0.19+0
   [0656b61e] GLFW_jll v3.5.1+0
