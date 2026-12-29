@@ -647,6 +647,306 @@ by `abstol` and still returns `Failure`
 backtracking line-search and trust-region configurations exhaust PETSc's function-evaluation
 limit at residual norms of about 280 and 200, much like the native line-search variants.
 
+## Moré row-scaling control
+
+These solves use the same starting point, Moré step, radius update, differentiation backend,
+and tolerances as the raw `TrustRegion` benchmark. Each row weight is the inverse of the
+largest absolute entry in that row of the initial Jacobian, with unit weight for a zero row.
+The weights stay fixed throughout the solve. The guarded variant takes steps on the scaled
+equations and checks convergence in the original equations by undoing the weights in the
+termination norm. The table shows both residual infinity norms and the infinity-norm error
+against an independent Newton solve of the original equations in 256-bit arithmetic.
+
+```julia
+import ForwardDiff
+using NonlinearSolveBase: AbsNormSafeBestTerminationMode
+using Test: @test, @testset
+
+function dfn_scaled_residual!(out, u, weights)
+    f!(out, u)
+    for i in eachindex(out, weights)
+        out[i] *= weights[i]
+    end
+    return nothing
+end
+
+dfn_scaling_results = let
+    raw = testcase.prob
+    residual = similar(raw.u0)
+    jacobian = ForwardDiff.jacobian(f!, residual, raw.u0)
+    row_maxima = vec(maximum(abs, jacobian; dims = 2))
+    weights = [iszero(row_max) ? one(row_max) : inv(row_max) for row_max in row_maxima]
+    scaled = NonlinearProblem(dfn_scaled_residual!, raw.u0, weights)
+    guard = AbsNormSafeBestTerminationMode(r -> norm(r ./ weights, Inf); max_stalled_steps = 32)
+    alg = only(solver.solver[:alg] for solver in solvers_all if solver.name == "Trust Region")
+
+    reference = setprecision(BigFloat, 256) do
+        tol = BigFloat("1e-30")
+        prob = NonlinearProblem(f!, BigFloat.(testcase.true_sol))
+        sol = solve(prob, NewtonRaphson(; autodiff = AutoForwardDiff(),
+            linsolve = LinearSolve.GenericLUFactorization()); abstol = tol, reltol = tol)
+        r = similar(sol.u)
+        f!(r, sol.u)
+        @assert SciMLBase.successful_retcode(sol) && norm(r, Inf) <= tol "DFN Newton reference failed"
+        sol.u
+    end
+
+    cases = (("Raw", raw, nothing), ("Scaled", scaled, nothing), ("Scaled with guard", scaled, guard))
+    [
+        begin
+            sol = solve(prob, alg; abstol, reltol, maxiters = 10000, termination_condition = mode)
+            f!(residual, sol.u)
+            (; case_name, abstol, reltol, retcode = sol.retcode,
+                original_residual = norm(residual, Inf), scaled_residual = norm(weights .* residual, Inf),
+                solution_error = Float64(norm(sol.u .- reference, Inf)))
+        end
+        for (abstol, reltol) in zip(abstols, reltols) for (case_name, prob, mode) in cases
+    ]
+end;
+
+@testset "DFN guarded row scaling" begin
+    for row in dfn_scaling_results
+        row.case_name == "Scaled with guard" || continue
+        @test SciMLBase.successful_retcode(row.retcode)
+        @test row.original_residual <= row.abstol
+        @test row.scaled_residual <= row.abstol
+        @test row.solution_error <= row.abstol
+    end
+end
+```
+
+```
+Test Summary:           | Pass  Total  Time
+DFN guarded row scaling |   28     28  0.5s
+Test.DefaultTestSet("DFN guarded row scaling", Any[], 28, false, false, tru
+e, 1.798519604042154e9, 1.79851960456942e9, false, "/home/fleet/.local/shar
+e/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/
+benchmarks/NonlinearProblem/nonlinear_battery_problem.jmd", Random.Xoshiro(
+0xd344f21e6fab7e7c, 0xdfa100a07a1ac6c8, 0x6a91483d79a5db2b, 0x54ed3afa1992f
+df6, 0xd97afa09f13e0c65))
+```
+
+
+
+```julia
+io = IOBuffer()
+println(io, "```@raw html")
+pretty_table(io, dfn_scaling_results; backend = :html,
+    column_labels = ["Equations and termination", "Absolute tolerance", "Relative tolerance",
+        "Return code", "Original residual", "Scaled residual", "Solution error"])
+println(io, "```")
+Docs.Text(String(take!(io)))
+```
+
+```@raw html
+<table>
+  <thead>
+    <tr class = "columnLabelRow">
+      <th style = "font-weight: bold; text-align: right;">Equations and termination</th>
+      <th style = "font-weight: bold; text-align: right;">Absolute tolerance</th>
+      <th style = "font-weight: bold; text-align: right;">Relative tolerance</th>
+      <th style = "font-weight: bold; text-align: right;">Return code</th>
+      <th style = "font-weight: bold; text-align: right;">Original residual</th>
+      <th style = "font-weight: bold; text-align: right;">Scaled residual</th>
+      <th style = "font-weight: bold; text-align: right;">Solution error</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr class = "dataRow">
+      <td style = "text-align: right;">Raw</td>
+      <td style = "text-align: right;">0.001</td>
+      <td style = "text-align: right;">0.001</td>
+      <td style = "text-align: right;">Stalled</td>
+      <td style = "text-align: right;">0.00292543</td>
+      <td style = "text-align: right;">0.00292543</td>
+      <td style = "text-align: right;">0.475861</td>
+    </tr>
+    <tr class = "dataRow">
+      <td style = "text-align: right;">Scaled</td>
+      <td style = "text-align: right;">0.001</td>
+      <td style = "text-align: right;">0.001</td>
+      <td style = "text-align: right;">Success</td>
+      <td style = "text-align: right;">1.48966e7</td>
+      <td style = "text-align: right;">0.000347687</td>
+      <td style = "text-align: right;">0.0771024</td>
+    </tr>
+    <tr class = "dataRow">
+      <td style = "text-align: right;">Scaled with guard</td>
+      <td style = "text-align: right;">0.001</td>
+      <td style = "text-align: right;">0.001</td>
+      <td style = "text-align: right;">Success</td>
+      <td style = "text-align: right;">3.75793e-5</td>
+      <td style = "text-align: right;">8.77102e-16</td>
+      <td style = "text-align: right;">4.29677e-13</td>
+    </tr>
+    <tr class = "dataRow">
+      <td style = "text-align: right;">Raw</td>
+      <td style = "text-align: right;">0.000316228</td>
+      <td style = "text-align: right;">0.000316228</td>
+      <td style = "text-align: right;">Stalled</td>
+      <td style = "text-align: right;">0.000752217</td>
+      <td style = "text-align: right;">0.000752217</td>
+      <td style = "text-align: right;">0.47586</td>
+    </tr>
+    <tr class = "dataRow">
+      <td style = "text-align: right;">Scaled</td>
+      <td style = "text-align: right;">0.000316228</td>
+      <td style = "text-align: right;">0.000316228</td>
+      <td style = "text-align: right;">Success</td>
+      <td style = "text-align: right;">4.491e6</td>
+      <td style = "text-align: right;">0.00010482</td>
+      <td style = "text-align: right;">0.0358344</td>
+    </tr>
+    <tr class = "dataRow">
+      <td style = "text-align: right;">Scaled with guard</td>
+      <td style = "text-align: right;">0.000316228</td>
+      <td style = "text-align: right;">0.000316228</td>
+      <td style = "text-align: right;">Success</td>
+      <td style = "text-align: right;">3.75793e-5</td>
+      <td style = "text-align: right;">8.77102e-16</td>
+      <td style = "text-align: right;">4.29677e-13</td>
+    </tr>
+    <tr class = "dataRow">
+      <td style = "text-align: right;">Raw</td>
+      <td style = "text-align: right;">0.0001</td>
+      <td style = "text-align: right;">0.0001</td>
+      <td style = "text-align: right;">Stalled</td>
+      <td style = "text-align: right;">0.000279035</td>
+      <td style = "text-align: right;">0.000279035</td>
+      <td style = "text-align: right;">0.47586</td>
+    </tr>
+    <tr class = "dataRow">
+      <td style = "text-align: right;">Scaled</td>
+      <td style = "text-align: right;">0.0001</td>
+      <td style = "text-align: right;">0.0001</td>
+      <td style = "text-align: right;">Success</td>
+      <td style = "text-align: right;">9.18008e5</td>
+      <td style = "text-align: right;">2.14263e-5</td>
+      <td style = "text-align: right;">0.0094652</td>
+    </tr>
+    <tr class = "dataRow">
+      <td style = "text-align: right;">Scaled with guard</td>
+      <td style = "text-align: right;">0.0001</td>
+      <td style = "text-align: right;">0.0001</td>
+      <td style = "text-align: right;">Success</td>
+      <td style = "text-align: right;">3.75793e-5</td>
+      <td style = "text-align: right;">8.77102e-16</td>
+      <td style = "text-align: right;">4.29677e-13</td>
+    </tr>
+    <tr class = "dataRow">
+      <td style = "text-align: right;">Raw</td>
+      <td style = "text-align: right;">3.16228e-5</td>
+      <td style = "text-align: right;">3.16228e-5</td>
+      <td style = "text-align: right;">Stalled</td>
+      <td style = "text-align: right;">0.000279029</td>
+      <td style = "text-align: right;">0.000279029</td>
+      <td style = "text-align: right;">0.47586</td>
+    </tr>
+    <tr class = "dataRow">
+      <td style = "text-align: right;">Scaled</td>
+      <td style = "text-align: right;">3.16228e-5</td>
+      <td style = "text-align: right;">3.16228e-5</td>
+      <td style = "text-align: right;">Success</td>
+      <td style = "text-align: right;">9.18008e5</td>
+      <td style = "text-align: right;">2.14263e-5</td>
+      <td style = "text-align: right;">0.0094652</td>
+    </tr>
+    <tr class = "dataRow">
+      <td style = "text-align: right;">Scaled with guard</td>
+      <td style = "text-align: right;">3.16228e-5</td>
+      <td style = "text-align: right;">3.16228e-5</td>
+      <td style = "text-align: right;">Success</td>
+      <td style = "text-align: right;">5.98899e-7</td>
+      <td style = "text-align: right;">1.8108e-16</td>
+      <td style = "text-align: right;">8.73114e-16</td>
+    </tr>
+    <tr class = "dataRow">
+      <td style = "text-align: right;">Raw</td>
+      <td style = "text-align: right;">1.0e-5</td>
+      <td style = "text-align: right;">1.0e-5</td>
+      <td style = "text-align: right;">Stalled</td>
+      <td style = "text-align: right;">0.000279029</td>
+      <td style = "text-align: right;">0.000279029</td>
+      <td style = "text-align: right;">0.47586</td>
+    </tr>
+    <tr class = "dataRow">
+      <td style = "text-align: right;">Scaled</td>
+      <td style = "text-align: right;">1.0e-5</td>
+      <td style = "text-align: right;">1.0e-5</td>
+      <td style = "text-align: right;">Success</td>
+      <td style = "text-align: right;">66849.3</td>
+      <td style = "text-align: right;">1.56026e-6</td>
+      <td style = "text-align: right;">0.000751204</td>
+    </tr>
+    <tr class = "dataRow">
+      <td style = "text-align: right;">Scaled with guard</td>
+      <td style = "text-align: right;">1.0e-5</td>
+      <td style = "text-align: right;">1.0e-5</td>
+      <td style = "text-align: right;">Success</td>
+      <td style = "text-align: right;">5.98899e-7</td>
+      <td style = "text-align: right;">1.8108e-16</td>
+      <td style = "text-align: right;">8.73114e-16</td>
+    </tr>
+    <tr class = "dataRow">
+      <td style = "text-align: right;">Raw</td>
+      <td style = "text-align: right;">3.16228e-6</td>
+      <td style = "text-align: right;">3.16228e-6</td>
+      <td style = "text-align: right;">Stalled</td>
+      <td style = "text-align: right;">0.000279029</td>
+      <td style = "text-align: right;">0.000279029</td>
+      <td style = "text-align: right;">0.47586</td>
+    </tr>
+    <tr class = "dataRow">
+      <td style = "text-align: right;">Scaled</td>
+      <td style = "text-align: right;">3.16228e-6</td>
+      <td style = "text-align: right;">3.16228e-6</td>
+      <td style = "text-align: right;">Success</td>
+      <td style = "text-align: right;">66849.3</td>
+      <td style = "text-align: right;">1.56026e-6</td>
+      <td style = "text-align: right;">0.000751204</td>
+    </tr>
+    <tr class = "dataRow">
+      <td style = "text-align: right;">Scaled with guard</td>
+      <td style = "text-align: right;">3.16228e-6</td>
+      <td style = "text-align: right;">3.16228e-6</td>
+      <td style = "text-align: right;">Success</td>
+      <td style = "text-align: right;">5.98899e-7</td>
+      <td style = "text-align: right;">1.8108e-16</td>
+      <td style = "text-align: right;">8.73114e-16</td>
+    </tr>
+    <tr class = "dataRow">
+      <td style = "text-align: right;">Raw</td>
+      <td style = "text-align: right;">1.0e-6</td>
+      <td style = "text-align: right;">1.0e-6</td>
+      <td style = "text-align: right;">Stalled</td>
+      <td style = "text-align: right;">0.000279029</td>
+      <td style = "text-align: right;">0.000279029</td>
+      <td style = "text-align: right;">0.47586</td>
+    </tr>
+    <tr class = "dataRow">
+      <td style = "text-align: right;">Scaled</td>
+      <td style = "text-align: right;">1.0e-6</td>
+      <td style = "text-align: right;">1.0e-6</td>
+      <td style = "text-align: right;">Success</td>
+      <td style = "text-align: right;">9861.01</td>
+      <td style = "text-align: right;">2.30156e-7</td>
+      <td style = "text-align: right;">0.000111739</td>
+    </tr>
+    <tr class = "dataRow">
+      <td style = "text-align: right;">Scaled with guard</td>
+      <td style = "text-align: right;">1.0e-6</td>
+      <td style = "text-align: right;">1.0e-6</td>
+      <td style = "text-align: right;">Success</td>
+      <td style = "text-align: right;">5.98899e-7</td>
+      <td style = "text-align: right;">1.8108e-16</td>
+      <td style = "text-align: right;">8.73114e-16</td>
+    </tr>
+  </tbody>
+</table>
+```
+
+
+
 
 ## Appendix
 
@@ -761,9 +1061,9 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [6b39b394] CodecZstd v0.8.7
   [a2cac450] ColorBrewer v0.4.2
   [35d6a980] ColorSchemes v3.32.0
-  [3da002f7] ColorTypes v0.12.5
+⌃ [3da002f7] ColorTypes v0.12.5
   [c3611d14] ColorVectorSpace v0.11.3
-  [5ae59095] Colors v0.13.4
+⌃ [5ae59095] Colors v0.13.4
 ⌅ [861a8166] Combinatorics v1.0.2
 ⌃ [38540f10] CommonSolve v0.2.14
   [bbf7d656] CommonSubexpressions v0.3.1
@@ -867,7 +1167,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [b964fa9f] LaTeXStrings v1.4.1
 ⌅ [23fbe1c1] Latexify v0.16.18
   [10f19ff3] LayoutPointers v0.1.17
-  [21706172] LazyJLLWrappers v1.2.7
+⌃ [21706172] LazyJLLWrappers v1.2.7
   [8cdb02fc] LazyModules v0.3.1
 ⌃ [87fe0de2] LineSearch v0.1.21
   [d3d80556] LineSearches v7.8.2
