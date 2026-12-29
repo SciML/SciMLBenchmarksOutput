@@ -57,6 +57,7 @@ end
 function run_optimization(N::Int, automatic_differentiation)
     prob = beam_optimization_problem(N, automatic_differentiation)
     sol = Optimization.solve(prob, Ipopt.Optimizer(); print_level = 0)
+    sol.retcode == Optimization.ReturnCode.Success || return sol.retcode
     Test.@test ≈(sol.objective, 350.0; atol = 1e-6)
     Test.@test ≈(sol.u, zeros(3 * (N + 1)); atol = 1e-6)
     return
@@ -64,18 +65,15 @@ end
 
 
 function run_enzyme_diff(N::Int)
-    run_optimization(N, Optimization.AutoEnzyme())
-    return
+    return run_optimization(N, Optimization.AutoEnzyme())
 end
 
 function run_forward_diff(N::Int)
-    run_optimization(N, Optimization.AutoSparse(Optimization.AutoForwardDiff()))
-    return
+    return run_optimization(N, Optimization.AutoSparse(Optimization.AutoForwardDiff()))
 end
 
 function run_reverse_diff(N::Int)
-    run_optimization(N, Optimization.AutoSparse(Optimization.AutoReverseDiff(true)))
-    return
+    return run_optimization(N, Optimization.AutoSparse(Optimization.AutoReverseDiff(true)))
 end
 
 
@@ -102,6 +100,9 @@ function run_jump(N::Int)
         [i = 1:N],
         t[i + 1] - t[i] - 0.5 * h * u[i + 1] - 0.5 * h * u[i] == 0,)
     JuMP.optimize!(model)
+    status = JuMP.termination_status(model)
+    status in (JuMP.OPTIMAL, JuMP.LOCALLY_SOLVED, JuMP.ALMOST_OPTIMAL, JuMP.ALMOST_LOCALLY_SOLVED) ||
+        return status
     Test.@test ≈(JuMP.objective_value(model), 350.0; atol = 1e-6)
     Test.@test ≈(JuMP.value.(t), zeros((N + 1)); atol = 1e-6)
     Test.@test ≈(JuMP.value.(x), zeros((N + 1)); atol = 1e-6)
@@ -149,24 +150,48 @@ function run_modelingtoolkit(N::Int, use_structural_simplify::Bool = true)
         sparse = true
     )
     sol = Optimization.solve(prob, Ipopt.Optimizer(); print_level = 0)
+    sol.retcode == Optimization.ReturnCode.Success || return sol.retcode
     Test.@test ≈(sol[loss], 350.0; atol = 1e-6)
     Test.@test ≈(sol[vars], zeros(3 * (N + 1)); atol = 1e-6)
     return
 end
 
 function run_modelingtoolkit_no_simplify(N::Int)
-    run_modelingtoolkit(N, false)
-    return
+    return run_modelingtoolkit(N, false)
 end
 
 
-function run_benchmark(N; time_limit::Float64 = 1.0)
-    function _elapsed(f::F, n::Int) where {F <: Function}
-        # We use the minimum of three runs here. We could also use
-        # `return BenchmarkTools.@belapsed \$f(\$n)` but it took much longer to
-        # run.
-        return minimum(@elapsed f(n) for _ in 1:3)
+function benchmark_times(N, benchmarks, time_limit; measure = (f, n) -> @timed(f(n)))
+    data = fill(NaN, length(N), length(benchmarks))
+    for (i, n) in enumerate(N), (j, f) in enumerate(benchmarks)
+        if i > 1 && !(data[i - 1, j] < time_limit)
+            println("$f($n): skipped")
+            continue
+        end
+
+        @info "Running $f($n)"
+        best = Inf
+        status = nothing
+        for _ in 1:3
+            sample = measure(f, n)
+            status = sample.value
+            isnothing(status) || break
+            best = min(best, sample.time)
+        end
+
+        if isnothing(status)
+            data[i, j] = best
+            println("$f($n): $best s")
+        else
+            timed_out = status === Optimization.ReturnCode.MaxTime || status === JuMP.TIME_LIMIT
+            outcome = timed_out ? "solver timeout" : "solver failure"
+            println("$f($n): $outcome ($status)")
+        end
     end
+    return data
+end
+
+function run_benchmark(N; time_limit::Float64 = 1.0)
     benchmarks = (
         run_enzyme_diff,
         run_forward_diff,
@@ -175,22 +200,16 @@ function run_benchmark(N; time_limit::Float64 = 1.0)
         run_modelingtoolkit_no_simplify,
         run_jump
     )
-    data = fill(NaN, length(N), length(benchmarks))
-    for (i, n) in enumerate(N), (j, f) in enumerate(benchmarks)
-
-        if i == 1 || data[i - 1, j] < time_limit
-            @info "Running $f($n)"
-            data[i, j] = _elapsed(f, n)
-        end
-    end
-    return Plots.plot(
+    data = benchmark_times(N, benchmarks, time_limit)
+    plt = Plots.plot(
         N,
         data;
         labels = ["Optimization(Enzyme)" "Optimization(ForwardDiff)" "Optimization(ReverseDiff)" "MTK(simplify)" "MTK(no simplify)" "JuMP"],
         xlabel = "N",
         ylabel = "Total time [seconds]",
-        ylims = (0, time_limit)
+        marker = :circle
     )
+    return Plots.hline!(plt, [time_limit]; linestyle = :dash, label = "Next-size cutoff")
 end
 
 

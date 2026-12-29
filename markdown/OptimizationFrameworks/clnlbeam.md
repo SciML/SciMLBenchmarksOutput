@@ -77,6 +77,7 @@ end
 function run_optimization(N::Int, automatic_differentiation)
     prob = beam_optimization_problem(N, automatic_differentiation)
     sol = Optimization.solve(prob, Ipopt.Optimizer(); print_level = 0)
+    sol.retcode == Optimization.ReturnCode.Success || return sol.retcode
     Test.@test ≈(sol.objective, 350.0; atol = 1e-6)
     Test.@test ≈(sol.u, zeros(3 * (N + 1)); atol = 1e-6)
     return
@@ -95,18 +96,15 @@ We test three different backends to Optimization.jl:
 
 ```julia
 function run_enzyme_diff(N::Int)
-    run_optimization(N, Optimization.AutoEnzyme())
-    return
+    return run_optimization(N, Optimization.AutoEnzyme())
 end
 
 function run_forward_diff(N::Int)
-    run_optimization(N, Optimization.AutoSparse(Optimization.AutoForwardDiff()))
-    return
+    return run_optimization(N, Optimization.AutoSparse(Optimization.AutoForwardDiff()))
 end
 
 function run_reverse_diff(N::Int)
-    run_optimization(N, Optimization.AutoSparse(Optimization.AutoReverseDiff(true)))
-    return
+    return run_optimization(N, Optimization.AutoSparse(Optimization.AutoReverseDiff(true)))
 end
 ```
 
@@ -144,6 +142,9 @@ function run_jump(N::Int)
         [i = 1:N],
         t[i + 1] - t[i] - 0.5 * h * u[i + 1] - 0.5 * h * u[i] == 0,)
     JuMP.optimize!(model)
+    status = JuMP.termination_status(model)
+    status in (JuMP.OPTIMAL, JuMP.LOCALLY_SOLVED, JuMP.ALMOST_OPTIMAL, JuMP.ALMOST_LOCALLY_SOLVED) ||
+        return status
     Test.@test ≈(JuMP.objective_value(model), 350.0; atol = 1e-6)
     Test.@test ≈(JuMP.value.(t), zeros((N + 1)); atol = 1e-6)
     Test.@test ≈(JuMP.value.(x), zeros((N + 1)); atol = 1e-6)
@@ -202,14 +203,14 @@ function run_modelingtoolkit(N::Int, use_structural_simplify::Bool = true)
         sparse = true
     )
     sol = Optimization.solve(prob, Ipopt.Optimizer(); print_level = 0)
+    sol.retcode == Optimization.ReturnCode.Success || return sol.retcode
     Test.@test ≈(sol[loss], 350.0; atol = 1e-6)
     Test.@test ≈(sol[vars], zeros(3 * (N + 1)); atol = 1e-6)
     return
 end
 
 function run_modelingtoolkit_no_simplify(N::Int)
-    run_modelingtoolkit(N, false)
-    return
+    return run_modelingtoolkit(N, false)
 end
 ```
 
@@ -223,14 +224,44 @@ run_modelingtoolkit_no_simplify (generic function with 1 method)
 
 ## Benchmark
 
+Each point reports the minimum elapsed time of three successful runs. A solver
+timeout or other unsuccessful return ends the series for that backend. The next
+size runs only when the previous size has a measured time strictly below the
+one-second cutoff. The plot shows completed timings and marks the cutoff used
+to select the next size.
+
 ```julia
-function run_benchmark(N; time_limit::Float64 = 1.0)
-    function _elapsed(f::F, n::Int) where {F <: Function}
-        # We use the minimum of three runs here. We could also use
-        # `return BenchmarkTools.@belapsed \$f(\$n)` but it took much longer to
-        # run.
-        return minimum(@elapsed f(n) for _ in 1:3)
+function benchmark_times(N, benchmarks, time_limit; measure = (f, n) -> @timed(f(n)))
+    data = fill(NaN, length(N), length(benchmarks))
+    for (i, n) in enumerate(N), (j, f) in enumerate(benchmarks)
+        if i > 1 && !(data[i - 1, j] < time_limit)
+            println("$f($n): skipped")
+            continue
+        end
+
+        @info "Running $f($n)"
+        best = Inf
+        status = nothing
+        for _ in 1:3
+            sample = measure(f, n)
+            status = sample.value
+            isnothing(status) || break
+            best = min(best, sample.time)
+        end
+
+        if isnothing(status)
+            data[i, j] = best
+            println("$f($n): $best s")
+        else
+            timed_out = status === Optimization.ReturnCode.MaxTime || status === JuMP.TIME_LIMIT
+            outcome = timed_out ? "solver timeout" : "solver failure"
+            println("$f($n): $outcome ($status)")
+        end
     end
+    return data
+end
+
+function run_benchmark(N; time_limit::Float64 = 1.0)
     benchmarks = (
         run_enzyme_diff,
         run_forward_diff,
@@ -239,22 +270,16 @@ function run_benchmark(N; time_limit::Float64 = 1.0)
         run_modelingtoolkit_no_simplify,
         run_jump
     )
-    data = fill(NaN, length(N), length(benchmarks))
-    for (i, n) in enumerate(N), (j, f) in enumerate(benchmarks)
-
-        if i == 1 || data[i - 1, j] < time_limit
-            @info "Running $f($n)"
-            data[i, j] = _elapsed(f, n)
-        end
-    end
-    return Plots.plot(
+    data = benchmark_times(N, benchmarks, time_limit)
+    plt = Plots.plot(
         N,
         data;
         labels = ["Optimization(Enzyme)" "Optimization(ForwardDiff)" "Optimization(ReverseDiff)" "MTK(simplify)" "MTK(no simplify)" "JuMP"],
         xlabel = "N",
         ylabel = "Total time [seconds]",
-        ylims = (0, time_limit)
+        marker = :circle
     )
+    return Plots.hline!(plt, [time_limit]; linestyle = :dash, label = "Next-size cutoff")
 end
 ```
 
@@ -278,6 +303,127 @@ L).
          For more information visit https://github.com/coin-or/Ipopt
 ***************************************************************************
 ***
+
+run_enzyme_diff(1): 0.001589178 s
+run_forward_diff(1): 0.001717029 s
+run_reverse_diff(1): 0.002002609 s
+run_modelingtoolkit(1): 0.011956486 s
+run_modelingtoolkit_no_simplify(1): 0.005192698 s
+run_jump(1): 0.002434316 s
+run_enzyme_diff(2): 0.001688026 s
+run_forward_diff(2): 0.001687712 s
+run_reverse_diff(2): 0.002108881 s
+run_modelingtoolkit(2): 0.007502017 s
+run_modelingtoolkit_no_simplify(2): 0.006384319 s
+run_jump(2): 0.001797972 s
+run_enzyme_diff(3): 0.001569823 s
+run_forward_diff(3): 0.001618969 s
+run_reverse_diff(3): 0.002170446 s
+run_modelingtoolkit(3): 0.008707338 s
+run_modelingtoolkit_no_simplify(3): 0.007534019 s
+run_jump(3): 0.001989948 s
+run_enzyme_diff(4): 0.001968714 s
+run_forward_diff(4): 0.002487084 s
+run_reverse_diff(4): 0.002808069 s
+run_modelingtoolkit(4): 0.009500224 s
+run_modelingtoolkit_no_simplify(4): 0.007749098 s
+run_jump(4): 0.002299817 s
+run_enzyme_diff(5): 0.002269207 s
+run_forward_diff(5): 0.002091187 s
+run_reverse_diff(5): 0.00259819 s
+run_modelingtoolkit(5): 0.010036702 s
+run_modelingtoolkit_no_simplify(5): 0.009014559 s
+run_jump(5): 0.001971551 s
+run_enzyme_diff(6): 0.002448233 s
+run_forward_diff(6): 0.002210249 s
+run_reverse_diff(6): 0.002708908 s
+run_modelingtoolkit(6): 0.011219823 s
+run_modelingtoolkit_no_simplify(6): 0.010675868 s
+run_jump(6): 0.002385126 s
+run_enzyme_diff(7): 0.00204319 s
+run_forward_diff(7): 0.001942287 s
+run_reverse_diff(7): 0.002831174 s
+run_modelingtoolkit(7): 0.013881252 s
+run_modelingtoolkit_no_simplify(7): 0.010913589 s
+run_jump(7): 0.002483785 s
+run_enzyme_diff(8): 0.002219966 s
+run_forward_diff(8): 0.001819121 s
+run_reverse_diff(8): 0.003284516 s
+run_modelingtoolkit(8): 0.013052521 s
+run_modelingtoolkit_no_simplify(8): 0.013743667 s
+run_jump(8): 0.002514213 s
+run_enzyme_diff(9): 0.002364865 s
+run_forward_diff(9): 0.001908353 s
+run_reverse_diff(9): 0.003209067 s
+run_modelingtoolkit(9): 0.018760662 s
+run_modelingtoolkit_no_simplify(9): 0.014839569 s
+run_jump(9): 0.002666442 s
+run_enzyme_diff(10): 0.002816241 s
+run_forward_diff(10): 0.00193332 s
+run_reverse_diff(10): 0.003266823 s
+run_modelingtoolkit(10): 0.016396585 s
+run_modelingtoolkit_no_simplify(10): 0.013696345 s
+run_jump(10): 0.002732847 s
+run_enzyme_diff(20): 0.005033924 s
+run_forward_diff(20): 0.002359347 s
+run_reverse_diff(20): 0.005160977 s
+run_modelingtoolkit(20): 0.027754054 s
+run_modelingtoolkit_no_simplify(20): 0.024560767 s
+run_jump(20): 0.003152601 s
+run_enzyme_diff(40): 0.01593818 s
+run_forward_diff(40): 0.003894273 s
+run_reverse_diff(40): 0.008579817 s
+run_modelingtoolkit(40): 0.055394261 s
+run_modelingtoolkit_no_simplify(40): 0.052635979 s
+run_jump(40): 0.003985287 s
+run_enzyme_diff(60): 0.053825777 s
+run_forward_diff(60): 0.005022249 s
+run_reverse_diff(60): 0.012030811 s
+run_modelingtoolkit(60): 0.090904308 s
+run_modelingtoolkit_no_simplify(60): 0.08063176 s
+run_jump(60): 0.004678979 s
+run_enzyme_diff(80): 0.105960148 s
+run_forward_diff(80): 0.006379628 s
+run_reverse_diff(80): 0.015140673 s
+run_modelingtoolkit(80): 0.163131584 s
+run_modelingtoolkit_no_simplify(80): 0.120675165 s
+run_jump(80): 0.005142655 s
+run_enzyme_diff(100): 0.363601679 s
+run_forward_diff(100): 0.007881723 s
+run_reverse_diff(100): 0.018875769 s
+run_modelingtoolkit(100): 0.233379412 s
+run_modelingtoolkit_no_simplify(100): 0.185493509 s
+run_jump(100): 0.007941692 s
+run_enzyme_diff(120): 0.523818497 s
+run_forward_diff(120): 0.009754327 s
+run_reverse_diff(120): 0.022639349 s
+run_modelingtoolkit(120): 0.242531808 s
+run_modelingtoolkit_no_simplify(120): 0.245584042 s
+run_jump(120): 0.006788717 s
+run_enzyme_diff(140): 0.47380487 s
+run_forward_diff(140): 0.013828107 s
+run_reverse_diff(140): 0.028394523 s
+run_modelingtoolkit(140): 0.507004141 s
+run_modelingtoolkit_no_simplify(140): 0.440130175 s
+run_jump(140): 0.007087851 s
+run_enzyme_diff(160): 0.770540541 s
+run_forward_diff(160): 0.016218147 s
+run_reverse_diff(160): 0.03168214 s
+run_modelingtoolkit(160): 0.742113072 s
+run_modelingtoolkit_no_simplify(160): 0.725185181 s
+run_jump(160): 0.008054504 s
+run_enzyme_diff(180): 1.004457332 s
+run_forward_diff(180): 0.016530611 s
+run_reverse_diff(180): 0.03894366 s
+run_modelingtoolkit(180): 1.108101885 s
+run_modelingtoolkit_no_simplify(180): 1.045393679 s
+run_jump(180): 0.008715649 s
+run_enzyme_diff(200): skipped
+run_forward_diff(200): 0.018931638 s
+run_reverse_diff(200): 0.040789481 s
+run_modelingtoolkit(200): skipped
+run_modelingtoolkit_no_simplify(200): skipped
+run_jump(200): 0.009183541 s
 ```
 
 
@@ -303,9 +449,9 @@ Build Info:
   Official https://julialang.org release
 Platform Info:
   OS: Linux (x86_64-linux-gnu)
-  CPU: 10 × AMD Ryzen 5 9600X 6-Core Processor
+  CPU: 10 × 12th Gen Intel(R) Core(TM) i5-12600
   WORD_SIZE: 64
-  LLVM: libLLVM-18.1.7 (ORCJIT, znver5)
+  LLVM: libLLVM-18.1.7 (ORCJIT, alderlake)
   GC: Built with stock GC
 Threads: 10 default, 1 interactive, 10 GC (on 10 virtual cores)
 Environment:
@@ -369,7 +515,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [aae01518] BandedMatrices v1.15.0
   [6e4b80f9] BenchmarkTools v1.8.0
   [e2ed5e7c] Bijections v0.2.2
-  [b2a6c25c] BinaryHeaps v1.1.0
+⌃ [b2a6c25c] BinaryHeaps v1.1.0
 ⌃ [caf10ac8] BipartiteGraphs v0.1.15
   [8e7c35d0] BlockArrays v1.11.0
 ⌃ [70df07ce] BracketingNonlinearSolve v1.14.1
@@ -379,9 +525,9 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [523fee87] CodecBzip2 v0.8.5
   [944b1d66] CodecZlib v0.7.9
   [35d6a980] ColorSchemes v3.32.0
-  [3da002f7] ColorTypes v0.12.5
+⌃ [3da002f7] ColorTypes v0.12.5
   [c3611d14] ColorVectorSpace v0.11.3
-  [5ae59095] Colors v0.13.4
+⌃ [5ae59095] Colors v0.13.4
 ⌅ [861a8166] Combinatorics v1.0.2
 ⌃ [38540f10] CommonSolve v0.2.14
   [bbf7d656] CommonSubexpressions v0.3.1
@@ -431,7 +577,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [77dc65aa] FunctionWrappersWrappers v1.13.0
   [46192b85] GPUArraysCore v0.2.2
 ⌃ [61eb1bfa] GPUCompiler v1.23.1
-  [28b8d3ca] GR v0.73.30
+⌃ [28b8d3ca] GR v0.73.30
   [86223c79] Graphs v1.15.0
   [076d061b] HashArrayMappedTries v0.2.0
 ⌅ [eafb193a] Highlights v0.5.3
@@ -458,7 +604,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [929cbde3] LLVM v10.12.0
   [b964fa9f] LaTeXStrings v1.4.1
 ⌅ [23fbe1c1] Latexify v0.16.18
-  [21706172] LazyJLLWrappers v1.2.7
+⌃ [21706172] LazyJLLWrappers v1.2.7
   [1d6d02ad] LeftChildRightSiblingTrees v0.3.0
 ⌃ [87fe0de2] LineSearch v0.1.21
   [d3d80556] LineSearches v7.8.2
@@ -559,7 +705,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌅ [d9f839d0] SpecializedDeepcopy v0.2.2
   [860ef19b] StableRNGs v1.1.0
 ⌅ [0c0c59c1] StarAlgebras v0.3.1
-  [64909d44] StateSelection v1.11.1
+⌃ [64909d44] StateSelection v1.11.1
 ⌃ [90137ffa] StaticArrays v1.9.26
   [1e83bf80] StaticArraysCore v1.4.5
   [10745b16] Statistics v1.11.5
@@ -578,7 +724,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [bd369af6] Tables v1.14.0
   [ed4db957] TaskLocalValues v0.1.3
   [62fd8b95] TensorCore v0.1.1
-  [8ea1fca8] TermInterface v2.0.1
+⌃ [8ea1fca8] TermInterface v2.0.1
   [5d786b92] TerminalLoggers v0.1.8
   [a759f4b9] TimerOutputs v1.2.3
   [e689c965] Tracy v0.1.6
@@ -606,7 +752,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [d7e528f0] FreeType2_jll v2.15.0+0
   [559328eb] FriBidi_jll v1.0.19+0
   [0656b61e] GLFW_jll v3.5.1+0
-  [d2c73de3] GR_jll v0.73.30+0
+⌅ [d2c73de3] GR_jll v0.73.30+0
 ⌅ [b0724c58] GettextRuntime_jll v0.22.4+0
   [61579ee1] Ghostscript_jll v10.8.0+0
 ⌃ [7746bdde] Glib_jll v2.90.2+0
