@@ -118,9 +118,14 @@ rl_eqs = E_rl * Dx ~ A_rl * x + B_rl .* u(t)
 
 @mtkcompile rl_sys = System(rl_eqs, t)
 
-# Problems using current source input
-rl_prob = ODEProblem(rl_sys, [v_L => 1.0], (0.0, 1.0))
-rl_static_prob = ODEProblem{false}(rl_sys, SA[v_L => 1.0], (0.0, 1.0))
+i1_0 = u(0.0) / R_rl
+rl_prob = ODEProblem(rl_sys, [i1 => i1_0], (0.0, 1.0))
+rl_static_prob = ODEProblem{false}(rl_sys, SA[i1 => i1_0], (0.0, 1.0))
+
+get_rl_state = getsym(rl_sys, (i1, i2, v_L))
+for prob in (rl_prob, rl_static_prob)
+    @assert get_rl_state(prob) == (1.0, 0.0, 1.0) "Inconsistent RL initial state"
+end
 
 
 # Cart Pendulum Parameters
