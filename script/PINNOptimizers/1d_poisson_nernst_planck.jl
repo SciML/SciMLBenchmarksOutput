@@ -1,3 +1,4 @@
+
 using NeuralPDE, Integrals, ModelingToolkit, Optimization, OptimizationOptimJL
 using Lux, Plots, OptimizationOptimisers
 import DomainSets: Interval, infimum, supremum
@@ -72,26 +73,20 @@ function solve(opt)
     Dxx = Differential(x)^2
 
     eqs = [
-        (
-            Dxx(Phi(t, x)) ~ (1.0 / Po_1) *
-                (z_Na * Na(t, x) + z_Cl * Cl(t, x))
-        ),
-        (
-            Dt(Na(t, x)) ~
-                (1.0 / Pe_Na) * Dxx(Na(t, x))
-                +
-                z_Na / (abs(z_Na) * M_Na)
-                *
-                (Dx(Na(t, x)) * Dx(Phi(t, x)) + Na(t, x) * Dxx(Phi(t, x)))
-        ),
-        (
-            Dt(Cl(t, x)) ~
-                (1.0 / Pe_Cl) * Dxx(Cl(t, x))
-                +
-                z_Cl / (abs(z_Cl) * M_Cl)
-                *
-                (Dx(Cl(t, x)) * Dx(Phi(t, x)) + Cl(t, x) * Dxx(Phi(t, x)))
-        ),
+        (Dxx(Phi(t, x)) ~ (1.0 / Po_1) *
+                          (z_Na * Na(t, x) + z_Cl * Cl(t, x))),
+        (Dt(Na(t, x)) ~
+         (1.0 / Pe_Na) * Dxx(Na(t, x))
+         +
+         z_Na / (abs(z_Na) * M_Na)
+         *
+         (Dx(Na(t, x)) * Dx(Phi(t, x)) + Na(t, x) * Dxx(Phi(t, x)))),
+        (Dt(Cl(t, x)) ~
+         (1.0 / Pe_Cl) * Dxx(Cl(t, x))
+         +
+         z_Cl / (abs(z_Cl) * M_Cl)
+         *
+         (Dx(Cl(t, x)) * Dx(Phi(t, x)) + Cl(t, x) * Dxx(Phi(t, x))))
     ]
 
     bcs = [
@@ -102,14 +97,14 @@ function solve(opt)
         Na(t, x_max) ~ Na_cathode,
         Cl(0.0, x) ~ Cl_0,
         Cl(t, 0.0) ~ Cl_anode,
-        Cl(t, x_max) ~ Cl_cathode,
+        Cl(t, x_max) ~ Cl_cathode
     ]
 
     # Space and time domains ###################################################
 
     domains = [
         t ∈ Interval(0.0, t_max),
-        x ∈ Interval(0.0, x_max),
+        x ∈ Interval(0.0, x_max)
     ]
 
     # Neural network, Discretization ###########################################
@@ -117,47 +112,40 @@ function solve(opt)
     dim = length(domains)
     output = length(eqs)
     neurons = 16
-    chain1 = Lux.Chain(
-        Lux.Dense(dim, neurons, tanh),
+    chain1 = Lux.Chain(Lux.Dense(dim, neurons, tanh),
         Lux.Dense(neurons, neurons, tanh),
         Lux.Dense(neurons, neurons, tanh),
-        Lux.Dense(neurons, 1)
-    )
-    chain2 = Lux.Chain(
-        Lux.Dense(dim, neurons, tanh),
+        Lux.Dense(neurons, 1))
+    chain2 = Lux.Chain(Lux.Dense(dim, neurons, tanh),
         Lux.Dense(neurons, neurons, tanh),
         Lux.Dense(neurons, neurons, tanh),
-        Lux.Dense(neurons, 1)
-    )
-    chain3 = Lux.Chain(
-        Lux.Dense(dim, neurons, tanh),
+        Lux.Dense(neurons, 1))
+    chain3 = Lux.Chain(Lux.Dense(dim, neurons, tanh),
         Lux.Dense(neurons, neurons, tanh),
         Lux.Dense(neurons, neurons, tanh),
-        Lux.Dense(neurons, 1)
-    )
+        Lux.Dense(neurons, 1))
 
     discretization = PhysicsInformedNN([chain1, chain2, chain3], strategy)
 
     indvars = [t, x]   #physically independent variables
     depvars = [Phi(t, x), Na(t, x), Cl(t, x)]       #dependent (target) variable
 
-    loss = []
-    initial_time = 0
-
-    times = []
-
-    cb = function (p, l)
-        if initial_time == 0
-            initial_time = time()
-        end
-        push!(times, time() - initial_time)
-        #println("Current loss for $opt is: $l")
-        push!(loss, l)
-        return false
-    end
-
     @named pde_system = PDESystem(eqs, bcs, domains, indvars, depvars)
     prob = to_gpu(discretize(pde_system, discretization; adtype = AutoZygote()))
+
+    loss = []
+    times = Float64[]
+    callback_ns = Ref(UInt64(0))
+    start_ns = time_ns()
+
+    cb = function (_, l)
+        sample_ns = time_ns()
+        push!(times, (sample_ns - start_ns - callback_ns[]) / 1e9)
+        #println("Current loss for $opt is: $l")
+        push!(loss, l)
+        callback_ns[] += time_ns() - sample_ns
+        return false
+    end
 
     if opt == "both"
         res = Optimization.solve(prob, ADAM(); callback = cb, maxiters = 50)
@@ -166,8 +154,6 @@ function solve(opt)
     else
         res = Optimization.solve(prob, opt; callback = cb, maxiters = 200)
     end
-
-    times[1] = 0.001
 
     return loss, times #add numeric solution
 end
@@ -194,8 +180,9 @@ loss_8, times_8 = solve(opt8)
 loss_9, times_9 = solve("both")
 
 
-p = plot(
-    [times_1, times_2, times_3, times_4, times_5, times_6, times_7, times_8, times_9],
+plot_times = [map(t -> t <= 0 ? NaN : t, times) for times in
+    (times_1, times_2, times_3, times_4, times_5, times_6, times_7, times_8, times_9)]
+p = plot(plot_times,
     [loss_1, loss_2, loss_3, loss_4, loss_5, loss_6, loss_7, loss_8, loss_9],
     xlabel = "time (s)",
     ylabel = "loss",
@@ -203,24 +190,22 @@ p = plot(
     yscale = :log10,
     labels = ["ADAM(0.001)" "ADAM(0.005)" "ADAM(0.05)" "RMSProp(0.001)" "RMSProp(0.005)" "RMSProp(0.05)" "BFGS()" "LBFGS()" "ADAM + BFGS"],
     legend = :bottomleft,
-    linecolor = ["#2660A4" "#4CD0F4" "#FEC32F" "#F763CD" "#44BD79" "#831894" "#A6ED18" "#980000" "#FF912B"]
-)
+    linecolor = ["#2660A4" "#4CD0F4" "#FEC32F" "#F763CD" "#44BD79" "#831894" "#A6ED18" "#980000" "#FF912B"])
 
 
-p = plot(
-    [loss_1, loss_2, loss_3, loss_4, loss_5, loss_6, loss_7, loss_8, loss_9[2:end]],
+p = plot([loss_1, loss_2, loss_3, loss_4, loss_5, loss_6, loss_7, loss_8, loss_9[2:end]],
     xlabel = "iterations",
     ylabel = "loss",
     yscale = :log10,
     labels = ["ADAM(0.001)" "ADAM(0.005)" "ADAM(0.05)" "RMSProp(0.001)" "RMSProp(0.005)" "RMSProp(0.05)" "BFGS()" "LBFGS()" "ADAM + BFGS"],
     legend = :bottomleft,
-    linecolor = ["#2660A4" "#4CD0F4" "#FEC32F" "#F763CD" "#44BD79" "#831894" "#A6ED18" "#980000" "#FF912B"]
-)
+    linecolor = ["#2660A4" "#4CD0F4" "#FEC32F" "#F763CD" "#44BD79" "#831894" "#A6ED18" "#980000" "#FF912B"])
 
 
 @show loss_1[end], loss_2[end], loss_3[end], loss_4[end], loss_5[end],
-    loss_6[end], loss_7[end], loss_8[end], loss_9[end]
+loss_6[end], loss_7[end], loss_8[end], loss_9[end]
 
 
 using SciMLBenchmarks
 SciMLBenchmarks.bench_footer(WEAVE_ARGS[:folder], WEAVE_ARGS[:file])
+
