@@ -33,8 +33,8 @@ operation, the closest practical equivalent is used and noted.
 SymPy workloads run in Python via PythonCall.jl and are timed in Python with
 `time.perf_counter` (minimum over samples, matching the `Chairmarks`
 minimum used for the Julia timings). SymPy caches many results internally,
-so its caches are cleared before each timed sample -- the Julia packages do
-not memoize these operations.
+so its caches are cleared before each timed sample. The Julia measurements
+use warmed inputs and package caches.
 
 ```julia
 using SymEngine, SymbolicUtils, Symbolics, Chairmarks, Random,
@@ -279,14 +279,9 @@ pytime1 (generic function with 1 method)
 # Polynomial expansion
 
 `expand((x + y + z + w)^n)` -- dense multinomial expansion. This is the
-canonical symengine benchmark and plays to the compiled C++ kernel;
-SymbolicUtils' `expand` routes through DynamicPolynomials.jl, and SymPy's
-through its own pure-Python multinomial expansion.
-
-Caveat: SymbolicUtils' expansion uses `Int64` coefficients, so multinomial
-coefficients exceeding `2^63` silently wrap. Term counts and tree shapes stay
-correct, so the timing workload is representative, but expanded values are
-only exact below the overflow threshold.
+canonical symengine benchmark. SymbolicUtils' `expand` uses sparse polynomial
+arithmetic, and SymPy uses its own multinomial expansion. The coefficients
+for these four-variable degrees fit in `Int64`.
 
 ```julia
 pyexec("""
@@ -319,27 +314,27 @@ pretty_table(hcat(expand_ns, se_expand_t, su_expand_t, sp_expand_t);
   <tbody>
     <tr class = "dataRow">
       <td style = "text-align: right;">8.0</td>
-      <td style = "text-align: right;">0.000100361</td>
-      <td style = "text-align: right;">0.000625329</td>
-      <td style = "text-align: right;">0.0126987</td>
+      <td style = "text-align: right;">0.000100902</td>
+      <td style = "text-align: right;">0.000629442</td>
+      <td style = "text-align: right;">0.0129291</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: right;">16.0</td>
-      <td style = "text-align: right;">0.00121338</td>
-      <td style = "text-align: right;">0.00529383</td>
-      <td style = "text-align: right;">0.102351</td>
+      <td style = "text-align: right;">0.00073895</td>
+      <td style = "text-align: right;">0.00529857</td>
+      <td style = "text-align: right;">0.103774</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: right;">24.0</td>
-      <td style = "text-align: right;">0.0038943</td>
-      <td style = "text-align: right;">0.0223103</td>
-      <td style = "text-align: right;">0.319509</td>
+      <td style = "text-align: right;">0.00250848</td>
+      <td style = "text-align: right;">0.0230772</td>
+      <td style = "text-align: right;">0.323343</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: right;">32.0</td>
-      <td style = "text-align: right;">0.00919521</td>
-      <td style = "text-align: right;">0.178184</td>
-      <td style = "text-align: right;">0.748422</td>
+      <td style = "text-align: right;">0.00555724</td>
+      <td style = "text-align: right;">0.178797</td>
+      <td style = "text-align: right;">0.777925</td>
     </tr>
   </tbody>
 </table>
@@ -365,9 +360,20 @@ f
 `d/dx` of `expand((x^y + y^z + z^x)^50)` (1326 expanded terms). SymEngine calls
 its C++ `diff`; SymbolicUtils has no `diff`, so this uses
 `Symbolics.executediff`, which differentiates `BasicSymbolic` expressions
-directly; SymPy uses `expr.diff`.
+directly; SymPy uses `expr.diff`. The differentiation input is prepared outside
+the timing. Build the SymbolicUtils input with exact multinomial coefficients
+because some degree-50 coefficients exceed `typemax(Int64)`.
 
 ```julia
+function expanded_trinomial(a, b, c, n)
+    terms = [
+        binomial(big(n), i) * binomial(big(n - i), j) *
+            a^i * b^j * c^(n - i - j)
+            for i in 0:n for j in 0:(n - i)
+    ]
+    return sum(terms)
+end
+
 pyexec("""
 s3_expr = sympy.expand((x**y + y**z + z**x) ** 50)
 def sp_diff():
@@ -375,7 +381,7 @@ def sp_diff():
 """, PYNS)
 
 s3_se = SymEngine.expand((e_x^e_y + e_y^e_z + e_z^e_x)^50)
-s3_su = SU.expand((s_x^s_y + s_y^s_z + s_z^s_x)^50)
+s3_su = expanded_trinomial(s_x^s_y, s_y^s_z, s_z^s_x, 50)
 
 se_diff_t = tmin(@be SymEngine.diff($s3_se, $e_x))
 su_diff_t = tmin(@be Symbolics.executediff($(Symbolics.Differential(s_x)), $s3_su))
@@ -400,9 +406,9 @@ pretty_table(hcat(["d/dx expand((x^y+y^z+z^x)^50)"], se_diff_t, su_diff_t, sp_di
   <tbody>
     <tr class = "dataRow">
       <td style = "text-align: right;">d/dx expand((x^y+y^z+z^x)^50)</td>
-      <td style = "text-align: right;">0.00236169</td>
-      <td style = "text-align: right;">0.0247268</td>
-      <td style = "text-align: right;">1.87105</td>
+      <td style = "text-align: right;">0.00239609</td>
+      <td style = "text-align: right;">0.0269876</td>
+      <td style = "text-align: right;">1.87672</td>
     </tr>
   </tbody>
 </table>
@@ -412,11 +418,12 @@ pretty_table(hcat(["d/dx expand((x^y+y^z+z^x)^50)"], se_diff_t, su_diff_t, sp_di
 
 # Taylor series
 
-`series(sin(cos(1 + x)), x, 0, 15)` -- order-15 Taylor expansion about `x = 0`.
-SymEngine's `series` does repeated `diff` + `subs` internally; the
-SymbolicUtils version does the same with `executediff` + `substitute`
-(`su_series` in the setup block). SymPy's `expr.series` is a general series
-engine; `.removeO()` strips the `O(x^15)` term to leave the same polynomial.
+The Taylor polynomial of `sin(cos(1 + x))` about `x = 0` contains degrees 0
+through 14. SymEngine and the SymbolicUtils helper take the highest degree,
+while SymPy takes the order of the remainder, so `series(..., 15).removeO()`
+keeps the same degrees. Both Julia implementations differentiate and
+substitute repeatedly. SymbolicUtils folds the coefficients numerically,
+while SymEngine and SymPy retain symbolic coefficients.
 
 ```julia
 pyexec("""
@@ -428,12 +435,12 @@ def sp_series():
 ser_se = sin(cos(1 + e_x))
 ser_su = sin(cos(1 + s_x))
 
-se_series_t = tmin(@be SymEngine.series($ser_se, $e_x, 0, 15))
-su_series_t = tmin(@be su_series($ser_su, $s_x, 0, 15))
+se_series_t = tmin(@be SymEngine.series($ser_se, $e_x, 0, 14))
+su_series_t = tmin(@be su_series($ser_su, $s_x, 0, 14))
 sp_series_t = pytime(PYNS["sp_series"]())
 RESULTS["series(sin(cos(1+x)), 15 terms)"] = (se_series_t, su_series_t, sp_series_t)
 
-pretty_table(hcat(["series(sin(cos(1+x)), x=0, 15)"], se_series_t, su_series_t,
+pretty_table(hcat(["series(sin(cos(1+x)), degree 14)"], se_series_t, su_series_t,
                   sp_series_t);
     column_labels = ["benchmark", "SymEngine (s)", "SymbolicUtils (s)", "SymPy (s)"],
     backend = :html)
@@ -451,10 +458,10 @@ pretty_table(hcat(["series(sin(cos(1+x)), x=0, 15)"], se_series_t, su_series_t,
   </thead>
   <tbody>
     <tr class = "dataRow">
-      <td style = "text-align: right;">series(sin(cos(1+x)), x=0, 15)</td>
-      <td style = "text-align: right;">0.000672158</td>
-      <td style = "text-align: right;">0.00482606</td>
-      <td style = "text-align: right;">0.36933</td>
+      <td style = "text-align: right;">series(sin(cos(1+x)), degree 14)</td>
+      <td style = "text-align: right;">0.000567075</td>
+      <td style = "text-align: right;">0.00396632</td>
+      <td style = "text-align: right;">0.377281</td>
     </tr>
   </tbody>
 </table>
@@ -505,9 +512,9 @@ pretty_table(hcat(["{a,b,c} -> {1,2,3} in trig product"], se_trig_t, su_trig_t,
   <tbody>
     <tr class = "dataRow">
       <td style = "text-align: right;">{a,b,c} -&gt; {1,2,3} in trig product</td>
-      <td style = "text-align: right;">4.6208e-6</td>
-      <td style = "text-align: right;">1.3581e-5</td>
-      <td style = "text-align: right;">0.00162251</td>
+      <td style = "text-align: right;">4.653e-6</td>
+      <td style = "text-align: right;">1.3746e-5</td>
+      <td style = "text-align: right;">0.00165427</td>
     </tr>
   </tbody>
 </table>
@@ -630,17 +637,17 @@ pretty_table(
   <tbody>
     <tr class = "dataRow">
       <td style = "text-align: right;">dense rule</td>
-      <td style = "text-align: right;">0.000340327</td>
-      <td style = "text-align: right;">0.000950177</td>
-      <td style = "text-align: right;">0.000917454</td>
-      <td style = "text-align: right;">0.606376</td>
+      <td style = "text-align: right;">0.000336498</td>
+      <td style = "text-align: right;">0.00100069</td>
+      <td style = "text-align: right;">0.000957374</td>
+      <td style = "text-align: right;">0.607132</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: right;">sparse rule</td>
-      <td style = "text-align: right;">0.000330028</td>
-      <td style = "text-align: right;">0.000209038</td>
-      <td style = "text-align: right;">0.000134325</td>
-      <td style = "text-align: right;">0.263504</td>
+      <td style = "text-align: right;">0.000324004</td>
+      <td style = "text-align: right;">0.000210709</td>
+      <td style = "text-align: right;">0.00013735</td>
+      <td style = "text-align: right;">0.271646</td>
     </tr>
   </tbody>
 </table>
@@ -777,17 +784,17 @@ pretty_table(
   <tbody>
     <tr class = "dataRow">
       <td style = "text-align: right;">common subtree</td>
-      <td style = "text-align: right;">0.000320971</td>
-      <td style = "text-align: right;">0.000343684</td>
-      <td style = "text-align: right;">0.000171627</td>
-      <td style = "text-align: right;">0.00295016</td>
+      <td style = "text-align: right;">0.00031133</td>
+      <td style = "text-align: right;">0.000357578</td>
+      <td style = "text-align: right;">0.000166546</td>
+      <td style = "text-align: right;">0.00299585</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: right;">dissimilar</td>
-      <td style = "text-align: right;">0.000134396</td>
-      <td style = "text-align: right;">0.0001422</td>
-      <td style = "text-align: right;">6.7939e-5</td>
-      <td style = "text-align: right;">0.00101022</td>
+      <td style = "text-align: right;">0.00012637</td>
+      <td style = "text-align: right;">0.000140696</td>
+      <td style = "text-align: right;">6.6856e-5</td>
+      <td style = "text-align: right;">0.0010186</td>
     </tr>
   </tbody>
 </table>
@@ -899,9 +906,9 @@ pretty_table(hcat(["eval_double(10000-deep nest)"], se_eval_t, su_eval_t, sp_eva
   <tbody>
     <tr class = "dataRow">
       <td style = "text-align: right;">eval_double(10000-deep nest)</td>
-      <td style = "text-align: right;">0.00371933</td>
-      <td style = "text-align: right;">0.0294241</td>
-      <td style = "text-align: right;">9.58072</td>
+      <td style = "text-align: right;">0.00372567</td>
+      <td style = "text-align: right;">0.028344</td>
+      <td style = "text-align: right;">9.49707</td>
     </tr>
   </tbody>
 </table>
@@ -1045,27 +1052,27 @@ pretty_table(
   <tbody>
     <tr class = "dataRow">
       <td style = "text-align: right;">init (no CSE)</td>
-      <td style = "text-align: right;">0.000432082</td>
-      <td style = "text-align: right;">0.0039553</td>
-      <td style = "text-align: right;">0.0130207</td>
+      <td style = "text-align: right;">0.00043285</td>
+      <td style = "text-align: right;">0.00389942</td>
+      <td style = "text-align: right;">0.0129047</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: right;">init (CSE)</td>
-      <td style = "text-align: right;">4.1248e-5</td>
-      <td style = "text-align: right;">0.00100361</td>
-      <td style = "text-align: right;">0.00963567</td>
+      <td style = "text-align: right;">4.0507e-5</td>
+      <td style = "text-align: right;">0.000986058</td>
+      <td style = "text-align: right;">0.0095922</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: right;">call (no CSE)</td>
-      <td style = "text-align: right;">3.64986e-6</td>
-      <td style = "text-align: right;">5.97375e-7</td>
-      <td style = "text-align: right;">3.0268e-5</td>
+      <td style = "text-align: right;">3.67843e-6</td>
+      <td style = "text-align: right;">5.98082e-7</td>
+      <td style = "text-align: right;">2.9506e-5</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: right;">call (CSE)</td>
-      <td style = "text-align: right;">2.28543e-7</td>
-      <td style = "text-align: right;">8.48478e-8</td>
-      <td style = "text-align: right;">2.124e-6</td>
+      <td style = "text-align: right;">2.27126e-7</td>
+      <td style = "text-align: right;">9.87423e-8</td>
+      <td style = "text-align: right;">2.114e-6</td>
     </tr>
   </tbody>
 </table>
@@ -1103,63 +1110,63 @@ pretty_table(hcat(names, se_t, su_t, sp_t);
   <tbody>
     <tr class = "dataRow">
       <td style = "text-align: right;">diff of expand((x^y+y^z+z^x)^50)</td>
-      <td style = "text-align: right;">0.00236169</td>
-      <td style = "text-align: right;">0.0247268</td>
-      <td style = "text-align: right;">1.87105</td>
+      <td style = "text-align: right;">0.00239609</td>
+      <td style = "text-align: right;">0.0269876</td>
+      <td style = "text-align: right;">1.87672</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: right;">series(sin(cos(1+x)), 15 terms)</td>
-      <td style = "text-align: right;">0.000672158</td>
-      <td style = "text-align: right;">0.00482606</td>
-      <td style = "text-align: right;">0.36933</td>
+      <td style = "text-align: right;">0.000567075</td>
+      <td style = "text-align: right;">0.00396632</td>
+      <td style = "text-align: right;">0.377281</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: right;">substitute trig product {a,b,c}</td>
-      <td style = "text-align: right;">4.6208e-6</td>
-      <td style = "text-align: right;">1.3581e-5</td>
-      <td style = "text-align: right;">0.00162251</td>
+      <td style = "text-align: right;">4.653e-6</td>
+      <td style = "text-align: right;">1.3746e-5</td>
+      <td style = "text-align: right;">0.00165427</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: right;">substitute 10^5-draw random expr (dense rule)</td>
-      <td style = "text-align: right;">0.000340327</td>
-      <td style = "text-align: right;">0.000917454</td>
-      <td style = "text-align: right;">0.606376</td>
+      <td style = "text-align: right;">0.000336498</td>
+      <td style = "text-align: right;">0.000957374</td>
+      <td style = "text-align: right;">0.607132</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: right;">substitute 10^5-draw random expr (sparse rule)</td>
-      <td style = "text-align: right;">0.000330028</td>
-      <td style = "text-align: right;">0.000134325</td>
-      <td style = "text-align: right;">0.263504</td>
+      <td style = "text-align: right;">0.000324004</td>
+      <td style = "text-align: right;">0.00013735</td>
+      <td style = "text-align: right;">0.271646</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: right;">variable search (common subtrees)</td>
-      <td style = "text-align: right;">0.000320971</td>
-      <td style = "text-align: right;">0.000171627</td>
-      <td style = "text-align: right;">0.00295016</td>
+      <td style = "text-align: right;">0.00031133</td>
+      <td style = "text-align: right;">0.000166546</td>
+      <td style = "text-align: right;">0.00299585</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: right;">variable search (dissimilar exprs)</td>
-      <td style = "text-align: right;">0.000134396</td>
-      <td style = "text-align: right;">6.7939e-5</td>
-      <td style = "text-align: right;">0.00101022</td>
+      <td style = "text-align: right;">0.00012637</td>
+      <td style = "text-align: right;">6.6856e-5</td>
+      <td style = "text-align: right;">0.0010186</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: right;">eval_double of 10000-deep expr</td>
-      <td style = "text-align: right;">0.00371933</td>
-      <td style = "text-align: right;">0.0294241</td>
-      <td style = "text-align: right;">9.58072</td>
+      <td style = "text-align: right;">0.00372567</td>
+      <td style = "text-align: right;">0.028344</td>
+      <td style = "text-align: right;">9.49707</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: right;">codegen init (no CSE)</td>
-      <td style = "text-align: right;">0.000432082</td>
-      <td style = "text-align: right;">0.0039553</td>
-      <td style = "text-align: right;">0.0130207</td>
+      <td style = "text-align: right;">0.00043285</td>
+      <td style = "text-align: right;">0.00389942</td>
+      <td style = "text-align: right;">0.0129047</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: right;">compiled call (CSE)</td>
-      <td style = "text-align: right;">2.28543e-7</td>
-      <td style = "text-align: right;">8.48478e-8</td>
-      <td style = "text-align: right;">2.124e-6</td>
+      <td style = "text-align: right;">2.27126e-7</td>
+      <td style = "text-align: right;">9.87423e-8</td>
+      <td style = "text-align: right;">2.114e-6</td>
     </tr>
   </tbody>
 </table>
@@ -1233,21 +1240,21 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [0ca39b1e] Chairmarks v1.3.1
 ⌃ [992eb4ea] CondaPkg v0.2.33
   [864edb3b] DataStructures v0.19.7
-  [7ed4a6bd] LinearSolve v5.26.1
-  [961ee093] ModelingToolkit v11.49.1
+⌃ [7ed4a6bd] LinearSolve v5.26.1
+⌃ [961ee093] ModelingToolkit v11.49.1
   [bac558e1] OrderedCollections v2.0.3
   [1dea7af3] OrdinaryDiffEq v7.8.4
   [91a5bcdd] Plots v1.41.11
   [f27b6e38] Polynomials v4.1.6
   [08abe8d2] PrettyTables v3.5.1
 ⌃ [6099a3de] PythonCall v0.9.36
-  [b4db0fb7] ReactionNetworkImporters v1.5.4
-  [31c91b34] SciMLBenchmarks v0.2.3
+⌃ [b4db0fb7] ReactionNetworkImporters v1.5.4
+⌃ [31c91b34] SciMLBenchmarks v0.2.3
   [10745b16] Statistics v1.11.5
   [123dc426] SymEngine v0.13.4
-  [2efcf032] SymbolicIndexingInterface v0.3.59
+⌃ [2efcf032] SymbolicIndexingInterface v0.3.59
 ⌃ [d1185830] SymbolicUtils v4.58.3
-  [0c5d862f] Symbolics v7.55.1
+⌃ [0c5d862f] Symbolics v7.55.1
   [a759f4b9] TimerOutputs v1.2.3
   [95ff35a0] XSteam v0.3.0
   [37e2e46d] LinearAlgebra v1.12.0
@@ -1282,7 +1289,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [6e4b80f9] BenchmarkTools v1.8.0
   [e2ed5e7c] Bijections v0.2.2
   [b2a6c25c] BinaryHeaps v1.1.0
-  [caf10ac8] BipartiteGraphs v0.1.16
+⌃ [caf10ac8] BipartiteGraphs v0.1.16
   [8e7c35d0] BlockArrays v1.11.0
   [70df07ce] BracketingNonlinearSolve v1.17.0
 ⌅ [fa961155] CEnum v0.5.0
@@ -1295,18 +1302,18 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [6b39b394] CodecZstd v0.8.7
   [a2cac450] ColorBrewer v0.4.2
   [35d6a980] ColorSchemes v3.32.0
-  [3da002f7] ColorTypes v0.12.5
+⌃ [3da002f7] ColorTypes v0.12.5
   [c3611d14] ColorVectorSpace v0.11.3
-  [5ae59095] Colors v0.13.4
+⌃ [5ae59095] Colors v0.13.4
 ⌅ [861a8166] Combinatorics v1.0.2
-  [38540f10] CommonSolve v0.2.14
+⌃ [38540f10] CommonSolve v0.2.14
   [bbf7d656] CommonSubexpressions v0.3.1
-  [f70d9fcc] CommonWorldInvalidations v1.2.3
+⌃ [f70d9fcc] CommonWorldInvalidations v1.2.3
   [34da2185] Compat v4.18.1
   [b152e2b5] CompositeTypes v0.1.4
   [a33af91c] CompositionsBase v0.1.2
   [95dc2771] ComputePipeline v0.1.9
-  [2569d6c7] ConcreteStructs v0.2.10
+⌃ [2569d6c7] ConcreteStructs v0.2.10
 ⌃ [992eb4ea] CondaPkg v0.2.33
   [187b0558] ConstructionBase v1.6.1
   [d38c429a] Contour v0.6.3
@@ -1318,13 +1325,13 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [e2d170a0] DataValueInterfaces v1.0.0
   [927a84f5] DelaunayTriangulation v1.7.0
   [8bb1440f] DelimitedFiles v1.9.1
-  [2b5f629d] DiffEqBase v7.23.3
-  [459566f4] DiffEqCallbacks v4.20.1
+⌃ [2b5f629d] DiffEqBase v7.23.3
+⌃ [459566f4] DiffEqCallbacks v4.20.1
   [163ba53b] DiffResults v1.1.0
   [b552c78f] DiffRules v1.18.1
   [a0c0ee7d] DifferentiationInterface v0.7.22
-  [8d63f2c5] DispatchDoctor v0.4.30
-  [31c24e10] Distributions v0.25.136
+⌃ [8d63f2c5] DispatchDoctor v0.4.30
+⌃ [31c24e10] Distributions v0.25.136
 ⌅ [ffbed154] DocStringExtensions v0.9.5
   [5b8099bc] DomainSets v0.8.3
   [7c1d4256] DynamicPolynomials v0.7.1
@@ -1337,7 +1344,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [55351af7] ExproniconLite v0.10.16
   [c87230d0] FFMPEG v0.4.6
   [b86e33f2] FFTA v0.3.3
-  [7034ab61] FastBroadcast v2.0.0
+⌃ [7034ab61] FastBroadcast v2.0.0
   [9aa1b823] FastClosures v0.3.2
   [9ea80cae] FastInterpolations v0.4.20
   [a4df4552] FastPower v1.5.3
@@ -1345,7 +1352,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [8fc22ac5] FilePaths v0.9.0
   [48062228] FilePathsBase v0.9.25
   [1a297f60] FillArrays v1.19.0
-  [64ca27bc] FindFirstFunctions v3.4.2
+⌃ [64ca27bc] FindFirstFunctions v3.4.2
   [6a86dc24] FiniteDiff v2.33.1
 ⌅ [53c48c17] FixedPointNumbers v0.8.6
   [1fa38f19] Format v1.3.7
@@ -1397,10 +1404,10 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [2faa5264] LHLFactorization v2.6.0
   [b964fa9f] LaTeXStrings v1.4.1
 ⌅ [23fbe1c1] Latexify v0.16.18
-  [21706172] LazyJLLWrappers v1.2.7
+⌃ [21706172] LazyJLLWrappers v1.2.7
   [8cdb02fc] LazyModules v0.3.1
 ⌃ [87fe0de2] LineSearch v0.1.22
-  [7ed4a6bd] LinearSolve v5.26.1
+⌃ [7ed4a6bd] LinearSolve v5.26.1
   [2ab3a3ac] LogExpFunctions v1.0.6
   [e6f89c97] LoggingExtras v1.3.0
   [1914dd2f] MacroTools v0.5.17
@@ -1412,20 +1419,20 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [442fdcdd] Measures v0.3.3
   [0b3b1443] MicroMamba v0.1.16
   [e1d29d7a] Missings v1.2.1
-  [961ee093] ModelingToolkit v11.49.1
-  [7771a370] ModelingToolkitBase v1.86.0
+⌃ [961ee093] ModelingToolkit v11.49.1
+⌃ [7771a370] ModelingToolkitBase v1.86.0
   [6bb917b9] ModelingToolkitTearing v1.20.10
   [e94cdb99] MosaicViews v0.3.4
   [2e0e35c7] Moshi v0.3.13
-  [46d2c3a1] MuladdMacro v0.2.8
+⌃ [46d2c3a1] MuladdMacro v0.2.8
   [102ac46a] MultivariatePolynomials v0.6.7
   [ffc61752] Mustache v1.1.0
   [d8a4904e] MutableArithmetics v1.9.5
   [77ba4419] NaNMath v1.2.0
   [f09324ee] Netpbm v1.1.1
-  [8913a72c] NonlinearSolve v4.34.1
+⌃ [8913a72c] NonlinearSolve v4.34.1
 ⌃ [be0214bd] NonlinearSolveBase v2.59.0
-  [5959db7a] NonlinearSolveFirstOrder v2.11.3
+⌃ [5959db7a] NonlinearSolveFirstOrder v2.11.3
   [9a2c21bd] NonlinearSolveQuasiNewton v1.17.2
   [26075421] NonlinearSolveSpectralMethods v1.9.1
   [510215fc] Observables v0.5.7
@@ -1433,14 +1440,14 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [52e1d378] OpenEXR v0.3.3
   [bac558e1] OrderedCollections v2.0.3
   [1dea7af3] OrdinaryDiffEq v7.8.4
-  [6ad6398a] OrdinaryDiffEqBDF v2.7.1
-  [bbf590c4] OrdinaryDiffEqCore v4.23.4
+⌃ [6ad6398a] OrdinaryDiffEqBDF v2.7.1
+⌃ [bbf590c4] OrdinaryDiffEqCore v4.23.4
   [50262376] OrdinaryDiffEqDefault v2.6.4
-  [4302a76b] OrdinaryDiffEqDifferentiation v3.16.3
-  [127b3ac7] OrdinaryDiffEqNonlinearSolve v2.13.1
-  [43230ef6] OrdinaryDiffEqRosenbrock v2.9.4
+⌃ [4302a76b] OrdinaryDiffEqDifferentiation v3.16.3
+⌃ [127b3ac7] OrdinaryDiffEqNonlinearSolve v2.13.1
+⌃ [43230ef6] OrdinaryDiffEqRosenbrock v2.9.4
   [b4bd8bb3] OrdinaryDiffEqRosenbrockTableaus v2.4.2
-  [2d112036] OrdinaryDiffEqSDIRK v2.11.3
+⌃ [2d112036] OrdinaryDiffEqSDIRK v2.11.3
   [b1df2697] OrdinaryDiffEqTsit5 v2.2.1
   [79d7bb75] OrdinaryDiffEqVerner v2.5.4
   [90014a1f] PDMats v0.11.41
@@ -1452,13 +1459,13 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [fa939f87] Pidfile v1.3.0
   [eebad327] PkgVersion v0.3.4
   [ccf2f8ad] PlotThemes v3.3.0
-  [995b91a9] PlotUtils v1.5.1
+⌅ [995b91a9] PlotUtils v1.5.1
   [91a5bcdd] Plots v1.41.11
   [e409e4f3] PoissonRandom v0.4.16
   [647866c9] PolygonOps v0.1.2
   [f27b6e38] Polynomials v4.1.6
   [2dfb63ee] PooledArrays v1.4.3
-  [d236fae5] PreallocationTools v1.7.3
+⌃ [d236fae5] PreallocationTools v1.7.3
   [aea7be01] PrecompileTools v1.4.0
   [21216c6a] Preferences v1.6.1
   [08abe8d2] PrettyTables v3.5.1
@@ -1471,13 +1478,13 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [1fd47b50] QuadGK v2.11.3
   [b3c3ace0] RangeArrays v0.3.2
   [c84ed2f1] Ratios v0.4.5
-  [a3311ec8] ReactantCore v0.1.28
-  [b4db0fb7] ReactionNetworkImporters v1.5.4
+⌃ [a3311ec8] ReactantCore v0.1.28
+⌃ [b4db0fb7] ReactionNetworkImporters v1.5.4
   [988b38a3] ReadOnlyArrays v0.2.0
   [795d4caa] ReadOnlyDicts v1.0.1
   [3cdcf5f2] RecipesBase v1.4.0
   [01d81517] RecipesPipeline v0.6.12
-  [731186ca] RecursiveArrayTools v4.8.0
+⌃ [731186ca] RecursiveArrayTools v4.8.0
   [189a3867] Reexport v1.2.2
   [05181044] RelocatableFolders v1.0.1
   [ae029012] Requires v1.3.1
@@ -1485,14 +1492,14 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [79098fc4] Rmath v0.9.0
   [f2b01f46] Roots v3.0.18
   [5eaf0fd0] RoundingEmulator v0.2.2
-  [7e49a35a] RuntimeGeneratedFunctions v0.5.28
-  [9dfe8606] SCCNonlinearSolve v1.17.2
+⌃ [7e49a35a] RuntimeGeneratedFunctions v0.5.28
+⌃ [9dfe8606] SCCNonlinearSolve v1.17.2
   [fdea26ae] SIMD v3.10.1
 ⌃ [0bca4576] SciMLBase v3.63.5
-  [31c91b34] SciMLBenchmarks v0.2.3
+⌃ [31c91b34] SciMLBenchmarks v0.2.3
   [19f34311] SciMLJacobianOperators v0.1.21
-  [a6db7da4] SciMLLogging v2.1.1
-  [c0aeaf25] SciMLOperators v1.31.0
+⌃ [a6db7da4] SciMLLogging v2.1.1
+⌃ [c0aeaf25] SciMLOperators v1.31.0
   [431bcebd] SciMLPublic v1.3.1
   [53ae85a6] SciMLStructures v1.10.7
   [7e506255] ScopedValues v1.6.2
@@ -1502,7 +1509,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [65257c39] ShaderAbstractions v0.5.2
   [992d4aef] Showoff v1.1.1
   [73760f76] SignedDistanceFields v0.4.1
-  [727e6d20] SimpleNonlinearSolve v2.15.2
+⌃ [727e6d20] SimpleNonlinearSolve v2.15.2
   [699a6c99] SimpleTraits v0.9.6
   [45858cf5] Sixel v0.1.7
   [ed01d8cd] Sobol v1.5.0
@@ -1514,7 +1521,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [cae243ae] StackViews v0.1.2
   [0c0c59c1] StarAlgebras v0.4.7
   [64909d44] StateSelection v1.11.1
-  [90137ffa] StaticArrays v1.9.26
+⌃ [90137ffa] StaticArrays v1.9.26
   [1e83bf80] StaticArraysCore v1.4.5
   [10745b16] Statistics v1.11.5
   [82ae8749] StatsAPI v1.8.0
@@ -1525,10 +1532,10 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [09ab397b] StructArrays v0.7.5
   [856f2bd8] StructTypes v1.11.1
   [123dc426] SymEngine v0.13.4
-  [2efcf032] SymbolicIndexingInterface v0.3.59
+⌃ [2efcf032] SymbolicIndexingInterface v0.3.59
   [19f23fe9] SymbolicLimits v1.3.6
 ⌃ [d1185830] SymbolicUtils v4.58.3
-  [0c5d862f] Symbolics v7.55.1
+⌃ [0c5d862f] Symbolics v7.55.1
   [3783bdb8] TableTraits v1.0.1
   [bd369af6] Tables v1.14.0
   [ed4db957] TaskLocalValues v0.1.3
@@ -1561,7 +1568,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [2702e6a9] EpollShim_jll v0.0.20230411+1
   [2e619515] Expat_jll v2.11.0+0
   [b22a6f82] FFMPEG_jll v9.1.0+0
-  [a3f928ae] Fontconfig_jll v2.18.4+0
+⌃ [a3f928ae] Fontconfig_jll v2.18.4+0
 ⌅ [d7e528f0] FreeType2_jll v2.14.3+1
   [559328eb] FriBidi_jll v1.0.19+0
   [0656b61e] GLFW_jll v3.5.1+0

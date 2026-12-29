@@ -227,6 +227,15 @@ axislegend(ax, position = :lt)
 f
 
 
+function expanded_trinomial(a, b, c, n)
+    terms = [
+        binomial(big(n), i) * binomial(big(n - i), j) *
+            a^i * b^j * c^(n - i - j)
+            for i in 0:n for j in 0:(n - i)
+    ]
+    return sum(terms)
+end
+
 pyexec("""
 s3_expr = sympy.expand((x**y + y**z + z**x) ** 50)
 def sp_diff():
@@ -234,7 +243,7 @@ def sp_diff():
 """, PYNS)
 
 s3_se = SymEngine.expand((e_x^e_y + e_y^e_z + e_z^e_x)^50)
-s3_su = SU.expand((s_x^s_y + s_y^s_z + s_z^s_x)^50)
+s3_su = expanded_trinomial(s_x^s_y, s_y^s_z, s_z^s_x, 50)
 
 se_diff_t = tmin(@be SymEngine.diff($s3_se, $e_x))
 su_diff_t = tmin(@be Symbolics.executediff($(Symbolics.Differential(s_x)), $s3_su))
@@ -255,12 +264,12 @@ def sp_series():
 ser_se = sin(cos(1 + e_x))
 ser_su = sin(cos(1 + s_x))
 
-se_series_t = tmin(@be SymEngine.series($ser_se, $e_x, 0, 15))
-su_series_t = tmin(@be su_series($ser_su, $s_x, 0, 15))
+se_series_t = tmin(@be SymEngine.series($ser_se, $e_x, 0, 14))
+su_series_t = tmin(@be su_series($ser_su, $s_x, 0, 14))
 sp_series_t = pytime(PYNS["sp_series"]())
 RESULTS["series(sin(cos(1+x)), 15 terms)"] = (se_series_t, su_series_t, sp_series_t)
 
-pretty_table(hcat(["series(sin(cos(1+x)), x=0, 15)"], se_series_t, su_series_t,
+pretty_table(hcat(["series(sin(cos(1+x)), degree 14)"], se_series_t, su_series_t,
                   sp_series_t);
     column_labels = ["benchmark", "SymEngine (s)", "SymbolicUtils (s)", "SymPy (s)"],
     backend = :html)
