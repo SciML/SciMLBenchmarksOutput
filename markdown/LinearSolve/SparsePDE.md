@@ -176,15 +176,15 @@ Package Information:
 Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/LinearSolve/Project.toml`
   [6e4b80f9] BenchmarkTools v1.8.0
   [29a986be] FastLapackInterface v2.1.1
-⌃ [7ed4a6bd] LinearSolve v5.26.0
+⌃ [7ed4a6bd] LinearSolve v5.26.2
   [b51810bb] MatrixDepot v1.1.3
   [46dd5b70] Pardiso v1.1.2
   [91a5bcdd] Plots v1.41.11
   [b7e1f0a2] PureUMFPACK v1.2.1
   [f2c3362d] RecursiveFactorization v0.2.30
 ⌃ [0bca4576] SciMLBase v3.63.0
-  [b3e5b1b7] SciMLBenchmarkTools v1.1.0
-  [31c91b34] SciMLBenchmarks v0.2.3
+⌃ [b3e5b1b7] SciMLBenchmarkTools v1.1.0
+⌃ [31c91b34] SciMLBenchmarks v0.2.3
   [e56a9233] Sparspak v0.3.15
   [10745b16] Statistics v1.11.5
   [3d5dd08c] VectorizationBase v0.21.74
@@ -217,11 +217,11 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [fb6a15b2] CloseOpenIntervals v0.1.13
   [944b1d66] CodecZlib v0.7.9
   [35d6a980] ColorSchemes v3.32.0
-  [3da002f7] ColorTypes v0.12.5
+⌃ [3da002f7] ColorTypes v0.12.5
   [c3611d14] ColorVectorSpace v0.11.3
-  [5ae59095] Colors v0.13.4
-  [38540f10] CommonSolve v0.2.14
-  [f70d9fcc] CommonWorldInvalidations v1.2.3
+⌃ [5ae59095] Colors v0.13.4
+⌃ [38540f10] CommonSolve v0.2.14
+⌃ [f70d9fcc] CommonWorldInvalidations v1.2.3
   [34da2185] Compat v4.18.1
   [a33af91c] CompositionsBase v0.1.2
 ⌃ [2569d6c7] ConcreteStructs v0.2.9
@@ -240,7 +240,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [c87230d0] FFMPEG v0.4.6
   [29a986be] FastLapackInterface v2.1.1
   [5789e2e9] FileIO v1.20.0
-  [64ca27bc] FindFirstFunctions v3.4.2
+⌃ [64ca27bc] FindFirstFunctions v3.4.2
   [53c48c17] FixedPointNumbers v0.9.4
   [1fa38f19] Format v1.3.7
   [069b7b12] FunctionWrappers v1.1.3
@@ -267,8 +267,8 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [b964fa9f] LaTeXStrings v1.4.1
 ⌅ [23fbe1c1] Latexify v0.16.18
   [10f19ff3] LayoutPointers v0.1.17
-  [21706172] LazyJLLWrappers v1.2.7
-⌃ [7ed4a6bd] LinearSolve v5.26.0
+⌃ [21706172] LazyJLLWrappers v1.2.7
+⌃ [7ed4a6bd] LinearSolve v5.26.2
   [2ab3a3ac] LogExpFunctions v1.0.6
   [e6f89c97] LoggingExtras v1.3.0
   [bdcacae8] LoopVectorization v0.12.178
@@ -286,12 +286,12 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [46dd5b70] Pardiso v1.1.2
 ⌅ [69de0a69] Parsers v2.8.11
   [ccf2f8ad] PlotThemes v3.3.0
-  [995b91a9] PlotUtils v1.5.1
+⌅ [995b91a9] PlotUtils v1.5.1
   [91a5bcdd] Plots v1.41.11
   [f517fe37] Polyester v0.7.19
   [1d0040c9] PolyesterWeave v0.2.2
   [2dfb63ee] PooledArrays v1.4.3
-  [d236fae5] PreallocationTools v1.7.3
+⌃ [d236fae5] PreallocationTools v1.7.3
   [aea7be01] PrecompileTools v1.4.0
   [21216c6a] Preferences v1.6.1
   [08abe8d2] PrettyTables v3.5.1
@@ -305,13 +305,13 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [189a3867] Reexport v1.2.2
   [05181044] RelocatableFolders v1.0.1
   [ae029012] Requires v1.3.1
-  [7e49a35a] RuntimeGeneratedFunctions v0.5.28
+⌃ [7e49a35a] RuntimeGeneratedFunctions v0.5.28
   [94e857df] SIMDTypes v0.1.0
   [476501e8] SLEEFPirates v0.6.46
 ⌃ [0bca4576] SciMLBase v3.63.0
-  [b3e5b1b7] SciMLBenchmarkTools v1.1.0
-  [31c91b34] SciMLBenchmarks v0.2.3
-  [a6db7da4] SciMLLogging v2.1.1
+⌃ [b3e5b1b7] SciMLBenchmarkTools v1.1.0
+⌃ [31c91b34] SciMLBenchmarks v0.2.3
+⌃ [a6db7da4] SciMLLogging v2.1.1
 ⌃ [c0aeaf25] SciMLOperators v1.30.7
   [431bcebd] SciMLPublic v1.3.1
   [53ae85a6] SciMLStructures v1.10.7
@@ -327,7 +327,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [d9f839d0] SpecializedDeepcopy v0.2.2
   [aedffcd0] Static v1.4.7
   [0d7ed370] StaticArrayInterface v1.10.0
-  [90137ffa] StaticArrays v1.9.26
+⌃ [90137ffa] StaticArrays v1.9.26
   [1e83bf80] StaticArraysCore v1.4.5
   [10745b16] Statistics v1.11.5
   [82ae8749] StatsAPI v1.8.0
@@ -336,7 +336,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [69024149] StringEncodings v0.3.7
   [892a3eda] StringManipulation v0.6.1
   [09ab397b] StructArrays v0.7.5
-  [ec057cc2] StructUtils v2.12.1
+⌃ [ec057cc2] StructUtils v2.12.1
 ⌃ [2efcf032] SymbolicIndexingInterface v0.3.58
   [3783bdb8] TableTraits v1.0.1
   [bd369af6] Tables v1.14.0
@@ -357,11 +357,11 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [2702e6a9] EpollShim_jll v0.0.20230411+1
   [2e619515] Expat_jll v2.11.0+0
   [b22a6f82] FFMPEG_jll v9.1.0+0
-  [a3f928ae] Fontconfig_jll v2.18.4+0
+⌃ [a3f928ae] Fontconfig_jll v2.18.4+0
   [d7e528f0] FreeType2_jll v2.15.0+0
   [559328eb] FriBidi_jll v1.0.19+0
   [0656b61e] GLFW_jll v3.5.1+0
-  [d2c73de3] GR_jll v0.73.30+0
+⌅ [d2c73de3] GR_jll v0.73.30+0
 ⌅ [b0724c58] GettextRuntime_jll v0.22.4+0
   [61579ee1] Ghostscript_jll v10.8.0+0
   [7746bdde] Glib_jll v2.90.3+0
