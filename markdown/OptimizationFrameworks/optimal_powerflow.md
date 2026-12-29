@@ -699,6 +699,7 @@ using ModelingToolkit, Optimization, OptimizationMOI
 import ModelingToolkit: ≲, unknowns
 import SymbolicIndexingInterface
 using SymbolicIndexingInterface: variable_symbols, all_variable_symbols, getname
+import Symbolics
 
 function build_opf_mtk_prob(dataset)
     (; data, ref) = dataset
@@ -729,20 +730,19 @@ function build_opf_mtk_prob(dataset)
         push!(ub, ref[:gen][i]["qmax"])
     end
     vars = vcat(vars, [pg[i] for i in keys(ref[:gen])], [qg[i] for i in keys(ref[:gen])])
-    i_inds, j_inds,
-    l_inds = maximum(first.(ref[:arcs])), maximum(getindex.(ref[:arcs], Ref(2))),
-    maximum(last.(ref[:arcs]))
-    ModelingToolkit.@variables p[1:i_inds, 1:j_inds, 1:l_inds]
-    ModelingToolkit.@variables q[1:i_inds, 1:j_inds, 1:l_inds]
+    arcs = ref[:arcs]
+    arc_index = Dict(arc => k for (k, arc) in enumerate(arcs))
+    ModelingToolkit.@variables p[1:length(arcs)]
+    ModelingToolkit.@variables q[1:length(arcs)]
 
-    for (l, i, j) in ref[:arcs]
-        push!(vars, p[l, i, j])
+    for (k, (l, _, _)) in enumerate(arcs)
+        push!(vars, p[k])
         push!(lb, -ref[:branch][l]["rate_a"])
         push!(ub, ref[:branch][l]["rate_a"])
     end
 
-    for (l, i, j) in ref[:arcs]
-        push!(vars, q[l, i, j])
+    for (k, (l, _, _)) in enumerate(arcs)
+        push!(vars, q[k])
         push!(lb, -ref[:branch][l]["rate_a"])
         push!(ub, ref[:branch][l]["rate_a"])
     end
@@ -759,14 +759,14 @@ function build_opf_mtk_prob(dataset)
         bus_loads = [ref[:load][l] for l in ref[:bus_loads][i]]
         bus_shunts = [ref[:shunt][s] for s in ref[:bus_shunts][i]]
         push!(cons,
-            sum(p[a...] for a in ref[:bus_arcs][i]) ~
+            sum(p[arc_index[a]] for a in ref[:bus_arcs][i]) ~
             (sum(pg[g] for g in ref[:bus_gens][i]; init = 0.0)) -
             (sum(load["pd"] for load in bus_loads; init = 0.0)) -
             sum(shunt["gs"] for shunt in bus_shunts; init = 0.0)*vm[i]^2
         )
 
         push!(cons,
-            sum(q[a...] for a in ref[:bus_arcs][i]) ~
+            sum(q[arc_index[a]] for a in ref[:bus_arcs][i]) ~
             (sum(qg[g] for g in ref[:bus_gens][i]; init = 0.0)) -
             (sum(load["qd"] for load in bus_loads; init = 0.0))
             +
@@ -776,13 +776,13 @@ function build_opf_mtk_prob(dataset)
 
     # Branch power flow physics and limit constraints
     for (i, branch) in ref[:branch]
-        f_idx = (i, branch["f_bus"], branch["t_bus"])
-        t_idx = (i, branch["t_bus"], branch["f_bus"])
+        f_idx = arc_index[(i, branch["f_bus"], branch["t_bus"])]
+        t_idx = arc_index[(i, branch["t_bus"], branch["f_bus"])]
 
-        p_fr = p[f_idx...]
-        q_fr = q[f_idx...]
-        p_to = p[t_idx...]
-        q_to = q[t_idx...]
+        p_fr = p[f_idx]
+        q_fr = q[f_idx]
+        p_to = p[t_idx]
+        q_to = q[t_idx]
 
         vm_fr = vm[branch["f_bus"]]
         vm_to = vm[branch["t_bus"]]
@@ -881,16 +881,23 @@ end
 
 # Given a ModelingToolkit.jl variable, translate it to the corresponding
 # name it has in the dataset
-function mtk_sym_to_name(sym)
+function mtk_sym_to_name(sym, arcs)
     sym = ModelingToolkit.unwrap(sym)
-    return string(getname(sym)) * "_" * join(ModelingToolkit.arguments(sym)[2:end], "_")
+    name = getname(sym)
+    inds = ModelingToolkit.arguments(sym)[2:end]
+    if name === :p || name === :q
+        l, i, j = arcs[Symbolics.value(only(inds))]
+        return "$(name)_$(l)_$(i)_$(j)"
+    end
+    return string(name) * "_" * join(inds, "_")
 end
 
 function test_mtk_prob(dataset, test_u0)
     prob = build_opf_mtk_prob(dataset)
+    arcs = dataset.ref[:arcs]
 
     syms_subset = variable_symbols(prob)
-    syms_names = map(mtk_sym_to_name, syms_subset)
+    syms_names = [mtk_sym_to_name(sym, arcs) for sym in syms_subset]
     subset_idxs = [dataset.var_lookup[name] for name in syms_names]
     sub_u0 = test_u0[subset_idxs]
 
@@ -900,7 +907,7 @@ function test_mtk_prob(dataset, test_u0)
     prob.f.cons(cons_buffer, sub_u0)
 
     all_syms = all_variable_symbols(prob)
-    all_syms_names = map(mtk_sym_to_name, all_syms)
+    all_syms_names = [mtk_sym_to_name(sym, arcs) for sym in all_syms]
     all_syms_idxs = [dataset.var_lookup[name] for name in all_syms_names]
     reordered_syms = similar(all_syms)
     for (sym, idx) in zip(all_syms, all_syms_idxs)
@@ -2588,9 +2595,9 @@ Dict{String, Any} with 8 entries:
   "constraints"            => 53
   "case"                   => "../../benchmarks/OptimizationFrameworks/opf_
 data…
-  "time_build"             => 0.0505049
-  "time_solve_compilation" => 18.0808
-  "time_solve"             => 0.311032
+  "time_build"             => 0.0448773
+  "time_solve_compilation" => 13.2355
+  "time_solve"             => 0.209726
   "feasible"               => true
 ```
 
@@ -2608,9 +2615,9 @@ Dict{String, Any} with 8 entries:
   "constraints"            => 53
   "case"                   => "../../benchmarks/OptimizationFrameworks/opf_
 data…
-  "time_build"             => 0.525861
-  "time_solve_compilation" => 6.02491
-  "time_solve"             => 0.00669587
+  "time_build"             => 0.406184
+  "time_solve_compilation" => 4.42224
+  "time_solve"             => 0.00383341
   "feasible"               => true
 ```
 
@@ -2628,9 +2635,9 @@ Dict{String, Any} with 8 entries:
   "constraints"            => 53
   "case"                   => "../../benchmarks/OptimizationFrameworks/opf_
 data…
-  "time_build"             => 0.0287192
-  "time_solve_compilation" => 3.33713
-  "time_solve"             => 0.023341
+  "time_build"             => 0.1186
+  "time_solve_compilation" => 2.57003
+  "time_solve"             => 0.0156038
   "feasible"               => true
 ```
 
@@ -2648,9 +2655,9 @@ Dict{String, Any} with 8 entries:
   "constraints"            => 59
   "case"                   => "../../benchmarks/OptimizationFrameworks/opf_
 data…
-  "time_build"             => 0.00195432
-  "time_solve_compilation" => 64.2441
-  "time_solve"             => 0.341276
+  "time_build"             => 0.00137492
+  "time_solve_compilation" => 45.6077
+  "time_solve"             => 0.205287
   "feasible"               => true
 ```
 
@@ -2663,14 +2670,14 @@ res
 
 ```
 Dict{String, Any} with 8 entries:
-  "cost"                   => 109.733
+  "cost"                   => 49.1304
   "variables"              => 44
   "constraints"            => 53
   "case"                   => "../../benchmarks/OptimizationFrameworks/opf_
 data…
-  "time_build"             => 0.00083137
-  "time_solve_compilation" => 11.6139
-  "time_solve"             => 0.961863
+  "time_build"             => 0.000695408
+  "time_solve_compilation" => 7.93848
+  "time_solve"             => 0.734503
   "feasible"               => false
 ```
 
@@ -2694,9 +2701,9 @@ Dict{String, Any} with 8 entries:
   "constraints"            => 28
   "case"                   => "../../benchmarks/OptimizationFrameworks/opf_
 data…
-  "time_build"             => 0.00010719
-  "time_solve_compilation" => 0.0902618
-  "time_solve"             => 0.116988
+  "time_build"             => 8.9289e-5
+  "time_solve_compilation" => 0.0578904
+  "time_solve"             => 0.07012
   "feasible"               => true
 ```
 
@@ -2714,9 +2721,9 @@ Dict{String, Any} with 8 entries:
   "constraints"            => 28
   "case"                   => "../../benchmarks/OptimizationFrameworks/opf_
 data…
-  "time_build"             => 0.00152361
-  "time_solve_compilation" => 0.00523894
-  "time_solve"             => 0.00427279
+  "time_build"             => 0.0011618
+  "time_solve_compilation" => 0.00305252
+  "time_solve"             => 0.00232688
   "feasible"               => true
 ```
 
@@ -2734,9 +2741,9 @@ Dict{String, Any} with 8 entries:
   "constraints"            => 28
   "case"                   => "../../benchmarks/OptimizationFrameworks/opf_
 data…
-  "time_build"             => 0.00237287
-  "time_solve_compilation" => 0.0115048
-  "time_solve"             => 0.0111392
+  "time_build"             => 0.00166516
+  "time_solve_compilation" => 0.0073698
+  "time_solve"             => 0.00718249
   "feasible"               => true
 ```
 
@@ -2754,9 +2761,9 @@ Dict{String, Any} with 8 entries:
   "constraints"            => 31
   "case"                   => "../../benchmarks/OptimizationFrameworks/opf_
 data…
-  "time_build"             => 0.000610909
-  "time_solve_compilation" => 17.7822
-  "time_solve"             => 0.125407
+  "time_build"             => 0.000477635
+  "time_solve_compilation" => 12.3252
+  "time_solve"             => 0.0775692
   "feasible"               => true
 ```
 
@@ -2774,9 +2781,9 @@ Dict{String, Any} with 8 entries:
   "constraints"            => 28
   "case"                   => "../../benchmarks/OptimizationFrameworks/opf_
 data…
-  "time_build"             => 0.0003865
-  "time_solve_compilation" => 8.22157
-  "time_solve"             => 0.235268
+  "time_build"             => 0.000321649
+  "time_solve_compilation" => 5.29257
+  "time_solve"             => 0.136759
   "feasible"               => true
 ```
 
@@ -2967,17 +2974,17 @@ iter    objective    inf_pr   inf_du lg(mu)  ||d||  lg(rg) alpha_du alpha_pr  ls
   11  5.8127612e+03 1.60e-05 1.36e-02  -2.5 8.27e-03    -  1.00e+00 1.00e+00f  1
   12  5.8126464e+03 2.60e-07 1.15e-04  -3.8 1.05e-03    -  1.00e+00 1.00e+00f  1
   13  5.8126430e+03 1.32e-10 8.31e-08  -5.7 2.50e-05    -  1.00e+00 1.00e+00h  1
-  14  5.8126429e+03 7.55e-15 6.25e-12  -8.6 1.78e-07    -  1.00e+00 1.00e+00h  1
+  14  5.8126429e+03 7.77e-15 5.76e-12  -8.6 1.78e-07    -  1.00e+00 1.00e+00h  1
 
 Number of Iterations....: 14
 
                                    (scaled)                 (unscaled)
 Objective...............:   1.1625285870072357e+03    5.8126429350361786e+03
-Dual infeasibility......:   6.2541517281003789e-12    3.1270758640501895e-11
-Constraint violation....:   7.5495165674510645e-15    7.5495165674510645e-15
+Dual infeasibility......:   5.7610062097574554e-12    2.8805031048787277e-11
+Constraint violation....:   7.7715611723760958e-15    7.7715611723760958e-15
 Variable bound violation:   1.0911841874516881e-08    1.0911841874516881e-08
-Complementarity.........:   2.5102170848799068e-09    1.2551085424399534e-08
-Overall NLP error.......:   2.5102170848799068e-09    1.2551085424399534e-08
+Complementarity.........:   2.5102170848799217e-09    1.2551085424399608e-08
+Overall NLP error.......:   2.5102170848799217e-09    1.2551085424399608e-08
 
 
 Number of objective function evaluations             = 15
@@ -2987,7 +2994,7 @@ Number of inequality constraint evaluations          = 15
 Number of equality constraint Jacobian evaluations   = 15
 Number of inequality constraint Jacobian evaluations = 15
 Number of Lagrangian Hessian evaluations             = 14
-Total seconds in IPOPT                               = 0.469
+Total seconds in IPOPT                               = 0.311
 
 EXIT: Optimal Solution Found.
 This is Ipopt version 3.14.20, running with linear solver MUMPS 5.9.2.
@@ -3022,17 +3029,17 @@ iter    objective    inf_pr   inf_du lg(mu)  ||d||  lg(rg) alpha_du alpha_pr  ls
   11  5.8127612e+03 1.60e-05 1.36e-02  -2.5 8.27e-03    -  1.00e+00 1.00e+00f  1
   12  5.8126464e+03 2.60e-07 1.15e-04  -3.8 1.05e-03    -  1.00e+00 1.00e+00f  1
   13  5.8126430e+03 1.32e-10 8.31e-08  -5.7 2.50e-05    -  1.00e+00 1.00e+00h  1
-  14  5.8126429e+03 7.55e-15 6.25e-12  -8.6 1.78e-07    -  1.00e+00 1.00e+00h  1
+  14  5.8126429e+03 7.77e-15 5.76e-12  -8.6 1.78e-07    -  1.00e+00 1.00e+00h  1
 
 Number of Iterations....: 14
 
                                    (scaled)                 (unscaled)
 Objective...............:   1.1625285870072357e+03    5.8126429350361786e+03
-Dual infeasibility......:   6.2541517281003789e-12    3.1270758640501895e-11
-Constraint violation....:   7.5495165674510645e-15    7.5495165674510645e-15
+Dual infeasibility......:   5.7610062097574554e-12    2.8805031048787277e-11
+Constraint violation....:   7.7715611723760958e-15    7.7715611723760958e-15
 Variable bound violation:   1.0911841874516881e-08    1.0911841874516881e-08
-Complementarity.........:   2.5102170848799068e-09    1.2551085424399534e-08
-Overall NLP error.......:   2.5102170848799068e-09    1.2551085424399534e-08
+Complementarity.........:   2.5102170848799217e-09    1.2551085424399608e-08
+Overall NLP error.......:   2.5102170848799217e-09    1.2551085424399608e-08
 
 
 Number of objective function evaluations             = 15
@@ -3042,7 +3049,7 @@ Number of inequality constraint evaluations          = 15
 Number of equality constraint Jacobian evaluations   = 15
 Number of inequality constraint Jacobian evaluations = 15
 Number of Lagrangian Hessian evaluations             = 14
-Total seconds in IPOPT                               = 0.003
+Total seconds in IPOPT                               = 0.002
 
 EXIT: Optimal Solution Found.
 file = "../../benchmarks/OptimizationFrameworks/opf_data/pglib_opf_case5_pjm.m"
@@ -3083,20 +3090,20 @@ iter    objective    inf_pr   inf_du lg(mu)  ||d||  lg(rg) alpha_du alpha_pr  ls
   16  1.7551940e+04 2.35e-10 2.06e-04  -3.8 3.83e-04    -  1.00e+00 1.00e+00h  1
   17  1.7551893e+04 1.75e-07 2.10e-01  -5.7 2.49e-03    -  1.00e+00 9.68e-01f  1
   18  1.7551891e+04 6.80e-11 3.09e-05  -5.7 2.38e-04    -  1.00e+00 1.00e+00f  1
-  19  1.7551891e+04 3.06e-14 6.47e-10  -5.7 5.17e-07    -  1.00e+00 1.00e+00h  1
+  19  1.7551891e+04 5.68e-14 6.47e-10  -5.7 5.17e-07    -  1.00e+00 1.00e+00h  1
 iter    objective    inf_pr   inf_du lg(mu)  ||d||  lg(rg) alpha_du alpha_pr  ls
   20  1.7551891e+04 6.26e-12 3.03e-07  -8.6 3.52e-05    -  1.00e+00 1.00e+00f  1
-  21  1.7551891e+04 4.26e-14 3.35e-12  -8.6 3.33e-08    -  1.00e+00 1.00e+00h  1
+  21  1.7551891e+04 2.84e-14 1.57e-12  -8.6 3.33e-08    -  1.00e+00 1.00e+00h  1
 
 Number of Iterations....: 21
 
                                    (scaled)                 (unscaled)
 Objective...............:   4.3879727248486893e+02    1.7551890899394755e+04
-Dual infeasibility......:   3.3475613558589165e-12    1.3390245423435666e-10
-Constraint violation....:   4.2632564145606011e-14    4.2632564145606011e-14
+Dual infeasibility......:   1.5738690517177665e-12    6.2954762068710658e-11
+Constraint violation....:   2.8421709430404007e-14    2.8421709430404007e-14
 Variable bound violation:   2.9463905093507492e-08    2.9463905093507492e-08
-Complementarity.........:   2.5059076126916490e-09    1.0023630450766596e-07
-Overall NLP error.......:   2.5059076126916490e-09    1.0023630450766596e-07
+Complementarity.........:   2.5059076126553461e-09    1.0023630450621384e-07
+Overall NLP error.......:   2.5059076126553461e-09    1.0023630450621384e-07
 
 
 Number of objective function evaluations             = 28
@@ -3106,7 +3113,7 @@ Number of inequality constraint evaluations          = 28
 Number of equality constraint Jacobian evaluations   = 22
 Number of inequality constraint Jacobian evaluations = 22
 Number of Lagrangian Hessian evaluations             = 21
-Total seconds in IPOPT                               = 0.869
+Total seconds in IPOPT                               = 0.575
 
 EXIT: Optimal Solution Found.
 This is Ipopt version 3.14.20, running with linear solver MUMPS 5.9.2.
@@ -3146,20 +3153,20 @@ iter    objective    inf_pr   inf_du lg(mu)  ||d||  lg(rg) alpha_du alpha_pr  ls
   16  1.7551940e+04 2.35e-10 2.06e-04  -3.8 3.83e-04    -  1.00e+00 1.00e+00h  1
   17  1.7551893e+04 1.75e-07 2.10e-01  -5.7 2.49e-03    -  1.00e+00 9.68e-01f  1
   18  1.7551891e+04 6.80e-11 3.09e-05  -5.7 2.38e-04    -  1.00e+00 1.00e+00f  1
-  19  1.7551891e+04 3.06e-14 6.47e-10  -5.7 5.17e-07    -  1.00e+00 1.00e+00h  1
+  19  1.7551891e+04 5.68e-14 6.47e-10  -5.7 5.17e-07    -  1.00e+00 1.00e+00h  1
 iter    objective    inf_pr   inf_du lg(mu)  ||d||  lg(rg) alpha_du alpha_pr  ls
   20  1.7551891e+04 6.26e-12 3.03e-07  -8.6 3.52e-05    -  1.00e+00 1.00e+00f  1
-  21  1.7551891e+04 4.26e-14 3.35e-12  -8.6 3.33e-08    -  1.00e+00 1.00e+00h  1
+  21  1.7551891e+04 2.84e-14 1.57e-12  -8.6 3.33e-08    -  1.00e+00 1.00e+00h  1
 
 Number of Iterations....: 21
 
                                    (scaled)                 (unscaled)
 Objective...............:   4.3879727248486893e+02    1.7551890899394755e+04
-Dual infeasibility......:   3.3475613558589165e-12    1.3390245423435666e-10
-Constraint violation....:   4.2632564145606011e-14    4.2632564145606011e-14
+Dual infeasibility......:   1.5738690517177665e-12    6.2954762068710658e-11
+Constraint violation....:   2.8421709430404007e-14    2.8421709430404007e-14
 Variable bound violation:   2.9463905093507492e-08    2.9463905093507492e-08
-Complementarity.........:   2.5059076126916490e-09    1.0023630450766596e-07
-Overall NLP error.......:   2.5059076126916490e-09    1.0023630450766596e-07
+Complementarity.........:   2.5059076126553461e-09    1.0023630450621384e-07
+Overall NLP error.......:   2.5059076126553461e-09    1.0023630450621384e-07
 
 
 Number of objective function evaluations             = 28
@@ -3169,15 +3176,15 @@ Number of inequality constraint evaluations          = 28
 Number of equality constraint Jacobian evaluations   = 22
 Number of inequality constraint Jacobian evaluations = 22
 Number of Lagrangian Hessian evaluations             = 21
-Total seconds in IPOPT                               = 0.006
+Total seconds in IPOPT                               = 0.003
 
 EXIT: Optimal Solution Found.
 2×27 DataFrame
  Row │ case                    vars   cons   optimization  optimization_modelb ⋯
      │ String                  Int64  Int64  Float64       Float64             ⋯
 ─────┼──────────────────────────────────────────────────────────────────────────
-   1 │ pglib_opf_case3_lmbd.m     24     28      0.120625              0.00013 ⋯
-   2 │ pglib_opf_case5_pjm.m      44     53      0.29664               0.00011
+   1 │ pglib_opf_case3_lmbd.m     24     28     0.0688662              0.00014 ⋯
+   2 │ pglib_opf_case5_pjm.m      44     53     0.192162               9.1243e
                                                               23 columns omitted
 ```
 
@@ -3259,59 +3266,59 @@ Text(String(take!(io)))
       <td style = "text-align: right;">pglib_opf_case3_lmbd.m</td>
       <td style = "text-align: right;">24</td>
       <td style = "text-align: right;">28</td>
-      <td style = "text-align: right;">0.120625</td>
-      <td style = "text-align: right;">0.000133899</td>
-      <td style = "text-align: right;">0.0871521</td>
+      <td style = "text-align: right;">0.0688662</td>
+      <td style = "text-align: right;">0.000148291</td>
+      <td style = "text-align: right;">0.0587673</td>
       <td style = "text-align: right;">5812.64</td>
-      <td style = "text-align: right;">0.00413973</td>
-      <td style = "text-align: right;">11.4679</td>
-      <td style = "text-align: right;">1.96204</td>
+      <td style = "text-align: right;">0.00264722</td>
+      <td style = "text-align: right;">7.97764</td>
+      <td style = "text-align: right;">1.42781</td>
       <td style = "text-align: right;">5812.64</td>
-      <td style = "text-align: right;">0.00404027</td>
-      <td style = "text-align: right;">0.00157015</td>
-      <td style = "text-align: right;">0.00464554</td>
+      <td style = "text-align: right;">0.00206478</td>
+      <td style = "text-align: right;">0.00133061</td>
+      <td style = "text-align: right;">0.00280734</td>
       <td style = "text-align: right;">5812.64</td>
-      <td style = "text-align: right;">0.0110779</td>
-      <td style = "text-align: right;">0.00251041</td>
-      <td style = "text-align: right;">0.011897</td>
+      <td style = "text-align: right;">0.00710283</td>
+      <td style = "text-align: right;">0.0018902</td>
+      <td style = "text-align: right;">0.00756292</td>
       <td style = "text-align: right;">5812.64</td>
-      <td style = "text-align: right;">0.107531</td>
-      <td style = "text-align: right;">0.000623693</td>
-      <td style = "text-align: right;">0.12053</td>
+      <td style = "text-align: right;">0.0954789</td>
+      <td style = "text-align: right;">0.00052771</td>
+      <td style = "text-align: right;">0.0788569</td>
       <td style = "text-align: right;">5812.64</td>
-      <td style = "text-align: right;">0.185197</td>
-      <td style = "text-align: right;">0.000381592</td>
-      <td style = "text-align: right;">0.18814</td>
+      <td style = "text-align: right;">0.139555</td>
+      <td style = "text-align: right;">0.000313714</td>
+      <td style = "text-align: right;">0.153141</td>
       <td style = "text-align: right;">5812.64</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: right;">pglib_opf_case5_pjm.m</td>
       <td style = "text-align: right;">44</td>
       <td style = "text-align: right;">53</td>
-      <td style = "text-align: right;">0.29664</td>
-      <td style = "text-align: right;">0.000119723</td>
-      <td style = "text-align: right;">0.304109</td>
+      <td style = "text-align: right;">0.192162</td>
+      <td style = "text-align: right;">9.1243e-5</td>
+      <td style = "text-align: right;">0.204584</td>
       <td style = "text-align: right;">17551.9</td>
-      <td style = "text-align: right;">0.00654496</td>
-      <td style = "text-align: right;">0.0748749</td>
-      <td style = "text-align: right;">1.60729</td>
+      <td style = "text-align: right;">0.00429426</td>
+      <td style = "text-align: right;">0.0610283</td>
+      <td style = "text-align: right;">1.15769</td>
       <td style = "text-align: right;">17551.9</td>
-      <td style = "text-align: right;">0.00617052</td>
-      <td style = "text-align: right;">0.0016269</td>
-      <td style = "text-align: right;">0.00634943</td>
+      <td style = "text-align: right;">0.00364827</td>
+      <td style = "text-align: right;">0.00139256</td>
+      <td style = "text-align: right;">0.00418512</td>
       <td style = "text-align: right;">17551.9</td>
-      <td style = "text-align: right;">0.0247294</td>
-      <td style = "text-align: right;">0.00304633</td>
-      <td style = "text-align: right;">0.0272706</td>
+      <td style = "text-align: right;">0.0166351</td>
+      <td style = "text-align: right;">0.00246695</td>
+      <td style = "text-align: right;">0.0199688</td>
       <td style = "text-align: right;">17551.9</td>
-      <td style = "text-align: right;">0.294061</td>
-      <td style = "text-align: right;">0.00128039</td>
-      <td style = "text-align: right;">0.352724</td>
+      <td style = "text-align: right;">0.312122</td>
+      <td style = "text-align: right;">0.00104137</td>
+      <td style = "text-align: right;">0.302601</td>
       <td style = "text-align: right;">17551.9</td>
-      <td style = "text-align: right;">1.19172</td>
-      <td style = "text-align: right;">0.000628532</td>
-      <td style = "text-align: right;">1.09759</td>
-      <td style = "text-align: right;">109.733</td>
+      <td style = "text-align: right;">0.772332</td>
+      <td style = "text-align: right;">0.000521488</td>
+      <td style = "text-align: right;">0.884642</td>
+      <td style = "text-align: right;">49.1304</td>
     </tr>
   </tbody>
 </table>
@@ -3334,26 +3341,26 @@ benchmark_datasets = joinpath.((tmpdir,), benchmarkfiles)
 
 ```
 66-element Vector{String}:
- "/tmp/jl_n2moQf/pglib_opf_case10000_goc.m"
- "/tmp/jl_n2moQf/pglib_opf_case10192_epigrids.m"
- "/tmp/jl_n2moQf/pglib_opf_case10480_goc.m"
- "/tmp/jl_n2moQf/pglib_opf_case118_ieee.m"
- "/tmp/jl_n2moQf/pglib_opf_case1354_pegase.m"
- "/tmp/jl_n2moQf/pglib_opf_case13659_pegase.m"
- "/tmp/jl_n2moQf/pglib_opf_case14_ieee.m"
- "/tmp/jl_n2moQf/pglib_opf_case162_ieee_dtc.m"
- "/tmp/jl_n2moQf/pglib_opf_case179_goc.m"
- "/tmp/jl_n2moQf/pglib_opf_case1803_snem.m"
+ "/tmp/jl_veticE/pglib_opf_case10000_goc.m"
+ "/tmp/jl_veticE/pglib_opf_case10192_epigrids.m"
+ "/tmp/jl_veticE/pglib_opf_case10480_goc.m"
+ "/tmp/jl_veticE/pglib_opf_case118_ieee.m"
+ "/tmp/jl_veticE/pglib_opf_case1354_pegase.m"
+ "/tmp/jl_veticE/pglib_opf_case13659_pegase.m"
+ "/tmp/jl_veticE/pglib_opf_case14_ieee.m"
+ "/tmp/jl_veticE/pglib_opf_case162_ieee_dtc.m"
+ "/tmp/jl_veticE/pglib_opf_case179_goc.m"
+ "/tmp/jl_veticE/pglib_opf_case1803_snem.m"
  ⋮
- "/tmp/jl_n2moQf/pglib_opf_case6515_rte.m"
- "/tmp/jl_n2moQf/pglib_opf_case7336_epigrids.m"
- "/tmp/jl_n2moQf/pglib_opf_case73_ieee_rts.m"
- "/tmp/jl_n2moQf/pglib_opf_case78484_epigrids.m"
- "/tmp/jl_n2moQf/pglib_opf_case793_goc.m"
- "/tmp/jl_n2moQf/pglib_opf_case8387_pegase.m"
- "/tmp/jl_n2moQf/pglib_opf_case89_pegase.m"
- "/tmp/jl_n2moQf/pglib_opf_case9241_pegase.m"
- "/tmp/jl_n2moQf/pglib_opf_case9591_goc.m"
+ "/tmp/jl_veticE/pglib_opf_case6515_rte.m"
+ "/tmp/jl_veticE/pglib_opf_case7336_epigrids.m"
+ "/tmp/jl_veticE/pglib_opf_case73_ieee_rts.m"
+ "/tmp/jl_veticE/pglib_opf_case78484_epigrids.m"
+ "/tmp/jl_veticE/pglib_opf_case793_goc.m"
+ "/tmp/jl_veticE/pglib_opf_case8387_pegase.m"
+ "/tmp/jl_veticE/pglib_opf_case89_pegase.m"
+ "/tmp/jl_veticE/pglib_opf_case9241_pegase.m"
+ "/tmp/jl_veticE/pglib_opf_case9591_goc.m"
 ```
 
 
@@ -3363,13 +3370,13 @@ timing_data = multidata_multisolver_benchmark(benchmark_datasets)
 ```
 
 ```
-file = "/tmp/jl_n2moQf/pglib_opf_case10000_goc.m"
-file = "/tmp/jl_n2moQf/pglib_opf_case10192_epigrids.m"
-file = "/tmp/jl_n2moQf/pglib_opf_case10480_goc.m"
-file = "/tmp/jl_n2moQf/pglib_opf_case118_ieee.m"
-file = "/tmp/jl_n2moQf/pglib_opf_case1354_pegase.m"
-file = "/tmp/jl_n2moQf/pglib_opf_case13659_pegase.m"
-file = "/tmp/jl_n2moQf/pglib_opf_case14_ieee.m"
+file = "/tmp/jl_veticE/pglib_opf_case10000_goc.m"
+file = "/tmp/jl_veticE/pglib_opf_case10192_epigrids.m"
+file = "/tmp/jl_veticE/pglib_opf_case10480_goc.m"
+file = "/tmp/jl_veticE/pglib_opf_case118_ieee.m"
+file = "/tmp/jl_veticE/pglib_opf_case1354_pegase.m"
+file = "/tmp/jl_veticE/pglib_opf_case13659_pegase.m"
+file = "/tmp/jl_veticE/pglib_opf_case14_ieee.m"
 This is Ipopt version 3.14.20, running with linear solver MUMPS 5.9.2.
 
 Number of nonzeros in equality constraint Jacobian...:      489
@@ -3403,17 +3410,17 @@ iter    objective    inf_pr   inf_du lg(mu)  ||d||  lg(rg) alpha_du alpha_pr  ls
   12  2.1780805e+03 1.82e-07 1.04e-05  -5.7 1.67e-03    -  1.00e+00 1.00e+00h  1
   13  2.1780804e+03 2.19e-09 2.91e-06  -8.6 1.68e-04    -  1.00e+00 9.99e-01h  1
   14  2.1780804e+03 1.10e-09 1.44e-05  -8.6 2.01e-06    -  1.00e+00 5.00e-01f  2
-  15  2.1780804e+03 6.57e-14 3.84e-12  -8.6 1.01e-06    -  1.00e+00 1.00e+00h  1
+  15  2.1780804e+03 6.66e-14 3.79e-12  -8.6 1.01e-06    -  1.00e+00 1.00e+00h  1
 
 Number of Iterations....: 15
 
                                    (scaled)                 (unscaled)
-Objective...............:   9.3602396804143893e+01    2.1780804108196457e+03
-Dual infeasibility......:   3.8387071299439413e-12    8.9324772527987766e-11
-Constraint violation....:   6.5725203057809267e-14    6.5725203057809267e-14
+Objective...............:   9.3602396804143865e+01    2.1780804108196448e+03
+Dual infeasibility......:   3.7942982089589350e-12    8.8291399407580696e-11
+Constraint violation....:   6.6613381477509392e-14    6.6613381477509392e-14
 Variable bound violation:   1.0340993394919451e-08    1.0340993394919451e-08
-Complementarity.........:   2.5059040485519213e-09    5.8311119222354645e-08
-Overall NLP error.......:   2.5059040485519213e-09    5.8311119222354645e-08
+Complementarity.........:   2.5059040485519222e-09    5.8311119222354665e-08
+Overall NLP error.......:   2.5059040485519222e-09    5.8311119222354665e-08
 
 
 Number of objective function evaluations             = 18
@@ -3423,7 +3430,7 @@ Number of inequality constraint evaluations          = 18
 Number of equality constraint Jacobian evaluations   = 16
 Number of inequality constraint Jacobian evaluations = 16
 Number of Lagrangian Hessian evaluations             = 15
-Total seconds in IPOPT                               = 6.702
+Total seconds in IPOPT                               = 4.138
 
 EXIT: Optimal Solution Found.
 This is Ipopt version 3.14.20, running with linear solver MUMPS 5.9.2.
@@ -3459,17 +3466,17 @@ iter    objective    inf_pr   inf_du lg(mu)  ||d||  lg(rg) alpha_du alpha_pr  ls
   12  2.1780805e+03 1.82e-07 1.04e-05  -5.7 1.67e-03    -  1.00e+00 1.00e+00h  1
   13  2.1780804e+03 2.19e-09 2.91e-06  -8.6 1.68e-04    -  1.00e+00 9.99e-01h  1
   14  2.1780804e+03 1.10e-09 1.44e-05  -8.6 2.01e-06    -  1.00e+00 5.00e-01f  2
-  15  2.1780804e+03 6.57e-14 3.84e-12  -8.6 1.01e-06    -  1.00e+00 1.00e+00h  1
+  15  2.1780804e+03 6.66e-14 3.79e-12  -8.6 1.01e-06    -  1.00e+00 1.00e+00h  1
 
 Number of Iterations....: 15
 
                                    (scaled)                 (unscaled)
-Objective...............:   9.3602396804143893e+01    2.1780804108196457e+03
-Dual infeasibility......:   3.8387071299439413e-12    8.9324772527987766e-11
-Constraint violation....:   6.5725203057809267e-14    6.5725203057809267e-14
+Objective...............:   9.3602396804143865e+01    2.1780804108196448e+03
+Dual infeasibility......:   3.7942982089589350e-12    8.8291399407580696e-11
+Constraint violation....:   6.6613381477509392e-14    6.6613381477509392e-14
 Variable bound violation:   1.0340993394919451e-08    1.0340993394919451e-08
-Complementarity.........:   2.5059040485519213e-09    5.8311119222354645e-08
-Overall NLP error.......:   2.5059040485519213e-09    5.8311119222354645e-08
+Complementarity.........:   2.5059040485519222e-09    5.8311119222354665e-08
+Overall NLP error.......:   2.5059040485519222e-09    5.8311119222354665e-08
 
 
 Number of objective function evaluations             = 18
@@ -3479,263 +3486,263 @@ Number of inequality constraint evaluations          = 18
 Number of equality constraint Jacobian evaluations   = 16
 Number of inequality constraint Jacobian evaluations = 16
 Number of Lagrangian Hessian evaluations             = 15
+Total seconds in IPOPT                               = 0.005
+
+EXIT: Optimal Solution Found.
+file = "/tmp/jl_veticE/pglib_opf_case162_ieee_dtc.m"
+file = "/tmp/jl_veticE/pglib_opf_case179_goc.m"
+file = "/tmp/jl_veticE/pglib_opf_case1803_snem.m"
+file = "/tmp/jl_veticE/pglib_opf_case1888_rte.m"
+file = "/tmp/jl_veticE/pglib_opf_case19402_goc.m"
+file = "/tmp/jl_veticE/pglib_opf_case1951_rte.m"
+file = "/tmp/jl_veticE/pglib_opf_case197_snem.m"
+file = "/tmp/jl_veticE/pglib_opf_case2000_goc.m"
+file = "/tmp/jl_veticE/pglib_opf_case200_activ.m"
+file = "/tmp/jl_veticE/pglib_opf_case20758_epigrids.m"
+file = "/tmp/jl_veticE/pglib_opf_case2312_goc.m"
+file = "/tmp/jl_veticE/pglib_opf_case2383wp_k.m"
+file = "/tmp/jl_veticE/pglib_opf_case240_pserc.m"
+file = "/tmp/jl_veticE/pglib_opf_case24464_goc.m"
+file = "/tmp/jl_veticE/pglib_opf_case24_ieee_rts.m"
+This is Ipopt version 3.14.20, running with linear solver MUMPS 5.9.2.
+
+Number of nonzeros in equality constraint Jacobian...:      979
+Number of nonzeros in inequality constraint Jacobian.:      304
+Number of nonzeros in Lagrangian Hessian.............:     1543
+
+Total number of variables............................:      265
+                     variables with only lower bounds:        0
+                variables with lower and upper bounds:      241
+                     variables with only upper bounds:        0
+Total number of equality constraints.................:      201
+Total number of inequality constraints...............:      152
+        inequality constraints with only lower bounds:        0
+   inequality constraints with lower and upper bounds:        0
+        inequality constraints with only upper bounds:      152
+
+iter    objective    inf_pr   inf_du lg(mu)  ||d||  lg(rg) alpha_du alpha_pr  ls
+   0  4.0097983e+04 2.52e+00 4.56e+01  -1.0 0.00e+00    -  0.00e+00 0.00e+00   0
+   1  5.6173148e+04 1.56e+00 6.27e+01  -1.0 2.38e+00    -  1.00e-02 3.79e-01h  1
+   2  5.3163376e+04 1.35e+00 5.43e+01  -1.0 6.42e+00    -  1.34e-02 1.39e-01f  1
+   3  5.2196944e+04 1.33e+00 5.02e+01  -1.0 8.86e+00    -  3.43e-01 1.34e-02f  1
+   4  5.3182043e+04 1.06e+00 3.73e+01  -1.0 7.58e+00    -  7.33e-01 2.03e-01h  1
+   5  5.5137462e+04 3.87e-01 1.31e+01  -1.0 9.48e+00    -  9.74e-01 6.34e-01H  1
+   6  5.4942906e+04 3.18e-01 1.19e+01  -1.0 1.03e+01    -  4.67e-01 1.79e-01f  1
+   7  5.5363333e+04 2.73e-01 1.12e+01  -1.0 7.18e+00    -  1.00e+00 1.42e-01h  1
+   8  5.5935463e+04 2.33e-01 6.62e+00  -1.0 3.08e+00    -  2.59e-01 1.44e-01h  1
+   9  6.2388698e+04 6.41e-02 5.12e+00  -1.0 1.40e+00    -  6.92e-01 8.82e-01h  1
+iter    objective    inf_pr   inf_du lg(mu)  ||d||  lg(rg) alpha_du alpha_pr  ls
+  10  6.3791569e+04 2.81e-03 8.67e-01  -1.0 1.80e+00    -  7.56e-01 1.00e+00h  1
+  11  6.3501031e+04 8.45e-04 6.21e-01  -1.7 1.69e-01    -  8.51e-01 1.00e+00f  1
+  12  6.3454928e+04 1.01e-03 1.25e-02  -1.7 1.02e-01    -  1.00e+00 1.00e+00h  1
+  13  6.3378078e+04 8.53e-04 1.25e-01  -3.8 1.49e-01    -  8.03e-01 7.30e-01f  1
+  14  6.3364846e+04 4.37e-04 2.13e+00  -3.8 2.00e-01    -  7.95e-01 5.13e-01h  1
+  15  6.3352718e+04 1.22e-04 8.47e-02  -3.8 2.47e-01    -  1.00e+00 9.79e-01h  1
+  16  6.3352941e+04 1.86e-06 2.89e-05  -3.8 9.06e-03    -  1.00e+00 1.00e+00h  1
+  17  6.3352216e+04 3.36e-07 5.07e-04  -5.7 9.37e-03    -  9.90e-01 9.93e-01h  1
+  18  6.3352210e+04 1.17e-09 2.51e-08  -5.7 1.81e-04    -  1.00e+00 1.00e+00h  1
+  19  6.3352201e+04 5.65e-11 8.23e-10  -8.6 1.04e-04    -  1.00e+00 1.00e+00h  1
+
+Number of Iterations....: 19
+
+                                   (scaled)                 (unscaled)
+Objective...............:   4.8732462373895510e+02    6.3352201086064160e+04
+Dual infeasibility......:   8.2341374321717079e-10    1.0704378661823220e-07
+Constraint violation....:   5.6505133905204730e-11    5.6505133905204730e-11
+Variable bound violation:   3.9922449346363464e-08    3.9922449346363464e-08
+Complementarity.........:   3.7502813811709556e-09    4.8753657955222420e-07
+Overall NLP error.......:   3.7502813811709556e-09    4.8753657955222420e-07
+
+
+Number of objective function evaluations             = 21
+Number of objective gradient evaluations             = 20
+Number of equality constraint evaluations            = 21
+Number of inequality constraint evaluations          = 21
+Number of equality constraint Jacobian evaluations   = 20
+Number of inequality constraint Jacobian evaluations = 20
+Number of Lagrangian Hessian evaluations             = 19
+Total seconds in IPOPT                               = 21.087
+
+EXIT: Optimal Solution Found.
+This is Ipopt version 3.14.20, running with linear solver MUMPS 5.9.2.
+
+Number of nonzeros in equality constraint Jacobian...:      979
+Number of nonzeros in inequality constraint Jacobian.:      304
+Number of nonzeros in Lagrangian Hessian.............:     1543
+
+Total number of variables............................:      265
+                     variables with only lower bounds:        0
+                variables with lower and upper bounds:      241
+                     variables with only upper bounds:        0
+Total number of equality constraints.................:      201
+Total number of inequality constraints...............:      152
+        inequality constraints with only lower bounds:        0
+   inequality constraints with lower and upper bounds:        0
+        inequality constraints with only upper bounds:      152
+
+iter    objective    inf_pr   inf_du lg(mu)  ||d||  lg(rg) alpha_du alpha_pr  ls
+   0  4.0097983e+04 2.52e+00 4.56e+01  -1.0 0.00e+00    -  0.00e+00 0.00e+00   0
+   1  5.6173148e+04 1.56e+00 6.27e+01  -1.0 2.38e+00    -  1.00e-02 3.79e-01h  1
+   2  5.3163376e+04 1.35e+00 5.43e+01  -1.0 6.42e+00    -  1.34e-02 1.39e-01f  1
+   3  5.2196944e+04 1.33e+00 5.02e+01  -1.0 8.86e+00    -  3.43e-01 1.34e-02f  1
+   4  5.3182043e+04 1.06e+00 3.73e+01  -1.0 7.58e+00    -  7.33e-01 2.03e-01h  1
+   5  5.5137462e+04 3.87e-01 1.31e+01  -1.0 9.48e+00    -  9.74e-01 6.34e-01H  1
+   6  5.4942906e+04 3.18e-01 1.19e+01  -1.0 1.03e+01    -  4.67e-01 1.79e-01f  1
+   7  5.5363333e+04 2.73e-01 1.12e+01  -1.0 7.18e+00    -  1.00e+00 1.42e-01h  1
+   8  5.5935463e+04 2.33e-01 6.62e+00  -1.0 3.08e+00    -  2.59e-01 1.44e-01h  1
+   9  6.2388698e+04 6.41e-02 5.12e+00  -1.0 1.40e+00    -  6.92e-01 8.82e-01h  1
+iter    objective    inf_pr   inf_du lg(mu)  ||d||  lg(rg) alpha_du alpha_pr  ls
+  10  6.3791569e+04 2.81e-03 8.67e-01  -1.0 1.80e+00    -  7.56e-01 1.00e+00h  1
+  11  6.3501031e+04 8.45e-04 6.21e-01  -1.7 1.69e-01    -  8.51e-01 1.00e+00f  1
+  12  6.3454928e+04 1.01e-03 1.25e-02  -1.7 1.02e-01    -  1.00e+00 1.00e+00h  1
+  13  6.3378078e+04 8.53e-04 1.25e-01  -3.8 1.49e-01    -  8.03e-01 7.30e-01f  1
+  14  6.3364846e+04 4.37e-04 2.13e+00  -3.8 2.00e-01    -  7.95e-01 5.13e-01h  1
+  15  6.3352718e+04 1.22e-04 8.47e-02  -3.8 2.47e-01    -  1.00e+00 9.79e-01h  1
+  16  6.3352941e+04 1.86e-06 2.89e-05  -3.8 9.06e-03    -  1.00e+00 1.00e+00h  1
+  17  6.3352216e+04 3.36e-07 5.07e-04  -5.7 9.37e-03    -  9.90e-01 9.93e-01h  1
+  18  6.3352210e+04 1.17e-09 2.51e-08  -5.7 1.81e-04    -  1.00e+00 1.00e+00h  1
+  19  6.3352201e+04 5.65e-11 8.23e-10  -8.6 1.04e-04    -  1.00e+00 1.00e+00h  1
+
+Number of Iterations....: 19
+
+                                   (scaled)                 (unscaled)
+Objective...............:   4.8732462373895510e+02    6.3352201086064160e+04
+Dual infeasibility......:   8.2341374321717079e-10    1.0704378661823220e-07
+Constraint violation....:   5.6505133905204730e-11    5.6505133905204730e-11
+Variable bound violation:   3.9922449346363464e-08    3.9922449346363464e-08
+Complementarity.........:   3.7502813811709556e-09    4.8753657955222420e-07
+Overall NLP error.......:   3.7502813811709556e-09    4.8753657955222420e-07
+
+
+Number of objective function evaluations             = 21
+Number of objective gradient evaluations             = 20
+Number of equality constraint evaluations            = 21
+Number of inequality constraint evaluations          = 21
+Number of equality constraint Jacobian evaluations   = 20
+Number of inequality constraint Jacobian evaluations = 20
+Number of Lagrangian Hessian evaluations             = 19
+Total seconds in IPOPT                               = 0.012
+
+EXIT: Optimal Solution Found.
+file = "/tmp/jl_veticE/pglib_opf_case2736sp_k.m"
+file = "/tmp/jl_veticE/pglib_opf_case2737sop_k.m"
+file = "/tmp/jl_veticE/pglib_opf_case2742_goc.m"
+file = "/tmp/jl_veticE/pglib_opf_case2746wop_k.m"
+file = "/tmp/jl_veticE/pglib_opf_case2746wp_k.m"
+file = "/tmp/jl_veticE/pglib_opf_case2848_rte.m"
+file = "/tmp/jl_veticE/pglib_opf_case2853_sdet.m"
+file = "/tmp/jl_veticE/pglib_opf_case2868_rte.m"
+file = "/tmp/jl_veticE/pglib_opf_case2869_pegase.m"
+file = "/tmp/jl_veticE/pglib_opf_case30000_goc.m"
+file = "/tmp/jl_veticE/pglib_opf_case300_ieee.m"
+file = "/tmp/jl_veticE/pglib_opf_case3012wp_k.m"
+file = "/tmp/jl_veticE/pglib_opf_case3022_goc.m"
+file = "/tmp/jl_veticE/pglib_opf_case30_as.m"
+This is Ipopt version 3.14.20, running with linear solver MUMPS 5.9.2.
+
+Number of nonzeros in equality constraint Jacobian...:      999
+Number of nonzeros in inequality constraint Jacobian.:      328
+Number of nonzeros in Lagrangian Hessian.............:     1634
+
+Total number of variables............................:      236
+                     variables with only lower bounds:        0
+                variables with lower and upper bounds:      206
+                     variables with only upper bounds:        0
+Total number of equality constraints.................:      225
+Total number of inequality constraints...............:      164
+        inequality constraints with only lower bounds:        0
+   inequality constraints with lower and upper bounds:        0
+        inequality constraints with only upper bounds:      164
+
+iter    objective    inf_pr   inf_du lg(mu)  ||d||  lg(rg) alpha_du alpha_pr  ls
+   0  2.9330612e+02 7.89e-01 6.98e+00  -1.0 0.00e+00    -  0.00e+00 0.00e+00   0
+   1  7.3680988e+02 1.06e-01 4.80e+01  -1.0 7.66e-01    -  1.76e-02 8.65e-01h  1
+   2  7.6515454e+02 5.53e-02 2.51e+01  -1.0 9.70e-01    -  7.06e-01 4.79e-01h  1
+   3  8.0390995e+02 9.81e-03 3.83e+00  -1.0 6.95e-01    -  1.00e+00 1.00e+00h  1
+   4  8.0419681e+02 2.85e-04 1.48e-01  -1.0 1.06e-01    -  1.00e+00 1.00e+00h  1
+   5  8.0355508e+02 1.29e-04 2.65e-02  -1.7 7.56e-02    -  1.00e+00 1.00e+00f  1
+   6  8.0322260e+02 1.45e-04 2.45e-02  -2.5 4.50e-02    -  9.81e-01 1.00e+00f  1
+   7  8.0312215e+02 2.25e-04 7.52e-02  -3.8 4.76e-02    -  8.87e-01 9.26e-01h  1
+   8  8.0312831e+02 3.92e-05 5.43e-04  -3.8 1.60e-02    -  1.00e+00 1.00e+00h  1
+   9  8.0312738e+02 1.51e-06 2.40e-04  -5.7 4.36e-03    -  1.00e+00 9.98e-01h  1
+iter    objective    inf_pr   inf_du lg(mu)  ||d||  lg(rg) alpha_du alpha_pr  ls
+  10  8.0312733e+02 3.89e-09 4.27e-07  -5.7 3.29e-04    -  1.00e+00 1.00e+00f  1
+  11  8.0312731e+02 7.14e-11 1.82e-09  -8.6 2.73e-05    -  1.00e+00 1.00e+00h  1
+
+Number of Iterations....: 11
+
+                                   (scaled)                 (unscaled)
+Objective...............:   2.4711609550316712e+02    8.0312731038529307e+02
+Dual infeasibility......:   1.8153372138840496e-09    5.8998459451231611e-09
+Constraint violation....:   7.1405104051791568e-11    7.1405104051791568e-11
+Variable bound violation:   1.0369035186030828e-08    1.0369035186030828e-08
+Complementarity.........:   3.8105847368868407e-09    1.2384400394882232e-08
+Overall NLP error.......:   3.8105847368868407e-09    1.2384400394882232e-08
+
+
+Number of objective function evaluations             = 12
+Number of objective gradient evaluations             = 12
+Number of equality constraint evaluations            = 12
+Number of inequality constraint evaluations          = 12
+Number of equality constraint Jacobian evaluations   = 12
+Number of inequality constraint Jacobian evaluations = 12
+Number of Lagrangian Hessian evaluations             = 11
+Total seconds in IPOPT                               = 29.369
+
+EXIT: Optimal Solution Found.
+This is Ipopt version 3.14.20, running with linear solver MUMPS 5.9.2.
+
+Number of nonzeros in equality constraint Jacobian...:      999
+Number of nonzeros in inequality constraint Jacobian.:      328
+Number of nonzeros in Lagrangian Hessian.............:     1634
+
+Total number of variables............................:      236
+                     variables with only lower bounds:        0
+                variables with lower and upper bounds:      206
+                     variables with only upper bounds:        0
+Total number of equality constraints.................:      225
+Total number of inequality constraints...............:      164
+        inequality constraints with only lower bounds:        0
+   inequality constraints with lower and upper bounds:        0
+        inequality constraints with only upper bounds:      164
+
+iter    objective    inf_pr   inf_du lg(mu)  ||d||  lg(rg) alpha_du alpha_pr  ls
+   0  2.9330612e+02 7.89e-01 6.98e+00  -1.0 0.00e+00    -  0.00e+00 0.00e+00   0
+   1  7.3680988e+02 1.06e-01 4.80e+01  -1.0 7.66e-01    -  1.76e-02 8.65e-01h  1
+   2  7.6515454e+02 5.53e-02 2.51e+01  -1.0 9.70e-01    -  7.06e-01 4.79e-01h  1
+   3  8.0390995e+02 9.81e-03 3.83e+00  -1.0 6.95e-01    -  1.00e+00 1.00e+00h  1
+   4  8.0419681e+02 2.85e-04 1.48e-01  -1.0 1.06e-01    -  1.00e+00 1.00e+00h  1
+   5  8.0355508e+02 1.29e-04 2.65e-02  -1.7 7.56e-02    -  1.00e+00 1.00e+00f  1
+   6  8.0322260e+02 1.45e-04 2.45e-02  -2.5 4.50e-02    -  9.81e-01 1.00e+00f  1
+   7  8.0312215e+02 2.25e-04 7.52e-02  -3.8 4.76e-02    -  8.87e-01 9.26e-01h  1
+   8  8.0312831e+02 3.92e-05 5.43e-04  -3.8 1.60e-02    -  1.00e+00 1.00e+00h  1
+   9  8.0312738e+02 1.51e-06 2.40e-04  -5.7 4.36e-03    -  1.00e+00 9.98e-01h  1
+iter    objective    inf_pr   inf_du lg(mu)  ||d||  lg(rg) alpha_du alpha_pr  ls
+  10  8.0312733e+02 3.89e-09 4.27e-07  -5.7 3.29e-04    -  1.00e+00 1.00e+00f  1
+  11  8.0312731e+02 7.14e-11 1.82e-09  -8.6 2.73e-05    -  1.00e+00 1.00e+00h  1
+
+Number of Iterations....: 11
+
+                                   (scaled)                 (unscaled)
+Objective...............:   2.4711609550316712e+02    8.0312731038529307e+02
+Dual infeasibility......:   1.8153372138840496e-09    5.8998459451231611e-09
+Constraint violation....:   7.1405104051791568e-11    7.1405104051791568e-11
+Variable bound violation:   1.0369035186030828e-08    1.0369035186030828e-08
+Complementarity.........:   3.8105847368868407e-09    1.2384400394882232e-08
+Overall NLP error.......:   3.8105847368868407e-09    1.2384400394882232e-08
+
+
+Number of objective function evaluations             = 12
+Number of objective gradient evaluations             = 12
+Number of equality constraint evaluations            = 12
+Number of inequality constraint evaluations          = 12
+Number of equality constraint Jacobian evaluations   = 12
+Number of inequality constraint Jacobian evaluations = 12
+Number of Lagrangian Hessian evaluations             = 11
 Total seconds in IPOPT                               = 0.007
 
 EXIT: Optimal Solution Found.
-file = "/tmp/jl_n2moQf/pglib_opf_case162_ieee_dtc.m"
-file = "/tmp/jl_n2moQf/pglib_opf_case179_goc.m"
-file = "/tmp/jl_n2moQf/pglib_opf_case1803_snem.m"
-file = "/tmp/jl_n2moQf/pglib_opf_case1888_rte.m"
-file = "/tmp/jl_n2moQf/pglib_opf_case19402_goc.m"
-file = "/tmp/jl_n2moQf/pglib_opf_case1951_rte.m"
-file = "/tmp/jl_n2moQf/pglib_opf_case197_snem.m"
-file = "/tmp/jl_n2moQf/pglib_opf_case2000_goc.m"
-file = "/tmp/jl_n2moQf/pglib_opf_case200_activ.m"
-file = "/tmp/jl_n2moQf/pglib_opf_case20758_epigrids.m"
-file = "/tmp/jl_n2moQf/pglib_opf_case2312_goc.m"
-file = "/tmp/jl_n2moQf/pglib_opf_case2383wp_k.m"
-file = "/tmp/jl_n2moQf/pglib_opf_case240_pserc.m"
-file = "/tmp/jl_n2moQf/pglib_opf_case24464_goc.m"
-file = "/tmp/jl_n2moQf/pglib_opf_case24_ieee_rts.m"
-This is Ipopt version 3.14.20, running with linear solver MUMPS 5.9.2.
-
-Number of nonzeros in equality constraint Jacobian...:      979
-Number of nonzeros in inequality constraint Jacobian.:      304
-Number of nonzeros in Lagrangian Hessian.............:     1543
-
-Total number of variables............................:      265
-                     variables with only lower bounds:        0
-                variables with lower and upper bounds:      241
-                     variables with only upper bounds:        0
-Total number of equality constraints.................:      201
-Total number of inequality constraints...............:      152
-        inequality constraints with only lower bounds:        0
-   inequality constraints with lower and upper bounds:        0
-        inequality constraints with only upper bounds:      152
-
-iter    objective    inf_pr   inf_du lg(mu)  ||d||  lg(rg) alpha_du alpha_pr  ls
-   0  4.0097983e+04 2.52e+00 4.56e+01  -1.0 0.00e+00    -  0.00e+00 0.00e+00   0
-   1  5.6173148e+04 1.56e+00 6.27e+01  -1.0 2.38e+00    -  1.00e-02 3.79e-01h  1
-   2  5.3163376e+04 1.35e+00 5.43e+01  -1.0 6.42e+00    -  1.34e-02 1.39e-01f  1
-   3  5.2196944e+04 1.33e+00 5.02e+01  -1.0 8.86e+00    -  3.43e-01 1.34e-02f  1
-   4  5.3182043e+04 1.06e+00 3.73e+01  -1.0 7.58e+00    -  7.33e-01 2.03e-01h  1
-   5  5.5137462e+04 3.87e-01 1.31e+01  -1.0 9.48e+00    -  9.74e-01 6.34e-01H  1
-   6  5.4942906e+04 3.18e-01 1.19e+01  -1.0 1.03e+01    -  4.67e-01 1.79e-01f  1
-   7  5.5363333e+04 2.73e-01 1.12e+01  -1.0 7.18e+00    -  1.00e+00 1.42e-01h  1
-   8  5.5935463e+04 2.33e-01 6.62e+00  -1.0 3.08e+00    -  2.59e-01 1.44e-01h  1
-   9  6.2388698e+04 6.41e-02 5.12e+00  -1.0 1.40e+00    -  6.92e-01 8.82e-01h  1
-iter    objective    inf_pr   inf_du lg(mu)  ||d||  lg(rg) alpha_du alpha_pr  ls
-  10  6.3791569e+04 2.81e-03 8.67e-01  -1.0 1.80e+00    -  7.56e-01 1.00e+00h  1
-  11  6.3501031e+04 8.45e-04 6.21e-01  -1.7 1.69e-01    -  8.51e-01 1.00e+00f  1
-  12  6.3454928e+04 1.01e-03 1.25e-02  -1.7 1.02e-01    -  1.00e+00 1.00e+00h  1
-  13  6.3378078e+04 8.53e-04 1.25e-01  -3.8 1.49e-01    -  8.03e-01 7.30e-01f  1
-  14  6.3364846e+04 4.37e-04 2.13e+00  -3.8 2.00e-01    -  7.95e-01 5.13e-01h  1
-  15  6.3352718e+04 1.22e-04 8.47e-02  -3.8 2.47e-01    -  1.00e+00 9.79e-01h  1
-  16  6.3352941e+04 1.86e-06 2.89e-05  -3.8 9.06e-03    -  1.00e+00 1.00e+00h  1
-  17  6.3352216e+04 3.36e-07 5.07e-04  -5.7 9.37e-03    -  9.90e-01 9.93e-01h  1
-  18  6.3352210e+04 1.17e-09 2.51e-08  -5.7 1.81e-04    -  1.00e+00 1.00e+00h  1
-  19  6.3352201e+04 5.65e-11 8.23e-10  -8.6 1.04e-04    -  1.00e+00 1.00e+00h  1
-
-Number of Iterations....: 19
-
-                                   (scaled)                 (unscaled)
-Objective...............:   4.8732462373895515e+02    6.3352201086064168e+04
-Dual infeasibility......:   8.2322189170929090e-10    1.0701884592220782e-07
-Constraint violation....:   5.6516610835721792e-11    5.6516610835721792e-11
-Variable bound violation:   3.9922449346363464e-08    3.9922449346363464e-08
-Complementarity.........:   3.7502813813347737e-09    4.8753657957352052e-07
-Overall NLP error.......:   3.7502813813347737e-09    4.8753657957352052e-07
-
-
-Number of objective function evaluations             = 21
-Number of objective gradient evaluations             = 20
-Number of equality constraint evaluations            = 21
-Number of inequality constraint evaluations          = 21
-Number of equality constraint Jacobian evaluations   = 20
-Number of inequality constraint Jacobian evaluations = 20
-Number of Lagrangian Hessian evaluations             = 19
-Total seconds in IPOPT                               = 36.564
-
-EXIT: Optimal Solution Found.
-This is Ipopt version 3.14.20, running with linear solver MUMPS 5.9.2.
-
-Number of nonzeros in equality constraint Jacobian...:      979
-Number of nonzeros in inequality constraint Jacobian.:      304
-Number of nonzeros in Lagrangian Hessian.............:     1543
-
-Total number of variables............................:      265
-                     variables with only lower bounds:        0
-                variables with lower and upper bounds:      241
-                     variables with only upper bounds:        0
-Total number of equality constraints.................:      201
-Total number of inequality constraints...............:      152
-        inequality constraints with only lower bounds:        0
-   inequality constraints with lower and upper bounds:        0
-        inequality constraints with only upper bounds:      152
-
-iter    objective    inf_pr   inf_du lg(mu)  ||d||  lg(rg) alpha_du alpha_pr  ls
-   0  4.0097983e+04 2.52e+00 4.56e+01  -1.0 0.00e+00    -  0.00e+00 0.00e+00   0
-   1  5.6173148e+04 1.56e+00 6.27e+01  -1.0 2.38e+00    -  1.00e-02 3.79e-01h  1
-   2  5.3163376e+04 1.35e+00 5.43e+01  -1.0 6.42e+00    -  1.34e-02 1.39e-01f  1
-   3  5.2196944e+04 1.33e+00 5.02e+01  -1.0 8.86e+00    -  3.43e-01 1.34e-02f  1
-   4  5.3182043e+04 1.06e+00 3.73e+01  -1.0 7.58e+00    -  7.33e-01 2.03e-01h  1
-   5  5.5137462e+04 3.87e-01 1.31e+01  -1.0 9.48e+00    -  9.74e-01 6.34e-01H  1
-   6  5.4942906e+04 3.18e-01 1.19e+01  -1.0 1.03e+01    -  4.67e-01 1.79e-01f  1
-   7  5.5363333e+04 2.73e-01 1.12e+01  -1.0 7.18e+00    -  1.00e+00 1.42e-01h  1
-   8  5.5935463e+04 2.33e-01 6.62e+00  -1.0 3.08e+00    -  2.59e-01 1.44e-01h  1
-   9  6.2388698e+04 6.41e-02 5.12e+00  -1.0 1.40e+00    -  6.92e-01 8.82e-01h  1
-iter    objective    inf_pr   inf_du lg(mu)  ||d||  lg(rg) alpha_du alpha_pr  ls
-  10  6.3791569e+04 2.81e-03 8.67e-01  -1.0 1.80e+00    -  7.56e-01 1.00e+00h  1
-  11  6.3501031e+04 8.45e-04 6.21e-01  -1.7 1.69e-01    -  8.51e-01 1.00e+00f  1
-  12  6.3454928e+04 1.01e-03 1.25e-02  -1.7 1.02e-01    -  1.00e+00 1.00e+00h  1
-  13  6.3378078e+04 8.53e-04 1.25e-01  -3.8 1.49e-01    -  8.03e-01 7.30e-01f  1
-  14  6.3364846e+04 4.37e-04 2.13e+00  -3.8 2.00e-01    -  7.95e-01 5.13e-01h  1
-  15  6.3352718e+04 1.22e-04 8.47e-02  -3.8 2.47e-01    -  1.00e+00 9.79e-01h  1
-  16  6.3352941e+04 1.86e-06 2.89e-05  -3.8 9.06e-03    -  1.00e+00 1.00e+00h  1
-  17  6.3352216e+04 3.36e-07 5.07e-04  -5.7 9.37e-03    -  9.90e-01 9.93e-01h  1
-  18  6.3352210e+04 1.17e-09 2.51e-08  -5.7 1.81e-04    -  1.00e+00 1.00e+00h  1
-  19  6.3352201e+04 5.65e-11 8.23e-10  -8.6 1.04e-04    -  1.00e+00 1.00e+00h  1
-
-Number of Iterations....: 19
-
-                                   (scaled)                 (unscaled)
-Objective...............:   4.8732462373895515e+02    6.3352201086064168e+04
-Dual infeasibility......:   8.2322189170929090e-10    1.0701884592220782e-07
-Constraint violation....:   5.6516610835721792e-11    5.6516610835721792e-11
-Variable bound violation:   3.9922449346363464e-08    3.9922449346363464e-08
-Complementarity.........:   3.7502813813347737e-09    4.8753657957352052e-07
-Overall NLP error.......:   3.7502813813347737e-09    4.8753657957352052e-07
-
-
-Number of objective function evaluations             = 21
-Number of objective gradient evaluations             = 20
-Number of equality constraint evaluations            = 21
-Number of inequality constraint evaluations          = 21
-Number of equality constraint Jacobian evaluations   = 20
-Number of inequality constraint Jacobian evaluations = 20
-Number of Lagrangian Hessian evaluations             = 19
-Total seconds in IPOPT                               = 0.015
-
-EXIT: Optimal Solution Found.
-file = "/tmp/jl_n2moQf/pglib_opf_case2736sp_k.m"
-file = "/tmp/jl_n2moQf/pglib_opf_case2737sop_k.m"
-file = "/tmp/jl_n2moQf/pglib_opf_case2742_goc.m"
-file = "/tmp/jl_n2moQf/pglib_opf_case2746wop_k.m"
-file = "/tmp/jl_n2moQf/pglib_opf_case2746wp_k.m"
-file = "/tmp/jl_n2moQf/pglib_opf_case2848_rte.m"
-file = "/tmp/jl_n2moQf/pglib_opf_case2853_sdet.m"
-file = "/tmp/jl_n2moQf/pglib_opf_case2868_rte.m"
-file = "/tmp/jl_n2moQf/pglib_opf_case2869_pegase.m"
-file = "/tmp/jl_n2moQf/pglib_opf_case30000_goc.m"
-file = "/tmp/jl_n2moQf/pglib_opf_case300_ieee.m"
-file = "/tmp/jl_n2moQf/pglib_opf_case3012wp_k.m"
-file = "/tmp/jl_n2moQf/pglib_opf_case3022_goc.m"
-file = "/tmp/jl_n2moQf/pglib_opf_case30_as.m"
-This is Ipopt version 3.14.20, running with linear solver MUMPS 5.9.2.
-
-Number of nonzeros in equality constraint Jacobian...:      999
-Number of nonzeros in inequality constraint Jacobian.:      328
-Number of nonzeros in Lagrangian Hessian.............:     1634
-
-Total number of variables............................:      236
-                     variables with only lower bounds:        0
-                variables with lower and upper bounds:      206
-                     variables with only upper bounds:        0
-Total number of equality constraints.................:      225
-Total number of inequality constraints...............:      164
-        inequality constraints with only lower bounds:        0
-   inequality constraints with lower and upper bounds:        0
-        inequality constraints with only upper bounds:      164
-
-iter    objective    inf_pr   inf_du lg(mu)  ||d||  lg(rg) alpha_du alpha_pr  ls
-   0  2.9330612e+02 7.89e-01 6.98e+00  -1.0 0.00e+00    -  0.00e+00 0.00e+00   0
-   1  7.3680988e+02 1.06e-01 4.80e+01  -1.0 7.66e-01    -  1.76e-02 8.65e-01h  1
-   2  7.6515454e+02 5.53e-02 2.51e+01  -1.0 9.70e-01    -  7.06e-01 4.79e-01h  1
-   3  8.0390995e+02 9.81e-03 3.83e+00  -1.0 6.95e-01    -  1.00e+00 1.00e+00h  1
-   4  8.0419681e+02 2.85e-04 1.48e-01  -1.0 1.06e-01    -  1.00e+00 1.00e+00h  1
-   5  8.0355508e+02 1.29e-04 2.65e-02  -1.7 7.56e-02    -  1.00e+00 1.00e+00f  1
-   6  8.0322260e+02 1.45e-04 2.45e-02  -2.5 4.50e-02    -  9.81e-01 1.00e+00f  1
-   7  8.0312215e+02 2.25e-04 7.52e-02  -3.8 4.76e-02    -  8.87e-01 9.26e-01h  1
-   8  8.0312831e+02 3.92e-05 5.43e-04  -3.8 1.60e-02    -  1.00e+00 1.00e+00h  1
-   9  8.0312738e+02 1.51e-06 2.40e-04  -5.7 4.36e-03    -  1.00e+00 9.98e-01h  1
-iter    objective    inf_pr   inf_du lg(mu)  ||d||  lg(rg) alpha_du alpha_pr  ls
-  10  8.0312733e+02 3.89e-09 4.27e-07  -5.7 3.29e-04    -  1.00e+00 1.00e+00f  1
-  11  8.0312731e+02 7.14e-11 1.82e-09  -8.6 2.73e-05    -  1.00e+00 1.00e+00h  1
-
-Number of Iterations....: 11
-
-                                   (scaled)                 (unscaled)
-Objective...............:   2.4711609550316896e+02    8.0312731038529910e+02
-Dual infeasibility......:   1.8155255077090260e-09    5.9004579000543345e-09
-Constraint violation....:   7.1404215873371868e-11    7.1404215873371868e-11
-Variable bound violation:   1.0369035186030828e-08    1.0369035186030828e-08
-Complementarity.........:   3.8105847373841831e-09    1.2384400396498595e-08
-Overall NLP error.......:   3.8105847373841831e-09    1.2384400396498595e-08
-
-
-Number of objective function evaluations             = 12
-Number of objective gradient evaluations             = 12
-Number of equality constraint evaluations            = 12
-Number of inequality constraint evaluations          = 12
-Number of equality constraint Jacobian evaluations   = 12
-Number of inequality constraint Jacobian evaluations = 12
-Number of Lagrangian Hessian evaluations             = 11
-Total seconds in IPOPT                               = 51.092
-
-EXIT: Optimal Solution Found.
-This is Ipopt version 3.14.20, running with linear solver MUMPS 5.9.2.
-
-Number of nonzeros in equality constraint Jacobian...:      999
-Number of nonzeros in inequality constraint Jacobian.:      328
-Number of nonzeros in Lagrangian Hessian.............:     1634
-
-Total number of variables............................:      236
-                     variables with only lower bounds:        0
-                variables with lower and upper bounds:      206
-                     variables with only upper bounds:        0
-Total number of equality constraints.................:      225
-Total number of inequality constraints...............:      164
-        inequality constraints with only lower bounds:        0
-   inequality constraints with lower and upper bounds:        0
-        inequality constraints with only upper bounds:      164
-
-iter    objective    inf_pr   inf_du lg(mu)  ||d||  lg(rg) alpha_du alpha_pr  ls
-   0  2.9330612e+02 7.89e-01 6.98e+00  -1.0 0.00e+00    -  0.00e+00 0.00e+00   0
-   1  7.3680988e+02 1.06e-01 4.80e+01  -1.0 7.66e-01    -  1.76e-02 8.65e-01h  1
-   2  7.6515454e+02 5.53e-02 2.51e+01  -1.0 9.70e-01    -  7.06e-01 4.79e-01h  1
-   3  8.0390995e+02 9.81e-03 3.83e+00  -1.0 6.95e-01    -  1.00e+00 1.00e+00h  1
-   4  8.0419681e+02 2.85e-04 1.48e-01  -1.0 1.06e-01    -  1.00e+00 1.00e+00h  1
-   5  8.0355508e+02 1.29e-04 2.65e-02  -1.7 7.56e-02    -  1.00e+00 1.00e+00f  1
-   6  8.0322260e+02 1.45e-04 2.45e-02  -2.5 4.50e-02    -  9.81e-01 1.00e+00f  1
-   7  8.0312215e+02 2.25e-04 7.52e-02  -3.8 4.76e-02    -  8.87e-01 9.26e-01h  1
-   8  8.0312831e+02 3.92e-05 5.43e-04  -3.8 1.60e-02    -  1.00e+00 1.00e+00h  1
-   9  8.0312738e+02 1.51e-06 2.40e-04  -5.7 4.36e-03    -  1.00e+00 9.98e-01h  1
-iter    objective    inf_pr   inf_du lg(mu)  ||d||  lg(rg) alpha_du alpha_pr  ls
-  10  8.0312733e+02 3.89e-09 4.27e-07  -5.7 3.29e-04    -  1.00e+00 1.00e+00f  1
-  11  8.0312731e+02 7.14e-11 1.82e-09  -8.6 2.73e-05    -  1.00e+00 1.00e+00h  1
-
-Number of Iterations....: 11
-
-                                   (scaled)                 (unscaled)
-Objective...............:   2.4711609550316896e+02    8.0312731038529910e+02
-Dual infeasibility......:   1.8155255077090260e-09    5.9004579000543345e-09
-Constraint violation....:   7.1404215873371868e-11    7.1404215873371868e-11
-Variable bound violation:   1.0369035186030828e-08    1.0369035186030828e-08
-Complementarity.........:   3.8105847373841831e-09    1.2384400396498595e-08
-Overall NLP error.......:   3.8105847373841831e-09    1.2384400396498595e-08
-
-
-Number of objective function evaluations             = 12
-Number of objective gradient evaluations             = 12
-Number of equality constraint evaluations            = 12
-Number of inequality constraint evaluations          = 12
-Number of equality constraint Jacobian evaluations   = 12
-Number of inequality constraint Jacobian evaluations = 12
-Number of Lagrangian Hessian evaluations             = 11
-Total seconds in IPOPT                               = 0.009
-
-EXIT: Optimal Solution Found.
-file = "/tmp/jl_n2moQf/pglib_opf_case30_ieee.m"
+file = "/tmp/jl_veticE/pglib_opf_case30_ieee.m"
 This is Ipopt version 3.14.20, running with linear solver MUMPS 5.9.2.
 
 Number of nonzeros in equality constraint Jacobian...:      995
@@ -3777,12 +3784,12 @@ iter    objective    inf_pr   inf_du lg(mu)  ||d||  lg(rg) alpha_du alpha_pr  ls
 Number of Iterations....: 18
 
                                    (scaled)                 (unscaled)
-Objective...............:   1.5730473122733997e+02    8.2085154403067863e+03
+Objective...............:   1.5730473122733991e+02    8.2085154403067827e+03
 Dual infeasibility......:   2.5375810559207096e-12    1.3241669920564267e-10
 Constraint violation....:   1.0658141036401503e-14    1.0658141036401503e-14
 Variable bound violation:   1.0549795703695963e-08    1.0549795703695963e-08
-Complementarity.........:   9.0917662090699144e-10    4.7442885363030337e-08
-Overall NLP error.......:   9.0917662090699144e-10    4.7442885363030337e-08
+Complementarity.........:   9.0917662090491232e-10    4.7442885362921844e-08
+Overall NLP error.......:   9.0917662090491232e-10    4.7442885362921844e-08
 
 
 Number of objective function evaluations             = 23
@@ -3792,7 +3799,7 @@ Number of inequality constraint evaluations          = 23
 Number of equality constraint Jacobian evaluations   = 19
 Number of inequality constraint Jacobian evaluations = 19
 Number of Lagrangian Hessian evaluations             = 18
-Total seconds in IPOPT                               = 51.362
+Total seconds in IPOPT                               = 30.029
 
 EXIT: Optimal Solution Found.
 This is Ipopt version 3.14.20, running with linear solver MUMPS 5.9.2.
@@ -3836,12 +3843,12 @@ iter    objective    inf_pr   inf_du lg(mu)  ||d||  lg(rg) alpha_du alpha_pr  ls
 Number of Iterations....: 18
 
                                    (scaled)                 (unscaled)
-Objective...............:   1.5730473122733997e+02    8.2085154403067863e+03
+Objective...............:   1.5730473122733991e+02    8.2085154403067827e+03
 Dual infeasibility......:   2.5375810559207096e-12    1.3241669920564267e-10
 Constraint violation....:   1.0658141036401503e-14    1.0658141036401503e-14
 Variable bound violation:   1.0549795703695963e-08    1.0549795703695963e-08
-Complementarity.........:   9.0917662090699144e-10    4.7442885363030337e-08
-Overall NLP error.......:   9.0917662090699144e-10    4.7442885363030337e-08
+Complementarity.........:   9.0917662090491232e-10    4.7442885362921844e-08
+Overall NLP error.......:   9.0917662090491232e-10    4.7442885362921844e-08
 
 
 Number of objective function evaluations             = 23
@@ -3851,13 +3858,13 @@ Number of inequality constraint evaluations          = 23
 Number of equality constraint Jacobian evaluations   = 19
 Number of inequality constraint Jacobian evaluations = 19
 Number of Lagrangian Hessian evaluations             = 18
-Total seconds in IPOPT                               = 0.014
+Total seconds in IPOPT                               = 0.011
 
 EXIT: Optimal Solution Found.
-file = "/tmp/jl_n2moQf/pglib_opf_case3120sp_k.m"
-file = "/tmp/jl_n2moQf/pglib_opf_case3375wp_k.m"
-file = "/tmp/jl_n2moQf/pglib_opf_case3970_goc.m"
-file = "/tmp/jl_n2moQf/pglib_opf_case39_epri.m"
+file = "/tmp/jl_veticE/pglib_opf_case3120sp_k.m"
+file = "/tmp/jl_veticE/pglib_opf_case3375wp_k.m"
+file = "/tmp/jl_veticE/pglib_opf_case3970_goc.m"
+file = "/tmp/jl_veticE/pglib_opf_case39_epri.m"
 This is Ipopt version 3.14.20, running with linear solver MUMPS 5.9.2.
 
 Number of nonzeros in equality constraint Jacobian...:     1125
@@ -3903,17 +3910,17 @@ iter    objective    inf_pr   inf_du lg(mu)  ||d||  lg(rg) alpha_du alpha_pr  ls
   23  1.3841557e+05 3.47e-06 1.17e-01  -5.7 9.00e-03    -  9.92e-01 9.04e-01h  1
   24  1.3841556e+05 1.69e-07 2.44e-06  -5.7 1.56e-03    -  1.00e+00 1.00e+00h  1
   25  1.3841556e+05 1.86e-10 4.07e-06  -8.6 7.90e-05    -  1.00e+00 1.00e+00h  1
-  26  1.3841556e+05 1.05e-13 1.56e-11  -8.6 5.30e-08    -  1.00e+00 1.00e+00f  1
+  26  1.3841556e+05 1.71e-13 1.43e-11  -8.6 5.30e-08    -  1.00e+00 1.00e+00f  1
 
 Number of Iterations....: 26
 
                                    (scaled)                 (unscaled)
-Objective...............:   3.9723627718148382e+03    1.3841556265037847e+05
-Dual infeasibility......:   1.5571184940112107e-11    5.4257238032518277e-10
-Constraint violation....:   4.7506998335222758e-14    1.0458300891968975e-13
+Objective...............:   3.9723627718148396e+03    1.3841556265037853e+05
+Dual infeasibility......:   1.4269003475204010e-11    4.9719833205924308e-10
+Constraint violation....:   7.3962541517725762e-14    1.7053025658242402e-13
 Variable bound violation:   1.0982981990537155e-07    1.0982981990537155e-07
-Complementarity.........:   2.5059244715281734e-09    8.7318043595362861e-08
-Overall NLP error.......:   2.5059244715281734e-09    8.7318043595362861e-08
+Complementarity.........:   2.5059244715281775e-09    8.7318043595362993e-08
+Overall NLP error.......:   2.5059244715281775e-09    8.7318043595362993e-08
 
 
 Number of objective function evaluations             = 55
@@ -3923,7 +3930,7 @@ Number of inequality constraint evaluations          = 55
 Number of equality constraint Jacobian evaluations   = 27
 Number of inequality constraint Jacobian evaluations = 27
 Number of Lagrangian Hessian evaluations             = 26
-Total seconds in IPOPT                               = 73.009
+Total seconds in IPOPT                               = 41.634
 
 EXIT: Optimal Solution Found.
 This is Ipopt version 3.14.20, running with linear solver MUMPS 5.9.2.
@@ -3971,17 +3978,17 @@ iter    objective    inf_pr   inf_du lg(mu)  ||d||  lg(rg) alpha_du alpha_pr  ls
   23  1.3841557e+05 3.47e-06 1.17e-01  -5.7 9.00e-03    -  9.92e-01 9.04e-01h  1
   24  1.3841556e+05 1.69e-07 2.44e-06  -5.7 1.56e-03    -  1.00e+00 1.00e+00h  1
   25  1.3841556e+05 1.86e-10 4.07e-06  -8.6 7.90e-05    -  1.00e+00 1.00e+00h  1
-  26  1.3841556e+05 1.05e-13 1.56e-11  -8.6 5.30e-08    -  1.00e+00 1.00e+00f  1
+  26  1.3841556e+05 1.71e-13 1.43e-11  -8.6 5.30e-08    -  1.00e+00 1.00e+00f  1
 
 Number of Iterations....: 26
 
                                    (scaled)                 (unscaled)
-Objective...............:   3.9723627718148382e+03    1.3841556265037847e+05
-Dual infeasibility......:   1.5571184940112107e-11    5.4257238032518277e-10
-Constraint violation....:   4.7506998335222758e-14    1.0458300891968975e-13
+Objective...............:   3.9723627718148396e+03    1.3841556265037853e+05
+Dual infeasibility......:   1.4269003475204010e-11    4.9719833205924308e-10
+Constraint violation....:   7.3962541517725762e-14    1.7053025658242402e-13
 Variable bound violation:   1.0982981990537155e-07    1.0982981990537155e-07
-Complementarity.........:   2.5059244715281734e-09    8.7318043595362861e-08
-Overall NLP error.......:   2.5059244715281734e-09    8.7318043595362861e-08
+Complementarity.........:   2.5059244715281775e-09    8.7318043595362993e-08
+Overall NLP error.......:   2.5059244715281775e-09    8.7318043595362993e-08
 
 
 Number of objective function evaluations             = 55
@@ -3991,10 +3998,10 @@ Number of inequality constraint evaluations          = 55
 Number of equality constraint Jacobian evaluations   = 27
 Number of inequality constraint Jacobian evaluations = 27
 Number of Lagrangian Hessian evaluations             = 26
-Total seconds in IPOPT                               = 0.025
+Total seconds in IPOPT                               = 0.019
 
 EXIT: Optimal Solution Found.
-file = "/tmp/jl_n2moQf/pglib_opf_case3_lmbd.m"
+file = "/tmp/jl_veticE/pglib_opf_case3_lmbd.m"
 This is Ipopt version 3.14.20, running with linear solver MUMPS 5.9.2.
 
 Number of nonzeros in equality constraint Jacobian...:       78
@@ -4027,17 +4034,17 @@ iter    objective    inf_pr   inf_du lg(mu)  ||d||  lg(rg) alpha_du alpha_pr  ls
   11  5.8127612e+03 1.60e-05 1.36e-02  -2.5 8.27e-03    -  1.00e+00 1.00e+00f  1
   12  5.8126464e+03 2.60e-07 1.15e-04  -3.8 1.05e-03    -  1.00e+00 1.00e+00f  1
   13  5.8126430e+03 1.32e-10 8.31e-08  -5.7 2.50e-05    -  1.00e+00 1.00e+00h  1
-  14  5.8126429e+03 7.55e-15 6.25e-12  -8.6 1.78e-07    -  1.00e+00 1.00e+00h  1
+  14  5.8126429e+03 7.77e-15 5.76e-12  -8.6 1.78e-07    -  1.00e+00 1.00e+00h  1
 
 Number of Iterations....: 14
 
                                    (scaled)                 (unscaled)
 Objective...............:   1.1625285870072357e+03    5.8126429350361786e+03
-Dual infeasibility......:   6.2541517281003789e-12    3.1270758640501895e-11
-Constraint violation....:   7.5495165674510645e-15    7.5495165674510645e-15
+Dual infeasibility......:   5.7610062097574554e-12    2.8805031048787277e-11
+Constraint violation....:   7.7715611723760958e-15    7.7715611723760958e-15
 Variable bound violation:   1.0911841874516881e-08    1.0911841874516881e-08
-Complementarity.........:   2.5102170848799068e-09    1.2551085424399534e-08
-Overall NLP error.......:   2.5102170848799068e-09    1.2551085424399534e-08
+Complementarity.........:   2.5102170848799217e-09    1.2551085424399608e-08
+Overall NLP error.......:   2.5102170848799217e-09    1.2551085424399608e-08
 
 
 Number of objective function evaluations             = 15
@@ -4047,7 +4054,7 @@ Number of inequality constraint evaluations          = 15
 Number of equality constraint Jacobian evaluations   = 15
 Number of inequality constraint Jacobian evaluations = 15
 Number of Lagrangian Hessian evaluations             = 14
-Total seconds in IPOPT                               = 0.003
+Total seconds in IPOPT                               = 0.002
 
 EXIT: Optimal Solution Found.
 This is Ipopt version 3.14.20, running with linear solver MUMPS 5.9.2.
@@ -4082,17 +4089,17 @@ iter    objective    inf_pr   inf_du lg(mu)  ||d||  lg(rg) alpha_du alpha_pr  ls
   11  5.8127612e+03 1.60e-05 1.36e-02  -2.5 8.27e-03    -  1.00e+00 1.00e+00f  1
   12  5.8126464e+03 2.60e-07 1.15e-04  -3.8 1.05e-03    -  1.00e+00 1.00e+00f  1
   13  5.8126430e+03 1.32e-10 8.31e-08  -5.7 2.50e-05    -  1.00e+00 1.00e+00h  1
-  14  5.8126429e+03 7.55e-15 6.25e-12  -8.6 1.78e-07    -  1.00e+00 1.00e+00h  1
+  14  5.8126429e+03 7.77e-15 5.76e-12  -8.6 1.78e-07    -  1.00e+00 1.00e+00h  1
 
 Number of Iterations....: 14
 
                                    (scaled)                 (unscaled)
 Objective...............:   1.1625285870072357e+03    5.8126429350361786e+03
-Dual infeasibility......:   6.2541517281003789e-12    3.1270758640501895e-11
-Constraint violation....:   7.5495165674510645e-15    7.5495165674510645e-15
+Dual infeasibility......:   5.7610062097574554e-12    2.8805031048787277e-11
+Constraint violation....:   7.7715611723760958e-15    7.7715611723760958e-15
 Variable bound violation:   1.0911841874516881e-08    1.0911841874516881e-08
-Complementarity.........:   2.5102170848799068e-09    1.2551085424399534e-08
-Overall NLP error.......:   2.5102170848799068e-09    1.2551085424399534e-08
+Complementarity.........:   2.5102170848799217e-09    1.2551085424399608e-08
+Overall NLP error.......:   2.5102170848799217e-09    1.2551085424399608e-08
 
 
 Number of objective function evaluations             = 15
@@ -4102,18 +4109,18 @@ Number of inequality constraint evaluations          = 15
 Number of equality constraint Jacobian evaluations   = 15
 Number of inequality constraint Jacobian evaluations = 15
 Number of Lagrangian Hessian evaluations             = 14
-Total seconds in IPOPT                               = 0.003
+Total seconds in IPOPT                               = 0.002
 
 EXIT: Optimal Solution Found.
-file = "/tmp/jl_n2moQf/pglib_opf_case4020_goc.m"
-file = "/tmp/jl_n2moQf/pglib_opf_case4601_goc.m"
-file = "/tmp/jl_n2moQf/pglib_opf_case4619_goc.m"
-file = "/tmp/jl_n2moQf/pglib_opf_case4661_sdet.m"
-file = "/tmp/jl_n2moQf/pglib_opf_case4837_goc.m"
-file = "/tmp/jl_n2moQf/pglib_opf_case4917_goc.m"
-file = "/tmp/jl_n2moQf/pglib_opf_case500_goc.m"
-file = "/tmp/jl_n2moQf/pglib_opf_case5658_epigrids.m"
-file = "/tmp/jl_n2moQf/pglib_opf_case57_ieee.m"
+file = "/tmp/jl_veticE/pglib_opf_case4020_goc.m"
+file = "/tmp/jl_veticE/pglib_opf_case4601_goc.m"
+file = "/tmp/jl_veticE/pglib_opf_case4619_goc.m"
+file = "/tmp/jl_veticE/pglib_opf_case4661_sdet.m"
+file = "/tmp/jl_veticE/pglib_opf_case4837_goc.m"
+file = "/tmp/jl_veticE/pglib_opf_case4917_goc.m"
+file = "/tmp/jl_veticE/pglib_opf_case500_goc.m"
+file = "/tmp/jl_veticE/pglib_opf_case5658_epigrids.m"
+file = "/tmp/jl_veticE/pglib_opf_case57_ieee.m"
 This is Ipopt version 3.14.20, running with linear solver MUMPS 5.9.2.
 
 Number of nonzeros in equality constraint Jacobian...:     1935
@@ -4152,12 +4159,12 @@ iter    objective    inf_pr   inf_du lg(mu)  ||d||  lg(rg) alpha_du alpha_pr  ls
 Number of Iterations....: 15
 
                                    (scaled)                 (unscaled)
-Objective...............:   1.0107655336327778e+03    3.7589338204193169e+04
-Dual infeasibility......:   2.7154141543135222e-10    1.0098347996106835e-08
-Constraint violation....:   1.8455792449856290e-12    1.8455792449856290e-12
+Objective...............:   1.0107655336327797e+03    3.7589338204193242e+04
+Dual infeasibility......:   2.7201392629303445e-10    1.0115920192619207e-08
+Constraint violation....:   1.8461898676491728e-12    1.8461898676491728e-12
 Variable bound violation:   2.4448082225347889e-08    2.4448082225347889e-08
-Complementarity.........:   2.6288227592949877e-09    9.7763234390143364e-08
-Overall NLP error.......:   2.6288227592949877e-09    9.7763234390143364e-08
+Complementarity.........:   2.6288227592951556e-09    9.7763234390149611e-08
+Overall NLP error.......:   2.6288227592951556e-09    9.7763234390149611e-08
 
 
 Number of objective function evaluations             = 16
@@ -4167,7 +4174,7 @@ Number of inequality constraint evaluations          = 16
 Number of equality constraint Jacobian evaluations   = 16
 Number of inequality constraint Jacobian evaluations = 16
 Number of Lagrangian Hessian evaluations             = 15
-Total seconds in IPOPT                               = 314.456
+Total seconds in IPOPT                               = 184.715
 
 EXIT: Optimal Solution Found.
 This is Ipopt version 3.14.20, running with linear solver MUMPS 5.9.2.
@@ -4208,12 +4215,12 @@ iter    objective    inf_pr   inf_du lg(mu)  ||d||  lg(rg) alpha_du alpha_pr  ls
 Number of Iterations....: 15
 
                                    (scaled)                 (unscaled)
-Objective...............:   1.0107655336327778e+03    3.7589338204193169e+04
-Dual infeasibility......:   2.7154141543135222e-10    1.0098347996106835e-08
-Constraint violation....:   1.8455792449856290e-12    1.8455792449856290e-12
+Objective...............:   1.0107655336327797e+03    3.7589338204193242e+04
+Dual infeasibility......:   2.7201392629303445e-10    1.0115920192619207e-08
+Constraint violation....:   1.8461898676491728e-12    1.8461898676491728e-12
 Variable bound violation:   2.4448082225347889e-08    2.4448082225347889e-08
-Complementarity.........:   2.6288227592949877e-09    9.7763234390143364e-08
-Overall NLP error.......:   2.6288227592949877e-09    9.7763234390143364e-08
+Complementarity.........:   2.6288227592951556e-09    9.7763234390149611e-08
+Overall NLP error.......:   2.6288227592951556e-09    9.7763234390149611e-08
 
 
 Number of objective function evaluations             = 16
@@ -4223,11 +4230,11 @@ Number of inequality constraint evaluations          = 16
 Number of equality constraint Jacobian evaluations   = 16
 Number of inequality constraint Jacobian evaluations = 16
 Number of Lagrangian Hessian evaluations             = 15
-Total seconds in IPOPT                               = 0.025
+Total seconds in IPOPT                               = 0.028
 
 EXIT: Optimal Solution Found.
-file = "/tmp/jl_n2moQf/pglib_opf_case588_sdet.m"
-file = "/tmp/jl_n2moQf/pglib_opf_case5_pjm.m"
+file = "/tmp/jl_veticE/pglib_opf_case588_sdet.m"
+file = "/tmp/jl_veticE/pglib_opf_case5_pjm.m"
 This is Ipopt version 3.14.20, running with linear solver MUMPS 5.9.2.
 
 Number of nonzeros in equality constraint Jacobian...:      155
@@ -4265,20 +4272,20 @@ iter    objective    inf_pr   inf_du lg(mu)  ||d||  lg(rg) alpha_du alpha_pr  ls
   16  1.7551940e+04 2.35e-10 2.06e-04  -3.8 3.83e-04    -  1.00e+00 1.00e+00h  1
   17  1.7551893e+04 1.75e-07 2.10e-01  -5.7 2.49e-03    -  1.00e+00 9.68e-01f  1
   18  1.7551891e+04 6.80e-11 3.09e-05  -5.7 2.38e-04    -  1.00e+00 1.00e+00f  1
-  19  1.7551891e+04 3.06e-14 6.47e-10  -5.7 5.17e-07    -  1.00e+00 1.00e+00h  1
+  19  1.7551891e+04 5.68e-14 6.47e-10  -5.7 5.17e-07    -  1.00e+00 1.00e+00h  1
 iter    objective    inf_pr   inf_du lg(mu)  ||d||  lg(rg) alpha_du alpha_pr  ls
   20  1.7551891e+04 6.26e-12 3.03e-07  -8.6 3.52e-05    -  1.00e+00 1.00e+00f  1
-  21  1.7551891e+04 4.26e-14 3.35e-12  -8.6 3.33e-08    -  1.00e+00 1.00e+00h  1
+  21  1.7551891e+04 2.84e-14 1.57e-12  -8.6 3.33e-08    -  1.00e+00 1.00e+00h  1
 
 Number of Iterations....: 21
 
                                    (scaled)                 (unscaled)
 Objective...............:   4.3879727248486893e+02    1.7551890899394755e+04
-Dual infeasibility......:   3.3475613558589165e-12    1.3390245423435666e-10
-Constraint violation....:   4.2632564145606011e-14    4.2632564145606011e-14
+Dual infeasibility......:   1.5738690517177665e-12    6.2954762068710658e-11
+Constraint violation....:   2.8421709430404007e-14    2.8421709430404007e-14
 Variable bound violation:   2.9463905093507492e-08    2.9463905093507492e-08
-Complementarity.........:   2.5059076126916490e-09    1.0023630450766596e-07
-Overall NLP error.......:   2.5059076126916490e-09    1.0023630450766596e-07
+Complementarity.........:   2.5059076126553461e-09    1.0023630450621384e-07
+Overall NLP error.......:   2.5059076126553461e-09    1.0023630450621384e-07
 
 
 Number of objective function evaluations             = 28
@@ -4288,7 +4295,7 @@ Number of inequality constraint evaluations          = 28
 Number of equality constraint Jacobian evaluations   = 22
 Number of inequality constraint Jacobian evaluations = 22
 Number of Lagrangian Hessian evaluations             = 21
-Total seconds in IPOPT                               = 0.006
+Total seconds in IPOPT                               = 0.004
 
 EXIT: Optimal Solution Found.
 This is Ipopt version 3.14.20, running with linear solver MUMPS 5.9.2.
@@ -4328,20 +4335,20 @@ iter    objective    inf_pr   inf_du lg(mu)  ||d||  lg(rg) alpha_du alpha_pr  ls
   16  1.7551940e+04 2.35e-10 2.06e-04  -3.8 3.83e-04    -  1.00e+00 1.00e+00h  1
   17  1.7551893e+04 1.75e-07 2.10e-01  -5.7 2.49e-03    -  1.00e+00 9.68e-01f  1
   18  1.7551891e+04 6.80e-11 3.09e-05  -5.7 2.38e-04    -  1.00e+00 1.00e+00f  1
-  19  1.7551891e+04 3.06e-14 6.47e-10  -5.7 5.17e-07    -  1.00e+00 1.00e+00h  1
+  19  1.7551891e+04 5.68e-14 6.47e-10  -5.7 5.17e-07    -  1.00e+00 1.00e+00h  1
 iter    objective    inf_pr   inf_du lg(mu)  ||d||  lg(rg) alpha_du alpha_pr  ls
   20  1.7551891e+04 6.26e-12 3.03e-07  -8.6 3.52e-05    -  1.00e+00 1.00e+00f  1
-  21  1.7551891e+04 4.26e-14 3.35e-12  -8.6 3.33e-08    -  1.00e+00 1.00e+00h  1
+  21  1.7551891e+04 2.84e-14 1.57e-12  -8.6 3.33e-08    -  1.00e+00 1.00e+00h  1
 
 Number of Iterations....: 21
 
                                    (scaled)                 (unscaled)
 Objective...............:   4.3879727248486893e+02    1.7551890899394755e+04
-Dual infeasibility......:   3.3475613558589165e-12    1.3390245423435666e-10
-Constraint violation....:   4.2632564145606011e-14    4.2632564145606011e-14
+Dual infeasibility......:   1.5738690517177665e-12    6.2954762068710658e-11
+Constraint violation....:   2.8421709430404007e-14    2.8421709430404007e-14
 Variable bound violation:   2.9463905093507492e-08    2.9463905093507492e-08
-Complementarity.........:   2.5059076126916490e-09    1.0023630450766596e-07
-Overall NLP error.......:   2.5059076126916490e-09    1.0023630450766596e-07
+Complementarity.........:   2.5059076126553461e-09    1.0023630450621384e-07
+Overall NLP error.......:   2.5059076126553461e-09    1.0023630450621384e-07
 
 
 Number of objective function evaluations             = 28
@@ -4351,10 +4358,10 @@ Number of inequality constraint evaluations          = 28
 Number of equality constraint Jacobian evaluations   = 22
 Number of inequality constraint Jacobian evaluations = 22
 Number of Lagrangian Hessian evaluations             = 21
-Total seconds in IPOPT                               = 0.006
+Total seconds in IPOPT                               = 0.003
 
 EXIT: Optimal Solution Found.
-file = "/tmp/jl_n2moQf/pglib_opf_case60_c.m"
+file = "/tmp/jl_veticE/pglib_opf_case60_c.m"
 This is Ipopt version 3.14.20, running with linear solver MUMPS 5.9.2.
 
 Number of nonzeros in equality constraint Jacobian...:     2170
@@ -4401,17 +4408,17 @@ iter    objective    inf_pr   inf_du lg(mu)  ||d||  lg(rg) alpha_du alpha_pr  ls
   24  9.2693671e+04 8.19e-07 9.01e-06  -5.7 1.39e-02    -  1.00e+00 1.00e+00h  1
   25  9.2693670e+04 1.48e-07 8.95e-04  -8.6 3.09e-03    -  1.00e+00 9.48e-01h  1
   26  9.2693670e+04 5.13e-09 5.45e-08  -8.6 3.72e-04    -  1.00e+00 1.00e+00f  1
-  27  9.2693670e+04 6.00e-10 3.72e-11  -8.6 2.53e-04    -  1.00e+00 1.00e+00h  1
+  27  9.2693670e+04 6.00e-10 3.72e-11  -8.6 2.54e-04    -  1.00e+00 1.00e+00h  1
 
 Number of Iterations....: 27
 
                                    (scaled)                 (unscaled)
 Objective...............:   3.0897889867007516e+03    9.2693669601022542e+04
-Dual infeasibility......:   3.7183047678787489e-11    1.1154914303636247e-09
-Constraint violation....:   5.9994675893904059e-10    5.9994675893904059e-10
+Dual infeasibility......:   3.7168392733565418e-11    1.1150517820069625e-09
+Constraint violation....:   6.0009597291355021e-10    6.0009597291355021e-10
 Variable bound violation:   7.6218864109023343e-08    7.6218864109023343e-08
-Complementarity.........:   2.5423138022653731e-09    7.6269414067961198e-08
-Overall NLP error.......:   2.5423138022653731e-09    7.6269414067961198e-08
+Complementarity.........:   2.5423138023111493e-09    7.6269414069334477e-08
+Overall NLP error.......:   2.5423138023111493e-09    7.6269414069334477e-08
 
 
 Number of objective function evaluations             = 35
@@ -4421,7 +4428,7 @@ Number of inequality constraint evaluations          = 35
 Number of equality constraint Jacobian evaluations   = 28
 Number of inequality constraint Jacobian evaluations = 28
 Number of Lagrangian Hessian evaluations             = 27
-Total seconds in IPOPT                               = 438.144
+Total seconds in IPOPT                               = 255.154
 
 EXIT: Optimal Solution Found.
 This is Ipopt version 3.14.20, running with linear solver MUMPS 5.9.2.
@@ -4470,17 +4477,17 @@ iter    objective    inf_pr   inf_du lg(mu)  ||d||  lg(rg) alpha_du alpha_pr  ls
   24  9.2693671e+04 8.19e-07 9.01e-06  -5.7 1.39e-02    -  1.00e+00 1.00e+00h  1
   25  9.2693670e+04 1.48e-07 8.95e-04  -8.6 3.09e-03    -  1.00e+00 9.48e-01h  1
   26  9.2693670e+04 5.13e-09 5.45e-08  -8.6 3.72e-04    -  1.00e+00 1.00e+00f  1
-  27  9.2693670e+04 6.00e-10 3.72e-11  -8.6 2.53e-04    -  1.00e+00 1.00e+00h  1
+  27  9.2693670e+04 6.00e-10 3.72e-11  -8.6 2.54e-04    -  1.00e+00 1.00e+00h  1
 
 Number of Iterations....: 27
 
                                    (scaled)                 (unscaled)
 Objective...............:   3.0897889867007516e+03    9.2693669601022542e+04
-Dual infeasibility......:   3.7183047678787489e-11    1.1154914303636247e-09
-Constraint violation....:   5.9994675893904059e-10    5.9994675893904059e-10
+Dual infeasibility......:   3.7168392733565418e-11    1.1150517820069625e-09
+Constraint violation....:   6.0009597291355021e-10    6.0009597291355021e-10
 Variable bound violation:   7.6218864109023343e-08    7.6218864109023343e-08
-Complementarity.........:   2.5423138022653731e-09    7.6269414067961198e-08
-Overall NLP error.......:   2.5423138022653731e-09    7.6269414067961198e-08
+Complementarity.........:   2.5423138023111493e-09    7.6269414069334477e-08
+Overall NLP error.......:   2.5423138023111493e-09    7.6269414069334477e-08
 
 
 Number of objective function evaluations             = 35
@@ -4490,15 +4497,15 @@ Number of inequality constraint evaluations          = 35
 Number of equality constraint Jacobian evaluations   = 28
 Number of inequality constraint Jacobian evaluations = 28
 Number of Lagrangian Hessian evaluations             = 27
-Total seconds in IPOPT                               = 0.048
+Total seconds in IPOPT                               = 0.071
 
 EXIT: Optimal Solution Found.
-file = "/tmp/jl_n2moQf/pglib_opf_case6468_rte.m"
-file = "/tmp/jl_n2moQf/pglib_opf_case6470_rte.m"
-file = "/tmp/jl_n2moQf/pglib_opf_case6495_rte.m"
-file = "/tmp/jl_n2moQf/pglib_opf_case6515_rte.m"
-file = "/tmp/jl_n2moQf/pglib_opf_case7336_epigrids.m"
-file = "/tmp/jl_n2moQf/pglib_opf_case73_ieee_rts.m"
+file = "/tmp/jl_veticE/pglib_opf_case6468_rte.m"
+file = "/tmp/jl_veticE/pglib_opf_case6470_rte.m"
+file = "/tmp/jl_veticE/pglib_opf_case6495_rte.m"
+file = "/tmp/jl_veticE/pglib_opf_case6515_rte.m"
+file = "/tmp/jl_veticE/pglib_opf_case7336_epigrids.m"
+file = "/tmp/jl_veticE/pglib_opf_case73_ieee_rts.m"
 This is Ipopt version 3.14.20, running with linear solver MUMPS 5.9.2.
 
 Number of nonzeros in equality constraint Jacobian...:     3079
@@ -4542,17 +4549,17 @@ iter    objective    inf_pr   inf_du lg(mu)  ||d||  lg(rg) alpha_du alpha_pr  ls
   21  1.8976428e+05 8.44e-07 4.71e-02  -5.7 1.03e-02    -  9.81e-01 9.21e-01h  1
   22  1.8976410e+05 4.22e-08 9.88e-07  -5.7 9.91e-04    -  1.00e+00 1.00e+00h  1
   23  1.8976408e+05 3.98e-10 4.49e-07  -8.6 1.35e-04    -  1.00e+00 1.00e+00h  1
-  24  1.8976408e+05 2.84e-14 1.72e-12  -8.6 6.22e-05    -  1.00e+00 1.00e+00f  1
+  24  1.8976408e+05 2.84e-14 1.86e-12  -8.6 6.22e-05    -  1.00e+00 1.00e+00f  1
 
 Number of Iterations....: 24
 
                                    (scaled)                 (unscaled)
-Objective...............:   1.4597236705182590e+03    1.8976407716737367e+05
-Dual infeasibility......:   1.7175419905878845e-12    2.2328045877642499e-10
+Objective...............:   1.4597236705182588e+03    1.8976407716737365e+05
+Dual infeasibility......:   1.8640518205884222e-12    2.4232673667649489e-10
 Constraint violation....:   2.8421709430404007e-14    2.8421709430404007e-14
 Variable bound violation:   3.9923579997491743e-08    3.9923579997491743e-08
-Complementarity.........:   2.5067203665648955e-09    3.2587364765343641e-07
-Overall NLP error.......:   2.5067203665648955e-09    3.2587364765343641e-07
+Complementarity.........:   2.5067203665693023e-09    3.2587364765400927e-07
+Overall NLP error.......:   2.5067203665693023e-09    3.2587364765400927e-07
 
 
 Number of objective function evaluations             = 25
@@ -4562,7 +4569,7 @@ Number of inequality constraint evaluations          = 25
 Number of equality constraint Jacobian evaluations   = 25
 Number of inequality constraint Jacobian evaluations = 25
 Number of Lagrangian Hessian evaluations             = 24
-Total seconds in IPOPT                               = 740.875
+Total seconds in IPOPT                               = 426.080
 
 EXIT: Optimal Solution Found.
 This is Ipopt version 3.14.20, running with linear solver MUMPS 5.9.2.
@@ -4608,17 +4615,17 @@ iter    objective    inf_pr   inf_du lg(mu)  ||d||  lg(rg) alpha_du alpha_pr  ls
   21  1.8976428e+05 8.44e-07 4.71e-02  -5.7 1.03e-02    -  9.81e-01 9.21e-01h  1
   22  1.8976410e+05 4.22e-08 9.88e-07  -5.7 9.91e-04    -  1.00e+00 1.00e+00h  1
   23  1.8976408e+05 3.98e-10 4.49e-07  -8.6 1.35e-04    -  1.00e+00 1.00e+00h  1
-  24  1.8976408e+05 2.84e-14 1.72e-12  -8.6 6.22e-05    -  1.00e+00 1.00e+00f  1
+  24  1.8976408e+05 2.84e-14 1.86e-12  -8.6 6.22e-05    -  1.00e+00 1.00e+00f  1
 
 Number of Iterations....: 24
 
                                    (scaled)                 (unscaled)
-Objective...............:   1.4597236705182590e+03    1.8976407716737367e+05
-Dual infeasibility......:   1.7175419905878845e-12    2.2328045877642499e-10
+Objective...............:   1.4597236705182588e+03    1.8976407716737365e+05
+Dual infeasibility......:   1.8640518205884222e-12    2.4232673667649489e-10
 Constraint violation....:   2.8421709430404007e-14    2.8421709430404007e-14
 Variable bound violation:   3.9923579997491743e-08    3.9923579997491743e-08
-Complementarity.........:   2.5067203665648955e-09    3.2587364765343641e-07
-Overall NLP error.......:   2.5067203665648955e-09    3.2587364765343641e-07
+Complementarity.........:   2.5067203665693023e-09    3.2587364765400927e-07
+Overall NLP error.......:   2.5067203665693023e-09    3.2587364765400927e-07
 
 
 Number of objective function evaluations             = 25
@@ -4628,29 +4635,29 @@ Number of inequality constraint evaluations          = 25
 Number of equality constraint Jacobian evaluations   = 25
 Number of inequality constraint Jacobian evaluations = 25
 Number of Lagrangian Hessian evaluations             = 24
-Total seconds in IPOPT                               = 0.074
+Total seconds in IPOPT                               = 0.124
 
 EXIT: Optimal Solution Found.
-file = "/tmp/jl_n2moQf/pglib_opf_case78484_epigrids.m"
-file = "/tmp/jl_n2moQf/pglib_opf_case793_goc.m"
-file = "/tmp/jl_n2moQf/pglib_opf_case8387_pegase.m"
-file = "/tmp/jl_n2moQf/pglib_opf_case89_pegase.m"
-file = "/tmp/jl_n2moQf/pglib_opf_case9241_pegase.m"
-file = "/tmp/jl_n2moQf/pglib_opf_case9591_goc.m"
+file = "/tmp/jl_veticE/pglib_opf_case78484_epigrids.m"
+file = "/tmp/jl_veticE/pglib_opf_case793_goc.m"
+file = "/tmp/jl_veticE/pglib_opf_case8387_pegase.m"
+file = "/tmp/jl_veticE/pglib_opf_case89_pegase.m"
+file = "/tmp/jl_veticE/pglib_opf_case9241_pegase.m"
+file = "/tmp/jl_veticE/pglib_opf_case9591_goc.m"
 10×27 DataFrame
  Row │ case                         vars   cons   optimization  optimization_m ⋯
      │ String                       Int64  Int64  Float64       Float64        ⋯
 ─────┼──────────────────────────────────────────────────────────────────────────
-   1 │ pglib_opf_case14_ieee.m        118    169     0.843312               0. ⋯
-   2 │ pglib_opf_case24_ieee_rts.m    266    315     2.51922                0.
-   3 │ pglib_opf_case30_as.m          236    348     1.69721                0.
-   4 │ pglib_opf_case30_ieee.m        236    348     2.80446                0.
-   5 │ pglib_opf_case39_epri.m        282    401     4.11976                0. ⋯
-   6 │ pglib_opf_case3_lmbd.m          24     28     0.0907847              0.
-   7 │ pglib_opf_case57_ieee.m        448    675     5.62479                0.
-   8 │ pglib_opf_case5_pjm.m           44     53     0.267493               0.
-   9 │ pglib_opf_case60_c.m           518    737    10.2522                 0. ⋯
-  10 │ pglib_opf_case73_ieee_rts.m    824    987    12.7418                 0.
+   1 │ pglib_opf_case14_ieee.m        118    169     0.552315               0. ⋯
+   2 │ pglib_opf_case24_ieee_rts.m    266    315     1.61253                0.
+   3 │ pglib_opf_case30_as.m          236    348     1.14238                0.
+   4 │ pglib_opf_case30_ieee.m        236    348     1.94553                0.
+   5 │ pglib_opf_case39_epri.m        282    401     2.76236                0. ⋯
+   6 │ pglib_opf_case3_lmbd.m          24     28     0.0622432              0.
+   7 │ pglib_opf_case57_ieee.m        448    675     3.93149                0.
+   8 │ pglib_opf_case5_pjm.m           44     53     0.219877               0.
+   9 │ pglib_opf_case60_c.m           518    737     8.24601                0. ⋯
+  10 │ pglib_opf_case73_ieee_rts.m    824    987    10.2076                 0.
                                                               23 columns omitted
 ```
 
@@ -4732,195 +4739,195 @@ Text(String(take!(io)))
       <td style = "text-align: right;">pglib_opf_case14_ieee.m</td>
       <td style = "text-align: right;">118</td>
       <td style = "text-align: right;">169</td>
-      <td style = "text-align: right;">0.843312</td>
-      <td style = "text-align: right;">0.000152334</td>
-      <td style = "text-align: right;">1.06551</td>
+      <td style = "text-align: right;">0.552315</td>
+      <td style = "text-align: right;">0.000137691</td>
+      <td style = "text-align: right;">0.770729</td>
       <td style = "text-align: right;">2178.08</td>
-      <td style = "text-align: right;">0.00785474</td>
-      <td style = "text-align: right;">0.530031</td>
-      <td style = "text-align: right;">7.42882</td>
+      <td style = "text-align: right;">0.00581643</td>
+      <td style = "text-align: right;">0.33515</td>
+      <td style = "text-align: right;">4.68055</td>
       <td style = "text-align: right;">2178.08</td>
-      <td style = "text-align: right;">0.00870824</td>
-      <td style = "text-align: right;">0.167839</td>
-      <td style = "text-align: right;">0.188103</td>
+      <td style = "text-align: right;">0.00571085</td>
+      <td style = "text-align: right;">0.130681</td>
+      <td style = "text-align: right;">0.131316</td>
       <td style = "text-align: right;">2178.08</td>
-      <td style = "text-align: right;">0.047694</td>
-      <td style = "text-align: right;">0.0556111</td>
-      <td style = "text-align: right;">0.0511096</td>
+      <td style = "text-align: right;">0.033206</td>
+      <td style = "text-align: right;">0.0444195</td>
+      <td style = "text-align: right;">0.0378901</td>
       <td style = "text-align: right;">2178.08</td>
-      <td style = "text-align: right;">1.3433</td>
-      <td style = "text-align: right;">0.0549443</td>
-      <td style = "text-align: right;">174.277</td>
+      <td style = "text-align: right;">0.625334</td>
+      <td style = "text-align: right;">0.0504791</td>
+      <td style = "text-align: right;">102.709</td>
       <td style = "text-align: right;">2178.08</td>
-      <td style = "text-align: right;">13.6369</td>
-      <td style = "text-align: right;">0.0530383</td>
-      <td style = "text-align: right;">13.9976</td>
+      <td style = "text-align: right;">9.89985</td>
+      <td style = "text-align: right;">0.0426206</td>
+      <td style = "text-align: right;">9.56508</td>
       <td style = "text-align: right;">2178.08</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: right;">pglib_opf_case24_ieee_rts.m</td>
       <td style = "text-align: right;">266</td>
       <td style = "text-align: right;">315</td>
-      <td style = "text-align: right;">2.51922</td>
-      <td style = "text-align: right;">0.000188872</td>
-      <td style = "text-align: right;">2.85159</td>
+      <td style = "text-align: right;">1.61253</td>
+      <td style = "text-align: right;">0.000155675</td>
+      <td style = "text-align: right;">1.97912</td>
       <td style = "text-align: right;">63352.2</td>
-      <td style = "text-align: right;">0.018349</td>
-      <td style = "text-align: right;">1.15512</td>
-      <td style = "text-align: right;">37.3072</td>
+      <td style = "text-align: right;">0.0138024</td>
+      <td style = "text-align: right;">0.348498</td>
+      <td style = "text-align: right;">21.6314</td>
       <td style = "text-align: right;">63352.2</td>
-      <td style = "text-align: right;">0.0187451</td>
-      <td style = "text-align: right;">0.0345786</td>
-      <td style = "text-align: right;">0.0196421</td>
+      <td style = "text-align: right;">0.0122169</td>
+      <td style = "text-align: right;">0.0271426</td>
+      <td style = "text-align: right;">0.0129395</td>
       <td style = "text-align: right;">63352.2</td>
-      <td style = "text-align: right;">0.134907</td>
-      <td style = "text-align: right;">0.010192</td>
-      <td style = "text-align: right;">0.129881</td>
+      <td style = "text-align: right;">0.111169</td>
+      <td style = "text-align: right;">0.00720602</td>
+      <td style = "text-align: right;">0.0876058</td>
       <td style = "text-align: right;">63352.2</td>
-      <td style = "text-align: right;">5.01808</td>
-      <td style = "text-align: right;">0.0227931</td>
-      <td style = "text-align: right;">452.129</td>
+      <td style = "text-align: right;">3.5259</td>
+      <td style = "text-align: right;">0.0144332</td>
+      <td style = "text-align: right;">261.45</td>
       <td style = "text-align: right;">63352.2</td>
-      <td style = "text-align: right;">109.082</td>
-      <td style = "text-align: right;">0.0122632</td>
-      <td style = "text-align: right;">105.094</td>
-      <td style = "text-align: right;">52997.2</td>
+      <td style = "text-align: right;">103.194</td>
+      <td style = "text-align: right;">0.00897266</td>
+      <td style = "text-align: right;">105.059</td>
+      <td style = "text-align: right;">51133.5</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: right;">pglib_opf_case30_as.m</td>
       <td style = "text-align: right;">236</td>
       <td style = "text-align: right;">348</td>
-      <td style = "text-align: right;">1.69721</td>
-      <td style = "text-align: right;">0.000205984</td>
-      <td style = "text-align: right;">1.81311</td>
+      <td style = "text-align: right;">1.14238</td>
+      <td style = "text-align: right;">0.000181664</td>
+      <td style = "text-align: right;">1.27533</td>
       <td style = "text-align: right;">803.127</td>
-      <td style = "text-align: right;">0.0110503</td>
-      <td style = "text-align: right;">1.78926</td>
-      <td style = "text-align: right;">51.8394</td>
+      <td style = "text-align: right;">0.00887055</td>
+      <td style = "text-align: right;">0.350037</td>
+      <td style = "text-align: right;">29.9457</td>
       <td style = "text-align: right;">803.127</td>
-      <td style = "text-align: right;">0.0129236</td>
-      <td style = "text-align: right;">0.00339154</td>
-      <td style = "text-align: right;">0.0141564</td>
+      <td style = "text-align: right;">0.00835912</td>
+      <td style = "text-align: right;">0.00262609</td>
+      <td style = "text-align: right;">0.00913367</td>
       <td style = "text-align: right;">803.127</td>
-      <td style = "text-align: right;">0.0711531</td>
-      <td style = "text-align: right;">0.0097933</td>
-      <td style = "text-align: right;">0.0832382</td>
+      <td style = "text-align: right;">0.0506475</td>
+      <td style = "text-align: right;">0.00746031</td>
+      <td style = "text-align: right;">0.0595397</td>
       <td style = "text-align: right;">803.127</td>
-      <td style = "text-align: right;">3.59628</td>
-      <td style = "text-align: right;">0.0213383</td>
-      <td style = "text-align: right;">531.92</td>
+      <td style = "text-align: right;">1.92057</td>
+      <td style = "text-align: right;">0.0142555</td>
+      <td style = "text-align: right;">298.495</td>
       <td style = "text-align: right;">803.127</td>
-      <td style = "text-align: right;">32.6331</td>
-      <td style = "text-align: right;">0.00289582</td>
-      <td style = "text-align: right;">33.7461</td>
+      <td style = "text-align: right;">23.1927</td>
+      <td style = "text-align: right;">0.00182779</td>
+      <td style = "text-align: right;">22.3758</td>
       <td style = "text-align: right;">803.127</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: right;">pglib_opf_case30_ieee.m</td>
       <td style = "text-align: right;">236</td>
       <td style = "text-align: right;">348</td>
-      <td style = "text-align: right;">2.80446</td>
-      <td style = "text-align: right;">0.000171119</td>
-      <td style = "text-align: right;">2.80003</td>
+      <td style = "text-align: right;">1.94553</td>
+      <td style = "text-align: right;">0.000150144</td>
+      <td style = "text-align: right;">1.90776</td>
       <td style = "text-align: right;">8208.52</td>
-      <td style = "text-align: right;">0.0166825</td>
-      <td style = "text-align: right;">1.07498</td>
-      <td style = "text-align: right;">52.1099</td>
+      <td style = "text-align: right;">0.0130617</td>
+      <td style = "text-align: right;">0.322228</td>
+      <td style = "text-align: right;">30.5839</td>
       <td style = "text-align: right;">8208.52</td>
-      <td style = "text-align: right;">0.0187513</td>
-      <td style = "text-align: right;">0.00346631</td>
-      <td style = "text-align: right;">0.0195386</td>
+      <td style = "text-align: right;">0.0123773</td>
+      <td style = "text-align: right;">0.00258723</td>
+      <td style = "text-align: right;">0.0131136</td>
       <td style = "text-align: right;">8208.52</td>
-      <td style = "text-align: right;">0.126095</td>
-      <td style = "text-align: right;">0.0108017</td>
-      <td style = "text-align: right;">0.188964</td>
+      <td style = "text-align: right;">0.0828534</td>
+      <td style = "text-align: right;">0.00802971</td>
+      <td style = "text-align: right;">0.15182</td>
       <td style = "text-align: right;">8208.52</td>
-      <td style = "text-align: right;">4.88917</td>
-      <td style = "text-align: right;">0.0207862</td>
-      <td style = "text-align: right;">5.59318</td>
+      <td style = "text-align: right;">3.10901</td>
+      <td style = "text-align: right;">0.0142992</td>
+      <td style = "text-align: right;">3.57134</td>
       <td style = "text-align: right;">8208.52</td>
-      <td style = "text-align: right;">76.5195</td>
-      <td style = "text-align: right;">0.00275093</td>
-      <td style = "text-align: right;">76.6517</td>
+      <td style = "text-align: right;">47.1864</td>
+      <td style = "text-align: right;">0.00187885</td>
+      <td style = "text-align: right;">47.4877</td>
       <td style = "text-align: right;">8208.52</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: right;">pglib_opf_case39_epri.m</td>
       <td style = "text-align: right;">282</td>
       <td style = "text-align: right;">401</td>
-      <td style = "text-align: right;">4.11976</td>
-      <td style = "text-align: right;">0.000193049</td>
-      <td style = "text-align: right;">3.64811</td>
+      <td style = "text-align: right;">2.76236</td>
+      <td style = "text-align: right;">0.000179099</td>
+      <td style = "text-align: right;">2.82451</td>
       <td style = "text-align: right;">1.38416e5</td>
-      <td style = "text-align: right;">0.0275722</td>
-      <td style = "text-align: right;">3.2355</td>
-      <td style = "text-align: right;">73.7964</td>
+      <td style = "text-align: right;">0.0207315</td>
+      <td style = "text-align: right;">0.425343</td>
+      <td style = "text-align: right;">42.1789</td>
       <td style = "text-align: right;">1.38416e5</td>
-      <td style = "text-align: right;">0.0310542</td>
-      <td style = "text-align: right;">0.00353908</td>
-      <td style = "text-align: right;">0.0322608</td>
+      <td style = "text-align: right;">0.0200552</td>
+      <td style = "text-align: right;">0.00275932</td>
+      <td style = "text-align: right;">0.0207217</td>
       <td style = "text-align: right;">1.38416e5</td>
-      <td style = "text-align: right;">0.187294</td>
-      <td style = "text-align: right;">0.011908</td>
-      <td style = "text-align: right;">0.268864</td>
+      <td style = "text-align: right;">0.178162</td>
+      <td style = "text-align: right;">0.00838555</td>
+      <td style = "text-align: right;">0.128827</td>
       <td style = "text-align: right;">1.38416e5</td>
-      <td style = "text-align: right;">8.75891</td>
-      <td style = "text-align: right;">0.0272442</td>
-      <td style = "text-align: right;">565.873</td>
+      <td style = "text-align: right;">5.45744</td>
+      <td style = "text-align: right;">0.0194017</td>
+      <td style = "text-align: right;">326.522</td>
       <td style = "text-align: right;">1.38416e5</td>
-      <td style = "text-align: right;">103.565</td>
-      <td style = "text-align: right;">0.00490011</td>
-      <td style = "text-align: right;">105.468</td>
-      <td style = "text-align: right;">1.39593e5</td>
+      <td style = "text-align: right;">102.54</td>
+      <td style = "text-align: right;">0.00306521</td>
+      <td style = "text-align: right;">103.856</td>
+      <td style = "text-align: right;">1.38415e5</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: right;">pglib_opf_case3_lmbd.m</td>
       <td style = "text-align: right;">24</td>
       <td style = "text-align: right;">28</td>
-      <td style = "text-align: right;">0.0907847</td>
-      <td style = "text-align: right;">0.000128529</td>
-      <td style = "text-align: right;">0.090318</td>
+      <td style = "text-align: right;">0.0622432</td>
+      <td style = "text-align: right;">0.000133473</td>
+      <td style = "text-align: right;">0.0641157</td>
       <td style = "text-align: right;">5812.64</td>
-      <td style = "text-align: right;">0.00413896</td>
-      <td style = "text-align: right;">0.025662</td>
-      <td style = "text-align: right;">0.00479126</td>
+      <td style = "text-align: right;">0.00261697</td>
+      <td style = "text-align: right;">0.0172262</td>
+      <td style = "text-align: right;">0.00322979</td>
       <td style = "text-align: right;">5812.64</td>
-      <td style = "text-align: right;">0.00438589</td>
-      <td style = "text-align: right;">0.00145168</td>
-      <td style = "text-align: right;">0.00465589</td>
+      <td style = "text-align: right;">0.00215901</td>
+      <td style = "text-align: right;">0.00120447</td>
+      <td style = "text-align: right;">0.00259539</td>
       <td style = "text-align: right;">5812.64</td>
-      <td style = "text-align: right;">0.0115875</td>
-      <td style = "text-align: right;">0.00229521</td>
-      <td style = "text-align: right;">0.0123607</td>
+      <td style = "text-align: right;">0.00822467</td>
+      <td style = "text-align: right;">0.00185013</td>
+      <td style = "text-align: right;">0.00958728</td>
       <td style = "text-align: right;">5812.64</td>
-      <td style = "text-align: right;">0.139045</td>
-      <td style = "text-align: right;">0.000612552</td>
-      <td style = "text-align: right;">0.0818479</td>
+      <td style = "text-align: right;">0.0493165</td>
+      <td style = "text-align: right;">0.000514735</td>
+      <td style = "text-align: right;">0.0775144</td>
       <td style = "text-align: right;">5812.64</td>
-      <td style = "text-align: right;">0.217817</td>
-      <td style = "text-align: right;">0.000428288</td>
-      <td style = "text-align: right;">0.170317</td>
+      <td style = "text-align: right;">0.102067</td>
+      <td style = "text-align: right;">0.000327971</td>
+      <td style = "text-align: right;">0.136657</td>
       <td style = "text-align: right;">5812.64</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: right;">pglib_opf_case57_ieee.m</td>
       <td style = "text-align: right;">448</td>
       <td style = "text-align: right;">675</td>
-      <td style = "text-align: right;">5.62479</td>
-      <td style = "text-align: right;">0.000322562</td>
-      <td style = "text-align: right;">5.88653</td>
+      <td style = "text-align: right;">3.93149</td>
+      <td style = "text-align: right;">0.000203936</td>
+      <td style = "text-align: right;">4.12501</td>
       <td style = "text-align: right;">37589.3</td>
-      <td style = "text-align: right;">0.0302205</td>
-      <td style = "text-align: right;">13.653</td>
-      <td style = "text-align: right;">315.296</td>
+      <td style = "text-align: right;">0.0316483</td>
+      <td style = "text-align: right;">0.767174</td>
+      <td style = "text-align: right;">185.298</td>
       <td style = "text-align: right;">37589.3</td>
-      <td style = "text-align: right;">0.0275696</td>
-      <td style = "text-align: right;">0.00493873</td>
-      <td style = "text-align: right;">0.0285498</td>
+      <td style = "text-align: right;">0.0220843</td>
+      <td style = "text-align: right;">0.00454937</td>
+      <td style = "text-align: right;">0.0226611</td>
       <td style = "text-align: right;">37589.3</td>
-      <td style = "text-align: right;">0.485738</td>
-      <td style = "text-align: right;">0.0191876</td>
-      <td style = "text-align: right;">0.182706</td>
+      <td style = "text-align: right;">0.234954</td>
+      <td style = "text-align: right;">0.0164204</td>
+      <td style = "text-align: right;">0.153644</td>
       <td style = "text-align: right;">37589.3</td>
       <td style = "text-align: right;">NaN</td>
       <td style = "text-align: right;">NaN</td>
@@ -4935,50 +4942,50 @@ Text(String(take!(io)))
       <td style = "text-align: right;">pglib_opf_case5_pjm.m</td>
       <td style = "text-align: right;">44</td>
       <td style = "text-align: right;">53</td>
-      <td style = "text-align: right;">0.267493</td>
-      <td style = "text-align: right;">0.000120124</td>
-      <td style = "text-align: right;">0.613552</td>
+      <td style = "text-align: right;">0.219877</td>
+      <td style = "text-align: right;">0.000110379</td>
+      <td style = "text-align: right;">0.441691</td>
       <td style = "text-align: right;">17551.9</td>
-      <td style = "text-align: right;">0.00653773</td>
-      <td style = "text-align: right;">0.0445148</td>
-      <td style = "text-align: right;">0.00774104</td>
+      <td style = "text-align: right;">0.00390551</td>
+      <td style = "text-align: right;">0.0277769</td>
+      <td style = "text-align: right;">0.00521655</td>
       <td style = "text-align: right;">17551.9</td>
-      <td style = "text-align: right;">0.00689256</td>
-      <td style = "text-align: right;">0.00153183</td>
-      <td style = "text-align: right;">0.00712265</td>
+      <td style = "text-align: right;">0.00389899</td>
+      <td style = "text-align: right;">0.00131117</td>
+      <td style = "text-align: right;">0.0045463</td>
       <td style = "text-align: right;">17551.9</td>
-      <td style = "text-align: right;">0.0243667</td>
-      <td style = "text-align: right;">0.00264934</td>
-      <td style = "text-align: right;">0.0244899</td>
+      <td style = "text-align: right;">0.0199177</td>
+      <td style = "text-align: right;">0.00221567</td>
+      <td style = "text-align: right;">0.0179309</td>
       <td style = "text-align: right;">17551.9</td>
-      <td style = "text-align: right;">0.382254</td>
-      <td style = "text-align: right;">0.00127206</td>
-      <td style = "text-align: right;">0.419668</td>
+      <td style = "text-align: right;">0.207153</td>
+      <td style = "text-align: right;">0.00108783</td>
+      <td style = "text-align: right;">0.223607</td>
       <td style = "text-align: right;">17551.9</td>
-      <td style = "text-align: right;">1.12685</td>
-      <td style = "text-align: right;">0.000665931</td>
-      <td style = "text-align: right;">1.14348</td>
-      <td style = "text-align: right;">109.733</td>
+      <td style = "text-align: right;">0.773115</td>
+      <td style = "text-align: right;">0.000470612</td>
+      <td style = "text-align: right;">0.782266</td>
+      <td style = "text-align: right;">49.1304</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: right;">pglib_opf_case60_c.m</td>
       <td style = "text-align: right;">518</td>
       <td style = "text-align: right;">737</td>
-      <td style = "text-align: right;">10.2522</td>
-      <td style = "text-align: right;">0.000260807</td>
-      <td style = "text-align: right;">10.2272</td>
+      <td style = "text-align: right;">8.24601</td>
+      <td style = "text-align: right;">0.00025317</td>
+      <td style = "text-align: right;">7.85734</td>
       <td style = "text-align: right;">92693.7</td>
-      <td style = "text-align: right;">0.0536426</td>
-      <td style = "text-align: right;">17.1708</td>
-      <td style = "text-align: right;">438.918</td>
+      <td style = "text-align: right;">0.0750843</td>
+      <td style = "text-align: right;">1.31105</td>
+      <td style = "text-align: right;">255.718</td>
       <td style = "text-align: right;">92693.7</td>
-      <td style = "text-align: right;">0.0521777</td>
-      <td style = "text-align: right;">0.0179773</td>
-      <td style = "text-align: right;">0.0537398</td>
+      <td style = "text-align: right;">0.0352601</td>
+      <td style = "text-align: right;">0.0155301</td>
+      <td style = "text-align: right;">0.0387238</td>
       <td style = "text-align: right;">92693.7</td>
-      <td style = "text-align: right;">0.544608</td>
-      <td style = "text-align: right;">0.0240142</td>
-      <td style = "text-align: right;">0.643181</td>
+      <td style = "text-align: right;">0.407599</td>
+      <td style = "text-align: right;">0.0166836</td>
+      <td style = "text-align: right;">0.408326</td>
       <td style = "text-align: right;">92693.7</td>
       <td style = "text-align: right;">NaN</td>
       <td style = "text-align: right;">NaN</td>
@@ -4993,21 +5000,21 @@ Text(String(take!(io)))
       <td style = "text-align: right;">pglib_opf_case73_ieee_rts.m</td>
       <td style = "text-align: right;">824</td>
       <td style = "text-align: right;">987</td>
-      <td style = "text-align: right;">12.7418</td>
-      <td style = "text-align: right;">0.000296262</td>
-      <td style = "text-align: right;">12.9854</td>
+      <td style = "text-align: right;">10.2076</td>
+      <td style = "text-align: right;">0.000226499</td>
+      <td style = "text-align: right;">10.1646</td>
       <td style = "text-align: right;">1.89764e5</td>
-      <td style = "text-align: right;">0.0845316</td>
-      <td style = "text-align: right;">680.281</td>
-      <td style = "text-align: right;">741.782</td>
+      <td style = "text-align: right;">0.133116</td>
+      <td style = "text-align: right;">2.211</td>
+      <td style = "text-align: right;">426.655</td>
       <td style = "text-align: right;">1.89764e5</td>
-      <td style = "text-align: right;">0.0637327</td>
-      <td style = "text-align: right;">0.00831767</td>
-      <td style = "text-align: right;">0.0656299</td>
+      <td style = "text-align: right;">0.0515901</td>
+      <td style = "text-align: right;">0.00788274</td>
+      <td style = "text-align: right;">0.0490998</td>
       <td style = "text-align: right;">1.89764e5</td>
-      <td style = "text-align: right;">0.666693</td>
-      <td style = "text-align: right;">0.0315279</td>
-      <td style = "text-align: right;">0.604858</td>
+      <td style = "text-align: right;">0.706984</td>
+      <td style = "text-align: right;">0.0248208</td>
+      <td style = "text-align: right;">0.601724</td>
       <td style = "text-align: right;">1.89764e5</td>
       <td style = "text-align: right;">NaN</td>
       <td style = "text-align: right;">NaN</td>
@@ -5048,11 +5055,11 @@ Build Info:
   Official https://julialang.org release
 Platform Info:
   OS: Linux (x86_64-linux-gnu)
-  CPU: 28 × AMD Ryzen 9 5950X 16-Core Processor
+  CPU: 10 × AMD Ryzen 5 9600X 6-Core Processor
   WORD_SIZE: 64
-  LLVM: libLLVM-18.1.7 (ORCJIT, znver3)
+  LLVM: libLLVM-18.1.7 (ORCJIT, znver5)
   GC: Built with stock GC
-Threads: 28 default, 1 interactive, 28 GC (on 28 virtual cores)
+Threads: 10 default, 1 interactive, 10 GC (on 10 virtual cores)
 Environment:
   JULIA_NUM_THREADS = auto
 
@@ -5119,16 +5126,16 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [8e7c35d0] BlockArrays v1.11.0
 ⌃ [70df07ce] BracketingNonlinearSolve v1.14.1
   [fa961155] CEnum v1.0.0
-  [082447d4] ChainRules v1.74.15
+⌃ [082447d4] ChainRules v1.74.15
 ⌃ [d360d2e6] ChainRulesCore v1.27.0
   [523fee87] CodecBzip2 v0.8.5
   [944b1d66] CodecZlib v0.7.9
   [35d6a980] ColorSchemes v3.32.0
-  [3da002f7] ColorTypes v0.12.5
+⌃ [3da002f7] ColorTypes v0.12.5
   [c3611d14] ColorVectorSpace v0.11.3
   [5ae59095] Colors v0.13.4
 ⌅ [861a8166] Combinatorics v1.0.2
-  [38540f10] CommonSolve v0.2.14
+⌃ [38540f10] CommonSolve v0.2.14
   [bbf7d656] CommonSubexpressions v0.3.1
 ⌃ [f70d9fcc] CommonWorldInvalidations v1.2.2
   [34da2185] Compat v4.18.1
@@ -5249,7 +5256,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [d96e819e] Parameters v0.13.1
   [69de0a69] Parsers v3.0.6
   [ccf2f8ad] PlotThemes v3.3.0
-  [995b91a9] PlotUtils v1.5.1
+⌅ [995b91a9] PlotUtils v1.5.1
   [91a5bcdd] Plots v1.41.11
 ⌃ [e409e4f3] PoissonRandom v0.4.15
   [2dfb63ee] PooledArrays v1.4.3
@@ -5265,7 +5272,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [43287f4e] PtrArrays v1.4.0
 ⌃ [0c0d3e7f] PureKLU v1.7.0
 ⌃ [6099a3de] PythonCall v0.9.37
-  [a3311ec8] ReactantCore v0.1.28
+⌃ [a3311ec8] ReactantCore v0.1.28
   [988b38a3] ReadOnlyArrays v0.2.0
   [795d4caa] ReadOnlyDicts v1.0.1
   [c1ae055f] RealDot v0.1.0
@@ -5305,7 +5312,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [860ef19b] StableRNGs v1.1.0
 ⌅ [0c0c59c1] StarAlgebras v0.3.1
   [64909d44] StateSelection v1.11.1
-  [90137ffa] StaticArrays v1.9.26
+⌃ [90137ffa] StaticArrays v1.9.26
   [1e83bf80] StaticArraysCore v1.4.5
   [10745b16] Statistics v1.11.5
   [82ae8749] StatsAPI v1.8.0
@@ -5314,7 +5321,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [892a3eda] StringManipulation v0.6.1
   [09ab397b] StructArrays v0.7.5
   [53d494c1] StructIO v0.3.1
-  [ec057cc2] StructUtils v2.12.1
+⌃ [ec057cc2] StructUtils v2.12.1
 ⌃ [2efcf032] SymbolicIndexingInterface v0.3.57
 ⌃ [19f23fe9] SymbolicLimits v1.2.3
 ⌃ [d1185830] SymbolicUtils v4.57.0
@@ -5347,7 +5354,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [2702e6a9] EpollShim_jll v0.0.20230411+1
   [2e619515] Expat_jll v2.11.0+0
   [b22a6f82] FFMPEG_jll v9.1.0+0
-  [a3f928ae] Fontconfig_jll v2.18.4+0
+⌃ [a3f928ae] Fontconfig_jll v2.18.4+0
   [d7e528f0] FreeType2_jll v2.15.0+0
   [559328eb] FriBidi_jll v1.0.19+0
   [0656b61e] GLFW_jll v3.5.1+0
