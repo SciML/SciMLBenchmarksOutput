@@ -1,3 +1,4 @@
+
 using NeuralPDE, Integrals, ModelingToolkit, Optimization, OptimizationOptimJL
 using Lux, Plots, OptimizationOptimisers
 import DomainSets: Interval, infimum, supremum
@@ -32,23 +33,13 @@ t_max = dt * nt
 
 # Analytic function
 function analytic_sol_func(t, x)
-    return -2 * nu * (
-        -(-8 * t + 2 * x) * exp(-(-4 * t + x)^2 / (4 * nu * (t + 1))) /
-            (4 * nu * (t + 1)) -
-            (-8 * t + 2 * x - 12.5663706143592) *
-            exp(-(-4 * t + x - 6.28318530717959)^2 / (4 * nu * (t + 1))) /
-            (
-            4 * nu * (
-                t +
-                    1
-            )
-        )
-    ) / (
-        exp(
-            -(-4 * t + x - 6.28318530717959)^2 /
-                (4 * nu * (t + 1))
-        ) + exp(-(-4 * t + x)^2 / (4 * nu * (t + 1)))
-    ) + 4
+    -2*nu*(-(-8*t + 2*x)*exp(-(-4*t + x)^2/(4*nu*(t + 1))) /
+           (4*nu*(t + 1)) -
+           (-8*t + 2*x - 12.5663706143592) *
+           exp(-(-4*t + x - 6.28318530717959)^2/(4*nu*(t + 1))) /
+           (4*nu*(t +
+                  1)))/(exp(-(-4*t + x - 6.28318530717959)^2 /
+                            (4*nu*(t + 1))) + exp(-(-4*t + x)^2/(4*nu*(t + 1)))) + 4
 end
 
 
@@ -61,15 +52,11 @@ function burgers(strategy, minimizer)
 
     eq = Dt(u(x, t)) + u(x, t) * Dx(u(x, t)) ~ nu * Dxx(u(x, t))
 
-    bcs = [
-        u(x, 0.0) ~ analytic_sol_func(x, 0.0),
-        u(0.0, t) ~ u(x_max, t),
-    ]
+    bcs = [u(x, 0.0) ~ analytic_sol_func(x, 0.0),
+        u(0.0, t) ~ u(x_max, t)]
 
-    domains = [
-        x ∈ Interval(0.0, x_max),
-        t ∈ Interval(0.0, t_max),
-    ]
+    domains = [x ∈ Interval(0.0, x_max),
+        t ∈ Interval(0.0, t_max)]
 
     chain = Lux.Chain(Lux.Dense(2, 16, tanh), Lux.Dense(16, 16, tanh), Lux.Dense(16, 1))
     discretization = PhysicsInformedNN(chain, strategy)
@@ -79,28 +66,23 @@ function burgers(strategy, minimizer)
 
     dim = length(domains)
 
-    losses = []
-    error = []
-    times = []
-
-    cb = function (p, l)
-        timeCounter = 0.0
-        deltaT_s = time_ns() # Start a clock when the callback begins
-
-        ctime = time_ns() - startTime - timeCounter # Time for the time benchmark plot
-        append!(times, ctime / 10^9) # Conversion nanosec to seconds
-        append!(losses, l)
-        append!(error, l)
-
-        timeCounter = timeCounter + time_ns() - deltaT_s # Sum all delays due to the callback functions
-
-        return false
-    end
-
     @named pde_system = PDESystem(eq, bcs, domains, indvars, depvars)
     prob = to_gpu(discretize(pde_system, discretization; adtype = AutoZygote()))
 
-    startTime = time_ns() # Fix initial time (t=0) before starting the training
+    losses = []
+    error = []
+    times = Float64[]
+    callback_ns = Ref(UInt64(0))
+    start_ns = time_ns()
+
+    cb = function (_, l)
+        sample_ns = time_ns()
+        push!(times, (sample_ns - start_ns - callback_ns[]) / 1e9)
+        append!(losses, l)
+        append!(error, l)
+        callback_ns[] += time_ns() - sample_ns
+        return false
+    end
 
     if minimizer == "both"
         res = Optimization.solve(prob, ADAM(); callback = cb, maxiters = 5)
@@ -123,27 +105,23 @@ strategies = [NeuralPDE.QuadratureTraining(quadrature_alg = GaussLegendre(n = 20
 
 strategies_short_name = ["QuadratureTraining"]
 
-minimizers = [
-    Optimisers.ADAM(),
+minimizers = [Optimisers.ADAM(),
     Optimisers.ADAM(0.000005),
     Optimisers.ADAM(0.0005),
     Optimisers.RMSProp(),
     Optimisers.RMSProp(0.00005),
     Optimisers.RMSProp(0.05),
     OptimizationOptimJL.BFGS(),
-    OptimizationOptimJL.LBFGS(),
-]
+    OptimizationOptimJL.LBFGS()]
 
-minimizers_short_name = [
-    "ADAM",
+minimizers_short_name = ["ADAM",
     "ADAM(0.000005)",
     "ADAM(0.0005)",
     "RMS",
     "RMS(0.00005)",
     "RMS(0.05)",
     "BFGS",
-    "LBFGS",
-]
+    "LBFGS"]
 
 
 # Run models
@@ -167,39 +145,23 @@ end
 
 
 #PLOT ERROR VS ITER: to compare between minimizers, keeping the same strategy (easily adjustable to compare between strategies)
-error_iter = Plots.plot(
-    1:length(error_res["11"]), error_res["11"], yaxis = :log10,
+error_iter = Plots.plot(1:length(error_res["11"]), error_res["11"], yaxis = :log10,
     title = string("Burger error vs iter"), ylabel = "Error",
-    label = string(minimizers_short_name[1]), ylims = (0.0001, 1)
-)
-plot!(
-    error_iter, 1:length(error_res["12"]), error_res["12"],
-    yaxis = :log10, label = string(minimizers_short_name[2])
-)
-plot!(
-    error_iter, 1:length(error_res["13"]), error_res["13"],
-    yaxis = :log10, label = string(minimizers_short_name[3])
-)
-plot!(
-    error_iter, 1:length(error_res["14"]), error_res["14"],
-    yaxis = :log10, label = string(minimizers_short_name[4])
-)
-plot!(
-    error_iter, 1:length(error_res["15"]), error_res["15"],
-    yaxis = :log10, label = string(minimizers_short_name[5])
-)
-plot!(
-    error_iter, 1:length(error_res["16"]), error_res["16"],
-    yaxis = :log10, label = string(minimizers_short_name[6])
-)
-plot!(
-    error_iter, 1:length(error_res["17"]), error_res["17"],
-    yaxis = :log10, label = string(minimizers_short_name[7])
-)
-plot!(
-    error_iter, 1:length(error_res["18"]), error_res["18"],
-    yaxis = :log10, label = string(minimizers_short_name[8])
-)
+    label = string(minimizers_short_name[1]), ylims = (0.0001, 1))
+plot!(error_iter, 1:length(error_res["12"]), error_res["12"],
+    yaxis = :log10, label = string(minimizers_short_name[2]))
+plot!(error_iter, 1:length(error_res["13"]), error_res["13"],
+    yaxis = :log10, label = string(minimizers_short_name[3]))
+plot!(error_iter, 1:length(error_res["14"]), error_res["14"],
+    yaxis = :log10, label = string(minimizers_short_name[4]))
+plot!(error_iter, 1:length(error_res["15"]), error_res["15"],
+    yaxis = :log10, label = string(minimizers_short_name[5]))
+plot!(error_iter, 1:length(error_res["16"]), error_res["16"],
+    yaxis = :log10, label = string(minimizers_short_name[6]))
+plot!(error_iter, 1:length(error_res["17"]), error_res["17"],
+    yaxis = :log10, label = string(minimizers_short_name[7]))
+plot!(error_iter, 1:length(error_res["18"]), error_res["18"],
+    yaxis = :log10, label = string(minimizers_short_name[8]))
 
 Plots.plot(error_iter)
 
@@ -217,36 +179,21 @@ Plots.plot(error_iter)
 #PLOT ERROR VS TIME: to compare between minimizers, keeping the same strategy
 error_time = plot(
     times["11"], error_res["11"], yaxis = :log10, label = string(minimizers_short_name[1]),
-    title = string("Burger error vs time"), ylabel = "Error", size = (1500, 500)
-)
-plot!(
-    error_time, times["12"], error_res["12"], yaxis = :log10,
-    label = string(minimizers_short_name[2])
-)
-plot!(
-    error_time, times["13"], error_res["13"], yaxis = :log10,
-    label = string(minimizers_short_name[3])
-)
-plot!(
-    error_time, times["14"], error_res["14"], yaxis = :log10,
-    label = string(minimizers_short_name[4])
-)
-plot!(
-    error_time, times["15"], error_res["15"], yaxis = :log10,
-    label = string(minimizers_short_name[5])
-)
-plot!(
-    error_time, times["16"], error_res["16"], yaxis = :log10,
-    label = string(minimizers_short_name[6])
-)
-plot!(
-    error_time, times["17"], error_res["17"], yaxis = :log10,
-    label = string(minimizers_short_name[7])
-)
-plot!(
-    error_time, times["18"], error_res["18"], yaxis = :log10,
-    label = string(minimizers_short_name[7])
-)
+    title = string("Burger error vs time"), ylabel = "Error", size = (1500, 500))
+plot!(error_time, times["12"], error_res["12"], yaxis = :log10,
+    label = string(minimizers_short_name[2]))
+plot!(error_time, times["13"], error_res["13"], yaxis = :log10,
+    label = string(minimizers_short_name[3]))
+plot!(error_time, times["14"], error_res["14"], yaxis = :log10,
+    label = string(minimizers_short_name[4]))
+plot!(error_time, times["15"], error_res["15"], yaxis = :log10,
+    label = string(minimizers_short_name[5]))
+plot!(error_time, times["16"], error_res["16"], yaxis = :log10,
+    label = string(minimizers_short_name[6]))
+plot!(error_time, times["17"], error_res["17"], yaxis = :log10,
+    label = string(minimizers_short_name[7]))
+plot!(error_time, times["18"], error_res["18"], yaxis = :log10,
+    label = string(minimizers_short_name[7]))
 
 Plots.plot(error_time)
 
@@ -263,3 +210,4 @@ Plots.plot(error_time)
 
 using SciMLBenchmarks
 SciMLBenchmarks.bench_footer(WEAVE_ARGS[:folder], WEAVE_ARGS[:file])
+
