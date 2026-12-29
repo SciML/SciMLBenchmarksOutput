@@ -1,3 +1,4 @@
+
 using Random; Random.seed!(0)
 using SimpleChains, StaticArrays, OrdinaryDiffEq, SciMLSensitivity
 using Optimization, OptimizationOptimisers, OptimizationOptimJL, Optimisers
@@ -66,7 +67,7 @@ end
 
 asvec(u) = u isa AbstractVector ? u : u[]
 
-# Reference loss: Float64, tight tolerances. Scores only; nothing trains on it.
+# Reference loss: Float64, tight tolerances. GPU-PSO uses it for candidate selection.
 const DATA64 = Float64.(data)
 const TSTEPS64 = Float64.(tsteps)
 ref_ode(u, p, t) = mlp(u, p)
@@ -145,18 +146,26 @@ function make_cache()
     )
 end
 
-function run_gpupso(deadline)
+function run_gpupso(deadline; maxiters = typemax(Int))
     cache, iters = make_cache(), 0
     gbest = cache.gbest
-    while time() < deadline
+    best = (; u = nothing, own = NaN, ref = Inf)
+    while iters < maxiters && time() < deadline
+        previous = (gbest.position, gbest.cost)
         gbest = ParallelParticleSwarms.parameter_estim_ode!(
             prob_nn, cache, lb_s, ub_s, Val(true);
             saveat = tsteps, dt = 0.01f0, abstol = 1.0f-6, reltol = 1.0f-5, maxiters = CHUNK_GPUPSO, prob_func
         )
         cache = (; cache..., gbest)
         iters += CHUNK_GPUPSO
+        if time() < deadline && !isequal((gbest.position, gbest.cost), previous)
+            ref = common(gbest.position)
+            if isfinite(ref) && ref < best.ref
+                best = (; u = copy(gbest.position), own = Float64(gbest.cost), ref)
+            end
+        end
     end
-    return (; u = gbest.position, own = Float64(gbest.cost), iters, evals = iters * NPART_GPU)
+    return (; best..., iters, evals = iters * NPART_GPU)
 end
 
 
@@ -252,6 +261,8 @@ function warmup!(name, run)
         m = max(1, round(Int, BUDGET / (t / CAL_ITERS)))
         t = @elapsed serial_solve(m)
         SERIAL_ITERS[] = max(1, round(Int, m * BUDGET / t))
+    elseif run === run_gpupso
+        run(Inf; maxiters = CHUNK_GPUPSO)
     else
         run(time() + 2.0)
     end
@@ -263,10 +274,12 @@ function record!(name, run)
     for s in SEEDS
         Random.seed!(s)
         t = @elapsed r = run(time() + BUDGET)
-        push!(rs, r); push!(losses, common(r.u)); push!(times, t)
+        push!(rs, r)
+        push!(losses, haskey(r, :ref) ? r.ref : common(r.u))
+        push!(times, t)
     end
     i = sortperm(losses)[(length(losses) + 1) ÷ 2]
-    return results[name] = (; rs[i]..., losses, time = median(times))
+    return results[name] = (; rs[i]..., losses, owns = [r.own for r in rs], times, time = median(times))
 end
 
 record!("Adam", run_adam)
@@ -274,7 +287,7 @@ record!("L-BFGS", run_lbfgs)
 record!("BBO adaptive DE", run_de)
 record!("NLopt CRS2", run_crs2)
 record!("SerialPSO", run_serial)
-record!("GPU-PSO", run_gpupso)
+record!("GPU-PSO + common", run_gpupso)
 record!("SyncPSOKernel", run_sync)
 record!("HybridPSO-LBFGS", run_hybrid)
 record!("HybridPSO (restarts)", run_hybrid_restarts)
@@ -282,7 +295,7 @@ nothing
 
 
 const ORDER = [
-    "Adam", "L-BFGS", "BBO adaptive DE", "NLopt CRS2", "SerialPSO", "GPU-PSO",
+    "Adam", "L-BFGS", "BBO adaptive DE", "NLopt CRS2", "SerialPSO", "GPU-PSO + common",
     "SyncPSOKernel", "HybridPSO-LBFGS", "HybridPSO (restarts)",
 ]
 
@@ -299,22 +312,36 @@ end
 
 
 const GAP_TOL = 0.1
-println(rpad("optimizer", 22), lpad("own", 12), lpad("reference", 12), lpad("rel. gap", 10))
+function relative_gap(own, ref)
+    isfinite(own) && isfinite(ref) || return missing
+    iszero(ref) && return iszero(own) ? 0.0 : Inf
+    return abs(own - ref) / ref
+end
+
+println(
+    rpad("optimizer", 22), lpad("seed", 5), lpad("own", 12), lpad("reference", 12),
+    lpad("rel. gap", 10), lpad("time(s)", 9)
+)
 for name in ORDER
     r = results[name]
-    ref = common(r.u)
-    gap = abs(r.own - ref) / ref
-    @printf "%-22s%12.4f%12.4f%9.1f%%%s\n" name r.own ref 100gap (gap > GAP_TOL ? "   <-- exceeds tolerance" : "")
+    for (seed, own, ref, elapsed) in zip(SEEDS, r.owns, r.losses, r.times)
+        gap = relative_gap(own, ref)
+        percent = ismissing(gap) ? "n/a" : @sprintf("%.1f%%", 100gap)
+        flag = !ismissing(gap) && gap > GAP_TOL ? "   <-- exceeds tolerance" : ""
+        @printf "%-22s%5d%12.4f%12.4f%10s%9.3f%s\n" name seed own ref percent elapsed flag
+    end
 end
 
 
 fig = Figure(size = (1000, 480))
-ax = Axis(fig[1, 1]; xlabel = "t", ylabel = "u₁(t)", title = @sprintf("Fit after %.0f s of wall clock", BUDGET))
+ax = Axis(fig[1, 1]; xlabel = "t", ylabel = "u₁(t)", title = @sprintf("Fits with a %.0f s budget", BUDGET))
 scatter!(ax, tsteps, data[1, :]; label = "data", color = :black, markersize = 12)
 markers = [:circle, :rect, :utriangle, :diamond, :star5, :xcross, :hexagon, :cross, :ltriangle]
 for (i, name) in enumerate(ORDER)
+    u = results[name].u
+    u === nothing && continue
     scatterlines!(
-        ax, tsteps, ref_solve(results[name].u)[1, :]; label = name,
+        ax, tsteps, ref_solve(u)[1, :]; label = name,
         marker = markers[i], markersize = 8, linewidth = 1.5
     )
 end
@@ -328,7 +355,8 @@ ax = Axis(
     xticks = (1:length(ORDER), ORDER), xticklabelrotation = pi / 6
 )
 for (i, name) in enumerate(ORDER)
-    l = results[name].losses
+    l = filter(isfinite, results[name].losses)
+    isempty(l) && continue
     scatter!(ax, fill(i, length(l)), max.(l, 1.0e-8); marker = markers[i], markersize = 14)
 end
 fig
@@ -336,3 +364,4 @@ fig
 
 using SciMLBenchmarks
 SciMLBenchmarks.bench_footer(WEAVE_ARGS[:folder], WEAVE_ARGS[:file])
+

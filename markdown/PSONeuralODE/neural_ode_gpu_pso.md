@@ -33,17 +33,25 @@ chunks, `HybridPSO` reserves its measured polish time out of the budget, and
 `SerialPSO` has no resumable cache, so its iteration count is calibrated from a timed run
 instead. An optimizer that converges early keeps its early result.
 
+`GPU-PSO + common` reference-scores each new adaptive GPU-PSO training incumbent while
+time remains and returns the one with the lowest finite common loss. The reference solves
+share the swarm's budget, so their cost can reduce the number of swarm iterations. This row
+measures GPU-PSO with reference-based candidate selection. The other optimizers use the
+common loss only after returning their parameters. A GPU chunk or reference solve started
+before the deadline can finish after it, and the reported elapsed time includes that overrun.
+
 Each optimizer runs from `length(SEEDS)` fresh starts. The table reports, per optimizer:
 
 - **Common loss** (median, best, worst over seeds): the returned parameters re-evaluated
   under one reference loss, `Tsit5` in `Float64` at `abstol = reltol = 1e-10`. This is the
   only column that ranks optimizers.
-- **Own objective** of the median run: the optimizer's own solver at the parameters it
-  returned. Every optimizer scores candidates with some ODE solver, and a swarm will
-  exploit that solver's error if it can. The gap to the common loss is checked after the
-  runs.
-- **Iterations** completed and **evaluations** (ODE solves) performed, and the **median
+- **Own objective** of the median-ranked run: the training objective at the parameters it
+  returned. The gap to the common loss is reported for every seed.
+- **Iterations** completed, **evaluations** (training ODE solves), and **median elapsed
   time**.
+
+A `GPU-PSO + common` run with no finite common score has no returned parameters. Its
+common loss ranks as `Inf` and the per-seed table shows `NaN` for its unavailable own cost.
 
 All GPU swarms use 10,000 particles; `SerialPSO` uses 512. `HybridPSO` is built on the same
 `SyncPSOKernel` swarm, so its row is that swarm plus an L-BFGS polish of every particle, and
@@ -80,7 +88,7 @@ const LOCAL_MAXITERS = 10       # Hybrid L-BFGS iterations per particle
 ```
 
 ```
-GPU: Tesla V100-PCIE-32GB
+GPU: NVIDIA GeForce RTX 5080
 10
 ```
 
@@ -132,7 +140,7 @@ end
 
 asvec(u) = u isa AbstractVector ? u : u[]
 
-# Reference loss: Float64, tight tolerances. Scores only; nothing trains on it.
+# Reference loss: Float64, tight tolerances. GPU-PSO uses it for candidate selection.
 const DATA64 = Float64.(data)
 const TSTEPS64 = Float64.(tsteps)
 ref_ode(u, p, t) = mlp(u, p)
@@ -159,7 +167,8 @@ Training loss at start: 164.2580   Reference loss at start: 164.2580
 
 ## Optimizers
 
-Every runner takes a deadline and returns `(; u, own, iters, evals)`.
+Every runner takes a deadline and returns `(; u, own, iters, evals)`. The adaptive GPU
+runner also returns `ref`, the common loss it measured during the run.
 
 ### Gradient-based
 
@@ -243,10 +252,11 @@ run_crs2 (generic function with 1 method)
 
 
 
-### GPU-PSO through `parameter_estim_ode!` (the paper's method)
+### GPU-PSO through `parameter_estim_ode!` with common scoring
 
 Each iteration solves all particles' ODEs as one GPU ensemble (adaptive `GPUTsit5`) and
-reduces the loss on device.
+reduces the training loss on device. Training loss still drives the swarm. Its ranking can
+differ from the common loss, so the benchmark keeps a separate candidate for its final return.
 
 ```julia
 nn_fn(u, p, t) = mlp(u, p)
@@ -266,18 +276,26 @@ function make_cache()
     )
 end
 
-function run_gpupso(deadline)
+function run_gpupso(deadline; maxiters = typemax(Int))
     cache, iters = make_cache(), 0
     gbest = cache.gbest
-    while time() < deadline
+    best = (; u = nothing, own = NaN, ref = Inf)
+    while iters < maxiters && time() < deadline
+        previous = (gbest.position, gbest.cost)
         gbest = ParallelParticleSwarms.parameter_estim_ode!(
             prob_nn, cache, lb_s, ub_s, Val(true);
             saveat = tsteps, dt = 0.01f0, abstol = 1.0f-6, reltol = 1.0f-5, maxiters = CHUNK_GPUPSO, prob_func
         )
         cache = (; cache..., gbest)
         iters += CHUNK_GPUPSO
+        if time() < deadline && !isequal((gbest.position, gbest.cost), previous)
+            ref = common(gbest.position)
+            if isfinite(ref) && ref < best.ref
+                best = (; u = copy(gbest.position), own = Float64(gbest.cost), ref)
+            end
+        end
     end
-    return (; u = gbest.position, own = Float64(gbest.cost), iters, evals = iters * NPART_GPU)
+    return (; best..., iters, evals = iters * NPART_GPU)
 end
 ```
 
@@ -381,8 +399,9 @@ run_hybrid_restarts (generic function with 1 method)
 
 One warm-up per optimizer absorbs compilation; for `HybridPSO` it runs a full-budget swarm
 and times the polish on it, for `HybridPSO (restarts)` it times one restart, and for
-`SerialPSO` it calibrates the iteration count. Each seed then gets one run against the
-budget; the recorded solution is the median-loss run.
+`SerialPSO` it calibrates the iteration count. The GPU-PSO warm-up runs a chunk without a
+deadline so GPU compilation cannot use up the warm-up before reference scoring. Each seed
+then gets one run against the budget. The recorded solution is the median-ranked run.
 
 ```julia
 results = Dict{String, Any}()
@@ -405,6 +424,8 @@ function warmup!(name, run)
         m = max(1, round(Int, BUDGET / (t / CAL_ITERS)))
         t = @elapsed serial_solve(m)
         SERIAL_ITERS[] = max(1, round(Int, m * BUDGET / t))
+    elseif run === run_gpupso
+        run(Inf; maxiters = CHUNK_GPUPSO)
     else
         run(time() + 2.0)
     end
@@ -416,10 +437,12 @@ function record!(name, run)
     for s in SEEDS
         Random.seed!(s)
         t = @elapsed r = run(time() + BUDGET)
-        push!(rs, r); push!(losses, common(r.u)); push!(times, t)
+        push!(rs, r)
+        push!(losses, haskey(r, :ref) ? r.ref : common(r.u))
+        push!(times, t)
     end
     i = sortperm(losses)[(length(losses) + 1) ÷ 2]
-    return results[name] = (; rs[i]..., losses, time = median(times))
+    return results[name] = (; rs[i]..., losses, owns = [r.own for r in rs], times, time = median(times))
 end
 
 record!("Adam", run_adam)
@@ -427,7 +450,7 @@ record!("L-BFGS", run_lbfgs)
 record!("BBO adaptive DE", run_de)
 record!("NLopt CRS2", run_crs2)
 record!("SerialPSO", run_serial)
-record!("GPU-PSO", run_gpupso)
+record!("GPU-PSO + common", run_gpupso)
 record!("SyncPSOKernel", run_sync)
 record!("HybridPSO-LBFGS", run_hybrid)
 record!("HybridPSO (restarts)", run_hybrid_restarts)
@@ -441,7 +464,7 @@ nothing
 
 ```julia
 const ORDER = [
-    "Adam", "L-BFGS", "BBO adaptive DE", "NLopt CRS2", "SerialPSO", "GPU-PSO",
+    "Adam", "L-BFGS", "BBO adaptive DE", "NLopt CRS2", "SerialPSO", "GPU-PSO + common",
     "SyncPSOKernel", "HybridPSO-LBFGS", "HybridPSO (restarts)",
 ]
 
@@ -462,24 +485,24 @@ budget per run: 60 s, 10 seeds; particles: GPU 10000, Serial 512
 
 optimizer                median     best    worst      own  iters     evals
  time(s)
-Adam                     4.7834   4.7598   4.7986   4.7775   1428      1428
+Adam                     1.9490   1.9289   2.0308   1.9487   2280      2280
     60.0
 L-BFGS                  14.4367  14.4367  14.4367  14.4346    139       270
-    24.6
-BBO adaptive DE          1.4350   0.5493   1.8744   1.4068    n/a     44557
-    59.7
-NLopt CRS2               1.4433   0.0817  32.9990   1.3586    n/a     74392
+    14.5
+BBO adaptive DE          1.4350   0.5494   1.8744   1.4068    n/a     44557
+    31.6
+NLopt CRS2               1.4428   0.5498  56.8515   1.3648    n/a    148061
     60.0
-SerialPSO                2.3959   1.4854   5.3417   2.1887    118     60931
-    57.9
-GPU-PSO                  1.3631   1.0549   2.0261   1.0732    123   1230000
-    60.2
-SyncPSOKernel            1.4266   0.5845   1.5386   1.4266  60200 602000000
+SerialPSO                2.1692   1.1613   4.7421   2.1020    230    118275
+    56.9
+GPU-PSO + common         1.4547   0.5531   8.3367   1.2306  56755 567550000
     60.0
-HybridPSO-LBFGS          1.0056   0.5842   1.5203   0.5846  56700       n/a
-    63.3
-HybridPSO (restarts)     1.0504   0.9736   1.4288   1.0449   1000       n/a
-    58.0
+SyncPSOKernel            1.4153   0.58422188.7175   1.4041  79050 790500000
+    60.0
+HybridPSO-LBFGS          1.4266   1.4041   1.5203   1.4266  76300       n/a
+    58.3
+HybridPSO (restarts)     1.0429   0.8123   1.0567   1.0426   2500       n/a
+    58.8
 ```
 
 
@@ -488,32 +511,134 @@ HybridPSO (restarts)     1.0504   0.9736   1.4288   1.0449   1000       n/a
 
 ### Integrator agreement
 
-Own objective vs. reference loss at the median run's returned parameters. A gap above 10%
-means the optimizer was minimizing solver error rather than the ODE fit.
+For each seed, the table compares the training objective and reference loss at the same
+returned parameters. The relative gap is the absolute difference divided by the reference
+loss. Two zero losses have zero gap. A nonzero training loss against a zero reference gives
+an infinite gap. `n/a` indicates a nonfinite input. Gaps above 10% flag solver disagreement.
 
 ```julia
 const GAP_TOL = 0.1
-println(rpad("optimizer", 22), lpad("own", 12), lpad("reference", 12), lpad("rel. gap", 10))
+function relative_gap(own, ref)
+    isfinite(own) && isfinite(ref) || return missing
+    iszero(ref) && return iszero(own) ? 0.0 : Inf
+    return abs(own - ref) / ref
+end
+
+println(
+    rpad("optimizer", 22), lpad("seed", 5), lpad("own", 12), lpad("reference", 12),
+    lpad("rel. gap", 10), lpad("time(s)", 9)
+)
 for name in ORDER
     r = results[name]
-    ref = common(r.u)
-    gap = abs(r.own - ref) / ref
-    @printf "%-22s%12.4f%12.4f%9.1f%%%s\n" name r.own ref 100gap (gap > GAP_TOL ? "   <-- exceeds tolerance" : "")
+    for (seed, own, ref, elapsed) in zip(SEEDS, r.owns, r.losses, r.times)
+        gap = relative_gap(own, ref)
+        percent = ismissing(gap) ? "n/a" : @sprintf("%.1f%%", 100gap)
+        flag = !ismissing(gap) && gap > GAP_TOL ? "   <-- exceeds tolerance" : ""
+        @printf "%-22s%5d%12.4f%12.4f%10s%9.3f%s\n" name seed own ref percent elapsed flag
+    end
 end
 ```
 
 ```
-optimizer                      own   reference  rel. gap
-Adam                        4.7775      4.7775      0.0%
-L-BFGS                     14.4346     14.4367      0.0%
-BBO adaptive DE             1.4068      1.4325      1.8%
-NLopt CRS2                  1.3586      1.4417      5.8%
-SerialPSO                   2.1887      2.1889      0.0%
-GPU-PSO                     1.0732      1.2782     16.0%   <-- exceeds tole
-rance
-SyncPSOKernel               1.4266      1.4266      0.0%
-HybridPSO-LBFGS             0.5846      0.5846      0.0%
-HybridPSO (restarts)        1.0449      1.0449      0.0%
+optimizer              seed         own   reference  rel. gap  time(s)
+Adam                      1      1.9714      1.9721      0.0%   60.016
+Adam                      2      1.9487      1.9477      0.1%   60.016
+Adam                      3      1.9287      1.9289      0.0%   60.025
+Adam                      4      1.9287      1.9289      0.0%   60.001
+Adam                      5      2.0308      2.0308      0.0%   60.027
+Adam                      6      1.9487      1.9477      0.1%   60.029
+Adam                      7      1.9541      1.9537      0.0%   60.020
+Adam                      8      1.9502      1.9503      0.0%   60.017
+Adam                      9      1.9442      1.9442      0.0%   60.022
+Adam                     10      2.0121      2.0122      0.0%   60.004
+L-BFGS                    1     14.4346     14.4367      0.0%   14.979
+L-BFGS                    2     14.4346     14.4367      0.0%   14.475
+L-BFGS                    3     14.4346     14.4367      0.0%   14.431
+L-BFGS                    4     14.4346     14.4367      0.0%   14.475
+L-BFGS                    5     14.4346     14.4367      0.0%   14.438
+L-BFGS                    6     14.4346     14.4367      0.0%   14.552
+L-BFGS                    7     14.4346     14.4367      0.0%   14.802
+L-BFGS                    8     14.4346     14.4367      0.0%   14.506
+L-BFGS                    9     14.4346     14.4367      0.0%   14.458
+L-BFGS                   10     14.4346     14.4367      0.0%   14.484
+BBO adaptive DE           1      1.2925      1.4527     11.0%   27.835   <-
+- exceeds tolerance
+BBO adaptive DE           2      1.2301      1.8744     34.4%   30.131   <-
+- exceeds tolerance
+BBO adaptive DE           3      1.3834      1.4530      4.8%   32.995
+BBO adaptive DE           4      1.3457      1.5911     15.4%   60.001   <-
+- exceeds tolerance
+BBO adaptive DE           5      1.4057      1.4297      1.7%   18.627
+BBO adaptive DE           6      1.2609      1.4297     11.8%   60.001   <-
+- exceeds tolerance
+BBO adaptive DE           7      0.5472      0.5494      0.4%   29.638
+BBO adaptive DE           8      1.2672      1.4374     11.8%   37.569   <-
+- exceeds tolerance
+BBO adaptive DE           9      1.4068      1.4325      1.8%   20.513
+BBO adaptive DE          10      0.5464      0.5497      0.6%   37.511
+NLopt CRS2                1      1.4619      1.5429      5.3%   60.000
+NLopt CRS2                2      1.4174      1.5504      8.6%   60.000
+NLopt CRS2                3      1.3271      1.4347      7.5%   60.000
+NLopt CRS2                4      0.5456      0.5498      0.8%   60.000
+NLopt CRS2                5      0.5461      0.5513      0.9%   60.000
+NLopt CRS2                6      1.4154      1.4508      2.4%   60.000
+NLopt CRS2                7     56.8506     56.8515      0.0%   60.000
+NLopt CRS2                8      1.2010      1.4437     16.8%   60.000   <-
+- exceeds tolerance
+NLopt CRS2                9      0.5442      0.5546      1.9%   60.000
+NLopt CRS2               10      1.3648      1.4418      5.3%   60.000
+SerialPSO                 1      4.2514      4.2515      0.0%   58.594
+SerialPSO                 2      1.5289      1.5952      4.2%   55.129
+SerialPSO                 3      3.0247      3.0354      0.4%   63.305
+SerialPSO                 4      4.7420      4.7421      0.0%   59.734
+SerialPSO                 5      1.1614      1.1613      0.0%   44.545
+SerialPSO                 6      2.1020      2.1078      0.3%   52.493
+SerialPSO                 7      1.6258      1.7030      4.5%   44.661
+SerialPSO                 8      2.2040      2.2305      1.2%   58.764
+SerialPSO                 9      4.1210      4.3615      5.5%   59.906
+SerialPSO                10      1.4258      1.4528      1.9%   51.198
+GPU-PSO + common          1      1.4458      1.4460      0.0%   60.001
+GPU-PSO + common          2      0.5530      0.5531      0.0%   60.001
+GPU-PSO + common          3      1.4207      1.4209      0.0%   60.000
+GPU-PSO + common          4      1.2306      1.4540     15.4%   60.001   <-
+- exceeds tolerance
+GPU-PSO + common          5      1.4859      1.4857      0.0%   60.001
+GPU-PSO + common          6      1.5235      1.5236      0.0%   60.000
+GPU-PSO + common          7      1.4505      1.4506      0.0%   60.001
+GPU-PSO + common          8      8.2515      8.3367      1.0%   60.000
+GPU-PSO + common          9      1.4353      1.4553      1.4%   60.001
+GPU-PSO + common         10      1.4966      1.4966      0.0%   60.001
+SyncPSOKernel             1      1.4266      1.4266      0.0%   60.005
+SyncPSOKernel             2      1.4266      1.4266      0.0%   60.017
+SyncPSOKernel             3      1.4041      1.4041      0.0%   60.037
+SyncPSOKernel             4      0.6540      0.6540      0.0%   60.005
+SyncPSOKernel             5      0.5842      0.5842      0.0%   60.007
+SyncPSOKernel             6      1.4266      1.4266      0.0%   60.024
+SyncPSOKernel             7      1.5203      1.5203      0.0%   60.008
+SyncPSOKernel             8      4.1708   2188.7175     99.8%   60.008   <-
+- exceeds tolerance
+SyncPSOKernel             9      0.5884      0.5884      0.0%   60.021
+SyncPSOKernel            10      0.6540      0.6539      0.0%   60.019
+HybridPSO-LBFGS           1      1.4266      1.4266      0.0%   58.315
+HybridPSO-LBFGS           2      1.4266      1.4266      0.0%   58.295
+HybridPSO-LBFGS           3      1.5203      1.5203      0.0%   58.142
+HybridPSO-LBFGS           4      1.4041      1.4041      0.0%   58.298
+HybridPSO-LBFGS           5      1.4266      1.4266      0.0%   58.305
+HybridPSO-LBFGS           6      1.4266      1.4266      0.0%   58.116
+HybridPSO-LBFGS           7      1.4266      1.4266      0.0%   58.117
+HybridPSO-LBFGS           8      1.5203      1.5203      0.0%   58.511
+HybridPSO-LBFGS           9      1.4266      1.4266      0.0%   58.256
+HybridPSO-LBFGS          10      1.5203      1.5203      0.0%   58.319
+HybridPSO (restarts)      1      1.0567      1.0567      0.0%   59.481
+HybridPSO (restarts)      2      1.0036      1.0036      0.0%   60.864
+HybridPSO (restarts)      3      1.0433      1.0433      0.0%   58.664
+HybridPSO (restarts)      4      1.0445      1.0445      0.0%   58.479
+HybridPSO (restarts)      5      1.0456      1.0456      0.0%   58.665
+HybridPSO (restarts)      6      1.0241      1.0241      0.0%   58.704
+HybridPSO (restarts)      7      1.0426      1.0426      0.0%   60.041
+HybridPSO (restarts)      8      0.8123      0.8123      0.0%   58.485
+HybridPSO (restarts)      9      1.0439      1.0439      0.0%   60.523
+HybridPSO (restarts)     10      0.9832      0.9832      0.0%   58.820
 ```
 
 
@@ -524,12 +649,14 @@ HybridPSO (restarts)        1.0449      1.0449      0.0%
 
 ```julia
 fig = Figure(size = (1000, 480))
-ax = Axis(fig[1, 1]; xlabel = "t", ylabel = "u₁(t)", title = @sprintf("Fit after %.0f s of wall clock", BUDGET))
+ax = Axis(fig[1, 1]; xlabel = "t", ylabel = "u₁(t)", title = @sprintf("Fits with a %.0f s budget", BUDGET))
 scatter!(ax, tsteps, data[1, :]; label = "data", color = :black, markersize = 12)
 markers = [:circle, :rect, :utriangle, :diamond, :star5, :xcross, :hexagon, :cross, :ltriangle]
 for (i, name) in enumerate(ORDER)
+    u = results[name].u
+    u === nothing && continue
     scatterlines!(
-        ax, tsteps, ref_solve(results[name].u)[1, :]; label = name,
+        ax, tsteps, ref_solve(u)[1, :]; label = name,
         marker = markers[i], markersize = 8, linewidth = 1.5
     )
 end
@@ -543,6 +670,8 @@ fig
 
 ### Common loss across seeds
 
+The plot shows finite losses. The per-seed table includes runs without a finite loss.
+
 ```julia
 fig = Figure(size = (800, 480))
 ax = Axis(
@@ -550,7 +679,8 @@ ax = Axis(
     xticks = (1:length(ORDER), ORDER), xticklabelrotation = pi / 6
 )
 for (i, name) in enumerate(ORDER)
-    l = results[name].losses
+    l = filter(isfinite, results[name].losses)
+    isempty(l) && continue
     scatter!(ax, fill(i, length(l)), max.(l, 1.0e-8); marker = markers[i], markersize = 14)
 end
 fig
@@ -578,15 +708,12 @@ Build Info:
   Official https://julialang.org release
 Platform Info:
   OS: Linux (x86_64-linux-gnu)
-  CPU: 128 × AMD EPYC 9354 32-Core Processor
+  CPU: 10 × AMD Ryzen 5 9600X 6-Core Processor
   WORD_SIZE: 64
-  LLVM: libLLVM-18.1.7 (ORCJIT, znver4)
+  LLVM: libLLVM-18.1.7 (ORCJIT, znver5)
   GC: Built with stock GC
-Threads: 58 default, 1 interactive, 58 GC (on 58 virtual cores)
+Threads: 10 default, 1 interactive, 10 GC (on 10 virtual cores)
 Environment:
-  JULIA_CPU_THREADS = 58
-  JULIA_NUM_PRECOMPILE_TASKS = 58
-  JULIA_PKG_SERVER = http://pkg-cache.pkg-cache.svc.cluster.local
   JULIA_NUM_THREADS = auto
 
 ```
@@ -594,7 +721,7 @@ Environment:
 Package Information:
 
 ```
-Status `~/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/PSONeuralODE/Project.toml`
+Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/PSONeuralODE/Project.toml`
 ⌃ [79e6a3ab] Adapt v4.7.0
 ⌃ [052768ef] CUDA v6.2.2
 ⌃ [13f3f980] CairoMakie v0.15.14
@@ -607,7 +734,7 @@ Status `~/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/PSONeuralODE/Pr
 ⌃ [36348300] OptimizationOptimJL v0.4.21
 ⌃ [42dfb2eb] OptimizationOptimisers v0.3.24
 ⌃ [1dea7af3] OrdinaryDiffEq v7.8.1
-⌃ [ab63da0c] ParallelParticleSwarms v1.6.4
+⌃ [ab63da0c] ParallelParticleSwarms v1.7.0
 ⌃ [31c91b34] SciMLBenchmarks v0.2.1
 ⌃ [1ed8b502] SciMLSensitivity v7.119.7
 ⌅ [de6bee2f] SimpleChains v0.4.8
@@ -619,7 +746,7 @@ Info Packages marked with ⌃ and ⌅ have new versions available. Those with �
 And the full manifest:
 
 ```
-Status `~/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/PSONeuralODE/Manifest.toml`
+Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/PSONeuralODE/Manifest.toml`
 ⌃ [47edcb42] ADTypes v1.24.0
   [14f7f29c] AMD v0.5.4
   [621f4979] AbstractFFTs v1.5.0
@@ -659,9 +786,9 @@ Status `~/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/PSONeuralODE/Ma
 ⌃ [3da002f7] ColorTypes v0.12.3
 ⌃ [c3611d14] ColorVectorSpace v0.11.0
 ⌃ [5ae59095] Colors v0.13.2
-  [38540f10] CommonSolve v0.2.14
+⌃ [38540f10] CommonSolve v0.2.14
   [bbf7d656] CommonSubexpressions v0.3.1
-  [f70d9fcc] CommonWorldInvalidations v1.2.2
+⌃ [f70d9fcc] CommonWorldInvalidations v1.2.2
   [34da2185] Compat v4.18.1
   [a33af91c] CompositionsBase v0.1.2
 ⌃ [95dc2771] ComputePipeline v0.1.8
@@ -693,7 +820,7 @@ Status `~/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/PSONeuralODE/Ma
 ⌃ [429591f6] ExactPredicates v2.2.9
   [e2ba6199] ExprTools v0.1.11
 ⌃ [b86e33f2] FFTA v0.3.1
-⌃ [7034ab61] FastBroadcast v1.4.0
+⌅ [7034ab61] FastBroadcast v1.4.0
   [9aa1b823] FastClosures v0.3.2
 ⌃ [a4df4552] FastPower v1.5.0
   [5789e2e9] FileIO v1.20.0
@@ -701,7 +828,7 @@ Status `~/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/PSONeuralODE/Ma
 ⌃ [48062228] FilePathsBase v0.9.24
 ⌃ [1a297f60] FillArrays v1.17.1
 ⌃ [64ca27bc] FindFirstFunctions v3.4.0
-  [6a86dc24] FiniteDiff v2.33.0
+⌃ [6a86dc24] FiniteDiff v2.33.0
 ⌅ [53c48c17] FixedPointNumbers v0.8.6
   [1fa38f19] Format v1.3.7
 ⌃ [f6369f11] ForwardDiff v1.4.6
@@ -768,7 +895,7 @@ Status `~/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/PSONeuralODE/Ma
   [d125e4d3] ManualMemory v0.1.8
   [dbb5928d] MappedArrays v0.4.3
   [0a4f8689] MathTeXEngine v0.6.9
-  [bb5d69b7] MaybeInplace v0.1.8
+⌃ [bb5d69b7] MaybeInplace v0.1.8
 ⌃ [e1d29d7a] Missings v1.2.0
   [e94cdb99] MosaicViews v0.3.4
 ⌃ [46d2c3a1] MuladdMacro v0.2.7
@@ -813,11 +940,11 @@ Status `~/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/PSONeuralODE/Ma
   [f57f5aa1] PNGFiles v0.4.5
   [19eb6ba3] Packing v0.5.1
   [5432bcbf] PaddedViews v0.5.12
-⌃ [ab63da0c] ParallelParticleSwarms v1.6.4
+⌃ [ab63da0c] ParallelParticleSwarms v1.7.0
   [d96e819e] Parameters v0.13.1
 ⌅ [69de0a69] Parsers v2.8.8
 ⌃ [eebad327] PkgVersion v0.3.3
-⌃ [995b91a9] PlotUtils v1.5.0
+⌅ [995b91a9] PlotUtils v1.5.0
 ⌃ [e409e4f3] PoissonRandom v0.4.13
   [f517fe37] Polyester v0.7.19
   [1d0040c9] PolyesterWeave v0.2.2
@@ -851,8 +978,8 @@ Status `~/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/PSONeuralODE/Ma
 ⌃ [37e2e3b7] ReverseDiff v1.17.3
   [79098fc4] Rmath v0.9.0
 ⌃ [f2b01f46] Roots v3.0.9
-  [5eaf0fd0] RoundingEmulator v0.2.1
-  [7e49a35a] RuntimeGeneratedFunctions v0.5.27
+⌃ [5eaf0fd0] RoundingEmulator v0.2.1
+⌃ [7e49a35a] RuntimeGeneratedFunctions v0.5.27
 ⌃ [fdea26ae] SIMD v3.7.2
   [94e857df] SIMDTypes v0.1.0
   [476501e8] SLEEFPirates v0.6.46
