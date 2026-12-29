@@ -296,6 +296,7 @@ import OptimizationMOI
 import ModelingToolkit
 import Ipopt
 import Enzyme
+import ForwardDiff
 import ReverseDiff
 
 function build_opf_optimization_prob(dataset; adchoice = Optimization.AutoEnzyme())
@@ -543,7 +544,7 @@ function build_opf_optimization_prob(dataset; adchoice = Optimization.AutoEnzyme
         optf, var_init; lb = var_lb, ub = var_ub, lcons = con_lbs, ucons = con_ubs)
 end
 
-function solve_opf_optimization(dataset; adchoice = Optimization.AutoSparse(Optimization.AutoReverseDiff(true)))
+function solve_opf_optimization(dataset; adchoice = Optimization.AutoSparse(Optimization.AutoForwardDiff()))
     model_build_time = @elapsed prob = build_opf_optimization_prob(dataset; adchoice)
 
     # Correctness tests
@@ -1732,7 +1733,6 @@ println(sort(abs.(test_cons)))
 
 
 import Optim
-import ForwardDiff
 
 function build_opf_optim_prob(dataset)
     (; data, ref) = dataset
@@ -2093,12 +2093,14 @@ file_name = "../../benchmarks/OptimizationFrameworks/opf_data/pglib_opf_case5_pj
 dataset = load_and_setup_data(file_name);
 
 
-model, res = solve_opf_optimization(dataset);
-res
+_, optimization_res = solve_opf_optimization(dataset);
+optimization_res
 
 
-model, res = solve_opf_jump(dataset);
-res
+_, jump_res = solve_opf_jump(dataset);
+@assert optimization_res["feasible"] && jump_res["feasible"]
+@assert optimization_res["cost"] ≈ jump_res["cost"]
+jump_res
 
 
 model, res = solve_opf_nlpmodels(dataset);
@@ -2184,7 +2186,7 @@ function multidata_multisolver_benchmark(dataset_files; sizelimit = SIZE_LIMIT)
             continue
         end
 
-        @info "Running Optimization.jl"
+        @info "Running Optimization.jl with sparse ForwardDiff"
         model, res = solve_opf_optimization(dataset)
         @info "Number of Constraints: $(res["constraints"])"
         push!(cases, split(file, "/")[end])
