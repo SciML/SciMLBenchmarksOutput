@@ -71,20 +71,24 @@ function h_hepatitis(p, t; idxs::Union{Nothing, Int} = nothing)
     end
 end
 
+lags = unique(α[41:45])
 prob = DDEProblem(f_hepatitis!, h_hepatitis, (0.0, 130.0), α;
-    constant_lags = [0.6, 2.0, 3.0], dt = 1e-6)
+    constant_lags = lags, dt = 1e-6, dtmax = minimum(lags))
 
 
 sol = solve(prob, MethodOfSteps(Rodas5P());
-    reltol = 1e-12, abstol = 1e-20, dt = 1e-6)
+    reltol = 1e-13, abstol = 1e-24)
+@assert SciMLBase.successful_retcode(sol) "Reference solve failed: $(sol.retcode)"
+@assert sol.t[end] == prob.tspan[end] "Reference solve stopped at t = $(sol.t[end])"
+@assert all(isfinite, sol.t) && all(u -> all(isfinite, u), sol.u) "Reference solution contains nonfinite values"
 plot(sol; title = "Hepatitis B Solution")
 
 
 plot(sol; idxs = [1, 2, 3], title = "Hepatitis B: Virus Dynamics")
 
 
-abstols = 1.0 ./ 10.0 .^ (4:11)
 reltols = 1.0 ./ 10.0 .^ (1:8)
+abstols = max.(1e-23, 1e-17 .* reltols)
 
 profile = StiffDDE(
     coverage = :comprehensive,

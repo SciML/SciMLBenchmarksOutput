@@ -41,6 +41,9 @@ Plots.GRBackend()
 
 ## Problem Definition
 
+All solves cap the step size at the shortest delay, so delayed evaluations use
+already computed history and avoid fixed-point iteration within a step.
+
 ```julia
 function f_hepatitis!(du, u, h, p, t)
     α = p
@@ -109,8 +112,9 @@ function h_hepatitis(p, t; idxs::Union{Nothing, Int} = nothing)
     end
 end
 
+lags = unique(α[41:45])
 prob = DDEProblem(f_hepatitis!, h_hepatitis, (0.0, 130.0), α;
-    constant_lags = [0.6, 2.0, 3.0], dt = 1e-6)
+    constant_lags = lags, dt = 1e-6, dtmax = minimum(lags))
 ```
 
 ```
@@ -138,7 +142,10 @@ u0: 10-element Vector{Float64}:
 
 ```julia
 sol = solve(prob, MethodOfSteps(Rodas5P());
-    reltol = 1e-12, abstol = 1e-20, dt = 1e-6)
+    reltol = 1e-13, abstol = 1e-24)
+@assert SciMLBase.successful_retcode(sol) "Reference solve failed: $(sol.retcode)"
+@assert sol.t[end] == prob.tspan[end] "Reference solve stopped at t = $(sol.t[end])"
+@assert all(isfinite, sol.t) && all(u -> all(isfinite, u), sol.u) "Reference solution contains nonfinite values"
 plot(sol; title = "Hepatitis B Solution")
 ```
 
@@ -160,9 +167,14 @@ The benchmark suite is generated automatically via `DiffEqDevTools.autobenchmark
 with `StiffDDE`, wrapping loaded `OrdinaryDiffEq` Rosenbrock and SDIRK/ESDIRK
 solvers with `MethodOfSteps`.
 
+Several populations start below $10^{-17}$. Scaling the absolute tolerance by
+$10^{-17}$ times the relative tolerance keeps the absolute error allowance small
+on that population scale. A floor of $10^{-23}$ sets a minimum absolute tolerance
+for near-zero components.
+
 ```julia
-abstols = 1.0 ./ 10.0 .^ (4:11)
 reltols = 1.0 ./ 10.0 .^ (1:8)
+abstols = max.(1e-23, 1e-17 .* reltols)
 
 profile = StiffDDE(
     coverage = :comprehensive,
@@ -185,8 +197,8 @@ report = autobenchmark(
 ```
 
 ```
-BenchmarkReport("Hepatitis", lanes=[:endpoint, :dense_output], failures=28,
- skipped=3, fingerprint=c991aa55f8db...)
+BenchmarkReport("Hepatitis", lanes=[:endpoint, :dense_output], failures=22,
+ skipped=3, fingerprint=05861f8b1849...)
   :endpoint -> 13 series (default :final)
   :dense_output -> 13 series (default :L2)
 ```
@@ -240,70 +252,64 @@ Base.Text(report_summary_markdown(report; error_floor = 1e-11))
 
 | Algorithm | Usable points | Best error | Min time (s) | Tags |
 |:--|:--|--:|--:|:--|
-| Rodas5P | 7/8 | 5.95e-09 | 0.000386 | order_5, adaptive, rosenbrock, ordinarydiffeq, stiff, recommended, reference, dde |
-| Rosenbrock23 | 8/8 | 5.95e-09 | 0.000175 | order_2, adaptive, rosenbrock, ordinarydiffeq, stiff, reference, dde |
-| TRBDF2 | 8/8 | 5.95e-09 | 0.00017 | order_2, adaptive, sdirk, esdirk, ordinarydiffeq, stiff, reference, dde |
-| KenCarp4 | 8/8 | 5.95e-09 | 0.000275 | order_4, adaptive, sdirk, esdirk, ordinarydiffeq, stiff, dde |
-| Rodas4P | 6/8 | 5.95e-09 | 0.000308 | order_4, adaptive, rosenbrock, ordinarydiffeq, stiff, dde |
-| KenCarp3 | 8/8 | 5.95e-09 | 0.000181 | order_3, adaptive, sdirk, esdirk, ordinarydiffeq, stiff, dde |
-| KenCarp47 | 1/8 | 5.95e-09 | 0.000388 | order_4, adaptive, sdirk, esdirk, ordinarydiffeq, stiff, dde |
-| Kvaerno4 | 8/8 | 3.85e-10 | 0.000223 | order_4, adaptive, sdirk, esdirk, ordinarydiffeq, stiff, dde |
-| Kvaerno5 | 8/8 | 2.71e-09 | 0.000315 | order_5, adaptive, sdirk, esdirk, ordinarydiffeq, stiff, dde |
-| Rodas4 | 7/8 | 5.18e-09 | 0.000283 | order_4, adaptive, rosenbrock, ordinarydiffeq, stiff, dde |
-| Rodas5 | 6/8 | 1.27e-09 | 0.000388 | order_5, adaptive, rosenbrock, ordinarydiffeq, stiff, dde |
-| Rosenbrock32 | 8/8 | 5.95e-09 | 0.000192 | order_3, adaptive, rosenbrock, ordinarydiffeq, stiff, dde |
-| SDIRK2 | 7/8 | 5.95e-09 | 0.000163 | order_2, adaptive, sdirk, ordinarydiffeq, stiff, dde |
+| Rodas5P | 8/8 | 1.06e-11 | 0.00157 | order_5, adaptive, rosenbrock, ordinarydiffeq, stiff, recommended, reference, dde |
+| Rosenbrock23 | 3/8 | 5.32e-11 | 0.000707 | order_2, adaptive, rosenbrock, ordinarydiffeq, stiff, reference, dde |
+| TRBDF2 | 4/8 | 1.05e-11 | 0.000866 | order_2, adaptive, sdirk, esdirk, ordinarydiffeq, stiff, reference, dde |
+| KenCarp4 | 1/8 | 3.98e-11 | 0.00144 | order_4, adaptive, sdirk, esdirk, ordinarydiffeq, stiff, dde |
+| Rodas4P | 6/8 | 1.33e-11 | 0.00125 | order_4, adaptive, rosenbrock, ordinarydiffeq, stiff, dde |
+| KenCarp3 | 4/8 | 2.86e-11 | 0.000945 | order_3, adaptive, sdirk, esdirk, ordinarydiffeq, stiff, dde |
+| KenCarp47 | 1/8 | 3.09e-11 | 0.00189 | order_4, adaptive, sdirk, esdirk, ordinarydiffeq, stiff, dde |
+| Kvaerno4 | 2/8 | 1.25e-11 | 0.00136 | order_4, adaptive, sdirk, esdirk, ordinarydiffeq, stiff, dde |
+| Kvaerno5 | 3/8 | 1.55e-11 | 0.0022 | order_5, adaptive, sdirk, esdirk, ordinarydiffeq, stiff, dde |
+| Rodas4 | 5/8 | 4.88e-11 | 0.0012 | order_4, adaptive, rosenbrock, ordinarydiffeq, stiff, dde |
+| Rodas5 | 7/8 | 1.07e-11 | 0.00158 | order_5, adaptive, rosenbrock, ordinarydiffeq, stiff, dde |
+| Rosenbrock32 | 0/8 | — | — | order_3, adaptive, rosenbrock, ordinarydiffeq, stiff, dde |
+| SDIRK2 | 2/8 | 1.17e-11 | 0.00905 | order_2, adaptive, sdirk, ordinarydiffeq, stiff, dde |
 
 ## Lane: `:dense_output` (`:L2`)
 
 | Algorithm | Usable points | Best error | Min time (s) | Tags |
 |:--|:--|--:|--:|:--|
-| Rodas5P | 7/8 | 7.07e-09 | 0.000398 | order_5, adaptive, rosenbrock, ordinarydiffeq, stiff, recommended, reference, dde |
-| Rosenbrock23 | 8/8 | 7.07e-09 | 0.000197 | order_2, adaptive, rosenbrock, ordinarydiffeq, stiff, reference, dde |
-| TRBDF2 | 8/8 | 7.07e-09 | 0.000177 | order_2, adaptive, sdirk, esdirk, ordinarydiffeq, stiff, reference, dde |
-| KenCarp4 | 8/8 | 7.07e-09 | 0.000249 | order_4, adaptive, sdirk, esdirk, ordinarydiffeq, stiff, dde |
-| Rodas4P | 7/8 | 7.04e-09 | 0.00029 | order_4, adaptive, rosenbrock, ordinarydiffeq, stiff, dde |
-| KenCarp3 | 8/8 | 7.07e-09 | 0.000179 | order_3, adaptive, sdirk, esdirk, ordinarydiffeq, stiff, dde |
-| KenCarp47 | 1/8 | 7.07e-09 | 0.000387 | order_4, adaptive, sdirk, esdirk, ordinarydiffeq, stiff, dde |
-| Kvaerno4 | 8/8 | 5.91e-09 | 0.000228 | order_4, adaptive, sdirk, esdirk, ordinarydiffeq, stiff, dde |
-| Kvaerno5 | 8/8 | 3.95e-09 | 0.000319 | order_5, adaptive, sdirk, esdirk, ordinarydiffeq, stiff, dde |
-| Rodas4 | 7/8 | 7.07e-09 | 0.000291 | order_4, adaptive, rosenbrock, ordinarydiffeq, stiff, dde |
-| Rodas5 | 5/8 | 7.07e-09 | 0.000393 | order_5, adaptive, rosenbrock, ordinarydiffeq, stiff, dde |
-| Rosenbrock32 | 8/8 | 7.07e-09 | 0.000195 | order_3, adaptive, rosenbrock, ordinarydiffeq, stiff, dde |
-| SDIRK2 | 7/8 | 7.07e-09 | 0.000166 | order_2, adaptive, sdirk, ordinarydiffeq, stiff, dde |
+| Rodas5P | 2/8 | 2.75e-11 | 0.0016 | order_5, adaptive, rosenbrock, ordinarydiffeq, stiff, recommended, reference, dde |
+| Rosenbrock23 | 5/8 | 1.69e-11 | 0.000732 | order_2, adaptive, rosenbrock, ordinarydiffeq, stiff, reference, dde |
+| TRBDF2 | 6/8 | 1.1e-11 | 0.000927 | order_2, adaptive, sdirk, esdirk, ordinarydiffeq, stiff, reference, dde |
+| KenCarp4 | 1/8 | 4.52e-11 | 0.00152 | order_4, adaptive, sdirk, esdirk, ordinarydiffeq, stiff, dde |
+| Rodas4P | 4/8 | 1.34e-11 | 0.00122 | order_4, adaptive, rosenbrock, ordinarydiffeq, stiff, dde |
+| KenCarp3 | 4/8 | 3.48e-11 | 0.000959 | order_3, adaptive, sdirk, esdirk, ordinarydiffeq, stiff, dde |
+| KenCarp47 | 1/8 | 3.36e-11 | 0.00193 | order_4, adaptive, sdirk, esdirk, ordinarydiffeq, stiff, dde |
+| Kvaerno4 | 3/8 | 1.14e-11 | 0.00131 | order_4, adaptive, sdirk, esdirk, ordinarydiffeq, stiff, dde |
+| Kvaerno5 | 3/8 | 1.71e-11 | 0.00222 | order_5, adaptive, sdirk, esdirk, ordinarydiffeq, stiff, dde |
+| Rodas4 | 3/8 | 1.82e-11 | 0.00117 | order_4, adaptive, rosenbrock, ordinarydiffeq, stiff, dde |
+| Rodas5 | 1/8 | 1.02e-11 | 0.00158 | order_5, adaptive, rosenbrock, ordinarydiffeq, stiff, dde |
+| Rosenbrock32 | 0/8 | — | — | order_3, adaptive, rosenbrock, ordinarydiffeq, stiff, dde |
+| SDIRK2 | 3/8 | 2.63e-11 | 0.0093 | order_2, adaptive, sdirk, ordinarydiffeq, stiff, dde |
 
 ## Failures and Timeouts
 
 | Lane | Algorithm | abstol | reltol | Status | Detail |
 |:--|:--|--:|--:|:--|:--|
-| endpoint | Rodas5P | 1e-10 | 1e-07 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
-| endpoint | Rodas4P | 1e-10 | 1e-07 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
-| endpoint | Rodas4P | 1e-11 | 1e-08 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
-| endpoint | KenCarp47 | 0.0001 | 0.1 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
-| endpoint | KenCarp47 | 1e-05 | 0.01 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
-| endpoint | KenCarp47 | 1e-06 | 0.001 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
-| endpoint | KenCarp47 | 1e-07 | 0.0001 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
-| endpoint | KenCarp47 | 1e-08 | 1e-05 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
-| endpoint | KenCarp47 | 1e-09 | 1e-06 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
-| endpoint | KenCarp47 | 1e-10 | 1e-07 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
-| endpoint | Rodas4 | 1e-10 | 1e-07 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
-| endpoint | Rodas5 | 1e-09 | 1e-06 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
-| endpoint | Rodas5 | 1e-10 | 1e-07 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
-| endpoint | SDIRK2 | 1e-11 | 1e-08 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
-| dense_output | Rodas5P | 1e-10 | 1e-07 | failed_or_timed_out | Non-finite result (time=NaN, L2=NaN) |
-| dense_output | Rodas4P | 1e-10 | 1e-07 | failed_or_timed_out | Non-finite result (time=NaN, L2=NaN) |
-| dense_output | KenCarp47 | 0.0001 | 0.1 | failed_or_timed_out | Non-finite result (time=NaN, L2=NaN) |
-| dense_output | KenCarp47 | 1e-05 | 0.01 | failed_or_timed_out | Non-finite result (time=NaN, L2=NaN) |
-| dense_output | KenCarp47 | 1e-06 | 0.001 | failed_or_timed_out | Non-finite result (time=NaN, L2=NaN) |
-| dense_output | KenCarp47 | 1e-07 | 0.0001 | failed_or_timed_out | Non-finite result (time=NaN, L2=NaN) |
-| dense_output | KenCarp47 | 1e-08 | 1e-05 | failed_or_timed_out | Non-finite result (time=NaN, L2=NaN) |
-| dense_output | KenCarp47 | 1e-09 | 1e-06 | failed_or_timed_out | Non-finite result (time=NaN, L2=NaN) |
-| dense_output | KenCarp47 | 1e-10 | 1e-07 | failed_or_timed_out | Non-finite result (time=NaN, L2=NaN) |
-| dense_output | Rodas4 | 1e-11 | 1e-08 | failed_or_timed_out | Non-finite result (time=NaN, L2=NaN) |
-| dense_output | Rodas5 | 1e-09 | 1e-06 | failed_or_timed_out | Non-finite result (time=NaN, L2=NaN) |
-| dense_output | Rodas5 | 1e-10 | 1e-07 | failed_or_timed_out | Non-finite result (time=NaN, L2=NaN) |
-| dense_output | Rodas5 | 1e-11 | 1e-08 | failed_or_timed_out | Non-finite result (time=NaN, L2=NaN) |
-| dense_output | SDIRK2 | 1e-11 | 1e-08 | failed_or_timed_out | Non-finite result (time=NaN, L2=NaN) |
+| endpoint | Rosenbrock32 | 1e-18 | 0.1 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
+| endpoint | Rosenbrock32 | 1e-19 | 0.01 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
+| endpoint | Rosenbrock32 | 1e-20 | 0.001 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
+| endpoint | Rosenbrock32 | 1e-21 | 0.0001 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
+| endpoint | Rosenbrock32 | 1e-22 | 1e-05 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
+| endpoint | Rosenbrock32 | 1e-23 | 1e-06 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
+| endpoint | Rosenbrock32 | 1e-23 | 1e-07 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
+| endpoint | Rosenbrock32 | 1e-23 | 1e-08 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
+| endpoint | SDIRK2 | 1e-18 | 0.1 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
+| endpoint | SDIRK2 | 1e-19 | 0.01 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
+| endpoint | SDIRK2 | 1e-20 | 0.001 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
+| dense_output | Rosenbrock32 | 1e-18 | 0.1 | failed_or_timed_out | Non-finite result (time=NaN, L2=NaN) |
+| dense_output | Rosenbrock32 | 1e-19 | 0.01 | failed_or_timed_out | Non-finite result (time=NaN, L2=NaN) |
+| dense_output | Rosenbrock32 | 1e-20 | 0.001 | failed_or_timed_out | Non-finite result (time=NaN, L2=NaN) |
+| dense_output | Rosenbrock32 | 1e-21 | 0.0001 | failed_or_timed_out | Non-finite result (time=NaN, L2=NaN) |
+| dense_output | Rosenbrock32 | 1e-22 | 1e-05 | failed_or_timed_out | Non-finite result (time=NaN, L2=NaN) |
+| dense_output | Rosenbrock32 | 1e-23 | 1e-06 | failed_or_timed_out | Non-finite result (time=NaN, L2=NaN) |
+| dense_output | Rosenbrock32 | 1e-23 | 1e-07 | failed_or_timed_out | Non-finite result (time=NaN, L2=NaN) |
+| dense_output | Rosenbrock32 | 1e-23 | 1e-08 | failed_or_timed_out | Non-finite result (time=NaN, L2=NaN) |
+| dense_output | SDIRK2 | 1e-18 | 0.1 | failed_or_timed_out | Non-finite result (time=NaN, L2=NaN) |
+| dense_output | SDIRK2 | 1e-19 | 0.01 | failed_or_timed_out | Non-finite result (time=NaN, L2=NaN) |
+| dense_output | SDIRK2 | 1e-20 | 0.001 | failed_or_timed_out | Non-finite result (time=NaN, L2=NaN) |
 
 ## Skipped / Unavailable Candidates
 
@@ -361,7 +367,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [b1df2697] OrdinaryDiffEqTsit5 v2.2.1
 ⌃ [79d7bb75] OrdinaryDiffEqVerner v2.5.3
   [91a5bcdd] Plots v1.41.11
-  [31c91b34] SciMLBenchmarks v0.2.3
+⌃ [31c91b34] SciMLBenchmarks v0.2.3
 ⌃ [a6db7da4] SciMLLogging v2.1.1
 Info Packages marked with ⌃ have new versions available and may be upgradable.
 ```
@@ -379,10 +385,10 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [b2a6c25c] BinaryHeaps v1.1.0
 ⌃ [70df07ce] BracketingNonlinearSolve v1.15.1
   [35d6a980] ColorSchemes v3.32.0
-  [3da002f7] ColorTypes v0.12.5
+⌃ [3da002f7] ColorTypes v0.12.5
   [c3611d14] ColorVectorSpace v0.11.3
-  [5ae59095] Colors v0.13.4
-  [38540f10] CommonSolve v0.2.14
+⌃ [5ae59095] Colors v0.13.4
+⌃ [38540f10] CommonSolve v0.2.14
   [bbf7d656] CommonSubexpressions v0.3.1
   [34da2185] Compat v4.18.1
   [a33af91c] CompositionsBase v0.1.2
@@ -399,7 +405,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [8bb1440f] DelimitedFiles v1.9.1
 ⌃ [2b5f629d] DiffEqBase v7.23.3
   [f3b72e0c] DiffEqDevTools v5.0.0
-  [77a26b50] DiffEqNoiseProcess v5.36.7
+⌃ [77a26b50] DiffEqNoiseProcess v5.36.7
   [163ba53b] DiffResults v1.1.0
   [b552c78f] DiffRules v1.18.1
   [a0c0ee7d] DifferentiationInterface v0.7.22
@@ -410,11 +416,11 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [e2ba6199] ExprTools v0.1.11
   [21656369] ExpressionExplorer v1.1.6
   [c87230d0] FFMPEG v0.4.6
-  [7034ab61] FastBroadcast v2.0.0
+⌃ [7034ab61] FastBroadcast v2.0.0
   [9aa1b823] FastClosures v0.3.2
   [a4df4552] FastPower v1.5.3
   [1a297f60] FillArrays v1.19.0
-  [64ca27bc] FindFirstFunctions v3.4.2
+⌃ [64ca27bc] FindFirstFunctions v3.4.2
   [6a86dc24] FiniteDiff v2.33.1
   [53c48c17] FixedPointNumbers v0.9.4
   [1fa38f19] Format v1.3.7
@@ -447,7 +453,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [bb5d69b7] MaybeInplace v0.1.9
   [442fdcdd] Measures v0.3.3
   [e1d29d7a] Missings v1.2.1
-  [46d2c3a1] MuladdMacro v0.2.8
+⌃ [46d2c3a1] MuladdMacro v0.2.8
   [ffc61752] Mustache v1.1.0
   [77ba4419] NaNMath v1.2.0
 ⌃ [8913a72c] NonlinearSolve v4.34.0
@@ -472,18 +478,18 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [90014a1f] PDMats v0.11.41
 ⌅ [69de0a69] Parsers v2.8.11
   [ccf2f8ad] PlotThemes v3.3.0
-⌃ [995b91a9] PlotUtils v1.5.1
+⌅ [995b91a9] PlotUtils v1.5.1
   [91a5bcdd] Plots v1.41.11
   [e409e4f3] PoissonRandom v0.4.16
   [2dfb63ee] PooledArrays v1.4.3
-  [d236fae5] PreallocationTools v1.7.3
+⌃ [d236fae5] PreallocationTools v1.7.3
   [aea7be01] PrecompileTools v1.4.0
   [21216c6a] Preferences v1.6.1
   [08abe8d2] PrettyTables v3.5.1
   [43287f4e] PtrArrays v1.4.0
   [0c0d3e7f] PureKLU v1.8.0
   [1fd47b50] QuadGK v2.11.3
-  [a3311ec8] ReactantCore v0.1.28
+⌃ [a3311ec8] ReactantCore v0.1.28
   [3cdcf5f2] RecipesBase v1.4.0
   [01d81517] RecipesPipeline v0.6.12
 ⌃ [731186ca] RecursiveArrayTools v4.7.0
@@ -495,10 +501,10 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [79098fc4] Rmath v0.9.0
 ⌃ [47965b36] RootedTrees v2.27.1
   [f2b01f46] Roots v3.0.18
-  [7e49a35a] RuntimeGeneratedFunctions v0.5.28
+⌃ [7e49a35a] RuntimeGeneratedFunctions v0.5.28
 ⌃ [0bca4576] SciMLBase v3.63.1
-  [b3e5b1b7] SciMLBenchmarkTools v1.2.0
-  [31c91b34] SciMLBenchmarks v0.2.3
+⌃ [b3e5b1b7] SciMLBenchmarkTools v1.2.0
+⌃ [31c91b34] SciMLBenchmarks v0.2.3
   [19f34311] SciMLJacobianOperators v0.1.21
 ⌃ [a6db7da4] SciMLLogging v2.1.1
 ⌃ [c0aeaf25] SciMLOperators v1.30.7
@@ -540,7 +546,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [2702e6a9] EpollShim_jll v0.0.20230411+1
   [2e619515] Expat_jll v2.11.0+0
   [b22a6f82] FFMPEG_jll v9.1.0+0
-  [a3f928ae] Fontconfig_jll v2.18.4+0
+⌃ [a3f928ae] Fontconfig_jll v2.18.4+0
   [d7e528f0] FreeType2_jll v2.15.0+0
   [559328eb] FriBidi_jll v1.0.19+0
   [0656b61e] GLFW_jll v3.5.1+0
