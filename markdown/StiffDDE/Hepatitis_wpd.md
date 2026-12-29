@@ -252,37 +252,146 @@ Base.Text(report_summary_markdown(report; error_floor = 1e-11))
 
 | Algorithm | Usable points | Best error | Min time (s) | Tags |
 |:--|:--|--:|--:|:--|
-| Rodas5P | 8/8 | 1.06e-11 | 0.00157 | order_5, adaptive, rosenbrock, ordinarydiffeq, stiff, recommended, reference, dde |
-| Rosenbrock23 | 3/8 | 5.32e-11 | 0.000707 | order_2, adaptive, rosenbrock, ordinarydiffeq, stiff, reference, dde |
-| TRBDF2 | 4/8 | 1.05e-11 | 0.000866 | order_2, adaptive, sdirk, esdirk, ordinarydiffeq, stiff, reference, dde |
-| KenCarp4 | 1/8 | 3.98e-11 | 0.00144 | order_4, adaptive, sdirk, esdirk, ordinarydiffeq, stiff, dde |
-| Rodas4P | 6/8 | 1.33e-11 | 0.00125 | order_4, adaptive, rosenbrock, ordinarydiffeq, stiff, dde |
-| KenCarp3 | 4/8 | 2.86e-11 | 0.000945 | order_3, adaptive, sdirk, esdirk, ordinarydiffeq, stiff, dde |
+| Rodas5P | 8/8 | 1.06e-11 | 0.00155 | order_5, adaptive, rosenbrock, ordinarydiffeq, stiff, recommended, reference, dde |
+| Rosenbrock23 | 3/8 | 5.32e-11 | 0.000713 | order_2, adaptive, rosenbrock, ordinarydiffeq, stiff, reference, dde |
+| TRBDF2 | 4/8 | 1.05e-11 | 0.000876 | order_2, adaptive, sdirk, esdirk, ordinarydiffeq, stiff, reference, dde |
+| KenCarp4 | 1/8 | 3.98e-11 | 0.00146 | order_4, adaptive, sdirk, esdirk, ordinarydiffeq, stiff, dde |
+| Rodas4P | 6/8 | 1.33e-11 | 0.00121 | order_4, adaptive, rosenbrock, ordinarydiffeq, stiff, dde |
+| KenCarp3 | 4/8 | 2.86e-11 | 0.000947 | order_3, adaptive, sdirk, esdirk, ordinarydiffeq, stiff, dde |
 | KenCarp47 | 1/8 | 3.09e-11 | 0.00189 | order_4, adaptive, sdirk, esdirk, ordinarydiffeq, stiff, dde |
 | Kvaerno4 | 2/8 | 1.25e-11 | 0.00136 | order_4, adaptive, sdirk, esdirk, ordinarydiffeq, stiff, dde |
-| Kvaerno5 | 3/8 | 1.55e-11 | 0.0022 | order_5, adaptive, sdirk, esdirk, ordinarydiffeq, stiff, dde |
-| Rodas4 | 5/8 | 4.88e-11 | 0.0012 | order_4, adaptive, rosenbrock, ordinarydiffeq, stiff, dde |
-| Rodas5 | 7/8 | 1.07e-11 | 0.00158 | order_5, adaptive, rosenbrock, ordinarydiffeq, stiff, dde |
+| Kvaerno5 | 3/8 | 1.55e-11 | 0.00223 | order_5, adaptive, sdirk, esdirk, ordinarydiffeq, stiff, dde |
+| Rodas4 | 5/8 | 4.88e-11 | 0.00123 | order_4, adaptive, rosenbrock, ordinarydiffeq, stiff, dde |
+| Rodas5 | 7/8 | 1.07e-11 | 0.00162 | order_5, adaptive, rosenbrock, ordinarydiffeq, stiff, dde |
 | Rosenbrock32 | 0/8 | — | — | order_3, adaptive, rosenbrock, ordinarydiffeq, stiff, dde |
-| SDIRK2 | 2/8 | 1.17e-11 | 0.00905 | order_2, adaptive, sdirk, ordinarydiffeq, stiff, dde |
+| SDIRK2 | 2/8 | 1.17e-11 | 0.00911 | order_2, adaptive, sdirk, ordinarydiffeq, stiff, dde |
 
 ## Lane: `:dense_output` (`:L2`)
 
 | Algorithm | Usable points | Best error | Min time (s) | Tags |
 |:--|:--|--:|--:|:--|
-| Rodas5P | 2/8 | 2.75e-11 | 0.0016 | order_5, adaptive, rosenbrock, ordinarydiffeq, stiff, recommended, reference, dde |
-| Rosenbrock23 | 5/8 | 1.69e-11 | 0.000732 | order_2, adaptive, rosenbrock, ordinarydiffeq, stiff, reference, dde |
-| TRBDF2 | 6/8 | 1.1e-11 | 0.000927 | order_2, adaptive, sdirk, esdirk, ordinarydiffeq, stiff, reference, dde |
-| KenCarp4 | 1/8 | 4.52e-11 | 0.00152 | order_4, adaptive, sdirk, esdirk, ordinarydiffeq, stiff, dde |
-| Rodas4P | 4/8 | 1.34e-11 | 0.00122 | order_4, adaptive, rosenbrock, ordinarydiffeq, stiff, dde |
-| KenCarp3 | 4/8 | 3.48e-11 | 0.000959 | order_3, adaptive, sdirk, esdirk, ordinarydiffeq, stiff, dde |
-| KenCarp47 | 1/8 | 3.36e-11 | 0.00193 | order_4, adaptive, sdirk, esdirk, ordinarydiffeq, stiff, dde |
-| Kvaerno4 | 3/8 | 1.14e-11 | 0.00131 | order_4, adaptive, sdirk, esdirk, ordinarydiffeq, stiff, dde |
-| Kvaerno5 | 3/8 | 1.71e-11 | 0.00222 | order_5, adaptive, sdirk, esdirk, ordinarydiffeq, stiff, dde |
-| Rodas4 | 3/8 | 1.82e-11 | 0.00117 | order_4, adaptive, rosenbrock, ordinarydiffeq, stiff, dde |
-| Rodas5 | 1/8 | 1.02e-11 | 0.00158 | order_5, adaptive, rosenbrock, ordinarydiffeq, stiff, dde |
+| Rodas5P | 2/8 | 2.75e-11 | 0.0017 | order_5, adaptive, rosenbrock, ordinarydiffeq, stiff, recommended, reference, dde |
+| Rosenbrock23 | 5/8 | 1.69e-11 | 0.000731 | order_2, adaptive, rosenbrock, ordinarydiffeq, stiff, reference, dde |
+| TRBDF2 | 6/8 | 1.1e-11 | 0.000956 | order_2, adaptive, sdirk, esdirk, ordinarydiffeq, stiff, reference, dde |
+| KenCarp4 | 1/8 | 4.52e-11 | 0.00155 | order_4, adaptive, sdirk, esdirk, ordinarydiffeq, stiff, dde |
+| Rodas4P | 4/8 | 1.34e-11 | 0.00135 | order_4, adaptive, rosenbrock, ordinarydiffeq, stiff, dde |
+| KenCarp3 | 4/8 | 3.48e-11 | 0.000981 | order_3, adaptive, sdirk, esdirk, ordinarydiffeq, stiff, dde |
+| KenCarp47 | 1/8 | 3.36e-11 | 0.00194 | order_4, adaptive, sdirk, esdirk, ordinarydiffeq, stiff, dde |
+| Kvaerno4 | 3/8 | 1.14e-11 | 0.00137 | order_4, adaptive, sdirk, esdirk, ordinarydiffeq, stiff, dde |
+| Kvaerno5 | 3/8 | 1.71e-11 | 0.00226 | order_5, adaptive, sdirk, esdirk, ordinarydiffeq, stiff, dde |
+| Rodas4 | 3/8 | 1.82e-11 | 0.00119 | order_4, adaptive, rosenbrock, ordinarydiffeq, stiff, dde |
+| Rodas5 | 1/8 | 1.02e-11 | 0.00157 | order_5, adaptive, rosenbrock, ordinarydiffeq, stiff, dde |
 | Rosenbrock32 | 0/8 | — | — | order_3, adaptive, rosenbrock, ordinarydiffeq, stiff, dde |
-| SDIRK2 | 3/8 | 2.63e-11 | 0.0093 | order_2, adaptive, sdirk, ordinarydiffeq, stiff, dde |
+| SDIRK2 | 3/8 | 2.63e-11 | 0.00931 | order_2, adaptive, sdirk, ordinarydiffeq, stiff, dde |
+
+## Measurements Below the Error Floor
+
+| Lane | Algorithm | abstol | reltol | Error | Time (s) | Reason |
+|:--|:--|--:|--:|--:|--:|:--|
+| endpoint | Rosenbrock23 | 1e-19 | 0.01 | 9.42e-12 | 0.00102 | Below error floor (1.0e-11) |
+| endpoint | Rosenbrock23 | 1e-22 | 1e-05 | 7.97e-12 | 0.00488 | Below error floor (1.0e-11) |
+| endpoint | Rosenbrock23 | 1e-23 | 1e-06 | 1.35e-12 | 0.011 | Below error floor (1.0e-11) |
+| endpoint | Rosenbrock23 | 1e-23 | 1e-07 | 3.94e-13 | 0.0225 | Below error floor (1.0e-11) |
+| endpoint | Rosenbrock23 | 1e-23 | 1e-08 | 1.64e-13 | 0.0431 | Below error floor (1.0e-11) |
+| endpoint | TRBDF2 | 1e-22 | 1e-05 | 8.16e-12 | 0.00146 | Below error floor (1.0e-11) |
+| endpoint | TRBDF2 | 1e-23 | 1e-06 | 4.2e-12 | 0.00253 | Below error floor (1.0e-11) |
+| endpoint | TRBDF2 | 1e-23 | 1e-07 | 1.48e-12 | 0.00397 | Below error floor (1.0e-11) |
+| endpoint | TRBDF2 | 1e-23 | 1e-08 | 6.69e-13 | 0.00708 | Below error floor (1.0e-11) |
+| endpoint | KenCarp4 | 1e-19 | 0.01 | 2.81e-12 | 0.00149 | Below error floor (1.0e-11) |
+| endpoint | KenCarp4 | 1e-20 | 0.001 | 4.33e-12 | 0.00164 | Below error floor (1.0e-11) |
+| endpoint | KenCarp4 | 1e-21 | 0.0001 | 1.09e-12 | 0.00172 | Below error floor (1.0e-11) |
+| endpoint | KenCarp4 | 1e-22 | 1e-05 | 1.34e-12 | 0.00168 | Below error floor (1.0e-11) |
+| endpoint | KenCarp4 | 1e-23 | 1e-06 | 1.68e-12 | 0.00229 | Below error floor (1.0e-11) |
+| endpoint | KenCarp4 | 1e-23 | 1e-07 | 1.93e-12 | 0.00317 | Below error floor (1.0e-11) |
+| endpoint | KenCarp4 | 1e-23 | 1e-08 | 5.77e-13 | 0.00395 | Below error floor (1.0e-11) |
+| endpoint | Rodas4P | 1e-23 | 1e-07 | 7.54e-12 | 0.0309 | Below error floor (1.0e-11) |
+| endpoint | Rodas4P | 1e-23 | 1e-08 | 4.79e-12 | 0.0598 | Below error floor (1.0e-11) |
+| endpoint | KenCarp3 | 1e-22 | 1e-05 | 5.01e-12 | 0.00157 | Below error floor (1.0e-11) |
+| endpoint | KenCarp3 | 1e-23 | 1e-06 | 3.03e-12 | 0.00239 | Below error floor (1.0e-11) |
+| endpoint | KenCarp3 | 1e-23 | 1e-07 | 9.39e-13 | 0.00368 | Below error floor (1.0e-11) |
+| endpoint | KenCarp3 | 1e-23 | 1e-08 | 2.96e-13 | 0.00588 | Below error floor (1.0e-11) |
+| endpoint | KenCarp47 | 1e-19 | 0.01 | 8.42e-12 | 0.002 | Below error floor (1.0e-11) |
+| endpoint | KenCarp47 | 1e-20 | 0.001 | 7.39e-13 | 0.00216 | Below error floor (1.0e-11) |
+| endpoint | KenCarp47 | 1e-21 | 0.0001 | 8.17e-13 | 0.00219 | Below error floor (1.0e-11) |
+| endpoint | KenCarp47 | 1e-22 | 1e-05 | 2.16e-12 | 0.00227 | Below error floor (1.0e-11) |
+| endpoint | KenCarp47 | 1e-23 | 1e-06 | 1.88e-12 | 0.00239 | Below error floor (1.0e-11) |
+| endpoint | KenCarp47 | 1e-23 | 1e-07 | 4.24e-12 | 0.00263 | Below error floor (1.0e-11) |
+| endpoint | KenCarp47 | 1e-23 | 1e-08 | 3.78e-12 | 0.0032 | Below error floor (1.0e-11) |
+| endpoint | Kvaerno4 | 1e-18 | 0.1 | 9.78e-12 | 0.00127 | Below error floor (1.0e-11) |
+| endpoint | Kvaerno4 | 1e-21 | 0.0001 | 4.23e-12 | 0.00171 | Below error floor (1.0e-11) |
+| endpoint | Kvaerno4 | 1e-22 | 1e-05 | 3.32e-13 | 0.00224 | Below error floor (1.0e-11) |
+| endpoint | Kvaerno4 | 1e-23 | 1e-06 | 1.05e-12 | 0.00339 | Below error floor (1.0e-11) |
+| endpoint | Kvaerno4 | 1e-23 | 1e-07 | 4.35e-13 | 0.00468 | Below error floor (1.0e-11) |
+| endpoint | Kvaerno4 | 1e-23 | 1e-08 | 1.4e-13 | 0.00725 | Below error floor (1.0e-11) |
+| endpoint | Kvaerno5 | 1e-21 | 0.0001 | 3.51e-12 | 0.00343 | Below error floor (1.0e-11) |
+| endpoint | Kvaerno5 | 1e-22 | 1e-05 | 3.09e-12 | 0.00331 | Below error floor (1.0e-11) |
+| endpoint | Kvaerno5 | 1e-23 | 1e-06 | 2.11e-12 | 0.00413 | Below error floor (1.0e-11) |
+| endpoint | Kvaerno5 | 1e-23 | 1e-07 | 9.54e-13 | 0.00524 | Below error floor (1.0e-11) |
+| endpoint | Kvaerno5 | 1e-23 | 1e-08 | 2.7e-13 | 0.00674 | Below error floor (1.0e-11) |
+| endpoint | Rodas4 | 1e-23 | 1e-06 | 7.5e-12 | 0.0176 | Below error floor (1.0e-11) |
+| endpoint | Rodas4 | 1e-23 | 1e-07 | 4.47e-12 | 0.0367 | Below error floor (1.0e-11) |
+| endpoint | Rodas4 | 1e-23 | 1e-08 | 2.4e-12 | 0.0708 | Below error floor (1.0e-11) |
+| endpoint | Rodas5 | 1e-18 | 0.1 | 5.86e-12 | 0.00154 | Below error floor (1.0e-11) |
+| endpoint | SDIRK2 | 1e-23 | 1e-06 | 5.06e-12 | 0.0242 | Below error floor (1.0e-11) |
+| endpoint | SDIRK2 | 1e-23 | 1e-07 | 7.57e-12 | 0.0527 | Below error floor (1.0e-11) |
+| endpoint | SDIRK2 | 1e-23 | 1e-08 | 3.08e-12 | 0.0895 | Below error floor (1.0e-11) |
+| dense_output | Rodas5P | 1e-20 | 0.001 | 7.55e-12 | 0.00187 | Below error floor (1.0e-11) |
+| dense_output | Rodas5P | 1e-21 | 0.0001 | 2.94e-12 | 0.00198 | Below error floor (1.0e-11) |
+| dense_output | Rodas5P | 1e-22 | 1e-05 | 6.48e-13 | 0.00269 | Below error floor (1.0e-11) |
+| dense_output | Rodas5P | 1e-23 | 1e-06 | 8.52e-14 | 0.00395 | Below error floor (1.0e-11) |
+| dense_output | Rodas5P | 1e-23 | 1e-07 | 1.54e-14 | 0.00547 | Below error floor (1.0e-11) |
+| dense_output | Rodas5P | 1e-23 | 1e-08 | 4.19e-15 | 0.0079 | Below error floor (1.0e-11) |
+| dense_output | Rosenbrock23 | 1e-23 | 1e-06 | 3.92e-12 | 0.0112 | Below error floor (1.0e-11) |
+| dense_output | Rosenbrock23 | 1e-23 | 1e-07 | 9.93e-13 | 0.0233 | Below error floor (1.0e-11) |
+| dense_output | Rosenbrock23 | 1e-23 | 1e-08 | 3.42e-13 | 0.045 | Below error floor (1.0e-11) |
+| dense_output | TRBDF2 | 1e-23 | 1e-07 | 3.9e-12 | 0.00438 | Below error floor (1.0e-11) |
+| dense_output | TRBDF2 | 1e-23 | 1e-08 | 1.99e-12 | 0.00775 | Below error floor (1.0e-11) |
+| dense_output | KenCarp4 | 1e-19 | 0.01 | 3.71e-12 | 0.00156 | Below error floor (1.0e-11) |
+| dense_output | KenCarp4 | 1e-20 | 0.001 | 5.37e-12 | 0.00172 | Below error floor (1.0e-11) |
+| dense_output | KenCarp4 | 1e-21 | 0.0001 | 1.82e-12 | 0.00179 | Below error floor (1.0e-11) |
+| dense_output | KenCarp4 | 1e-22 | 1e-05 | 1.43e-12 | 0.00179 | Below error floor (1.0e-11) |
+| dense_output | KenCarp4 | 1e-23 | 1e-06 | 1.85e-12 | 0.00238 | Below error floor (1.0e-11) |
+| dense_output | KenCarp4 | 1e-23 | 1e-07 | 2.27e-12 | 0.00335 | Below error floor (1.0e-11) |
+| dense_output | KenCarp4 | 1e-23 | 1e-08 | 6.35e-13 | 0.00414 | Below error floor (1.0e-11) |
+| dense_output | Rodas4P | 1e-22 | 1e-05 | 3.93e-12 | 0.00261 | Below error floor (1.0e-11) |
+| dense_output | Rodas4P | 1e-23 | 1e-06 | 3.89e-13 | 0.00435 | Below error floor (1.0e-11) |
+| dense_output | Rodas4P | 1e-23 | 1e-07 | 7.54e-14 | 0.00678 | Below error floor (1.0e-11) |
+| dense_output | Rodas4P | 1e-23 | 1e-08 | 1.81e-14 | 0.011 | Below error floor (1.0e-11) |
+| dense_output | KenCarp3 | 1e-22 | 1e-05 | 7.6e-12 | 0.00168 | Below error floor (1.0e-11) |
+| dense_output | KenCarp3 | 1e-23 | 1e-06 | 3.17e-12 | 0.00251 | Below error floor (1.0e-11) |
+| dense_output | KenCarp3 | 1e-23 | 1e-07 | 1.06e-12 | 0.00369 | Below error floor (1.0e-11) |
+| dense_output | KenCarp3 | 1e-23 | 1e-08 | 3.33e-13 | 0.0057 | Below error floor (1.0e-11) |
+| dense_output | KenCarp47 | 1e-19 | 0.01 | 9.99e-12 | 0.00204 | Below error floor (1.0e-11) |
+| dense_output | KenCarp47 | 1e-20 | 0.001 | 1.19e-12 | 0.00219 | Below error floor (1.0e-11) |
+| dense_output | KenCarp47 | 1e-21 | 0.0001 | 1.29e-12 | 0.00221 | Below error floor (1.0e-11) |
+| dense_output | KenCarp47 | 1e-22 | 1e-05 | 2.71e-12 | 0.0023 | Below error floor (1.0e-11) |
+| dense_output | KenCarp47 | 1e-23 | 1e-06 | 2.02e-12 | 0.00241 | Below error floor (1.0e-11) |
+| dense_output | KenCarp47 | 1e-23 | 1e-07 | 4.7e-12 | 0.00267 | Below error floor (1.0e-11) |
+| dense_output | KenCarp47 | 1e-23 | 1e-08 | 4.23e-12 | 0.00326 | Below error floor (1.0e-11) |
+| dense_output | Kvaerno4 | 1e-21 | 0.0001 | 4.56e-12 | 0.00178 | Below error floor (1.0e-11) |
+| dense_output | Kvaerno4 | 1e-22 | 1e-05 | 1.11e-12 | 0.0023 | Below error floor (1.0e-11) |
+| dense_output | Kvaerno4 | 1e-23 | 1e-06 | 1.09e-12 | 0.00344 | Below error floor (1.0e-11) |
+| dense_output | Kvaerno4 | 1e-23 | 1e-07 | 4.75e-13 | 0.00478 | Below error floor (1.0e-11) |
+| dense_output | Kvaerno4 | 1e-23 | 1e-08 | 1.53e-13 | 0.00703 | Below error floor (1.0e-11) |
+| dense_output | Kvaerno5 | 1e-21 | 0.0001 | 4.08e-12 | 0.00349 | Below error floor (1.0e-11) |
+| dense_output | Kvaerno5 | 1e-22 | 1e-05 | 3.55e-12 | 0.00346 | Below error floor (1.0e-11) |
+| dense_output | Kvaerno5 | 1e-23 | 1e-06 | 2.46e-12 | 0.00431 | Below error floor (1.0e-11) |
+| dense_output | Kvaerno5 | 1e-23 | 1e-07 | 1.1e-12 | 0.00535 | Below error floor (1.0e-11) |
+| dense_output | Kvaerno5 | 1e-23 | 1e-08 | 3.12e-13 | 0.00688 | Below error floor (1.0e-11) |
+| dense_output | Rodas4 | 1e-21 | 0.0001 | 1.85e-12 | 0.00193 | Below error floor (1.0e-11) |
+| dense_output | Rodas4 | 1e-22 | 1e-05 | 1.47e-12 | 0.00278 | Below error floor (1.0e-11) |
+| dense_output | Rodas4 | 1e-23 | 1e-06 | 8.42e-14 | 0.00566 | Below error floor (1.0e-11) |
+| dense_output | Rodas4 | 1e-23 | 1e-07 | 2.96e-14 | 0.0104 | Below error floor (1.0e-11) |
+| dense_output | Rodas4 | 1e-23 | 1e-08 | 1.23e-14 | 0.0191 | Below error floor (1.0e-11) |
+| dense_output | Rodas5 | 1e-19 | 0.01 | 8.66e-12 | 0.00155 | Below error floor (1.0e-11) |
+| dense_output | Rodas5 | 1e-20 | 0.001 | 1.28e-12 | 0.00174 | Below error floor (1.0e-11) |
+| dense_output | Rodas5 | 1e-21 | 0.0001 | 4.76e-13 | 0.00193 | Below error floor (1.0e-11) |
+| dense_output | Rodas5 | 1e-22 | 1e-05 | 1.23e-13 | 0.00213 | Below error floor (1.0e-11) |
+| dense_output | Rodas5 | 1e-23 | 1e-06 | 1.46e-14 | 0.00272 | Below error floor (1.0e-11) |
+| dense_output | Rodas5 | 1e-23 | 1e-07 | 8.43e-16 | 0.005 | Below error floor (1.0e-11) |
+| dense_output | Rodas5 | 1e-23 | 1e-08 | 3.41e-16 | 0.00817 | Below error floor (1.0e-11) |
+| dense_output | SDIRK2 | 1e-23 | 1e-06 | 7.95e-12 | 0.0247 | Below error floor (1.0e-11) |
+| dense_output | SDIRK2 | 1e-23 | 1e-08 | 8.41e-12 | 0.0924 | Below error floor (1.0e-11) |
 
 ## Failures and Timeouts
 
@@ -428,7 +537,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [069b7b12] FunctionWrappers v1.1.3
   [77dc65aa] FunctionWrappersWrappers v1.13.1
   [46192b85] GPUArraysCore v0.2.2
-  [28b8d3ca] GR v0.73.30
+⌃ [28b8d3ca] GR v0.73.30
   [a0844989] Gamma v1.2.2
 ⌅ [eafb193a] Highlights v0.5.3
   [34004b35] HypergeometricFunctions v0.3.31
@@ -444,7 +553,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [2faa5264] LHLFactorization v2.5.1
   [b964fa9f] LaTeXStrings v1.4.1
 ⌅ [23fbe1c1] Latexify v0.16.18
-  [21706172] LazyJLLWrappers v1.2.7
+⌃ [21706172] LazyJLLWrappers v1.2.7
 ⌃ [87fe0de2] LineSearch v0.1.22
 ⌃ [7ed4a6bd] LinearSolve v5.23.0
   [2ab3a3ac] LogExpFunctions v1.0.6
@@ -503,7 +612,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [f2b01f46] Roots v3.0.18
 ⌃ [7e49a35a] RuntimeGeneratedFunctions v0.5.28
 ⌃ [0bca4576] SciMLBase v3.63.1
-⌃ [b3e5b1b7] SciMLBenchmarkTools v1.2.0
+  [b3e5b1b7] SciMLBenchmarkTools v1.3.1
 ⌃ [31c91b34] SciMLBenchmarks v0.2.3
   [19f34311] SciMLJacobianOperators v0.1.21
 ⌃ [a6db7da4] SciMLLogging v2.1.1
@@ -550,7 +659,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [d7e528f0] FreeType2_jll v2.15.0+0
   [559328eb] FriBidi_jll v1.0.19+0
   [0656b61e] GLFW_jll v3.5.1+0
-  [d2c73de3] GR_jll v0.73.30+0
+⌅ [d2c73de3] GR_jll v0.73.30+0
 ⌅ [b0724c58] GettextRuntime_jll v0.22.4+0
   [61579ee1] Ghostscript_jll v10.8.0+0
   [7746bdde] Glib_jll v2.90.3+0
