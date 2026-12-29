@@ -8,9 +8,9 @@ Does GPU sparse direct pay? CUDSS provides LU on `CuSparseMatrixCSR`, reached
 through LinearSolve's ordinary `LUFactorization` once the matrix lives on the
 device. This benchmark compares it against the strong CPU baselines (UMFPACK,
 KLU) on 2-D finite-difference matrices, with the two costs a real workload cares
-about kept separate: **factor + first solve** and **cached re-solve** — plus the
-**H2D transfer** of the CSR structure, reported explicitly, since a matrix that
-lives on the CPU has to pay it.
+about kept separate: **initialization through first solve** and **cached
+re-solve with a new RHS**. The **H2D transfer** is reported separately for
+workloads whose matrix starts on the CPU.
 
 ```julia
 using BenchmarkTools, Random, Printf
@@ -48,34 +48,51 @@ GPU: NVIDIA GeForce RTX 5080
 
 ## Methodology
 
-CPU entries get the `SparseMatrixCSC` problem; the GPU entry gets the same
-matrix as `CuSparseMatrixCSR` with a `CuVector` right-hand side. Every timing is
-behind a correctness gate against a CPU reference solve. Re-solve updates `b` on
-the cache and calls `solve!` — for CUDSS this isolates its numeric backsolve
-exactly as UMFPACK/KLU's is isolated on the CPU.
+CPU entries use a `SparseMatrixCSC` matrix. The GPU entry uses the same matrix
+as `CuSparseMatrixCSR` and uploads both right-hand sides before timing the
+solves. Each first-solve sample starts with a prepared problem and times
+`init` and `solve!` together, including analysis and factorization. Each cached
+sample selects the other of two precomputed right-hand sides in setup, then
+times assigning it to `cache.b` and calling `solve!` with the existing
+factorization. Both solutions are checked against their corresponding CPU
+reference solutions before timing. GPU solve timings include synchronization.
+The separate CSR H2D timing covers converting the CPU matrix to device CSR
+and synchronizing.
 
 ```julia
-function bench_cpu(A, b, alg, ref)
-    cache = init(LinearProblem(A, b), alg)
-    sol = solve!(cache)
-    err = norm(sol.u - ref) / norm(ref)
+function bench_cpu(A, b, b2, alg, ref, ref2)
+    prob = LinearProblem(A, b)
+    cache = init(prob, alg)
+    err = norm(solve!(cache).u - ref) / norm(ref)
     err < 1e-8 || return nothing
-    t_first = @belapsed solve!(c) setup=(
-        c = init(LinearProblem($A, $b), $alg)) evals=1
-    t_re = @belapsed solve!($cache)
+    cache.b = b2
+    err = norm(solve!(cache).u - ref2) / norm(ref2)
+    err < 1e-8 || return nothing
+    t_first = @belapsed solve!(init($prob, $alg)) evals=1
+    t_re = @belapsed begin
+        c.b = rhs
+        solve!(c)
+    end setup=(c = $cache; rhs = c.b === $b ? $b2 : $b) evals=1
     return (; t_first, t_re)
 end
 
-function bench_cudss(A, b, ref)
+function bench_cudss(A, b, b2, ref, ref2)
     Ag = CUDA.CUSPARSE.CuSparseMatrixCSR(A)
     bg = CuArray(b)
-    cache = init(LinearProblem(Ag, bg), LUFactorization())
-    sol = solve!(cache)
-    err = norm(Array(sol.u) - ref) / norm(ref)
+    bg2 = CuArray(b2)
+    prob = LinearProblem(Ag, bg)
+    alg = LUFactorization()
+    cache = init(prob, alg)
+    err = norm(Array(solve!(cache).u) - ref) / norm(ref)
     err < 1e-8 || return nothing
-    t_first = @belapsed CUDA.@sync(solve!(c)) setup=(
-        c = init(LinearProblem($Ag, $bg), LUFactorization())) evals=1
-    t_re = @belapsed CUDA.@sync(solve!($cache))
+    cache.b = bg2
+    err = norm(Array(solve!(cache).u) - ref2) / norm(ref2)
+    err < 1e-8 || return nothing
+    t_first = @belapsed CUDA.@sync(solve!(init($prob, $alg))) evals=1
+    t_re = @belapsed CUDA.@sync(begin
+        c.b = rhs
+        solve!(c)
+    end) setup=(c = $cache; rhs = c.b === $bg ? $bg2 : $bg) evals=1
     t_h2d = @belapsed begin
         G = CUDA.CUSPARSE.CuSparseMatrixCSR($A)
         CUDA.@sync G
@@ -88,11 +105,14 @@ for m in ms
     A = fd2d(m); n = size(A, 1)
     rng = MersenneTwister(123)
     b = rand(rng, n)
-    ref = A \ b
+    b2 = rand(rng, n)
+    F = lu(A)
+    ref = F \ b
+    ref2 = F \ b2
     @info "grid $m×$m → n=$n, nnz=$(nnz(A))"
-    umf = bench_cpu(A, b, UMFPACKFactorization(), ref)
-    klu = bench_cpu(A, b, KLUFactorization(), ref)
-    gpu = bench_cudss(A, b, ref)
+    umf = bench_cpu(A, b, b2, UMFPACKFactorization(), ref, ref2)
+    klu = bench_cpu(A, b, b2, KLUFactorization(), ref, ref2)
+    gpu = bench_cudss(A, b, b2, ref, ref2)
     push!(rows, (; n, umf, klu, gpu))
 end
 ```
@@ -105,7 +125,7 @@ end
 ```julia
 using Plots
 p = plot(; xlabel = "N", ylabel = "time / s", xscale = :log10, yscale = :log10,
-    title = "Sparse factor+solve: CPU vs CUDSS", legend = :topleft)
+    title = "Sparse init + first solve: CPU vs CUDSS", legend = :topleft)
 for (label, f) in (("UMFPACK", r -> r.umf), ("KLU", r -> r.klu), ("CUDSS (GPU)", r -> r.gpu))
     xs = [r.n for r in rows if f(r) !== nothing]
     ys = [f(r).t_first for r in rows if f(r) !== nothing]
@@ -120,31 +140,24 @@ p
 ![](figures/SparseGPU_3_1.png)
 
 ```julia
-println("    N   | UMF first | KLU first | GPU first | UMF re   | KLU re   | GPU re   | H2D")
-println("--------+-----------+-----------+-----------+----------+----------+----------+--------")
+println("              init + first solve       cached with new b      transfer")
+println("     N      UMF      KLU      GPU      UMF      KLU      GPU  CSR H2D")
 for r in rows
     f(x, fld) = x === nothing ? NaN : getfield(x, fld)
-    @printf("%7d | %9.3g | %9.3g | %9.3g | %8.3g | %8.3g | %8.3g | %.3g\n",
+    @printf("%6d %8.3g %8.3g %8.3g %8.3g %8.3g %8.3g %8.3g\n",
         r.n, f(r.umf, :t_first), f(r.klu, :t_first), f(r.gpu, :t_first),
         f(r.umf, :t_re), f(r.klu, :t_re), f(r.gpu, :t_re), f(r.gpu, :t_h2d))
 end
 ```
 
 ```
-N   | UMF first | KLU first | GPU first | UMF re   | KLU re   | GPU re 
-  | H2D
---------+-----------+-----------+-----------+----------+----------+--------
---+--------
-   2500 |   0.00217 |   0.00133 |   0.00174 | 3.47e-05 | 3.36e-05 |  0.0014
-2 | 0.00027
-  10000 |   0.00932 |   0.00905 |   0.00248 | 0.000196 | 0.000197 | 0.00066
-9 | 0.000306
-  40000 |     0.056 |    0.0785 |   0.00622 |  0.00109 |  0.00208 |  0.0008
-5 | 0.000529
- 102400 |     0.187 |     0.341 |    0.0251 |  0.00612 |  0.00982 |  0.0012
-8 | 0.00077
- 202500 |     0.454 |     0.877 |    0.0179 |   0.0148 |   0.0239 |  0.0016
-9 | 0.00142
+init + first solve       cached with new b      transfer
+     N      UMF      KLU      GPU      UMF      KLU      GPU  CSR H2D
+  2500  0.00311  0.00132   0.0194 3.56e-05 3.56e-05 0.000636   0.0017
+ 10000  0.00927  0.00888   0.0389 0.000183 0.000198  0.00078 0.000552
+ 40000    0.056   0.0785    0.112  0.00102  0.00242  0.00114  0.00114
+102400    0.184    0.338    0.278  0.00631   0.0101  0.00307  0.00264
+202500    0.439    0.875    0.556    0.015    0.024  0.00181  0.00158
 ```
 
 
@@ -153,16 +166,11 @@ N   | UMF first | KLU first | GPU first | UMF re   | KLU re   | GPU re
 
 ## Reading the result
 
-Two questions decide GPU sparse direct, and the table answers both. First,
-does CUDSS's factor+solve beat the best CPU factorization at your size — and if
-it does, does the margin survive the H2D transfer when your matrix starts on the
-CPU? Second, in re-solve-dominated workloads (the common case), compare the
-re-solve columns alone: the matrix transfers once, so the H2D cost amortizes
-away and the backsolve throughput is the whole story.
-
-In the latest run, CUDSS's factor + first solve beats both CPU factorizations at
-every size, even with the H2D transfer added. Its re-solve is slower than the CPU
-backsolves at N = 2,500 and N = 10,000 and faster from N = 40,000 upward.
+All timings are in seconds. Compare the init+solve columns for inputs already
+on the solver's device. When the matrix starts on the CPU, add the one-time CSR
+H2D cost to the GPU first solve and account separately for any right-hand side
+uploads required by the workload. For repeated solves with the same matrix and
+resident right-hand sides, compare the cached columns.
 
 Not shown: structures beyond 2-D FD grids, CUDSS's symbolic/numeric split
 across same-pattern refactorizations, and multi-GPU. Those belong to a follow-up
@@ -207,10 +215,10 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [6e4b80f9] BenchmarkTools v1.8.0
 ⌃ [052768ef] CUDA v6.2.2
   [45b445bb] CUDSS v1.1.0
-  [7ed4a6bd] LinearSolve v5.26.1
+⌃ [7ed4a6bd] LinearSolve v5.26.1
   [91a5bcdd] Plots v1.41.11
   [f2c3362d] RecursiveFactorization v0.2.30
-  [31c91b34] SciMLBenchmarks v0.2.3
+⌃ [31c91b34] SciMLBenchmarks v0.2.3
   [856f044c] MKL_jll v2025.2.0+0
   [37e2e46d] LinearAlgebra v1.12.0
   [de0858da] Printf v1.11.0
@@ -231,7 +239,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [66dad0bd] AliasTables v1.1.3
   [4fba245c] ArrayInterface v7.31.0
 ⌃ [a9b6321e] Atomix v1.2.1
-  [ab4f0b2a] BFloat16s v0.6.5
+⌃ [ab4f0b2a] BFloat16s v0.6.5
   [6e4b80f9] BenchmarkTools v1.8.0
   [62783981] BitTwiddlingConvenienceFunctions v0.1.6
 ⌅ [fa961155] CEnum v0.5.0
@@ -244,14 +252,14 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌅ [9e67e8f6] CUPTI v6.2.2
   [fb6a15b2] CloseOpenIntervals v0.1.13
   [35d6a980] ColorSchemes v3.32.0
-  [3da002f7] ColorTypes v0.12.5
+⌃ [3da002f7] ColorTypes v0.12.5
   [c3611d14] ColorVectorSpace v0.11.3
-  [5ae59095] Colors v0.13.4
-  [38540f10] CommonSolve v0.2.14
-  [f70d9fcc] CommonWorldInvalidations v1.2.3
+⌃ [5ae59095] Colors v0.13.4
+⌃ [38540f10] CommonSolve v0.2.14
+⌃ [f70d9fcc] CommonWorldInvalidations v1.2.3
   [34da2185] Compat v4.18.1
   [a33af91c] CompositionsBase v0.1.2
-  [2569d6c7] ConcreteStructs v0.2.10
+⌃ [2569d6c7] ConcreteStructs v0.2.10
   [187b0558] ConstructionBase v1.6.1
   [d38c429a] Contour v0.6.3
   [adafc99b] CpuId v0.3.3
@@ -265,7 +273,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [4e289a0a] EnumX v1.0.7
   [e2ba6199] ExprTools v0.1.11
   [c87230d0] FFMPEG v0.4.6
-  [64ca27bc] FindFirstFunctions v3.4.2
+⌃ [64ca27bc] FindFirstFunctions v3.4.2
 ⌃ [53c48c17] FixedPointNumbers v0.8.6
   [1fa38f19] Format v1.3.7
   [069b7b12] FunctionWrappers v1.1.3
@@ -273,8 +281,8 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌅ [0c68f7d7] GPUArrays v11.5.16
 ⌅ [46192b85] GPUArraysCore v0.2.1
 ⌅ [61eb1bfa] GPUCompiler v1.23.0
-  [096a3bc2] GPUToolbox v3.11.0
-  [28b8d3ca] GR v0.73.30
+⌃ [096a3bc2] GPUToolbox v3.11.0
+⌃ [28b8d3ca] GR v0.73.30
   [076d061b] HashArrayMappedTries v0.2.0
 ⌅ [eafb193a] Highlights v0.5.3
   [3e5b6fbb] HostCPUFeatures v0.1.18
@@ -295,8 +303,8 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [b964fa9f] LaTeXStrings v1.4.1
 ⌅ [23fbe1c1] Latexify v0.16.18
   [10f19ff3] LayoutPointers v0.1.17
-  [21706172] LazyJLLWrappers v1.2.7
-  [7ed4a6bd] LinearSolve v5.26.1
+⌃ [21706172] LazyJLLWrappers v1.2.7
+⌃ [7ed4a6bd] LinearSolve v5.26.1
   [2ab3a3ac] LogExpFunctions v1.0.6
   [e6f89c97] LoggingExtras v1.3.0
   [bdcacae8] LoopVectorization v0.12.178
@@ -312,12 +320,12 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [bac558e1] OrderedCollections v2.0.3
 ⌅ [69de0a69] Parsers v2.8.11
   [ccf2f8ad] PlotThemes v3.3.0
-  [995b91a9] PlotUtils v1.5.1
+⌅ [995b91a9] PlotUtils v1.5.1
   [91a5bcdd] Plots v1.41.11
   [f517fe37] Polyester v0.7.19
   [1d0040c9] PolyesterWeave v0.2.2
   [2dfb63ee] PooledArrays v1.4.3
-  [d236fae5] PreallocationTools v1.7.3
+⌃ [d236fae5] PreallocationTools v1.7.3
   [aea7be01] PrecompileTools v1.4.0
   [21216c6a] Preferences v1.6.1
   [08abe8d2] PrettyTables v3.5.1
@@ -327,18 +335,18 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [e6cf234a] RandomNumbers v1.6.0
   [3cdcf5f2] RecipesBase v1.4.0
   [01d81517] RecipesPipeline v0.6.12
-  [731186ca] RecursiveArrayTools v4.8.0
+⌃ [731186ca] RecursiveArrayTools v4.8.0
   [f2c3362d] RecursiveFactorization v0.2.30
   [189a3867] Reexport v1.2.2
   [05181044] RelocatableFolders v1.0.1
   [ae029012] Requires v1.3.1
-  [7e49a35a] RuntimeGeneratedFunctions v0.5.28
+⌃ [7e49a35a] RuntimeGeneratedFunctions v0.5.28
   [94e857df] SIMDTypes v0.1.0
   [476501e8] SLEEFPirates v0.6.46
-  [0bca4576] SciMLBase v3.63.5
-  [31c91b34] SciMLBenchmarks v0.2.3
-  [a6db7da4] SciMLLogging v2.1.1
-  [c0aeaf25] SciMLOperators v1.31.0
+⌃ [0bca4576] SciMLBase v3.63.5
+⌃ [31c91b34] SciMLBenchmarks v0.2.3
+⌃ [a6db7da4] SciMLLogging v2.1.1
+⌃ [c0aeaf25] SciMLOperators v1.31.0
   [431bcebd] SciMLPublic v1.3.1
   [53ae85a6] SciMLStructures v1.10.7
   [7e506255] ScopedValues v1.6.2
@@ -352,7 +360,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [d9f839d0] SpecializedDeepcopy v0.3.1
   [aedffcd0] Static v1.4.7
   [0d7ed370] StaticArrayInterface v1.10.0
-  [90137ffa] StaticArrays v1.9.26
+⌃ [90137ffa] StaticArrays v1.9.26
   [1e83bf80] StaticArraysCore v1.4.5
   [10745b16] Statistics v1.11.5
   [82ae8749] StatsAPI v1.8.0
@@ -360,7 +368,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [7792a7ef] StrideArraysCore v0.5.9
   [69024149] StringEncodings v0.3.7
   [892a3eda] StringManipulation v0.6.1
-  [2efcf032] SymbolicIndexingInterface v0.3.59
+⌃ [2efcf032] SymbolicIndexingInterface v0.3.59
   [3783bdb8] TableTraits v1.0.1
   [bd369af6] Tables v1.14.0
   [62fd8b95] TensorCore v0.1.1
@@ -390,11 +398,11 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [2702e6a9] EpollShim_jll v0.0.20230411+1
   [2e619515] Expat_jll v2.11.0+0
   [b22a6f82] FFMPEG_jll v9.1.0+0
-  [a3f928ae] Fontconfig_jll v2.18.4+0
+⌃ [a3f928ae] Fontconfig_jll v2.18.4+0
   [d7e528f0] FreeType2_jll v2.15.0+0
   [559328eb] FriBidi_jll v1.0.19+0
   [0656b61e] GLFW_jll v3.5.1+0
-  [d2c73de3] GR_jll v0.73.30+0
+⌅ [d2c73de3] GR_jll v0.73.30+0
 ⌅ [b0724c58] GettextRuntime_jll v0.22.4+0
   [61579ee1] Ghostscript_jll v10.8.0+0
   [7746bdde] Glib_jll v2.90.3+0

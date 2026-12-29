@@ -18,27 +18,39 @@ end
 ms = [50, 100, 200, 320, 450]          # grid sides → N = 2.5e3 … 2.0e5
 
 
-function bench_cpu(A, b, alg, ref)
-    cache = init(LinearProblem(A, b), alg)
-    sol = solve!(cache)
-    err = norm(sol.u - ref) / norm(ref)
+function bench_cpu(A, b, b2, alg, ref, ref2)
+    prob = LinearProblem(A, b)
+    cache = init(prob, alg)
+    err = norm(solve!(cache).u - ref) / norm(ref)
     err < 1e-8 || return nothing
-    t_first = @belapsed solve!(c) setup=(
-        c = init(LinearProblem($A, $b), $alg)) evals=1
-    t_re = @belapsed solve!($cache)
+    cache.b = b2
+    err = norm(solve!(cache).u - ref2) / norm(ref2)
+    err < 1e-8 || return nothing
+    t_first = @belapsed solve!(init($prob, $alg)) evals=1
+    t_re = @belapsed begin
+        c.b = rhs
+        solve!(c)
+    end setup=(c = $cache; rhs = c.b === $b ? $b2 : $b) evals=1
     return (; t_first, t_re)
 end
 
-function bench_cudss(A, b, ref)
+function bench_cudss(A, b, b2, ref, ref2)
     Ag = CUDA.CUSPARSE.CuSparseMatrixCSR(A)
     bg = CuArray(b)
-    cache = init(LinearProblem(Ag, bg), LUFactorization())
-    sol = solve!(cache)
-    err = norm(Array(sol.u) - ref) / norm(ref)
+    bg2 = CuArray(b2)
+    prob = LinearProblem(Ag, bg)
+    alg = LUFactorization()
+    cache = init(prob, alg)
+    err = norm(Array(solve!(cache).u) - ref) / norm(ref)
     err < 1e-8 || return nothing
-    t_first = @belapsed CUDA.@sync(solve!(c)) setup=(
-        c = init(LinearProblem($Ag, $bg), LUFactorization())) evals=1
-    t_re = @belapsed CUDA.@sync(solve!($cache))
+    cache.b = bg2
+    err = norm(Array(solve!(cache).u) - ref2) / norm(ref2)
+    err < 1e-8 || return nothing
+    t_first = @belapsed CUDA.@sync(solve!(init($prob, $alg))) evals=1
+    t_re = @belapsed CUDA.@sync(begin
+        c.b = rhs
+        solve!(c)
+    end) setup=(c = $cache; rhs = c.b === $bg ? $bg2 : $bg) evals=1
     t_h2d = @belapsed begin
         G = CUDA.CUSPARSE.CuSparseMatrixCSR($A)
         CUDA.@sync G
@@ -51,18 +63,21 @@ for m in ms
     A = fd2d(m); n = size(A, 1)
     rng = MersenneTwister(123)
     b = rand(rng, n)
-    ref = A \ b
+    b2 = rand(rng, n)
+    F = lu(A)
+    ref = F \ b
+    ref2 = F \ b2
     @info "grid $m×$m → n=$n, nnz=$(nnz(A))"
-    umf = bench_cpu(A, b, UMFPACKFactorization(), ref)
-    klu = bench_cpu(A, b, KLUFactorization(), ref)
-    gpu = bench_cudss(A, b, ref)
+    umf = bench_cpu(A, b, b2, UMFPACKFactorization(), ref, ref2)
+    klu = bench_cpu(A, b, b2, KLUFactorization(), ref, ref2)
+    gpu = bench_cudss(A, b, b2, ref, ref2)
     push!(rows, (; n, umf, klu, gpu))
 end
 
 
 using Plots
 p = plot(; xlabel = "N", ylabel = "time / s", xscale = :log10, yscale = :log10,
-    title = "Sparse factor+solve: CPU vs CUDSS", legend = :topleft)
+    title = "Sparse init + first solve: CPU vs CUDSS", legend = :topleft)
 for (label, f) in (("UMFPACK", r -> r.umf), ("KLU", r -> r.klu), ("CUDSS (GPU)", r -> r.gpu))
     xs = [r.n for r in rows if f(r) !== nothing]
     ys = [f(r).t_first for r in rows if f(r) !== nothing]
@@ -74,11 +89,11 @@ plot!(p, gx, [r.gpu.t_h2d for r in rows if r.gpu !== nothing];
 p
 
 
-println("    N   | UMF first | KLU first | GPU first | UMF re   | KLU re   | GPU re   | H2D")
-println("--------+-----------+-----------+-----------+----------+----------+----------+--------")
+println("              init + first solve       cached with new b      transfer")
+println("     N      UMF      KLU      GPU      UMF      KLU      GPU  CSR H2D")
 for r in rows
     f(x, fld) = x === nothing ? NaN : getfield(x, fld)
-    @printf("%7d | %9.3g | %9.3g | %9.3g | %8.3g | %8.3g | %8.3g | %.3g\n",
+    @printf("%6d %8.3g %8.3g %8.3g %8.3g %8.3g %8.3g %8.3g\n",
         r.n, f(r.umf, :t_first), f(r.klu, :t_first), f(r.gpu, :t_first),
         f(r.umf, :t_re), f(r.klu, :t_re), f(r.gpu, :t_re), f(r.gpu, :t_h2d))
 end
