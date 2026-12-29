@@ -495,7 +495,277 @@ Docs.Text(String(take!(io)))</code></pre><table>
       <td style = "text-align: center;">✖</td>
     </tr>
   </tbody>
-</table><p><code>TrustRegion</code> computes its steps with Moré&#39;s method by default, and stalls on this problem with every radius update scheme. The equations are badly scaled (the Jacobian&#39;s condition number is about 10¹⁴). With its default radius update, Moré&#39;s method stops making progress about 1.07 from the solution, and the same happens in 200-bit arithmetic, so rounding error is not the cause. The Dogleg step (<code>TrustRegionDogleg</code>) reaches the solution, and so does Moré&#39;s method once each equation is divided by its largest Jacobian entry.</p><p>None of the six PETSc SNES configurations solves this problem, for three different reasons. The runs without a line search (plain Newton Raphson, with QR, and Newton-Krylov with GMRES) stop after one iteration at a residual norm of about 9e8. PETSc&#39;s default divergence tolerance ends a solve once the residual exceeds 10⁴ times the initial residual, and the first undamped Newton step here raises it from about 292 to about 9e8. The native <code>NewtonRaphson</code>, which has no such check, recovers from that step and converges. If the divergence tolerance is lifted (<code>snes_divergence_tolerance = 1e30</code>), PETSc reports convergence by its relative criterion (<code>snes_rtol</code>) at a residual norm of about 0.02, but the <code>PETScSNES</code> wrapper judges success only by <code>abstol</code> and still returns <code>Failure</code> (<a href="https://github.com/SciML/NonlinearSolve.jl/issues/1318">NonlinearSolve.jl#1318</a>). The backtracking line-search and trust-region configurations exhaust PETSc&#39;s function-evaluation limit at residual norms of about 280 and 200, much like the native line-search variants.</p><h3 id="Appendix"><a class="docs-heading-anchor" href="#Appendix">Appendix</a><a id="Appendix-1"></a><a class="docs-heading-anchor-permalink" href="#Appendix" title="Permalink"></a></h3><p>These benchmarks are a part of the SciMLBenchmarks.jl repository, found at: <a href="https://github.com/SciML/SciMLBenchmarks.jl">https://github.com/SciML/SciMLBenchmarks.jl</a>. For more information on high-performance scientific machine learning, check out the SciML Open Source Software Organization <a href="https://sciml.ai">https://sciml.ai</a>.</p><p>To locally run this benchmark, do the following commands:</p><pre><code class="nohighlight hljs">using SciMLBenchmarks
+</table><p><code>TrustRegion</code> computes its steps with Moré&#39;s method by default, and stalls on this problem with every radius update scheme. The equations are badly scaled (the Jacobian&#39;s condition number is about 10¹⁴). With its default radius update, Moré&#39;s method stops making progress about 1.07 from the solution, and the same happens in 200-bit arithmetic, so rounding error is not the cause. The Dogleg step (<code>TrustRegionDogleg</code>) reaches the solution, and so does Moré&#39;s method once each equation is divided by its largest Jacobian entry.</p><p>None of the six PETSc SNES configurations solves this problem, for three different reasons. The runs without a line search (plain Newton Raphson, with QR, and Newton-Krylov with GMRES) stop after one iteration at a residual norm of about 9e8. PETSc&#39;s default divergence tolerance ends a solve once the residual exceeds 10⁴ times the initial residual, and the first undamped Newton step here raises it from about 292 to about 9e8. The native <code>NewtonRaphson</code>, which has no such check, recovers from that step and converges. If the divergence tolerance is lifted (<code>snes_divergence_tolerance = 1e30</code>), PETSc reports convergence by its relative criterion (<code>snes_rtol</code>) at a residual norm of about 0.02, but the <code>PETScSNES</code> wrapper judges success only by <code>abstol</code> and still returns <code>Failure</code> (<a href="https://github.com/SciML/NonlinearSolve.jl/issues/1318">NonlinearSolve.jl#1318</a>). The backtracking line-search and trust-region configurations exhaust PETSc&#39;s function-evaluation limit at residual norms of about 280 and 200, much like the native line-search variants.</p><h3 id="Moré-row-scaling-control"><a class="docs-heading-anchor" href="#Moré-row-scaling-control">Moré row-scaling control</a><a id="Moré-row-scaling-control-1"></a><a class="docs-heading-anchor-permalink" href="#Moré-row-scaling-control" title="Permalink"></a></h3><p>These solves use the same starting point, Moré step, radius update, differentiation backend, and tolerances as the raw <code>TrustRegion</code> benchmark. Each row weight is the inverse of the largest absolute entry in that row of the initial Jacobian, with unit weight for a zero row. The weights stay fixed throughout the solve. The guarded variant takes steps on the scaled equations and checks convergence in the original equations by undoing the weights in the termination norm. The table shows both residual infinity norms and the infinity-norm error against an independent Newton solve of the original equations in 256-bit arithmetic.</p><pre><code class="language-julia hljs">import ForwardDiff
+using NonlinearSolveBase: AbsNormSafeBestTerminationMode
+using Test: @test, @testset
+
+function dfn_scaled_residual!(out, u, weights)
+    f!(out, u)
+    for i in eachindex(out, weights)
+        out[i] *= weights[i]
+    end
+    return nothing
+end
+
+dfn_scaling_results = let
+    raw = testcase.prob
+    residual = similar(raw.u0)
+    jacobian = ForwardDiff.jacobian(f!, residual, raw.u0)
+    row_maxima = vec(maximum(abs, jacobian; dims = 2))
+    weights = [iszero(row_max) ? one(row_max) : inv(row_max) for row_max in row_maxima]
+    scaled = NonlinearProblem(dfn_scaled_residual!, raw.u0, weights)
+    guard = AbsNormSafeBestTerminationMode(r -&gt; norm(r ./ weights, Inf); max_stalled_steps = 32)
+    alg = only(solver.solver[:alg] for solver in solvers_all if solver.name == &quot;Trust Region&quot;)
+
+    reference = setprecision(BigFloat, 256) do
+        tol = BigFloat(&quot;1e-30&quot;)
+        prob = NonlinearProblem(f!, BigFloat.(testcase.true_sol))
+        sol = solve(prob, NewtonRaphson(; autodiff = AutoForwardDiff(),
+            linsolve = LinearSolve.GenericLUFactorization()); abstol = tol, reltol = tol)
+        r = similar(sol.u)
+        f!(r, sol.u)
+        @assert SciMLBase.successful_retcode(sol) &amp;&amp; norm(r, Inf) &lt;= tol &quot;DFN Newton reference failed&quot;
+        sol.u
+    end
+
+    cases = ((&quot;Raw&quot;, raw, nothing), (&quot;Scaled&quot;, scaled, nothing), (&quot;Scaled with guard&quot;, scaled, guard))
+    [
+        begin
+            sol = solve(prob, alg; abstol, reltol, maxiters = 10000, termination_condition = mode)
+            f!(residual, sol.u)
+            (; case_name, abstol, reltol, retcode = sol.retcode,
+                original_residual = norm(residual, Inf), scaled_residual = norm(weights .* residual, Inf),
+                solution_error = Float64(norm(sol.u .- reference, Inf)))
+        end
+        for (abstol, reltol) in zip(abstols, reltols) for (case_name, prob, mode) in cases
+    ]
+end;
+
+@testset &quot;DFN guarded row scaling&quot; begin
+    for row in dfn_scaling_results
+        row.case_name == &quot;Scaled with guard&quot; || continue
+        @test SciMLBase.successful_retcode(row.retcode)
+        @test row.original_residual &lt;= row.abstol
+        @test row.scaled_residual &lt;= row.abstol
+        @test row.solution_error &lt;= row.abstol
+    end
+end</code></pre><pre><code class="nohighlight hljs">Test Summary:           | Pass  Total  Time
+DFN guarded row scaling |   28     28  0.5s
+Test.DefaultTestSet(&quot;DFN guarded row scaling&quot;, Any[], 28, false, false, tru
+e, 1.798519604042154e9, 1.79851960456942e9, false, &quot;/home/fleet/.local/shar
+e/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/
+benchmarks/NonlinearProblem/nonlinear_battery_problem.jmd&quot;, Random.Xoshiro(
+0xd344f21e6fab7e7c, 0xdfa100a07a1ac6c8, 0x6a91483d79a5db2b, 0x54ed3afa1992f
+df6, 0xd97afa09f13e0c65))</code></pre><pre><code class="language-julia hljs">io = IOBuffer()
+println(io, &quot;```@raw html&quot;)
+pretty_table(io, dfn_scaling_results; backend = :html,
+    column_labels = [&quot;Equations and termination&quot;, &quot;Absolute tolerance&quot;, &quot;Relative tolerance&quot;,
+        &quot;Return code&quot;, &quot;Original residual&quot;, &quot;Scaled residual&quot;, &quot;Solution error&quot;])
+println(io, &quot;```&quot;)
+Docs.Text(String(take!(io)))</code></pre><table>
+  <thead>
+    <tr class = "columnLabelRow">
+      <th style = "font-weight: bold; text-align: right;">Equations and termination</th>
+      <th style = "font-weight: bold; text-align: right;">Absolute tolerance</th>
+      <th style = "font-weight: bold; text-align: right;">Relative tolerance</th>
+      <th style = "font-weight: bold; text-align: right;">Return code</th>
+      <th style = "font-weight: bold; text-align: right;">Original residual</th>
+      <th style = "font-weight: bold; text-align: right;">Scaled residual</th>
+      <th style = "font-weight: bold; text-align: right;">Solution error</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr class = "dataRow">
+      <td style = "text-align: right;">Raw</td>
+      <td style = "text-align: right;">0.001</td>
+      <td style = "text-align: right;">0.001</td>
+      <td style = "text-align: right;">Stalled</td>
+      <td style = "text-align: right;">0.00292543</td>
+      <td style = "text-align: right;">0.00292543</td>
+      <td style = "text-align: right;">0.475861</td>
+    </tr>
+    <tr class = "dataRow">
+      <td style = "text-align: right;">Scaled</td>
+      <td style = "text-align: right;">0.001</td>
+      <td style = "text-align: right;">0.001</td>
+      <td style = "text-align: right;">Success</td>
+      <td style = "text-align: right;">1.48966e7</td>
+      <td style = "text-align: right;">0.000347687</td>
+      <td style = "text-align: right;">0.0771024</td>
+    </tr>
+    <tr class = "dataRow">
+      <td style = "text-align: right;">Scaled with guard</td>
+      <td style = "text-align: right;">0.001</td>
+      <td style = "text-align: right;">0.001</td>
+      <td style = "text-align: right;">Success</td>
+      <td style = "text-align: right;">3.75793e-5</td>
+      <td style = "text-align: right;">8.77102e-16</td>
+      <td style = "text-align: right;">4.29677e-13</td>
+    </tr>
+    <tr class = "dataRow">
+      <td style = "text-align: right;">Raw</td>
+      <td style = "text-align: right;">0.000316228</td>
+      <td style = "text-align: right;">0.000316228</td>
+      <td style = "text-align: right;">Stalled</td>
+      <td style = "text-align: right;">0.000752217</td>
+      <td style = "text-align: right;">0.000752217</td>
+      <td style = "text-align: right;">0.47586</td>
+    </tr>
+    <tr class = "dataRow">
+      <td style = "text-align: right;">Scaled</td>
+      <td style = "text-align: right;">0.000316228</td>
+      <td style = "text-align: right;">0.000316228</td>
+      <td style = "text-align: right;">Success</td>
+      <td style = "text-align: right;">4.491e6</td>
+      <td style = "text-align: right;">0.00010482</td>
+      <td style = "text-align: right;">0.0358344</td>
+    </tr>
+    <tr class = "dataRow">
+      <td style = "text-align: right;">Scaled with guard</td>
+      <td style = "text-align: right;">0.000316228</td>
+      <td style = "text-align: right;">0.000316228</td>
+      <td style = "text-align: right;">Success</td>
+      <td style = "text-align: right;">3.75793e-5</td>
+      <td style = "text-align: right;">8.77102e-16</td>
+      <td style = "text-align: right;">4.29677e-13</td>
+    </tr>
+    <tr class = "dataRow">
+      <td style = "text-align: right;">Raw</td>
+      <td style = "text-align: right;">0.0001</td>
+      <td style = "text-align: right;">0.0001</td>
+      <td style = "text-align: right;">Stalled</td>
+      <td style = "text-align: right;">0.000279035</td>
+      <td style = "text-align: right;">0.000279035</td>
+      <td style = "text-align: right;">0.47586</td>
+    </tr>
+    <tr class = "dataRow">
+      <td style = "text-align: right;">Scaled</td>
+      <td style = "text-align: right;">0.0001</td>
+      <td style = "text-align: right;">0.0001</td>
+      <td style = "text-align: right;">Success</td>
+      <td style = "text-align: right;">9.18008e5</td>
+      <td style = "text-align: right;">2.14263e-5</td>
+      <td style = "text-align: right;">0.0094652</td>
+    </tr>
+    <tr class = "dataRow">
+      <td style = "text-align: right;">Scaled with guard</td>
+      <td style = "text-align: right;">0.0001</td>
+      <td style = "text-align: right;">0.0001</td>
+      <td style = "text-align: right;">Success</td>
+      <td style = "text-align: right;">3.75793e-5</td>
+      <td style = "text-align: right;">8.77102e-16</td>
+      <td style = "text-align: right;">4.29677e-13</td>
+    </tr>
+    <tr class = "dataRow">
+      <td style = "text-align: right;">Raw</td>
+      <td style = "text-align: right;">3.16228e-5</td>
+      <td style = "text-align: right;">3.16228e-5</td>
+      <td style = "text-align: right;">Stalled</td>
+      <td style = "text-align: right;">0.000279029</td>
+      <td style = "text-align: right;">0.000279029</td>
+      <td style = "text-align: right;">0.47586</td>
+    </tr>
+    <tr class = "dataRow">
+      <td style = "text-align: right;">Scaled</td>
+      <td style = "text-align: right;">3.16228e-5</td>
+      <td style = "text-align: right;">3.16228e-5</td>
+      <td style = "text-align: right;">Success</td>
+      <td style = "text-align: right;">9.18008e5</td>
+      <td style = "text-align: right;">2.14263e-5</td>
+      <td style = "text-align: right;">0.0094652</td>
+    </tr>
+    <tr class = "dataRow">
+      <td style = "text-align: right;">Scaled with guard</td>
+      <td style = "text-align: right;">3.16228e-5</td>
+      <td style = "text-align: right;">3.16228e-5</td>
+      <td style = "text-align: right;">Success</td>
+      <td style = "text-align: right;">5.98899e-7</td>
+      <td style = "text-align: right;">1.8108e-16</td>
+      <td style = "text-align: right;">8.73114e-16</td>
+    </tr>
+    <tr class = "dataRow">
+      <td style = "text-align: right;">Raw</td>
+      <td style = "text-align: right;">1.0e-5</td>
+      <td style = "text-align: right;">1.0e-5</td>
+      <td style = "text-align: right;">Stalled</td>
+      <td style = "text-align: right;">0.000279029</td>
+      <td style = "text-align: right;">0.000279029</td>
+      <td style = "text-align: right;">0.47586</td>
+    </tr>
+    <tr class = "dataRow">
+      <td style = "text-align: right;">Scaled</td>
+      <td style = "text-align: right;">1.0e-5</td>
+      <td style = "text-align: right;">1.0e-5</td>
+      <td style = "text-align: right;">Success</td>
+      <td style = "text-align: right;">66849.3</td>
+      <td style = "text-align: right;">1.56026e-6</td>
+      <td style = "text-align: right;">0.000751204</td>
+    </tr>
+    <tr class = "dataRow">
+      <td style = "text-align: right;">Scaled with guard</td>
+      <td style = "text-align: right;">1.0e-5</td>
+      <td style = "text-align: right;">1.0e-5</td>
+      <td style = "text-align: right;">Success</td>
+      <td style = "text-align: right;">5.98899e-7</td>
+      <td style = "text-align: right;">1.8108e-16</td>
+      <td style = "text-align: right;">8.73114e-16</td>
+    </tr>
+    <tr class = "dataRow">
+      <td style = "text-align: right;">Raw</td>
+      <td style = "text-align: right;">3.16228e-6</td>
+      <td style = "text-align: right;">3.16228e-6</td>
+      <td style = "text-align: right;">Stalled</td>
+      <td style = "text-align: right;">0.000279029</td>
+      <td style = "text-align: right;">0.000279029</td>
+      <td style = "text-align: right;">0.47586</td>
+    </tr>
+    <tr class = "dataRow">
+      <td style = "text-align: right;">Scaled</td>
+      <td style = "text-align: right;">3.16228e-6</td>
+      <td style = "text-align: right;">3.16228e-6</td>
+      <td style = "text-align: right;">Success</td>
+      <td style = "text-align: right;">66849.3</td>
+      <td style = "text-align: right;">1.56026e-6</td>
+      <td style = "text-align: right;">0.000751204</td>
+    </tr>
+    <tr class = "dataRow">
+      <td style = "text-align: right;">Scaled with guard</td>
+      <td style = "text-align: right;">3.16228e-6</td>
+      <td style = "text-align: right;">3.16228e-6</td>
+      <td style = "text-align: right;">Success</td>
+      <td style = "text-align: right;">5.98899e-7</td>
+      <td style = "text-align: right;">1.8108e-16</td>
+      <td style = "text-align: right;">8.73114e-16</td>
+    </tr>
+    <tr class = "dataRow">
+      <td style = "text-align: right;">Raw</td>
+      <td style = "text-align: right;">1.0e-6</td>
+      <td style = "text-align: right;">1.0e-6</td>
+      <td style = "text-align: right;">Stalled</td>
+      <td style = "text-align: right;">0.000279029</td>
+      <td style = "text-align: right;">0.000279029</td>
+      <td style = "text-align: right;">0.47586</td>
+    </tr>
+    <tr class = "dataRow">
+      <td style = "text-align: right;">Scaled</td>
+      <td style = "text-align: right;">1.0e-6</td>
+      <td style = "text-align: right;">1.0e-6</td>
+      <td style = "text-align: right;">Success</td>
+      <td style = "text-align: right;">9861.01</td>
+      <td style = "text-align: right;">2.30156e-7</td>
+      <td style = "text-align: right;">0.000111739</td>
+    </tr>
+    <tr class = "dataRow">
+      <td style = "text-align: right;">Scaled with guard</td>
+      <td style = "text-align: right;">1.0e-6</td>
+      <td style = "text-align: right;">1.0e-6</td>
+      <td style = "text-align: right;">Success</td>
+      <td style = "text-align: right;">5.98899e-7</td>
+      <td style = "text-align: right;">1.8108e-16</td>
+      <td style = "text-align: right;">8.73114e-16</td>
+    </tr>
+  </tbody>
+</table><h3 id="Appendix"><a class="docs-heading-anchor" href="#Appendix">Appendix</a><a id="Appendix-1"></a><a class="docs-heading-anchor-permalink" href="#Appendix" title="Permalink"></a></h3><p>These benchmarks are a part of the SciMLBenchmarks.jl repository, found at: <a href="https://github.com/SciML/SciMLBenchmarks.jl">https://github.com/SciML/SciMLBenchmarks.jl</a>. For more information on high-performance scientific machine learning, check out the SciML Open Source Software Organization <a href="https://sciml.ai">https://sciml.ai</a>.</p><p>To locally run this benchmark, do the following commands:</p><pre><code class="nohighlight hljs">using SciMLBenchmarks
 SciMLBenchmarks.weave_file(&quot;benchmarks/NonlinearProblem&quot;,&quot;nonlinear_battery_problem.jmd&quot;)</code></pre><p>Computer Information:</p><pre><code class="nohighlight hljs">Julia Version 1.12.7
 Commit 6d172b025e4 (2026-08-15 08:05 UTC)
 Build Info:
@@ -584,9 +854,9 @@ Info Packages marked with ⌃ and ⌅ have new versions available. Those with �
   [6b39b394] CodecZstd v0.8.7
   [a2cac450] ColorBrewer v0.4.2
   [35d6a980] ColorSchemes v3.32.0
-  [3da002f7] ColorTypes v0.12.5
+⌃ [3da002f7] ColorTypes v0.12.5
   [c3611d14] ColorVectorSpace v0.11.3
-  [5ae59095] Colors v0.13.4
+⌃ [5ae59095] Colors v0.13.4
 ⌅ [861a8166] Combinatorics v1.0.2
 ⌃ [38540f10] CommonSolve v0.2.14
   [bbf7d656] CommonSubexpressions v0.3.1
@@ -690,7 +960,7 @@ Info Packages marked with ⌃ and ⌅ have new versions available. Those with �
   [b964fa9f] LaTeXStrings v1.4.1
 ⌅ [23fbe1c1] Latexify v0.16.18
   [10f19ff3] LayoutPointers v0.1.17
-  [21706172] LazyJLLWrappers v1.2.7
+⌃ [21706172] LazyJLLWrappers v1.2.7
   [8cdb02fc] LazyModules v0.3.1
 ⌃ [87fe0de2] LineSearch v0.1.21
   [d3d80556] LineSearches v7.8.2
@@ -1040,4 +1310,4 @@ Info Packages marked with ⌃ and ⌅ have new versions available. Those with �
   [8e850b90] libblastrampoline_jll v5.15.0+0
   [8e850ede] nghttp2_jll v1.64.0+1
   [3f19e933] p7zip_jll v17.7.0+0
-Info Packages marked with ⌃ and ⌅ have new versions available. Those with ⌃ may be upgradable, but those with ⌅ are restricted by compatibility constraints from upgrading. To see why use `status --outdated -m`</code></pre></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../homotopy_continuation/">« Homotopy Continuation vs Direct Nonlinear Solvers</a><a class="docs-footer-nextpage" href="../nonlinear_solver_23_tests/">Nonlinear Solver 23 Test Problems »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Tuesday 29 December 2026 05:02">Tuesday 29 December 2026</span>. Using Julia version 1.13.6.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
+Info Packages marked with ⌃ and ⌅ have new versions available. Those with ⌃ may be upgradable, but those with ⌅ are restricted by compatibility constraints from upgrading. To see why use `status --outdated -m`</code></pre></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../homotopy_continuation/">« Homotopy Continuation vs Direct Nonlinear Solvers</a><a class="docs-footer-nextpage" href="../nonlinear_solver_23_tests/">Nonlinear Solver 23 Test Problems »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Tuesday 29 December 2026 05:08">Tuesday 29 December 2026</span>. Using Julia version 1.13.6.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
