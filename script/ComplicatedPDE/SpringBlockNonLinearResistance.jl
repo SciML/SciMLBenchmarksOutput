@@ -144,8 +144,8 @@ prob_mtk1 = ODEProblem(sys, [], tspan, jac = true, sparse = true);
 state_indices1 = Dict(state => i for (i, state) in pairs(unknowns(sys)))
 original_state_indices1 = [state_indices1[state] for state in unknowns(uncompiled_sys)]
 velocity_indices1 = original_state_indices1[(Ny * Nx + 1):(2 * Ny * Nx)]
-is_start(u, t, integrator) = sum(abs, @view(integrator.u[velocity_indices1])) > 0.01
-cb1 = DiscreteCallback(is_start, terminate!, save_positions = (false, false))
+slip_threshold(indices) = (u, t, integrator) -> sum(abs, @view(u[indices])) - 0.01
+cb1 = ContinuousCallback(slip_threshold(velocity_indices1), terminate!, nothing; save_positions = (true, false))
 global sol, tcpu,
 bytes,
 gctime,
@@ -153,7 +153,7 @@ memallocs = @timed solve(
     prob_mtk1, solver, reltol = reltol, abstol = abstol, maxiters = Int(1e12),
     save_everystep = false, dtmin = 1.0e-20, callback = cb1
 );
-@assert SciMLBase.successful_retcode(sol) "Phase 1 reference solve failed: $(sol.retcode)"
+@assert sol.retcode == SciMLBase.ReturnCode.Terminated "Phase 1 did not terminate at slip onset: $(sol.retcode)"
 println("Phase 1 reference solve: $(round(tcpu; sigdigits = 3)) s")
 u1 = sol.u[end][original_state_indices1];
 t1 = sol.t[end];
@@ -167,8 +167,7 @@ prob_mtk2 = ODEProblem(sys2, [], tspan, jac = true, sparse = true);
 state_indices2 = Dict(state => i for (i, state) in pairs(unknowns(sys2)))
 original_state_indices2 = [state_indices2[state] for state in unknowns(uncompiled_sys2)]
 velocity_indices2 = original_state_indices2[(Ny * Nx + 1):(2 * Ny * Nx)]
-is_end(u, t, integrator) = sum(abs, @view(integrator.u[velocity_indices2])) < 0.01
-cb2 = DiscreteCallback(is_end, terminate!, save_positions = (false, false))
+cb2 = ContinuousCallback(slip_threshold(velocity_indices2), nothing, terminate!; save_positions = (true, false))
 global sol, tcpu,
 bytes,
 gctime,
@@ -176,10 +175,11 @@ memallocs = @timed solve(
     prob_mtk2, solver, reltol = reltol, abstol = abstol, maxiters = Int(1e12),
     save_everystep = false, dtmin = 1.0e-20, callback = cb2
 );
-@assert SciMLBase.successful_retcode(sol) "Phase 2 reference solve failed: $(sol.retcode)"
+@assert sol.retcode == SciMLBase.ReturnCode.Terminated "Phase 2 did not terminate at slip end: $(sol.retcode)"
 println("Phase 2 reference solve: $(round(tcpu; sigdigits = 3)) s")
 u2 = sol.u[end];
 t2 = t1 + sol.t[end];
+println("Slip onset at $t1 s, end at $t2 s, duration $(sol.t[end]) s.")
 
 test_sol2 = TestSolution(sol)
 
@@ -280,7 +280,6 @@ plot(wp1, label = reduce(hcat, names), markershape = :auto,
 wp_verdict(wp1)
 
 
-#Rodas5 and Rodas5P stall in the slip at every tolerance, so phase 2 only requires one method to finish
 wp2 = spring_block_wp(prob_mtk2, test_sol2, cb2; require_all = false)
 plot(wp2, label = reduce(hcat, names), markershape = :auto,
     title = "Spring Block PDE, phase 2 (slip event)")

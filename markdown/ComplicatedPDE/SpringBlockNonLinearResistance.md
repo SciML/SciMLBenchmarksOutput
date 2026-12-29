@@ -153,8 +153,8 @@ prob_mtk1 = ODEProblem(sys, [], tspan, jac = true, sparse = true);
 state_indices1 = Dict(state => i for (i, state) in pairs(unknowns(sys)))
 original_state_indices1 = [state_indices1[state] for state in unknowns(uncompiled_sys)]
 velocity_indices1 = original_state_indices1[(Ny * Nx + 1):(2 * Ny * Nx)]
-is_start(u, t, integrator) = sum(abs, @view(integrator.u[velocity_indices1])) > 0.01
-cb1 = DiscreteCallback(is_start, terminate!, save_positions = (false, false))
+slip_threshold(indices) = (u, t, integrator) -> sum(abs, @view(u[indices])) - 0.01
+cb1 = ContinuousCallback(slip_threshold(velocity_indices1), terminate!, nothing; save_positions = (true, false))
 global sol, tcpu,
 bytes,
 gctime,
@@ -162,7 +162,7 @@ memallocs = @timed solve(
     prob_mtk1, solver, reltol = reltol, abstol = abstol, maxiters = Int(1e12),
     save_everystep = false, dtmin = 1.0e-20, callback = cb1
 );
-@assert SciMLBase.successful_retcode(sol) "Phase 1 reference solve failed: $(sol.retcode)"
+@assert sol.retcode == SciMLBase.ReturnCode.Terminated "Phase 1 did not terminate at slip onset: $(sol.retcode)"
 println("Phase 1 reference solve: $(round(tcpu; sigdigits = 3)) s")
 u1 = sol.u[end][original_state_indices1];
 t1 = sol.t[end];
@@ -176,8 +176,7 @@ prob_mtk2 = ODEProblem(sys2, [], tspan, jac = true, sparse = true);
 state_indices2 = Dict(state => i for (i, state) in pairs(unknowns(sys2)))
 original_state_indices2 = [state_indices2[state] for state in unknowns(uncompiled_sys2)]
 velocity_indices2 = original_state_indices2[(Ny * Nx + 1):(2 * Ny * Nx)]
-is_end(u, t, integrator) = sum(abs, @view(integrator.u[velocity_indices2])) < 0.01
-cb2 = DiscreteCallback(is_end, terminate!, save_positions = (false, false))
+cb2 = ContinuousCallback(slip_threshold(velocity_indices2), nothing, terminate!; save_positions = (true, false))
 global sol, tcpu,
 bytes,
 gctime,
@@ -185,17 +184,20 @@ memallocs = @timed solve(
     prob_mtk2, solver, reltol = reltol, abstol = abstol, maxiters = Int(1e12),
     save_everystep = false, dtmin = 1.0e-20, callback = cb2
 );
-@assert SciMLBase.successful_retcode(sol) "Phase 2 reference solve failed: $(sol.retcode)"
+@assert sol.retcode == SciMLBase.ReturnCode.Terminated "Phase 2 did not terminate at slip end: $(sol.retcode)"
 println("Phase 2 reference solve: $(round(tcpu; sigdigits = 3)) s")
 u2 = sol.u[end];
 t2 = t1 + sol.t[end];
+println("Slip onset at $t1 s, end at $t2 s, duration $(sol.t[end]) s.")
 
 test_sol2 = TestSolution(sol)
 ```
 
 ```
-Phase 1 reference solve: 63.8 s
-Phase 2 reference solve: 87.9 s
+Phase 1 reference solve: 63.7 s
+Phase 2 reference solve: 87.3 s
+Slip onset at 2.9379543154994905e7 s, end at 2.9379940495922323e7 s, durati
+on 397.3409274196303 s.
 retcode: Success
 Interpolation: 1st order linear
 t: nothing
@@ -208,9 +210,9 @@ u: nothing
 
 The work-precision diagrams are computed separately for the two phases, each
 with its own reference solution and termination callback: phase 1 runs until the
-cumulative velocity exceeds 0.01 (`cb1`), and phase 2 starts from the end state
-of phase 1 and runs until the cumulative velocity drops below 0.01 again
-(`cb2`).
+cumulative speed crosses 0.01 upwards (`cb1`), and phase 2 starts from that
+state and runs until the downcrossing (`cb2`). Both callbacks locate the
+crossing by interpolation within the accepted step.
 
 ```julia
 abstols = 1.0 ./ 10.0 .^ (6:11)
@@ -337,11 +339,11 @@ wp_verdict(wp1)
 ```
 Summary computed from the final errors and times above:
   Runs without a finite error and time (failed, timed out or diverged): none
-  Smallest error reached, most accurate first: KenCarp47 KLU MTK (0.142) ≈ Rodas5P KLU MTK (0.145) < Rodas5 KLU MTK (0.199)
+  Smallest error reached, most accurate first: Rodas5 KLU MTK (0.123) < Rodas5P KLU MTK (0.15) ≈ KenCarp47 KLU MTK (0.164)
   Unbeaten runs by method, as error (time); a run is beaten when another run is at least as accurate (as printed) and more than 1.2x faster:
-    KenCarp47 KLU MTK: 2 of 6 usable runs: 0.142 (0.836 s), 3.68 (0.0213 s)
-    Rodas5P KLU MTK: 2 of 6 usable runs: 0.145 (0.256 s), 0.903 (0.182 s)
-    Rodas5 KLU MTK: 2 of 6 usable runs: 0.199 (0.24 s), 1.22 (0.158 s)
+    Rodas5 KLU MTK: 1 of 6 usable runs: 0.123 (0.243 s)
+    Rodas5P KLU MTK: 1 of 6 usable runs: 0.15 (0.26 s)
+    KenCarp47 KLU MTK: 1 of 6 usable runs: 0.244 (0.0214 s)
 ```
 
 
@@ -350,10 +352,11 @@ Summary computed from the final errors and times above:
 
 ### Phase 2: slip event
 
-In phase two Rodas5 and Rodas5P do not reach the end of the slip at any tolerance, and KenCarp47 reaches it only at the tightest one; the summary below lists those runs. Phase two therefore only requires one method to produce a point.
+The slip phase requires at least one usable run. Check the summary for
+which methods reached the event before comparing errors and times. A
+single surviving method provides no comparison.
 
 ```julia
-#Rodas5 and Rodas5P stall in the slip at every tolerance, so phase 2 only requires one method to finish
 wp2 = spring_block_wp(prob_mtk2, test_sol2, cb2; require_all = false)
 plot(wp2, label = reduce(hcat, names), markershape = :auto,
     title = "Spring Block PDE, phase 2 (slip event)")
@@ -501,11 +504,11 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [2a0fbf3d] CPUSummary v0.2.7
   [fb6a15b2] CloseOpenIntervals v0.1.13
   [35d6a980] ColorSchemes v3.32.0
-  [3da002f7] ColorTypes v0.12.5
+⌃ [3da002f7] ColorTypes v0.12.5
   [c3611d14] ColorVectorSpace v0.11.3
-  [5ae59095] Colors v0.13.4
+⌃ [5ae59095] Colors v0.13.4
 ⌅ [861a8166] Combinatorics v1.0.2
-  [38540f10] CommonSolve v0.2.14
+⌃ [38540f10] CommonSolve v0.2.14
   [bbf7d656] CommonSubexpressions v0.3.1
 ⌃ [f70d9fcc] CommonWorldInvalidations v1.2.2
   [34da2185] Compat v4.18.1
@@ -555,7 +558,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [069b7b12] FunctionWrappers v1.1.3
 ⌃ [77dc65aa] FunctionWrappersWrappers v1.13.0
   [46192b85] GPUArraysCore v0.2.2
-  [28b8d3ca] GR v0.73.30
+⌃ [28b8d3ca] GR v0.73.30
   [a0844989] Gamma v1.2.2
   [e4b2fa32] GaussianRandomFields v2.2.7
   [c145ed77] GenericSchur v0.6.0
@@ -585,7 +588,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [b964fa9f] LaTeXStrings v1.4.1
 ⌅ [23fbe1c1] Latexify v0.16.18
   [10f19ff3] LayoutPointers v0.1.17
-  [21706172] LazyJLLWrappers v1.2.7
+⌃ [21706172] LazyJLLWrappers v1.2.7
 ⌃ [87fe0de2] LineSearch v0.1.21
 ⌃ [7ed4a6bd] LinearSolve v5.21.0
   [2ab3a3ac] LogExpFunctions v1.0.6
@@ -636,7 +639,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌅ [d96e819e] Parameters v0.12.3
 ⌅ [69de0a69] Parsers v2.8.11
   [ccf2f8ad] PlotThemes v3.3.0
-⌃ [995b91a9] PlotUtils v1.5.1
+⌅ [995b91a9] PlotUtils v1.5.1
   [91a5bcdd] Plots v1.41.11
 ⌃ [e409e4f3] PoissonRandom v0.4.15
   [f517fe37] Polyester v0.7.19
@@ -651,7 +654,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [78ab2635] PureGebal v1.1.1
 ⌃ [0c0d3e7f] PureKLU v1.7.0
   [1fd47b50] QuadGK v2.11.3
-  [a3311ec8] ReactantCore v0.1.28
+⌃ [a3311ec8] ReactantCore v0.1.28
   [988b38a3] ReadOnlyArrays v0.2.0
   [795d4caa] ReadOnlyDicts v1.0.1
   [3cdcf5f2] RecipesBase v1.4.0
@@ -671,7 +674,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [94e857df] SIMDTypes v0.1.0
   [476501e8] SLEEFPirates v0.6.46
 ⌃ [0bca4576] SciMLBase v3.61.1
-  [b3e5b1b7] SciMLBenchmarkTools v1.2.0
+⌃ [b3e5b1b7] SciMLBenchmarkTools v1.2.0
 ⌃ [31c91b34] SciMLBenchmarks v0.2.2
 ⌃ [19f34311] SciMLJacobianOperators v0.1.20
 ⌃ [a6db7da4] SciMLLogging v2.1.0
@@ -738,11 +741,11 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [2e619515] Expat_jll v2.11.0+0
   [b22a6f82] FFMPEG_jll v9.1.0+0
   [f5851436] FFTW_jll v3.3.12+0
-  [a3f928ae] Fontconfig_jll v2.18.4+0
+⌃ [a3f928ae] Fontconfig_jll v2.18.4+0
   [d7e528f0] FreeType2_jll v2.15.0+0
   [559328eb] FriBidi_jll v1.0.19+0
   [0656b61e] GLFW_jll v3.5.1+0
-  [d2c73de3] GR_jll v0.73.30+0
+⌅ [d2c73de3] GR_jll v0.73.30+0
 ⌅ [b0724c58] GettextRuntime_jll v0.22.4+0
   [61579ee1] Ghostscript_jll v10.8.0+0
 ⌃ [7746bdde] Glib_jll v2.90.2+0
