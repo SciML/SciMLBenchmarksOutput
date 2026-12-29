@@ -361,8 +361,10 @@ second_call_times = copy.(build_times)
 
 ```
 2-element Vector{Vector{Float64}}:
- [6.35238672445333e-310, 0.0, 0.0, 0.0, 5.0e-324, 0.0, 0.0]
- [6.35238672445333e-310, 0.0, 0.0, 0.0, 5.0e-324, 0.0, 0.0]
+ [6.8308290976477e-310, 6.8308371978014e-310, 9.224e-320, 1.93614e-319, 6.8
+3046001058875e-310, 9.278962268176477e242, 5.88942558275795e-310]
+ [6.8308290976477e-310, 6.8308371978014e-310, 2.4086e-320, 1.93614e-319, 6.
+8304600105919e-310, 6.83039692752114e-310, 1.37123e-319]
 ```
 
 
@@ -388,20 +390,20 @@ end
 ```
 
 ```
-45.110121 seconds (442.82 M allocations: 14.923 GiB, 4.15% gc time, 0.15% 
+45.068587 seconds (738.61 M allocations: 24.570 GiB, 3.71% gc time, 0.20% 
 compilation time: 100% of which was recompilation)
- 45.241999 seconds (468.91 M allocations: 15.401 GiB, 3.84% gc time, 0.16% 
+ 45.131019 seconds (781.38 M allocations: 25.276 GiB, 3.44% gc time, 0.22% 
 compilation time: 100% of which was recompilation)
- 45.419393 seconds (477.89 M allocations: 16.083 GiB, 4.20% gc time, 0.17% 
+ 45.269077 seconds (801.83 M allocations: 26.624 GiB, 3.86% gc time, 0.23% 
 compilation time: 100% of which was recompilation)
- 45.896705 seconds (478.08 M allocations: 15.708 GiB, 4.58% gc time, 0.17% 
+ 45.494797 seconds (812.60 M allocations: 26.092 GiB, 4.20% gc time, 0.23% 
 compilation time: 100% of which was recompilation)
- 46.847484 seconds (481.65 M allocations: 15.466 GiB, 4.38% gc time, 0.20% 
-compilation time: 87% of which was recompilation)
- 48.496739 seconds (467.49 M allocations: 15.260 GiB, 5.17% gc time, 0.16% 
-compilation time: 91% of which was recompilation)
- 52.461141 seconds (448.89 M allocations: 14.430 GiB, 6.01% gc time, 0.17% 
-compilation time: 77% of which was recompilation)
+ 46.466275 seconds (688.51 M allocations: 21.812 GiB, 4.29% gc time, 0.23% 
+compilation time: 92% of which was recompilation)
+ 47.288585 seconds (719.39 M allocations: 22.947 GiB, 5.14% gc time, 0.23% 
+compilation time: 82% of which was recompilation)
+ 49.589138 seconds (725.67 M allocations: 22.918 GiB, 5.43% gc time, 0.22% 
+compilation time: 82% of which was recompilation)
 ```
 
 
@@ -435,87 +437,87 @@ pretty_table(tabledata; column_labels = header, backend = :html)
   <tbody>
     <tr class = "dataRow">
       <td style = "text-align: right;">5.0</td>
-      <td style = "text-align: right;">0.00571457</td>
-      <td style = "text-align: right;">0.000178255</td>
-      <td style = "text-align: right;">8.93769e5</td>
-      <td style = "text-align: right;">0.00160649</td>
-      <td style = "text-align: right;">0.00117039</td>
-      <td style = "text-align: right;">0.232091</td>
-      <td style = "text-align: right;">0.0437043</td>
-      <td style = "text-align: right;">4.2432e-6</td>
-      <td style = "text-align: right;">2.26617e-7</td>
+      <td style = "text-align: right;">0.00297565</td>
+      <td style = "text-align: right;">5.82786e-5</td>
+      <td style = "text-align: right;">893248.0</td>
+      <td style = "text-align: right;">0.000968954</td>
+      <td style = "text-align: right;">0.000752137</td>
+      <td style = "text-align: right;">0.185583</td>
+      <td style = "text-align: right;">0.034709</td>
+      <td style = "text-align: right;">3.52544e-6</td>
+      <td style = "text-align: right;">1.80808e-7</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: right;">10.0</td>
-      <td style = "text-align: right;">0.0103659</td>
-      <td style = "text-align: right;">0.000238861</td>
-      <td style = "text-align: right;">1.86023e6</td>
-      <td style = "text-align: right;">0.00320468</td>
-      <td style = "text-align: right;">0.00200855</td>
-      <td style = "text-align: right;">0.46146</td>
-      <td style = "text-align: right;">0.0735444</td>
-      <td style = "text-align: right;">8.50476e-6</td>
-      <td style = "text-align: right;">2.67496e-7</td>
+      <td style = "text-align: right;">0.00522609</td>
+      <td style = "text-align: right;">0.000130481</td>
+      <td style = "text-align: right;">1.85927e6</td>
+      <td style = "text-align: right;">0.00195834</td>
+      <td style = "text-align: right;">0.00133049</td>
+      <td style = "text-align: right;">0.302669</td>
+      <td style = "text-align: right;">0.0539113</td>
+      <td style = "text-align: right;">7.0876e-6</td>
+      <td style = "text-align: right;">2.04885e-7</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: right;">20.0</td>
-      <td style = "text-align: right;">0.0194838</td>
-      <td style = "text-align: right;">0.00050233</td>
-      <td style = "text-align: right;">3.78973e6</td>
-      <td style = "text-align: right;">0.00648295</td>
-      <td style = "text-align: right;">0.00382428</td>
-      <td style = "text-align: right;">1.27333</td>
-      <td style = "text-align: right;">0.146265</td>
-      <td style = "text-align: right;">1.70861e-5</td>
-      <td style = "text-align: right;">3.22935e-7</td>
+      <td style = "text-align: right;">0.00948598</td>
+      <td style = "text-align: right;">0.000264375</td>
+      <td style = "text-align: right;">3.79268e6</td>
+      <td style = "text-align: right;">0.00399246</td>
+      <td style = "text-align: right;">0.00255867</td>
+      <td style = "text-align: right;">0.668668</td>
+      <td style = "text-align: right;">0.098528</td>
+      <td style = "text-align: right;">1.42085e-5</td>
+      <td style = "text-align: right;">2.48189e-7</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: right;">40.0</td>
-      <td style = "text-align: right;">0.0397602</td>
-      <td style = "text-align: right;">0.00106983</td>
-      <td style = "text-align: right;">7.66038e6</td>
-      <td style = "text-align: right;">0.0133511</td>
-      <td style = "text-align: right;">0.00735601</td>
-      <td style = "text-align: right;">2.16566</td>
-      <td style = "text-align: right;">0.37847</td>
-      <td style = "text-align: right;">3.40884e-5</td>
-      <td style = "text-align: right;">4.42168e-7</td>
+      <td style = "text-align: right;">0.0185212</td>
+      <td style = "text-align: right;">0.000826051</td>
+      <td style = "text-align: right;">7.66079e6</td>
+      <td style = "text-align: right;">0.00798815</td>
+      <td style = "text-align: right;">0.00505406</td>
+      <td style = "text-align: right;">1.4175</td>
+      <td style = "text-align: right;">0.235252</td>
+      <td style = "text-align: right;">2.84805e-5</td>
+      <td style = "text-align: right;">3.24873e-7</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: right;">80.0</td>
-      <td style = "text-align: right;">0.0764289</td>
-      <td style = "text-align: right;">0.00207074</td>
-      <td style = "text-align: right;">1.54069e7</td>
-      <td style = "text-align: right;">0.0274753</td>
-      <td style = "text-align: right;">0.0146892</td>
-      <td style = "text-align: right;">5.39683</td>
-      <td style = "text-align: right;">1.35108</td>
-      <td style = "text-align: right;">6.89949e-5</td>
-      <td style = "text-align: right;">6.86969e-7</td>
+      <td style = "text-align: right;">0.0446317</td>
+      <td style = "text-align: right;">0.00114787</td>
+      <td style = "text-align: right;">1.54282e7</td>
+      <td style = "text-align: right;">0.0194047</td>
+      <td style = "text-align: right;">0.0110535</td>
+      <td style = "text-align: right;">3.5383</td>
+      <td style = "text-align: right;">0.730729</td>
+      <td style = "text-align: right;">5.77279e-5</td>
+      <td style = "text-align: right;">5.23415e-7</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: right;">160.0</td>
-      <td style = "text-align: right;">0.155214</td>
-      <td style = "text-align: right;">0.00482049</td>
-      <td style = "text-align: right;">3.09968e7</td>
-      <td style = "text-align: right;">0.0554798</td>
-      <td style = "text-align: right;">0.0328499</td>
-      <td style = "text-align: right;">12.8415</td>
-      <td style = "text-align: right;">2.54483</td>
-      <td style = "text-align: right;">0.000138823</td>
-      <td style = "text-align: right;">1.18665e-6</td>
+      <td style = "text-align: right;">0.0820414</td>
+      <td style = "text-align: right;">0.00238333</td>
+      <td style = "text-align: right;">3.09868e7</td>
+      <td style = "text-align: right;">0.0359191</td>
+      <td style = "text-align: right;">0.0251119</td>
+      <td style = "text-align: right;">8.37633</td>
+      <td style = "text-align: right;">1.72459</td>
+      <td style = "text-align: right;">0.000114355</td>
+      <td style = "text-align: right;">9.05027e-7</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: right;">320.0</td>
-      <td style = "text-align: right;">0.327676</td>
-      <td style = "text-align: right;">0.0109335</td>
-      <td style = "text-align: right;">6.24851e7</td>
-      <td style = "text-align: right;">0.119119</td>
-      <td style = "text-align: right;">0.0718642</td>
-      <td style = "text-align: right;">33.6581</td>
-      <td style = "text-align: right;">6.09582</td>
-      <td style = "text-align: right;">0.000279109</td>
-      <td style = "text-align: right;">2.19693e-6</td>
+      <td style = "text-align: right;">0.167842</td>
+      <td style = "text-align: right;">0.00571495</td>
+      <td style = "text-align: right;">6.21147e7</td>
+      <td style = "text-align: right;">0.0744038</td>
+      <td style = "text-align: right;">0.0493487</td>
+      <td style = "text-align: right;">22.0841</td>
+      <td style = "text-align: right;">4.13153</td>
+      <td style = "text-align: right;">0.000233252</td>
+      <td style = "text-align: right;">1.66131e-6</td>
     </tr>
   </tbody>
 </table>
@@ -598,11 +600,11 @@ Build Info:
   Official https://julialang.org release
 Platform Info:
   OS: Linux (x86_64-linux-gnu)
-  CPU: 28 × AMD Ryzen 9 5950X 16-Core Processor
+  CPU: 10 × AMD Ryzen 5 9600X 6-Core Processor
   WORD_SIZE: 64
-  LLVM: libLLVM-18.1.7 (ORCJIT, znver3)
+  LLVM: libLLVM-18.1.7 (ORCJIT, znver5)
   GC: Built with stock GC
-Threads: 28 default, 1 interactive, 28 GC (on 28 virtual cores)
+Threads: 10 default, 1 interactive, 10 GC (on 10 virtual cores)
 Environment:
   JULIA_NUM_THREADS = auto
 
@@ -618,21 +620,22 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [0ca39b1e] Chairmarks v1.3.1
 ⌃ [992eb4ea] CondaPkg v0.2.33
   [864edb3b] DataStructures v0.19.7
-  [7ed4a6bd] LinearSolve v5.26.1
-  [961ee093] ModelingToolkit v11.49.1
+⌃ [7ed4a6bd] LinearSolve v5.26.1
+⌃ [961ee093] ModelingToolkit v11.49.1
   [bac558e1] OrderedCollections v2.0.3
   [1dea7af3] OrdinaryDiffEq v7.8.4
   [91a5bcdd] Plots v1.41.11
   [f27b6e38] Polynomials v4.1.6
   [08abe8d2] PrettyTables v3.5.1
 ⌃ [6099a3de] PythonCall v0.9.36
-  [b4db0fb7] ReactionNetworkImporters v1.5.4
-  [31c91b34] SciMLBenchmarks v0.2.3
+⌃ [b4db0fb7] ReactionNetworkImporters v1.5.4
+⌃ [31c91b34] SciMLBenchmarks v0.2.3
   [10745b16] Statistics v1.11.5
   [123dc426] SymEngine v0.13.4
-  [2efcf032] SymbolicIndexingInterface v0.3.59
+⌃ [2efcf032] SymbolicIndexingInterface v0.3.59
 ⌃ [d1185830] SymbolicUtils v4.58.3
-  [0c5d862f] Symbolics v7.55.1
+⌃ [0c5d862f] Symbolics v7.55.1
+  [6aa5eb33] TaylorSeries v0.23.6
   [a759f4b9] TimerOutputs v1.2.3
   [95ff35a0] XSteam v0.3.0 `https://github.com/hzgzh/XSteam.jl.git#f2a1c58`
   [37e2e46d] LinearAlgebra v1.12.0
@@ -666,8 +669,8 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [18cc8868] BaseDirs v1.4.0
   [6e4b80f9] BenchmarkTools v1.8.0
   [e2ed5e7c] Bijections v0.2.2
-  [b2a6c25c] BinaryHeaps v1.1.0
-  [caf10ac8] BipartiteGraphs v0.1.16
+⌃ [b2a6c25c] BinaryHeaps v1.1.0
+⌃ [caf10ac8] BipartiteGraphs v0.1.16
   [8e7c35d0] BlockArrays v1.11.0
   [70df07ce] BracketingNonlinearSolve v1.17.0
 ⌅ [fa961155] CEnum v0.5.0
@@ -677,21 +680,23 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [479239e8] Catalyst v17.2.1
   [d360d2e6] ChainRulesCore v1.27.1
   [0ca39b1e] Chairmarks v1.3.1
+  [1b2cc9da] CheckedSizeProduct v1.0.1
   [6b39b394] CodecZstd v0.8.7
+  [08986516] Collects v1.1.0
   [a2cac450] ColorBrewer v0.4.2
   [35d6a980] ColorSchemes v3.32.0
-  [3da002f7] ColorTypes v0.12.5
+⌃ [3da002f7] ColorTypes v0.12.5
   [c3611d14] ColorVectorSpace v0.11.3
-  [5ae59095] Colors v0.13.4
+⌃ [5ae59095] Colors v0.13.4
 ⌅ [861a8166] Combinatorics v1.0.2
-  [38540f10] CommonSolve v0.2.14
+⌃ [38540f10] CommonSolve v0.2.14
   [bbf7d656] CommonSubexpressions v0.3.1
-  [f70d9fcc] CommonWorldInvalidations v1.2.3
+⌃ [f70d9fcc] CommonWorldInvalidations v1.2.3
   [34da2185] Compat v4.18.1
   [b152e2b5] CompositeTypes v0.1.4
   [a33af91c] CompositionsBase v0.1.2
   [95dc2771] ComputePipeline v0.1.9
-  [2569d6c7] ConcreteStructs v0.2.10
+⌃ [2569d6c7] ConcreteStructs v0.2.10
 ⌃ [992eb4ea] CondaPkg v0.2.33
   [187b0558] ConstructionBase v1.6.1
   [d38c429a] Contour v0.6.3
@@ -703,13 +708,13 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [e2d170a0] DataValueInterfaces v1.0.0
   [927a84f5] DelaunayTriangulation v1.7.0
   [8bb1440f] DelimitedFiles v1.9.1
-  [2b5f629d] DiffEqBase v7.23.3
-  [459566f4] DiffEqCallbacks v4.20.1
+⌃ [2b5f629d] DiffEqBase v7.23.3
+⌃ [459566f4] DiffEqCallbacks v4.20.1
   [163ba53b] DiffResults v1.1.0
   [b552c78f] DiffRules v1.18.1
   [a0c0ee7d] DifferentiationInterface v0.7.22
-  [8d63f2c5] DispatchDoctor v0.4.30
-  [31c24e10] Distributions v0.25.136
+⌃ [8d63f2c5] DispatchDoctor v0.4.30
+⌃ [31c24e10] Distributions v0.25.136
 ⌅ [ffbed154] DocStringExtensions v0.9.5
   [5b8099bc] DomainSets v0.8.3
   [7c1d4256] DynamicPolynomials v0.7.1
@@ -722,7 +727,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [55351af7] ExproniconLite v0.10.16
   [c87230d0] FFMPEG v0.4.6
   [b86e33f2] FFTA v0.3.3
-  [7034ab61] FastBroadcast v2.0.0
+⌃ [7034ab61] FastBroadcast v2.0.0
   [9aa1b823] FastClosures v0.3.2
   [9ea80cae] FastInterpolations v0.4.20
   [a4df4552] FastPower v1.5.3
@@ -730,9 +735,10 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [8fc22ac5] FilePaths v0.9.0
   [48062228] FilePathsBase v0.9.25
   [1a297f60] FillArrays v1.19.0
-  [64ca27bc] FindFirstFunctions v3.4.2
+⌃ [64ca27bc] FindFirstFunctions v3.4.2
   [6a86dc24] FiniteDiff v2.33.1
 ⌅ [53c48c17] FixedPointNumbers v0.8.6
+  [3821ddf9] FixedSizeArrays v1.5.2
   [1fa38f19] Format v1.3.7
   [f6369f11] ForwardDiff v1.5.1
   [b38be410] FreeType v4.1.1
@@ -741,7 +747,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [069b7b12] FunctionWrappers v1.1.3
   [77dc65aa] FunctionWrappersWrappers v1.13.1
   [46192b85] GPUArraysCore v0.2.2
-  [28b8d3ca] GR v0.73.30
+⌃ [28b8d3ca] GR v0.73.30
   [a0844989] Gamma v1.2.2
   [5c1252a2] GeometryBasics v0.5.13
   [a2bd30eb] Graphics v1.1.3
@@ -782,10 +788,11 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [2faa5264] LHLFactorization v2.6.0
   [b964fa9f] LaTeXStrings v1.4.1
 ⌅ [23fbe1c1] Latexify v0.16.18
-  [21706172] LazyJLLWrappers v1.2.7
+⌃ [21706172] LazyJLLWrappers v1.2.7
   [8cdb02fc] LazyModules v0.3.1
+  [e21c612c] LightBoundsErrors v1.1.0
 ⌃ [87fe0de2] LineSearch v0.1.22
-  [7ed4a6bd] LinearSolve v5.26.1
+⌃ [7ed4a6bd] LinearSolve v5.26.1
   [2ab3a3ac] LogExpFunctions v1.0.6
   [e6f89c97] LoggingExtras v1.3.0
   [1914dd2f] MacroTools v0.5.17
@@ -797,20 +804,20 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [442fdcdd] Measures v0.3.3
   [0b3b1443] MicroMamba v0.1.16
   [e1d29d7a] Missings v1.2.1
-  [961ee093] ModelingToolkit v11.49.1
-  [7771a370] ModelingToolkitBase v1.86.0
+⌃ [961ee093] ModelingToolkit v11.49.1
+⌃ [7771a370] ModelingToolkitBase v1.86.0
   [6bb917b9] ModelingToolkitTearing v1.20.10
   [e94cdb99] MosaicViews v0.3.4
   [2e0e35c7] Moshi v0.3.13
-  [46d2c3a1] MuladdMacro v0.2.8
+⌃ [46d2c3a1] MuladdMacro v0.2.8
   [102ac46a] MultivariatePolynomials v0.6.7
   [ffc61752] Mustache v1.1.0
   [d8a4904e] MutableArithmetics v1.9.5
   [77ba4419] NaNMath v1.2.0
   [f09324ee] Netpbm v1.1.1
-  [8913a72c] NonlinearSolve v4.34.1
+⌃ [8913a72c] NonlinearSolve v4.34.1
 ⌃ [be0214bd] NonlinearSolveBase v2.59.0
-  [5959db7a] NonlinearSolveFirstOrder v2.11.3
+⌃ [5959db7a] NonlinearSolveFirstOrder v2.11.3
   [9a2c21bd] NonlinearSolveQuasiNewton v1.17.2
   [26075421] NonlinearSolveSpectralMethods v1.9.1
   [510215fc] Observables v0.5.7
@@ -818,14 +825,14 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [52e1d378] OpenEXR v0.3.3
   [bac558e1] OrderedCollections v2.0.3
   [1dea7af3] OrdinaryDiffEq v7.8.4
-  [6ad6398a] OrdinaryDiffEqBDF v2.7.1
-  [bbf590c4] OrdinaryDiffEqCore v4.23.4
+⌃ [6ad6398a] OrdinaryDiffEqBDF v2.7.1
+⌃ [bbf590c4] OrdinaryDiffEqCore v4.23.4
   [50262376] OrdinaryDiffEqDefault v2.6.4
-  [4302a76b] OrdinaryDiffEqDifferentiation v3.16.3
-  [127b3ac7] OrdinaryDiffEqNonlinearSolve v2.13.1
-  [43230ef6] OrdinaryDiffEqRosenbrock v2.9.4
+⌃ [4302a76b] OrdinaryDiffEqDifferentiation v3.16.3
+⌃ [127b3ac7] OrdinaryDiffEqNonlinearSolve v2.13.1
+⌃ [43230ef6] OrdinaryDiffEqRosenbrock v2.9.4
   [b4bd8bb3] OrdinaryDiffEqRosenbrockTableaus v2.4.2
-  [2d112036] OrdinaryDiffEqSDIRK v2.11.3
+⌃ [2d112036] OrdinaryDiffEqSDIRK v2.11.3
   [b1df2697] OrdinaryDiffEqTsit5 v2.2.1
   [79d7bb75] OrdinaryDiffEqVerner v2.5.4
   [90014a1f] PDMats v0.11.41
@@ -837,13 +844,13 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [fa939f87] Pidfile v1.3.0
   [eebad327] PkgVersion v0.3.4
   [ccf2f8ad] PlotThemes v3.3.0
-  [995b91a9] PlotUtils v1.5.1
+⌅ [995b91a9] PlotUtils v1.5.1
   [91a5bcdd] Plots v1.41.11
   [e409e4f3] PoissonRandom v0.4.16
   [647866c9] PolygonOps v0.1.2
   [f27b6e38] Polynomials v4.1.6
   [2dfb63ee] PooledArrays v1.4.3
-  [d236fae5] PreallocationTools v1.7.3
+⌃ [d236fae5] PreallocationTools v1.7.3
   [aea7be01] PrecompileTools v1.4.0
   [21216c6a] Preferences v1.6.1
   [08abe8d2] PrettyTables v3.5.1
@@ -856,13 +863,13 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [1fd47b50] QuadGK v2.11.3
   [b3c3ace0] RangeArrays v0.3.2
   [c84ed2f1] Ratios v0.4.5
-  [a3311ec8] ReactantCore v0.1.28
-  [b4db0fb7] ReactionNetworkImporters v1.5.4
+⌃ [a3311ec8] ReactantCore v0.1.28
+⌃ [b4db0fb7] ReactionNetworkImporters v1.5.4
   [988b38a3] ReadOnlyArrays v0.2.0
   [795d4caa] ReadOnlyDicts v1.0.1
   [3cdcf5f2] RecipesBase v1.4.0
   [01d81517] RecipesPipeline v0.6.12
-  [731186ca] RecursiveArrayTools v4.8.0
+⌃ [731186ca] RecursiveArrayTools v4.8.0
   [189a3867] Reexport v1.2.2
   [05181044] RelocatableFolders v1.0.1
   [ae029012] Requires v1.3.1
@@ -870,14 +877,14 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [79098fc4] Rmath v0.9.0
   [f2b01f46] Roots v3.0.18
   [5eaf0fd0] RoundingEmulator v0.2.2
-  [7e49a35a] RuntimeGeneratedFunctions v0.5.28
-  [9dfe8606] SCCNonlinearSolve v1.17.2
+⌃ [7e49a35a] RuntimeGeneratedFunctions v0.5.28
+⌃ [9dfe8606] SCCNonlinearSolve v1.17.2
   [fdea26ae] SIMD v3.10.1
 ⌃ [0bca4576] SciMLBase v3.63.5
-  [31c91b34] SciMLBenchmarks v0.2.3
+⌃ [31c91b34] SciMLBenchmarks v0.2.3
   [19f34311] SciMLJacobianOperators v0.1.21
-  [a6db7da4] SciMLLogging v2.1.1
-  [c0aeaf25] SciMLOperators v1.31.0
+⌃ [a6db7da4] SciMLLogging v2.1.1
+⌃ [c0aeaf25] SciMLOperators v1.31.0
   [431bcebd] SciMLPublic v1.3.1
   [53ae85a6] SciMLStructures v1.10.7
   [7e506255] ScopedValues v1.6.2
@@ -887,7 +894,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [65257c39] ShaderAbstractions v0.5.2
   [992d4aef] Showoff v1.1.1
   [73760f76] SignedDistanceFields v0.4.1
-  [727e6d20] SimpleNonlinearSolve v2.15.2
+⌃ [727e6d20] SimpleNonlinearSolve v2.15.2
   [699a6c99] SimpleTraits v0.9.6
   [45858cf5] Sixel v0.1.7
   [ed01d8cd] Sobol v1.5.0
@@ -899,7 +906,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [cae243ae] StackViews v0.1.2
   [0c0c59c1] StarAlgebras v0.4.7
   [64909d44] StateSelection v1.11.1
-  [90137ffa] StaticArrays v1.9.26
+⌃ [90137ffa] StaticArrays v1.9.26
   [1e83bf80] StaticArraysCore v1.4.5
   [10745b16] Statistics v1.11.5
   [82ae8749] StatsAPI v1.8.0
@@ -910,13 +917,14 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [09ab397b] StructArrays v0.7.5
   [856f2bd8] StructTypes v1.11.1
   [123dc426] SymEngine v0.13.4
-  [2efcf032] SymbolicIndexingInterface v0.3.59
+⌃ [2efcf032] SymbolicIndexingInterface v0.3.59
   [19f23fe9] SymbolicLimits v1.3.6
 ⌃ [d1185830] SymbolicUtils v4.58.3
-  [0c5d862f] Symbolics v7.55.1
+⌃ [0c5d862f] Symbolics v7.55.1
   [3783bdb8] TableTraits v1.0.1
   [bd369af6] Tables v1.14.0
   [ed4db957] TaskLocalValues v0.1.3
+  [6aa5eb33] TaylorSeries v0.23.6
   [62fd8b95] TensorCore v0.1.1
   [8ea1fca8] TermInterface v2.0.1
   [1c621080] TestItems v1.1.0
@@ -928,7 +936,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [781d530d] TruncatedStacktraces v1.4.0
   [3a884ed6] UnPack v1.0.2
   [1cfade01] UnicodeFun v0.4.1
-  [1986cc42] Unitful v1.29.0
+⌃ [1986cc42] Unitful v1.29.0
   [e17b2a0c] UnsafePointers v1.0.0
   [41fe7b60] Unzip v0.2.0
   [d30d5f5c] WeakCacheSets v0.1.1
@@ -946,11 +954,11 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [2702e6a9] EpollShim_jll v0.0.20230411+1
   [2e619515] Expat_jll v2.11.0+0
   [b22a6f82] FFMPEG_jll v9.1.0+0
-  [a3f928ae] Fontconfig_jll v2.18.4+0
+⌃ [a3f928ae] Fontconfig_jll v2.18.4+0
 ⌅ [d7e528f0] FreeType2_jll v2.14.3+1
   [559328eb] FriBidi_jll v1.0.19+0
   [0656b61e] GLFW_jll v3.5.1+0
-  [d2c73de3] GR_jll v0.73.30+0
+⌅ [d2c73de3] GR_jll v0.73.30+0
 ⌅ [b0724c58] GettextRuntime_jll v0.22.4+0
   [61579ee1] Ghostscript_jll v10.8.0+0
   [59f7168a] Giflib_jll v6.1.3+0
