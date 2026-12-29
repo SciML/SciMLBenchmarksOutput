@@ -4,7 +4,7 @@ title: "Two-Bit Adding Unit DAE Work-Precision Diagrams"
 ---
 
 
-This is a benchmark of the Two-Bit Adding Unit, an index-1 DAE of dimension 350
+This is a benchmark of the Two-Bit Adding Unit, a 350-variable DAE
 from the IVP Test Set (Bär & Söhnlein 1998, `tba.f`).
 
 The system models a CMOS digital circuit that computes the sum of two 2-bit
@@ -32,9 +32,11 @@ The charge-driven formulation gives
 
 where $f$ contains the static currents (resistive + MOSFET drain/source/bulk)
 and $g$ is the nonlinear charge function. The Jacobian $\partial g/\partial V$
-corresponds to the nodal capacitance matrix augmented by voltage-dependent
-bulk capacitances. In the operating regime of the circuit, this matrix
-remains nonsingular, ensuring index-1 structure.
+is the nodal capacitance matrix, including voltage-dependent bulk
+capacitances. The configured circuit has zero internal load capacitance.
+The charge Jacobian is rank deficient at the supplied initial state, so
+the full set of charge equations does not determine the initial voltages
+independently.
 
 **Physically relevant outputs (3 signals):**
 - $V_{49}$  = $S_0$ (sum bit 0)
@@ -48,8 +50,9 @@ at $t = 0, 5, 10, \ldots, 320$.
 Reference: Bär, M. and Söhnlein, K.: Test Set for IVP Solvers,
 http://www.dm.uniba.it/~testset/
 
-The repeated 350×350 factorizations use eight MKL threads, representative of a
-typical workstation without creating a 128-thread team. Julia threads remain available.
+The setup requests eight threads for MKL through `MKL_NUM_THREADS`. The first
+cell reports Julia's configured BLAS libraries and thread count after loading
+the solvers. Individual solvers may use separate linear algebra libraries.
 
 ```julia
 ENV["MKL_NUM_THREADS"] = "8"
@@ -57,7 +60,16 @@ using OrdinaryDiffEq, DiffEqDevTools, Sundials, ModelingToolkit, Plots
 using OrdinaryDiffEqBDF, OrdinaryDiffEqFIRK, OrdinaryDiffEqRosenbrock
 using DASSL, DASKR
 using LinearAlgebra, SparseArrays
+
+println("Julia BLAS libraries = ", BLAS.get_config())
+println("Julia BLAS threads = ", BLAS.get_num_threads())
 ```
+
+```
+Julia BLAS libraries = LBTConfig([ILP64] libopenblas64_.so)
+Julia BLAS threads = 5
+```
+
 
 
 
@@ -211,7 +223,8 @@ function pulse(X, LOW, HIGH, DELAY, T1, T2, T3, PERIOD)
         return VIN, -(HIGH - LOW) / T3
     elseif TIME > DELAY + T1
         return HIGH, 0.0
-    elseif TIME > DELAY
+    elseif TIME > DELAY || (iszero(X) && iszero(DELAY))
+        # At t = 0, use the right-hand slope for a pulse that starts immediately.
         VIN = ((HIGH - LOW) / T1) * (TIME - DELAY) + LOW
         return VIN, (HIGH - LOW) / T1
     else
@@ -876,10 +889,10 @@ println("  C  (V₁₄₈) = $(mm_test[323, end])")
 
 ```
 === Step 1: Mass-Matrix ODE Verification ===
-Rodas5P: retcode = Success, steps = 2054, t_final = 320.0
-  S₀ (V₄₉)  = 0.2040419128021931
-  S₁ (V₁₃₀) = 4.997246899905308
-  C  (V₁₄₈) = 0.20389855578449645
+Rodas5P: retcode = Success, steps = 2065, t_final = 320.0
+  S₀ (V₄₉)  = 0.20404191280116188
+  S₁ (V₁₃₀) = 4.997247035451842
+  C  (V₁₄₈) = 0.2038985561607867
 ```
 
 
@@ -902,8 +915,8 @@ end
 
 du0 = zeros(350)
 tba_rhs!(du0, y0, nothing, 0.0)
-# For consistent ICs: du0[176:350] should be zero (algebraic)
-# and du0[1:175] = f(0, V0)
+# Charge rates use f(0+, V0). The residual does not constrain the supplied
+# algebraic derivatives, which are initialized to zero here.
 du0_dae = copy(du0)
 du0_dae[176:350] .= 0.0
 
@@ -957,13 +970,13 @@ DAE problem: 350 variables, 175 differential + 175 algebraic
 DAE residual norm at IC: 0.0
 
 Testing IDA (Sundials):
-  IDA: retcode = Success, steps = 5309, t_final = 320.0
+  IDA: retcode = Success, steps = 5361, t_final = 320.0
 
 Testing DASKR:
-  DASKR: retcode = Success, steps = 5482, t_final = 320.0
+  DASKR: retcode = Success, steps = 5515, t_final = 320.0
 
 Testing DASSL:
-  DASSL: retcode = Success, steps = 9605, t_final = 320.0
+  DASSL: retcode = Success, steps = 8244, t_final = 320.0
 ```
 
 
@@ -1050,7 +1063,7 @@ end
 ```
 
 ```
-Reference solution: retcode = Success, npoints = 16494, t_final = 320.0
+Reference solution: retcode = Success, npoints = 16522, t_final = 320.0
 ```
 
 
@@ -1126,11 +1139,11 @@ r
 ---------------------------------------------------------------------------
 -----
 y(224) S₀   |         0.2040419147264534 |             0.204041912817 | 9.3
-56729451021551e-9 ✓
-y(305) S₁   |          4.997238455712048 |              4.99724244448 | 7.9
-81950718235742e-7 ✓
-y(323) C    |         0.2038985905095614 |             0.203898575922 | 7.1
-54200275400534e-8 ✓
+57249081015191e-9 ✓
+y(305) S₁   |          4.997238455712048 |              4.99724244314 | 7.9
+79260060609597e-7 ✓
+y(323) C    |         0.2038985905095614 |             0.203898575927 | 7.1
+51856539735048e-8 ✓
 ```
 
 
@@ -1220,1067 +1233,1052 @@ plot(wp, title = "Two-Bit Adder: Medium Tolerances")
 ```
 DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.2580128600736D+02
+      In above message,  R1 =  0.2500257603868D+02
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.5022741038426D+02
+      In above message,  R1 =  0.4998415922048D+02
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.7532944675836D+02
+      In above message,  R1 =  0.7583070864150D+02
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.1022116449341D+03
+      In above message,  R1 =  0.1027943478723D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.1304340183229D+03
+      In above message,  R1 =  0.1300003287042D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.1594922455889D+03
+      In above message,  R1 =  0.1554025611306D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.1862065232193D+03
+      In above message,  R1 =  0.1837253535681D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.2132466751951D+03
+      In above message,  R1 =  0.2100014935885D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.2391081715930D+03
+      In above message,  R1 =  0.2357549252346D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.2679764550771D+03
+      In above message,  R1 =  0.2634619245011D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.2907249688963D+03
+      In above message,  R1 =  0.2928888284895D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.3196368226236D+03
+      In above message,  R1 =  0.2500257603868D+02
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.2580128600736D+02
+      In above message,  R1 =  0.4998415922048D+02
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.5022741038426D+02
+      In above message,  R1 =  0.7583070864150D+02
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.7532944675836D+02
+      In above message,  R1 =  0.1027943478723D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.1022116449341D+03
+      In above message,  R1 =  0.1300003287042D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.1304340183229D+03
+      In above message,  R1 =  0.1554025611306D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.1594922455889D+03
+      In above message,  R1 =  0.1837253535681D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.1862065232193D+03
+      In above message,  R1 =  0.2100014935885D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.2132466751951D+03
+      In above message,  R1 =  0.2357549252346D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.2391081715930D+03
+      In above message,  R1 =  0.2634619245011D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.2679764550771D+03
+      In above message,  R1 =  0.2928888284895D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.2907249688963D+03
+      In above message,  R1 =  0.2500257603868D+02
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.3196368226236D+03
+      In above message,  R1 =  0.4998415922048D+02
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.2580128600736D+02
+      In above message,  R1 =  0.7583070864150D+02
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.5022741038426D+02
+      In above message,  R1 =  0.1027943478723D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.7532944675836D+02
+      In above message,  R1 =  0.1300003287042D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.1022116449341D+03
+      In above message,  R1 =  0.1554025611306D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.1304340183229D+03
+      In above message,  R1 =  0.1837253535681D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.1594922455889D+03
+      In above message,  R1 =  0.2100014935885D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.1862065232193D+03
+      In above message,  R1 =  0.2357549252346D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.2132466751951D+03
+      In above message,  R1 =  0.2634619245011D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.2391081715930D+03
+      In above message,  R1 =  0.2928888284895D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.2679764550771D+03
+      In above message,  R1 =  0.1499974923638D+02
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.2907249688963D+03
+      In above message,  R1 =  0.3034000718731D+02
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.3196368226236D+03
+      In above message,  R1 =  0.4035011245729D+02
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.1421508647003D+02
+      In above message,  R1 =  0.5460872563510D+02
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.3002301624689D+02
+      In above message,  R1 =  0.7058843098559D+02
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.4115698192515D+02
+      In above message,  R1 =  0.8263608475588D+02
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.5503820832682D+02
+      In above message,  R1 =  0.9526030696801D+02
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.7228601487108D+02
+      In above message,  R1 =  0.1123648963724D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.8315736873822D+02
+      In above message,  R1 =  0.1242706298906D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.9589058797286D+02
+      In above message,  R1 =  0.1399999434360D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.1129824147264D+03
+      In above message,  R1 =  0.1542857155648D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.1250000273054D+03
+      In above message,  R1 =  0.1651263939596D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.1403335225388D+03
+      In above message,  R1 =  0.1821649029874D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.1550009381724D+03
+      In above message,  R1 =  0.1950077745451D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.1700647540816D+03
+      In above message,  R1 =  0.2103854359923D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.1831713733048D+03
+      In above message,  R1 =  0.2232401457090D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.1960229456713D+03
+      In above message,  R1 =  0.2361323428926D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.2130054058430D+03
+      In above message,  R1 =  0.2535002788821D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.2237571912486D+03
+      In above message,  R1 =  0.2649013571190D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.2374437935478D+03
+      In above message,  R1 =  0.2800001051513D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.2545644341390D+03
+      In above message,  R1 =  0.2946212377732D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.2699998990253D+03
+      In above message,  R1 =  0.3100044892433D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.2801267353662D+03
+      In above message,  R1 =  0.1499974923638D+02
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.2950269604935D+03
+      In above message,  R1 =  0.3034000718731D+02
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.3102371983003D+03
+      In above message,  R1 =  0.4035011245729D+02
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.1421508647003D+02
+      In above message,  R1 =  0.5460872563510D+02
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.3002301624689D+02
+      In above message,  R1 =  0.7058843098559D+02
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.4115698192515D+02
+      In above message,  R1 =  0.8263608475588D+02
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.5503820832682D+02
+      In above message,  R1 =  0.9526030696801D+02
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.7228601487108D+02
+      In above message,  R1 =  0.1123648963724D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.8315736873822D+02
+      In above message,  R1 =  0.1242706298906D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.9589058797286D+02
+      In above message,  R1 =  0.1399999434360D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.1129824147264D+03
+      In above message,  R1 =  0.1542857155648D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.1250000273054D+03
+      In above message,  R1 =  0.1651263939596D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.1403335225388D+03
+      In above message,  R1 =  0.1821649029874D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.1550009381724D+03
+      In above message,  R1 =  0.1950077745451D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.1700647540816D+03
+      In above message,  R1 =  0.2103854359923D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.1831713733048D+03
+      In above message,  R1 =  0.2232401457090D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.1960229456713D+03
+      In above message,  R1 =  0.2361323428926D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.2130054058430D+03
+      In above message,  R1 =  0.2535002788821D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.2237571912486D+03
+      In above message,  R1 =  0.2649013571190D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.2374437935478D+03
+      In above message,  R1 =  0.2800001051513D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.2545644341390D+03
+      In above message,  R1 =  0.2946212377732D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.2699998990253D+03
+      In above message,  R1 =  0.3100044892433D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.2801267353662D+03
+      In above message,  R1 =  0.1499974923638D+02
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.2950269604935D+03
+      In above message,  R1 =  0.3034000718731D+02
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.3102371983003D+03
+      In above message,  R1 =  0.4035011245729D+02
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.1421508647003D+02
+      In above message,  R1 =  0.5460872563510D+02
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.3002301624689D+02
+      In above message,  R1 =  0.7058843098559D+02
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.4115698192515D+02
+      In above message,  R1 =  0.8263608475588D+02
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.5503820832682D+02
+      In above message,  R1 =  0.9526030696801D+02
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.7228601487108D+02
+      In above message,  R1 =  0.1123648963724D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.8315736873822D+02
+      In above message,  R1 =  0.1242706298906D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.9589058797286D+02
+      In above message,  R1 =  0.1399999434360D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.1129824147264D+03
+      In above message,  R1 =  0.1542857155648D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.1250000273054D+03
+      In above message,  R1 =  0.1651263939596D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.1403335225388D+03
+      In above message,  R1 =  0.1821649029874D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.1550009381724D+03
+      In above message,  R1 =  0.1950077745451D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.1700647540816D+03
+      In above message,  R1 =  0.2103854359923D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.1831713733048D+03
+      In above message,  R1 =  0.2232401457090D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.1960229456713D+03
+      In above message,  R1 =  0.2361323428926D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.2130054058430D+03
+      In above message,  R1 =  0.2535002788821D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.2237571912486D+03
+      In above message,  R1 =  0.2649013571190D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.2374437935478D+03
+      In above message,  R1 =  0.2800001051513D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.2545644341390D+03
+      In above message,  R1 =  0.2946212377732D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.2699998990253D+03
+      In above message,  R1 =  0.3100044892433D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.2801267353662D+03
+      In above message,  R1 =  0.5716873076697D+01
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.2950269604935D+03
+      In above message,  R1 =  0.1500311347164D+02
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.3102371983003D+03
+      In above message,  R1 =  0.2500001192015D+02
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.5007793036212D+01
+      In above message,  R1 =  0.3342619324852D+02
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.1523169900374D+02
+      In above message,  R1 =  0.3997170129457D+02
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.2500144153625D+02
+      In above message,  R1 =  0.4790969044221D+02
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.3392376022594D+02
+      In above message,  R1 =  0.5689428190731D+02
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.4071723547535D+02
+      In above message,  R1 =  0.7000001350906D+02
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.5001290466585D+02
+      In above message,  R1 =  0.7555915677820D+02
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.5662722672440D+02
+      In above message,  R1 =  0.8356246002730D+02
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.7000092237246D+02
+      In above message,  R1 =  0.9326643618470D+02
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.7550145151956D+02
+      In above message,  R1 =  0.1020068101421D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.8345887040883D+02
+      In above message,  R1 =  0.1119942282807D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.9321350261927D+02
+      In above message,  R1 =  0.1200000331956D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.1019784312789D+03
+      In above message,  R1 =  0.1293818450320D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.1121583904801D+03
+      In above message,  R1 =  0.1375074916041D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.1200004257230D+03
+      In above message,  R1 =  0.1500041537892D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.1300009714911D+03
+      In above message,  R1 =  0.1550029763410D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.1375408476153D+03
+      In above message,  R1 =  0.1631099137506D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.1471816281916D+03
+      In above message,  R1 =  0.1735960713252D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.1549999642763D+03
+      In above message,  R1 =  0.1822422373530D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.1628000415752D+03
+      In above message,  R1 =  0.1920723105886D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.1728823063581D+03
+      In above message,  R1 =  0.1973877120285D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.1806709777690D+03
+      In above message,  R1 =  0.2053298499585D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.1903011865103D+03
+      In above message,  R1 =  0.2154769298950D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.1956121643707D+03
+      In above message,  R1 =  0.2246649618724D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.2049989410981D+03
+      In above message,  R1 =  0.2338950470457D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.2150004728319D+03
+      In above message,  R1 =  0.2403427171686D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.2200037101568D+03
+      In above message,  R1 =  0.2502377095024D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.2300008839007D+03
+      In above message,  R1 =  0.2584035840155D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.2356928314174D+03
+      In above message,  R1 =  0.2674616140199D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.2450930869972D+03
+      In above message,  R1 =  0.2750026419735D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.2550959828529D+03
+      In above message,  R1 =  0.2784290041548D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.2633661215070D+03
+      In above message,  R1 =  0.2850259159269D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.2730464476690D+03
+      In above message,  R1 =  0.2951328163538D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.2768961628496D+03
+      In above message,  R1 =  0.3035183856904D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.2826295221105D+03
+      In above message,  R1 =  0.3149240684567D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.2927204053062D+03
+      In above message,  R1 =  0.5716873076697D+01
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.3017846778707D+03
+      In above message,  R1 =  0.1500311347164D+02
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.3134910357847D+03
+      In above message,  R1 =  0.2500001192015D+02
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.5007793036212D+01
+      In above message,  R1 =  0.3342619324852D+02
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.1523169900374D+02
+      In above message,  R1 =  0.3997170129457D+02
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.2500144153625D+02
+      In above message,  R1 =  0.4790969044221D+02
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.3392376022594D+02
+      In above message,  R1 =  0.5689428190731D+02
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.4071723547535D+02
+      In above message,  R1 =  0.7000001350906D+02
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.5001290466585D+02
+      In above message,  R1 =  0.7555915677820D+02
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.5662722672440D+02
+      In above message,  R1 =  0.8356246002730D+02
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.7000092237246D+02
+      In above message,  R1 =  0.9326643618470D+02
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.7550145151956D+02
+      In above message,  R1 =  0.1020068101421D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.8345887040883D+02
+      In above message,  R1 =  0.1119942282807D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.9321350261927D+02
+      In above message,  R1 =  0.1200000331956D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.1019784312789D+03
+      In above message,  R1 =  0.1293818450320D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.1121583904801D+03
+      In above message,  R1 =  0.1375074916041D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.1200004257230D+03
+      In above message,  R1 =  0.1500041537892D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.1300009714911D+03
+      In above message,  R1 =  0.1550029763410D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.1375408476153D+03
+      In above message,  R1 =  0.1631099137506D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.1471816281916D+03
+      In above message,  R1 =  0.1735960713252D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.1549999642763D+03
+      In above message,  R1 =  0.1822422373530D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.1628000415752D+03
+      In above message,  R1 =  0.1920723105886D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.1728823063581D+03
+      In above message,  R1 =  0.1973877120285D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.1806709777690D+03
+      In above message,  R1 =  0.2053298499585D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.1903011865103D+03
+      In above message,  R1 =  0.2154769298950D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.1956121643707D+03
+      In above message,  R1 =  0.2246649618724D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.2049989410981D+03
+      In above message,  R1 =  0.2338950470457D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.2150004728319D+03
+      In above message,  R1 =  0.2403427171686D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.2200037101568D+03
+      In above message,  R1 =  0.2502377095024D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.2300008839007D+03
+      In above message,  R1 =  0.2584035840155D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.2356928314174D+03
+      In above message,  R1 =  0.2674616140199D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.2450930869972D+03
+      In above message,  R1 =  0.2750026419735D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.2550959828529D+03
+      In above message,  R1 =  0.2784290041548D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.2633661215070D+03
+      In above message,  R1 =  0.2850259159269D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.2730464476690D+03
+      In above message,  R1 =  0.2951328163538D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.2768961628496D+03
+      In above message,  R1 =  0.3035183856904D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.2826295221105D+03
+      In above message,  R1 =  0.3149240684567D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.2927204053062D+03
+      In above message,  R1 =  0.5716873076697D+01
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.3017846778707D+03
+      In above message,  R1 =  0.1500311347164D+02
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.3134910357847D+03
+      In above message,  R1 =  0.2500001192015D+02
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.5007793036212D+01
+      In above message,  R1 =  0.3342619324852D+02
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.1523169900374D+02
+      In above message,  R1 =  0.3997170129457D+02
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.2500144153625D+02
+      In above message,  R1 =  0.4790969044221D+02
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.3392376022594D+02
+      In above message,  R1 =  0.5689428190731D+02
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.4071723547535D+02
+      In above message,  R1 =  0.7000001350906D+02
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.5001290466585D+02
+      In above message,  R1 =  0.7555915677820D+02
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.5662722672440D+02
+      In above message,  R1 =  0.8356246002730D+02
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.7000092237246D+02
+      In above message,  R1 =  0.9326643618470D+02
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.7550145151956D+02
+      In above message,  R1 =  0.1020068101421D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.8345887040883D+02
+      In above message,  R1 =  0.1119942282807D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.9321350261927D+02
+      In above message,  R1 =  0.1200000331956D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.1019784312789D+03
+      In above message,  R1 =  0.1293818450320D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.1121583904801D+03
+      In above message,  R1 =  0.1375074916041D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.1200004257230D+03
+      In above message,  R1 =  0.1500041537892D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.1300009714911D+03
+      In above message,  R1 =  0.1550029763410D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.1375408476153D+03
+      In above message,  R1 =  0.1631099137506D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.1471816281916D+03
+      In above message,  R1 =  0.1735960713252D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.1549999642763D+03
+      In above message,  R1 =  0.1822422373530D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.1628000415752D+03
+      In above message,  R1 =  0.1920723105886D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.1728823063581D+03
+      In above message,  R1 =  0.1973877120285D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.1806709777690D+03
+      In above message,  R1 =  0.2053298499585D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.1903011865103D+03
+      In above message,  R1 =  0.2154769298950D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.1956121643707D+03
+      In above message,  R1 =  0.2246649618724D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.2049989410981D+03
+      In above message,  R1 =  0.2338950470457D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.2150004728319D+03
+      In above message,  R1 =  0.2403427171686D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.2200037101568D+03
+      In above message,  R1 =  0.2502377095024D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.2300008839007D+03
+      In above message,  R1 =  0.2584035840155D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.2356928314174D+03
+      In above message,  R1 =  0.2674616140199D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.2450930869972D+03
+      In above message,  R1 =  0.2750026419735D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.2550959828529D+03
+      In above message,  R1 =  0.2784290041548D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.2633661215070D+03
+      In above message,  R1 =  0.2850259159269D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.2730464476690D+03
+      In above message,  R1 =  0.2951328163538D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.2768961628496D+03
+      In above message,  R1 =  0.3035183856904D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
       
  DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
       
-      In above message,  R1 =  0.2826295221105D+03
- DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
-      
- DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
-      
-      In above message,  R1 =  0.2927204053062D+03
- DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
-      
- DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
-      
-      In above message,  R1 =  0.3017846778707D+03
- DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT                          
-      
- DASKR--  AT CURRENT T (=R1)  500 STEPS                                    
-      
-      In above message,  R1 =  0.3134910357847D+03
+      In above message,  R1 =  0.3149240684567D+03
  DASKR--  TAKEN ON THIS CALL BEFORE REACHING TOUT
 ```
 
@@ -2342,9 +2340,9 @@ Build Info:
   Official https://julialang.org release
 Platform Info:
   OS: Linux (x86_64-linux-gnu)
-  CPU: 10 × 12th Gen Intel(R) Core(TM) i5-12600
+  CPU: 10 × AMD Ryzen 5 9600X 6-Core Processor
   WORD_SIZE: 64
-  LLVM: libLLVM-18.1.7 (ORCJIT, alderlake)
+  LLVM: libLLVM-18.1.7 (ORCJIT, znver5)
   GC: Built with stock GC
 Threads: 10 default, 1 interactive, 10 GC (on 10 virtual cores)
 Environment:
@@ -2356,7 +2354,7 @@ Package Information:
 
 ```
 Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/DAE/Project.toml`
-  [165a45c3] DASKR v3.2.3
+⌃ [165a45c3] DASKR v3.2.3
 ⌃ [e993076c] DASSL v3.2.1
   [f3b72e0c] DiffEqDevTools v5.0.0
 ⌃ [961ee093] ModelingToolkit v11.49.0
@@ -2369,7 +2367,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [0a65194f] PETScDiffEq v0.16.4
   [91a5bcdd] Plots v1.41.11
 ⌃ [731186ca] RecursiveArrayTools v4.7.0
-  [31c91b34] SciMLBenchmarks v0.2.3
+⌃ [31c91b34] SciMLBenchmarks v0.2.3
 ⌃ [a6db7da4] SciMLLogging v2.1.1
 ⌃ [90137ffa] StaticArrays v1.9.26
   [10745b16] Statistics v1.11.5
@@ -2404,13 +2402,13 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [2a0fbf3d] CPUSummary v0.2.7
   [fb6a15b2] CloseOpenIntervals v0.1.13
   [35d6a980] ColorSchemes v3.32.0
-  [3da002f7] ColorTypes v0.12.5
+⌃ [3da002f7] ColorTypes v0.12.5
   [c3611d14] ColorVectorSpace v0.11.3
-  [5ae59095] Colors v0.13.4
+⌃ [5ae59095] Colors v0.13.4
 ⌅ [861a8166] Combinatorics v1.0.2
-  [38540f10] CommonSolve v0.2.14
+⌃ [38540f10] CommonSolve v0.2.14
   [bbf7d656] CommonSubexpressions v0.3.1
-  [f70d9fcc] CommonWorldInvalidations v1.2.3
+⌃ [f70d9fcc] CommonWorldInvalidations v1.2.3
   [34da2185] Compat v4.18.1
   [b152e2b5] CompositeTypes v0.1.4
   [a33af91c] CompositionsBase v0.1.2
@@ -2419,7 +2417,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [d38c429a] Contour v0.6.3
   [adafc99b] CpuId v0.3.3
   [a8cc5b0e] Crayons v4.2.0
-  [165a45c3] DASKR v3.2.3
+⌃ [165a45c3] DASKR v3.2.3
 ⌃ [e993076c] DASSL v3.2.1
   [9a962f9c] DataAPI v1.16.0
   [a93c6f00] DataFrames v1.8.3
@@ -2429,7 +2427,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [2b5f629d] DiffEqBase v7.23.3
 ⌃ [459566f4] DiffEqCallbacks v4.20.1
   [f3b72e0c] DiffEqDevTools v5.0.0
-  [77a26b50] DiffEqNoiseProcess v5.36.7
+⌃ [77a26b50] DiffEqNoiseProcess v5.36.7
   [163ba53b] DiffResults v1.1.0
   [b552c78f] DiffRules v1.18.1
   [a0c0ee7d] DifferentiationInterface v0.7.22
@@ -2443,12 +2441,12 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [21656369] ExpressionExplorer v1.1.6
   [55351af7] ExproniconLite v0.10.16
   [c87230d0] FFMPEG v0.4.6
-  [7034ab61] FastBroadcast v2.0.0
+⌃ [7034ab61] FastBroadcast v2.0.0
   [9aa1b823] FastClosures v0.3.2
   [442a2c76] FastGaussQuadrature v1.3.0
   [a4df4552] FastPower v1.5.3
   [1a297f60] FillArrays v1.19.0
-  [64ca27bc] FindFirstFunctions v3.4.2
+⌃ [64ca27bc] FindFirstFunctions v3.4.2
   [6a86dc24] FiniteDiff v2.33.1
   [53c48c17] FixedPointNumbers v0.9.4
   [1fa38f19] Format v1.3.7
@@ -2457,7 +2455,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [069b7b12] FunctionWrappers v1.1.3
   [77dc65aa] FunctionWrappersWrappers v1.13.1
   [46192b85] GPUArraysCore v0.2.2
-  [28b8d3ca] GR v0.73.30
+⌃ [28b8d3ca] GR v0.73.30
   [a0844989] Gamma v1.2.2
   [86223c79] Graphs v1.15.0
   [076d061b] HashArrayMappedTries v0.2.0
@@ -2483,7 +2481,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [b964fa9f] LaTeXStrings v1.4.1
 ⌅ [23fbe1c1] Latexify v0.16.18
   [10f19ff3] LayoutPointers v0.1.17
-  [21706172] LazyJLLWrappers v1.2.7
+⌃ [21706172] LazyJLLWrappers v1.2.7
 ⌃ [87fe0de2] LineSearch v0.1.22
 ⌃ [7ed4a6bd] LinearSolve v5.23.0
   [2ab3a3ac] LogExpFunctions v1.0.6
@@ -2501,7 +2499,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [7771a370] ModelingToolkitBase v1.85.2
   [6bb917b9] ModelingToolkitTearing v1.20.10
   [2e0e35c7] Moshi v0.3.13
-  [46d2c3a1] MuladdMacro v0.2.8
+⌃ [46d2c3a1] MuladdMacro v0.2.8
   [102ac46a] MultivariatePolynomials v0.6.7
   [ffc61752] Mustache v1.1.0
   [d8a4904e] MutableArithmetics v1.9.5
@@ -2533,13 +2531,13 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌅ [69de0a69] Parsers v2.8.11
   [eebad327] PkgVersion v0.3.4
   [ccf2f8ad] PlotThemes v3.3.0
-⌃ [995b91a9] PlotUtils v1.5.1
+⌅ [995b91a9] PlotUtils v1.5.1
   [91a5bcdd] Plots v1.41.11
   [e409e4f3] PoissonRandom v0.4.16
   [f517fe37] Polyester v0.7.19
   [1d0040c9] PolyesterWeave v0.2.2
   [2dfb63ee] PooledArrays v1.4.3
-  [d236fae5] PreallocationTools v1.7.3
+⌃ [d236fae5] PreallocationTools v1.7.3
   [aea7be01] PrecompileTools v1.4.0
   [21216c6a] Preferences v1.6.1
   [08abe8d2] PrettyTables v3.5.1
@@ -2547,7 +2545,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [43287f4e] PtrArrays v1.4.0
   [0c0d3e7f] PureKLU v1.8.0
   [1fd47b50] QuadGK v2.11.3
-  [a3311ec8] ReactantCore v0.1.28
+⌃ [a3311ec8] ReactantCore v0.1.28
   [988b38a3] ReadOnlyArrays v0.2.0
   [795d4caa] ReadOnlyDicts v1.0.1
   [3cdcf5f2] RecipesBase v1.4.0
@@ -2561,12 +2559,12 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [79098fc4] Rmath v0.9.0
 ⌃ [47965b36] RootedTrees v2.27.1
   [f2b01f46] Roots v3.0.18
-  [7e49a35a] RuntimeGeneratedFunctions v0.5.28
+⌃ [7e49a35a] RuntimeGeneratedFunctions v0.5.28
 ⌃ [9dfe8606] SCCNonlinearSolve v1.17.0
   [94e857df] SIMDTypes v0.1.0
 ⌃ [0bca4576] SciMLBase v3.63.1
-  [b3e5b1b7] SciMLBenchmarkTools v1.2.0
-  [31c91b34] SciMLBenchmarks v0.2.3
+⌃ [b3e5b1b7] SciMLBenchmarkTools v1.2.0
+⌃ [31c91b34] SciMLBenchmarks v0.2.3
   [19f34311] SciMLJacobianOperators v0.1.21
 ⌃ [a6db7da4] SciMLLogging v2.1.1
 ⌃ [c0aeaf25] SciMLOperators v1.30.7
@@ -2626,11 +2624,11 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [2702e6a9] EpollShim_jll v0.0.20230411+1
   [2e619515] Expat_jll v2.11.0+0
   [b22a6f82] FFMPEG_jll v9.1.0+0
-  [a3f928ae] Fontconfig_jll v2.18.4+0
+⌃ [a3f928ae] Fontconfig_jll v2.18.4+0
   [d7e528f0] FreeType2_jll v2.15.0+0
   [559328eb] FriBidi_jll v1.0.19+0
   [0656b61e] GLFW_jll v3.5.1+0
-  [d2c73de3] GR_jll v0.73.30+0
+⌅ [d2c73de3] GR_jll v0.73.30+0
 ⌅ [b0724c58] GettextRuntime_jll v0.22.4+0
   [61579ee1] Ghostscript_jll v10.8.0+0
   [7746bdde] Glib_jll v2.90.3+0

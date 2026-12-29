@@ -5,6 +5,9 @@ using OrdinaryDiffEqBDF, OrdinaryDiffEqFIRK, OrdinaryDiffEqRosenbrock
 using DASSL, DASKR
 using LinearAlgebra, SparseArrays
 
+println("Julia BLAS libraries = ", BLAS.get_config())
+println("Julia BLAS threads = ", BLAS.get_num_threads())
+
 
 # --- Scaling ---
 const CTIME = 1.0e4
@@ -127,7 +130,8 @@ function pulse(X, LOW, HIGH, DELAY, T1, T2, T3, PERIOD)
         return VIN, -(HIGH - LOW) / T3
     elseif TIME > DELAY + T1
         return HIGH, 0.0
-    elseif TIME > DELAY
+    elseif TIME > DELAY || (iszero(X) && iszero(DELAY))
+        # At t = 0, use the right-hand slope for a pulse that starts immediately.
         VIN = ((HIGH - LOW) / T1) * (TIME - DELAY) + LOW
         return VIN, (HIGH - LOW) / T1
     else
@@ -694,8 +698,8 @@ end
 
 du0 = zeros(350)
 tba_rhs!(du0, y0, nothing, 0.0)
-# For consistent ICs: du0[176:350] should be zero (algebraic)
-# and du0[1:175] = f(0, V0)
+# Charge rates use f(0+, V0). The residual does not constrain the supplied
+# algebraic derivatives, which are initialized to zero here.
 du0_dae = copy(du0)
 du0_dae[176:350] .= 0.0
 
