@@ -39,6 +39,7 @@ use warmed inputs and package caches.
 ```julia
 using SymEngine, SymbolicUtils, Symbolics, Chairmarks, Random,
       CairoMakie, PrettyTables, OrderedCollections, PythonCall, CondaPkg
+using TaylorSeries: Taylor1, getcoeff
 
 const SU = SymbolicUtils
 tmin(b) = minimum(s -> s.time, b.samples)
@@ -67,8 +68,8 @@ flatten their arguments, which would collapse the random binary trees;
 
 The SymbolicUtils side needs a few helpers that SymEngine provides natively:
 an iterative numeric evaluator (SymbolicUtils' recursive `evaluate`
-stack-overflows on very deep expressions), a Taylor-series routine driven by
-`Symbolics.executediff`, and a shared random-expression generator.
+stack-overflows on very deep expressions), a numerical Taylor-series routine,
+and a shared random-expression generator.
 
 ```julia
 # shared random-expression generator: builds a random binary tree by
@@ -129,19 +130,14 @@ function su_eval_double(e)
     return vals[e]
 end
 
-# Taylor series of `ex` about x = x0 to order n, computed by repeated
-# Symbolics.executediff + substitution (mirrors what SymEngine.series does
-# internally).
-function su_series(ex, x, x0 = 0, n::Integer = 15)
-    D = Symbolics.Differential(x)
-    fc = SU.substitute(ex, Dict(x => x0); fold = Val(true))
-    fp = ex
-    for k in 1:n
-        fp = Symbolics.executediff(D, fp)
-        fc = fc + SU.substitute(fp, Dict(x => x0); fold = Val(true)) *
-                  (x - x0)^k / factorial(big(k))
-    end
-    return fc
+# Evaluate the analytic expression in truncated Taylor arithmetic, then build
+# the symbolic polynomial in x - x0. The input must be numerically evaluable.
+function jet_series(ex, x, x0, n::Integer)
+    center = float(x0)
+    jet = center + Taylor1(typeof(center), n)
+    result = SU.unwrap_const(SU.substitute(ex, Dict(x => jet); fold = Val(true)))
+    coeffs = result isa Taylor1 ? [getcoeff(result, k) for k in 0:n] : [result]
+    return Symbolics.series(coeffs, Symbolics.Num(x), x0)
 end
 
 # IRSubstituter.clear_cache! is only defined on some SymbolicUtils versions.
@@ -314,27 +310,27 @@ pretty_table(hcat(expand_ns, se_expand_t, su_expand_t, sp_expand_t);
   <tbody>
     <tr class = "dataRow">
       <td style = "text-align: right;">8.0</td>
-      <td style = "text-align: right;">0.000100902</td>
-      <td style = "text-align: right;">0.000629442</td>
-      <td style = "text-align: right;">0.0129291</td>
+      <td style = "text-align: right;">0.000100721</td>
+      <td style = "text-align: right;">0.000660592</td>
+      <td style = "text-align: right;">0.0129263</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: right;">16.0</td>
-      <td style = "text-align: right;">0.00073895</td>
-      <td style = "text-align: right;">0.00529857</td>
-      <td style = "text-align: right;">0.103774</td>
+      <td style = "text-align: right;">0.00089192</td>
+      <td style = "text-align: right;">0.00556003</td>
+      <td style = "text-align: right;">0.104613</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: right;">24.0</td>
-      <td style = "text-align: right;">0.00250848</td>
-      <td style = "text-align: right;">0.0230772</td>
-      <td style = "text-align: right;">0.323343</td>
+      <td style = "text-align: right;">0.00292435</td>
+      <td style = "text-align: right;">0.0228744</td>
+      <td style = "text-align: right;">0.327106</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: right;">32.0</td>
-      <td style = "text-align: right;">0.00555724</td>
-      <td style = "text-align: right;">0.178797</td>
-      <td style = "text-align: right;">0.777925</td>
+      <td style = "text-align: right;">0.00582051</td>
+      <td style = "text-align: right;">0.180874</td>
+      <td style = "text-align: right;">0.758131</td>
     </tr>
   </tbody>
 </table>
@@ -406,9 +402,9 @@ pretty_table(hcat(["d/dx expand((x^y+y^z+z^x)^50)"], se_diff_t, su_diff_t, sp_di
   <tbody>
     <tr class = "dataRow">
       <td style = "text-align: right;">d/dx expand((x^y+y^z+z^x)^50)</td>
-      <td style = "text-align: right;">0.00239609</td>
-      <td style = "text-align: right;">0.0269876</td>
-      <td style = "text-align: right;">1.87672</td>
+      <td style = "text-align: right;">0.00239301</td>
+      <td style = "text-align: right;">0.212919</td>
+      <td style = "text-align: right;">1.8668</td>
     </tr>
   </tbody>
 </table>
@@ -418,12 +414,15 @@ pretty_table(hcat(["d/dx expand((x^y+y^z+z^x)^50)"], se_diff_t, su_diff_t, sp_di
 
 # Taylor series
 
-The Taylor polynomial of `sin(cos(1 + x))` about `x = 0` contains degrees 0
-through 14. SymEngine and the SymbolicUtils helper take the highest degree,
-while SymPy takes the order of the remainder, so `series(..., 15).removeO()`
-keeps the same degrees. Both Julia implementations differentiate and
-substitute repeatedly. SymbolicUtils folds the coefficients numerically,
-while SymEngine and SymPy retain symbolic coefficients.
+Each method computes the Taylor polynomial of `sin(cos(1 + x))` about `x = 0`
+through degree 14. SymPy takes the order of the remainder, so
+`series(..., 15).removeO()` keeps the same degrees.
+
+The summary uses the public `Symbolics.taylor` routine with numerical
+coefficients. The table also times a second numerical method that substitutes
+a `TaylorSeries.Taylor1` into the SymbolicUtils expression and builds the
+polynomial from its coefficients. It truncates each elementary operation at
+the requested degree. SymEngine and SymPy retain symbolic coefficients.
 
 ```julia
 pyexec("""
@@ -433,16 +432,20 @@ def sp_series():
 """, PYNS)
 
 ser_se = sin(cos(1 + e_x))
-ser_su = sin(cos(1 + s_x))
+series_expr_su = sin(cos(1 + s_x))
 
 se_series_t = tmin(@be SymEngine.series($ser_se, $e_x, 0, 14))
-su_series_t = tmin(@be su_series($ser_su, $s_x, 0, 14))
+su_series_t = tmin(@be Symbolics.taylor($(Symbolics.Num(series_expr_su)), $(Symbolics.Num(s_x)), 0:14;
+                                       rationalize = false))
+jet_series_t = tmin(@be jet_series($series_expr_su, $s_x, 0, 14))
 sp_series_t = pytime(PYNS["sp_series"]())
 RESULTS["series(sin(cos(1+x)), 15 terms)"] = (se_series_t, su_series_t, sp_series_t)
 
-pretty_table(hcat(["series(sin(cos(1+x)), degree 14)"], se_series_t, su_series_t,
-                  sp_series_t);
-    column_labels = ["benchmark", "SymEngine (s)", "SymbolicUtils (s)", "SymPy (s)"],
+pretty_table(
+    hcat(["SymEngine", "Symbolics.taylor", "SymbolicUtils + TaylorSeries", "SymPy"],
+         ["symbolic", "numerical", "numerical", "symbolic"],
+         [se_series_t, su_series_t, jet_series_t, sp_series_t]);
+    column_labels = ["method", "coefficients", "time (s)"],
     backend = :html)
 ```
 
@@ -450,18 +453,31 @@ pretty_table(hcat(["series(sin(cos(1+x)), degree 14)"], se_series_t, su_series_t
 <table>
   <thead>
     <tr class = "columnLabelRow">
-      <th style = "font-weight: bold; text-align: right;">benchmark</th>
-      <th style = "font-weight: bold; text-align: right;">SymEngine (s)</th>
-      <th style = "font-weight: bold; text-align: right;">SymbolicUtils (s)</th>
-      <th style = "font-weight: bold; text-align: right;">SymPy (s)</th>
+      <th style = "font-weight: bold; text-align: right;">method</th>
+      <th style = "font-weight: bold; text-align: right;">coefficients</th>
+      <th style = "font-weight: bold; text-align: right;">time (s)</th>
     </tr>
   </thead>
   <tbody>
     <tr class = "dataRow">
-      <td style = "text-align: right;">series(sin(cos(1+x)), degree 14)</td>
-      <td style = "text-align: right;">0.000567075</td>
-      <td style = "text-align: right;">0.00396632</td>
-      <td style = "text-align: right;">0.377281</td>
+      <td style = "text-align: right;">SymEngine</td>
+      <td style = "text-align: right;">symbolic</td>
+      <td style = "text-align: right;">0.000551826</td>
+    </tr>
+    <tr class = "dataRow">
+      <td style = "text-align: right;">Symbolics.taylor</td>
+      <td style = "text-align: right;">numerical</td>
+      <td style = "text-align: right;">0.0038935</td>
+    </tr>
+    <tr class = "dataRow">
+      <td style = "text-align: right;">SymbolicUtils + TaylorSeries</td>
+      <td style = "text-align: right;">numerical</td>
+      <td style = "text-align: right;">6.4201e-5</td>
+    </tr>
+    <tr class = "dataRow">
+      <td style = "text-align: right;">SymPy</td>
+      <td style = "text-align: right;">symbolic</td>
+      <td style = "text-align: right;">0.373387</td>
     </tr>
   </tbody>
 </table>
@@ -512,9 +528,9 @@ pretty_table(hcat(["{a,b,c} -> {1,2,3} in trig product"], se_trig_t, su_trig_t,
   <tbody>
     <tr class = "dataRow">
       <td style = "text-align: right;">{a,b,c} -&gt; {1,2,3} in trig product</td>
-      <td style = "text-align: right;">4.653e-6</td>
-      <td style = "text-align: right;">1.3746e-5</td>
-      <td style = "text-align: right;">0.00165427</td>
+      <td style = "text-align: right;">4.6268e-6</td>
+      <td style = "text-align: right;">1.4136e-5</td>
+      <td style = "text-align: right;">0.00163363</td>
     </tr>
   </tbody>
 </table>
@@ -637,17 +653,17 @@ pretty_table(
   <tbody>
     <tr class = "dataRow">
       <td style = "text-align: right;">dense rule</td>
-      <td style = "text-align: right;">0.000336498</td>
-      <td style = "text-align: right;">0.00100069</td>
-      <td style = "text-align: right;">0.000957374</td>
-      <td style = "text-align: right;">0.607132</td>
+      <td style = "text-align: right;">0.00033266</td>
+      <td style = "text-align: right;">0.00099219</td>
+      <td style = "text-align: right;">0.000957514</td>
+      <td style = "text-align: right;">0.613919</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: right;">sparse rule</td>
-      <td style = "text-align: right;">0.000324004</td>
-      <td style = "text-align: right;">0.000210709</td>
-      <td style = "text-align: right;">0.00013735</td>
-      <td style = "text-align: right;">0.271646</td>
+      <td style = "text-align: right;">0.000328142</td>
+      <td style = "text-align: right;">0.000213975</td>
+      <td style = "text-align: right;">0.000137881</td>
+      <td style = "text-align: right;">0.265568</td>
     </tr>
   </tbody>
 </table>
@@ -784,17 +800,17 @@ pretty_table(
   <tbody>
     <tr class = "dataRow">
       <td style = "text-align: right;">common subtree</td>
-      <td style = "text-align: right;">0.00031133</td>
-      <td style = "text-align: right;">0.000357578</td>
-      <td style = "text-align: right;">0.000166546</td>
-      <td style = "text-align: right;">0.00299585</td>
+      <td style = "text-align: right;">0.000310088</td>
+      <td style = "text-align: right;">0.000366865</td>
+      <td style = "text-align: right;">0.000169982</td>
+      <td style = "text-align: right;">0.00301618</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: right;">dissimilar</td>
-      <td style = "text-align: right;">0.00012637</td>
-      <td style = "text-align: right;">0.000140696</td>
-      <td style = "text-align: right;">6.6856e-5</td>
-      <td style = "text-align: right;">0.0010186</td>
+      <td style = "text-align: right;">0.000134906</td>
+      <td style = "text-align: right;">0.000141798</td>
+      <td style = "text-align: right;">6.9011e-5</td>
+      <td style = "text-align: right;">0.00100888</td>
     </tr>
   </tbody>
 </table>
@@ -906,9 +922,9 @@ pretty_table(hcat(["eval_double(10000-deep nest)"], se_eval_t, su_eval_t, sp_eva
   <tbody>
     <tr class = "dataRow">
       <td style = "text-align: right;">eval_double(10000-deep nest)</td>
-      <td style = "text-align: right;">0.00372567</td>
-      <td style = "text-align: right;">0.028344</td>
-      <td style = "text-align: right;">9.49707</td>
+      <td style = "text-align: right;">0.00377317</td>
+      <td style = "text-align: right;">0.0295842</td>
+      <td style = "text-align: right;">9.57316</td>
     </tr>
   </tbody>
 </table>
@@ -1052,27 +1068,27 @@ pretty_table(
   <tbody>
     <tr class = "dataRow">
       <td style = "text-align: right;">init (no CSE)</td>
-      <td style = "text-align: right;">0.00043285</td>
-      <td style = "text-align: right;">0.00389942</td>
-      <td style = "text-align: right;">0.0129047</td>
+      <td style = "text-align: right;">0.000435585</td>
+      <td style = "text-align: right;">0.003909</td>
+      <td style = "text-align: right;">0.0128786</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: right;">init (CSE)</td>
-      <td style = "text-align: right;">4.0507e-5</td>
-      <td style = "text-align: right;">0.000986058</td>
-      <td style = "text-align: right;">0.0095922</td>
+      <td style = "text-align: right;">4.1238e-5</td>
+      <td style = "text-align: right;">0.000988864</td>
+      <td style = "text-align: right;">0.00957752</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: right;">call (no CSE)</td>
-      <td style = "text-align: right;">3.67843e-6</td>
-      <td style = "text-align: right;">5.98082e-7</td>
-      <td style = "text-align: right;">2.9506e-5</td>
+      <td style = "text-align: right;">3.52814e-6</td>
+      <td style = "text-align: right;">5.94184e-7</td>
+      <td style = "text-align: right;">2.9176e-5</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: right;">call (CSE)</td>
-      <td style = "text-align: right;">2.27126e-7</td>
-      <td style = "text-align: right;">9.87423e-8</td>
-      <td style = "text-align: right;">2.114e-6</td>
+      <td style = "text-align: right;">2.27617e-7</td>
+      <td style = "text-align: right;">8.52781e-8</td>
+      <td style = "text-align: right;">2.10397e-6</td>
     </tr>
   </tbody>
 </table>
@@ -1110,63 +1126,63 @@ pretty_table(hcat(names, se_t, su_t, sp_t);
   <tbody>
     <tr class = "dataRow">
       <td style = "text-align: right;">diff of expand((x^y+y^z+z^x)^50)</td>
-      <td style = "text-align: right;">0.00239609</td>
-      <td style = "text-align: right;">0.0269876</td>
-      <td style = "text-align: right;">1.87672</td>
+      <td style = "text-align: right;">0.00239301</td>
+      <td style = "text-align: right;">0.212919</td>
+      <td style = "text-align: right;">1.8668</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: right;">series(sin(cos(1+x)), 15 terms)</td>
-      <td style = "text-align: right;">0.000567075</td>
-      <td style = "text-align: right;">0.00396632</td>
-      <td style = "text-align: right;">0.377281</td>
+      <td style = "text-align: right;">0.000551826</td>
+      <td style = "text-align: right;">0.0038935</td>
+      <td style = "text-align: right;">0.373387</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: right;">substitute trig product {a,b,c}</td>
-      <td style = "text-align: right;">4.653e-6</td>
-      <td style = "text-align: right;">1.3746e-5</td>
-      <td style = "text-align: right;">0.00165427</td>
+      <td style = "text-align: right;">4.6268e-6</td>
+      <td style = "text-align: right;">1.4136e-5</td>
+      <td style = "text-align: right;">0.00163363</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: right;">substitute 10^5-draw random expr (dense rule)</td>
-      <td style = "text-align: right;">0.000336498</td>
-      <td style = "text-align: right;">0.000957374</td>
-      <td style = "text-align: right;">0.607132</td>
+      <td style = "text-align: right;">0.00033266</td>
+      <td style = "text-align: right;">0.000957514</td>
+      <td style = "text-align: right;">0.613919</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: right;">substitute 10^5-draw random expr (sparse rule)</td>
-      <td style = "text-align: right;">0.000324004</td>
-      <td style = "text-align: right;">0.00013735</td>
-      <td style = "text-align: right;">0.271646</td>
+      <td style = "text-align: right;">0.000328142</td>
+      <td style = "text-align: right;">0.000137881</td>
+      <td style = "text-align: right;">0.265568</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: right;">variable search (common subtrees)</td>
-      <td style = "text-align: right;">0.00031133</td>
-      <td style = "text-align: right;">0.000166546</td>
-      <td style = "text-align: right;">0.00299585</td>
+      <td style = "text-align: right;">0.000310088</td>
+      <td style = "text-align: right;">0.000169982</td>
+      <td style = "text-align: right;">0.00301618</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: right;">variable search (dissimilar exprs)</td>
-      <td style = "text-align: right;">0.00012637</td>
-      <td style = "text-align: right;">6.6856e-5</td>
-      <td style = "text-align: right;">0.0010186</td>
+      <td style = "text-align: right;">0.000134906</td>
+      <td style = "text-align: right;">6.9011e-5</td>
+      <td style = "text-align: right;">0.00100888</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: right;">eval_double of 10000-deep expr</td>
-      <td style = "text-align: right;">0.00372567</td>
-      <td style = "text-align: right;">0.028344</td>
-      <td style = "text-align: right;">9.49707</td>
+      <td style = "text-align: right;">0.00377317</td>
+      <td style = "text-align: right;">0.0295842</td>
+      <td style = "text-align: right;">9.57316</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: right;">codegen init (no CSE)</td>
-      <td style = "text-align: right;">0.00043285</td>
-      <td style = "text-align: right;">0.00389942</td>
-      <td style = "text-align: right;">0.0129047</td>
+      <td style = "text-align: right;">0.000435585</td>
+      <td style = "text-align: right;">0.003909</td>
+      <td style = "text-align: right;">0.0128786</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: right;">compiled call (CSE)</td>
-      <td style = "text-align: right;">2.27126e-7</td>
-      <td style = "text-align: right;">9.87423e-8</td>
-      <td style = "text-align: right;">2.114e-6</td>
+      <td style = "text-align: right;">2.27617e-7</td>
+      <td style = "text-align: right;">8.52781e-8</td>
+      <td style = "text-align: right;">2.10397e-6</td>
     </tr>
   </tbody>
 </table>
@@ -1255,6 +1271,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [2efcf032] SymbolicIndexingInterface v0.3.59
 ⌃ [d1185830] SymbolicUtils v4.58.3
 ⌃ [0c5d862f] Symbolics v7.55.1
+  [6aa5eb33] TaylorSeries v0.23.6
   [a759f4b9] TimerOutputs v1.2.3
   [95ff35a0] XSteam v0.3.0
   [37e2e46d] LinearAlgebra v1.12.0
@@ -1288,7 +1305,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [18cc8868] BaseDirs v1.4.0
   [6e4b80f9] BenchmarkTools v1.8.0
   [e2ed5e7c] Bijections v0.2.2
-  [b2a6c25c] BinaryHeaps v1.1.0
+⌃ [b2a6c25c] BinaryHeaps v1.1.0
 ⌃ [caf10ac8] BipartiteGraphs v0.1.16
   [8e7c35d0] BlockArrays v1.11.0
   [70df07ce] BracketingNonlinearSolve v1.17.0
@@ -1299,7 +1316,9 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [479239e8] Catalyst v17.2.1
   [d360d2e6] ChainRulesCore v1.27.1
   [0ca39b1e] Chairmarks v1.3.1
+  [1b2cc9da] CheckedSizeProduct v1.0.1
   [6b39b394] CodecZstd v0.8.7
+  [08986516] Collects v1.1.0
   [a2cac450] ColorBrewer v0.4.2
   [35d6a980] ColorSchemes v3.32.0
 ⌃ [3da002f7] ColorTypes v0.12.5
@@ -1355,6 +1374,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [64ca27bc] FindFirstFunctions v3.4.2
   [6a86dc24] FiniteDiff v2.33.1
 ⌅ [53c48c17] FixedPointNumbers v0.8.6
+  [3821ddf9] FixedSizeArrays v1.5.2
   [1fa38f19] Format v1.3.7
   [f6369f11] ForwardDiff v1.5.1
   [b38be410] FreeType v4.1.1
@@ -1363,7 +1383,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [069b7b12] FunctionWrappers v1.1.3
   [77dc65aa] FunctionWrappersWrappers v1.13.1
   [46192b85] GPUArraysCore v0.2.2
-  [28b8d3ca] GR v0.73.30
+⌃ [28b8d3ca] GR v0.73.30
   [a0844989] Gamma v1.2.2
   [5c1252a2] GeometryBasics v0.5.13
   [a2bd30eb] Graphics v1.1.3
@@ -1406,6 +1426,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌅ [23fbe1c1] Latexify v0.16.18
 ⌃ [21706172] LazyJLLWrappers v1.2.7
   [8cdb02fc] LazyModules v0.3.1
+  [e21c612c] LightBoundsErrors v1.1.0
 ⌃ [87fe0de2] LineSearch v0.1.22
 ⌃ [7ed4a6bd] LinearSolve v5.26.1
   [2ab3a3ac] LogExpFunctions v1.0.6
@@ -1539,6 +1560,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [3783bdb8] TableTraits v1.0.1
   [bd369af6] Tables v1.14.0
   [ed4db957] TaskLocalValues v0.1.3
+  [6aa5eb33] TaylorSeries v0.23.6
   [62fd8b95] TensorCore v0.1.1
   [8ea1fca8] TermInterface v2.0.1
   [1c621080] TestItems v1.1.0
@@ -1550,7 +1572,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [781d530d] TruncatedStacktraces v1.4.0
   [3a884ed6] UnPack v1.0.2
   [1cfade01] UnicodeFun v0.4.1
-  [1986cc42] Unitful v1.29.0
+⌃ [1986cc42] Unitful v1.29.0
   [e17b2a0c] UnsafePointers v1.0.0
   [41fe7b60] Unzip v0.2.0
   [d30d5f5c] WeakCacheSets v0.1.1
@@ -1572,7 +1594,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌅ [d7e528f0] FreeType2_jll v2.14.3+1
   [559328eb] FriBidi_jll v1.0.19+0
   [0656b61e] GLFW_jll v3.5.1+0
-  [d2c73de3] GR_jll v0.73.30+0
+⌅ [d2c73de3] GR_jll v0.73.30+0
 ⌅ [b0724c58] GettextRuntime_jll v0.22.4+0
   [61579ee1] Ghostscript_jll v10.8.0+0
   [59f7168a] Giflib_jll v6.1.3+0

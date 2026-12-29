@@ -1,6 +1,7 @@
 
 using SymEngine, SymbolicUtils, Symbolics, Chairmarks, Random,
       CairoMakie, PrettyTables, OrderedCollections, PythonCall, CondaPkg
+using TaylorSeries: Taylor1, getcoeff
 
 const SU = SymbolicUtils
 tmin(b) = minimum(s -> s.time, b.samples)
@@ -68,19 +69,14 @@ function su_eval_double(e)
     return vals[e]
 end
 
-# Taylor series of `ex` about x = x0 to order n, computed by repeated
-# Symbolics.executediff + substitution (mirrors what SymEngine.series does
-# internally).
-function su_series(ex, x, x0 = 0, n::Integer = 15)
-    D = Symbolics.Differential(x)
-    fc = SU.substitute(ex, Dict(x => x0); fold = Val(true))
-    fp = ex
-    for k in 1:n
-        fp = Symbolics.executediff(D, fp)
-        fc = fc + SU.substitute(fp, Dict(x => x0); fold = Val(true)) *
-                  (x - x0)^k / factorial(big(k))
-    end
-    return fc
+# Evaluate the analytic expression in truncated Taylor arithmetic, then build
+# the symbolic polynomial in x - x0. The input must be numerically evaluable.
+function jet_series(ex, x, x0, n::Integer)
+    center = float(x0)
+    jet = center + Taylor1(typeof(center), n)
+    result = SU.unwrap_const(SU.substitute(ex, Dict(x => jet); fold = Val(true)))
+    coeffs = result isa Taylor1 ? [getcoeff(result, k) for k in 0:n] : [result]
+    return Symbolics.series(coeffs, Symbolics.Num(x), x0)
 end
 
 # IRSubstituter.clear_cache! is only defined on some SymbolicUtils versions.
@@ -262,16 +258,20 @@ def sp_series():
 """, PYNS)
 
 ser_se = sin(cos(1 + e_x))
-ser_su = sin(cos(1 + s_x))
+series_expr_su = sin(cos(1 + s_x))
 
 se_series_t = tmin(@be SymEngine.series($ser_se, $e_x, 0, 14))
-su_series_t = tmin(@be su_series($ser_su, $s_x, 0, 14))
+su_series_t = tmin(@be Symbolics.taylor($(Symbolics.Num(series_expr_su)), $(Symbolics.Num(s_x)), 0:14;
+                                       rationalize = false))
+jet_series_t = tmin(@be jet_series($series_expr_su, $s_x, 0, 14))
 sp_series_t = pytime(PYNS["sp_series"]())
 RESULTS["series(sin(cos(1+x)), 15 terms)"] = (se_series_t, su_series_t, sp_series_t)
 
-pretty_table(hcat(["series(sin(cos(1+x)), degree 14)"], se_series_t, su_series_t,
-                  sp_series_t);
-    column_labels = ["benchmark", "SymEngine (s)", "SymbolicUtils (s)", "SymPy (s)"],
+pretty_table(
+    hcat(["SymEngine", "Symbolics.taylor", "SymbolicUtils + TaylorSeries", "SymPy"],
+         ["symbolic", "numerical", "numerical", "symbolic"],
+         [se_series_t, su_series_t, jet_series_t, sp_series_t]);
+    column_labels = ["method", "coefficients", "time (s)"],
     backend = :html)
 
 
