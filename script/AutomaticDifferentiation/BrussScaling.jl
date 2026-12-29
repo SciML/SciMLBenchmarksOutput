@@ -915,7 +915,7 @@ end
 
 mem_params = n_to_param.(mem_sizes)
 
-plt_mem1 = plot(title = "Brusselator Sensitivity Memory Scaling");
+plt_mem1 = plot(title = "Change in Process RSS for Brusselator Sensitivities");
 plot!(plt_mem1, mem_params, [r.delta_mib for r in forwarddiff_mem],
     lab = "Forward-Mode DSAAD", lw = lw, marksize = ms,
     linestyle = :auto, marker = :auto);
@@ -928,7 +928,7 @@ for entry in adjoint_ad_mem
         linestyle = :auto, marker = :auto)
 end
 xaxis!(plt_mem1, "Number of Parameters", :log10);
-yaxis!(plt_mem1, "Memory (MiB)");
+yaxis!(plt_mem1, "Post-GC RSS Change (MiB)");
 plot!(plt_mem1, legend = :outertopleft, size = (1200, 600))
 
 
