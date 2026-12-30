@@ -278,7 +278,7 @@ plt = heatmap(xs, tslices, ys_u', xlabel = "x", ylabel = "t", title="Re(ψ)")
 ```
 
 ```
-13.259547 seconds (12.89 M allocations: 709.228 MiB, 1.81% gc time, 34.54%
+13.124452 seconds (12.89 M allocations: 709.232 MiB, 1.57% gc time, 34.38%
  compilation time)
 ```
 
@@ -320,7 +320,7 @@ Tsit5
 Vern7
 Vern9
 DP8
- 45.935517 seconds (37.67 M allocations: 2.012 GiB, 1.00% gc time, 24.86% c
+ 47.042910 seconds (37.67 M allocations: 2.012 GiB, 0.92% gc time, 23.61% c
 ompilation time)
 ```
 
@@ -361,8 +361,8 @@ IMEXEuler
 CNAB2
 CNLF2
 SBDF2
-999.457137 seconds (53.70 M allocations: 3.535 GiB, 0.11% gc time, 1.31% co
-mpilation time)
+1007.269827 seconds (53.70 M allocations: 3.535 GiB, 0.11% gc time, 1.20% c
+ompilation time)
 ```
 
 
@@ -400,7 +400,7 @@ NorsettEuler (m=5)
 NorsettEuler (m=20)
 ETDRK2 (m=5)
 ETDRK2 (m=20)
-138.411660 seconds (30.46 M allocations: 1.612 GiB, 0.34% gc time, 4.90% co
+143.539740 seconds (30.46 M allocations: 1.612 GiB, 0.29% gc time, 4.51% co
 mpilation time)
 ```
 
@@ -437,7 +437,7 @@ plot(wp, label=labels, markershape=:auto, title="Split-Step Fourier Methods, Hig
 StrangSplitStep
 Yoshida4SplitStep
 Yoshida6SplitStep
-  2.709611 seconds (8.57 M allocations: 485.059 MiB, 3.64% gc time, 94.20% 
+  2.696421 seconds (8.57 M allocations: 485.080 MiB, 3.01% gc time, 94.85% 
 compilation time)
 ```
 
@@ -482,7 +482,7 @@ CNAB2 (Krylov linsolve)
 ETDRK2 (Krylov, m=20)
 StrangSplitStep
 Yoshida4SplitStep
-344.280989 seconds (9.33 M allocations: 1.354 GiB, 0.12% gc time, 0.74% com
+346.579715 seconds (9.33 M allocations: 1.354 GiB, 0.16% gc time, 0.64% com
 pilation time)
 ```
 
@@ -495,7 +495,7 @@ pilation time)
 
 #### Non-Stiff vs IMEX
 
-Note: `KenCarp3`/`KenCarp4`/`KenCarp5` were tested but stall at several seconds per solve due to expensive dense linear solves on the $(2N) \times (2N)$ system. They are excluded. ARKODE with dense linear solver is used as the adaptive IMEX representative.
+`KenCarp3`, `KenCarp4` and `KenCarp5` are excluded because dense linear solves on the $(2N) \times (2N)$ system are expensive. ARKODE with a dense linear solver is the adaptive IMEX representative.
 
 ```julia
 abstols = 0.1 .^ (8:11)
@@ -527,7 +527,7 @@ Vern9
 ARKODE3
 ARKODE4
 ARKODE5
-134.137577 seconds (17.10 M allocations: 656.767 MiB, 0.22% gc time, 1.81% 
+133.647105 seconds (17.10 M allocations: 656.719 MiB, 0.08% gc time, 1.75% 
 compilation time: <1% of which was recompilation)
 ```
 
@@ -563,7 +563,7 @@ plot(wp, label=labels, markershape=:auto, title="ExpRK Methods, Low Tolerances")
 ETDRK3 (m=20)
 ETDRK4 (m=20)
 HochOst4 (m=20)
-719.258058 seconds (31.37 M allocations: 1.678 GiB, 0.08% gc time, 1.03% co
+739.551816 seconds (31.37 M allocations: 1.678 GiB, 0.07% gc time, 0.99% co
 mpilation time)
 ```
 
@@ -596,7 +596,7 @@ plot(wp, label=labels, markershape=:auto, title="Split-Step Fourier Methods, Low
 ```
 Yoshida4SplitStep
 Yoshida6SplitStep
-  0.488505 seconds (22.19 k allocations: 48.214 MiB, 4.15% gc time)
+  0.459948 seconds (22.19 k allocations: 48.214 MiB, 0.94% gc time)
 ```
 
 
@@ -643,7 +643,7 @@ ETDRK3 (m=20)
 ETDRK4 (m=20)
 Yoshida4SplitStep
 Yoshida6SplitStep
-490.283086 seconds (2.89 M allocations: 247.659 MiB, 0.01% gc time)
+505.437511 seconds (2.89 M allocations: 247.659 MiB, 0.01% gc time)
 ```
 
 
@@ -730,7 +730,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [15f4f7f2] AutoHashEquals v2.3.0
   [aae01518] BandedMatrices v1.15.0
   [0e736298] Bessels v0.2.8
-  [b2a6c25c] BinaryHeaps v1.1.0
+⌃ [b2a6c25c] BinaryHeaps v1.1.0
   [62783981] BitTwiddlingConvenienceFunctions v0.1.6
   [8e7c35d0] BlockArrays v1.11.0
   [ffab5731] BlockBandedMatrices v0.13.12
@@ -740,10 +740,10 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [b30e2e7b] ClassicalOrthogonalPolynomials v0.15.32
   [fb6a15b2] CloseOpenIntervals v0.1.13
   [35d6a980] ColorSchemes v3.32.0
-  [3da002f7] ColorTypes v0.12.5
+⌃ [3da002f7] ColorTypes v0.12.5
   [c3611d14] ColorVectorSpace v0.11.3
-  [5ae59095] Colors v0.13.4
-  [38540f10] CommonSolve v0.2.14
+⌃ [5ae59095] Colors v0.13.4
+⌃ [38540f10] CommonSolve v0.2.14
   [bbf7d656] CommonSubexpressions v0.3.1
 ⌃ [f70d9fcc] CommonWorldInvalidations v1.2.2
   [34da2185] Compat v4.18.1
@@ -792,7 +792,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [069b7b12] FunctionWrappers v1.1.3
 ⌃ [77dc65aa] FunctionWrappersWrappers v1.13.0
   [46192b85] GPUArraysCore v0.2.2
-  [28b8d3ca] GR v0.73.30
+⌃ [28b8d3ca] GR v0.73.30
   [a0844989] Gamma v1.2.2
   [a8297547] GenericFFT v0.1.7
   [c145ed77] GenericSchur v0.6.0
@@ -822,7 +822,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [10f19ff3] LayoutPointers v0.1.17
   [5078a376] LazyArrays v2.14.14
   [d7e5e226] LazyBandedMatrices v0.11.20
-  [21706172] LazyJLLWrappers v1.2.7
+⌃ [21706172] LazyJLLWrappers v1.2.7
 ⌃ [87fe0de2] LineSearch v0.1.21
 ⌃ [7ed4a6bd] LinearSolve v5.21.0
   [2ab3a3ac] LogExpFunctions v1.0.6
@@ -857,7 +857,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌅ [d4b830b4] OrdinaryDiffEqMultirate v2.7.0
 ⌃ [127b3ac7] OrdinaryDiffEqNonlinearSolve v2.10.0
 ⌃ [43230ef6] OrdinaryDiffEqRosenbrock v2.7.5
-  [b4bd8bb3] OrdinaryDiffEqRosenbrockTableaus v2.4.2
+⌃ [b4bd8bb3] OrdinaryDiffEqRosenbrockTableaus v2.4.2
 ⌃ [2d112036] OrdinaryDiffEqSDIRK v2.9.11
 ⌃ [358294b1] OrdinaryDiffEqStabilizedRK v2.7.2
 ⌃ [b1df2697] OrdinaryDiffEqTsit5 v2.1.6
@@ -866,7 +866,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌅ [d96e819e] Parameters v0.12.3
 ⌅ [69de0a69] Parsers v2.8.11
   [ccf2f8ad] PlotThemes v3.3.0
-⌃ [995b91a9] PlotUtils v1.5.1
+⌅ [995b91a9] PlotUtils v1.5.1
   [91a5bcdd] Plots v1.41.11
 ⌃ [e409e4f3] PoissonRandom v0.4.15
   [f517fe37] Polyester v0.7.19
@@ -883,7 +883,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [0c0d3e7f] PureKLU v1.7.0
   [1fd47b50] QuadGK v2.11.3
   [c4ea9172] QuasiArrays v0.13.18
-  [a3311ec8] ReactantCore v0.1.28
+⌃ [a3311ec8] ReactantCore v0.1.28
   [3cdcf5f2] RecipesBase v1.4.0
   [01d81517] RecipesPipeline v0.6.12
   [b889d2dc] RecurrenceRelationshipArrays v0.1.6
@@ -901,7 +901,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [94e857df] SIMDTypes v0.1.0
   [476501e8] SLEEFPirates v0.6.46
 ⌃ [0bca4576] SciMLBase v3.61.1
-  [b3e5b1b7] SciMLBenchmarkTools v1.2.0
+⌃ [b3e5b1b7] SciMLBenchmarkTools v1.2.0
 ⌃ [31c91b34] SciMLBenchmarks v0.2.2
 ⌃ [19f34311] SciMLJacobianOperators v0.1.20
 ⌃ [a6db7da4] SciMLLogging v2.1.0
@@ -959,11 +959,11 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [b22a6f82] FFMPEG_jll v9.1.0+0
   [f5851436] FFTW_jll v3.3.12+0
   [34b6f7d7] FastTransforms_jll v0.6.4+0
-  [a3f928ae] Fontconfig_jll v2.18.4+0
+⌃ [a3f928ae] Fontconfig_jll v2.18.4+0
   [d7e528f0] FreeType2_jll v2.15.0+0
   [559328eb] FriBidi_jll v1.0.19+0
   [0656b61e] GLFW_jll v3.5.1+0
-  [d2c73de3] GR_jll v0.73.30+0
+⌅ [d2c73de3] GR_jll v0.73.30+0
 ⌅ [b0724c58] GettextRuntime_jll v0.22.4+0
   [61579ee1] Ghostscript_jll v10.8.0+0
 ⌃ [7746bdde] Glib_jll v2.90.2+0
