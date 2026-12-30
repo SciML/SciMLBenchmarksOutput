@@ -131,66 +131,66 @@ mm_refsol = solve(mmprob, Rodas5(), reltol = 1e-12, abstol = 1e-12)
 retcode: Success
 Interpolation: specialized 4th (Rodas6P = 5th) order "free" stiffness-aware
  interpolation
-t: 924-element Vector{Float64}:
+t: 923-element Vector{Float64}:
    0.0
    1.0e-6
-   1.138216621037627e-5
-   0.00010648545224487441
-   0.0005945699084449115
-   0.0015645509534493091
-   0.0028573033833334737
-   0.00440789563922926
-   0.006241094384454986
-   0.00831326190601362
+   1.2350821311607205e-5
+   0.00010088181153700269
+   0.0005914595450942009
+   0.0014814623270809984
+   0.002746931066393822
+   0.004229964279357679
+   0.006022698657393656
+   0.008046330058609788
    ⋮
- 176.30834208603534
- 176.78558426263675
- 177.26282643923815
- 177.74006861583956
- 178.21731079244097
- 178.69455296904238
- 179.17179514564378
- 179.6490373222452
+ 176.5779135489555
+ 177.0551462430891
+ 177.5323789372227
+ 178.00961163135628
+ 178.48684432548987
+ 178.96407701962346
+ 179.44130971375705
+ 179.91854240789064
  180.0
-u: 924-element Vector{Vector{Float64}}:
+u: 923-element Vector{Vector{Float64}}:
  [0.444, 0.00123, 0.0, 0.007, 1.0, 0.35999964]
- [0.4439999415372921, 0.0012299862707410296, 3.2973397902154904e-8, 0.00700
-0007482129846, 0.9999999944229508, 0.3599999773926656]
- [0.4439993345862052, 0.0012298437387769992, 3.7529942912445807e-7, 0.00700
-0085162776445, 0.9999999365207493, 0.3600034802648288]
- [0.44399377632689696, 0.001228538744943715, 3.5103065216206747e-6, 0.00700
-0796731415081, 0.9999994060921701, 0.36003556792677227]
- [0.4439652949238191, 0.0012218593211505994, 1.9577342103017324e-5, 0.00700
-4448443138928, 0.9999966830105712, 0.3602002597418735]
- [0.44390891338465926, 0.0012086743105882453, 5.139721523813004e-5, 0.00701
-1704746872019, 0.9999912671865161, 0.3605276203783529]
- [0.4438342236966125, 0.0011912851922714935, 9.357793981242354e-5, 0.007021
-373965472717, 0.9999840405342328, 0.3609640479061536]
- [0.44374531634058656, 0.0011707019518512097, 0.00014383074968372489, 0.007
-032969170899989, 0.9999753594726198, 0.36148772301631027]
- [0.44364115345454774, 0.001146749212773214, 0.00020276648914720018, 0.0070
-46674135863639, 0.9999650778549537, 0.3621071253426523]
- [0.443524638801476, 0.0011201666738500794, 0.00026876932481187073, 0.00706
-2161037275772, 0.999953431989993, 0.36280763988106224]
+ [0.4439999415372921, 0.0012299862707410296, 3.297339790215492e-8, 0.007000
+007482129846, 0.9999999944229508, 0.3599999773926656]
+ [0.44399927795944544, 0.0012298304412549355, 4.072375525118558e-7, 0.00700
+0092410366816, 0.999999931118447, 0.3600038070829673]
+ [0.44399410375026466, 0.0012286156055575737, 3.3256261047553334e-6, 0.0070
+0075480492355, 0.9999994373473703, 0.36003367724635543]
+ [0.4439654761889883, 0.0012219017911120713, 1.9475071474277715e-5, 0.00700
+442517314816, 0.9999967003681226, 0.36019921015875317]
+ [0.4439137315829378, 0.001209799107190766, 4.867726824385992e-5, 0.0070110
+83214350306, 0.9999917313243095, 0.3604995752669456]
+ [0.4438405803772579, 0.001192761693537371, 8.998676038693665e-5, 0.0070205
+48504597059, 0.9999846579159362, 0.3609267807153737]
+ [0.44375548104570667, 0.00117304878860352, 0.0001380830132390641, 0.007031
+638754552899, 0.9999763563526718, 0.3614276198152143]
+ [0.44365350911513995, 0.0011495812206773234, 0.0001957721812760097, 0.0070
+45041613618155, 0.9999663037866504, 0.3620333175505539]
+ [0.4435395753474592, 0.0011235618687293562, 0.00026030342857527166, 0.0070
+60166322062136, 0.9999549336113525, 0.3627173792556023]
  ⋮
- [0.18109577838357388, 7.838134970013575e-5, 0.17071667573355, 0.0664221186
-0278402, 2.1801705871534716, 1.3932918812538955]
- [0.18085359080479377, 7.8888552161254e-5, 0.170839694205894, 0.06639168917
-593442, 2.183576742553154, 1.3907911250835656]
- [0.1806119558430648, 7.939810944048355e-5, 0.1709624177065567, 0.066361299
-58890101, 2.1869817412537835, 1.3882971573816458]
- [0.18037087224554085, 7.991002426071609e-5, 0.17108484692659795, 0.0663309
-4972742197, 2.1903855746502736, 1.3858099569543203]
- [0.18013033876248213, 8.042429927342412e-5, 0.17120698255539338, 0.0663006
-3947789143, 2.1937882341327377, 1.3833295026909418]
- [0.17989035414724078, 8.094093705818427e-5, 0.17132882528064183, 0.0662703
-6872735517, 2.197189711086698, 1.3808557735635585]
- [0.1796509171562464, 8.145994012221908e-5, 0.1714503757883724, 0.066240137
-3635064, 2.200589996893298, 1.3783887486264372]
- [0.17941202654899174, 8.198131089993308e-5, 0.17157163476295187, 0.0662099
-4527468146, 2.203989082929516, 1.3759284070155966]
- [0.17923669493578243, 8.236623762537001e-5, 0.1716606226721394, 0.06618776
-708657899, 2.206487991522584, 1.3741233306372003]
+ [0.18095891012206866, 7.866755506867216e-5, 0.17078619932383957, 0.0664049
+2556033649, 2.1820947043837124, 1.3918784872091858]
+ [0.1807170396450015, 7.917607718841926e-5, 0.17090904865759726, 0.06637451
+925495849, 2.185500139822778, 1.3893816176767906]
+ [0.18047572105502255, 7.968695557937039e-5, 0.17103160342192042, 0.0663441
+5272319641, 2.188904413749117, 1.3868915243623106]
+ [0.18023495310111654, 8.020019292397273e-5, 0.17115386430687554, 0.0663138
+2585116626, 2.1923075175554194, 1.3844081861202242]
+ [0.17999473453536616, 8.071579183299493e-5, 0.1712758320008493, 0.06628353
+852563744, 2.1957094426296933, 1.3819315818879045]
+ [0.17975506411293768, 8.123375484505506e-5, 0.17139750719055566, 0.0662532
+9063402863, 2.1991101803554747, 1.3794616906851438]
+ [0.17951594059206644, 8.175408442615857e-5, 0.17151889056104316, 0.0662230
+820644035, 2.2025097221120427, 1.3769984916136835]
+ [0.17927736273404252, 8.227678296924694e-5, 0.1716399827957021, 0.06619291
+270546639, 2.2059080592746323, 1.3745419638567442]
+ [0.17923669493576644, 8.236623741054324e-5, 0.17166062267214782, 0.0661877
+6708657982, 2.2064879915229465, 1.3741233306370948]
 ```
 
 
@@ -213,15 +213,10 @@ The benchmark suite is generated automatically via `DiffEqDevTools.autobenchmark
 with the `DAE` profile, pairing the 6-state index-1 mass-matrix `ODEProblem`
 (`mmprob`) with the matching 6-state residual `DAEProblem` (`daeprob`).
 
-DASKR prints `DASKR-- AT CURRENT T (=R1) 500 STEPS … TAKEN ON THIS CALL
-BEFORE REACHING TOUT` during the low-tolerance sweep below.
-DDASKR returns to its Julia wrapper every 500 internal steps
-(`IDID = -1`); the DASKR.jl version used here ends the solve at that point
-instead of continuing, so every DASKR solve that needs more than 500 steps
-returns `MaxIters` with only the initial point saved and contributes no
-point to the diagram.
-[SciML/DASKR.jl#122](https://github.com/SciML/DASKR.jl/pull/122) is a
-draft fix.
+DDASKR can return control to the wrapper after 500 internal steps
+(`IDID = -1`). The [wrapper's handling of this return](https://github.com/SciML/DASKR.jl/pull/122)
+affects whether integration continues. Check the reported usable points and
+failure entries for each tolerance.
 
 ```julia
 abstols = 1.0 ./ 10.0 .^ (5:12)
@@ -373,62 +368,62 @@ Base.Text(report_summary_markdown(report; error_floor = 1e-13))
 
 | Algorithm | Usable points | Best error | Min time (s) | Tags |
 |:--|:--|--:|--:|:--|
-| radau | 8/8 | 1.23e-11 | 9.11e-05 | order_13, adaptive, firk, odeinterface, stiff, reference, external, mass_matrix |
-| FBDF | 8/8 | 2.75e-09 | 5.1e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, recommended, reference, mass_matrix |
-| RadauIIA5 | 8/8 | 1.85e-10 | 8.02e-05 | order_5, adaptive, implicit, ordinarydiffeq, firk, stiff, recommended, mass_matrix |
-| Rodas5P | 8/8 | 1.14e-12 | 4.7e-05 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, recommended, reference, mass_matrix |
-| Rosenbrock23 | 6/8 | 5.14e-11 | 0.000136 | order_2, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, reference, mass_matrix |
-| TRBDF2 | 8/8 | 8.64e-07 | 4.9e-05 | order_2, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, reference, mass_matrix |
-| rodas | 8/8 | 1.99e-11 | 5.51e-05 | order_4, adaptive, rosenbrock, odeinterface, stiff, external, mass_matrix |
-| KenCarp4 | 8/8 | 5.36e-11 | 7.09e-05 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
-| QNDF | 8/8 | 7.07e-09 | 5.3e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, mass_matrix |
-| Rodas4P | 8/8 | 1.93e-10 | 4.68e-05 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
-| seulex | 8/8 | 9.6e-11 | 5.39e-05 | order_12, adaptive, extrapolation, odeinterface, stiff, external, mass_matrix |
-| KenCarp3 | 8/8 | 1.34e-09 | 5.85e-05 | order_3, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
-| KenCarp47 | 8/8 | 1.14e-09 | 8.67e-05 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
-| Kvaerno4 | 8/8 | 3.75e-10 | 7.65e-05 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, mass_matrix |
-| Kvaerno5 | 8/8 | 5.51e-10 | 9.36e-05 | order_5, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, mass_matrix |
-| NordsieckBDF | 8/8 | 1.27e-08 | 3.62e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, reference, mass_matrix |
-| RadauIIA3 | 8/8 | 1.91e-12 | 8.48e-05 | order_3, adaptive, implicit, ordinarydiffeq, firk, stiff, mass_matrix |
-| RadauIIA9 | 8/8 | 6.63e-11 | 0.000154 | order_9, adaptive, implicit, ordinarydiffeq, firk, stiff, mass_matrix |
-| Rodas4 | 8/8 | 2.48e-12 | 3.79e-05 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
-| Rodas5 | 8/8 | 1.54e-12 | 4.77e-05 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
-| SDIRK2 | 4/8 | 3.31e-06 | 9.88e-05 | order_2, adaptive, implicit, ordinarydiffeq, sdirk, stiff, mass_matrix |
-| DFBDF | 8/8 | 3.67e-10 | 6.02e-05 | order_1, adaptive, dae, implicit, ordinarydiffeq, bdf, multistep, recommended, reference, dae_residual |
-| DABDF2 | 8/8 | 9.44e-07 | 5.37e-05 | order_2, adaptive, dae, implicit, ordinarydiffeq, bdf, multistep, dae_residual |
-| DImplicitEuler | 7/8 | 3.6e-05 | 4.7e-05 | order_1, adaptive, dae, implicit, ordinarydiffeq, bdf, multistep, dae_residual |
-| DNordsieckBDF | 8/8 | 3.41e-09 | 4.62e-05 | order_1, adaptive, dae, implicit, ordinarydiffeq, bdf, multistep, reference, dae_residual |
-| IDA | 8/8 | 5.65e-09 | 5.09e-05 | order_5, adaptive, bdf, sundials, dae, reference, external, dae_residual |
-| DASKR | 8/8 | 3.32e-09 | 8.32e-05 | adaptive, bdf, daskr, dae, external, dae_residual |
-| DASSL | 8/8 | 1.47e-09 | 7.01e-05 | adaptive, bdf, dassl, dae, external, dae_residual |
+| radau | 8/8 | 1.24e-11 | 0.000106 | order_13, adaptive, firk, odeinterface, stiff, reference, external, mass_matrix |
+| FBDF | 8/8 | 2.75e-09 | 5.68e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, recommended, reference, mass_matrix |
+| RadauIIA5 | 8/8 | 2.28e-10 | 8.67e-05 | order_5, adaptive, implicit, ordinarydiffeq, firk, stiff, recommended, mass_matrix |
+| Rodas5P | 8/8 | 1.07e-12 | 5.16e-05 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, recommended, reference, mass_matrix |
+| Rosenbrock23 | 6/8 | 5.13e-11 | 0.000155 | order_2, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, reference, mass_matrix |
+| TRBDF2 | 8/8 | 8.64e-07 | 5.32e-05 | order_2, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, reference, mass_matrix |
+| rodas | 8/8 | 1.99e-11 | 7.56e-05 | order_4, adaptive, rosenbrock, odeinterface, stiff, external, mass_matrix |
+| KenCarp4 | 8/8 | 5.34e-11 | 7.87e-05 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
+| QNDF | 8/8 | 7.07e-09 | 6.35e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, mass_matrix |
+| Rodas4P | 8/8 | 1.93e-10 | 4.51e-05 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
+| seulex | 8/8 | 9.59e-11 | 6.48e-05 | order_12, adaptive, extrapolation, odeinterface, stiff, external, mass_matrix |
+| KenCarp3 | 8/8 | 1.34e-09 | 6.26e-05 | order_3, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
+| KenCarp47 | 8/8 | 1.14e-09 | 9.93e-05 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
+| Kvaerno4 | 8/8 | 3.76e-10 | 8.71e-05 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, mass_matrix |
+| Kvaerno5 | 8/8 | 5.85e-10 | 0.000104 | order_5, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, mass_matrix |
+| NordsieckBDF | 8/8 | 1.27e-08 | 4.14e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, reference, mass_matrix |
+| RadauIIA3 | 8/8 | 1.96e-12 | 9.4e-05 | order_3, adaptive, implicit, ordinarydiffeq, firk, stiff, mass_matrix |
+| RadauIIA9 | 8/8 | 2.18e-10 | 0.000159 | order_9, adaptive, implicit, ordinarydiffeq, firk, stiff, mass_matrix |
+| Rodas4 | 8/8 | 2.44e-12 | 4.05e-05 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
+| Rodas5 | 8/8 | 1.38e-12 | 5.36e-05 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
+| SDIRK2 | 4/8 | 3.31e-06 | 0.000111 | order_2, adaptive, implicit, ordinarydiffeq, sdirk, stiff, mass_matrix |
+| DFBDF | 8/8 | 3.67e-10 | 7.78e-05 | order_1, adaptive, dae, implicit, ordinarydiffeq, bdf, multistep, recommended, reference, dae_residual |
+| DABDF2 | 8/8 | 9.44e-07 | 6.28e-05 | order_2, adaptive, dae, implicit, ordinarydiffeq, bdf, multistep, dae_residual |
+| DImplicitEuler | 7/8 | 3.6e-05 | 5.48e-05 | order_1, adaptive, dae, implicit, ordinarydiffeq, bdf, multistep, dae_residual |
+| DNordsieckBDF | 8/8 | 3.41e-09 | 5.87e-05 | order_1, adaptive, dae, implicit, ordinarydiffeq, bdf, multistep, reference, dae_residual |
+| IDA | 8/8 | 5.65e-09 | 5.9e-05 | order_5, adaptive, bdf, sundials, dae, reference, external, dae_residual |
+| DASKR | 8/8 | 3.32e-09 | 0.000102 | adaptive, bdf, daskr, dae, external, dae_residual |
+| DASSL | 8/8 | 1.47e-09 | 8.14e-05 | adaptive, bdf, dassl, dae, external, dae_residual |
 
 ## Lane: `:dense_output` (`:L2`)
 
 | Algorithm | Usable points | Best error | Min time (s) | Tags |
 |:--|:--|--:|--:|:--|
-| radau | 8/8 | 0.000719 | 0.000175 | order_13, adaptive, firk, odeinterface, stiff, reference, external, mass_matrix |
-| FBDF | 8/8 | 6.99e-09 | 5.72e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, recommended, reference, mass_matrix |
-| RadauIIA5 | 8/8 | 2.61e-08 | 8.21e-05 | order_5, adaptive, implicit, ordinarydiffeq, firk, stiff, recommended, mass_matrix |
-| Rodas5P | 8/8 | 1.89e-10 | 5.1e-05 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, recommended, reference, mass_matrix |
-| Rosenbrock23 | 6/8 | 6.53e-10 | 0.000142 | order_2, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, reference, mass_matrix |
-| TRBDF2 | 8/8 | 2.11e-06 | 4.94e-05 | order_2, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, reference, mass_matrix |
-| KenCarp4 | 8/8 | 1.2e-05 | 7.24e-05 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
-| QNDF | 8/8 | 2.93e-08 | 5.51e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, mass_matrix |
-| Rodas4P | 8/8 | 8.18e-09 | 4.54e-05 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
-| KenCarp3 | 8/8 | 6.9e-06 | 6.03e-05 | order_3, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
-| KenCarp47 | 8/8 | 5.11e-05 | 8.89e-05 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
-| Kvaerno4 | 8/8 | 8.23e-06 | 7.99e-05 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, mass_matrix |
-| Kvaerno5 | 8/8 | 6.78e-05 | 9.55e-05 | order_5, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, mass_matrix |
-| NordsieckBDF | 8/8 | 4.29e-08 | 3.79e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, reference, mass_matrix |
-| RadauIIA3 | 8/8 | 3e-11 | 8.57e-05 | order_3, adaptive, implicit, ordinarydiffeq, firk, stiff, mass_matrix |
-| RadauIIA9 | 8/8 | 1.45e-08 | 0.000156 | order_9, adaptive, implicit, ordinarydiffeq, firk, stiff, mass_matrix |
-| Rodas4 | 8/8 | 2.31e-09 | 3.99e-05 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
-| Rodas5 | 8/8 | 5.36e-10 | 5.11e-05 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
-| SDIRK2 | 4/8 | 1.86e-05 | 9.94e-05 | order_2, adaptive, implicit, ordinarydiffeq, sdirk, stiff, mass_matrix |
-| DFBDF | 8/8 | 1.33e-09 | 6.57e-05 | order_1, adaptive, dae, implicit, ordinarydiffeq, bdf, multistep, recommended, reference, dae_residual |
-| DABDF2 | 8/8 | 0.000853 | 5.45e-05 | order_2, adaptive, dae, implicit, ordinarydiffeq, bdf, multistep, dae_residual |
-| DImplicitEuler | 7/8 | 6.49e-05 | 4.83e-05 | order_1, adaptive, dae, implicit, ordinarydiffeq, bdf, multistep, dae_residual |
-| DNordsieckBDF | 8/8 | 1.73e-08 | 4.62e-05 | order_1, adaptive, dae, implicit, ordinarydiffeq, bdf, multistep, reference, dae_residual |
+| radau | 8/8 | 0.000719 | 0.000293 | order_13, adaptive, firk, odeinterface, stiff, reference, external, mass_matrix |
+| FBDF | 8/8 | 6.99e-09 | 6.82e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, recommended, reference, mass_matrix |
+| RadauIIA5 | 8/8 | 2.59e-08 | 9.2e-05 | order_5, adaptive, implicit, ordinarydiffeq, firk, stiff, recommended, mass_matrix |
+| Rodas5P | 8/8 | 1.84e-10 | 5.47e-05 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, recommended, reference, mass_matrix |
+| Rosenbrock23 | 6/8 | 6.52e-10 | 0.000159 | order_2, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, reference, mass_matrix |
+| TRBDF2 | 8/8 | 2.11e-06 | 5.6e-05 | order_2, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, reference, mass_matrix |
+| KenCarp4 | 8/8 | 1.2e-05 | 8.16e-05 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
+| QNDF | 8/8 | 2.93e-08 | 6.16e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, mass_matrix |
+| Rodas4P | 8/8 | 8.66e-09 | 4.74e-05 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
+| KenCarp3 | 8/8 | 6.9e-06 | 6.43e-05 | order_3, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
+| KenCarp47 | 8/8 | 5.11e-05 | 9.74e-05 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff, mass_matrix |
+| Kvaerno4 | 8/8 | 8.23e-06 | 8.56e-05 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, mass_matrix |
+| Kvaerno5 | 8/8 | 7.56e-05 | 0.000105 | order_5, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, mass_matrix |
+| NordsieckBDF | 8/8 | 4.29e-08 | 4.29e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, reference, mass_matrix |
+| RadauIIA3 | 8/8 | 2.98e-11 | 9.24e-05 | order_3, adaptive, implicit, ordinarydiffeq, firk, stiff, mass_matrix |
+| RadauIIA9 | 8/8 | 1.77e-08 | 0.000167 | order_9, adaptive, implicit, ordinarydiffeq, firk, stiff, mass_matrix |
+| Rodas4 | 8/8 | 2.41e-09 | 4.28e-05 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
+| Rodas5 | 8/8 | 6.21e-10 | 5.38e-05 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
+| SDIRK2 | 4/8 | 1.86e-05 | 0.000112 | order_2, adaptive, implicit, ordinarydiffeq, sdirk, stiff, mass_matrix |
+| DFBDF | 8/8 | 1.33e-09 | 7.8e-05 | order_1, adaptive, dae, implicit, ordinarydiffeq, bdf, multistep, recommended, reference, dae_residual |
+| DABDF2 | 8/8 | 0.000853 | 5.69e-05 | order_2, adaptive, dae, implicit, ordinarydiffeq, bdf, multistep, dae_residual |
+| DImplicitEuler | 7/8 | 6.49e-05 | 5.43e-05 | order_1, adaptive, dae, implicit, ordinarydiffeq, bdf, multistep, dae_residual |
+| DNordsieckBDF | 8/8 | 1.73e-08 | 5.39e-05 | order_1, adaptive, dae, implicit, ordinarydiffeq, bdf, multistep, reference, dae_residual |
 
 ## Failures and Timeouts
 
@@ -483,9 +478,9 @@ Build Info:
   Official https://julialang.org release
 Platform Info:
   OS: Linux (x86_64-linux-gnu)
-  CPU: 10 × AMD Ryzen 5 9600X 6-Core Processor
+  CPU: 10 × 12th Gen Intel(R) Core(TM) i5-12600
   WORD_SIZE: 64
-  LLVM: libLLVM-18.1.7 (ORCJIT, znver5)
+  LLVM: libLLVM-18.1.7 (ORCJIT, alderlake)
   GC: Built with stock GC
 Threads: 10 default, 1 interactive, 10 GC (on 10 virtual cores)
 Environment:
@@ -497,7 +492,7 @@ Package Information:
 
 ```
 Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/DAE/Project.toml`
-  [165a45c3] DASKR v3.2.3
+⌃ [165a45c3] DASKR v3.2.3
 ⌃ [e993076c] DASSL v3.2.1
   [f3b72e0c] DiffEqDevTools v5.0.0
 ⌃ [961ee093] ModelingToolkit v11.49.0
@@ -507,10 +502,10 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [5960d6e9] OrdinaryDiffEqFIRK v2.10.1
 ⌃ [43230ef6] OrdinaryDiffEqRosenbrock v2.9.3
 ⌃ [2d112036] OrdinaryDiffEqSDIRK v2.11.1
-  [0a65194f] PETScDiffEq v0.16.4
+⌃ [0a65194f] PETScDiffEq v0.16.4
   [91a5bcdd] Plots v1.41.11
 ⌃ [731186ca] RecursiveArrayTools v4.7.0
-  [31c91b34] SciMLBenchmarks v0.2.3
+⌃ [31c91b34] SciMLBenchmarks v0.2.3
 ⌃ [a6db7da4] SciMLLogging v2.1.1
 ⌃ [90137ffa] StaticArrays v1.9.26
   [10745b16] Statistics v1.11.5
@@ -524,7 +519,7 @@ And the full manifest:
 
 ```
 Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/DAE/Manifest.toml`
-  [47edcb42] ADTypes v1.25.1
+⌃ [47edcb42] ADTypes v1.25.1
   [14f7f29c] AMD v0.5.4
   [6e696c72] AbstractPlutoDingetjes v1.4.1
   [1520ce14] AbstractTrees v0.4.5
@@ -536,7 +531,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [4c555306] ArrayLayouts v1.16.2
   [aae01518] BandedMatrices v1.15.0
   [e2ed5e7c] Bijections v0.2.2
-  [b2a6c25c] BinaryHeaps v1.1.0
+⌃ [b2a6c25c] BinaryHeaps v1.1.0
 ⌃ [caf10ac8] BipartiteGraphs v0.1.16
   [62783981] BitTwiddlingConvenienceFunctions v0.1.6
   [8e7c35d0] BlockArrays v1.11.0
@@ -545,13 +540,13 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [2a0fbf3d] CPUSummary v0.2.7
   [fb6a15b2] CloseOpenIntervals v0.1.13
   [35d6a980] ColorSchemes v3.32.0
-  [3da002f7] ColorTypes v0.12.5
+⌃ [3da002f7] ColorTypes v0.12.5
   [c3611d14] ColorVectorSpace v0.11.3
-  [5ae59095] Colors v0.13.4
+⌃ [5ae59095] Colors v0.13.4
 ⌅ [861a8166] Combinatorics v1.0.2
-  [38540f10] CommonSolve v0.2.14
+⌃ [38540f10] CommonSolve v0.2.14
   [bbf7d656] CommonSubexpressions v0.3.1
-  [f70d9fcc] CommonWorldInvalidations v1.2.3
+⌃ [f70d9fcc] CommonWorldInvalidations v1.2.3
   [34da2185] Compat v4.18.1
   [b152e2b5] CompositeTypes v0.1.4
   [a33af91c] CompositionsBase v0.1.2
@@ -560,7 +555,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [d38c429a] Contour v0.6.3
   [adafc99b] CpuId v0.3.3
   [a8cc5b0e] Crayons v4.2.0
-  [165a45c3] DASKR v3.2.3
+⌃ [165a45c3] DASKR v3.2.3
 ⌃ [e993076c] DASSL v3.2.1
   [9a962f9c] DataAPI v1.16.0
   [a93c6f00] DataFrames v1.8.3
@@ -570,7 +565,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [2b5f629d] DiffEqBase v7.23.3
 ⌃ [459566f4] DiffEqCallbacks v4.20.1
   [f3b72e0c] DiffEqDevTools v5.0.0
-  [77a26b50] DiffEqNoiseProcess v5.36.7
+⌃ [77a26b50] DiffEqNoiseProcess v5.36.7
   [163ba53b] DiffResults v1.1.0
   [b552c78f] DiffRules v1.18.1
   [a0c0ee7d] DifferentiationInterface v0.7.22
@@ -584,21 +579,21 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [21656369] ExpressionExplorer v1.1.6
   [55351af7] ExproniconLite v0.10.16
   [c87230d0] FFMPEG v0.4.6
-  [7034ab61] FastBroadcast v2.0.0
+⌃ [7034ab61] FastBroadcast v2.0.0
   [9aa1b823] FastClosures v0.3.2
   [442a2c76] FastGaussQuadrature v1.3.0
   [a4df4552] FastPower v1.5.3
   [1a297f60] FillArrays v1.19.0
-  [64ca27bc] FindFirstFunctions v3.4.2
+⌃ [64ca27bc] FindFirstFunctions v3.4.2
   [6a86dc24] FiniteDiff v2.33.1
   [53c48c17] FixedPointNumbers v0.9.4
   [1fa38f19] Format v1.3.7
   [f6369f11] ForwardDiff v1.5.1
   [a85aefff] FunctionMaps v0.1.2
   [069b7b12] FunctionWrappers v1.1.3
-  [77dc65aa] FunctionWrappersWrappers v1.13.1
+⌃ [77dc65aa] FunctionWrappersWrappers v1.13.1
   [46192b85] GPUArraysCore v0.2.2
-  [28b8d3ca] GR v0.73.30
+⌃ [28b8d3ca] GR v0.73.30
   [a0844989] Gamma v1.2.2
   [86223c79] Graphs v1.15.0
   [076d061b] HashArrayMappedTries v0.2.0
@@ -624,7 +619,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [b964fa9f] LaTeXStrings v1.4.1
 ⌅ [23fbe1c1] Latexify v0.16.18
   [10f19ff3] LayoutPointers v0.1.17
-  [21706172] LazyJLLWrappers v1.2.7
+⌃ [21706172] LazyJLLWrappers v1.2.7
 ⌃ [87fe0de2] LineSearch v0.1.22
 ⌃ [7ed4a6bd] LinearSolve v5.23.0
   [2ab3a3ac] LogExpFunctions v1.0.6
@@ -634,15 +629,15 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [1914dd2f] MacroTools v0.5.17
   [d125e4d3] ManualMemory v0.1.8
   [299715c1] MarchingCubes v0.1.11
-  [a3da1e36] MatchMaker v1.3.3
-  [bb5d69b7] MaybeInplace v0.1.9
+⌃ [a3da1e36] MatchMaker v1.3.3
+⌃ [bb5d69b7] MaybeInplace v0.1.9
   [442fdcdd] Measures v0.3.3
   [e1d29d7a] Missings v1.2.1
 ⌃ [961ee093] ModelingToolkit v11.49.0
 ⌃ [7771a370] ModelingToolkitBase v1.85.2
   [6bb917b9] ModelingToolkitTearing v1.20.10
   [2e0e35c7] Moshi v0.3.13
-  [46d2c3a1] MuladdMacro v0.2.8
+⌃ [46d2c3a1] MuladdMacro v0.2.8
   [102ac46a] MultivariatePolynomials v0.6.7
   [ffc61752] Mustache v1.1.0
   [d8a4904e] MutableArithmetics v1.9.5
@@ -650,7 +645,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [8913a72c] NonlinearSolve v4.34.0
 ⌃ [be0214bd] NonlinearSolveBase v2.58.2
 ⌃ [5959db7a] NonlinearSolveFirstOrder v2.11.2
-  [9a2c21bd] NonlinearSolveQuasiNewton v1.17.2
+⌃ [9a2c21bd] NonlinearSolveQuasiNewton v1.17.2
   [26075421] NonlinearSolveSpectralMethods v1.9.1
   [54ca160b] ODEInterface v0.5.2
 ⌃ [09606e27] ODEInterfaceDiffEq v5.5.1
@@ -664,31 +659,31 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [5960d6e9] OrdinaryDiffEqFIRK v2.10.1
 ⌃ [127b3ac7] OrdinaryDiffEqNonlinearSolve v2.13.0
 ⌃ [43230ef6] OrdinaryDiffEqRosenbrock v2.9.3
-  [b4bd8bb3] OrdinaryDiffEqRosenbrockTableaus v2.4.2
+⌃ [b4bd8bb3] OrdinaryDiffEqRosenbrockTableaus v2.4.2
 ⌃ [2d112036] OrdinaryDiffEqSDIRK v2.11.1
   [b1df2697] OrdinaryDiffEqTsit5 v2.2.1
 ⌃ [79d7bb75] OrdinaryDiffEqVerner v2.5.3
   [90014a1f] PDMats v0.11.41
 ⌅ [ace2c81b] PETSc v0.4.14
-  [0a65194f] PETScDiffEq v0.16.4
+⌃ [0a65194f] PETScDiffEq v0.16.4
 ⌅ [69de0a69] Parsers v2.8.11
   [eebad327] PkgVersion v0.3.4
   [ccf2f8ad] PlotThemes v3.3.0
-⌃ [995b91a9] PlotUtils v1.5.1
+⌅ [995b91a9] PlotUtils v1.5.1
   [91a5bcdd] Plots v1.41.11
-  [e409e4f3] PoissonRandom v0.4.16
+⌃ [e409e4f3] PoissonRandom v0.4.16
   [f517fe37] Polyester v0.7.19
   [1d0040c9] PolyesterWeave v0.2.2
   [2dfb63ee] PooledArrays v1.4.3
-  [d236fae5] PreallocationTools v1.7.3
+⌃ [d236fae5] PreallocationTools v1.7.3
   [aea7be01] PrecompileTools v1.4.0
   [21216c6a] Preferences v1.6.1
   [08abe8d2] PrettyTables v3.5.1
   [27ebfcd6] Primes v0.5.7
   [43287f4e] PtrArrays v1.4.0
-  [0c0d3e7f] PureKLU v1.8.0
+⌃ [0c0d3e7f] PureKLU v1.8.0
   [1fd47b50] QuadGK v2.11.3
-  [a3311ec8] ReactantCore v0.1.28
+⌃ [a3311ec8] ReactantCore v0.1.28
   [988b38a3] ReadOnlyArrays v0.2.0
   [795d4caa] ReadOnlyDicts v1.0.1
   [3cdcf5f2] RecipesBase v1.4.0
@@ -697,21 +692,21 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [189a3867] Reexport v1.2.2
   [05181044] RelocatableFolders v1.0.1
   [ae029012] Requires v1.3.1
-  [ae5879a3] ResettableStacks v1.4.1
+⌃ [ae5879a3] ResettableStacks v1.4.1
   [9fe22ead] RespecializeParams v1.3.1
   [79098fc4] Rmath v0.9.0
 ⌃ [47965b36] RootedTrees v2.27.1
   [f2b01f46] Roots v3.0.18
-  [7e49a35a] RuntimeGeneratedFunctions v0.5.28
+⌃ [7e49a35a] RuntimeGeneratedFunctions v0.5.28
 ⌃ [9dfe8606] SCCNonlinearSolve v1.17.0
   [94e857df] SIMDTypes v0.1.0
 ⌃ [0bca4576] SciMLBase v3.63.1
-  [b3e5b1b7] SciMLBenchmarkTools v1.2.0
-  [31c91b34] SciMLBenchmarks v0.2.3
+⌃ [b3e5b1b7] SciMLBenchmarkTools v1.2.0
+⌃ [31c91b34] SciMLBenchmarks v0.2.3
   [19f34311] SciMLJacobianOperators v0.1.21
 ⌃ [a6db7da4] SciMLLogging v2.1.1
 ⌃ [c0aeaf25] SciMLOperators v1.30.7
-  [431bcebd] SciMLPublic v1.3.1
+⌃ [431bcebd] SciMLPublic v1.3.1
   [53ae85a6] SciMLStructures v1.10.7
   [7e506255] ScopedValues v1.6.2
   [6c6a2e73] Scratch v1.3.0
@@ -722,12 +717,12 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [699a6c99] SimpleTraits v0.9.6
   [ed01d8cd] Sobol v1.5.0
   [a2af1166] SortingAlgorithms v1.2.3
-  [a57abbd0] SparseColumnPivotedQR v2.2.1
+⌃ [a57abbd0] SparseColumnPivotedQR v2.2.1
   [0a514795] SparseMatrixColorings v0.4.30
   [276daf66] SpecialFunctions v2.9.2
 ⌅ [d9f839d0] SpecializedDeepcopy v0.2.3
   [0c0c59c1] StarAlgebras v0.4.7
-  [64909d44] StateSelection v1.11.1
+⌃ [64909d44] StateSelection v1.11.1
   [aedffcd0] Static v1.4.7
   [0d7ed370] StaticArrayInterface v1.10.0
 ⌃ [90137ffa] StaticArrays v1.9.26
@@ -749,7 +744,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [bd369af6] Tables v1.14.0
   [ed4db957] TaskLocalValues v0.1.3
   [62fd8b95] TensorCore v0.1.1
-  [8ea1fca8] TermInterface v2.0.1
+⌃ [8ea1fca8] TermInterface v2.0.1
   [8290d209] ThreadingUtilities v0.5.8
   [a759f4b9] TimerOutputs v1.2.3
   [781d530d] TruncatedStacktraces v1.4.0
@@ -767,11 +762,11 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [2702e6a9] EpollShim_jll v0.0.20230411+1
   [2e619515] Expat_jll v2.11.0+0
   [b22a6f82] FFMPEG_jll v9.1.0+0
-  [a3f928ae] Fontconfig_jll v2.18.4+0
+⌃ [a3f928ae] Fontconfig_jll v2.18.4+0
   [d7e528f0] FreeType2_jll v2.15.0+0
   [559328eb] FriBidi_jll v1.0.19+0
   [0656b61e] GLFW_jll v3.5.1+0
-  [d2c73de3] GR_jll v0.73.30+0
+⌅ [d2c73de3] GR_jll v0.73.30+0
 ⌅ [b0724c58] GettextRuntime_jll v0.22.4+0
   [61579ee1] Ghostscript_jll v10.8.0+0
   [7746bdde] Glib_jll v2.90.3+0
