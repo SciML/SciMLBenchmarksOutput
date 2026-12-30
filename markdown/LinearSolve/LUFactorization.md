@@ -23,13 +23,8 @@ function luflop(m, n = m; innerflop = 2)
     end
 end
 
-# LinearSolve's LoadMKL_JLL preference defaults to false on AMD EPYC (this
-# runner's CPU; SciML/LinearSolve.jl#518), and when it is false MKL_jll is not loaded
-# at all, so MKLLUFactorization throws instead of running. This folder's
-# Project.toml sets the preference to true precisely so MKL IS measured here:
-# whether MKL still loses to OpenBLAS and RF on EPYC is a question this
-# benchmark should answer, not assume. The probe is a safety net: if MKL
-# still cannot load, say so on the page rather than erroring the sweep.
+# The folder requests MKL through LoadMKL_JLL. Probe the current environment
+# before including the MKL timings (SciML/LinearSolve.jl#518).
 mkl_works = try
     solve(LinearProblem(Matrix(8.0I, 8, 8), ones(8)), MKLLUFactorization())
     true
@@ -131,18 +126,18 @@ Base.Text(report_summary_markdown(dense_report))
 
 | Algorithm | Usable points | Best error | Min time (s) | Tags |
 |:--|:--|--:|--:|:--|
-| Default | 4/4 | 8.64e-14 | 0.000585 | polyalgorithm, linearsolve, reference, dense, factorize, linear_solver |
-| LUFactorization | 4/4 | 5.71e-14 | 0.00081 | lu, linearsolve, reference, direct, dense, factorize, linear_solver |
-| QRFactorization | 4/4 | 1.24e-14 | 0.00156 | qr, linearsolve, reference, direct, dense, factorize, linear_solver |
-| LHLFactorization | 4/4 | 7e-15 | 0.00514 | lu, linearsolve, direct, dense, factorize, linear_solver |
-| MKLLUFactorization | 4/4 | 9.12e-14 | 0.00052 | lu, linearsolve, mkl, direct, dense, factorize, linear_solver |
-| OpenBLASLUFactorization | 4/4 | 5.71e-14 | 0.000775 | lu, linearsolve, direct, dense, factorize, linear_solver |
-| RFLUFactorization | 4/4 | 8.64e-14 | 0.000502 | lu, linearsolve, recursive_factorization, direct, dense, factorize, linear_solver |
-| ButterflyFactorization | 4/4 | 8.33e-11 | 0.000853 | lu, linearsolve, direct, dense, factorize, linear_solver |
-| FastLUFactorization | 4/4 | 5.71e-14 | 0.000597 | lu, linearsolve, direct, dense, factorize, linear_solver |
-| GenericLUFactorization | 4/4 | 9.59e-14 | 0.00156 | lu, linearsolve, direct, dense, factorize, linear_solver |
-| NormalCholeskyFactorization | 4/4 | 8.04e-12 | 0.000798 | cholesky, least_squares, linearsolve, direct, dense, factorize, linear_solver |
-| SimpleLUFactorization | 4/4 | 9.93e-14 | 0.0132 | lu, linearsolve, direct, dense, factorize, linear_solver |
+| Default | 4/4 | 8.64e-14 | 0.000576 | polyalgorithm, linearsolve, reference, dense, factorize, linear_solver |
+| LUFactorization | 4/4 | 5.71e-14 | 0.00064 | lu, linearsolve, reference, direct, dense, factorize, linear_solver |
+| QRFactorization | 4/4 | 1.24e-14 | 0.00153 | qr, linearsolve, reference, direct, dense, factorize, linear_solver |
+| LHLFactorization | 4/4 | 7e-15 | 0.00517 | lu, linearsolve, direct, dense, factorize, linear_solver |
+| MKLLUFactorization | 4/4 | 9.12e-14 | 0.000629 | lu, linearsolve, mkl, direct, dense, factorize, linear_solver |
+| OpenBLASLUFactorization | 4/4 | 5.71e-14 | 0.000749 | lu, linearsolve, direct, dense, factorize, linear_solver |
+| RFLUFactorization | 4/4 | 8.64e-14 | 0.000497 | lu, linearsolve, recursive_factorization, direct, dense, factorize, linear_solver |
+| ButterflyFactorization | 4/4 | 8.33e-11 | 0.000782 | lu, linearsolve, direct, dense, factorize, linear_solver |
+| FastLUFactorization | 4/4 | 5.71e-14 | 0.000605 | lu, linearsolve, direct, dense, factorize, linear_solver |
+| GenericLUFactorization | 4/4 | 9.59e-14 | 0.00159 | lu, linearsolve, direct, dense, factorize, linear_solver |
+| NormalCholeskyFactorization | 4/4 | 8.04e-12 | 0.000756 | cholesky, least_squares, linearsolve, direct, dense, factorize, linear_solver |
+| SimpleLUFactorization | 4/4 | 9.93e-14 | 0.0133 | lu, linearsolve, direct, dense, factorize, linear_solver |
 | SVDFactorization | 4/4 | 2.2e-14 | 0.0211 | svd, linearsolve, direct, dense, factorize, linear_solver |
 
 ## Lane: `:resolve` (`:relres`)
@@ -150,18 +145,18 @@ Base.Text(report_summary_markdown(dense_report))
 | Algorithm | Usable points | Best error | Min time (s) | Tags |
 |:--|:--|--:|--:|:--|
 | Default | 4/4 | 1.22e-13 | 1.72e-05 | polyalgorithm, linearsolve, reference, dense, resolve, cache_reuse, linear_solver |
-| LUFactorization | 4/4 | 8.34e-14 | 2.47e-05 | lu, linearsolve, reference, direct, dense, resolve, cache_reuse, linear_solver |
-| QRFactorization | 4/4 | 2.05e-14 | 4e-05 | qr, linearsolve, reference, direct, dense, resolve, cache_reuse, linear_solver |
-| LHLFactorization | 4/4 | 1.14e-14 | 6.78e-05 | lu, linearsolve, direct, dense, resolve, cache_reuse, linear_solver |
-| MKLLUFactorization | 4/4 | 1.17e-13 | 2.37e-05 | lu, linearsolve, mkl, direct, dense, resolve, cache_reuse, linear_solver |
-| OpenBLASLUFactorization | 4/4 | 8.34e-14 | 2.07e-05 | lu, linearsolve, direct, dense, resolve, cache_reuse, linear_solver |
-| RFLUFactorization | 4/4 | 1.22e-13 | 1.66e-05 | lu, linearsolve, recursive_factorization, direct, dense, resolve, cache_reuse, linear_solver |
-| ButterflyFactorization | 4/4 | 3.86e-11 | 5.2e-05 | lu, linearsolve, direct, dense, resolve, cache_reuse, linear_solver |
-| FastLUFactorization | 4/4 | 8.34e-14 | 2.45e-05 | lu, linearsolve, direct, dense, resolve, cache_reuse, linear_solver |
-| GenericLUFactorization | 4/4 | 1.17e-13 | 2.38e-05 | lu, linearsolve, direct, dense, resolve, cache_reuse, linear_solver |
-| NormalCholeskyFactorization | 4/4 | 1.17e-11 | 8.36e-05 | cholesky, least_squares, linearsolve, direct, dense, resolve, cache_reuse, linear_solver |
-| SimpleLUFactorization | 4/4 | 1.17e-13 | 8.96e-05 | lu, linearsolve, direct, dense, resolve, cache_reuse, linear_solver |
-| SVDFactorization | 4/4 | 2.65e-14 | 3.32e-05 | svd, linearsolve, direct, dense, resolve, cache_reuse, linear_solver |
+| LUFactorization | 4/4 | 8.34e-14 | 2.41e-05 | lu, linearsolve, reference, direct, dense, resolve, cache_reuse, linear_solver |
+| QRFactorization | 4/4 | 2.05e-14 | 3.88e-05 | qr, linearsolve, reference, direct, dense, resolve, cache_reuse, linear_solver |
+| LHLFactorization | 4/4 | 1.14e-14 | 6.87e-05 | lu, linearsolve, direct, dense, resolve, cache_reuse, linear_solver |
+| MKLLUFactorization | 4/4 | 1.17e-13 | 2.28e-05 | lu, linearsolve, mkl, direct, dense, resolve, cache_reuse, linear_solver |
+| OpenBLASLUFactorization | 4/4 | 8.34e-14 | 2.34e-05 | lu, linearsolve, direct, dense, resolve, cache_reuse, linear_solver |
+| RFLUFactorization | 4/4 | 1.22e-13 | 1.76e-05 | lu, linearsolve, recursive_factorization, direct, dense, resolve, cache_reuse, linear_solver |
+| ButterflyFactorization | 4/4 | 3.86e-11 | 5.06e-05 | lu, linearsolve, direct, dense, resolve, cache_reuse, linear_solver |
+| FastLUFactorization | 4/4 | 8.34e-14 | 2.37e-05 | lu, linearsolve, direct, dense, resolve, cache_reuse, linear_solver |
+| GenericLUFactorization | 4/4 | 1.17e-13 | 2.31e-05 | lu, linearsolve, direct, dense, resolve, cache_reuse, linear_solver |
+| NormalCholeskyFactorization | 4/4 | 1.17e-11 | 8.35e-05 | cholesky, least_squares, linearsolve, direct, dense, resolve, cache_reuse, linear_solver |
+| SimpleLUFactorization | 4/4 | 1.17e-13 | 8.98e-05 | lu, linearsolve, direct, dense, resolve, cache_reuse, linear_solver |
+| SVDFactorization | 4/4 | 2.65e-14 | 3.11e-05 | svd, linearsolve, direct, dense, resolve, cache_reuse, linear_solver |
 
 ## Failures and Timeouts
 
@@ -253,7 +248,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [b51810bb] MatrixDepot v1.1.3
   [46dd5b70] Pardiso v1.1.2
   [91a5bcdd] Plots v1.41.11
-  [b7e1f0a2] PureUMFPACK v1.2.1
+⌃ [b7e1f0a2] PureUMFPACK v1.2.1
   [f2c3362d] RecursiveFactorization v0.2.30
 ⌃ [0bca4576] SciMLBase v3.63.0
 ⌃ [b3e5b1b7] SciMLBenchmarkTools v1.1.0
@@ -274,7 +269,7 @@ And the full manifest:
 
 ```
 Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/LinearSolve/Manifest.toml`
-  [47edcb42] ADTypes v1.25.1
+⌃ [47edcb42] ADTypes v1.25.1
   [14f7f29c] AMD v0.5.4
   [7d9f7c33] Accessors v0.1.46
   [79e6a3ab] Adapt v4.8.1
@@ -317,10 +312,10 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [53c48c17] FixedPointNumbers v0.9.4
   [1fa38f19] Format v1.3.7
   [069b7b12] FunctionWrappers v1.1.3
-  [77dc65aa] FunctionWrappersWrappers v1.13.1
+⌃ [77dc65aa] FunctionWrappersWrappers v1.13.1
   [46192b85] GPUArraysCore v0.2.2
-  [28b8d3ca] GR v0.73.30
-  [f67ccb44] HDF5 v0.17.5
+⌃ [28b8d3ca] GR v0.73.30
+⌅ [f67ccb44] HDF5 v0.17.5
   [0e5da7e1] HDF5DocURLs v1.1.0
   [076d061b] HashArrayMappedTries v0.2.0
 ⌅ [eafb193a] Highlights v0.5.3
@@ -370,7 +365,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [08abe8d2] PrettyTables v3.5.1
   [43287f4e] PtrArrays v1.4.0
 ⌃ [0c0d3e7f] PureKLU v1.7.2
-  [b7e1f0a2] PureUMFPACK v1.2.1
+⌃ [b7e1f0a2] PureUMFPACK v1.2.1
   [3cdcf5f2] RecipesBase v1.4.0
   [01d81517] RecipesPipeline v0.6.12
 ⌃ [731186ca] RecursiveArrayTools v4.7.0
@@ -386,7 +381,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [31c91b34] SciMLBenchmarks v0.2.3
 ⌃ [a6db7da4] SciMLLogging v2.1.1
 ⌃ [c0aeaf25] SciMLOperators v1.30.7
-  [431bcebd] SciMLPublic v1.3.1
+⌃ [431bcebd] SciMLPublic v1.3.1
   [53ae85a6] SciMLStructures v1.10.7
   [7e506255] ScopedValues v1.6.2
   [6c6a2e73] Scratch v1.3.0
@@ -394,8 +389,8 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [efcf1570] Setfield v1.2.0
   [992d4aef] Showoff v1.1.1
   [a2af1166] SortingAlgorithms v1.2.3
-  [bd59d7e1] SparseBandedMatrices v1.4.2
-  [a57abbd0] SparseColumnPivotedQR v2.2.1
+⌃ [bd59d7e1] SparseBandedMatrices v1.4.2
+⌃ [a57abbd0] SparseColumnPivotedQR v2.2.1
   [e56a9233] Sparspak v0.3.15
 ⌃ [d9f839d0] SpecializedDeepcopy v0.2.2
   [aedffcd0] Static v1.4.7
