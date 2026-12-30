@@ -89,7 +89,7 @@ plt = heatmap(xs, tslices, ys', xlabel="x", ylabel="t")
 ```
 
 ```
-3.692664 seconds (15.38 M allocations: 871.329 MiB, 4.26% gc time, 87.06%
+4.951862 seconds (15.38 M allocations: 871.358 MiB, 2.60% gc time, 86.69%
  compilation time)
 ```
 
@@ -132,7 +132,7 @@ IMEXEuler
 CNAB2
 CNLF2
 SBDF2
- 69.580240 seconds (150.49 M allocations: 26.037 GiB, 3.40% gc time, 23.55%
+ 92.442957 seconds (144.58 M allocations: 23.229 GiB, 4.73% gc time, 23.62%
  compilation time: 2% of which was recompilation)
 ```
 
@@ -189,7 +189,7 @@ HochOst4 (caching)
 HochOst4 (m=20)
 Friedli (caching)
 Friedli (m=20)
-184.535176 seconds (272.56 M allocations: 138.112 GiB, 5.47% gc time, 7.34%
+260.944389 seconds (248.69 M allocations: 125.599 GiB, 7.11% gc time, 7.13%
  compilation time)
 ```
 
@@ -228,7 +228,7 @@ ROCK4
 TSRKC3
 RKC
 ROCK2
-  8.748424 seconds (35.45 M allocations: 4.638 GiB, 5.71% gc time, 89.18% c
+ 13.087314 seconds (35.45 M allocations: 4.638 GiB, 7.10% gc time, 89.29% c
 ompilation time)
 ```
 
@@ -338,7 +338,7 @@ Tsit5
 Rodas5P
 FBDF
 NordsieckBDF
- 76.475730 seconds (163.63 M allocations: 42.176 GiB, 4.81% gc time, 38.94%
+101.278649 seconds (163.63 M allocations: 42.177 GiB, 6.39% gc time, 39.05%
  compilation time)
 ```
 
@@ -347,27 +347,7 @@ NordsieckBDF
 
 
 
-The measured curves make this a much harder problem for the explicit
-multirate members than Burgers, and the cross family references decide it.
-In the latest run the two adaptive BDF methods dominate the figure: `FBDF`
-takes roughly 7 to 13 milliseconds per solve across the whole sweep with
-errors from about `7e-4` down to `1e-7`, and `NordsieckBDF` is cheaper still
-(roughly 4 to 8 milliseconds) over the part of that range it reaches (down to
-about `1e-6`); both are several times to more than an order of magnitude
-cheaper than any other method at matched error. `Tsit5` on the joined problem
-runs at a stability capped, nearly constant 0.13 seconds or so while its error
-falls from about `7e-6` to `1e-8` for free, and `Rodas5P` reaches about `1e-7`
-in roughly a quarter of a second. Against that, the explicit multirate members
-are not competitive: `MREEF` needs about 1.3 seconds for `1e-8`, roughly ten
-times `Tsit5`'s cost at the same error, and every decade carries the `m = 32`
-micro stepping tax. Within the fixed step family the old reading still holds
-(`MRIGARKERK33a` and `CNAB2` tie near `1e-4`, the multirate members extend
-below the references' `2.4e-5` floor), `MRAB` is unusable here since the
-convection it freezes is not slow, and `MRIGARKERK45a` loses order at the
-loose end. With both components equally cheap there is nothing for the
-multirate structure to amortize; what these curves document is that the
-explicit members hold stability and order on a strongly stiff fast operator,
-and that adaptive single rate stiff solvers own this problem.
+Compare the explicit multirate methods with the single-rate references at matched error. The multirate methods use `m = 32` micro steps, and `MRAB` freezes the convection term over each macro step.
 
 The implicit multirate members treat the slow component implicitly, so for
 them the split is used in the reverse orientation: the stiff linear term
@@ -434,8 +414,8 @@ Tsit5
 Rodas5P
 FBDF
 NordsieckBDF
- 75.669979 seconds (377.70 M allocations: 174.253 GiB, 17.51% gc time, 19.6
-3% compilation time)
+101.531207 seconds (342.61 M allocations: 155.951 GiB, 24.06% gc time, 20.5
+4% compilation time)
 ```
 
 
@@ -443,27 +423,7 @@ NordsieckBDF
 
 
 
-Within the split constrained comparison the reversed orientation works:
-`MRIGARKIRK21a` and `MRIGARKESDIRK34a` run clean order lines (in the latest
-run, the second order member from about `4e-4` in roughly 30 milliseconds to
-about `3e-8` in roughly 4 seconds, the third order member to about `6e-10` in
-roughly 15 seconds). The Krylov `KenCarp` references making the same term
-assignment stop at about `1e-4` (`KenCarp3`) and `4e-5` (`KenCarp4`) at
-roughly 0.15 seconds, and where their errors overlap with the multirate members
-the costs are comparable (for example `MRIGARKESDIRK34a` also needs about 0.15
-seconds for about `4e-5`); the multirate members' advantage is that they
-continue to much tighter errors. `MRIGARKESDIRK46a` is the cheapest member at
-mid accuracies but its error stops responding at the tightest pairs, so its
-tolerance is not a trustworthy control knob at that end. The cross family
-references cap the claim, though: `FBDF` on the joined problem reaches about
-`1e-7` in about 15 milliseconds and `Tsit5` reaches about `1e-9` in about 0.2
-seconds, so at matched error the free choice single rate methods beat the best
-multirate member by one to two orders of magnitude. The reading these curves
-support is narrow: among methods constrained to treat this split implicitly and
-explicitly by term, the solve decoupled members reach errors the Krylov IMEX
-references do not, at similar cost where both apply; once that constraint is
-dropped, an adaptive BDF or a stability capped explicit method solves the
-problem faster than any of them.
+The multirate and Krylov `KenCarp` methods use the same implicit and explicit term assignment. The single-rate references solve the joined problem. Compare costs at matched error and check which error ranges each sweep reaches.
 
 #### Comparisons Between Families
 
@@ -498,8 +458,8 @@ CNAB2 (Krylov)
 ETDRK2 (caching)
 ROCK4
 TSRKC3
- 17.768897 seconds (33.90 M allocations: 18.551 GiB, 7.98% gc time, 9.05% c
-ompilation time)
+ 25.881313 seconds (33.90 M allocations: 18.551 GiB, 11.31% gc time, 8.72% 
+compilation time)
 ```
 
 
@@ -554,7 +514,7 @@ KenCarp5 (Krylov)
 ARKODE3 (Krylov)
 ARKODE4 (Krylov)
 ARKODE5 (Krylov)
- 96.159707 seconds (543.83 M allocations: 56.051 GiB, 5.51% gc time, 38.61%
+141.724372 seconds (543.83 M allocations: 56.051 GiB, 7.54% gc time, 37.10%
  compilation time: <1% of which was recompilation)
 ```
 
@@ -590,8 +550,8 @@ plot(wp, label=labels, markershape=:auto, title="ExpRK Methods, Low Tolerances")
 ETDRK3 (caching)
 ETDRK4 (caching)
 HochOst4 (caching)
- 50.323333 seconds (112.79 M allocations: 88.167 GiB, 13.22% gc time, 3.93%
- compilation time)
+ 65.868123 seconds (89.70 M allocations: 74.840 GiB, 15.89% gc time, 4.18% 
+compilation time)
 ```
 
 
@@ -632,7 +592,7 @@ ETDRK3 (caching)
 ETDRK4 (caching)
 ROCK4
 TSRKC3
- 44.336261 seconds (146.80 M allocations: 79.070 GiB, 13.64% gc time)
+ 56.213255 seconds (123.70 M allocations: 65.742 GiB, 17.25% gc time)
 ```
 
 
@@ -658,11 +618,11 @@ Build Info:
   Official https://julialang.org release
 Platform Info:
   OS: Linux (x86_64-linux-gnu)
-  CPU: 10 × AMD Ryzen 5 9600X 6-Core Processor
+  CPU: 28 × AMD Ryzen 9 5950X 16-Core Processor
   WORD_SIZE: 64
-  LLVM: libLLVM-18.1.7 (ORCJIT, znver5)
+  LLVM: libLLVM-18.1.7 (ORCJIT, znver3)
   GC: Built with stock GC
-Threads: 10 default, 1 interactive, 10 GC (on 10 virtual cores)
+Threads: 28 default, 1 interactive, 28 GC (on 28 virtual cores)
 Environment:
   JULIA_NUM_THREADS = auto
 
@@ -719,7 +679,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [15f4f7f2] AutoHashEquals v2.3.0
   [aae01518] BandedMatrices v1.15.0
   [0e736298] Bessels v0.2.8
-  [b2a6c25c] BinaryHeaps v1.1.0
+⌃ [b2a6c25c] BinaryHeaps v1.1.0
   [62783981] BitTwiddlingConvenienceFunctions v0.1.6
   [8e7c35d0] BlockArrays v1.11.0
   [ffab5731] BlockBandedMatrices v0.13.12
@@ -729,10 +689,10 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [b30e2e7b] ClassicalOrthogonalPolynomials v0.15.32
   [fb6a15b2] CloseOpenIntervals v0.1.13
   [35d6a980] ColorSchemes v3.32.0
-  [3da002f7] ColorTypes v0.12.5
+⌃ [3da002f7] ColorTypes v0.12.5
   [c3611d14] ColorVectorSpace v0.11.3
-  [5ae59095] Colors v0.13.4
-  [38540f10] CommonSolve v0.2.14
+⌃ [5ae59095] Colors v0.13.4
+⌃ [38540f10] CommonSolve v0.2.14
   [bbf7d656] CommonSubexpressions v0.3.1
 ⌃ [f70d9fcc] CommonWorldInvalidations v1.2.2
   [34da2185] Compat v4.18.1
@@ -781,7 +741,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [069b7b12] FunctionWrappers v1.1.3
 ⌃ [77dc65aa] FunctionWrappersWrappers v1.13.0
   [46192b85] GPUArraysCore v0.2.2
-  [28b8d3ca] GR v0.73.30
+⌃ [28b8d3ca] GR v0.73.30
   [a0844989] Gamma v1.2.2
   [a8297547] GenericFFT v0.1.7
   [c145ed77] GenericSchur v0.6.0
@@ -811,7 +771,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [10f19ff3] LayoutPointers v0.1.17
   [5078a376] LazyArrays v2.14.14
   [d7e5e226] LazyBandedMatrices v0.11.20
-  [21706172] LazyJLLWrappers v1.2.7
+⌃ [21706172] LazyJLLWrappers v1.2.7
 ⌃ [87fe0de2] LineSearch v0.1.21
 ⌃ [7ed4a6bd] LinearSolve v5.21.0
   [2ab3a3ac] LogExpFunctions v1.0.6
@@ -846,7 +806,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌅ [d4b830b4] OrdinaryDiffEqMultirate v2.7.0
 ⌃ [127b3ac7] OrdinaryDiffEqNonlinearSolve v2.10.0
 ⌃ [43230ef6] OrdinaryDiffEqRosenbrock v2.7.5
-  [b4bd8bb3] OrdinaryDiffEqRosenbrockTableaus v2.4.2
+⌃ [b4bd8bb3] OrdinaryDiffEqRosenbrockTableaus v2.4.2
 ⌃ [2d112036] OrdinaryDiffEqSDIRK v2.9.11
 ⌃ [358294b1] OrdinaryDiffEqStabilizedRK v2.7.2
 ⌃ [b1df2697] OrdinaryDiffEqTsit5 v2.1.6
@@ -855,7 +815,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌅ [d96e819e] Parameters v0.12.3
 ⌅ [69de0a69] Parsers v2.8.11
   [ccf2f8ad] PlotThemes v3.3.0
-⌃ [995b91a9] PlotUtils v1.5.1
+⌅ [995b91a9] PlotUtils v1.5.1
   [91a5bcdd] Plots v1.41.11
 ⌃ [e409e4f3] PoissonRandom v0.4.15
   [f517fe37] Polyester v0.7.19
@@ -872,7 +832,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [0c0d3e7f] PureKLU v1.7.0
   [1fd47b50] QuadGK v2.11.3
   [c4ea9172] QuasiArrays v0.13.18
-  [a3311ec8] ReactantCore v0.1.28
+⌃ [a3311ec8] ReactantCore v0.1.28
   [3cdcf5f2] RecipesBase v1.4.0
   [01d81517] RecipesPipeline v0.6.12
   [b889d2dc] RecurrenceRelationshipArrays v0.1.6
@@ -890,7 +850,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [94e857df] SIMDTypes v0.1.0
   [476501e8] SLEEFPirates v0.6.46
 ⌃ [0bca4576] SciMLBase v3.61.1
-  [b3e5b1b7] SciMLBenchmarkTools v1.2.0
+⌃ [b3e5b1b7] SciMLBenchmarkTools v1.2.0
 ⌃ [31c91b34] SciMLBenchmarks v0.2.2
 ⌃ [19f34311] SciMLJacobianOperators v0.1.20
 ⌃ [a6db7da4] SciMLLogging v2.1.0
@@ -948,11 +908,11 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [b22a6f82] FFMPEG_jll v9.1.0+0
   [f5851436] FFTW_jll v3.3.12+0
   [34b6f7d7] FastTransforms_jll v0.6.4+0
-  [a3f928ae] Fontconfig_jll v2.18.4+0
+⌃ [a3f928ae] Fontconfig_jll v2.18.4+0
   [d7e528f0] FreeType2_jll v2.15.0+0
   [559328eb] FriBidi_jll v1.0.19+0
   [0656b61e] GLFW_jll v3.5.1+0
-  [d2c73de3] GR_jll v0.73.30+0
+⌅ [d2c73de3] GR_jll v0.73.30+0
 ⌅ [b0724c58] GettextRuntime_jll v0.22.4+0
   [61579ee1] Ghostscript_jll v10.8.0+0
 ⌃ [7746bdde] Glib_jll v2.90.2+0
