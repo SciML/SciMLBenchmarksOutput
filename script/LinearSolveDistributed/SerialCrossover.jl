@@ -94,17 +94,11 @@ end
 best_serial = [minimum(filter(!isnan, [t for (_, t) in r.serial]); init = Inf) for r in rows]
 dist_times = [r.dist.time for r in rows]
 ns = [r.n for r in rows]
-cross = findfirst(i -> dist_times[i] < best_serial[i], 1:length(rows))
-println()
-println(
-    if cross === nothing
-        "No crossover in the measured range: the best serial factorization wins throughout."
-    elseif cross == 1
-        "No crossover in the measured range: the distributed solve already beats the best serial factorization at the smallest size, N = $(ns[1]), so the crossover lies below it."
-    else
-        "Crossover: the distributed solve first beats the best serial factorization at N = $(ns[cross]) (the best serial factorization still wins at N = $(ns[cross - 1]))."
-    end
-)
+cross = findfirst(i -> isfinite(best_serial[i]) && dist_times[i] < best_serial[i],
+    eachindex(rows))
+println(isnothing(cross) ?
+    "No measured size shows a distributed win against a valid serial result." :
+    "First sampled distributed win against the fastest valid serial result at N = $(ns[cross]).")
 
 
 p = plot(; xlabel = "N", ylabel = "time / s", xscale = :log10, yscale = :log10,

@@ -13,9 +13,7 @@ measures that crossover for 2-D finite-difference Laplacians: the best serial
 direct solvers available through `LinearSolve.jl` against the distributed
 PETSc GAMG-CG path at a fixed rank count, across a size sweep.
 
-The output is a rule of thumb of the form "below N, use a serial factorization;
-above it, the distributed solve pays." It is a property of this problem class and
-this hardware, not a universal constant, and the document says so.
+The comparison applies to this matrix family, hardware and rank count.
 
 ```julia
 using MPI            # provides mpiexec()
@@ -86,13 +84,13 @@ const SIZES = [40_000, 90_000, 250_000, 1_000_000]
 
 ## Methodology
 
-Serial entries time a full `solve` (setup + factorization + solve, fresh per
-sample) behind a correctness gate. The distributed entry launches the same
-worker the scaling documents use, which itself gates on the true residual and
-reports the end-to-end assemble/solve/gather time along with the iteration
-count. Both sides therefore pay their honest setup costs: factorization for the
-direct solvers, MPI launch + PETSc setup + communication for the distributed
-solve.
+Each serial sample times a fresh `solve`, including factorization. The
+distributed worker times initialization, assembly, solution and gathering
+after MPI has launched. Process launch time is excluded. The serial check
+compares the solution with a reference. The worker checks the residual.
+
+Each distributed sample measures the slowest rank. All ranks stop sampling
+together, and the table reports the fastest complete sample.
 
 ```julia
 function bench_serial(A, b, alg)
@@ -142,31 +140,23 @@ end
 best_serial = [minimum(filter(!isnan, [t for (_, t) in r.serial]); init = Inf) for r in rows]
 dist_times = [r.dist.time for r in rows]
 ns = [r.n for r in rows]
-cross = findfirst(i -> dist_times[i] < best_serial[i], 1:length(rows))
-println()
-println(
-    if cross === nothing
-        "No crossover in the measured range: the best serial factorization wins throughout."
-    elseif cross == 1
-        "No crossover in the measured range: the distributed solve already beats the best serial factorization at the smallest size, N = $(ns[1]), so the crossover lies below it."
-    else
-        "Crossover: the distributed solve first beats the best serial factorization at N = $(ns[cross]) (the best serial factorization still wins at N = $(ns[cross - 1]))."
-    end
-)
+cross = findfirst(i -> isfinite(best_serial[i]) && dist_times[i] < best_serial[i],
+    eachindex(rows))
+println(isnothing(cross) ?
+    "No measured size shows a distributed win against a valid serial result." :
+    "First sampled distributed win against the fastest valid serial result at N = $(ns[cross]).")
 ```
 
 ```
 N    | UMFPACK   | KLU       | SupernodalLU| dist P=4 | dist iters
 ---------------------------------------------------------------------------
 ---
-   40000 |    0.0573 |    0.0808 |    0.0423 |    0.0247 | 13 (Success)
-   90000 |     0.172 |     0.296 |     0.115 |    0.0541 | 14 (Success)
-  250000 |     0.593 |      1.21 |     0.451 |     0.188 | 15 (Success)
- 1000000 |      3.74 |      13.5 |      2.29 |     0.956 | 17 (Success)
-
-No crossover in the measured range: the distributed solve already beats the
- best serial factorization at the smallest size, N = 40000, so the crossove
-r lies below it.
+   40000 |    0.0557 |    0.0802 |    0.0418 |    0.0264 | 13 (Success)
+   90000 |     0.174 |     0.289 |     0.118 |    0.0586 | 14 (Success)
+  250000 |     0.588 |      1.24 |     0.428 |     0.191 | 15 (Success)
+ 1000000 |      3.82 |      14.3 |      2.29 |      1.05 | 17 (Success)
+First sampled distributed win against the fastest valid serial result at N 
+= 40000.
 ```
 
 
@@ -190,25 +180,10 @@ p
 
 ## Reading the result
 
-Where the diamond line crosses below the best serial curve is the size at which
-distribution starts paying on this problem class. Below it, the winning move is a
-serial factorization (and, for repeated solves, its cached reuse — see the
-CacheReuse document in the LinearSolve folder). If the diamond line is already
-below every serial curve at the smallest size, as in the latest run, the
-crossover lies below the measured range and `SIZES` has to be extended downward
-to locate it.
-
-The distributed iteration counts are printed so a reader can check how
-algorithmically scalable GAMG is across the sweep. In the latest run they grow
-slowly (13 at the smallest size to 17 at the largest, over a 25× increase in N)
-rather than staying exactly flat.
-
-Scope: 2-D FD Laplacians (SPD, well-conditioned, planar sparsity), one fixed rank
-count, modest sizes chosen to fit a CI budget. The conclusions transfer to
-problems of similar structure, not to arbitrary sparse systems. On dedicated
-hardware, extending `SIZES` upward and adding rank counts turns the single
-crossover point into a crossover *frontier*; that is the intended follow-up once
-this baseline is established.
+Compare the distributed time with the fastest valid serial time at each
+size. The first sampled win only locates a point on this grid. Use the
+iteration counts to check whether the work per solve changes with size.
+For repeated right-hand sides, see the cache reuse benchmark.
 
 ## Appendix
 
@@ -247,24 +222,25 @@ Package Information:
 ```
 Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/LinearSolveDistributed/Project.toml`
   [6e4b80f9] BenchmarkTools v1.8.0
-  [7ed4a6bd] LinearSolve v5.26.1
+⌃ [7ed4a6bd] LinearSolve v5.26.1
   [da04e1cc] MPI v0.20.29
   [3da0fdf6] MPIPreferences v0.1.12
   [ace2c81b] PETSc v0.6.0
   [91a5bcdd] Plots v1.41.11
-  [0bca4576] SciMLBase v3.63.5
-  [31c91b34] SciMLBenchmarks v0.2.3
+⌃ [0bca4576] SciMLBase v3.63.5
+⌃ [31c91b34] SciMLBenchmarks v0.2.3
   [a0a7dd2c] SparseMatricesCSR v0.6.13
   [37e2e46d] LinearAlgebra v1.12.0
   [de0858da] Printf v1.11.0
   [2f01184e] SparseArrays v1.12.0
+Info Packages marked with ⌃ have new versions available and may be upgradable.
 ```
 
 And the full manifest:
 
 ```
 Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/LinearSolveDistributed/Manifest.toml`
-  [47edcb42] ADTypes v1.25.1
+⌃ [47edcb42] ADTypes v1.25.1
   [14f7f29c] AMD v0.5.4
   [7d9f7c33] Accessors v0.1.46
   [79e6a3ab] Adapt v4.8.1
@@ -277,14 +253,14 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [2a0fbf3d] CPUSummary v0.2.7
   [fb6a15b2] CloseOpenIntervals v0.1.13
   [35d6a980] ColorSchemes v3.32.0
-  [3da002f7] ColorTypes v0.12.5
+⌃ [3da002f7] ColorTypes v0.12.5
   [c3611d14] ColorVectorSpace v0.11.3
-  [5ae59095] Colors v0.13.4
-  [38540f10] CommonSolve v0.2.14
-  [f70d9fcc] CommonWorldInvalidations v1.2.3
+⌃ [5ae59095] Colors v0.13.4
+⌃ [38540f10] CommonSolve v0.2.14
+⌃ [f70d9fcc] CommonWorldInvalidations v1.2.3
   [34da2185] Compat v4.18.1
   [a33af91c] CompositionsBase v0.1.2
-  [2569d6c7] ConcreteStructs v0.2.10
+⌃ [2569d6c7] ConcreteStructs v0.2.10
   [187b0558] ConstructionBase v1.6.1
   [d38c429a] Contour v0.6.3
   [adafc99b] CpuId v0.3.3
@@ -298,13 +274,13 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [4e289a0a] EnumX v1.0.7
   [e2ba6199] ExprTools v0.1.11
   [c87230d0] FFMPEG v0.4.6
-  [64ca27bc] FindFirstFunctions v3.4.2
+⌃ [64ca27bc] FindFirstFunctions v3.4.2
   [53c48c17] FixedPointNumbers v0.9.4
   [1fa38f19] Format v1.3.7
   [069b7b12] FunctionWrappers v1.1.3
-  [77dc65aa] FunctionWrappersWrappers v1.13.1
+⌃ [77dc65aa] FunctionWrappersWrappers v1.13.1
   [46192b85] GPUArraysCore v0.2.2
-  [28b8d3ca] GR v0.73.30
+⌃ [28b8d3ca] GR v0.73.30
   [076d061b] HashArrayMappedTries v0.2.0
 ⌅ [eafb193a] Highlights v0.5.3
   [615f187c] IfElse v0.1.1
@@ -317,13 +293,13 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [692b3bcd] JLLWrappers v1.8.0
 ⌅ [682c06a0] JSON v0.21.4
   [ba0b0d4f] Krylov v0.10.14
-  [2faa5264] LHLFactorization v2.6.0
-  [929cbde3] LLVM v10.14.1
+⌃ [2faa5264] LHLFactorization v2.6.0
+⌃ [929cbde3] LLVM v10.14.1
   [b964fa9f] LaTeXStrings v1.4.1
 ⌅ [23fbe1c1] Latexify v0.16.18
   [10f19ff3] LayoutPointers v0.1.17
-  [21706172] LazyJLLWrappers v1.2.7
-  [7ed4a6bd] LinearSolve v5.26.1
+⌃ [21706172] LazyJLLWrappers v1.2.7
+⌃ [7ed4a6bd] LinearSolve v5.26.1
   [2ab3a3ac] LogExpFunctions v1.0.6
   [e6f89c97] LoggingExtras v1.3.0
   [da04e1cc] MPI v0.20.29
@@ -340,30 +316,30 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌅ [69de0a69] Parsers v2.8.11
   [eebad327] PkgVersion v0.3.4
   [ccf2f8ad] PlotThemes v3.3.0
-  [995b91a9] PlotUtils v1.5.1
+⌅ [995b91a9] PlotUtils v1.5.1
   [91a5bcdd] Plots v1.41.11
   [f517fe37] Polyester v0.7.19
   [1d0040c9] PolyesterWeave v0.2.2
   [2dfb63ee] PooledArrays v1.4.3
-  [d236fae5] PreallocationTools v1.7.3
+⌃ [d236fae5] PreallocationTools v1.7.3
   [aea7be01] PrecompileTools v1.4.0
   [21216c6a] Preferences v1.6.1
   [08abe8d2] PrettyTables v3.5.1
   [43287f4e] PtrArrays v1.4.0
-  [0c0d3e7f] PureKLU v1.8.0
+⌃ [0c0d3e7f] PureKLU v1.8.0
   [3cdcf5f2] RecipesBase v1.4.0
   [01d81517] RecipesPipeline v0.6.12
-  [731186ca] RecursiveArrayTools v4.8.0
+⌃ [731186ca] RecursiveArrayTools v4.8.0
   [189a3867] Reexport v1.2.2
   [05181044] RelocatableFolders v1.0.1
   [ae029012] Requires v1.3.1
-  [7e49a35a] RuntimeGeneratedFunctions v0.5.28
+⌃ [7e49a35a] RuntimeGeneratedFunctions v0.5.28
   [94e857df] SIMDTypes v0.1.0
-  [0bca4576] SciMLBase v3.63.5
-  [31c91b34] SciMLBenchmarks v0.2.3
-  [a6db7da4] SciMLLogging v2.1.1
-  [c0aeaf25] SciMLOperators v1.31.0
-  [431bcebd] SciMLPublic v1.3.1
+⌃ [0bca4576] SciMLBase v3.63.5
+⌃ [31c91b34] SciMLBenchmarks v0.2.3
+⌃ [a6db7da4] SciMLLogging v2.1.1
+⌃ [c0aeaf25] SciMLOperators v1.31.0
+⌃ [431bcebd] SciMLPublic v1.3.1
   [53ae85a6] SciMLStructures v1.10.7
   [7e506255] ScopedValues v1.6.2
   [6c6a2e73] Scratch v1.3.0
@@ -371,12 +347,12 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [efcf1570] Setfield v1.2.0
   [992d4aef] Showoff v1.1.1
   [a2af1166] SortingAlgorithms v1.2.3
-  [a57abbd0] SparseColumnPivotedQR v2.2.1
+⌃ [a57abbd0] SparseColumnPivotedQR v2.2.1
   [a0a7dd2c] SparseMatricesCSR v0.6.13
   [d9f839d0] SpecializedDeepcopy v0.3.1
   [aedffcd0] Static v1.4.7
   [0d7ed370] StaticArrayInterface v1.10.0
-  [90137ffa] StaticArrays v1.9.26
+⌃ [90137ffa] StaticArrays v1.9.26
   [1e83bf80] StaticArraysCore v1.4.5
   [10745b16] Statistics v1.11.5
   [82ae8749] StatsAPI v1.8.0
@@ -384,7 +360,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [7792a7ef] StrideArraysCore v0.5.9
   [69024149] StringEncodings v0.3.7
   [892a3eda] StringManipulation v0.6.1
-  [2efcf032] SymbolicIndexingInterface v0.3.59
+⌃ [2efcf032] SymbolicIndexingInterface v0.3.59
   [3783bdb8] TableTraits v1.0.1
   [bd369af6] Tables v1.14.0
   [62fd8b95] TensorCore v0.1.1
@@ -403,11 +379,11 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [2702e6a9] EpollShim_jll v0.0.20230411+1
   [2e619515] Expat_jll v2.11.0+0
   [b22a6f82] FFMPEG_jll v9.1.0+0
-  [a3f928ae] Fontconfig_jll v2.18.4+0
+⌃ [a3f928ae] Fontconfig_jll v2.18.4+0
   [d7e528f0] FreeType2_jll v2.15.0+0
   [559328eb] FriBidi_jll v1.0.19+0
   [0656b61e] GLFW_jll v3.5.1+0
-  [d2c73de3] GR_jll v0.73.30+0
+⌅ [d2c73de3] GR_jll v0.73.30+0
 ⌅ [b0724c58] GettextRuntime_jll v0.22.4+0
   [61579ee1] Ghostscript_jll v10.8.0+0
   [7746bdde] Glib_jll v2.90.3+0
