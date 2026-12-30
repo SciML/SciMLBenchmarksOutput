@@ -81,7 +81,8 @@ function run_benchmark!(results, t, integrators, tol...; c = ones(length(integra
 
         for (idx, i) in enumerate(integrators)
             push!(results, [
-                string(i), runtime[i], get_tol(idx)..., abs(ΔE[i]), nt[i], nf[i], c[idx]])
+                string(i), runtime[i], get_tol(idx)..., abs(ΔE[i]), nt[i], nf[i],
+                nt[i] > 0 ? runtime[i] / nt[i] : NaN])
         end
     end
     return results
@@ -111,14 +112,6 @@ c_symplectic = ones(length(symplectic_integrators))
 benchmark(Dict(), Dict(), Dict(), Dict(), Dict(), Dict(), 10.0,
     config(symplectic_integrators, c_symplectic, τs))
 
-# results = DataFrame(:integrator=>String[], :runtime=>Float64[], :τ=>Float64[],
-#     :EnergyError=>Float64[], :timesteps=>Int[], :f_evals=>Int[], :cost=>Float64[]);
-# run_benchmark!(results, t, symplectic_integrators, τs)
-
-# c_symplectic .= results[!, :runtime] ./ results[!, :timesteps]
-# c_Verlet = c_symplectic[1]
-# c_symplectic /= c_Verlet
-
 c_symplectic = [
     1.00,   # VelocityVerlet
     1.05,   # VerletLeapfrog
@@ -129,14 +122,14 @@ c_symplectic = [
     3.74,   # Yoshida6
     8.44,   # KahanLi8
     15.76   # SofSpa10
-]
+];
 
 
 t = 10.0
 τs = 10 .^ range(-4, -3, length = 10)
 
 results = DataFrame(:integrator=>String[], :runtime=>Float64[], :τ=>Float64[],
-    :EnergyError=>Float64[], :timesteps=>Int[], :f_evals=>Int[], :cost=>Float64[]);
+    :EnergyError=>Float64[], :timesteps=>Int[], :f_evals=>Int[], :seconds_per_step=>Float64[]);
 run_benchmark!(results, t, symplectic_integrators, τs, c = c_symplectic)
 
 
@@ -204,13 +197,6 @@ c_adaptive = ones(length(adaptive_integrators))
 benchmark(Dict(), Dict(), Dict(), Dict(), Dict(), Dict(), 10.0,
     config(adaptive_integrators, 1, ats[end], rts[end]))
 
-# results = DataFrame(:integrator=>String[], :runtime=>Float64[], :abstol=>Float64[],
-#    :reltol=>Float64[], :EnergyError=>Float64[], :timesteps=>Int[], :f_evals=>Int[], :cost=>Float64[]);
-# run_benchmark!(results, t, adaptive_integrators, ats[1], rts[1])
-
-# c_adaptive .= results[!, :runtime] ./ results[!, :timesteps]
-# c_adaptive /= c_Verlet
-
 c_adaptive = [
     3.55,   # Tsit5,
     7.84,   # Vern7,
@@ -218,13 +204,13 @@ c_adaptive = [
     3.56,   # DPRKN6,
     5.10,   # DPRKN8,
     8.85    # DPRKN12,
-]
+];
 
 
 t = 10.0
 
 results = DataFrame(:integrator=>String[], :runtime=>Float64[], :abstol=>Float64[],
-    :reltol=>Float64[], :EnergyError=>Float64[], :timesteps=>Int[], :f_evals=>Int[], :cost=>Float64[]);
+    :reltol=>Float64[], :EnergyError=>Float64[], :timesteps=>Int[], :f_evals=>Int[], :seconds_per_step=>Float64[]);
 run_benchmark!(results, t, adaptive_integrators, ats, rts, c = c_adaptive)
 
 
@@ -255,7 +241,7 @@ c_symplectic = [
 ]
 
 results1 = DataFrame(:integrator=>String[], :runtime=>Float64[], :τ=>Float64[],
-    :EnergyError=>Float64[], :timesteps=>Int[], :f_evals=>Int[], :cost=>Float64[]);
+    :EnergyError=>Float64[], :timesteps=>Int[], :f_evals=>Int[], :seconds_per_step=>Float64[]);
 run_benchmark!(results1, t, symplectic_integrators, τs, c = c_symplectic)
 
 adaptive_integrators=[
@@ -271,7 +257,7 @@ c_adaptive = [
 ]
 
 results2 = DataFrame(:integrator=>String[], :runtime=>Float64[], :abstol=>Float64[],
-    :reltol=>Float64[], :EnergyError=>Float64[], :timesteps=>Int[], :f_evals=>Int[], :cost=>Float64[]);
+    :reltol=>Float64[], :EnergyError=>Float64[], :timesteps=>Int[], :f_evals=>Int[], :seconds_per_step=>Float64[]);
 run_benchmark!(results2, t, adaptive_integrators, ats, rts, c = c_adaptive)
 
 append!(results1, results2, cols = :union)
