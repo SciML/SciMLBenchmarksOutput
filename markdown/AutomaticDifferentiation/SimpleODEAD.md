@@ -452,13 +452,75 @@ function numerical_sen(f, u0, tspan, p, alg = Tsit5(); kwargs...)
     return J
 end
 
+struct BacksolveFailure <: Exception
+    reason::String
+end
+
+function checked_backsolve(adj_prob, alg; kwargs...)
+    adj_sol = try
+        solve(adj_prob, alg; save_everystep = false, save_start = false, kwargs..., save_end = true)
+    catch err
+        err isa DomainError || rethrow()
+        throw(BacksolveFailure("reverse integration raised " * sprint(showerror, err)))
+    end
+    t0 = last(adj_sol.prob.tspan)
+    last_time = isempty(adj_sol.t) ? nothing : last(adj_sol.t)
+    if !SciMLBase.successful_retcode(adj_sol) || last_time != t0
+        throw(BacksolveFailure("reverse integration did not complete successfully at t0 = $t0 " *
+            "(retcode $(adj_sol.retcode), last saved time $last_time)"))
+    end
+    final_state = last(adj_sol.u)
+    all(isfinite, final_state) || throw(BacksolveFailure("non-finite reverse state at t0 = $t0"))
+    return adj_sol
+end
+
+struct CheckedBacksolve{A}
+    alg::A
+end
+
+SciMLBase.forwarddiffs_model(alg::CheckedBacksolve) = SciMLBase.forwarddiffs_model(alg.alg)
+SciMLBase.forwarddiffs_model_time(alg::CheckedBacksolve) = SciMLBase.forwarddiffs_model_time(alg.alg)
+SciMLBase.solve(prob::ODEProblem, alg::CheckedBacksolve; kwargs...) =
+    checked_backsolve(prob, alg.alg; kwargs...)
+
 function diffeq_sen_l2(df, u0, tspan, p, t, alg = Tsit5();
         abstol = 1e-5, reltol = 1e-7,
-        sensalg = InterpolatingAdjoint(), kwargs...)
+        sensalg = InterpolatingAdjoint(), backsolve_checkpoints = identity, kwargs...)
     prob = ODEProblem(df, u0, tspan, p)
+    dg(out, u, p, t, i) = (out .= u .- 1.0)
+    if sensalg isa BacksolveAdjoint
+        integrator = init(prob, alg; abstol, reltol, kwargs...)
+        solve!(integrator)
+        sol = integrator.sol
+        t0, tf = sol.prob.tspan
+        reached = integrator.t
+        terminated = sol.retcode == SciMLBase.ReturnCode.Terminated
+        if !SciMLBase.successful_retcode(sol) || (!terminated && reached != tf)
+            throw(BacksolveFailure("forward solve did not reach its endpoint ($(sol.retcode))"))
+        end
+        lo, hi = minmax(t0, reached)
+        covered(time) = lo <= convert(typeof(reached), time) <= hi
+        if !all(covered, t)
+            throw(BacksolveFailure("forward solve did not cover all loss observations ($(sol.retcode))"))
+        end
+        if isempty(sol.t) || last(sol.t) != reached
+            # Preserve the caller's checkpoint grid before saving the state needed to start the adjoint.
+            checkpoints = backsolve_checkpoints(copy(sol.t))
+            _, saved_endpoint = SciMLBase.savevalues!(integrator, true)
+            saved_endpoint || throw(BacksolveFailure("could not save the forward endpoint at t = $reached"))
+        else
+            checkpoints = backsolve_checkpoints(sol.t)
+        end
+        if terminated
+            checkpoints = filter(covered, checkpoints)
+        end
+        return adjoint_sensitivities(
+            sol, CheckedBacksolve(alg); t, dgdu_discrete = dg,
+            abstol, reltol, sensealg = sensalg, checkpoints
+        )[2]
+    end
     sol = solve(prob, alg, sensealg = SciMLSensitivity.SensitivityADPassThrough(),
         abstol = abstol, reltol = reltol; kwargs...)
-    dg(out, u, p, t, i) = (out.=u .- 1.0)
     adjoint_sensitivities(sol, alg; t, abstol = abstol, dgdu_discrete = dg,
         reltol = reltol, sensealg = sensalg)[2]
 end
@@ -572,12 +634,12 @@ end
 
 ```
 6-element Vector{Float64}:
- 2.9436e-5
- 1.8726e-5
- 7.5262e-5
- 9.8677e-5
- 7.4982e-5
- 7.1826e-5
+ 2.8875e-5
+ 1.8856e-5
+ 7.4361e-5
+ 9.5511e-5
+ 7.5373e-5
+ 7.2107e-5
 ```
 
 
@@ -631,24 +693,24 @@ end
 ```
 
 ```
-3.148291 seconds (11.72 M allocations: 578.764 MiB, 1.32% gc time, 91.03%
+3.095376 seconds (11.72 M allocations: 578.757 MiB, 1.52% gc time, 91.11%
  compilation time)
-  5.961380 seconds (24.32 M allocations: 1.120 GiB, 1.40% gc time, 96.65% c
+  5.846188 seconds (24.32 M allocations: 1.121 GiB, 1.41% gc time, 96.59% c
 ompilation time)
- 56.074056 seconds (13.76 M allocations: 1.217 GiB, 0.41% gc time, 5.99% co
+ 56.154765 seconds (13.76 M allocations: 1.216 GiB, 0.41% gc time, 6.05% co
 mpilation time)
- 57.734735 seconds (19.76 M allocations: 1.671 GiB, 0.96% gc time, 6.58% co
+ 57.334410 seconds (19.76 M allocations: 1.671 GiB, 0.93% gc time, 6.76% co
 mpilation time)
- 45.555862 seconds (8.00 M allocations: 1.096 GiB, 1.02% gc time, 5.09% com
+ 43.899808 seconds (8.00 M allocations: 1.096 GiB, 0.95% gc time, 5.25% com
 pilation time)
 
 6-element Vector{Float64}:
- 41.061816252
-  0.197332618
- 56.844305886
- 50.150777411
- 51.709540808
-  0.189709704
+ 40.554507649
+  0.197449031
+ 54.390606408
+ 49.962865645
+ 51.245395974
+  0.190031565
 ```
 
 
@@ -688,11 +750,11 @@ end
 ```
 6-element Vector{Float64}:
  0.0
- 0.004393546
- 0.060581479
- 0.09284231
- 0.086297814
- 0.003351641
+ 0.004458216
+ 0.061465833
+ 0.092378919
+ 0.085822867
+ 0.003338366
 ```
 
 
@@ -736,11 +798,11 @@ end
 ```
 6-element Vector{Float64}:
  0.0
- 0.000541025
- 0.00177337
- 0.001456931
- 0.002214557
- 0.00234852
+ 0.000540745
+ 0.001788449
+ 0.001418629
+ 0.002228081
+ 0.002347317
 ```
 
 
@@ -760,17 +822,17 @@ display(forward_timings)
      │ String                     Float64    Float64    Float64     Float64
 ─────┼─────────────────────────────────────────────────────────────────────
 ─────
-   1 │ Compile-time CSA           2.9436e-5  41.0618    0.0         0.0
-   2 │ DSA                        1.8726e-5   0.197333  0.00439355  0.00054
-1025
-   3 │ CSA user-Jacobian          7.5262e-5  56.8443    0.0605815   0.00177
-337
-   4 │ AD-Jacobian                9.8677e-5  50.1508    0.0928423   0.00145
-693
-   5 │ AD-Jv seeding              7.4982e-5  51.7095    0.0862978   0.00221
-456
-   6 │ Numerical Differentiation  7.1826e-5   0.18971   0.00335164  0.00234
-852
+   1 │ Compile-time CSA           2.8875e-5  40.5545    0.0         0.0
+   2 │ DSA                        1.8856e-5   0.197449  0.00445822  0.00054
+0745
+   3 │ CSA user-Jacobian          7.4361e-5  54.3906    0.0614658   0.00178
+845
+   4 │ AD-Jacobian                9.5511e-5  49.9629    0.0923789   0.00141
+863
+   5 │ AD-Jv seeding              7.5373e-5  51.2454    0.0858229   0.00222
+808
+   6 │ Numerical Differentiation  7.2107e-5   0.190032  0.00333837  0.00234
+732
 ```
 
 
@@ -782,13 +844,43 @@ display(forward_timings)
 Adjoint requires a slightly different setup even with forward mode ADs since it requires
 a loss function choice. For that we simply take the L2 norm of the solution.
 
-Every method is timed on every model. Each block also records the relative error
+Each block records the time and relative error
 `maximum(abs, g .- g_ForwardDiff) / maximum(abs, g_ForwardDiff)` of the gradient it
-returns, so a fast but wrong gradient is visible in the error table below. A method that
-throws records `missing` and prints its error.
+returns. The direct adjoint API can return the last gradient from a failed reverse solve.
+For `BacksolveAdjoint`, we check the reverse ODE solution before
+`adjoint_sensitivities` extracts the gradient. We require a successful return code, a
+saved endpoint at the initial time, and a finite augmented state there. A forward
+callback may terminate the solve once all loss observation times are covered. Backsolve also
+retains the last integrated state internally if the forward save grid omits it. The loss
+observation times and the input grid used to choose checkpoints stay the same.
+An incomplete or non-finite solve, or a `DomainError` during reverse integration, prints
+a diagnostic and records `missing` in both tables.
+
+Brusselator and Pollution use reverse checkpoints spaced by 0.01 and 0.001,
+respectively, over the full time span. PKPD adds 61 geometrically spaced checkpoints from
+`1e-16` to `1e-1` h to the forward solver's saved times. Checkpoints reset the
+reconstructed state to limit error growth during reverse integration. The loss is still
+evaluated at the original observation times, and the error table assesses the accuracy
+of completed solves against ForwardDiff.
 
 ```julia
 relerr(g_ref, g) = maximum(abs, g_ref .- vec(g)) / maximum(abs, g_ref)
+adjoint_relerrs(g_ref, gradients, timings) =
+    [ismissing(t) ? missing : relerr(g_ref, g) for (g, t) in zip(gradients, timings)]
+
+function map_adjoint_methods(f; gradients = nothing)
+    map(eachindex(ADJOINT_METHODS)) do i
+        gradients !== nothing && ismissing(gradients[i]) && return missing
+        alg = ADJOINT_METHODS[i]
+        try
+            f(alg)
+        catch err
+            err isa BacksolveFailure || rethrow()
+            println(alg, " fails: ", err.reason)
+            missing
+        end
+    end
+end
 
 function try_gradient(name, f)
     try
@@ -807,6 +899,126 @@ try_gradient (generic function with 1 method)
 
 
 ```julia
+@testset "Report missing Backsolve timings and errors" begin
+    failed_gradient = _adjoint_methods.backsol.user
+    failed_timing = _adjoint_methods.backsol.adjc
+    working = _adjoint_methods.interp.user
+    gradients = map_adjoint_methods() do alg
+        alg === failed_gradient && throw(BacksolveFailure("gradient test"))
+        [1.0]
+    end
+    timed_failed_gradient = Ref(false)
+    timings = map_adjoint_methods(; gradients) do alg
+        alg === failed_gradient && (timed_failed_gradient[] = true)
+        alg === failed_timing && throw(BacksolveFailure("timing test"))
+        1.0
+    end
+    errors = adjoint_relerrs([1.0], gradients, timings)
+    rows = map(alg -> findfirst(method -> method === alg, ADJOINT_METHODS),
+        [failed_gradient, failed_timing, working])
+    @test !timed_failed_gradient[]
+    @test isequal(timings[rows], [missing, missing, 1.0])
+    @test isequal(errors[rows], [missing, missing, 0.0])
+end
+```
+
+```
+SciMLSensitivity.BacksolveAdjoint{0, false, Val{:central}, Bool}(false, tru
+e, false) fails: gradient test
+SciMLSensitivity.BacksolveAdjoint{0, true, Val{:central}, Bool}(false, true
+, false) fails: timing test
+Test Summary:                               | Pass  Total  Time
+Report missing Backsolve timings and errors |    3      3  2.0s
+Test.DefaultTestSet("Report missing Backsolve timings and errors", Any[], 3
+, false, false, true, 1.798636809605189e9, 1.798636811640481e9, false, "/ho
+me/fleet/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl
+/SciMLBenchmarks.jl/benchmarks/AutomaticDifferentiation/SimpleODEAD.jmd", R
+andom.Xoshiro(0x3c1b15fbbf7d3350, 0x6434f9301e26063f, 0xcbef193609af30e3, 0
+x1f131535a964c560, 0x3deb1411ec1ca01c))
+```
+
+
+
+```julia
+@testset "Backsolve forward endpoints" begin
+    rhs(u, p, t) = p[1] .* u
+    initial = [2.0]
+    params = [0.2]
+    function exact_gradient(t0, observations)
+        sum(observations) do t
+            elapsed = t - t0
+            u = only(initial) * exp(only(params) * elapsed)
+            (u - 1) * elapsed * u
+        end
+    end
+
+    for (span, observations, options) in (
+            ((0.0, 1.0), [0.0, 0.25, 0.5], (; saveat = [0.0, 0.25, 0.5, 0.9])),
+            ((0.0, 1.0), [0.0, 0.25, 0.5], (; saveat = [0.0, 0.25, 0.5, 0.9], save_end = false)),
+            ((0.0, 1.0), [0.0, 0.25, 0.5], (; saveat = [0.0, 0.25, 0.5, 0.9], save_end = true)),
+            ((0.0, 1 // 3), [0.0, 0.125, 0.25], (;)),
+            ((0.0, 1 // 3), [0 // 1, 1 // 8, 1 // 4, 1 // 3], (;)),
+            ((1.0, 0.0), [1.0, 0.75, 0.5], (; saveat = [1.0, 0.75, 0.5, 0.1], save_end = false)),
+        )
+        @testset "tspan=$span, options=$options" begin
+            grid = solve(ODEProblem(rhs, initial, span, params), Tsit5();
+                abstol = 1e-11, reltol = 1e-11, options...).t
+            preserve_grid = times -> begin
+                @test times == grid
+                times
+            end
+            for checkpointing in (false, true)
+                g = diffeq_sen_l2(rhs, initial, span, params, observations;
+                    sensalg = BacksolveAdjoint(; checkpointing),
+                    backsolve_checkpoints = preserve_grid, abstol = 1e-11, reltol = 1e-11,
+                    options...)
+                @test only(g) ≈ exact_gradient(first(span), observations) atol=1e-8
+            end
+        end
+    end
+
+    stop = DiscreteCallback((u, t, integrator) -> t == 0.75, SciMLBase.terminate!;
+        save_positions = (false, false))
+    options = (; callback = stop, tstops = [0.75], saveat = [0.0, 0.25, 0.5],
+        save_end = false, abstol = 1e-11, reltol = 1e-11, sensalg = BacksolveAdjoint())
+    # An observation at the unsaved termination time must use the state where the solver stopped.
+    observations = [0.0, 0.25, 0.5, 0.75]
+    g = diffeq_sen_l2(rhs, initial, (0.0, 1.0), params, observations; options...)
+    @test only(g) ≈ exact_gradient(0.0, observations) atol=1e-8
+    @test_throws BacksolveFailure diffeq_sen_l2(rhs, initial, (0.0, 1.0), params,
+        [observations; 0.9]; options...)
+    @test_throws BacksolveFailure diffeq_sen_l2(rhs, initial, (0.0, 1.0), params,
+        observations; sensalg = BacksolveAdjoint(), adaptive = false, dt = 0.125, maxiters = 1)
+end
+
+@testset "Reject partial reverse solves" begin
+    reverse_prob = ODEProblem((u, p, t) -> u, [1.0], (1.0, 0.0))
+    @test_throws BacksolveFailure checked_backsolve(
+        reverse_prob, Tsit5(); adaptive = false, dt = -0.25, maxiters = 1)
+    stop_early = DiscreteCallback((u, t, integrator) -> t == 0.75, SciMLBase.terminate!)
+    @test_throws BacksolveFailure checked_backsolve(
+        reverse_prob, Tsit5(); adaptive = false, dt = -0.25, callback = stop_early)
+    outside_domain = ODEProblem((u, p, t) -> sqrt.(u), [-1.0], (1.0, 0.0))
+    @test_throws BacksolveFailure checked_backsolve(outside_domain, Tsit5())
+end
+```
+
+```
+Test Summary:               | Pass  Total   Time
+Backsolve forward endpoints |   27     27  17.2s
+Test Summary:                 | Pass  Total  Time
+Reject partial reverse solves |    3      3  2.1s
+Test.DefaultTestSet("Reject partial reverse solves", Any[], 3, false, false
+, true, 1.798636828975725e9, 1.798636831117177e9, false, "/home/fleet/.loca
+l/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmar
+ks.jl/benchmarks/AutomaticDifferentiation/SimpleODEAD.jmd", Random.Xoshiro(
+0x3c1b15fbbf7d3350, 0x6434f9301e26063f, 0xcbef193609af30e3, 0x1f131535a964c
+560, 0x3deb1411ec1ca01c))
+```
+
+
+
+```julia
 adjoint_lv = let
     @info "Running the Lotka-Volerra model:"
     lvu0 = [1.0, 1.0];
@@ -817,19 +1029,21 @@ adjoint_lv = let
         lvdf, lvu0, lvtspan, lvp, lvt, (Tsit5()); diffalg = (ForwardDiff.gradient), tols...);
     @time lsol2 = auto_sen_l2(
         lvdf, lvu0, lvtspan, lvp, lvt, (Tsit5()); diffalg = (ReverseDiff.gradient), tols...);
-    @time lsol3 = map(ADJOINT_METHODS) do alg
+    @time lsol3 = map_adjoint_methods() do alg
         f = SciMLSensitivity.alg_autodiff(alg) ? lvdf : lvdf_with_jacobian
         diffeq_sen_l2(f, lvu0, lvtspan, lvp, lvt, (Tsit5()); sensalg = alg, tols...)
     end
     @time lsol4 = numerical_sen_l2(lvdf, lvu0, lvtspan, lvp, lvt, Tsit5(); tols...);
     @test maximum(abs, lsol1 .- lsol2)/maximum(abs, lsol1) < 0.2
-    @test all(i -> maximum(abs, lsol1 .- lsol3[i]')/maximum(abs, lsol1) < 0.2, eachindex(ADJOINT_METHODS))
+    accurate_adjoint(g) = !ismissing(g) && relerr(lsol1, g) < 0.2
+    @test !accurate_adjoint(missing)
+    @test all(accurate_adjoint, lsol3)
     @test maximum(abs, lsol1 .- lsol4)/maximum(abs, lsol1) < 0.2
     t1 = @belapsed auto_sen_l2($lvdf, $lvu0, $lvtspan, $lvp, $lvt, $(Tsit5());
         diffalg = $(ForwardDiff.gradient), $tols...);
     t2 = @belapsed auto_sen_l2($lvdf, $lvu0, $lvtspan, $lvp, $lvt, $(Tsit5());
         diffalg = $(ReverseDiff.gradient), $tols...);
-    t3 = map(ADJOINT_METHODS) do alg
+    t3 = map_adjoint_methods(; gradients = lsol3) do alg
         f = SciMLSensitivity.alg_autodiff(alg) ? lvdf : lvdf_with_jacobian
         @belapsed diffeq_sen_l2(
             $f, $lvu0, $lvtspan, $lvp, $lvt, $(Tsit5()); sensalg = $alg, $tols...);
@@ -837,25 +1051,25 @@ adjoint_lv = let
     t4 = @belapsed numerical_sen_l2(
         $lvdf, $lvu0, $lvtspan, $lvp, $lvt, $(Tsit5()); $tols...);
     (times = [t1; t2; t3; t4],
-        errors = [0.0; relerr(lsol1, lsol2); [relerr(lsol1, g) for g in lsol3]; relerr(lsol1, lsol4)])
+        errors = [0.0; relerr(lsol1, lsol2); adjoint_relerrs(lsol1, lsol3, t3); relerr(lsol1, lsol4)])
 end
 ```
 
 ```
-2.152591 seconds (9.90 M allocations: 502.768 MiB, 1.79% gc time, 99.98% 
+2.044102 seconds (9.90 M allocations: 503.421 MiB, 1.10% gc time, 99.98% 
 compilation time)
-  4.279579 seconds (23.20 M allocations: 1.112 GiB, 1.56% gc time, 99.87% c
+  4.209091 seconds (23.13 M allocations: 1.108 GiB, 1.90% gc time, 99.81% c
 ompilation time)
- 56.212763 seconds (218.06 M allocations: 10.918 GiB, 2.56% gc time, 99.96%
+ 50.005742 seconds (197.53 M allocations: 10.430 GiB, 3.18% gc time, 99.96%
  compilation time)
-  0.419825 seconds (2.13 M allocations: 110.655 MiB, 99.75% compilation tim
+  0.397616 seconds (2.13 M allocations: 110.542 MiB, 99.78% compilation tim
 e)
-(times = [3.4886e-5, 0.002783443, 0.000163099, 0.00020047, 0.000153571, 0.0
-00252468, 0.000542889, 0.000391391, 0.000266044, 0.000373398, 0.000233202, 
-0.000201331], errors = [0.0, 0.0001361867564566343, 7.825104894891871e-5, 7
-.846724290080916e-5, 7.847017720150285e-5, 7.82010206575425e-5, 7.820101514
-833208e-5, 7.820486665579423e-5, 0.00010391621804207256, 0.0001039258620783
-8939, 0.00010392586216108072, 0.0001570014403840637])
+(times = [3.4796e-5, 0.002830144, 0.000161727, 0.000197784, 0.000150154, 0.
+00025308, 0.00055406, 0.000390861, 0.000273358, 0.000375392, 0.000236248, 0
+.000201131], errors = [0.0, 0.0001361867564566343, 7.825104894891871e-5, 7.
+846724290080916e-5, 7.847017720150285e-5, 7.82010206575425e-5, 7.8201015148
+33208e-5, 7.820486665579423e-5, 0.00010391621804207256, 0.00010392586207838
+939, 0.00010392586216108072, 0.0001570014403840637])
 ```
 
 
@@ -865,6 +1079,7 @@ adjoint_bruss = let
     @info "Running the Brusselator model:"
     bt = 0:0.1:10
     tspan = (0.0, 10.0)
+    bruss_checkpoints(_) = tspan[1]:0.01:tspan[2]
     n = 5
     bfun, b_u0, b_p, brusselator_jac, brusselator_comp = makebrusselator(n)
     @time bsol1 = auto_sen_l2(
@@ -872,13 +1087,14 @@ adjoint_bruss = let
     @time bsol2 = try_gradient("ReverseDiff",
         () -> auto_sen_l2(bfun, b_u0, tspan, b_p, bt, (Rodas5(autodiff = AutoFiniteDiff()));
             diffalg = (ReverseDiff.gradient), tols...))
-    @time bsol3 = map(ADJOINT_METHODS) do alg
+    @time bsol3 = map_adjoint_methods() do alg
         @info "Running $alg"
         f = SciMLSensitivity.alg_autodiff(alg) ? bfun :
             ODEFunction{true, SciMLBase.FullSpecialize}(bfun, jac = brusselator_jac)
         solver = Rodas5(autodiff = AutoFiniteDiff())
         diffeq_sen_l2(
-            f, b_u0, tspan, b_p, bt, solver, reltol = 1e-7; sensalg = alg, tols...)
+            f, b_u0, tspan, b_p, bt, solver, reltol = 1e-7;
+            sensalg = alg, backsolve_checkpoints = bruss_checkpoints, tols...)
     end
     @time bsol4 = numerical_sen_l2(bfun, b_u0, tspan, b_p, bt, (Rodas5()); tols...);
     @test all(i->maximum(abs, bsol1 .- bsol3[i]')/maximum(abs, bsol1) < 4e-2,
@@ -889,36 +1105,38 @@ adjoint_bruss = let
     t2 = ismissing(bsol2) ? missing :
          @belapsed auto_sen_l2($bfun, $b_u0, $tspan, $b_p, $bt,
         $(Rodas5(autodiff = AutoFiniteDiff())); diffalg = $(ReverseDiff.gradient), $tols...);
-    t3 = map(ADJOINT_METHODS) do alg
+    t3 = map_adjoint_methods(; gradients = bsol3) do alg
         @info "Running $alg"
         f = SciMLSensitivity.alg_autodiff(alg) ? bfun :
             ODEFunction{true, SciMLBase.FullSpecialize}(bfun, jac = brusselator_jac)
         solver = Rodas5(autodiff = AutoFiniteDiff())
-        @elapsed diffeq_sen_l2(f, b_u0, tspan, b_p, bt, solver; sensalg = alg, tols...);
+        @elapsed diffeq_sen_l2(f, b_u0, tspan, b_p, bt, solver;
+            sensalg = alg, backsolve_checkpoints = bruss_checkpoints, tols...);
     end
     t4 = @belapsed numerical_sen_l2($bfun, $b_u0, $tspan, $b_p, $bt, $(Rodas5()); $tols...);
     (times = [t1; t2; t3; t4],
         errors = [0.0; ismissing(bsol2) ? missing : relerr(bsol1, bsol2);
-                  [relerr(bsol1, g) for g in bsol3]; relerr(bsol1, bsol4)])
+                  adjoint_relerrs(bsol1, bsol3, t3); relerr(bsol1, bsol4)])
 end
 ```
 
 ```
-5.679602 seconds (21.47 M allocations: 1018.374 MiB, 1.38% gc time, 96.41
+5.564159 seconds (21.47 M allocations: 1018.106 MiB, 1.32% gc time, 96.34
 % compilation time)
 ReverseDiff fails: Algorithm Choice not Allowed
- 20.564443 seconds (58.31 M allocations: 2.605 GiB, 1.84% gc time, 99.88% c
+ 20.231773 seconds (58.31 M allocations: 2.605 GiB, 2.00% gc time, 99.91% c
 ompilation time)
- 48.089076 seconds (113.04 M allocations: 5.598 GiB, 1.44% gc time, 89.67% 
+ 91.867823 seconds (127.85 M allocations: 6.842 GiB, 0.89% gc time, 46.72% 
 compilation time: <1% of which was recompilation)
-  3.022710 seconds (7.08 M allocations: 392.713 MiB, 1.22% gc time, 83.92% 
+  3.067649 seconds (7.08 M allocations: 392.550 MiB, 3.31% gc time, 82.47% 
 compilation time: <1% of which was recompilation)
-(times = Union{Missing, Float64}[0.202900694, missing, 1.232396986, 1.12449
-958, 0.196566811, 0.066266705, 0.147191069, 0.073290821, 1.138247893, 0.774
-90102, 0.193636096, 0.473831252], errors = Union{Missing, Float64}[0.0, mis
-sing, 6.452414656827577e-5, 6.456450182635997e-5, 6.459654417825827e-5, 6.4
-77872068270398e-5, 6.441080189007214e-5, 6.480872796179541e-5, 0.9999555189
-888677, 0.999962808470931, 0.9999628128508391, 3.8397717615815606e-5])
+(times = Union{Missing, Float64}[0.20093383, missing, 1.23603566, 0.8768345
+33, 0.196867736, 0.070002476, 0.132742244, 0.075919689, 23.054561373, 21.75
+0276291, 4.860318948, 0.472469308], errors = Union{Missing, Float64}[0.0, m
+issing, 6.452414656827577e-5, 6.456450182635997e-5, 6.459654417825827e-5, 6
+.477872068270398e-5, 6.441080189007214e-5, 6.480872796179541e-5, 6.43481447
+594538e-5, 6.436418947228962e-5, 6.436450111166044e-5, 3.8397717615815606e-
+5])
 ```
 
 
@@ -929,6 +1147,7 @@ adjoint_pollution = let
     pcomp, pu0, pp, pcompu0 = make_pollution();
     ptspan = (0.0, 60.0)
     pts = 0:0.5:60
+    pollution_checkpoints(_) = ptspan[1]:0.001:ptspan[2]
     @time psol1 = auto_sen_l2(
         (ODEFunction{true, SciMLBase.FullSpecialize}(pollution.f)), pu0, ptspan, pp,
         pts, (Rodas5(autodiff = AutoFiniteDiff())); diffalg = (ForwardDiff.gradient), tols...);
@@ -936,12 +1155,13 @@ adjoint_pollution = let
         () -> auto_sen_l2((ODEFunction{true, SciMLBase.FullSpecialize}(pollution.f)), pu0,
             ptspan, pp, pts, (Rodas5(autodiff = AutoFiniteDiff()));
             diffalg = (ReverseDiff.gradient), tols...))
-    @time psol3 = map(ADJOINT_METHODS) do alg
+    @time psol3 = map_adjoint_methods() do alg
         @info "Running $alg"
         f = SciMLSensitivity.alg_autodiff(alg) ? pollution.f :
             ODEFunction{true, SciMLBase.FullSpecialize}(pollution.f, jac = pollution.jac)
         solver = Rodas5(autodiff = AutoFiniteDiff())
-        diffeq_sen_l2(f, pu0, ptspan, pp, pts, solver; sensalg = alg, tols...);
+        diffeq_sen_l2(f, pu0, ptspan, pp, pts, solver;
+            sensalg = alg, backsolve_checkpoints = pollution_checkpoints, tols...);
     end
     @time psol4 = numerical_sen_l2(
         (ODEFunction{true, SciMLBase.FullSpecialize}(pollution.f)),
@@ -956,39 +1176,40 @@ adjoint_pollution = let
          @belapsed auto_sen_l2($(ODEFunction{true, SciMLBase.FullSpecialize}(pollution.f)),
         $pu0, $ptspan, $pp, $pts, $(Rodas5(autodiff = AutoFiniteDiff()));
         diffalg = $(ReverseDiff.gradient), $tols...);
-    t3 = map(ADJOINT_METHODS) do alg
+    t3 = map_adjoint_methods(; gradients = psol3) do alg
         @info "Running $alg"
         f = SciMLSensitivity.alg_autodiff(alg) ? pollution.f :
             ODEFunction{true, SciMLBase.FullSpecialize}(pollution.f, jac = pollution.jac)
         solver = Rodas5(autodiff = AutoFiniteDiff())
-        @elapsed diffeq_sen_l2(f, pu0, ptspan, pp, pts, solver; sensalg = alg, tols...);
+        @elapsed diffeq_sen_l2(f, pu0, ptspan, pp, pts, solver;
+            sensalg = alg, backsolve_checkpoints = pollution_checkpoints, tols...);
     end
     t4 = @belapsed numerical_sen_l2(
         $(ODEFunction{true, SciMLBase.FullSpecialize}(pollution.f)),
         $pu0, $ptspan, $pp, $pts, $(Rodas5(autodiff = AutoFiniteDiff())); $tols...);
     (times = [t1; t2; t3; t4],
         errors = [0.0; ismissing(psol2) ? missing : relerr(psol1, psol2);
-                  [relerr(psol1, g) for g in psol3]; relerr(psol1, psol4)])
+                  adjoint_relerrs(psol1, psol3, t3); relerr(psol1, psol4)])
 end
 ```
 
 ```
-5.151000 seconds (18.58 M allocations: 862.434 MiB, 1.45% gc time, 99.91%
+5.014183 seconds (18.58 M allocations: 862.581 MiB, 1.65% gc time, 99.91%
  compilation time)
 ReverseDiff fails: Algorithm Choice not Allowed
- 14.812808 seconds (60.33 M allocations: 2.806 GiB, 2.95% gc time, 99.99% c
+ 14.211077 seconds (60.27 M allocations: 2.805 GiB, 2.96% gc time, 99.96% c
 ompilation time)
- 39.457508 seconds (87.11 M allocations: 4.151 GiB, 1.33% gc time, 94.28% c
+ 60.592042 seconds (99.58 M allocations: 5.068 GiB, 1.24% gc time, 65.04% c
 ompilation time)
-  3.727883 seconds (31.78 M allocations: 1.498 GiB, 2.60% gc time, 99.82% c
+  4.362208 seconds (31.78 M allocations: 1.498 GiB, 8.81% gc time, 99.84% c
 ompilation time)
-(times = Union{Missing, Float64}[0.003845427, missing, 0.25908735, 0.695544
-513, 0.117357986, 0.071474778, 0.269594427, 0.105380117, 0.149788816, 0.569
-585071, 0.108252533, 0.0062647], errors = Union{Missing, Float64}[0.0, miss
-ing, 2.7139437907163305e-7, 2.7020629282956885e-7, 2.7152282006605374e-7, 2
-.7268075162772045e-7, 2.7255012346744245e-7, 2.726260068528149e-7, 1.024583
-5922154543e53, 9.322214533506831e179, 7.61255967878244e188, 5.7604182005755
-59e-6])
+(times = Union{Missing, Float64}[0.003888819, missing, 0.265259504, 0.61432
+2921, 0.117968835, 0.074812954, 0.29805276, 0.085845738, 4.957510618, 10.83
+8886835, 2.230352332, 0.006273055], errors = Union{Missing, Float64}[0.0, m
+issing, 2.7139437907163305e-7, 2.7020629282956885e-7, 2.7152282006605374e-7
+, 2.7268075162772045e-7, 2.7255012346744245e-7, 2.726260068528149e-7, 2.682
+162590450647e-7, 2.680583712804545e-7, 2.6809182476168576e-7, 5.76041820057
+5559e-6])
 ```
 
 
@@ -997,6 +1218,17 @@ ing, 2.7139437907163305e-7, 2.7020629282956885e-7, 2.7152282006605374e-7, 2
 adjoint_pkpd = let
     @info "Running the PKPD model:"
     pts = 0:0.5:50
+    early_checkpoints = 10.0 .^ range(-16, -1; length = 61)
+    pkpd_checkpoints(saved_times) = sort!(union(saved_times, early_checkpoints))
+    @testset "PKPD checkpoints preserve the saved times" begin
+        saved_times = [0.0, 0.5, 1.0]
+        checkpoints = pkpd_checkpoints(saved_times)
+        @test checkpoints == [0.0; early_checkpoints; 0.5; 1.0]
+        checkpoints[end] = 2.0
+        @test saved_times == [0.0, 0.5, 1.0]
+        saved_times[end] = 1.5
+        @test pkpd_checkpoints(saved_times) == [0.0; early_checkpoints; 0.5; 1.5]
+    end
     # need to use lower tolerances to avoid running into the complex domain because of exponentiation
     pkpdsol1 = @time auto_sen_l2((pkpdf.f), pkpdu0, pkpdtspan, pkpdp, pts,
         (Tsit5()); callback = pkpdcb, tstops = 0:24:240,
@@ -1004,11 +1236,11 @@ adjoint_pkpd = let
     pkpdsol2 = @time auto_sen_l2((pkpdf.f), pkpdu0, pkpdtspan, pkpdp, pts,
         (Tsit5()); callback = pkpdcb, tstops = 0:24:240,
         diffalg = (ReverseDiff.gradient), tols...);
-    pkpdsol3 = @time map(ADJOINT_METHODS) do alg
+    pkpdsol3 = @time map_adjoint_methods() do alg
         f = SciMLSensitivity.alg_autodiff(alg) ? pkpdf.f :
             ODEFunction{true, SciMLBase.FullSpecialize}(pkpdf.f, jac = pkpdf.jac)
         diffeq_sen_l2(f, pkpdu0, pkpdtspan, pkpdp, pts, (Tsit5()); sensalg = alg,
-            callback = pkpdcb, tstops = 0:24:240, tols...);
+            callback = pkpdcb, tstops = 0:24:240, backsolve_checkpoints = pkpd_checkpoints, tols...);
     end
     pkpdsol4 = @time numerical_sen_l2(
         (ODEFunction{true, SciMLBase.FullSpecialize}(pkpdf.f)),
@@ -1024,38 +1256,40 @@ adjoint_pkpd = let
     t2 = @belapsed auto_sen_l2($(pkpdf.f), $pkpdu0, $pkpdtspan, $pkpdp, $pts,
         $(Tsit5()); callback = pkpdcb, tstops = 0:24:240,
         diffalg = $(ReverseDiff.gradient), $tols...);
-    t3 = map(ADJOINT_METHODS) do alg
+    t3 = map_adjoint_methods(; gradients = pkpdsol3) do alg
         f = SciMLSensitivity.alg_autodiff(alg) ? pkpdf.f :
             ODEFunction{true, SciMLBase.FullSpecialize}(pkpdf.f, jac = pkpdf.jac)
         @belapsed diffeq_sen_l2(
             $f, $pkpdu0, $pkpdtspan, $pkpdp, $pts, $(Tsit5()); tstops = 0:24:240,
-            callback = pkpdcb, sensalg = $alg, tols...);
+            callback = pkpdcb, sensalg = $alg, backsolve_checkpoints = $pkpd_checkpoints, tols...);
     end
     t4 = @belapsed numerical_sen_l2(
         $(ODEFunction{true, SciMLBase.FullSpecialize}(pkpdf.f)), $pkpdu0,
         $pkpdtspan, $pkpdp, $pts, $(Tsit5()); tstops = 0:24:240,
         callback = $pkpdcb, $tols...);
     (times = [t1; t2; t3; t4],
-        errors = [0.0; relerr(pkpdsol1, pkpdsol2); [relerr(pkpdsol1, g) for g in pkpdsol3];
+        errors = [0.0; relerr(pkpdsol1, pkpdsol2); adjoint_relerrs(pkpdsol1, pkpdsol3, t3);
                   relerr(pkpdsol1, pkpdsol4)])
 end
 ```
 
 ```
-1.918209 seconds (9.37 M allocations: 473.792 MiB, 1.36% gc time, 99.91% 
+Test Summary:                             | Pass  Total  Time
+PKPD checkpoints preserve the saved times |    3      3  0.1s
+  2.008102 seconds (9.37 M allocations: 473.785 MiB, 1.41% gc time, 99.92% 
 compilation time)
-  2.483027 seconds (13.45 M allocations: 644.198 MiB, 1.29% gc time, 96.27%
+  2.439839 seconds (13.45 M allocations: 644.247 MiB, 1.25% gc time, 96.43%
  compilation time)
- 22.972960 seconds (70.37 M allocations: 3.528 GiB, 1.17% gc time, 99.77% c
+ 22.124769 seconds (71.82 M allocations: 3.693 GiB, 1.33% gc time, 99.78% c
 ompilation time)
-  0.510716 seconds (5.83 M allocations: 300.977 MiB, 4.97% gc time, 97.87% 
+  0.468657 seconds (5.83 M allocations: 301.003 MiB, 4.90% gc time, 97.66% 
 compilation time)
-(times = [0.000746505, 0.080935141, 0.002184448, 0.002033834, 0.000835363, 
-0.001547051, 0.002727438, 0.001618237, 0.006731175, 0.005350598, 0.00248212
-3, 0.005191727], errors = [0.0, 2.4048016549991466e-9, 1.903648672693317e-6
-, 1.993458446464645e-6, 1.9029716123873985e-6, 4.505023818307959e-9, 4.5061
-35936625484e-9, 4.6040476355632644e-9, NaN, NaN, NaN, 9.799362441685318e-5]
-)
+(times = [0.000864538, 0.078742486, 0.002172908, 0.001758912, 0.000819913, 
+0.00153603, 0.002325135, 0.00161505, 0.005926761, 0.005691564, 0.002157768,
+ 0.005172721], errors = [0.0, 2.4048016549991466e-9, 1.903648672693317e-6, 
+1.993458446464645e-6, 1.9029716123873985e-6, 4.505023818307959e-9, 4.506135
+936625484e-9, 4.6040476355632644e-9, 8.965071540012424e-9, 8.98878634092061
+8e-9, 8.988786948120559e-9, 9.799362441685318e-5])
 ```
 
 
@@ -1080,18 +1314,18 @@ Markdown.parse(PrettyTables.pretty_table(
 
 |                   **methods** |      **LV** | **Bruss** | **Pollution** |    **PKPD** |
 | -----------------------------:| -----------:| ---------:| -------------:| -----------:|
-|                   ForwardDiff |   3.4886e-5 |  0.202901 |    0.00384543 | 0.000746505 |
-|                   ReverseDiff |  0.00278344 |   missing |       missing |   0.0809351 |
-| InterpolatingAdjoint User Jac | 0.000163099 |    1.2324 |      0.259087 |  0.00218445 |
-|   InterpolatingAdjoint AD Jac |  0.00020047 |    1.1245 |      0.695545 |  0.00203383 |
-|      InterpolatingAdjoint v'J | 0.000153571 |  0.196567 |      0.117358 | 0.000835363 |
-|    QuadratureAdjoint User Jac | 0.000252468 | 0.0662667 |     0.0714748 |  0.00154705 |
-|      QuadratureAdjoint AD Jac | 0.000542889 |  0.147191 |      0.269594 |  0.00272744 |
-|         QuadratureAdjoint v'J | 0.000391391 | 0.0732908 |       0.10538 |  0.00161824 |
-|     BacksolveAdjoint User Jac | 0.000266044 |   1.13825 |      0.149789 |  0.00673117 |
-|       BacksolveAdjoint AD Jac | 0.000373398 |  0.774901 |      0.569585 |   0.0053506 |
-|          BacksolveAdjoint v'J | 0.000233202 |  0.193636 |      0.108253 |  0.00248212 |
-|     Numerical Differentiation | 0.000201331 |  0.473831 |     0.0062647 |  0.00519173 |
+|                   ForwardDiff |   3.4796e-5 |  0.200934 |    0.00388882 | 0.000864538 |
+|                   ReverseDiff |  0.00283014 |   missing |       missing |   0.0787425 |
+| InterpolatingAdjoint User Jac | 0.000161727 |   1.23604 |       0.26526 |  0.00217291 |
+|   InterpolatingAdjoint AD Jac | 0.000197784 |  0.876835 |      0.614323 |  0.00175891 |
+|      InterpolatingAdjoint v'J | 0.000150154 |  0.196868 |      0.117969 | 0.000819913 |
+|    QuadratureAdjoint User Jac |  0.00025308 | 0.0700025 |      0.074813 |  0.00153603 |
+|      QuadratureAdjoint AD Jac |  0.00055406 |  0.132742 |      0.298053 |  0.00232513 |
+|         QuadratureAdjoint v'J | 0.000390861 | 0.0759197 |     0.0858457 |  0.00161505 |
+|     BacksolveAdjoint User Jac | 0.000273358 |   23.0546 |       4.95751 |  0.00592676 |
+|       BacksolveAdjoint AD Jac | 0.000375392 |   21.7503 |       10.8389 |  0.00569156 |
+|          BacksolveAdjoint v'J | 0.000236248 |   4.86032 |       2.23035 |  0.00215777 |
+|     Numerical Differentiation | 0.000201131 |  0.472469 |    0.00627305 |  0.00517272 |
 
 
 
@@ -1117,9 +1351,9 @@ Markdown.parse(PrettyTables.pretty_table(
 |    QuadratureAdjoint User Jac |   7.8201e-5 | 6.47787e-5 |    2.72681e-7 | 4.50502e-9 |
 |      QuadratureAdjoint AD Jac |   7.8201e-5 | 6.44108e-5 |     2.7255e-7 | 4.50614e-9 |
 |         QuadratureAdjoint v'J |  7.82049e-5 | 6.48087e-5 |    2.72626e-7 | 4.60405e-9 |
-|     BacksolveAdjoint User Jac | 0.000103916 |   0.999956 |    1.02458e53 |        NaN |
-|       BacksolveAdjoint AD Jac | 0.000103926 |   0.999963 |   9.32221e179 |        NaN |
-|          BacksolveAdjoint v'J | 0.000103926 |   0.999963 |   7.61256e188 |        NaN |
+|     BacksolveAdjoint User Jac | 0.000103916 | 6.43481e-5 |    2.68216e-7 | 8.96507e-9 |
+|       BacksolveAdjoint AD Jac | 0.000103926 | 6.43642e-5 |    2.68058e-7 | 8.98879e-9 |
+|          BacksolveAdjoint v'J | 0.000103926 | 6.43645e-5 |    2.68092e-7 | 8.98879e-9 |
 |     Numerical Differentiation | 0.000157001 | 3.83977e-5 |    5.76042e-6 | 9.79936e-5 |
 
 
@@ -1167,20 +1401,20 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [1313f7d8] DataFramesMeta v0.15.7
   [a0c0ee7d] DifferentiationInterface v0.7.22
   [a82114a7] DifferentiationInterfaceTest v0.11.0
-  [7da242da] Enzyme v0.13.233
+⌃ [7da242da] Enzyme v0.13.233
   [6a86dc24] FiniteDiff v2.33.1
   [f6369f11] ForwardDiff v1.5.1
-  [7ed4a6bd] LinearSolve v5.26.1
-  [da2b9cff] Mooncake v0.5.81
+⌃ [7ed4a6bd] LinearSolve v5.26.1
+⌃ [da2b9cff] Mooncake v0.5.81
   [1dea7af3] OrdinaryDiffEq v7.8.4
 ⌃ [43230ef6] OrdinaryDiffEqRosenbrock v2.9.4
-  [65888b18] ParameterizedFunctions v5.27.3
+⌃ [65888b18] ParameterizedFunctions v5.27.3
   [91a5bcdd] Plots v1.41.11
   [08abe8d2] PrettyTables v3.5.1
   [37e2e3b7] ReverseDiff v1.18.16
-  [31c91b34] SciMLBenchmarks v0.2.3
-  [1ed8b502] SciMLSensitivity v7.119.18
-  [90137ffa] StaticArrays v1.9.26
+⌃ [31c91b34] SciMLBenchmarks v0.2.3
+⌃ [1ed8b502] SciMLSensitivity v7.119.18
+⌃ [90137ffa] StaticArrays v1.9.26
 ⌃ [c3572dad] Sundials v6.12.1
   [9f7883ad] Tracker v0.2.39
 ⌃ [e88e6eb3] Zygote v0.7.24
@@ -1195,7 +1429,7 @@ And the full manifest:
 
 ```
 Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/AutomaticDifferentiation/Manifest.toml`
-  [47edcb42] ADTypes v1.25.1
+⌃ [47edcb42] ADTypes v1.25.1
   [14f7f29c] AMD v0.5.4
   [621f4979] AbstractFFTs v1.5.0
   [6e696c72] AbstractPlutoDingetjes v1.4.1
@@ -1208,31 +1442,31 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [4fba245c] ArrayInterface v7.31.0
   [4c555306] ArrayLayouts v1.16.2
 ⌃ [a9b6321e] Atomix v1.2.1
-  [ab4f0b2a] BFloat16s v0.6.5
+⌃ [ab4f0b2a] BFloat16s v0.6.5
   [aae01518] BandedMatrices v1.15.0
   [6e4b80f9] BenchmarkTools v1.8.0
   [e2ed5e7c] Bijections v0.2.2
-  [b2a6c25c] BinaryHeaps v1.1.0
-  [caf10ac8] BipartiteGraphs v0.1.16
+⌃ [b2a6c25c] BinaryHeaps v1.1.0
+⌃ [caf10ac8] BipartiteGraphs v0.1.16
   [8e7c35d0] BlockArrays v1.11.0
   [70df07ce] BracketingNonlinearSolve v1.17.0
   [fa961155] CEnum v1.0.0
   [8be319e6] Chain v1.0.0
-  [082447d4] ChainRules v1.74.15
+⌃ [082447d4] ChainRules v1.74.15
   [d360d2e6] ChainRulesCore v1.27.1
   [0ca39b1e] Chairmarks v1.3.1
   [35d6a980] ColorSchemes v3.32.0
-  [3da002f7] ColorTypes v0.12.5
+⌃ [3da002f7] ColorTypes v0.12.5
   [c3611d14] ColorVectorSpace v0.11.3
-  [5ae59095] Colors v0.13.4
+⌃ [5ae59095] Colors v0.13.4
 ⌅ [861a8166] Combinatorics v1.0.2
-  [38540f10] CommonSolve v0.2.14
+⌃ [38540f10] CommonSolve v0.2.14
   [bbf7d656] CommonSubexpressions v0.3.1
-  [f70d9fcc] CommonWorldInvalidations v1.2.3
+⌃ [f70d9fcc] CommonWorldInvalidations v1.2.3
   [34da2185] Compat v4.18.1
   [b152e2b5] CompositeTypes v0.1.4
   [a33af91c] CompositionsBase v0.1.2
-  [2569d6c7] ConcreteStructs v0.2.10
+⌃ [2569d6c7] ConcreteStructs v0.2.10
   [187b0558] ConstructionBase v1.6.1
   [d38c429a] Contour v0.6.3
   [a8cc5b0e] Crayons v4.2.0
@@ -1242,42 +1476,42 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [864edb3b] DataStructures v0.19.7
   [e2d170a0] DataValueInterfaces v1.0.0
   [8bb1440f] DelimitedFiles v1.9.1
-  [2b5f629d] DiffEqBase v7.23.3
-  [459566f4] DiffEqCallbacks v4.20.1
-  [77a26b50] DiffEqNoiseProcess v5.36.7
+⌃ [2b5f629d] DiffEqBase v7.23.3
+⌃ [459566f4] DiffEqCallbacks v4.20.1
+⌃ [77a26b50] DiffEqNoiseProcess v5.36.7
   [163ba53b] DiffResults v1.1.0
   [b552c78f] DiffRules v1.18.1
   [a0c0ee7d] DifferentiationInterface v0.7.22
   [a82114a7] DifferentiationInterfaceTest v0.11.0
-  [8d63f2c5] DispatchDoctor v0.4.30
-  [31c24e10] Distributions v0.25.136
+⌃ [8d63f2c5] DispatchDoctor v0.4.30
+⌃ [31c24e10] Distributions v0.25.136
 ⌅ [ffbed154] DocStringExtensions v0.9.5
   [5b8099bc] DomainSets v0.8.3
   [7c1d4256] DynamicPolynomials v0.7.1
   [4e289a0a] EnumX v1.0.7
-  [7da242da] Enzyme v0.13.233
+⌃ [7da242da] Enzyme v0.13.233
   [f151be2c] EnzymeCore v0.8.31
   [e2ba6199] ExprTools v0.1.11
   [21656369] ExpressionExplorer v1.1.6
   [55351af7] ExproniconLite v0.10.16
   [c87230d0] FFMPEG v0.4.6
-  [7034ab61] FastBroadcast v2.0.0
+⌃ [7034ab61] FastBroadcast v2.0.0
   [9aa1b823] FastClosures v0.3.2
   [a4df4552] FastPower v1.5.3
   [1a297f60] FillArrays v1.19.0
-  [64ca27bc] FindFirstFunctions v3.4.2
+⌃ [64ca27bc] FindFirstFunctions v3.4.2
   [6a86dc24] FiniteDiff v2.33.1
   [53c48c17] FixedPointNumbers v0.9.4
   [1fa38f19] Format v1.3.7
   [f6369f11] ForwardDiff v1.5.1
   [a85aefff] FunctionMaps v0.1.2
-  [f62d2435] FunctionProperties v1.2.1
+⌃ [f62d2435] FunctionProperties v1.2.1
   [069b7b12] FunctionWrappers v1.1.3
-  [77dc65aa] FunctionWrappersWrappers v1.13.1
+⌃ [77dc65aa] FunctionWrappersWrappers v1.13.1
   [d9f16b24] Functors v0.5.5
   [46192b85] GPUArraysCore v0.2.2
 ⌃ [61eb1bfa] GPUCompiler v1.23.1
-  [28b8d3ca] GR v0.73.30
+⌃ [28b8d3ca] GR v0.73.30
   [a0844989] Gamma v1.2.2
   [86223c79] Graphs v1.15.0
   [076d061b] HashArrayMappedTries v0.2.0
@@ -1300,112 +1534,112 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [ccbc3e58] JumpProcesses v10.3.0
 ⌃ [63c18a36] KernelAbstractions v0.9.48
   [ba0b0d4f] Krylov v0.10.14
-  [2faa5264] LHLFactorization v2.6.0
-  [929cbde3] LLVM v10.14.1
+⌃ [2faa5264] LHLFactorization v2.6.0
+⌃ [929cbde3] LLVM v10.14.1
   [b964fa9f] LaTeXStrings v1.4.1
 ⌅ [23fbe1c1] Latexify v0.16.18
-  [21706172] LazyJLLWrappers v1.2.7
+⌃ [21706172] LazyJLLWrappers v1.2.7
 ⌃ [87fe0de2] LineSearch v0.1.22
-  [7ed4a6bd] LinearSolve v5.26.1
+⌃ [7ed4a6bd] LinearSolve v5.26.1
   [2ab3a3ac] LogExpFunctions v1.0.6
   [e6f89c97] LoggingExtras v1.3.0
   [1914dd2f] MacroTools v0.5.17
-  [a3da1e36] MatchMaker v1.3.3
-  [bb5d69b7] MaybeInplace v0.1.9
+⌃ [a3da1e36] MatchMaker v1.3.3
+⌃ [bb5d69b7] MaybeInplace v0.1.9
   [442fdcdd] Measures v0.3.3
   [e1d29d7a] Missings v1.2.1
   [dbe65cb8] MistyClosures v2.1.0
-  [961ee093] ModelingToolkit v11.49.1
+⌃ [961ee093] ModelingToolkit v11.49.1
 ⌃ [7771a370] ModelingToolkitBase v1.86.0
   [6bb917b9] ModelingToolkitTearing v1.20.10
-  [da2b9cff] Mooncake v0.5.81
+⌃ [da2b9cff] Mooncake v0.5.81
   [2e0e35c7] Moshi v0.3.13
-  [46d2c3a1] MuladdMacro v0.2.8
+⌃ [46d2c3a1] MuladdMacro v0.2.8
   [102ac46a] MultivariatePolynomials v0.6.7
   [ffc61752] Mustache v1.1.0
   [d8a4904e] MutableArithmetics v1.9.5
   [872c559c] NNlib v0.9.62
   [77ba4419] NaNMath v1.2.0
-  [8913a72c] NonlinearSolve v4.34.1
+⌃ [8913a72c] NonlinearSolve v4.34.1
 ⌃ [be0214bd] NonlinearSolveBase v2.59.0
-  [5959db7a] NonlinearSolveFirstOrder v2.11.3
-  [9a2c21bd] NonlinearSolveQuasiNewton v1.17.2
+⌃ [5959db7a] NonlinearSolveFirstOrder v2.11.3
+⌃ [9a2c21bd] NonlinearSolveQuasiNewton v1.17.2
   [26075421] NonlinearSolveSpectralMethods v1.9.1
   [d8793406] ObjectFile v0.6.5
   [6fe1bfb0] OffsetArrays v1.18.0
   [3bd65402] Optimisers v0.4.14
   [bac558e1] OrderedCollections v2.0.3
   [1dea7af3] OrdinaryDiffEq v7.8.4
-  [6ad6398a] OrdinaryDiffEqBDF v2.7.1
+⌃ [6ad6398a] OrdinaryDiffEqBDF v2.7.1
 ⌃ [bbf590c4] OrdinaryDiffEqCore v4.23.4
   [50262376] OrdinaryDiffEqDefault v2.6.4
-  [4302a76b] OrdinaryDiffEqDifferentiation v3.16.3
-  [127b3ac7] OrdinaryDiffEqNonlinearSolve v2.13.1
+⌃ [4302a76b] OrdinaryDiffEqDifferentiation v3.16.3
+⌃ [127b3ac7] OrdinaryDiffEqNonlinearSolve v2.13.1
 ⌃ [43230ef6] OrdinaryDiffEqRosenbrock v2.9.4
-  [b4bd8bb3] OrdinaryDiffEqRosenbrockTableaus v2.4.2
-  [2d112036] OrdinaryDiffEqSDIRK v2.11.3
+⌃ [b4bd8bb3] OrdinaryDiffEqRosenbrockTableaus v2.4.2
+⌃ [2d112036] OrdinaryDiffEqSDIRK v2.11.3
   [b1df2697] OrdinaryDiffEqTsit5 v2.2.1
   [79d7bb75] OrdinaryDiffEqVerner v2.5.4
   [90014a1f] PDMats v0.11.41
-  [65888b18] ParameterizedFunctions v5.27.3
+⌃ [65888b18] ParameterizedFunctions v5.27.3
 ⌅ [69de0a69] Parsers v2.8.11
   [ccf2f8ad] PlotThemes v3.3.0
-  [995b91a9] PlotUtils v1.5.1
+⌅ [995b91a9] PlotUtils v1.5.1
   [91a5bcdd] Plots v1.41.11
-  [e409e4f3] PoissonRandom v0.4.16
+⌃ [e409e4f3] PoissonRandom v0.4.16
   [2dfb63ee] PooledArrays v1.4.3
-  [d236fae5] PreallocationTools v1.7.3
+⌃ [d236fae5] PreallocationTools v1.7.3
   [aea7be01] PrecompileTools v1.4.0
   [21216c6a] Preferences v1.6.1
   [08abe8d2] PrettyTables v3.5.1
   [27ebfcd6] Primes v0.5.7
   [92933f4c] ProgressMeter v1.13.0
   [43287f4e] PtrArrays v1.4.0
-  [0c0d3e7f] PureKLU v1.8.0
+⌃ [0c0d3e7f] PureKLU v1.8.0
   [1fd47b50] QuadGK v2.11.3
   [e6cf234a] RandomNumbers v1.6.0
-  [a3311ec8] ReactantCore v0.1.28
+⌃ [a3311ec8] ReactantCore v0.1.28
   [988b38a3] ReadOnlyArrays v0.2.0
   [795d4caa] ReadOnlyDicts v1.0.1
   [c1ae055f] RealDot v0.1.0
   [3cdcf5f2] RecipesBase v1.4.0
   [01d81517] RecipesPipeline v0.6.12
-  [731186ca] RecursiveArrayTools v4.8.0
+⌃ [731186ca] RecursiveArrayTools v4.8.0
   [189a3867] Reexport v1.2.2
   [05181044] RelocatableFolders v1.0.1
   [ae029012] Requires v1.3.1
-  [ae5879a3] ResettableStacks v1.4.1
+⌃ [ae5879a3] ResettableStacks v1.4.1
   [9fe22ead] RespecializeParams v1.3.1
   [37e2e3b7] ReverseDiff v1.18.16
   [79098fc4] Rmath v0.9.0
   [f2b01f46] Roots v3.0.18
-  [7e49a35a] RuntimeGeneratedFunctions v0.5.28
-  [9dfe8606] SCCNonlinearSolve v1.17.2
+⌃ [7e49a35a] RuntimeGeneratedFunctions v0.5.28
+⌃ [9dfe8606] SCCNonlinearSolve v1.17.2
 ⌃ [0bca4576] SciMLBase v3.63.5
-  [31c91b34] SciMLBenchmarks v0.2.3
+⌃ [31c91b34] SciMLBenchmarks v0.2.3
   [19f34311] SciMLJacobianOperators v0.1.21
-  [a6db7da4] SciMLLogging v2.1.1
-  [c0aeaf25] SciMLOperators v1.31.0
-  [431bcebd] SciMLPublic v1.3.1
-  [1ed8b502] SciMLSensitivity v7.119.18
+⌃ [a6db7da4] SciMLLogging v2.1.1
+⌃ [c0aeaf25] SciMLOperators v1.31.0
+⌃ [431bcebd] SciMLPublic v1.3.1
+⌃ [1ed8b502] SciMLSensitivity v7.119.18
   [53ae85a6] SciMLStructures v1.10.7
   [7e506255] ScopedValues v1.6.2
   [6c6a2e73] Scratch v1.3.0
   [91c51154] SentinelArrays v1.4.11
   [efcf1570] Setfield v1.2.0
   [992d4aef] Showoff v1.1.1
-  [727e6d20] SimpleNonlinearSolve v2.15.2
+⌃ [727e6d20] SimpleNonlinearSolve v2.15.2
   [699a6c99] SimpleTraits v0.9.6
   [ed01d8cd] Sobol v1.5.0
   [a2af1166] SortingAlgorithms v1.2.3
-  [a57abbd0] SparseColumnPivotedQR v2.2.1
+⌃ [a57abbd0] SparseColumnPivotedQR v2.2.1
   [dc90abb0] SparseInverseSubset v0.1.3
   [0a514795] SparseMatrixColorings v0.4.30
   [276daf66] SpecialFunctions v2.9.2
   [d9f839d0] SpecializedDeepcopy v0.3.1
   [0c0c59c1] StarAlgebras v0.4.7
-  [64909d44] StateSelection v1.11.1
-  [90137ffa] StaticArrays v1.9.26
+⌃ [64909d44] StateSelection v1.11.1
+⌃ [90137ffa] StaticArrays v1.9.26
   [1e83bf80] StaticArraysCore v1.4.5
   [10745b16] Statistics v1.11.5
   [82ae8749] StatsAPI v1.8.0
@@ -1416,8 +1650,8 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [09ab397b] StructArrays v0.7.5
   [53d494c1] StructIO v0.3.1
 ⌃ [c3572dad] Sundials v6.12.1
-  [2efcf032] SymbolicIndexingInterface v0.3.59
-  [19f23fe9] SymbolicLimits v1.3.6
+⌃ [2efcf032] SymbolicIndexingInterface v0.3.59
+⌃ [19f23fe9] SymbolicLimits v1.3.6
 ⌃ [d1185830] SymbolicUtils v4.58.3
 ⌃ [0c5d862f] Symbolics v7.55.1
   [9ce81f87] TableMetadataTools v0.1.0
@@ -1425,14 +1659,14 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [bd369af6] Tables v1.14.0
   [ed4db957] TaskLocalValues v0.1.3
   [62fd8b95] TensorCore v0.1.1
-  [8ea1fca8] TermInterface v2.0.1
+⌃ [8ea1fca8] TermInterface v2.0.1
   [a759f4b9] TimerOutputs v1.2.3
   [9f7883ad] Tracker v0.2.39
   [e689c965] Tracy v0.1.6
   [781d530d] TruncatedStacktraces v1.4.0
   [3a884ed6] UnPack v1.0.2
   [1cfade01] UnicodeFun v0.4.1
-  [1986cc42] Unitful v1.29.0
+⌃ [1986cc42] Unitful v1.29.0
 ⌅ [013be700] UnsafeAtomics v0.3.4
   [41fe7b60] Unzip v0.2.0
   [d30d5f5c] WeakCacheSets v0.1.1
@@ -1443,15 +1677,15 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [6e34b625] Bzip2_jll v1.0.11
   [83423d85] Cairo_jll v1.18.8+1
   [ee1fde0b] Dbus_jll v1.16.2+0
-  [7cc45869] Enzyme_jll v0.0.320+0
+⌅ [7cc45869] Enzyme_jll v0.0.320+0
   [2702e6a9] EpollShim_jll v0.0.20230411+1
   [2e619515] Expat_jll v2.11.0+0
   [b22a6f82] FFMPEG_jll v9.1.0+0
-  [a3f928ae] Fontconfig_jll v2.18.4+0
+⌃ [a3f928ae] Fontconfig_jll v2.18.4+0
   [d7e528f0] FreeType2_jll v2.15.0+0
   [559328eb] FriBidi_jll v1.0.19+0
   [0656b61e] GLFW_jll v3.5.1+0
-  [d2c73de3] GR_jll v0.73.30+0
+⌅ [d2c73de3] GR_jll v0.73.30+0
 ⌅ [b0724c58] GettextRuntime_jll v0.22.4+0
   [61579ee1] Ghostscript_jll v10.8.0+0
   [7746bdde] Glib_jll v2.90.3+0
