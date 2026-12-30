@@ -31,7 +31,7 @@ end
 ```
 
 ```
-35.652 ms (0 allocations: 0 bytes)
+32.749 ms (0 allocations: 0 bytes)
 ```
 
 
@@ -73,18 +73,18 @@ end
 ```
 
 ```
-23.570 ms (0 allocations: 0 bytes)
-  60.679 ms (0 allocations: 0 bytes)
-  8.703 ms (0 allocations: 0 bytes)
+22.443 ms (0 allocations: 0 bytes)
+  57.050 ms (0 allocations: 0 bytes)
+  7.099 ms (0 allocations: 0 bytes)
 ```
 
 
 
 
 
-MATLAB 2022a reportedly achieves 1.66 s. Try this code yourself: in the latest run, `ITP` takes
-about 0.05 s (roughly a 35x speedup over the reported MATLAB time, though on different hardware),
-`SimpleNewtonRaphson` about 0.02 s, and `Bisection` about 0.13 s, against about 0.11 s for Roots.jl.
+The three timings above are for `ITP`, `Bisection` and `SimpleNewtonRaphson`,
+in that order. Compare them with the Roots.jl timing from this run. The MATLAB
+screenshot comes from a separate machine.
 
 
 ## Appendix
@@ -106,11 +106,11 @@ Build Info:
   Official https://julialang.org release
 Platform Info:
   OS: Linux (x86_64-linux-gnu)
-  CPU: 28 × AMD Ryzen 9 5950X 16-Core Processor
+  CPU: 10 × AMD Ryzen 5 9600X 6-Core Processor
   WORD_SIZE: 64
-  LLVM: libLLVM-18.1.7 (ORCJIT, znver3)
+  LLVM: libLLVM-18.1.7 (ORCJIT, znver5)
   GC: Built with stock GC
-Threads: 28 default, 1 interactive, 28 GC (on 28 virtual cores)
+Threads: 10 default, 1 interactive, 10 GC (on 10 virtual cores)
 Environment:
   JULIA_NUM_THREADS = auto
 
@@ -123,28 +123,29 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [6e4b80f9] BenchmarkTools v1.8.0
   [70df07ce] BracketingNonlinearSolve v1.17.0
   [f2b01f46] Roots v3.0.18
-  [31c91b34] SciMLBenchmarks v0.2.3
-  [727e6d20] SimpleNonlinearSolve v2.15.2
+⌃ [31c91b34] SciMLBenchmarks v0.2.3
+⌃ [727e6d20] SimpleNonlinearSolve v2.15.2
   [10745b16] Statistics v1.11.5
   [de0858da] Printf v1.11.0
   [9a3f8284] Random v1.11.0
+Info Packages marked with ⌃ have new versions available and may be upgradable.
 ```
 
 And the full manifest:
 
 ```
 Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/IntervalNonlinearProblem/Manifest.toml`
-  [47edcb42] ADTypes v1.25.1
+⌃ [47edcb42] ADTypes v1.25.1
   [7d9f7c33] Accessors v0.1.46
   [79e6a3ab] Adapt v4.8.1
   [4fba245c] ArrayInterface v7.31.0
   [6e4b80f9] BenchmarkTools v1.8.0
   [70df07ce] BracketingNonlinearSolve v1.17.0
-  [38540f10] CommonSolve v0.2.14
+⌃ [38540f10] CommonSolve v0.2.14
   [bbf7d656] CommonSubexpressions v0.3.1
   [34da2185] Compat v4.18.1
   [a33af91c] CompositionsBase v0.1.2
-  [2569d6c7] ConcreteStructs v0.2.10
+⌃ [2569d6c7] ConcreteStructs v0.2.10
   [187b0558] ConstructionBase v1.6.1
   [a8cc5b0e] Crayons v4.2.0
   [9a962f9c] DataAPI v1.16.0
@@ -160,11 +161,11 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [e2ba6199] ExprTools v0.1.11
   [21656369] ExpressionExplorer v1.1.6
   [9aa1b823] FastClosures v0.3.2
-  [64ca27bc] FindFirstFunctions v3.4.2
+⌃ [64ca27bc] FindFirstFunctions v3.4.2
   [6a86dc24] FiniteDiff v2.33.1
   [f6369f11] ForwardDiff v1.5.1
   [069b7b12] FunctionWrappers v1.1.3
-  [77dc65aa] FunctionWrappersWrappers v1.13.1
+⌃ [77dc65aa] FunctionWrappersWrappers v1.13.1
   [46192b85] GPUArraysCore v0.2.2
 ⌅ [eafb193a] Highlights v0.5.3
   [842dd82b] InlineStrings v2.0.1
@@ -175,12 +176,12 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [692b3bcd] JLLWrappers v1.8.0
 ⌅ [682c06a0] JSON v0.21.4
   [b964fa9f] LaTeXStrings v1.4.1
-  [21706172] LazyJLLWrappers v1.2.7
-  [87fe0de2] LineSearch v0.1.22
+⌃ [21706172] LazyJLLWrappers v1.2.7
+⌃ [87fe0de2] LineSearch v0.1.22
   [2ab3a3ac] LogExpFunctions v1.0.6
   [e6f89c97] LoggingExtras v1.3.0
   [1914dd2f] MacroTools v0.5.17
-  [bb5d69b7] MaybeInplace v0.1.9
+⌃ [bb5d69b7] MaybeInplace v0.1.9
   [e1d29d7a] Missings v1.2.1
   [ffc61752] Mustache v1.1.0
   [77ba4419] NaNMath v1.2.0
@@ -188,37 +189,37 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [bac558e1] OrderedCollections v2.0.3
 ⌅ [69de0a69] Parsers v2.8.11
   [2dfb63ee] PooledArrays v1.4.3
-  [d236fae5] PreallocationTools v1.7.3
+⌃ [d236fae5] PreallocationTools v1.7.3
   [aea7be01] PrecompileTools v1.4.0
   [21216c6a] Preferences v1.6.1
   [08abe8d2] PrettyTables v3.5.1
-  [a3311ec8] ReactantCore v0.1.28
+⌃ [a3311ec8] ReactantCore v0.1.28
   [3cdcf5f2] RecipesBase v1.4.0
-  [731186ca] RecursiveArrayTools v4.8.0
+⌃ [731186ca] RecursiveArrayTools v4.8.0
   [189a3867] Reexport v1.2.2
   [05181044] RelocatableFolders v1.0.1
   [ae029012] Requires v1.3.1
   [9fe22ead] RespecializeParams v1.3.1
   [f2b01f46] Roots v3.0.18
-  [7e49a35a] RuntimeGeneratedFunctions v0.5.28
-  [0bca4576] SciMLBase v3.63.5
-  [31c91b34] SciMLBenchmarks v0.2.3
+⌃ [7e49a35a] RuntimeGeneratedFunctions v0.5.28
+⌃ [0bca4576] SciMLBase v3.63.5
+⌃ [31c91b34] SciMLBenchmarks v0.2.3
   [19f34311] SciMLJacobianOperators v0.1.21
-  [a6db7da4] SciMLLogging v2.1.1
-  [c0aeaf25] SciMLOperators v1.31.0
-  [431bcebd] SciMLPublic v1.3.1
+⌃ [a6db7da4] SciMLLogging v2.1.1
+⌃ [c0aeaf25] SciMLOperators v1.31.0
+⌃ [431bcebd] SciMLPublic v1.3.1
   [53ae85a6] SciMLStructures v1.10.7
   [6c6a2e73] Scratch v1.3.0
   [91c51154] SentinelArrays v1.4.11
   [efcf1570] Setfield v1.2.0
-  [727e6d20] SimpleNonlinearSolve v2.15.2
+⌃ [727e6d20] SimpleNonlinearSolve v2.15.2
   [a2af1166] SortingAlgorithms v1.2.3
   [276daf66] SpecialFunctions v2.9.2
   [1e83bf80] StaticArraysCore v1.4.5
   [10745b16] Statistics v1.11.5
   [69024149] StringEncodings v0.3.7
   [892a3eda] StringManipulation v0.6.1
-  [2efcf032] SymbolicIndexingInterface v0.3.59
+⌃ [2efcf032] SymbolicIndexingInterface v0.3.59
   [3783bdb8] TableTraits v1.0.1
   [bd369af6] Tables v1.14.0
   [a759f4b9] TimerOutputs v1.2.3
