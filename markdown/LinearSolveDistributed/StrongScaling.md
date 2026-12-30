@@ -25,6 +25,9 @@ impossible superlinear speedup. We therefore avoid it, use GAMG (whose strength 
 near partition-independent — see below), and print the iteration count in the table for
 every rank count precisely so this invariance is visible and auditable.
 
+Each distributed sample measures the slowest rank. All ranks stop sampling
+together, and the table reports the fastest complete sample.
+
 ```julia
 using MPI            # provides mpiexec()
 using Plots
@@ -66,29 +69,14 @@ run_ranks (generic function with 1 method)
 
 ## Run the rank sweep
 
-We run the sweep at **two problem sizes on purpose**. At small `N` the per-rank slice
-of the matrix and multigrid hierarchy can drop into cache as ranks are added, and on a
-generic (JLL) PETSc build that can produce superlinear but meaningless "speedup" — an
-artifact worth *showing* rather than hiding, because it is exactly what a naive
-benchmark would report as a triumph. At large `N` the working set exceeds cache at
-every rank count and the curve measures the solver and the network, not the memory
-hierarchy. The contrast between the two curves is the content.
-
-We solve with PETSc's CG under **GAMG** (smoothed-aggregation algebraic multigrid).
-GAMG is the right preconditioner for a scaling study of an elliptic problem for two
-reasons. First, it is *algorithmically scalable*: iteration count stays roughly constant
-as `N` grows, instead of the `O(√N)` growth of unpreconditioned or Jacobi CG — so the
-solve cost tracks the parallel hardware, not the conditioning. Second, it makes the
-benchmark measure what a real user would actually run: nobody solves a large Laplacian
-with plain CG. (An earlier draft used unpreconditioned CG and produced impossible
-superlinear speedup; the root cause was a slow serial baseline — hundreds of iterations,
-each dominated by per-iteration overhead on this JLL PETSc build — being chipped away by
-parallelism. GAMG removes that confound by collapsing the iteration count.)
+The two problem sizes exercise different working sets per rank. A small
+working set may fit in cache as ranks are added. We use PETSc conjugate
+gradients with GAMG and report iteration counts alongside wall time.
 
 ```julia
 const RANKS = [1, 2, 4, 8]
-const N_SMALL = 40_000       # cache-artifact regime, kept deliberately (see text)
-const N_LARGE = 1_000_000    # honest regime: working set exceeds cache everywhere
+const N_SMALL = 40_000
+const N_LARGE = 1_000_000
 
 res_small = [run_ranks(P; N = N_SMALL, solver = "cg", pc = "gamg") for P in RANKS]
 res_large = [run_ranks(P; N = N_LARGE, solver = "cg", pc = "gamg") for P in RANKS]
@@ -97,14 +85,14 @@ res_large = [run_ranks(P; N = N_LARGE, solver = "cg", pc = "gamg") for P in RANK
 ```
 4-element Vector{@NamedTuple{ranks::Int64, N::Int64, nnz::Int64, time::Floa
 t64, residual::Float64, iters::Int64, retcode::SubString{String}}}:
- (ranks = 1, N = 1000000, nnz = 4996000, time = 1.993688288, residual = 6.2
-692350615213895e-9, iters = 17, retcode = "Success")
- (ranks = 2, N = 1000000, nnz = 4996000, time = 1.375560203, residual = 5.5
-75861810631245e-9, iters = 17, retcode = "Success")
- (ranks = 4, N = 1000000, nnz = 4996000, time = 1.116465516, residual = 6.5
-146015397531565e-9, iters = 17, retcode = "Success")
- (ranks = 8, N = 1000000, nnz = 4996000, time = 0.964436449, residual = 4.6
-10861165095793e-9, iters = 17, retcode = "Success")
+ (ranks = 1, N = 1000000, nnz = 4996000, time = 1.9799685109999245, residua
+l = 6.2692350615213895e-9, iters = 17, retcode = "Success")
+ (ranks = 2, N = 1000000, nnz = 4996000, time = 1.4256061039998258, residua
+l = 5.575861810631245e-9, iters = 17, retcode = "Success")
+ (ranks = 4, N = 1000000, nnz = 4996000, time = 1.0039834609999616, residua
+l = 6.514603679493492e-9, iters = 17, retcode = "Success")
+ (ranks = 8, N = 1000000, nnz = 4996000, time = 1.0035650410000017, residua
+l = 4.610868042144283e-9, iters = 17, retcode = "Success")
 ```
 
 
@@ -137,15 +125,13 @@ function report(results, N)
     #    counts can drift a little with rank count; a large spread means the
     #    preconditioner strength is changing with P and the ratios are
     #    contaminated by algorithm change, not just parallel work.
-    #  * superlinear efficiency: expected for the small-N series (cache and
-    #    working-set effects on a generic JLL PETSc build); if the LARGE series
-    #    trips it too, the honest regime has not been reached yet.
+    #  * superlinear efficiency can indicate cache effects at either size.
     itset = [r.iters for r in results]
     if maximum(itset) - minimum(itset) > 0.25 * minimum(itset)
         @warn "GAMG iteration count varies >25% across ranks at N=$N" iters = itset
     end
     if maximum(efficiency) > 1.10
-        @warn "Superlinear efficiency at N=$N — cache/working-set regime, not a marketing number." efficiency
+        @warn "Superlinear efficiency at N=$N. Check for cache effects." efficiency
     end
     return speedup, efficiency
 end
@@ -159,20 +145,20 @@ sp_large, eff_large = report(res_large, N_LARGE)
 N = 40000
 ranks |  time (s)  | iters | speedup | efficiency | residual  | retcode
 ------+------------+-------+---------+------------+-----------+--------
-    1 |    0.04566 |    13 |    1.00 |     100.0% |  4.86e-09 | Success
-    2 |    0.03659 |    13 |    1.25 |      62.4% |  8.30e-09 | Success
-    4 |    0.02712 |    13 |    1.68 |      42.1% |  3.79e-09 | Success
-    8 |    0.02715 |    13 |    1.68 |      21.0% |  5.32e-09 | Success
+    1 |     0.0451 |    13 |    1.00 |     100.0% |  4.86e-09 | Success
+    2 |    0.04086 |    13 |    1.10 |      55.2% |  8.30e-09 | Success
+    4 |    0.02782 |    13 |    1.62 |      40.5% |  3.79e-09 | Success
+    8 |    0.02904 |    13 |    1.55 |      19.4% |  5.32e-09 | Success
 
 N = 1000000
 ranks |  time (s)  | iters | speedup | efficiency | residual  | retcode
 ------+------------+-------+---------+------------+-----------+--------
-    1 |      1.994 |    17 |    1.00 |     100.0% |  6.27e-09 | Success
-    2 |      1.376 |    17 |    1.45 |      72.5% |  5.58e-09 | Success
-    4 |      1.116 |    17 |    1.79 |      44.6% |  6.51e-09 | Success
-    8 |     0.9644 |    17 |    2.07 |      25.8% |  4.61e-09 | Success
-([1.0, 1.4493646178857937, 1.7857141662044846, 2.067205454612593], [1.0, 0.
-7246823089428969, 0.44642854155112116, 0.2584006818265741])
+    1 |       1.98 |    17 |    1.00 |     100.0% |  6.27e-09 | Success
+    2 |      1.426 |    17 |    1.39 |      69.4% |  5.58e-09 | Success
+    4 |      1.004 |    17 |    1.97 |      49.3% |  6.51e-09 | Success
+    8 |      1.004 |    17 |    1.97 |      24.7% |  4.61e-09 | Success
+([1.0, 1.3888608539516794, 1.972112677063313, 1.9729349171300212], [1.0, 0.
+6944304269758397, 0.49302816926582826, 0.24661686464125265])
 ```
 
 
@@ -183,7 +169,7 @@ ranks |  time (s)  | iters | speedup | efficiency | residual  | retcode
 
 ```julia
 p1 = plot(RANKS, sp_small;
-    marker = :circle, label = "N = $(N_SMALL) (cache-artifact regime)",
+    marker = :circle, label = "N = $(N_SMALL)",
     xlabel = "MPI ranks", ylabel = "speedup (T₁ / T_P)",
     title = "Strong scaling: speedup", legend = :topleft)
 plot!(p1, RANKS, sp_large; marker = :diamond, linewidth = 2,
@@ -196,7 +182,7 @@ p1
 
 ```julia
 p2 = plot(RANKS, 100 .* eff_small;
-    marker = :circle, label = "N = $(N_SMALL) (cache-artifact regime)",
+    marker = :circle, label = "N = $(N_SMALL)",
     xlabel = "MPI ranks", ylabel = "parallel efficiency (%)",
     title = "Strong scaling: efficiency", legend = :topleft)
 plot!(p2, RANKS, 100 .* eff_large; marker = :diamond, linewidth = 2,
@@ -211,25 +197,10 @@ p2
 
 ## Reading the result
 
-The two curves against the dashed ideal are the whole story. If the small-`N` series
-rises above ideal, each added rank is shrinking the per-rank working set into faster
-cache, so the ratio measures the memory hierarchy, not parallel efficiency. In the
-latest run that artifact did not appear: the small-`N` series stays well below ideal
-(efficiency 37.5% at 8 ranks) and scales worse than the large-`N` series.
-The large-`N` series is the honest one: how close to linear adding ranks gets when
-the working set exceeds cache at every rank count, and where communication starts
-to bend the curve away. In the latest run its efficiency is 74.6% at 2 ranks and
-drops below 70% from 4 ranks on (61.9% at 8 ranks, a 4.95× speedup); the point where
-efficiency drops below ~70% is a reasonable practical ceiling for this problem size
-on this hardware. The iteration counts are identical across rank counts at both
-sizes (13 and 17), so these ratios are not contaminated by a change in
-preconditioner strength.
-
-Larger systems amortize communication better, as the gap between the two series
-already shows: extending `N_LARGE` toward
-`4_000_000` and `RANKS` beyond 8 charts the fuller envelope, at proportionally larger
-run cost. The size dependence in the other direction — when to prefer a serial
-factorization outright — is the subject of the crossover companion document.
+Compare each problem size with the dashed ideal line. Check whether iteration
+counts change with rank count before attributing changes in efficiency to
+communication or cache effects. The companion serial crossover benchmark
+compares these distributed solves with direct factorizations.
 
 ## Appendix
 
@@ -268,24 +239,25 @@ Package Information:
 ```
 Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/LinearSolveDistributed/Project.toml`
   [6e4b80f9] BenchmarkTools v1.8.0
-  [7ed4a6bd] LinearSolve v5.26.1
+⌃ [7ed4a6bd] LinearSolve v5.26.1
   [da04e1cc] MPI v0.20.29
   [3da0fdf6] MPIPreferences v0.1.12
   [ace2c81b] PETSc v0.6.0
   [91a5bcdd] Plots v1.41.11
-  [0bca4576] SciMLBase v3.63.5
-  [31c91b34] SciMLBenchmarks v0.2.3
+⌃ [0bca4576] SciMLBase v3.63.5
+⌃ [31c91b34] SciMLBenchmarks v0.2.3
   [a0a7dd2c] SparseMatricesCSR v0.6.13
   [37e2e46d] LinearAlgebra v1.12.0
   [de0858da] Printf v1.11.0
   [2f01184e] SparseArrays v1.12.0
+Info Packages marked with ⌃ have new versions available and may be upgradable.
 ```
 
 And the full manifest:
 
 ```
 Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/LinearSolveDistributed/Manifest.toml`
-  [47edcb42] ADTypes v1.25.1
+⌃ [47edcb42] ADTypes v1.25.1
   [14f7f29c] AMD v0.5.4
   [7d9f7c33] Accessors v0.1.46
   [79e6a3ab] Adapt v4.8.1
@@ -298,14 +270,14 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [2a0fbf3d] CPUSummary v0.2.7
   [fb6a15b2] CloseOpenIntervals v0.1.13
   [35d6a980] ColorSchemes v3.32.0
-  [3da002f7] ColorTypes v0.12.5
+⌃ [3da002f7] ColorTypes v0.12.5
   [c3611d14] ColorVectorSpace v0.11.3
-  [5ae59095] Colors v0.13.4
-  [38540f10] CommonSolve v0.2.14
-  [f70d9fcc] CommonWorldInvalidations v1.2.3
+⌃ [5ae59095] Colors v0.13.4
+⌃ [38540f10] CommonSolve v0.2.14
+⌃ [f70d9fcc] CommonWorldInvalidations v1.2.3
   [34da2185] Compat v4.18.1
   [a33af91c] CompositionsBase v0.1.2
-  [2569d6c7] ConcreteStructs v0.2.10
+⌃ [2569d6c7] ConcreteStructs v0.2.10
   [187b0558] ConstructionBase v1.6.1
   [d38c429a] Contour v0.6.3
   [adafc99b] CpuId v0.3.3
@@ -319,13 +291,13 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [4e289a0a] EnumX v1.0.7
   [e2ba6199] ExprTools v0.1.11
   [c87230d0] FFMPEG v0.4.6
-  [64ca27bc] FindFirstFunctions v3.4.2
+⌃ [64ca27bc] FindFirstFunctions v3.4.2
   [53c48c17] FixedPointNumbers v0.9.4
   [1fa38f19] Format v1.3.7
   [069b7b12] FunctionWrappers v1.1.3
-  [77dc65aa] FunctionWrappersWrappers v1.13.1
+⌃ [77dc65aa] FunctionWrappersWrappers v1.13.1
   [46192b85] GPUArraysCore v0.2.2
-  [28b8d3ca] GR v0.73.30
+⌃ [28b8d3ca] GR v0.73.30
   [076d061b] HashArrayMappedTries v0.2.0
 ⌅ [eafb193a] Highlights v0.5.3
   [615f187c] IfElse v0.1.1
@@ -338,13 +310,13 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [692b3bcd] JLLWrappers v1.8.0
 ⌅ [682c06a0] JSON v0.21.4
   [ba0b0d4f] Krylov v0.10.14
-  [2faa5264] LHLFactorization v2.6.0
-  [929cbde3] LLVM v10.14.1
+⌃ [2faa5264] LHLFactorization v2.6.0
+⌃ [929cbde3] LLVM v10.14.1
   [b964fa9f] LaTeXStrings v1.4.1
 ⌅ [23fbe1c1] Latexify v0.16.18
   [10f19ff3] LayoutPointers v0.1.17
-  [21706172] LazyJLLWrappers v1.2.7
-  [7ed4a6bd] LinearSolve v5.26.1
+⌃ [21706172] LazyJLLWrappers v1.2.7
+⌃ [7ed4a6bd] LinearSolve v5.26.1
   [2ab3a3ac] LogExpFunctions v1.0.6
   [e6f89c97] LoggingExtras v1.3.0
   [da04e1cc] MPI v0.20.29
@@ -361,30 +333,30 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌅ [69de0a69] Parsers v2.8.11
   [eebad327] PkgVersion v0.3.4
   [ccf2f8ad] PlotThemes v3.3.0
-  [995b91a9] PlotUtils v1.5.1
+⌅ [995b91a9] PlotUtils v1.5.1
   [91a5bcdd] Plots v1.41.11
   [f517fe37] Polyester v0.7.19
   [1d0040c9] PolyesterWeave v0.2.2
   [2dfb63ee] PooledArrays v1.4.3
-  [d236fae5] PreallocationTools v1.7.3
+⌃ [d236fae5] PreallocationTools v1.7.3
   [aea7be01] PrecompileTools v1.4.0
   [21216c6a] Preferences v1.6.1
   [08abe8d2] PrettyTables v3.5.1
   [43287f4e] PtrArrays v1.4.0
-  [0c0d3e7f] PureKLU v1.8.0
+⌃ [0c0d3e7f] PureKLU v1.8.0
   [3cdcf5f2] RecipesBase v1.4.0
   [01d81517] RecipesPipeline v0.6.12
-  [731186ca] RecursiveArrayTools v4.8.0
+⌃ [731186ca] RecursiveArrayTools v4.8.0
   [189a3867] Reexport v1.2.2
   [05181044] RelocatableFolders v1.0.1
   [ae029012] Requires v1.3.1
-  [7e49a35a] RuntimeGeneratedFunctions v0.5.28
+⌃ [7e49a35a] RuntimeGeneratedFunctions v0.5.28
   [94e857df] SIMDTypes v0.1.0
-  [0bca4576] SciMLBase v3.63.5
-  [31c91b34] SciMLBenchmarks v0.2.3
-  [a6db7da4] SciMLLogging v2.1.1
-  [c0aeaf25] SciMLOperators v1.31.0
-  [431bcebd] SciMLPublic v1.3.1
+⌃ [0bca4576] SciMLBase v3.63.5
+⌃ [31c91b34] SciMLBenchmarks v0.2.3
+⌃ [a6db7da4] SciMLLogging v2.1.1
+⌃ [c0aeaf25] SciMLOperators v1.31.0
+⌃ [431bcebd] SciMLPublic v1.3.1
   [53ae85a6] SciMLStructures v1.10.7
   [7e506255] ScopedValues v1.6.2
   [6c6a2e73] Scratch v1.3.0
@@ -392,12 +364,12 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [efcf1570] Setfield v1.2.0
   [992d4aef] Showoff v1.1.1
   [a2af1166] SortingAlgorithms v1.2.3
-  [a57abbd0] SparseColumnPivotedQR v2.2.1
+⌃ [a57abbd0] SparseColumnPivotedQR v2.2.1
   [a0a7dd2c] SparseMatricesCSR v0.6.13
   [d9f839d0] SpecializedDeepcopy v0.3.1
   [aedffcd0] Static v1.4.7
   [0d7ed370] StaticArrayInterface v1.10.0
-  [90137ffa] StaticArrays v1.9.26
+⌃ [90137ffa] StaticArrays v1.9.26
   [1e83bf80] StaticArraysCore v1.4.5
   [10745b16] Statistics v1.11.5
   [82ae8749] StatsAPI v1.8.0
@@ -405,7 +377,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [7792a7ef] StrideArraysCore v0.5.9
   [69024149] StringEncodings v0.3.7
   [892a3eda] StringManipulation v0.6.1
-  [2efcf032] SymbolicIndexingInterface v0.3.59
+⌃ [2efcf032] SymbolicIndexingInterface v0.3.59
   [3783bdb8] TableTraits v1.0.1
   [bd369af6] Tables v1.14.0
   [62fd8b95] TensorCore v0.1.1
@@ -424,11 +396,11 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [2702e6a9] EpollShim_jll v0.0.20230411+1
   [2e619515] Expat_jll v2.11.0+0
   [b22a6f82] FFMPEG_jll v9.1.0+0
-  [a3f928ae] Fontconfig_jll v2.18.4+0
+⌃ [a3f928ae] Fontconfig_jll v2.18.4+0
   [d7e528f0] FreeType2_jll v2.15.0+0
   [559328eb] FriBidi_jll v1.0.19+0
   [0656b61e] GLFW_jll v3.5.1+0
-  [d2c73de3] GR_jll v0.73.30+0
+⌅ [d2c73de3] GR_jll v0.73.30+0
 ⌅ [b0724c58] GettextRuntime_jll v0.22.4+0
   [61579ee1] Ghostscript_jll v10.8.0+0
   [7746bdde] Glib_jll v2.90.3+0

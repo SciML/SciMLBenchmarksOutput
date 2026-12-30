@@ -30,8 +30,8 @@ end
 
 
 const RANKS = [1, 2, 4, 8]
-const N_SMALL = 40_000       # cache-artifact regime, kept deliberately (see text)
-const N_LARGE = 1_000_000    # honest regime: working set exceeds cache everywhere
+const N_SMALL = 40_000
+const N_LARGE = 1_000_000
 
 res_small = [run_ranks(P; N = N_SMALL, solver = "cg", pc = "gamg") for P in RANKS]
 res_large = [run_ranks(P; N = N_LARGE, solver = "cg", pc = "gamg") for P in RANKS]
@@ -55,15 +55,13 @@ function report(results, N)
     #    counts can drift a little with rank count; a large spread means the
     #    preconditioner strength is changing with P and the ratios are
     #    contaminated by algorithm change, not just parallel work.
-    #  * superlinear efficiency: expected for the small-N series (cache and
-    #    working-set effects on a generic JLL PETSc build); if the LARGE series
-    #    trips it too, the honest regime has not been reached yet.
+    #  * superlinear efficiency can indicate cache effects at either size.
     itset = [r.iters for r in results]
     if maximum(itset) - minimum(itset) > 0.25 * minimum(itset)
         @warn "GAMG iteration count varies >25% across ranks at N=$N" iters = itset
     end
     if maximum(efficiency) > 1.10
-        @warn "Superlinear efficiency at N=$N — cache/working-set regime, not a marketing number." efficiency
+        @warn "Superlinear efficiency at N=$N. Check for cache effects." efficiency
     end
     return speedup, efficiency
 end
@@ -74,7 +72,7 @@ sp_large, eff_large = report(res_large, N_LARGE)
 
 
 p1 = plot(RANKS, sp_small;
-    marker = :circle, label = "N = $(N_SMALL) (cache-artifact regime)",
+    marker = :circle, label = "N = $(N_SMALL)",
     xlabel = "MPI ranks", ylabel = "speedup (T₁ / T_P)",
     title = "Strong scaling: speedup", legend = :topleft)
 plot!(p1, RANKS, sp_large; marker = :diamond, linewidth = 2,
@@ -84,7 +82,7 @@ p1
 
 
 p2 = plot(RANKS, 100 .* eff_small;
-    marker = :circle, label = "N = $(N_SMALL) (cache-artifact regime)",
+    marker = :circle, label = "N = $(N_SMALL)",
     xlabel = "MPI ranks", ylabel = "parallel efficiency (%)",
     title = "Strong scaling: efficiency", legend = :topleft)
 plot!(p2, RANKS, 100 .* eff_large; marker = :diamond, linewidth = 2,
