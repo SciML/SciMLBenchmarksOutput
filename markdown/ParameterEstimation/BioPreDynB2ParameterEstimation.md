@@ -394,9 +394,9 @@ biopredyn_b2_cost (generic function with 1 method)
 ```
 
 ```
-2.936846 seconds (9.11 M allocations: 411.075 MiB, 3.47% gc time, 99.19% 
+2.464726 seconds (9.11 M allocations: 411.068 MiB, 4.30% gc time, 99.21% 
 compilation time)
-31132.604212666367
+31132.60421266649
 ```
 
 
@@ -439,37 +439,9 @@ evolution) and `GN_CRS2_LM` (NLopt's controlled random search), we
 include `ParallelPSOArray` from
 [ParallelParticleSwarms.jl](https://github.com/SciML/ParallelParticleSwarms.jl),
 a particle-swarm optimizer aimed at high-dimensional problems like this
-one. `ParallelParticleSwarms.jl` also ships `SerialPSO` (which errors
-here with a `Random.Sampler` `MethodError`) and a built-in `HybridPSO`
-that pairs PSO with a gradient-based local polish (`SimpleLBFGS` by
-default) in one call — a natural fit for exactly the two-stage
-global-then-local approach used later in this benchmark. An earlier
-version of this benchmark reported `HybridPSO` as broken on the
-registered release; that was wrong. Reading `ParallelParticleSwarms`'s
-source directly shows `HybridPSOCache` and its `solve!` methods for both
-`SimpleLBFGS` and `BFGS` local refinement are present in v1.6.2, and
-`HybridPSO` does work correctly with its actual default swarm
-(`ParallelPSOKernel`) — confirmed on a small test problem. The earlier
-`MethodError` came from our own nonstandard substitution: we had swapped
-in `ParallelPSOArray` as `HybridPSO`'s inner swarm to "isolate" what we
-assumed was a swarm-independent bug, but `ParallelPSOArray` (unlike
-`ParallelPSOKernel`/`ParallelSyncPSOKernel`) has no custom
-`SciMLBase.init`, so it falls back to a generic `OptimizationBase` cache
-that doesn't support the calling convention `HybridPSO`'s `solve!`
-relies on — an artifact of that substitution, not a real library defect.
-
-`HybridPSO`'s default swarm also requires `SArray`-typed bounds and
-initial guess (`ParallelPSOKernel`'s `init` asserts `prob.u0 isa SArray`),
-so using it here means passing `p_nom`/`p_lower`/`p_upper` as
-`StaticArrays.SVector`s of length 116 instead of `Vector`s. At that
-dimension this did not finish: a test run with a modest budget did not
-return within two hours and was killed, consistent with the
-`StaticArrays`/`KernelAbstractions`-based kernels underlying `HybridPSO`
-not scaling to 116 static parameters in practical compile/run time (it
-worked fine on a 20-parameter test problem). We therefore chain
-`ParallelPSOArray` with `LN_BOBYQA`/`LD_LBFGS` manually below instead,
-which needs no `SArray` conversion and has no such blowup at this
-dimension. `ParallelPSOArray` does not yet support the `callback`
+one. The array implementation accepts the vector bounds and initial
+guess used here. We apply local refinement separately so that each global
+optimizer can be paired with the same two local methods. `ParallelPSOArray` does not yet support the `callback`
 keyword used below for the other optimizers, so its per-iteration
 history isn't available for the convergence plot, only its final result.
 
@@ -520,9 +492,9 @@ res_bbo.objective
 ```
 
 ```
-154.429403 seconds (114.39 M allocations: 9.660 GiB, 1.08% gc time, 1.32% c
-ompilation time)
-747.7082643840481
+163.756050 seconds (131.15 M allocations: 11.150 GiB, 1.07% gc time, 0.94% 
+compilation time)
+614.5516360815174
 ```
 
 
@@ -538,9 +510,9 @@ res_nlopt.objective
 ```
 
 ```
-140.065929 seconds (107.69 M allocations: 9.349 GiB, 1.13% gc time, 0.21% c
-ompilation time)
-1042.801341133342
+109.634832 seconds (92.60 M allocations: 8.070 GiB, 1.08% gc time, 0.21% co
+mpilation time)
+1150.5847343392936
 ```
 
 
@@ -552,9 +524,9 @@ res_pso.objective
 ```
 
 ```
-23.978625 seconds (81.64 M allocations: 6.280 GiB, 6.84% gc time, 38.52% c
+17.715832 seconds (76.62 M allocations: 5.800 GiB, 5.98% gc time, 53.60% c
 ompilation time)
-531.6516677477593
+645.8901260189724
 ```
 
 
@@ -625,70 +597,38 @@ res_pso_lbfgs, losses_pso_lbfgs, times_pso_lbfgs = polish_grad(
 ```
 
 ```
-BBO -> LN_BOBYQA: 339.4770949381806 (27.150180788s)
-GN_CRS2_LM -> LN_BOBYQA: 661.0521533342585 (43.871130955s)
-ParallelPSOArray -> LN_BOBYQA: 463.6254222154394 (29.928696152s)
-BBO -> LD_LBFGS: 672.131659901286 (31.567421794s)
-GN_CRS2_LM -> LD_LBFGS: 936.8302433779373 (33.621558711s)
-ParallelPSOArray -> LD_LBFGS: 529.5099710786558 (7.69198348s)
-(retcode: Success
-u: [0.8799999999999999, 1.44, 17.39269665578347, 0.6072208273637678, 0.06, 
-0.35000000000000003, 0.00053, 8.427491439222313, 1.349930186457017, 1.0  … 
- 49.78060714594396, 0.25712100000000004, 0.0019539, 0.5367304466196412, 56.
-45515094667316, 383.29972072517785, 94.7338, 865.5704338651661, 0.000114253
-87480800696, 1.6969240840890805]
-Final objective value:     529.5099710786558
-, [531.6516677477593, 1568.576078809798, 1519.498586151202, 1196.6536487856
-87, 575.5894179709358, 529.5572698879249, 544.4767912693414, 544.4767912640
-691, 529.5102017572945, 1563.7695406782973, 1568.5783632339233, 789.8028243
-11307, 529.5887578841804, 529.5099710905615, 529.7306429068362, 544.4746765
-533791, 529.5111089053398, 529.5099711314018, 529.5099710786558], [0.397090
-9118652344, 0.787822961807251, 1.1869490146636963, 1.5870468616485596, 2.03
-57558727264404, 2.5849270820617676, 2.977165937423706, 3.376492977142334, 3
-.768378973007202, 4.158324956893921, 4.576628923416138, 4.964696884155273, 
-5.35680890083313, 5.740864038467407, 6.128351926803589, 6.524213075637817, 
-6.914252042770386, 7.301640033721924, 7.691957950592041])
+BBO -> LN_BOBYQA: 325.03787508010106 (27.604675389s)
+GN_CRS2_LM -> LN_BOBYQA: 560.9021584446184 (26.162405522s)
+ParallelPSOArray -> LN_BOBYQA: 602.6937427258182 (40.060554598s)
+BBO -> LD_LBFGS: 478.6695326345099 (27.338029444s)
+GN_CRS2_LM -> LD_LBFGS: 1110.868843356289 (14.810594312s)
+ParallelPSOArray -> LD_LBFGS: 641.3017071415309 (22.451879791s)
+(retcode: MaxIters
+u: [0.4258051765594918, 1.4171371384520437, 0.175, 0.09334554994290695, 4.3
+17852500809818, 0.0035000000000000005, 0.053, 1.049027652091542, 0.21144500
+86041911, 0.9997627736855271  …  52.7983453952747, 0.2540667505074926, 0.00
+30247784863873285, 0.4806959317037739, 108.1841756043156, 21.89510312684347
+, 59.84401578135631, 37.62367176069147, 0.0003412161237213955, 12.200564804
+476466]
+Final objective value:     641.3017071415309
+, [645.8901685772242, 499304.64805902314, 1091.293479726078, 659.4344158875
+126, 645.7139157854592, 645.71377310816, 645.7118105845321, 645.70829499133
+7, 645.6980983131823, 645.6740077559704  …  641.5231643705972, 641.37939056
+01715, 641.363098718362, 641.3564547923884, 641.5164704026881, 641.32803599
+32903, 641.3031628270353, 641.3020132808794, 641.3019300620969, 641.3017071
+415309], [0.5115208625793457, 0.7241849899291992, 1.128255844116211, 1.5704
+748630523682, 2.0139658451080322, 2.4632458686828613, 2.910166025161743, 3.
+354818820953369, 3.8032288551330566, 4.248154878616333  …  18.4663867950439
+45, 18.905659914016724, 19.352022886276245, 19.79684281349182, 20.234917879
+104614, 20.678514003753662, 21.121337890625, 21.56424880027771, 22.00605988
+5025024, 22.45185899734497])
 ```
 
 
 
 
 
-`LD_LBFGS` does make some progress from every starting point, but far
-less efficiently than `LN_BOBYQA`: 50 gradient iterations take about as
-much wall-clock time as 5000 `LN_BOBYQA` iterations from the same start,
-yet consistently reaches a noticeably worse final cost regardless of
-which global optimizer it polishes — consistent with the penalty
-discontinuities limiting how far a gradient/line search can trust the
-local slope before it needs to re-evaluate.
-
-Is this specific to `LD_LBFGS`'s particular implementation, or does any
-derivative-based local method struggle here? We checked directly (outside
-this benchmark's executed script, since — see below — its cost made
-including it here impractical) using `SimpleLBFGS`, the exact bounded
-L-BFGS-with-Strong-Wolfe-line-search algorithm `HybridPSO` itself pairs
-PSO with by default; unlike `HybridPSO`'s own kernel-based PSO stage,
-`SimpleLBFGS`'s solver runs on ordinary `Vector`s and isn't affected by
-the `SArray` scaling limitation described above, so it could be tested
-independently of `HybridPSO`. From the same three starting points used
-above, `SimpleLBFGS` made *less* progress than `LD_LBFGS` in a comparable
-or smaller number of iterations, and typically returned
-`ReturnCode.Failure` rather than converging or hitting `MaxIters` —
-consistent with the same explanation given above for `LD_LBFGS`: the
-`DomainError`-penalized `1e20` regions violate the smoothness a line
-search assumes, and `SimpleLBFGS`'s more aggressive Strong Wolfe search
-trips on this at least as often as `LD_LBFGS`'s own NLopt step
-heuristics. It was also far more expensive per iteration than `LD_LBFGS`
-here — one 5-iteration test run took over an hour, since each failed
-Wolfe-condition check inside a single L-BFGS step can trigger many more
-dual-number ODE solves via the line search's own internal iteration
-budget — which is why it isn't included as an executed step in this
-benchmark: at the 50-iteration budget used for `LD_LBFGS` above, it would
-likely run for many hours per starting point. So the derivative-based
-disadvantage documented here isn't an artifact of our particular choice
-of `LD_LBFGS`; the "standard" `SimpleLBFGS` alternative fares no better
-on this problem's discontinuous penalty landscape, and costs substantially
-more to run besides.
+Compare the computed costs and timings of `LD_LBFGS` and `LN_BOBYQA` from each starting point. The objective assigns a finite penalty in regions where the ODE solve fails, which can create discontinuities for gradient and line-search methods.
 
 ```julia
 df = DataFrame(
@@ -710,15 +650,15 @@ df = DataFrame(
      │ String                             Float64
 ─────┼──────────────────────────────────────────────
    1 │ Nominal (no fit)                   31132.6
-   2 │ BBO_adaptive_de_rand_1_bin           747.708
-   3 │ GN_CRS2_LM                          1042.8
-   4 │ ParallelPSOArray                     531.652
-   5 │ LN_BOBYQA polish (from BBO)          339.477
-   6 │ LD_LBFGS polish (from BBO)           672.132
-   7 │ LN_BOBYQA polish (from GN_CRS2_L…    661.052
-   8 │ LD_LBFGS polish (from GN_CRS2_LM)    936.83
-   9 │ LN_BOBYQA polish (from ParallelP…    463.625
-  10 │ LD_LBFGS polish (from ParallelPS…    529.51
+   2 │ BBO_adaptive_de_rand_1_bin           614.552
+   3 │ GN_CRS2_LM                          1150.58
+   4 │ ParallelPSOArray                     645.89
+   5 │ LN_BOBYQA polish (from BBO)          325.038
+   6 │ LD_LBFGS polish (from BBO)           478.67
+   7 │ LN_BOBYQA polish (from GN_CRS2_L…    560.902
+   8 │ LD_LBFGS polish (from GN_CRS2_LM)   1110.87
+   9 │ LN_BOBYQA polish (from ParallelP…    602.694
+  10 │ LD_LBFGS polish (from ParallelPS…    641.302
 ```
 
 
@@ -806,36 +746,9 @@ the runs here are best read as relative comparisons between optimizers
 given a fixed, modest evaluation budget rather than as fully converged
 fits.
 
-Two practical findings stand out. First, derivative-free local
-refinement (`LN_BOBYQA`) substantially outperforms a derivative-based
-method (`LD_LBFGS` with a `ForwardDiff` gradient) on this problem, both
-in solution quality and iteration cost, and consistently so from all
-three global-search starting points (BBO, `GN_CRS2_LM`, and
-`ParallelPSOArray`) — the gradient method does make real progress from
-every start, but each of its iterations is both far more expensive
-(a dual-number-propagated ODE solve vs. a single real one) and less
-productive, consistent with the `DomainError`-penalized regions of the
-search space making the landscape locally discontinuous in a way that
-limits how much a local slope can be trusted. This isn't specific to
-`LD_LBFGS`'s particular implementation: `SimpleLBFGS` — the exact
-bounded L-BFGS-with-Strong-Wolfe algorithm `HybridPSO` itself uses for
-local refinement — was checked directly (outside this benchmark's
-executed script, for the runtime reasons given above) from the same
-starting points and did no better, typically returning
-`ReturnCode.Failure` rather than converging, while also costing far more
-per iteration. So the derivative-based disadvantage documented here
-reflects this problem's discontinuous penalty landscape, not an
-artifact of our particular choice of local solver. Second,
-`ParallelParticleSwarms.jl`'s `ParallelPSOArray` is a viable additional
-global optimizer for this kind of high-dimensional problem. Its
-`HybridPSO` would be a natural fit for the local-refinement step done
-manually here (it pairs PSO with `SimpleLBFGS` in one call), and does
-work correctly with its default swarm at moderate dimension, but its
-`SArray`-based kernels did not finish within two hours at this problem's
-116-parameter scale — a practical scaling limit rather than a missing
-or broken feature. `SerialPSO` separately errors with a
-`Random.Sampler` `MethodError`; neither issue is specific to how this
-benchmark uses the package.
+For each global optimizer, compare the cost before and after each local
+refinement against the additional time spent. The plots use the best cost
+seen so far.
 
 
 ## Appendix
@@ -857,9 +770,9 @@ Build Info:
   Official https://julialang.org release
 Platform Info:
   OS: Linux (x86_64-linux-gnu)
-  CPU: 10 × 12th Gen Intel(R) Core(TM) i5-12600
+  CPU: 10 × AMD Ryzen 5 9600X 6-Core Processor
   WORD_SIZE: 64
-  LLVM: libLLVM-18.1.7 (ORCJIT, alderlake)
+  LLVM: libLLVM-18.1.7 (ORCJIT, znver5)
   GC: Built with stock GC
 Threads: 10 default, 1 interactive, 10 GC (on 10 virtual cores)
 Environment:
@@ -875,22 +788,22 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [a134a8b2] BlackBoxOptim v0.6.12
   [a93c6f00] DataFrames v1.8.3
   [bcd4f6db] DelayDiffEq v6.5.2
-  [1130ab10] DiffEqParamEstim v2.7.1
-  [31c24e10] Distributions v0.25.136
+⌃ [1130ab10] DiffEqParamEstim v2.7.1
+⌃ [31c24e10] Distributions v0.25.136
   [f6369f11] ForwardDiff v1.5.1
-  [961ee093] ModelingToolkit v11.49.1
+⌃ [961ee093] ModelingToolkit v11.49.1
 ⌃ [7771a370] ModelingToolkitBase v1.86.0
   [76087f3c] NLopt v1.3.0
   [7f7a1694] Optimization v5.9.3
   [3e6eede4] OptimizationBBO v0.4.18
   [4e6fcdb7] OptimizationNLopt v0.3.23
   [1dea7af3] OrdinaryDiffEq v7.8.4
-  [ab63da0c] ParallelParticleSwarms v1.8.1
-  [65888b18] ParameterizedFunctions v5.27.3
+⌃ [ab63da0c] ParallelParticleSwarms v1.8.1
+⌃ [65888b18] ParameterizedFunctions v5.27.3
   [91a5bcdd] Plots v1.41.11
-  [731186ca] RecursiveArrayTools v4.8.0
-  [91a8cdf1] SciCompDSL v1.0.6
-  [31c91b34] SciMLBenchmarks v0.2.3
+⌃ [731186ca] RecursiveArrayTools v4.8.0
+⌃ [91a8cdf1] SciCompDSL v1.0.6
+⌃ [31c91b34] SciMLBenchmarks v0.2.3
 Info Packages marked with ⌃ have new versions available and may be upgradable.
 ```
 
@@ -898,7 +811,7 @@ And the full manifest:
 
 ```
 Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/ParameterEstimation/Manifest.toml`
-  [47edcb42] ADTypes v1.25.1
+⌃ [47edcb42] ADTypes v1.25.1
   [14f7f29c] AMD v0.5.4
   [6e696c72] AbstractPlutoDingetjes v1.4.1
   [1520ce14] AbstractTrees v0.4.5
@@ -912,25 +825,25 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [aae01518] BandedMatrices v1.15.0
   [6e4b80f9] BenchmarkTools v1.8.0
   [e2ed5e7c] Bijections v0.2.2
-  [b2a6c25c] BinaryHeaps v1.1.0
-  [caf10ac8] BipartiteGraphs v0.1.16
+⌃ [b2a6c25c] BinaryHeaps v1.1.0
+⌃ [caf10ac8] BipartiteGraphs v0.1.16
 ⌃ [a134a8b2] BlackBoxOptim v0.6.12
   [8e7c35d0] BlockArrays v1.11.0
   [70df07ce] BracketingNonlinearSolve v1.17.0
   [fa961155] CEnum v1.0.0
   [d360d2e6] ChainRulesCore v1.27.1
   [35d6a980] ColorSchemes v3.32.0
-  [3da002f7] ColorTypes v0.12.5
+⌃ [3da002f7] ColorTypes v0.12.5
   [c3611d14] ColorVectorSpace v0.11.3
-  [5ae59095] Colors v0.13.4
+⌃ [5ae59095] Colors v0.13.4
 ⌅ [861a8166] Combinatorics v1.0.2
-  [38540f10] CommonSolve v0.2.14
+⌃ [38540f10] CommonSolve v0.2.14
   [bbf7d656] CommonSubexpressions v0.3.1
-  [f70d9fcc] CommonWorldInvalidations v1.2.3
+⌃ [f70d9fcc] CommonWorldInvalidations v1.2.3
   [34da2185] Compat v4.18.1
   [b152e2b5] CompositeTypes v0.1.4
   [a33af91c] CompositionsBase v0.1.2
-  [2569d6c7] ConcreteStructs v0.2.10
+⌃ [2569d6c7] ConcreteStructs v0.2.10
   [88cd18e8] ConsoleProgressMonitor v0.1.2
   [187b0558] ConstructionBase v1.6.1
   [d38c429a] Contour v0.6.3
@@ -942,39 +855,39 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [bcd4f6db] DelayDiffEq v6.5.2
   [8bb1440f] DelimitedFiles v1.9.1
   [39dd38d3] Dierckx v0.5.4
-  [2b5f629d] DiffEqBase v7.23.3
-  [459566f4] DiffEqCallbacks v4.20.1
+⌃ [2b5f629d] DiffEqBase v7.23.3
+⌃ [459566f4] DiffEqCallbacks v4.20.1
   [071ae1c0] DiffEqGPU v3.24.1
-  [1130ab10] DiffEqParamEstim v2.7.1
+⌃ [1130ab10] DiffEqParamEstim v2.7.1
   [163ba53b] DiffResults v1.1.0
   [b552c78f] DiffRules v1.18.1
   [a0c0ee7d] DifferentiationInterface v0.7.22
-  [31c24e10] Distributions v0.25.136
+⌃ [31c24e10] Distributions v0.25.136
 ⌅ [ffbed154] DocStringExtensions v0.9.5
   [5b8099bc] DomainSets v0.8.3
   [7c1d4256] DynamicPolynomials v0.7.1
   [4e289a0a] EnumX v1.0.7
-  [7da242da] Enzyme v0.13.233
+⌃ [7da242da] Enzyme v0.13.233
   [f151be2c] EnzymeCore v0.8.31
   [e2ba6199] ExprTools v0.1.11
   [21656369] ExpressionExplorer v1.1.6
   [55351af7] ExproniconLite v0.10.16
   [c87230d0] FFMPEG v0.4.6
-  [7034ab61] FastBroadcast v2.0.0
+⌃ [7034ab61] FastBroadcast v2.0.0
   [9aa1b823] FastClosures v0.3.2
   [a4df4552] FastPower v1.5.3
   [1a297f60] FillArrays v1.19.0
-  [64ca27bc] FindFirstFunctions v3.4.2
+⌃ [64ca27bc] FindFirstFunctions v3.4.2
   [6a86dc24] FiniteDiff v2.33.1
   [53c48c17] FixedPointNumbers v0.9.4
   [1fa38f19] Format v1.3.7
   [f6369f11] ForwardDiff v1.5.1
   [a85aefff] FunctionMaps v0.1.2
   [069b7b12] FunctionWrappers v1.1.3
-  [77dc65aa] FunctionWrappersWrappers v1.13.1
+⌃ [77dc65aa] FunctionWrappersWrappers v1.13.1
   [46192b85] GPUArraysCore v0.2.2
 ⌃ [61eb1bfa] GPUCompiler v1.23.1
-  [28b8d3ca] GR v0.73.30
+⌃ [28b8d3ca] GR v0.73.30
   [a0844989] Gamma v1.2.2
   [86223c79] Graphs v1.15.0
   [076d061b] HashArrayMappedTries v0.2.0
@@ -996,69 +909,69 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [ccbc3e58] JumpProcesses v10.3.0
 ⌅ [63c18a36] KernelAbstractions v0.9.48
   [ba0b0d4f] Krylov v0.10.14
-  [2faa5264] LHLFactorization v2.6.0
-  [929cbde3] LLVM v10.14.1
+⌃ [2faa5264] LHLFactorization v2.6.0
+⌃ [929cbde3] LLVM v10.14.1
   [b964fa9f] LaTeXStrings v1.4.1
 ⌅ [23fbe1c1] Latexify v0.16.18
   [73f95e8e] LatticeRules v0.0.3
-  [21706172] LazyJLLWrappers v1.2.7
+⌃ [21706172] LazyJLLWrappers v1.2.7
   [1d6d02ad] LeftChildRightSiblingTrees v0.3.0
 ⌃ [87fe0de2] LineSearch v0.1.22
-  [7ed4a6bd] LinearSolve v5.26.1
+⌃ [7ed4a6bd] LinearSolve v5.26.1
   [2ab3a3ac] LogExpFunctions v1.0.6
   [e6f89c97] LoggingExtras v1.3.0
   [d8e11817] MLStyle v0.4.17
   [1914dd2f] MacroTools v0.5.17
-  [a3da1e36] MatchMaker v1.3.3
-  [bb5d69b7] MaybeInplace v0.1.9
+⌃ [a3da1e36] MatchMaker v1.3.3
+⌃ [bb5d69b7] MaybeInplace v0.1.9
   [442fdcdd] Measures v0.3.3
   [e1d29d7a] Missings v1.2.1
-  [961ee093] ModelingToolkit v11.49.1
+⌃ [961ee093] ModelingToolkit v11.49.1
 ⌃ [7771a370] ModelingToolkitBase v1.86.0
   [6bb917b9] ModelingToolkitTearing v1.20.10
   [2e0e35c7] Moshi v0.3.13
-  [46d2c3a1] MuladdMacro v0.2.8
+⌃ [46d2c3a1] MuladdMacro v0.2.8
   [102ac46a] MultivariatePolynomials v0.6.7
   [ffc61752] Mustache v1.1.0
   [d8a4904e] MutableArithmetics v1.9.5
   [76087f3c] NLopt v1.3.0
   [77ba4419] NaNMath v1.2.0
-  [8913a72c] NonlinearSolve v4.34.1
+⌃ [8913a72c] NonlinearSolve v4.34.1
 ⌃ [be0214bd] NonlinearSolveBase v2.59.0
-  [5959db7a] NonlinearSolveFirstOrder v2.11.3
-  [9a2c21bd] NonlinearSolveQuasiNewton v1.17.2
+⌃ [5959db7a] NonlinearSolveFirstOrder v2.11.3
+⌃ [9a2c21bd] NonlinearSolveQuasiNewton v1.17.2
   [26075421] NonlinearSolveSpectralMethods v1.9.1
   [d8793406] ObjectFile v0.6.5
   [6fe1bfb0] OffsetArrays v1.18.0
   [7f7a1694] Optimization v5.9.3
   [3e6eede4] OptimizationBBO v0.4.18
-  [bca83a33] OptimizationBase v5.11.2
+⌃ [bca83a33] OptimizationBase v5.11.2
   [4e6fcdb7] OptimizationNLopt v0.3.23
   [bac558e1] OrderedCollections v2.0.3
   [1dea7af3] OrdinaryDiffEq v7.8.4
-  [6ad6398a] OrdinaryDiffEqBDF v2.7.1
+⌃ [6ad6398a] OrdinaryDiffEqBDF v2.7.1
 ⌃ [bbf590c4] OrdinaryDiffEqCore v4.23.4
   [50262376] OrdinaryDiffEqDefault v2.6.4
-  [4302a76b] OrdinaryDiffEqDifferentiation v3.16.3
+⌃ [4302a76b] OrdinaryDiffEqDifferentiation v3.16.3
   [d3585ca7] OrdinaryDiffEqFunctionMap v2.3.2
-  [127b3ac7] OrdinaryDiffEqNonlinearSolve v2.13.1
+⌃ [127b3ac7] OrdinaryDiffEqNonlinearSolve v2.13.1
 ⌃ [43230ef6] OrdinaryDiffEqRosenbrock v2.9.4
-  [b4bd8bb3] OrdinaryDiffEqRosenbrockTableaus v2.4.2
-  [2d112036] OrdinaryDiffEqSDIRK v2.11.3
+⌃ [b4bd8bb3] OrdinaryDiffEqRosenbrockTableaus v2.4.2
+⌃ [2d112036] OrdinaryDiffEqSDIRK v2.11.3
   [b1df2697] OrdinaryDiffEqTsit5 v2.2.1
   [79d7bb75] OrdinaryDiffEqVerner v2.5.4
   [90014a1f] PDMats v0.11.41
-  [ab63da0c] ParallelParticleSwarms v1.8.1
-  [65888b18] ParameterizedFunctions v5.27.3
+⌃ [ab63da0c] ParallelParticleSwarms v1.8.1
+⌃ [65888b18] ParameterizedFunctions v5.27.3
   [d96e819e] Parameters v0.13.1
 ⌅ [69de0a69] Parsers v2.8.11
   [06bb1623] PenaltyFunctions v0.3.0
   [ccf2f8ad] PlotThemes v3.3.0
-  [995b91a9] PlotUtils v1.5.1
+⌅ [995b91a9] PlotUtils v1.5.1
   [91a5bcdd] Plots v1.41.11
-  [e409e4f3] PoissonRandom v0.4.16
+⌃ [e409e4f3] PoissonRandom v0.4.16
   [2dfb63ee] PooledArrays v1.4.3
-  [d236fae5] PreallocationTools v1.7.3
+⌃ [d236fae5] PreallocationTools v1.7.3
   [aea7be01] PrecompileTools v1.4.0
   [21216c6a] Preferences v1.6.1
   [08abe8d2] PrettyTables v3.5.1
@@ -1066,30 +979,30 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [33c8b6b6] ProgressLogging v0.1.6
   [92933f4c] ProgressMeter v1.13.0
   [43287f4e] PtrArrays v1.4.0
-  [0c0d3e7f] PureKLU v1.8.0
+⌃ [0c0d3e7f] PureKLU v1.8.0
   [1fd47b50] QuadGK v2.11.3
-  [8a4e6c94] QuasiMonteCarlo v0.5.4
-  [a3311ec8] ReactantCore v0.1.28
+⌃ [8a4e6c94] QuasiMonteCarlo v0.5.4
+⌃ [a3311ec8] ReactantCore v0.1.28
   [988b38a3] ReadOnlyArrays v0.2.0
   [795d4caa] ReadOnlyDicts v1.0.1
   [3cdcf5f2] RecipesBase v1.4.0
   [01d81517] RecipesPipeline v0.6.12
-  [731186ca] RecursiveArrayTools v4.8.0
+⌃ [731186ca] RecursiveArrayTools v4.8.0
   [189a3867] Reexport v1.2.2
   [05181044] RelocatableFolders v1.0.1
   [ae029012] Requires v1.3.1
   [9fe22ead] RespecializeParams v1.3.1
   [79098fc4] Rmath v0.9.0
   [f2b01f46] Roots v3.0.18
-  [7e49a35a] RuntimeGeneratedFunctions v0.5.28
-  [9dfe8606] SCCNonlinearSolve v1.17.2
-  [91a8cdf1] SciCompDSL v1.0.6
+⌃ [7e49a35a] RuntimeGeneratedFunctions v0.5.28
+⌃ [9dfe8606] SCCNonlinearSolve v1.17.2
+⌃ [91a8cdf1] SciCompDSL v1.0.6
 ⌃ [0bca4576] SciMLBase v3.63.5
-  [31c91b34] SciMLBenchmarks v0.2.3
+⌃ [31c91b34] SciMLBenchmarks v0.2.3
   [19f34311] SciMLJacobianOperators v0.1.21
-  [a6db7da4] SciMLLogging v2.1.1
-  [c0aeaf25] SciMLOperators v1.31.0
-  [431bcebd] SciMLPublic v1.3.1
+⌃ [a6db7da4] SciMLLogging v2.1.1
+⌃ [c0aeaf25] SciMLOperators v1.31.0
+⌃ [431bcebd] SciMLPublic v1.3.1
   [53ae85a6] SciMLStructures v1.10.7
   [7e506255] ScopedValues v1.6.2
   [6c6a2e73] Scratch v1.3.0
@@ -1097,19 +1010,19 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [efcf1570] Setfield v1.2.0
   [992d4aef] Showoff v1.1.1
   [05bca326] SimpleDiffEq v1.18.2
-  [727e6d20] SimpleNonlinearSolve v2.15.2
+⌃ [727e6d20] SimpleNonlinearSolve v2.15.2
   [510db2f7] SimpleOptimization v2.0.4
   [699a6c99] SimpleTraits v0.9.6
   [ed01d8cd] Sobol v1.5.0
   [a2af1166] SortingAlgorithms v1.2.3
-  [a57abbd0] SparseColumnPivotedQR v2.2.1
+⌃ [a57abbd0] SparseColumnPivotedQR v2.2.1
   [9f842d2f] SparseConnectivityTracer v1.2.5
   [0a514795] SparseMatrixColorings v0.4.30
   [276daf66] SpecialFunctions v2.9.2
   [d9f839d0] SpecializedDeepcopy v0.3.1
   [0c0c59c1] StarAlgebras v0.4.7
-  [64909d44] StateSelection v1.11.1
-  [90137ffa] StaticArrays v1.9.26
+⌃ [64909d44] StateSelection v1.11.1
+⌃ [90137ffa] StaticArrays v1.9.26
   [1e83bf80] StaticArraysCore v1.4.5
   [10745b16] Statistics v1.11.5
   [82ae8749] StatsAPI v1.8.0
@@ -1118,20 +1031,20 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [69024149] StringEncodings v0.3.7
   [892a3eda] StringManipulation v0.6.1
   [53d494c1] StructIO v0.3.1
-  [2efcf032] SymbolicIndexingInterface v0.3.59
-  [19f23fe9] SymbolicLimits v1.3.6
+⌃ [2efcf032] SymbolicIndexingInterface v0.3.59
+⌃ [19f23fe9] SymbolicLimits v1.3.6
 ⌃ [d1185830] SymbolicUtils v4.58.3
 ⌃ [0c5d862f] Symbolics v7.55.1
   [3783bdb8] TableTraits v1.0.1
   [bd369af6] Tables v1.14.0
   [ed4db957] TaskLocalValues v0.1.3
   [62fd8b95] TensorCore v0.1.1
-  [8ea1fca8] TermInterface v2.0.1
+⌃ [8ea1fca8] TermInterface v2.0.1
   [5d786b92] TerminalLoggers v0.1.8
   [a759f4b9] TimerOutputs v1.2.3
   [e689c965] Tracy v0.1.6
   [781d530d] TruncatedStacktraces v1.4.0
-  [5c2747f8] URIs v1.8.0
+⌃ [5c2747f8] URIs v1.8.0
   [3a884ed6] UnPack v1.0.2
   [1cfade01] UnicodeFun v0.4.1
 ⌅ [013be700] UnsafeAtomics v0.3.4
@@ -1144,15 +1057,15 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [83423d85] Cairo_jll v1.18.8+1
   [ee1fde0b] Dbus_jll v1.16.2+0
   [cd4c43a9] Dierckx_jll v0.2.0+0
-  [7cc45869] Enzyme_jll v0.0.320+0
+⌅ [7cc45869] Enzyme_jll v0.0.320+0
   [2702e6a9] EpollShim_jll v0.0.20230411+1
   [2e619515] Expat_jll v2.11.0+0
   [b22a6f82] FFMPEG_jll v9.1.0+0
-  [a3f928ae] Fontconfig_jll v2.18.4+0
+⌃ [a3f928ae] Fontconfig_jll v2.18.4+0
   [d7e528f0] FreeType2_jll v2.15.0+0
   [559328eb] FriBidi_jll v1.0.19+0
   [0656b61e] GLFW_jll v3.5.1+0
-  [d2c73de3] GR_jll v0.73.30+0
+⌅ [d2c73de3] GR_jll v0.73.30+0
 ⌅ [b0724c58] GettextRuntime_jll v0.22.4+0
   [61579ee1] Ghostscript_jll v10.8.0+0
   [7746bdde] Glib_jll v2.90.3+0
