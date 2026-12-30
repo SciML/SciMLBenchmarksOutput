@@ -555,12 +555,10 @@ function solve_opf_optimization(dataset; adchoice = Optimization.AutoSparse(Opti
 
     solve_time_with_compilation = @elapsed sol = Optimization.solve(
         prob, Ipopt.Optimizer(), print_level = PRINT_LEVEL, max_cpu_time = MAX_CPU_TIME)
-    cost = sol.objective
-    feasible = (sol.retcode == Optimization.SciMLBase.ReturnCode.Success)
-    #println(sol.u) # solution vector
-
     solve_time_without_compilation = @elapsed sol = Optimization.solve(
         prob, Ipopt.Optimizer(), print_level = PRINT_LEVEL, max_cpu_time = MAX_CPU_TIME)
+    cost = sol.objective
+    feasible = (sol.retcode == Optimization.SciMLBase.ReturnCode.Success)
 
     return (prob, sol),
     Dict(
@@ -568,6 +566,7 @@ function solve_opf_optimization(dataset; adchoice = Optimization.AutoSparse(Opti
         "variables" => length(prob.u0),
         "constraints" => length(prob.lcons),
         "feasible" => feasible,
+        "status" => string(sol.retcode),
         "cost" => cost,
         "time_build" => model_build_time,
         "time_solve" => solve_time_without_compilation,
@@ -773,6 +772,7 @@ function solve_opf_mtk(dataset)
         "variables" => length(prob.u0),
         "constraints" => length(prob.lcons),
         "feasible" => feasible,
+        "status" => string(sol.retcode),
         "cost" => cost,
         "time_build" => model_build_time,
         "time_solve" => solve_time_without_compilation,
@@ -994,6 +994,7 @@ function solve_opf_jump(dataset)
         "variables" => model_variables,
         "constraints" => model_constraints,
         "feasible" => feasible,
+        "status" => string(JuMP.termination_status(model)),
         "cost" => cost,
         "time_build" => model_build_time,
         "time_solve" => solve_time_without_compilation,
@@ -1404,6 +1405,7 @@ function solve_opf_nlpmodels(dataset)
         "variables" => model_variables,
         "constraints" => model_constraints,
         "feasible" => feasible,
+        "status" => string(output.status),
         "cost" => cost,
         "time_build" => model_build_time,
         "time_solve" => solve_time_without_compilation,
@@ -1656,6 +1658,7 @@ function solve_opf_nonconvex(dataset)
         "variables" => model_variables,
         "constraints" => model_constraints,
         "feasible" => feasible,
+        "status" => string(result.status),
         "cost" => cost,
         "time_build" => model_build_time,
         "time_solve" => solve_time_without_compilation,
@@ -2050,8 +2053,6 @@ function solve_opf_optim(dataset)
     sol = res.minimizer
     cost = res.minimum
 
-    # NOTE: confirmed these constraint violations can be eliminated
-    # if a better starting point is used
     sol_eval = dfc.c!(zeros(dfc.bounds.nc), sol)
     vio_lb = [max(v, 0) for v in (con_lbs .- sol_eval)]
     vio_ub = [max(v, 0) for v in (sol_eval .- con_ubs)]
@@ -2065,6 +2066,7 @@ function solve_opf_optim(dataset)
         "variables" => length(var_init),
         "constraints" => dfc.bounds.nc,
         "feasible" => feasible,
+        "converged" => Optim.converged(res),
         "cost" => cost,
         "time_build" => model_build_time,
         "time_solve" => solve_time_without_compilation,
@@ -2174,6 +2176,15 @@ function multidata_multisolver_benchmark(dataset_files; sizelimit = SIZE_LIMIT)
     nonconvex_cost = Float64[]
     optim_cost = Float64[]
 
+    optimization_status = String[]
+    mtk_status = String[]
+    jump_status = String[]
+    nlpmodels_status = String[]
+    nlpmodels_feasible = Bool[]
+    nonconvex_status = Union{Missing, String}[]
+    optim_converged = Union{Missing, Bool}[]
+    optim_feasible = Union{Missing, Bool}[]
+
     for file in dataset_files
         @show file
         dataset = load_and_setup_data(file)
@@ -2196,6 +2207,7 @@ function multidata_multisolver_benchmark(dataset_files; sizelimit = SIZE_LIMIT)
         push!(optimization_time_modelbuild, res["time_build"])
         push!(optimization_time_compilation, res["time_solve_compilation"])
         push!(optimization_cost, res["cost"])
+        push!(optimization_status, res["status"])
 
         @info "Running ModelingToolkit.jl"
         model, res = solve_opf_mtk(dataset)
@@ -2203,6 +2215,7 @@ function multidata_multisolver_benchmark(dataset_files; sizelimit = SIZE_LIMIT)
         push!(mtk_time_modelbuild, res["time_build"])
         push!(mtk_time_compilation, res["time_solve_compilation"])
         push!(mtk_cost, res["cost"])
+        push!(mtk_status, res["status"])
 
         @info "Running JuMP.jl"
         model, res = solve_opf_jump(dataset)
@@ -2210,6 +2223,7 @@ function multidata_multisolver_benchmark(dataset_files; sizelimit = SIZE_LIMIT)
         push!(jump_time_modelbuild, res["time_build"])
         push!(jump_time_compilation, res["time_solve_compilation"])
         push!(jump_cost, res["cost"])
+        push!(jump_status, res["status"])
 
         @info "Running NLPModels.jl"
         model, res = solve_opf_nlpmodels(dataset)
@@ -2217,6 +2231,8 @@ function multidata_multisolver_benchmark(dataset_files; sizelimit = SIZE_LIMIT)
         push!(nlpmodels_time_modelbuild, res["time_build"])
         push!(nlpmodels_time_compilation, res["time_solve_compilation"])
         push!(nlpmodels_cost, res["cost"])
+        push!(nlpmodels_feasible, res["feasible"])
+        push!(nlpmodels_status, res["status"])
 
         if model_variables > 400
             # Match Optim.jl's 400-variable limit: on larger DictModel instances
@@ -2229,6 +2245,7 @@ function multidata_multisolver_benchmark(dataset_files; sizelimit = SIZE_LIMIT)
             push!(nonconvex_time_modelbuild, NaN)
             push!(nonconvex_time_compilation, NaN)
             push!(nonconvex_cost, NaN)
+            push!(nonconvex_status, missing)
         else
             @info "Running Nonconvex.jl"
             model, res = solve_opf_nonconvex(dataset)
@@ -2236,6 +2253,7 @@ function multidata_multisolver_benchmark(dataset_files; sizelimit = SIZE_LIMIT)
             push!(nonconvex_time_modelbuild, res["time_build"])
             push!(nonconvex_time_compilation, res["time_solve_compilation"])
             push!(nonconvex_cost, res["cost"])
+            push!(nonconvex_status, res["status"])
         end
 
         if model_variables > 400
@@ -2244,6 +2262,8 @@ function multidata_multisolver_benchmark(dataset_files; sizelimit = SIZE_LIMIT)
             push!(optim_time_modelbuild, NaN)
             push!(optim_time_compilation, NaN)
             push!(optim_cost, NaN)
+            push!(optim_feasible, missing)
+            push!(optim_converged, missing)
         else
             @info "Running Optim.jl"
             model, res = solve_opf_optim(dataset)
@@ -2251,24 +2271,32 @@ function multidata_multisolver_benchmark(dataset_files; sizelimit = SIZE_LIMIT)
             push!(optim_time_modelbuild, res["time_build"])
             push!(optim_time_compilation, res["time_solve_compilation"])
             push!(optim_cost, res["cost"])
+            push!(optim_feasible, res["feasible"])
+            push!(optim_converged, res["converged"])
         end
     end
     DataFrame(:case => cases, :vars => vars, :cons => cons,
         :optimization => optimization_time, :optimization_modelbuild => optimization_time_modelbuild,
         :optimization_wcompilation => optimization_time_compilation,
         :optimization_cost => optimization_cost,
+        :optimization_status => optimization_status,
         :mtk => mtk_time, :mtk_time_modelbuild => mtk_time_modelbuild,
         :mtk_time_wcompilation => mtk_time_compilation, :mtk_cost => mtk_cost,
+        :mtk_status => mtk_status,
         :jump => jump_time, :jump_modelbuild => jump_time_modelbuild,
         :jump_wcompilation => jump_time_compilation, :jump_cost => jump_cost,
+        :jump_status => jump_status,
         :nlpmodels => nlpmodels_time, :nlpmodels_modelbuild => nlpmodels_time_modelbuild,
         :nlpmodels_wcompilation => nlpmodels_time_compilation,
         :nlpmodels_cost => nlpmodels_cost,
+        :nlpmodels_status => nlpmodels_status, :nlpmodels_feasible => nlpmodels_feasible,
         :nonconvex => nonconvex_time, :nonconvex_modelbuild => nonconvex_time_modelbuild,
         :nonconvex_wcompilation => nonconvex_time_compilation,
         :nonconvex_cost => nonconvex_cost,
+        :nonconvex_status => nonconvex_status,
         :optim => optim_time, :optim_modelbuild => optim_time_modelbuild,
-        :optim_wcompilation => optim_time_compilation, :optim_cost => optim_cost)
+        :optim_wcompilation => optim_time_compilation, :optim_cost => optim_cost,
+        :optim_converged => optim_converged, :optim_feasible => optim_feasible)
 end
 
 test_datasets = [
