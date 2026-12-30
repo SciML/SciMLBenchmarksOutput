@@ -5,12 +5,8 @@ title: "Distributed Linear Solvers — Weak Scaling"
 ---
 
 
-**Weak scaling** grows the problem with the number of ranks, holding the work per
-rank fixed. It answers the question distributed solvers actually exist for: *can I
-solve a proportionally bigger problem in the same wall-clock time by adding
-hardware?* Strong scaling (the sibling document) fixes the problem and asks for
-speedup; weak scaling is usually the more honest test for memory-bound sparse
-solves, because per-rank working set stays constant by construction.
+**Weak scaling** asks how elapsed time changes as the problem grows in
+proportion to the number of ranks. Strong scaling holds problem size fixed.
 
 We solve 2-D finite-difference Laplacians with PETSc's CG under GAMG via
 `LinearSolve.jl`'s `PETScAlgorithm`, with the target unknown count proportional to
@@ -20,6 +16,9 @@ the rank count. Two properties are on trial:
   `N` grows. The iteration column makes this auditable on every run.
 * **Parallel weak efficiency** `T_1 / T_P`: with perfect weak scaling every rank
   count solves its (proportionally larger) system in the baseline's time.
+
+Each distributed sample measures the slowest rank. All ranks stop sampling
+together, and the table reports the fastest complete sample.
 
 ```julia
 using MPI            # provides mpiexec()
@@ -73,14 +72,14 @@ results = [run_ranks(P; N = N_PER_RANK * P) for P in RANKS]
 ```
 4-element Vector{@NamedTuple{ranks::Int64, N::Int64, nnz::Int64, time::Floa
 t64, residual::Float64, iters::Int64, retcode::SubString{String}}}:
- (ranks = 1, N = 99856, nnz = 498016, time = 0.128015045, residual = 2.6078
-823647995464e-9, iters = 14, retcode = "Success")
- (ranks = 2, N = 199809, nnz = 997257, time = 0.221455921, residual = 8.168
-338510247002e-9, iters = 15, retcode = "Success")
- (ranks = 4, N = 399424, nnz = 1994592, time = 0.331555378, residual = 3.43
-58407698428923e-9, iters = 16, retcode = "Success")
- (ranks = 8, N = 799236, nnz = 3992604, time = 0.742383491, residual = 7.20
-9418640502791e-9, iters = 16, retcode = "Success")
+ (ranks = 1, N = 99856, nnz = 498016, time = 0.12635758300007183, residual 
+= 2.6078823647995464e-9, iters = 14, retcode = "Success")
+ (ranks = 2, N = 199809, nnz = 997257, time = 0.2095902059998025, residual 
+= 8.168338510247002e-9, iters = 15, retcode = "Success")
+ (ranks = 4, N = 399424, nnz = 1994592, time = 0.40194235099988873, residua
+l = 3.4358152857774404e-9, iters = 16, retcode = "Success")
+ (ranks = 8, N = 799236, nnz = 3992604, time = 0.7127000870000302, residual
+ = 7.209420583947489e-9, iters = 16, retcode = "Success")
 ```
 
 
@@ -119,10 +118,10 @@ end
 ```
 ranks |    N    |  time (s)  | iters | weak eff. | residual  | retcode
 ------+---------+------------+-------+-----------+-----------+--------
-    1 |   99856 |      0.128 |    14 |    100.0% |  2.61e-09 | Success
-    2 |  199809 |     0.2215 |    15 |     57.8% |  8.17e-09 | Success
-    4 |  399424 |     0.3316 |    16 |     38.6% |  3.44e-09 | Success
-    8 |  799236 |     0.7424 |    16 |     17.2% |  7.21e-09 | Success
+    1 |   99856 |     0.1264 |    14 |    100.0% |  2.61e-09 | Success
+    2 |  199809 |     0.2096 |    15 |     60.3% |  8.17e-09 | Success
+    4 |  399424 |     0.4019 |    16 |     31.4% |  3.44e-09 | Success
+    8 |  799236 |     0.7127 |    16 |     17.7% |  7.21e-09 | Success
 ```
 
 
@@ -148,13 +147,9 @@ p
 
 ## Reading the result
 
-Flat iteration counts with efficiency near 100% would be the ideal weak-scaling
-result: the solver does proportionally more work in the same time as ranks are
-added. Efficiency decay isolates *parallel* overhead (communication, setup),
-since constant per-rank work removes the serial-fraction confound that
-complicates strong scaling. The latest run falls well short of that ideal: the
-iteration count grows only slightly (14 to 16 over an 8× larger problem), but weak
-efficiency drops to about 62% at 2 and 4 ranks and to about 50% at 8 ranks.
+Read weak efficiency alongside the iteration count. Ideal weak scaling keeps
+the elapsed time constant as the problem grows in proportion to the rank count.
+A change in iterations also changes the amount of solver work per rank.
 
 Two caveats bound what this document can show. First, the
 replicated-input path makes every rank assemble the *full* matrix, so the
@@ -202,13 +197,13 @@ Package Information:
 ```
 Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/LinearSolveDistributed/Project.toml`
   [6e4b80f9] BenchmarkTools v1.8.0
-  [7ed4a6bd] LinearSolve v5.26.1
+⌃ [7ed4a6bd] LinearSolve v5.26.1
   [da04e1cc] MPI v0.20.29
   [3da0fdf6] MPIPreferences v0.1.12
   [ace2c81b] PETSc v0.6.0
   [91a5bcdd] Plots v1.41.11
 ⌃ [0bca4576] SciMLBase v3.63.5
-  [31c91b34] SciMLBenchmarks v0.2.3
+⌃ [31c91b34] SciMLBenchmarks v0.2.3
   [a0a7dd2c] SparseMatricesCSR v0.6.13
   [37e2e46d] LinearAlgebra v1.12.0
   [de0858da] Printf v1.11.0
@@ -220,7 +215,7 @@ And the full manifest:
 
 ```
 Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/LinearSolveDistributed/Manifest.toml`
-  [47edcb42] ADTypes v1.25.1
+⌃ [47edcb42] ADTypes v1.25.1
   [14f7f29c] AMD v0.5.4
   [7d9f7c33] Accessors v0.1.46
   [79e6a3ab] Adapt v4.8.1
@@ -233,14 +228,14 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [2a0fbf3d] CPUSummary v0.2.7
   [fb6a15b2] CloseOpenIntervals v0.1.13
   [35d6a980] ColorSchemes v3.32.0
-  [3da002f7] ColorTypes v0.12.5
+⌃ [3da002f7] ColorTypes v0.12.5
   [c3611d14] ColorVectorSpace v0.11.3
-  [5ae59095] Colors v0.13.4
-  [38540f10] CommonSolve v0.2.14
-  [f70d9fcc] CommonWorldInvalidations v1.2.3
+⌃ [5ae59095] Colors v0.13.4
+⌃ [38540f10] CommonSolve v0.2.14
+⌃ [f70d9fcc] CommonWorldInvalidations v1.2.3
   [34da2185] Compat v4.18.1
   [a33af91c] CompositionsBase v0.1.2
-  [2569d6c7] ConcreteStructs v0.2.10
+⌃ [2569d6c7] ConcreteStructs v0.2.10
   [187b0558] ConstructionBase v1.6.1
   [d38c429a] Contour v0.6.3
   [adafc99b] CpuId v0.3.3
@@ -254,13 +249,13 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [4e289a0a] EnumX v1.0.7
   [e2ba6199] ExprTools v0.1.11
   [c87230d0] FFMPEG v0.4.6
-  [64ca27bc] FindFirstFunctions v3.4.2
+⌃ [64ca27bc] FindFirstFunctions v3.4.2
   [53c48c17] FixedPointNumbers v0.9.4
   [1fa38f19] Format v1.3.7
   [069b7b12] FunctionWrappers v1.1.3
-  [77dc65aa] FunctionWrappersWrappers v1.13.1
+⌃ [77dc65aa] FunctionWrappersWrappers v1.13.1
   [46192b85] GPUArraysCore v0.2.2
-  [28b8d3ca] GR v0.73.30
+⌃ [28b8d3ca] GR v0.73.30
   [076d061b] HashArrayMappedTries v0.2.0
 ⌅ [eafb193a] Highlights v0.5.3
   [615f187c] IfElse v0.1.1
@@ -273,13 +268,13 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [692b3bcd] JLLWrappers v1.8.0
 ⌅ [682c06a0] JSON v0.21.4
   [ba0b0d4f] Krylov v0.10.14
-  [2faa5264] LHLFactorization v2.6.0
-  [929cbde3] LLVM v10.14.1
+⌃ [2faa5264] LHLFactorization v2.6.0
+⌃ [929cbde3] LLVM v10.14.1
   [b964fa9f] LaTeXStrings v1.4.1
 ⌅ [23fbe1c1] Latexify v0.16.18
   [10f19ff3] LayoutPointers v0.1.17
-  [21706172] LazyJLLWrappers v1.2.7
-  [7ed4a6bd] LinearSolve v5.26.1
+⌃ [21706172] LazyJLLWrappers v1.2.7
+⌃ [7ed4a6bd] LinearSolve v5.26.1
   [2ab3a3ac] LogExpFunctions v1.0.6
   [e6f89c97] LoggingExtras v1.3.0
   [da04e1cc] MPI v0.20.29
@@ -296,30 +291,30 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌅ [69de0a69] Parsers v2.8.11
   [eebad327] PkgVersion v0.3.4
   [ccf2f8ad] PlotThemes v3.3.0
-  [995b91a9] PlotUtils v1.5.1
+⌅ [995b91a9] PlotUtils v1.5.1
   [91a5bcdd] Plots v1.41.11
   [f517fe37] Polyester v0.7.19
   [1d0040c9] PolyesterWeave v0.2.2
   [2dfb63ee] PooledArrays v1.4.3
-  [d236fae5] PreallocationTools v1.7.3
+⌃ [d236fae5] PreallocationTools v1.7.3
   [aea7be01] PrecompileTools v1.4.0
   [21216c6a] Preferences v1.6.1
   [08abe8d2] PrettyTables v3.5.1
   [43287f4e] PtrArrays v1.4.0
-  [0c0d3e7f] PureKLU v1.8.0
+⌃ [0c0d3e7f] PureKLU v1.8.0
   [3cdcf5f2] RecipesBase v1.4.0
   [01d81517] RecipesPipeline v0.6.12
-  [731186ca] RecursiveArrayTools v4.8.0
+⌃ [731186ca] RecursiveArrayTools v4.8.0
   [189a3867] Reexport v1.2.2
   [05181044] RelocatableFolders v1.0.1
   [ae029012] Requires v1.3.1
-  [7e49a35a] RuntimeGeneratedFunctions v0.5.28
+⌃ [7e49a35a] RuntimeGeneratedFunctions v0.5.28
   [94e857df] SIMDTypes v0.1.0
 ⌃ [0bca4576] SciMLBase v3.63.5
-  [31c91b34] SciMLBenchmarks v0.2.3
-  [a6db7da4] SciMLLogging v2.1.1
-  [c0aeaf25] SciMLOperators v1.31.0
-  [431bcebd] SciMLPublic v1.3.1
+⌃ [31c91b34] SciMLBenchmarks v0.2.3
+⌃ [a6db7da4] SciMLLogging v2.1.1
+⌃ [c0aeaf25] SciMLOperators v1.31.0
+⌃ [431bcebd] SciMLPublic v1.3.1
   [53ae85a6] SciMLStructures v1.10.7
   [7e506255] ScopedValues v1.6.2
   [6c6a2e73] Scratch v1.3.0
@@ -327,12 +322,12 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [efcf1570] Setfield v1.2.0
   [992d4aef] Showoff v1.1.1
   [a2af1166] SortingAlgorithms v1.2.3
-  [a57abbd0] SparseColumnPivotedQR v2.2.1
+⌃ [a57abbd0] SparseColumnPivotedQR v2.2.1
   [a0a7dd2c] SparseMatricesCSR v0.6.13
   [d9f839d0] SpecializedDeepcopy v0.3.1
   [aedffcd0] Static v1.4.7
   [0d7ed370] StaticArrayInterface v1.10.0
-  [90137ffa] StaticArrays v1.9.26
+⌃ [90137ffa] StaticArrays v1.9.26
   [1e83bf80] StaticArraysCore v1.4.5
   [10745b16] Statistics v1.11.5
   [82ae8749] StatsAPI v1.8.0
@@ -340,7 +335,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [7792a7ef] StrideArraysCore v0.5.9
   [69024149] StringEncodings v0.3.7
   [892a3eda] StringManipulation v0.6.1
-  [2efcf032] SymbolicIndexingInterface v0.3.59
+⌃ [2efcf032] SymbolicIndexingInterface v0.3.59
   [3783bdb8] TableTraits v1.0.1
   [bd369af6] Tables v1.14.0
   [62fd8b95] TensorCore v0.1.1
@@ -359,11 +354,11 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [2702e6a9] EpollShim_jll v0.0.20230411+1
   [2e619515] Expat_jll v2.11.0+0
   [b22a6f82] FFMPEG_jll v9.1.0+0
-  [a3f928ae] Fontconfig_jll v2.18.4+0
+⌃ [a3f928ae] Fontconfig_jll v2.18.4+0
   [d7e528f0] FreeType2_jll v2.15.0+0
   [559328eb] FriBidi_jll v1.0.19+0
   [0656b61e] GLFW_jll v3.5.1+0
-  [d2c73de3] GR_jll v0.73.30+0
+⌅ [d2c73de3] GR_jll v0.73.30+0
 ⌅ [b0724c58] GettextRuntime_jll v0.22.4+0
   [61579ee1] Ghostscript_jll v10.8.0+0
   [7746bdde] Glib_jll v2.90.3+0
