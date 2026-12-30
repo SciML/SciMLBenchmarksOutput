@@ -274,10 +274,7 @@ slope  1.01      1.95       1.99           1.01      0.99      0.97
 
 
 
-The printed range of the noise shows that $\cos(Y)$ stays within one percent of 1 on these
-paths. On the tested grids `RandomHeun` and `RandomTaylor15` have fitted slopes near 2.
-The slope 1.5 guide shows the nominal order of `RandomTaylor15`.
-`Tsit5` and `Vern9` start with smaller errors but their fitted slopes are near 1.
+The printed noise range helps interpret the fitted convergence slopes. The slope 1.5 guide shows the nominal order of `RandomTaylor15`.
 
 ```julia
 convergence_plot(population, population_res)
@@ -339,8 +336,7 @@ slope  0.99      1.01       0.99      1.02      0.96
 
 
 
-Every method has a fitted slope close to 1 on these paths with jumps. At every tested step
-count `Vern9` has the smallest strong error, and `RandomHeun` is below `Tsit5`.
+Compare the fitted slopes and strong errors across methods for these paths with jumps.
 
 ```julia
 convergence_plot(toggle, toggle_res)
@@ -404,10 +400,7 @@ slope  0.98      0.97       1.76           0.98      0.98      1.03
 
 
 
-The errors are absolute, and the printed initial state shows the size of the components. The
-five methods that read the path only at points measure order 1, and `Tsit5` is above `Euler`
-at every step count. `RandomTaylor15` measures about 1.75, and from `n = 128` on its error is
-below that of every other method on the convergence grid.
+The errors are absolute, and the printed initial state shows the size of the components. Compare the fitted slopes and errors across step counts.
 
 ```julia
 convergence_plot(tumor, tumor_res)
@@ -486,11 +479,11 @@ errors below 6.84e-13 are not reported
 
 time in seconds
 n      RandomEM  RandomHeun RandomTaylor15 Euler     Tsit5     Vern9     
-64     5.61e-06  6.11e-06   0.000126       7.07e-06  1.73e-05  3.45e-05  
-256    1.75e-05  1.95e-05   0.000148       2.46e-05  6.4e-05   0.000137  
-1024   6.48e-05  7.36e-05   0.000235       9.27e-05  0.000251  0.000506  
-4096   0.0003    0.000332   0.000801       0.000363  0.000979  0.00205   
-16384  0.00132   0.00147    0.00295        0.00151   0.00399   0.00828   
+64     8.72e-06  9.33e-06   0.000201       1.08e-05  2.59e-05  5.21e-05  
+256    2.69e-05  2.95e-05   0.000237       3.76e-05  0.000101  0.000212  
+1024   0.000111  0.000119   0.000406       0.000144  0.000384  0.000761  
+4096   0.000438  0.000488   0.00106        0.000568  0.00151   0.00307   
+16384  0.00178   0.00194    0.00365        0.0023    0.00603   0.0122    
 
 error
 n      RandomEM  RandomHeun RandomTaylor15 Euler     Tsit5     Vern9     
@@ -500,7 +493,7 @@ n      RandomEM  RandomHeun RandomTaylor15 Euler     Tsit5     Vern9
 4096   0.000807  1.41e-06   1.21e-06       0.000807  1.08e-06  1.3e-07   
 16384  0.000202  2.41e-07   7.55e-08       0.000202  1.52e-07  2.85e-08  
 
-RandomTaylor15 at n=64 takes 22 times as long as RandomEM at n=64
+RandomTaylor15 at n=64 takes 23 times as long as RandomEM at n=64
 RandomEM takes longer than that from n=4096
 ```
 
@@ -524,11 +517,11 @@ errors below 9.36e-12 are not reported
 
 time in seconds
 n      RandomEM  RandomHeun Euler     Tsit5     Vern9     
-64     8.13e-06  9.61e-06   8.01e-06  2.18e-05  4.59e-05  
-256    2.7e-05   3.24e-05   2.77e-05  8.62e-05  0.000239  
-1024   0.000116  0.000134   0.000112  0.000397  0.000819  
-4096   0.000464  0.000554   0.000445  0.00134   0.00264   
-16384  0.00179   0.00215    0.00175   0.00494   0.0104    
+64     1.28e-05  1.39e-05   1.27e-05  3.75e-05  0.000132  
+256    4.87e-05  5.85e-05   5.11e-05  0.000205  0.000433  
+1024   0.000211  0.000241   0.000232  0.00067   0.00138   
+4096   0.00066   0.000783   0.00075   0.00219   0.00454   
+16384  0.00247   0.00297    0.00274   0.0081    0.0178    
 
 error
 n      RandomEM  RandomHeun Euler     Tsit5     Vern9     
@@ -559,11 +552,11 @@ errors below 5.17e-08 are not reported
 
 time in seconds
 n      RandomEM  RandomHeun RandomTaylor15 Euler     Tsit5     Vern9     
-64     5.73e-06  6.63e-06   0.000125       7.39e-06  1.79e-05  3.6e-05   
-256    1.77e-05  2.15e-05   0.00015        2.48e-05  6.66e-05  0.000148  
-1024   6.77e-05  8.08e-05   0.000243       9.42e-05  0.000262  0.000528  
-4096   0.000319  0.000369   0.000839       0.000369  0.00104   0.00216   
-16384  0.00138   0.00157    0.00306        0.00155   0.0042    0.00871   
+64     9.46e-06  1e-05      0.0002         1.09e-05  2.77e-05  5.59e-05  
+256    2.96e-05  3.24e-05   0.000238       3.79e-05  0.000111  0.000231  
+1024   0.000118  0.000128   0.000424       0.000145  0.000425  0.000818  
+4096   0.000495  0.000531   0.00112        0.000582  0.00166   0.0033    
+16384  0.00198   0.00215    0.00384        0.00234   0.00664   0.0134    
 
 error
 n      RandomEM  RandomHeun RandomTaylor15 Euler     Tsit5     Vern9     
@@ -573,7 +566,7 @@ n      RandomEM  RandomHeun RandomTaylor15 Euler     Tsit5     Vern9
 4096   0.0464    0.0475     0.000139       0.0464    0.0207    0.00431   
 16384  0.0053    0.00599    1.16e-05       0.0053    0.00283   0.000478  
 
-RandomTaylor15 at n=64 takes 22 times as long as RandomEM at n=64
+RandomTaylor15 at n=64 takes 21 times as long as RandomEM at n=64
 RandomEM takes longer than that from n=4096
 ```
 
@@ -587,17 +580,8 @@ wp_plot(tumor, tumor_wp)
 
 
 
-On the population path `Vern9` has the lowest error at every tested step count.
-At the coarsest step count `RandomHeun` matches the printed error of `RandomTaylor15` in less time.
-
-On the toggle switch no method is ahead at every step count on this one path. `RandomHeun` is
-below `RandomEM` throughout, and `Vern9` takes the longest.
-
-On the tumor path `RandomTaylor15` has the lowest error at every tested step count.
-It takes less time than `Vern9` at the finest step count. At the coarsest step count
-`Vern9` is faster but less accurate.
-
-`Euler` on the interpolated path prints the same errors as `RandomEM` in every table.
+Compare all methods at matched error within each path. The interpolated-path
+`Euler` and `RandomEM` rows provide a check on the two formulations.
 
 ## Comparisons to add after release
 
@@ -625,11 +609,11 @@ Build Info:
   Official https://julialang.org release
 Platform Info:
   OS: Linux (x86_64-linux-gnu)
-  CPU: 10 × AMD Ryzen 5 9600X 6-Core Processor
+  CPU: 28 × AMD Ryzen 9 5950X 16-Core Processor
   WORD_SIZE: 64
-  LLVM: libLLVM-18.1.7 (ORCJIT, znver5)
+  LLVM: libLLVM-18.1.7 (ORCJIT, znver3)
   GC: Built with stock GC
-Threads: 10 default, 1 interactive, 10 GC (on 10 virtual cores)
+Threads: 28 default, 1 interactive, 28 GC (on 28 virtual cores)
 Environment:
   JULIA_NUM_THREADS = auto
 
@@ -640,24 +624,25 @@ Package Information:
 ```
 Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/RODE/Project.toml`
   [6e4b80f9] BenchmarkTools v1.8.0
-  [77a26b50] DiffEqNoiseProcess v5.36.7
+⌃ [77a26b50] DiffEqNoiseProcess v5.36.7
   [1344f307] OrdinaryDiffEqLowOrderRK v2.5.1
   [b1df2697] OrdinaryDiffEqTsit5 v2.2.1
   [79d7bb75] OrdinaryDiffEqVerner v2.5.4
   [91a5bcdd] Plots v1.41.11
-  [31c91b34] SciMLBenchmarks v0.2.3
+⌃ [31c91b34] SciMLBenchmarks v0.2.3
   [10745b16] Statistics v1.11.5
   [789caeaf] StochasticDiffEq v7.2.1
   [49714585] StochasticDiffEqRODE v2.2.3
   [de0858da] Printf v1.11.0
   [9a3f8284] Random v1.11.0
+Info Packages marked with ⌃ have new versions available and may be upgradable.
 ```
 
 And the full manifest:
 
 ```
 Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/RODE/Manifest.toml`
-  [47edcb42] ADTypes v1.25.1
+⌃ [47edcb42] ADTypes v1.25.1
   [14f7f29c] AMD v0.5.4
   [7d9f7c33] Accessors v0.1.46
   [79e6a3ab] Adapt v4.8.1
@@ -665,17 +650,17 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [ec485272] ArnoldiMethod v0.4.0
   [4fba245c] ArrayInterface v7.31.0
   [6e4b80f9] BenchmarkTools v1.8.0
-  [b2a6c25c] BinaryHeaps v1.1.0
+⌃ [b2a6c25c] BinaryHeaps v1.1.0
   [70df07ce] BracketingNonlinearSolve v1.17.0
   [35d6a980] ColorSchemes v3.32.0
-  [3da002f7] ColorTypes v0.12.5
+⌃ [3da002f7] ColorTypes v0.12.5
   [c3611d14] ColorVectorSpace v0.11.3
-  [5ae59095] Colors v0.13.4
-  [38540f10] CommonSolve v0.2.14
+⌃ [5ae59095] Colors v0.13.4
+⌃ [38540f10] CommonSolve v0.2.14
   [bbf7d656] CommonSubexpressions v0.3.1
   [34da2185] Compat v4.18.1
   [a33af91c] CompositionsBase v0.1.2
-  [2569d6c7] ConcreteStructs v0.2.10
+⌃ [2569d6c7] ConcreteStructs v0.2.10
   [187b0558] ConstructionBase v1.6.1
   [d38c429a] Contour v0.6.3
   [a8cc5b0e] Crayons v4.2.0
@@ -684,31 +669,31 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [864edb3b] DataStructures v0.19.7
   [e2d170a0] DataValueInterfaces v1.0.0
   [8bb1440f] DelimitedFiles v1.9.1
-  [2b5f629d] DiffEqBase v7.23.3
-  [77a26b50] DiffEqNoiseProcess v5.36.7
+⌃ [2b5f629d] DiffEqBase v7.23.3
+⌃ [77a26b50] DiffEqNoiseProcess v5.36.7
   [163ba53b] DiffResults v1.1.0
   [b552c78f] DiffRules v1.18.1
   [a0c0ee7d] DifferentiationInterface v0.7.22
-  [31c24e10] Distributions v0.25.136
+⌃ [31c24e10] Distributions v0.25.136
 ⌅ [ffbed154] DocStringExtensions v0.9.5
   [4e289a0a] EnumX v1.0.7
   [f151be2c] EnzymeCore v0.8.31
   [e2ba6199] ExprTools v0.1.11
   [21656369] ExpressionExplorer v1.1.6
   [c87230d0] FFMPEG v0.4.6
-  [7034ab61] FastBroadcast v2.0.0
+⌃ [7034ab61] FastBroadcast v2.0.0
   [9aa1b823] FastClosures v0.3.2
   [a4df4552] FastPower v1.5.3
   [1a297f60] FillArrays v1.19.0
-  [64ca27bc] FindFirstFunctions v3.4.2
+⌃ [64ca27bc] FindFirstFunctions v3.4.2
   [6a86dc24] FiniteDiff v2.33.1
   [53c48c17] FixedPointNumbers v0.9.4
   [1fa38f19] Format v1.3.7
   [f6369f11] ForwardDiff v1.5.1
   [069b7b12] FunctionWrappers v1.1.3
-  [77dc65aa] FunctionWrappersWrappers v1.13.1
+⌃ [77dc65aa] FunctionWrappersWrappers v1.13.1
   [46192b85] GPUArraysCore v0.2.2
-  [28b8d3ca] GR v0.73.30
+⌃ [28b8d3ca] GR v0.73.30
   [a0844989] Gamma v1.2.2
   [86223c79] Graphs v1.15.0
 ⌅ [eafb193a] Highlights v0.5.3
@@ -724,79 +709,79 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌅ [682c06a0] JSON v0.21.4
   [ccbc3e58] JumpProcesses v10.3.0
   [ba0b0d4f] Krylov v0.10.14
-  [2faa5264] LHLFactorization v2.6.0
+⌃ [2faa5264] LHLFactorization v2.6.0
   [b964fa9f] LaTeXStrings v1.4.1
 ⌅ [23fbe1c1] Latexify v0.16.18
-  [21706172] LazyJLLWrappers v1.2.7
-  [87fe0de2] LineSearch v0.1.22
-  [7ed4a6bd] LinearSolve v5.26.1
+⌃ [21706172] LazyJLLWrappers v1.2.7
+⌃ [87fe0de2] LineSearch v0.1.22
+⌃ [7ed4a6bd] LinearSolve v5.26.1
   [2ab3a3ac] LogExpFunctions v1.0.6
   [e6f89c97] LoggingExtras v1.3.0
   [1914dd2f] MacroTools v0.5.17
-  [bb5d69b7] MaybeInplace v0.1.9
+⌃ [bb5d69b7] MaybeInplace v0.1.9
   [442fdcdd] Measures v0.3.3
   [e1d29d7a] Missings v1.2.1
-  [46d2c3a1] MuladdMacro v0.2.8
+⌃ [46d2c3a1] MuladdMacro v0.2.8
   [ffc61752] Mustache v1.1.0
   [77ba4419] NaNMath v1.2.0
-  [8913a72c] NonlinearSolve v4.34.1
+⌃ [8913a72c] NonlinearSolve v4.34.1
 ⌃ [be0214bd] NonlinearSolveBase v2.59.0
-  [5959db7a] NonlinearSolveFirstOrder v2.11.3
-  [9a2c21bd] NonlinearSolveQuasiNewton v1.17.2
+⌃ [5959db7a] NonlinearSolveFirstOrder v2.11.3
+⌃ [9a2c21bd] NonlinearSolveQuasiNewton v1.17.2
   [26075421] NonlinearSolveSpectralMethods v1.9.1
   [bac558e1] OrderedCollections v2.0.3
-  [bbf590c4] OrdinaryDiffEqCore v4.23.4
-  [4302a76b] OrdinaryDiffEqDifferentiation v3.16.3
+⌃ [bbf590c4] OrdinaryDiffEqCore v4.23.4
+⌃ [4302a76b] OrdinaryDiffEqDifferentiation v3.16.3
   [1344f307] OrdinaryDiffEqLowOrderRK v2.5.1
-  [127b3ac7] OrdinaryDiffEqNonlinearSolve v2.13.1
+⌃ [127b3ac7] OrdinaryDiffEqNonlinearSolve v2.13.1
   [b1df2697] OrdinaryDiffEqTsit5 v2.2.1
   [79d7bb75] OrdinaryDiffEqVerner v2.5.4
   [90014a1f] PDMats v0.11.41
 ⌅ [69de0a69] Parsers v2.8.11
   [ccf2f8ad] PlotThemes v3.3.0
-  [995b91a9] PlotUtils v1.5.1
+⌅ [995b91a9] PlotUtils v1.5.1
   [91a5bcdd] Plots v1.41.11
-  [e409e4f3] PoissonRandom v0.4.16
+⌃ [e409e4f3] PoissonRandom v0.4.16
   [2dfb63ee] PooledArrays v1.4.3
-  [d236fae5] PreallocationTools v1.7.3
+⌃ [d236fae5] PreallocationTools v1.7.3
   [aea7be01] PrecompileTools v1.4.0
   [21216c6a] Preferences v1.6.1
   [08abe8d2] PrettyTables v3.5.1
   [43287f4e] PtrArrays v1.4.0
-  [0c0d3e7f] PureKLU v1.8.0
+⌃ [0c0d3e7f] PureKLU v1.8.0
   [1fd47b50] QuadGK v2.11.3
-  [a3311ec8] ReactantCore v0.1.28
+⌃ [a3311ec8] ReactantCore v0.1.28
   [3cdcf5f2] RecipesBase v1.4.0
   [01d81517] RecipesPipeline v0.6.12
-  [731186ca] RecursiveArrayTools v4.8.0
+⌃ [731186ca] RecursiveArrayTools v4.8.0
   [189a3867] Reexport v1.2.2
   [05181044] RelocatableFolders v1.0.1
   [ae029012] Requires v1.3.1
-  [ae5879a3] ResettableStacks v1.4.1
+⌃ [ae5879a3] ResettableStacks v1.4.1
   [9fe22ead] RespecializeParams v1.3.1
   [79098fc4] Rmath v0.9.0
   [f2b01f46] Roots v3.0.18
-  [7e49a35a] RuntimeGeneratedFunctions v0.5.28
+⌃ [7e49a35a] RuntimeGeneratedFunctions v0.5.28
 ⌃ [0bca4576] SciMLBase v3.63.5
-  [31c91b34] SciMLBenchmarks v0.2.3
+⌃ [31c91b34] SciMLBenchmarks v0.2.3
   [19f34311] SciMLJacobianOperators v0.1.21
-  [a6db7da4] SciMLLogging v2.1.1
-  [c0aeaf25] SciMLOperators v1.31.0
-  [431bcebd] SciMLPublic v1.3.1
+⌃ [a6db7da4] SciMLLogging v2.1.1
+⌃ [c0aeaf25] SciMLOperators v1.31.0
+⌃ [431bcebd] SciMLPublic v1.3.1
   [53ae85a6] SciMLStructures v1.10.7
   [6c6a2e73] Scratch v1.3.0
   [91c51154] SentinelArrays v1.4.11
   [efcf1570] Setfield v1.2.0
   [992d4aef] Showoff v1.1.1
-  [727e6d20] SimpleNonlinearSolve v2.15.2
+⌃ [727e6d20] SimpleNonlinearSolve v2.15.2
   [699a6c99] SimpleTraits v0.9.6
   [ed01d8cd] Sobol v1.5.0
   [a2af1166] SortingAlgorithms v1.2.3
-  [a57abbd0] SparseColumnPivotedQR v2.2.1
+⌃ [a57abbd0] SparseColumnPivotedQR v2.2.1
   [0a514795] SparseMatrixColorings v0.4.30
   [276daf66] SpecialFunctions v2.9.2
   [d9f839d0] SpecializedDeepcopy v0.3.1
-  [90137ffa] StaticArrays v1.9.26
+⌃ [90137ffa] StaticArrays v1.9.26
   [1e83bf80] StaticArraysCore v1.4.5
   [10745b16] Statistics v1.11.5
   [82ae8749] StatsAPI v1.8.0
@@ -806,17 +791,17 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [19c5a474] StochasticDiffEqCore v2.2.8
   [0520c28c] StochasticDiffEqHighOrder v2.3.0
   [ebf54054] StochasticDiffEqIIF v2.1.2
-  [5080b986] StochasticDiffEqImplicit v2.4.0
+⌃ [5080b986] StochasticDiffEqImplicit v2.4.0
   [aefaaa88] StochasticDiffEqLeaping v2.1.2
   [90dbc90e] StochasticDiffEqLevyArea v2.1.1
   [d15fe365] StochasticDiffEqLowOrder v2.1.0
   [8c95a807] StochasticDiffEqMilstein v2.2.0
   [db241ea8] StochasticDiffEqROCK v2.2.0
   [49714585] StochasticDiffEqRODE v2.2.3
-  [af2a2fcd] StochasticDiffEqWeak v2.3.1
+⌃ [af2a2fcd] StochasticDiffEqWeak v2.3.1
   [69024149] StringEncodings v0.3.7
   [892a3eda] StringManipulation v0.6.1
-  [2efcf032] SymbolicIndexingInterface v0.3.59
+⌃ [2efcf032] SymbolicIndexingInterface v0.3.59
   [3783bdb8] TableTraits v1.0.1
   [bd369af6] Tables v1.14.0
   [62fd8b95] TensorCore v0.1.1
@@ -832,11 +817,11 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [2702e6a9] EpollShim_jll v0.0.20230411+1
   [2e619515] Expat_jll v2.11.0+0
   [b22a6f82] FFMPEG_jll v9.1.0+0
-  [a3f928ae] Fontconfig_jll v2.18.4+0
+⌃ [a3f928ae] Fontconfig_jll v2.18.4+0
   [d7e528f0] FreeType2_jll v2.15.0+0
   [559328eb] FriBidi_jll v1.0.19+0
   [0656b61e] GLFW_jll v3.5.1+0
-  [d2c73de3] GR_jll v0.73.30+0
+⌅ [d2c73de3] GR_jll v0.73.30+0
 ⌅ [b0724c58] GettextRuntime_jll v0.22.4+0
   [61579ee1] Ghostscript_jll v10.8.0+0
   [7746bdde] Glib_jll v2.90.3+0
