@@ -627,25 +627,11 @@ Docs.Text(String(take!(io)))
 
 
 
-`TrustRegion` computes its steps with Moré's method by default, and stalls on this problem with
-every radius update scheme. The equations are badly scaled (the Jacobian's condition number is
-about 10¹⁴). With its default radius update, Moré's method stops making progress about 1.07
-from the solution, and the same happens in 200-bit arithmetic, so rounding error is not the
-cause. The Dogleg step (`TrustRegionDogleg`) reaches the solution, and so does Moré's method
-once each equation is divided by its largest Jacobian entry.
+`TrustRegion` computes its steps with Moré's method by default. The equations are badly
+scaled. Compare the residual norms and return codes for the default and
+Dogleg steps before comparing radius update rules.
 
-None of the six PETSc SNES configurations solves this problem, for three different reasons.
-The runs without a line search (plain Newton Raphson, with QR, and Newton-Krylov with GMRES)
-stop after one iteration at a residual norm of about 9e8. PETSc's default divergence tolerance
-ends a solve once the residual exceeds 10⁴ times the initial residual, and the first undamped
-Newton step here raises it from about 292 to about 9e8. The native `NewtonRaphson`, which has no
-such check, recovers from that step and converges. If the divergence tolerance is lifted
-(`snes_divergence_tolerance = 1e30`), PETSc reports convergence by its relative criterion
-(`snes_rtol`) at a residual norm of about 0.02, but the `PETScSNES` wrapper judges success only
-by `abstol` and still returns `Failure`
-([NonlinearSolve.jl#1318](https://github.com/SciML/NonlinearSolve.jl/issues/1318)). The
-backtracking line-search and trust-region configurations exhaust PETSc's function-evaluation
-limit at residual norms of about 280 and 200, much like the native line-search variants.
+The PETSc configurations use different line searches and trust-region choices. PETSc and the `PETScSNES` wrapper can apply different convergence criteria, as discussed in [NonlinearSolve.jl#1318](https://github.com/SciML/NonlinearSolve.jl/issues/1318). The summary above reports which configurations met the benchmark success check.
 
 ## Moré row-scaling control
 
@@ -719,11 +705,11 @@ end
 Test Summary:           | Pass  Total  Time
 DFN guarded row scaling |   28     28  0.5s
 Test.DefaultTestSet("DFN guarded row scaling", Any[], 28, false, false, tru
-e, 1.798519604042154e9, 1.79851960456942e9, false, "/home/fleet/.local/shar
-e/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/
-benchmarks/NonlinearProblem/nonlinear_battery_problem.jmd", Random.Xoshiro(
-0xd344f21e6fab7e7c, 0xdfa100a07a1ac6c8, 0x6a91483d79a5db2b, 0x54ed3afa1992f
-df6, 0xd97afa09f13e0c65))
+e, 1.798629527795062e9, 1.798629528289797e9, false, "/home/fleet/.local/sha
+re/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl
+/benchmarks/NonlinearProblem/nonlinear_battery_problem.jmd", Random.Xoshiro
+(0xcb4a7bfe39390c03, 0xba16d01965deeb46, 0x8e477c15026a9a4d, 0x751ebe56d483
+723f, 0xf4cb8d134682f10f))
 ```
 
 
@@ -1124,7 +1110,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [77dc65aa] FunctionWrappersWrappers v1.13.0
   [46192b85] GPUArraysCore v0.2.2
 ⌃ [61eb1bfa] GPUCompiler v1.23.1
-  [28b8d3ca] GR v0.73.30
+⌃ [28b8d3ca] GR v0.73.30
   [a0844989] Gamma v1.2.2
   [5c1252a2] GeometryBasics v0.5.13
   [a2bd30eb] Graphics v1.1.3
@@ -1183,7 +1169,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [d125e4d3] ManualMemory v0.1.8
   [dbb5928d] MappedArrays v0.4.3
   [299715c1] MarchingCubes v0.1.11
-  [a3da1e36] MatchMaker v1.3.3
+⌃ [a3da1e36] MatchMaker v1.3.3
   [0a4f8689] MathTeXEngine v0.6.9
 ⌃ [bb5d69b7] MaybeInplace v0.1.8
   [442fdcdd] Measures v0.3.3
@@ -1308,7 +1294,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [bd369af6] Tables v1.14.0
   [ed4db957] TaskLocalValues v0.1.3
   [62fd8b95] TensorCore v0.1.1
-  [8ea1fca8] TermInterface v2.0.1
+⌃ [8ea1fca8] TermInterface v2.0.1
 ⌃ [8290d209] ThreadingUtilities v0.5.7
   [731e570b] TiffImages v0.11.10
   [a759f4b9] TimerOutputs v1.2.3
@@ -1320,7 +1306,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [3a884ed6] UnPack v1.0.2
   [1cfade01] UnicodeFun v0.4.1
   [b8865327] UnicodePlots v3.9.0
-  [1986cc42] Unitful v1.29.0
+⌃ [1986cc42] Unitful v1.29.0
   [41fe7b60] Unzip v0.2.0
   [3d5dd08c] VectorizationBase v0.21.74
   [33b4df10] VectorizedRNG v0.2.26
@@ -1343,7 +1329,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌅ [d7e528f0] FreeType2_jll v2.14.3+1
   [559328eb] FriBidi_jll v1.0.19+0
   [0656b61e] GLFW_jll v3.5.1+0
-  [d2c73de3] GR_jll v0.73.30+0
+⌅ [d2c73de3] GR_jll v0.73.30+0
 ⌅ [b0724c58] GettextRuntime_jll v0.22.4+0
   [61579ee1] Ghostscript_jll v10.8.0+0
   [59f7168a] Giflib_jll v6.1.3+0
