@@ -192,10 +192,10 @@ singlependulum(k, integrator, Δt, t0 = -20.0, t1 = 20.0)
 ```
 
 ```
-VelocityVerlet():          0.000178 seconds (7.69 k allocations: 260.648 Ki
+VelocityVerlet():          0.000200 seconds (7.69 k allocations: 260.648 Ki
 B)
-                          std(energy) = 9.077e-04, max|y - y_exact| = 1.687
-e-02
+                          std(energy) = 5.551e-04, max|y - y_exact| = 1.322
+e-03
 ```
 
 
@@ -219,7 +219,7 @@ plotsolenergy(H, integrator, Δt, sol)
 ```
 
 ```
-0.000924 seconds (45.31 k allocations: 1.929 MiB)
+0.001797 seconds (45.31 k allocations: 1.929 MiB)
 ```
 
 
@@ -258,73 +258,73 @@ end
 ```
 
 ```
-SymplecticEuler():         0.000612 seconds (24.09 k allocations: 785.773 K
+SymplecticEuler():         0.000778 seconds (24.09 k allocations: 785.773 K
 iB)
                           std(energy) = 3.181e-02, max|y - y_exact| = 1.999
 e+00
-VelocityVerlet():          0.000292 seconds (19.09 k allocations: 645.023 K
+VelocityVerlet():          0.000589 seconds (19.09 k allocations: 645.023 K
 iB)
                           std(energy) = 8.649e-04, max|y - y_exact| = 1.999
 e+00
-VerletLeapfrog():          0.000449 seconds (14.09 k allocations: 441.898 K
+VerletLeapfrog():          0.000664 seconds (14.09 k allocations: 441.898 K
 iB)
                           std(energy) = 8.649e-04, max|y - y_exact| = 1.999
 e+00
-PseudoVerletLeapfrog():    0.000881 seconds (34.09 k allocations: 1.042 MiB
+PseudoVerletLeapfrog():    0.001268 seconds (34.09 k allocations: 1.042 MiB
 )
                           std(energy) = 5.602e-04, max|y - y_exact| = 1.911
 e+00
-McAte2():                  0.001043 seconds (39.09 k allocations: 1.179 MiB
+McAte2():                  0.001562 seconds (39.09 k allocations: 1.179 MiB
 )
                           std(energy) = 1.144e-04, max|y - y_exact| = 1.059
 e+00
-Ruth3():                   0.001457 seconds (49.09 k allocations: 1.454 MiB
+Ruth3():                   0.002105 seconds (49.09 k allocations: 1.454 MiB
 )
                           std(energy) = 1.219e-05, max|y - y_exact| = 1.233
 e-03
-McAte3():                  0.001353 seconds (49.09 k allocations: 1.454 MiB
+McAte3():                  0.002044 seconds (49.09 k allocations: 1.454 MiB
 )
                           std(energy) = 1.328e-05, max|y - y_exact| = 3.788
 e-04
-CandyRoz4():               0.001698 seconds (59.09 k allocations: 1.729 MiB
+CandyRoz4():               0.002585 seconds (59.09 k allocations: 1.729 MiB
 )
                           std(energy) = 3.914e-06, max|y - y_exact| = 3.575
 e-02
-McAte4():                  0.001739 seconds (59.09 k allocations: 1.729 MiB
+McAte4():                  0.002648 seconds (59.09 k allocations: 1.729 MiB
 )
                           std(energy) = 3.046e-06, max|y - y_exact| = 6.558
 e-04
-CalvoSanz4():              0.002010 seconds (64.09 k allocations: 1.866 MiB
+CalvoSanz4():              0.002823 seconds (64.09 k allocations: 1.866 MiB
 )
                           std(energy) = 2.069e-06, max|y - y_exact| = 3.761
 e-04
-McAte42():                 0.002058 seconds (69.09 k allocations: 2.003 MiB
+McAte42():                 0.003201 seconds (69.09 k allocations: 2.003 MiB
 )
                           std(energy) = 6.314e-03, max|y - y_exact| = 1.981
 e+00
-McAte5():                  0.002388 seconds (79.09 k allocations: 2.278 MiB
+McAte5():                  0.003794 seconds (79.09 k allocations: 2.278 MiB
 )
                           std(energy) = 2.105e-06, max|y - y_exact| = 2.277
 e-04
-Yoshida6():                0.003004 seconds (94.09 k allocations: 2.690 MiB
+Yoshida6():                0.004414 seconds (94.09 k allocations: 2.690 MiB
 )
                           std(energy) = 1.836e-09, max|y - y_exact| = 1.746
 e-05
-KahanLi6():                0.003845 seconds (114.09 k allocations: 3.240 Mi
+KahanLi6():                0.005563 seconds (114.09 k allocations: 3.240 Mi
 B)
                           std(energy) = 2.471e-10, max|y - y_exact| = 1.150
 e-06
-McAte8():                  0.005877 seconds (174.09 k allocations: 4.888 Mi
+McAte8():                  0.008618 seconds (174.09 k allocations: 4.888 Mi
 B)
                           std(energy) = 3.564e-13, max|y - y_exact| = 4.270
 e-09
-KahanLi8():                0.006868 seconds (194.09 k allocations: 5.437 Mi
+KahanLi8():                0.009863 seconds (194.09 k allocations: 5.437 Mi
 B)
                           std(energy) = 7.959e-14, max|y - y_exact| = 1.082
 e-09
-SofSpa10():                0.012961 seconds (374.09 k allocations: 10.382 M
+SofSpa10():                0.019559 seconds (374.09 k allocations: 10.382 M
 iB)
-                          std(energy) = 5.586e-15, max|y - y_exact| = 1.631
+                          std(energy) = 5.565e-15, max|y - y_exact| = 1.631
 e-11
 ```
 
@@ -356,19 +356,19 @@ end
 ```
 
 ```
-SymplecticEuler():         0.005030 seconds (240.09 k allocations: 7.634 Mi
+SymplecticEuler():         0.007270 seconds (240.09 k allocations: 7.634 Mi
 B)
                           std(energy) = 3.477e-03, max|y - y_exact| = 9.171
 e-02
-VelocityVerlet():          0.003160 seconds (190.09 k allocations: 6.260 Mi
+VelocityVerlet():          0.004343 seconds (190.09 k allocations: 6.260 Mi
 B)
                           std(energy) = 9.419e-06, max|y - y_exact| = 9.171
 e-02
-VerletLeapfrog():          0.004805 seconds (140.09 k allocations: 4.277 Mi
+VerletLeapfrog():          0.006450 seconds (140.09 k allocations: 4.277 Mi
 B)
                           std(energy) = 9.419e-06, max|y - y_exact| = 9.171
 e-02
-PseudoVerletLeapfrog():    0.008715 seconds (340.09 k allocations: 10.380 M
+PseudoVerletLeapfrog():    0.012776 seconds (340.09 k allocations: 10.380 M
 iB)
                           std(energy) = 5.562e-06, max|y - y_exact| = 4.525
 e-02
@@ -387,8 +387,8 @@ singlependulum(k, SymplecticEuler(), Δt)
 ```
 
 ```
-SymplecticEuler():         0.067275 seconds (2.40 M allocations: 76.298 MiB
-, 21.00% gc time)
+SymplecticEuler():         0.102936 seconds (2.40 M allocations: 76.298 MiB
+, 25.88% gc time)
                           std(energy) = 3.481e-04, max|y - y_exact| = 9.140
 e-04
 ```
@@ -403,8 +403,8 @@ singlependulum(k, SymplecticEuler(), Δt)
 ```
 
 ```
-SymplecticEuler():         1.019029 seconds (24.00 M allocations: 762.944 M
-iB, 23.41% gc time)
+SymplecticEuler():         1.496145 seconds (24.00 M allocations: 762.944 M
+iB, 29.68% gc time)
                           std(energy) = 3.481e-05, max|y - y_exact| = 9.141
 e-06
 ```
@@ -455,27 +455,9 @@ McAte42()        observed orders:  p = 0.98, 0.99, 1.00   q = 2.01, 2.00, 2
 
 ## Results
 
-With $k = 0.999$ the pendulum starts close to the separatrix. The last run above measures
-endpoint convergence orders directly: `SymplecticEuler` is first order in the momentum while
-its position converges at second order, `VelocityVerlet` is second order in both components,
-and `McAte4` shows about third order. `McAte42`, nominally fourth order, is first order in
-the momentum and second order in the position — a known bug
-([OrdinaryDiffEq.jl#85](https://github.com/SciML/OrdinaryDiffEq.jl/issues/85)).
+With $k = 0.999$ the pendulum starts close to the separatrix. The run above measures endpoint convergence orders for position and momentum separately. `McAte42` has a known momentum-order bug documented in [OrdinaryDiffEq.jl#85](https://github.com/SciML/OrdinaryDiffEq.jl/issues/85).
 
-Over $t \in [0, 100]$ with $\Delta t = 0.1$ the lowest-order methods (`SymplecticEuler`,
-`VelocityVerlet`, `VerletLeapfrog`, `PseudoVerletLeapfrog`, `McAte2`) accumulate enough phase
-error that the maximum difference to the exact $y(t)$ is of order 1, even though their energy
-error stays bounded (standard deviation between about 1e-4 and 3e-2). The methods of nominal
-order three to five (`Ruth3`, `McAte3`, `CandyRoz4`, `McAte4`, `CalvoSanz4`, `McAte5`) reach
-phase errors between about 1e-4 and 4e-2, the sixth-order `Yoshida6` and `KahanLi6` reach
-1e-5 to 1e-6, and the eighth- and tenth-order `McAte8`, `KahanLi8` and `SofSpa10` reach
-1e-9 to 1e-11 with energy fluctuations near machine precision. `McAte42`'s first-order
-momentum error puts it with the low-order methods here: its energy standard deviation of
-about 6e-3 and phase error of order 1 match theirs. Because the comparison measures the
-position-like observable $y = \sin(q/2)$, its errors follow the position component: with
-$\Delta t = 0.01$ the low-order methods reach phase errors of about 5e-2 to 9e-2, and
-`SymplecticEuler` reaches about 9e-4 at $\Delta t = 0.001$ and 9e-6 at $\Delta t = 0.0001$ —
-the second-order scaling of its position error even though its momentum error is first order.
+Compare the phase and energy errors over $t \in [0, 100]$ for the selected step sizes. The position-like observable is $y = \sin(q/2)$, so its error follows the position component.
 
 
 ## Appendix
@@ -497,11 +479,11 @@ Build Info:
   Official https://julialang.org release
 Platform Info:
   OS: Linux (x86_64-linux-gnu)
-  CPU: 10 × AMD Ryzen 5 9600X 6-Core Processor
+  CPU: 28 × AMD Ryzen 9 5950X 16-Core Processor
   WORD_SIZE: 64
-  LLVM: libLLVM-18.1.7 (ORCJIT, znver5)
+  LLVM: libLLVM-18.1.7 (ORCJIT, znver3)
   GC: Built with stock GC
-Threads: 10 default, 1 interactive, 10 GC (on 10 virtual cores)
+Threads: 28 default, 1 interactive, 28 GC (on 28 virtual cores)
 Environment:
   JULIA_NUM_THREADS = auto
 
@@ -512,18 +494,18 @@ Package Information:
 ```
 Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/DynamicalODE/Project.toml`
 ⌃ [459566f4] DiffEqCallbacks v4.19.6
-  [055956cb] DiffEqPhysics v3.22.0
+⌃ [055956cb] DiffEqPhysics v3.22.0
   [b305315f] Elliptic v1.0.1
-  [1dea7af3] OrdinaryDiffEq v7.8.1
+⌃ [1dea7af3] OrdinaryDiffEq v7.8.1
 ⌃ [af6ede74] OrdinaryDiffEqRKN v2.3.0
 ⌃ [fa646aed] OrdinaryDiffEqSymplecticRK v2.3.0
-  [9c7f1690] OrdinaryDiffEqTaylorSeries v2.4.0
-  [65888b18] ParameterizedFunctions v5.27.2
+⌃ [9c7f1690] OrdinaryDiffEqTaylorSeries v2.4.0
+⌃ [65888b18] ParameterizedFunctions v5.27.2
 ⌃ [91a5bcdd] Plots v1.41.8
 ⌃ [31c91b34] SciMLBenchmarks v0.2.1
 ⌃ [90137ffa] StaticArrays v1.9.25
   [10745b16] Statistics v1.11.5
-  [92b13dbe] TaylorIntegration v0.18.20
+⌃ [92b13dbe] TaylorIntegration v0.18.20
   [37e2e46d] LinearAlgebra v1.12.0
   [de0858da] Printf v1.11.0
 Info Packages marked with ⌃ have new versions available and may be upgradable.
@@ -546,8 +528,8 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [15f4f7f2] AutoHashEquals v2.3.0
 ⌃ [aae01518] BandedMatrices v1.14.0
   [e2ed5e7c] Bijections v0.2.2
-  [b2a6c25c] BinaryHeaps v1.1.0
-  [caf10ac8] BipartiteGraphs v0.1.15
+⌃ [b2a6c25c] BinaryHeaps v1.1.0
+⌃ [caf10ac8] BipartiteGraphs v0.1.15
   [8e7c35d0] BlockArrays v1.11.0
 ⌃ [70df07ce] BracketingNonlinearSolve v1.12.8
 ⌃ [082447d4] ChainRules v1.74.14
@@ -558,17 +540,17 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [55437552] ChunkCodecLibZstd v1.0.0
   [08986516] Collects v1.1.0
   [35d6a980] ColorSchemes v3.32.0
-  [3da002f7] ColorTypes v0.12.5
+⌃ [3da002f7] ColorTypes v0.12.5
   [c3611d14] ColorVectorSpace v0.11.3
-  [5ae59095] Colors v0.13.4
+⌃ [5ae59095] Colors v0.13.4
 ⌅ [861a8166] Combinatorics v1.0.2
-  [38540f10] CommonSolve v0.2.14
+⌃ [38540f10] CommonSolve v0.2.14
   [bbf7d656] CommonSubexpressions v0.3.1
-  [f70d9fcc] CommonWorldInvalidations v1.2.2
+⌃ [f70d9fcc] CommonWorldInvalidations v1.2.2
   [34da2185] Compat v4.18.1
   [b152e2b5] CompositeTypes v0.1.4
   [a33af91c] CompositionsBase v0.1.2
-  [2569d6c7] ConcreteStructs v0.2.8
+⌃ [2569d6c7] ConcreteStructs v0.2.8
   [187b0558] ConstructionBase v1.6.1
   [d38c429a] Contour v0.6.3
   [a8cc5b0e] Crayons v4.2.0
@@ -579,7 +561,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [8bb1440f] DelimitedFiles v1.9.1
 ⌃ [2b5f629d] DiffEqBase v7.21.6
 ⌃ [459566f4] DiffEqCallbacks v4.19.6
-  [055956cb] DiffEqPhysics v3.22.0
+⌃ [055956cb] DiffEqPhysics v3.22.0
   [163ba53b] DiffResults v1.1.0
 ⌃ [b552c78f] DiffRules v1.18.0
   [a0c0ee7d] DifferentiationInterface v0.7.22
@@ -594,26 +576,26 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [21656369] ExpressionExplorer v1.1.6
   [55351af7] ExproniconLite v0.10.16
   [c87230d0] FFMPEG v0.4.6
-⌃ [7034ab61] FastBroadcast v1.5.1
+⌅ [7034ab61] FastBroadcast v1.5.1
   [9aa1b823] FastClosures v0.3.2
 ⌃ [a4df4552] FastPower v1.5.1
   [5789e2e9] FileIO v1.20.0
   [1a297f60] FillArrays v1.19.0
-  [64ca27bc] FindFirstFunctions v3.4.1
-  [6a86dc24] FiniteDiff v2.33.0
+⌃ [64ca27bc] FindFirstFunctions v3.4.1
+⌃ [6a86dc24] FiniteDiff v2.33.0
 ⌃ [53c48c17] FixedPointNumbers v0.8.6
   [3821ddf9] FixedSizeArrays v1.5.2
   [1fa38f19] Format v1.3.7
 ⌃ [f6369f11] ForwardDiff v1.5.0
   [a85aefff] FunctionMaps v0.1.2
   [069b7b12] FunctionWrappers v1.1.3
-  [77dc65aa] FunctionWrappersWrappers v1.13.0
+⌃ [77dc65aa] FunctionWrappersWrappers v1.13.0
   [46192b85] GPUArraysCore v0.2.2
 ⌃ [28b8d3ca] GR v0.73.27
   [86223c79] Graphs v1.15.0
   [076d061b] HashArrayMappedTries v0.2.0
 ⌅ [eafb193a] Highlights v0.5.3
-  [3263718b] ImplicitDiscreteSolve v2.3.0
+⌃ [3263718b] ImplicitDiscreteSolve v2.3.0
   [d25df0c9] Inflate v0.1.5
   [842dd82b] InlineStrings v2.0.1
   [18e54dd8] IntegerMathUtils v0.1.4
@@ -622,65 +604,65 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [41ab1584] InvertedIndices v1.3.1
   [92d709cd] IrrationalConstants v0.2.7
   [82899510] IteratorInterfaceExtensions v1.0.0
-  [033835bb] JLD2 v0.6.7
+⌃ [033835bb] JLD2 v0.6.7
   [1019f520] JLFzf v0.1.11
   [692b3bcd] JLLWrappers v1.8.0
 ⌅ [682c06a0] JSON v0.21.4
   [ae98c720] Jieko v0.2.1
-  [ccbc3e58] JumpProcesses v10.2.0
-  [ba0b0d4f] Krylov v0.10.12
+⌃ [ccbc3e58] JumpProcesses v10.2.0
+⌃ [ba0b0d4f] Krylov v0.10.12
 ⌃ [2faa5264] LHLFactorization v2.2.2
   [b964fa9f] LaTeXStrings v1.4.1
 ⌅ [23fbe1c1] Latexify v0.16.12
-  [21706172] LazyJLLWrappers v1.2.7
+⌃ [21706172] LazyJLLWrappers v1.2.7
   [e21c612c] LightBoundsErrors v1.1.0
 ⌃ [87fe0de2] LineSearch v0.1.20
 ⌃ [7ed4a6bd] LinearSolve v5.18.3
   [2ab3a3ac] LogExpFunctions v1.0.6
 ⌃ [e6f89c97] LoggingExtras v1.2.0
 ⌃ [1914dd2f] MacroTools v0.5.16
-  [bb5d69b7] MaybeInplace v0.1.8
+⌃ [bb5d69b7] MaybeInplace v0.1.8
   [442fdcdd] Measures v0.3.3
   [e1d29d7a] Missings v1.2.1
 ⌃ [961ee093] ModelingToolkit v11.46.1
 ⌃ [7771a370] ModelingToolkitBase v1.81.0
 ⌃ [6bb917b9] ModelingToolkitTearing v1.20.9
   [2e0e35c7] Moshi v0.3.13
-  [46d2c3a1] MuladdMacro v0.2.7
+⌃ [46d2c3a1] MuladdMacro v0.2.7
 ⌅ [102ac46a] MultivariatePolynomials v0.5.20
   [ffc61752] Mustache v1.1.0
   [d8a4904e] MutableArithmetics v1.9.5
-  [77ba4419] NaNMath v1.1.5
-  [8913a72c] NonlinearSolve v4.32.0
+⌃ [77ba4419] NaNMath v1.1.5
+⌃ [8913a72c] NonlinearSolve v4.32.0
 ⌃ [be0214bd] NonlinearSolveBase v2.55.1
-  [5959db7a] NonlinearSolveFirstOrder v2.10.0
+⌃ [5959db7a] NonlinearSolveFirstOrder v2.10.0
 ⌃ [9a2c21bd] NonlinearSolveQuasiNewton v1.15.3
 ⌃ [26075421] NonlinearSolveSpectralMethods v1.8.3
   [6fe1bfb0] OffsetArrays v1.18.0
   [bac558e1] OrderedCollections v2.0.3
-  [1dea7af3] OrdinaryDiffEq v7.8.1
+⌃ [1dea7af3] OrdinaryDiffEq v7.8.1
 ⌃ [6ad6398a] OrdinaryDiffEqBDF v2.4.14
 ⌃ [bbf590c4] OrdinaryDiffEqCore v4.19.1
 ⌃ [50262376] OrdinaryDiffEqDefault v2.6.2
 ⌃ [4302a76b] OrdinaryDiffEqDifferentiation v3.12.5
 ⌃ [127b3ac7] OrdinaryDiffEqNonlinearSolve v2.9.10
 ⌃ [af6ede74] OrdinaryDiffEqRKN v2.3.0
-  [43230ef6] OrdinaryDiffEqRosenbrock v2.7.5
-  [b4bd8bb3] OrdinaryDiffEqRosenbrockTableaus v2.4.2
+⌃ [43230ef6] OrdinaryDiffEqRosenbrock v2.7.5
+⌃ [b4bd8bb3] OrdinaryDiffEqRosenbrockTableaus v2.4.2
 ⌃ [2d112036] OrdinaryDiffEqSDIRK v2.9.8
 ⌃ [fa646aed] OrdinaryDiffEqSymplecticRK v2.3.0
-  [9c7f1690] OrdinaryDiffEqTaylorSeries v2.4.0
+⌃ [9c7f1690] OrdinaryDiffEqTaylorSeries v2.4.0
 ⌃ [b1df2697] OrdinaryDiffEqTsit5 v2.1.5
-  [79d7bb75] OrdinaryDiffEqVerner v2.4.2
-  [65888b18] ParameterizedFunctions v5.27.2
+⌃ [79d7bb75] OrdinaryDiffEqVerner v2.4.2
+⌃ [65888b18] ParameterizedFunctions v5.27.2
   [d96e819e] Parameters v0.13.1
 ⌅ [69de0a69] Parsers v2.8.11
   [ccf2f8ad] PlotThemes v3.3.0
-  [995b91a9] PlotUtils v1.5.1
+⌅ [995b91a9] PlotUtils v1.5.1
 ⌃ [91a5bcdd] Plots v1.41.8
 ⌃ [e409e4f3] PoissonRandom v0.4.14
   [2dfb63ee] PooledArrays v1.4.3
-  [d236fae5] PreallocationTools v1.7.1
+⌃ [d236fae5] PreallocationTools v1.7.1
   [aea7be01] PrecompileTools v1.4.0
   [21216c6a] Preferences v1.6.1
   [08abe8d2] PrettyTables v3.5.1
@@ -697,22 +679,22 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [189a3867] Reexport v1.2.2
   [05181044] RelocatableFolders v1.0.1
   [ae029012] Requires v1.3.1
-  [9fe22ead] RespecializeParams v1.3.0
-  [7e49a35a] RuntimeGeneratedFunctions v0.5.27
-  [9dfe8606] SCCNonlinearSolve v1.16.0
+⌃ [9fe22ead] RespecializeParams v1.3.0
+⌃ [7e49a35a] RuntimeGeneratedFunctions v0.5.27
+⌃ [9dfe8606] SCCNonlinearSolve v1.16.0
 ⌃ [0bca4576] SciMLBase v3.58.0
 ⌃ [31c91b34] SciMLBenchmarks v0.2.1
-  [19f34311] SciMLJacobianOperators v0.1.20
-  [a6db7da4] SciMLLogging v2.1.0
+⌃ [19f34311] SciMLJacobianOperators v0.1.20
+⌃ [a6db7da4] SciMLLogging v2.1.0
 ⌃ [c0aeaf25] SciMLOperators v1.30.4
-  [431bcebd] SciMLPublic v1.3.0
-  [53ae85a6] SciMLStructures v1.10.6
+⌃ [431bcebd] SciMLPublic v1.3.0
+⌃ [53ae85a6] SciMLStructures v1.10.6
   [7e506255] ScopedValues v1.6.2
   [6c6a2e73] Scratch v1.3.0
   [91c51154] SentinelArrays v1.4.11
   [efcf1570] Setfield v1.2.0
   [992d4aef] Showoff v1.1.1
-  [727e6d20] SimpleNonlinearSolve v2.14.6
+⌃ [727e6d20] SimpleNonlinearSolve v2.14.6
   [699a6c99] SimpleTraits v0.9.6
   [ed01d8cd] Sobol v1.5.0
   [a2af1166] SortingAlgorithms v1.2.3
@@ -721,7 +703,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [0a514795] SparseMatrixColorings v0.4.29
   [276daf66] SpecialFunctions v2.9.2
 ⌅ [0c0c59c1] StarAlgebras v0.3.1
-  [64909d44] StateSelection v1.11.1
+⌃ [64909d44] StateSelection v1.11.1
 ⌃ [90137ffa] StaticArrays v1.9.25
   [1e83bf80] StaticArraysCore v1.4.5
   [10745b16] Statistics v1.11.5
@@ -730,24 +712,24 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [69024149] StringEncodings v0.3.7
   [892a3eda] StringManipulation v0.6.1
 ⌃ [09ab397b] StructArrays v0.7.4
-  [2efcf032] SymbolicIndexingInterface v0.3.56
+⌃ [2efcf032] SymbolicIndexingInterface v0.3.56
 ⌃ [19f23fe9] SymbolicLimits v1.2.2
-  [d1185830] SymbolicUtils v4.56.4
+⌃ [d1185830] SymbolicUtils v4.56.4
 ⌃ [0c5d862f] Symbolics v7.49.0
   [3783bdb8] TableTraits v1.0.1
   [bd369af6] Tables v1.14.0
   [ed4db957] TaskLocalValues v0.1.3
   [b36ab563] TaylorDiff v0.3.6
-  [92b13dbe] TaylorIntegration v0.18.20
-  [6aa5eb33] TaylorSeries v0.23.5
+⌃ [92b13dbe] TaylorIntegration v0.18.20
+⌃ [6aa5eb33] TaylorSeries v0.23.5
   [62fd8b95] TensorCore v0.1.1
-  [8ea1fca8] TermInterface v2.0.1
+⌃ [8ea1fca8] TermInterface v2.0.1
   [a759f4b9] TimerOutputs v1.2.3
   [781d530d] TruncatedStacktraces v1.4.0
   [3a884ed6] UnPack v1.0.2
   [1cfade01] UnicodeFun v0.4.1
   [41fe7b60] Unzip v0.2.0
-  [d30d5f5c] WeakCacheSets v0.1.0
+⌃ [d30d5f5c] WeakCacheSets v0.1.0
   [44d3d7a6] Weave v0.10.12
   [ddb6d928] YAML v0.4.18
 ⌃ [6e34b625] Bzip2_jll v1.0.9+0
@@ -756,7 +738,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [2702e6a9] EpollShim_jll v0.0.20230411+1
 ⌃ [2e619515] Expat_jll v2.10.0+0
 ⌃ [b22a6f82] FFMPEG_jll v9.0.2+0
-  [a3f928ae] Fontconfig_jll v2.18.4+0
+⌃ [a3f928ae] Fontconfig_jll v2.18.4+0
   [d7e528f0] FreeType2_jll v2.15.0+0
   [559328eb] FriBidi_jll v1.0.19+0
   [0656b61e] GLFW_jll v3.5.1+0
@@ -767,13 +749,13 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [3b182d85] Graphite2_jll v1.3.16+0
 ⌃ [2e76f6c2] HarfBuzz_jll v100.15001.0+0
   [1d5cc7b8] IntelOpenMP_jll v2025.2.0+0
-  [aacddb02] JpegTurbo_jll v3.2.1+0
+⌃ [aacddb02] JpegTurbo_jll v3.2.1+0
 ⌃ [c1c5ebd0] LAME_jll v3.100.3+0
 ⌃ [88015f11] LERC_jll v4.3.0+0
   [1d63c593] LLVMOpenMP_jll v23.1.1+0
 ⌅ [e9f186c6] Libffi_jll v3.4.7+0
-  [7e76a0d4] Libglvnd_jll v1.7.1+1
-  [94ce4f54] Libiconv_jll v1.18.1
+⌃ [7e76a0d4] Libglvnd_jll v1.7.1+1
+⌃ [94ce4f54] Libiconv_jll v1.18.1
   [4b2f31a3] Libmount_jll v2.42.4+0
   [89763e89] Libtiff_jll v4.7.3+0
   [38a345b3] Libuuid_jll v2.42.4+0
@@ -803,7 +785,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [d1454406] Xorg_libXinerama_jll v1.1.7+0
   [ec84b674] Xorg_libXrandr_jll v1.5.6+0
   [ea2f1a96] Xorg_libXrender_jll v0.9.13+0
-  [a65dc6b1] Xorg_libpciaccess_jll v0.19.0+0
+⌃ [a65dc6b1] Xorg_libpciaccess_jll v0.19.0+0
   [c7cfdc94] Xorg_libxcb_jll v1.17.1+0
   [cc61e674] Xorg_libxkbfile_jll v1.2.0+0
   [e920d4aa] Xorg_xcb_util_cursor_jll v0.1.6+0
