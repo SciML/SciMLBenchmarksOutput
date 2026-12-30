@@ -275,11 +275,11 @@ states = [4, 7], data = [0.19 0.28; 0.56 0.32; … ; 0.07 0.22; 0.02 0.2])</code
         e isa DomainError || rethrow()
         return 1e20
     end
-end</code></pre><pre><code class="nohighlight hljs">biopredyn_b2_cost (generic function with 1 method)</code></pre><pre><code class="language-julia hljs">@time cost_nominal = biopredyn_b2_cost(p_nom)</code></pre><pre><code class="nohighlight hljs">2.936846 seconds (9.11 M allocations: 411.075 MiB, 3.47% gc time, 99.19% 
+end</code></pre><pre><code class="nohighlight hljs">biopredyn_b2_cost (generic function with 1 method)</code></pre><pre><code class="language-julia hljs">@time cost_nominal = biopredyn_b2_cost(p_nom)</code></pre><pre><code class="nohighlight hljs">2.464726 seconds (9.11 M allocations: 411.068 MiB, 4.30% gc time, 99.21% 
 compilation time)
-31132.604212666367</code></pre><p>The original study reports reaching a cost of <code>Jf ≈ 234.2</code> using the enhanced scatter search (eSS) global optimizer after ~10⁵ function evaluations (about 3 hours of CPU time), starting from these same nominal parameters as the initial guess.</p><h3 id="Visualizing-the-fit-at-nominal-parameters"><a class="docs-heading-anchor" href="#Visualizing-the-fit-at-nominal-parameters">Visualizing the fit at nominal parameters</a><a id="Visualizing-the-fit-at-nominal-parameters-1"></a><a class="docs-heading-anchor-permalink" href="#Visualizing-the-fit-at-nominal-parameters" title="Permalink"></a></h3><pre><code class="language-julia hljs">sol_nom = solve(prob, Rodas5P(), p = p_nom, reltol = 1e-6, abstol = 1e-8)
+31132.60421266649</code></pre><p>The original study reports reaching a cost of <code>Jf ≈ 234.2</code> using the enhanced scatter search (eSS) global optimizer after ~10⁵ function evaluations (about 3 hours of CPU time), starting from these same nominal parameters as the initial guess.</p><h3 id="Visualizing-the-fit-at-nominal-parameters"><a class="docs-heading-anchor" href="#Visualizing-the-fit-at-nominal-parameters">Visualizing the fit at nominal parameters</a><a id="Visualizing-the-fit-at-nominal-parameters-1"></a><a class="docs-heading-anchor-permalink" href="#Visualizing-the-fit-at-nominal-parameters" title="Permalink"></a></h3><pre><code class="language-julia hljs">sol_nom = solve(prob, Rodas5P(), p = p_nom, reltol = 1e-6, abstol = 1e-8)
 plot(sol_nom, idxs = [8, 6, 13, 3], label = [&quot;pep&quot; &quot;g6p&quot; &quot;pyr&quot; &quot;f6p&quot;],
-    xlabel = &quot;time (min)&quot;, title = &quot;B2 dynamics at nominal parameters&quot;)</code></pre><p><img src="../figures/BioPreDynB2ParameterEstimation_7_1.png" alt/></p><h3 id="Parameter-estimation"><a class="docs-heading-anchor" href="#Parameter-estimation">Parameter estimation</a><a id="Parameter-estimation-1"></a><a class="docs-heading-anchor-permalink" href="#Parameter-estimation" title="Permalink"></a></h3><p>We benchmark global optimizers on this 116-parameter problem, starting from the nominal parameters as the initial guess and using the bounds given above (matching the original study&#39;s setup). This is a substantially harder problem than the other benchmarks in this folder (116 parameters vs. 4): the original study needed ~10⁵ evaluations of a more sophisticated hybrid metaheuristic (eSS) to reach <code>Jf ≈ 234.2</code>. We use a budget of ~20,000 evaluations per optimizer here — enough to show real convergence behavior on typical benchmark hardware, though (using simpler, off-the-shelf global optimizers rather than eSS, and a smaller budget than the original study) not necessarily enough to fully match the literature optimum on its own.</p><p>In addition to <code>BBO_adaptive_de_rand_1_bin</code> (BlackBoxOptim&#39;s differential evolution) and <code>GN_CRS2_LM</code> (NLopt&#39;s controlled random search), we include <code>ParallelPSOArray</code> from <a href="https://github.com/SciML/ParallelParticleSwarms.jl">ParallelParticleSwarms.jl</a>, a particle-swarm optimizer aimed at high-dimensional problems like this one. <code>ParallelParticleSwarms.jl</code> also ships <code>SerialPSO</code> (which errors here with a <code>Random.Sampler</code> <code>MethodError</code>) and a built-in <code>HybridPSO</code> that pairs PSO with a gradient-based local polish (<code>SimpleLBFGS</code> by default) in one call — a natural fit for exactly the two-stage global-then-local approach used later in this benchmark. An earlier version of this benchmark reported <code>HybridPSO</code> as broken on the registered release; that was wrong. Reading <code>ParallelParticleSwarms</code>&#39;s source directly shows <code>HybridPSOCache</code> and its <code>solve!</code> methods for both <code>SimpleLBFGS</code> and <code>BFGS</code> local refinement are present in v1.6.2, and <code>HybridPSO</code> does work correctly with its actual default swarm (<code>ParallelPSOKernel</code>) — confirmed on a small test problem. The earlier <code>MethodError</code> came from our own nonstandard substitution: we had swapped in <code>ParallelPSOArray</code> as <code>HybridPSO</code>&#39;s inner swarm to &quot;isolate&quot; what we assumed was a swarm-independent bug, but <code>ParallelPSOArray</code> (unlike <code>ParallelPSOKernel</code>/<code>ParallelSyncPSOKernel</code>) has no custom <code>SciMLBase.init</code>, so it falls back to a generic <code>OptimizationBase</code> cache that doesn&#39;t support the calling convention <code>HybridPSO</code>&#39;s <code>solve!</code> relies on — an artifact of that substitution, not a real library defect.</p><p><code>HybridPSO</code>&#39;s default swarm also requires <code>SArray</code>-typed bounds and initial guess (<code>ParallelPSOKernel</code>&#39;s <code>init</code> asserts <code>prob.u0 isa SArray</code>), so using it here means passing <code>p_nom</code>/<code>p_lower</code>/<code>p_upper</code> as <code>StaticArrays.SVector</code>s of length 116 instead of <code>Vector</code>s. At that dimension this did not finish: a test run with a modest budget did not return within two hours and was killed, consistent with the <code>StaticArrays</code>/<code>KernelAbstractions</code>-based kernels underlying <code>HybridPSO</code> not scaling to 116 static parameters in practical compile/run time (it worked fine on a 20-parameter test problem). We therefore chain <code>ParallelPSOArray</code> with <code>LN_BOBYQA</code>/<code>LD_LBFGS</code> manually below instead, which needs no <code>SArray</code> conversion and has no such blowup at this dimension. <code>ParallelPSOArray</code> does not yet support the <code>callback</code> keyword used below for the other optimizers, so its per-iteration history isn&#39;t available for the convergence plot, only its final result.</p><p>Each trackable optimizer&#39;s raw per-evaluation cost is recorded via a callback, from which we compute the running best-found cost for a convergence plot.</p><pre><code class="language-julia hljs">optf = OptimizationFunction((p, _) -&gt; biopredyn_b2_cost(p))
+    xlabel = &quot;time (min)&quot;, title = &quot;B2 dynamics at nominal parameters&quot;)</code></pre><p><img src="../figures/BioPreDynB2ParameterEstimation_7_1.png" alt/></p><h3 id="Parameter-estimation"><a class="docs-heading-anchor" href="#Parameter-estimation">Parameter estimation</a><a id="Parameter-estimation-1"></a><a class="docs-heading-anchor-permalink" href="#Parameter-estimation" title="Permalink"></a></h3><p>We benchmark global optimizers on this 116-parameter problem, starting from the nominal parameters as the initial guess and using the bounds given above (matching the original study&#39;s setup). This is a substantially harder problem than the other benchmarks in this folder (116 parameters vs. 4): the original study needed ~10⁵ evaluations of a more sophisticated hybrid metaheuristic (eSS) to reach <code>Jf ≈ 234.2</code>. We use a budget of ~20,000 evaluations per optimizer here — enough to show real convergence behavior on typical benchmark hardware, though (using simpler, off-the-shelf global optimizers rather than eSS, and a smaller budget than the original study) not necessarily enough to fully match the literature optimum on its own.</p><p>In addition to <code>BBO_adaptive_de_rand_1_bin</code> (BlackBoxOptim&#39;s differential evolution) and <code>GN_CRS2_LM</code> (NLopt&#39;s controlled random search), we include <code>ParallelPSOArray</code> from <a href="https://github.com/SciML/ParallelParticleSwarms.jl">ParallelParticleSwarms.jl</a>, a particle-swarm optimizer aimed at high-dimensional problems like this one. The array implementation accepts the vector bounds and initial guess used here. We apply local refinement separately so that each global optimizer can be paired with the same two local methods. <code>ParallelPSOArray</code> does not yet support the <code>callback</code> keyword used below for the other optimizers, so its per-iteration history isn&#39;t available for the convergence plot, only its final result.</p><p>Each trackable optimizer&#39;s raw per-evaluation cost is recorded via a callback, from which we compute the running best-found cost for a convergence plot.</p><pre><code class="language-julia hljs">optf = OptimizationFunction((p, _) -&gt; biopredyn_b2_cost(p))
 optprob = OptimizationProblem(optf, p_nom, lb = p_lower, ub = p_upper)</code></pre><pre><code class="nohighlight hljs">OptimizationProblem. In-place: true
 u0: 116-element Vector{Float64}:
   0.088
@@ -307,21 +307,21 @@ t0_bbo = time()
 cb_bbo = (state, l) -&gt; (push!(losses_bbo, l); push!(times_bbo, time() - t0_bbo); false)
 @time res_bbo = solve(
     optprob, BBO_adaptive_de_rand_1_bin(), maxiters = 20000, callback = cb_bbo)
-res_bbo.objective</code></pre><pre><code class="nohighlight hljs">154.429403 seconds (114.39 M allocations: 9.660 GiB, 1.08% gc time, 1.32% c
-ompilation time)
-747.7082643840481</code></pre><pre><code class="language-julia hljs">losses_nlopt = Float64[]
+res_bbo.objective</code></pre><pre><code class="nohighlight hljs">163.756050 seconds (131.15 M allocations: 11.150 GiB, 1.07% gc time, 0.94% 
+compilation time)
+614.5516360815174</code></pre><pre><code class="language-julia hljs">losses_nlopt = Float64[]
 times_nlopt = Float64[]
 t0_nlopt = time()
 cb_nlopt = (state, l) -&gt; (push!(losses_nlopt, l); push!(times_nlopt, time() - t0_nlopt); false)
 opt = Opt(:GN_CRS2_LM, length(p_nom))
 @time res_nlopt = solve(optprob, opt, maxiters = 20000, callback = cb_nlopt)
-res_nlopt.objective</code></pre><pre><code class="nohighlight hljs">140.065929 seconds (107.69 M allocations: 9.349 GiB, 1.13% gc time, 0.21% c
-ompilation time)
-1042.801341133342</code></pre><pre><code class="language-julia hljs">n_particles = 40
+res_nlopt.objective</code></pre><pre><code class="nohighlight hljs">109.634832 seconds (92.60 M allocations: 8.070 GiB, 1.08% gc time, 0.21% co
+mpilation time)
+1150.5847343392936</code></pre><pre><code class="language-julia hljs">n_particles = 40
 @time res_pso = solve(optprob, ParallelPSOArray(n_particles), maxiters = 12000 ÷ n_particles)
-res_pso.objective</code></pre><pre><code class="nohighlight hljs">23.978625 seconds (81.64 M allocations: 6.280 GiB, 6.84% gc time, 38.52% c
+res_pso.objective</code></pre><pre><code class="nohighlight hljs">17.715832 seconds (76.62 M allocations: 5.800 GiB, 5.98% gc time, 53.60% c
 ompilation time)
-531.6516677477593</code></pre><h3 id="Local-refinement:-derivative-free-vs.-derivative-based-polish"><a class="docs-heading-anchor" href="#Local-refinement:-derivative-free-vs.-derivative-based-polish">Local refinement: derivative-free vs. derivative-based polish</a><a id="Local-refinement:-derivative-free-vs.-derivative-based-polish-1"></a><a class="docs-heading-anchor-permalink" href="#Local-refinement:-derivative-free-vs.-derivative-based-polish" title="Permalink"></a></h3><p>Global metaheuristics are good at finding a promising basin but slow to fine-tune within it. The original study&#39;s own eSS method is itself a <em>hybrid</em> global+local algorithm for exactly this reason. We polish each of the three global results above with <strong>two</strong> different local methods, from identical starting points, rather than spending the (very large) additional global-search budget a pure power-law extrapolation would otherwise call for to close the gap to <code>Jf ≈ 234.2</code>:</p><ul><li><code>LN_BOBYQA</code>, derivative-free;</li><li>NLopt&#39;s <code>LD_LBFGS</code>, derivative-based, using a <code>ForwardDiff</code>-computed gradient propagated through the ODE solve.</li></ul><p>Since the cost function&#39;s <code>DomainError</code>-triggered <code>1e20</code> penalty (see above) makes the landscape discontinuous in places, it&#39;s natural to ask whether a derivative-based local method still works here, or whether that discontinuity misleads it — comparing both methods from the same three starting points answers that directly. <code>LD_LBFGS</code> is given a much smaller iteration budget than <code>LN_BOBYQA</code> below because each <code>ForwardDiff</code> gradient requires a dual-number-propagated ODE solve, which costs far more per iteration than <code>LN_BOBYQA</code>&#39;s single real-valued solve.</p><pre><code class="language-julia hljs">optf_grad = OptimizationFunction((p, _) -&gt; biopredyn_b2_cost(p), Optimization.AutoForwardDiff())
+645.8901260189724</code></pre><h3 id="Local-refinement:-derivative-free-vs.-derivative-based-polish"><a class="docs-heading-anchor" href="#Local-refinement:-derivative-free-vs.-derivative-based-polish">Local refinement: derivative-free vs. derivative-based polish</a><a id="Local-refinement:-derivative-free-vs.-derivative-based-polish-1"></a><a class="docs-heading-anchor-permalink" href="#Local-refinement:-derivative-free-vs.-derivative-based-polish" title="Permalink"></a></h3><p>Global metaheuristics are good at finding a promising basin but slow to fine-tune within it. The original study&#39;s own eSS method is itself a <em>hybrid</em> global+local algorithm for exactly this reason. We polish each of the three global results above with <strong>two</strong> different local methods, from identical starting points, rather than spending the (very large) additional global-search budget a pure power-law extrapolation would otherwise call for to close the gap to <code>Jf ≈ 234.2</code>:</p><ul><li><code>LN_BOBYQA</code>, derivative-free;</li><li>NLopt&#39;s <code>LD_LBFGS</code>, derivative-based, using a <code>ForwardDiff</code>-computed gradient propagated through the ODE solve.</li></ul><p>Since the cost function&#39;s <code>DomainError</code>-triggered <code>1e20</code> penalty (see above) makes the landscape discontinuous in places, it&#39;s natural to ask whether a derivative-based local method still works here, or whether that discontinuity misleads it — comparing both methods from the same three starting points answers that directly. <code>LD_LBFGS</code> is given a much smaller iteration budget than <code>LN_BOBYQA</code> below because each <code>ForwardDiff</code> gradient requires a dual-number-propagated ODE solve, which costs far more per iteration than <code>LN_BOBYQA</code>&#39;s single real-valued solve.</p><pre><code class="language-julia hljs">optf_grad = OptimizationFunction((p, _) -&gt; biopredyn_b2_cost(p), Optimization.AutoForwardDiff())
 
 function polish(start_u, label)
     prob = OptimizationProblem(optf, start_u, lb = p_lower, ub = p_upper)
@@ -357,29 +357,31 @@ res_bbo_lbfgs, losses_bbo_lbfgs, times_bbo_lbfgs = polish_grad(res_bbo.u, &quot;
 res_nlopt_lbfgs, losses_nlopt_lbfgs, times_nlopt_lbfgs = polish_grad(
     res_nlopt.u, &quot;GN_CRS2_LM -&gt; LD_LBFGS&quot;)
 res_pso_lbfgs, losses_pso_lbfgs, times_pso_lbfgs = polish_grad(
-    res_pso.u, &quot;ParallelPSOArray -&gt; LD_LBFGS&quot;)</code></pre><pre><code class="nohighlight hljs">BBO -&gt; LN_BOBYQA: 339.4770949381806 (27.150180788s)
-GN_CRS2_LM -&gt; LN_BOBYQA: 661.0521533342585 (43.871130955s)
-ParallelPSOArray -&gt; LN_BOBYQA: 463.6254222154394 (29.928696152s)
-BBO -&gt; LD_LBFGS: 672.131659901286 (31.567421794s)
-GN_CRS2_LM -&gt; LD_LBFGS: 936.8302433779373 (33.621558711s)
-ParallelPSOArray -&gt; LD_LBFGS: 529.5099710786558 (7.69198348s)
-(retcode: Success
-u: [0.8799999999999999, 1.44, 17.39269665578347, 0.6072208273637678, 0.06, 
-0.35000000000000003, 0.00053, 8.427491439222313, 1.349930186457017, 1.0  … 
- 49.78060714594396, 0.25712100000000004, 0.0019539, 0.5367304466196412, 56.
-45515094667316, 383.29972072517785, 94.7338, 865.5704338651661, 0.000114253
-87480800696, 1.6969240840890805]
-Final objective value:     529.5099710786558
-, [531.6516677477593, 1568.576078809798, 1519.498586151202, 1196.6536487856
-87, 575.5894179709358, 529.5572698879249, 544.4767912693414, 544.4767912640
-691, 529.5102017572945, 1563.7695406782973, 1568.5783632339233, 789.8028243
-11307, 529.5887578841804, 529.5099710905615, 529.7306429068362, 544.4746765
-533791, 529.5111089053398, 529.5099711314018, 529.5099710786558], [0.397090
-9118652344, 0.787822961807251, 1.1869490146636963, 1.5870468616485596, 2.03
-57558727264404, 2.5849270820617676, 2.977165937423706, 3.376492977142334, 3
-.768378973007202, 4.158324956893921, 4.576628923416138, 4.964696884155273, 
-5.35680890083313, 5.740864038467407, 6.128351926803589, 6.524213075637817, 
-6.914252042770386, 7.301640033721924, 7.691957950592041])</code></pre><p><code>LD_LBFGS</code> does make some progress from every starting point, but far less efficiently than <code>LN_BOBYQA</code>: 50 gradient iterations take about as much wall-clock time as 5000 <code>LN_BOBYQA</code> iterations from the same start, yet consistently reaches a noticeably worse final cost regardless of which global optimizer it polishes — consistent with the penalty discontinuities limiting how far a gradient/line search can trust the local slope before it needs to re-evaluate.</p><p>Is this specific to <code>LD_LBFGS</code>&#39;s particular implementation, or does any derivative-based local method struggle here? We checked directly (outside this benchmark&#39;s executed script, since — see below — its cost made including it here impractical) using <code>SimpleLBFGS</code>, the exact bounded L-BFGS-with-Strong-Wolfe-line-search algorithm <code>HybridPSO</code> itself pairs PSO with by default; unlike <code>HybridPSO</code>&#39;s own kernel-based PSO stage, <code>SimpleLBFGS</code>&#39;s solver runs on ordinary <code>Vector</code>s and isn&#39;t affected by the <code>SArray</code> scaling limitation described above, so it could be tested independently of <code>HybridPSO</code>. From the same three starting points used above, <code>SimpleLBFGS</code> made <em>less</em> progress than <code>LD_LBFGS</code> in a comparable or smaller number of iterations, and typically returned <code>ReturnCode.Failure</code> rather than converging or hitting <code>MaxIters</code> — consistent with the same explanation given above for <code>LD_LBFGS</code>: the <code>DomainError</code>-penalized <code>1e20</code> regions violate the smoothness a line search assumes, and <code>SimpleLBFGS</code>&#39;s more aggressive Strong Wolfe search trips on this at least as often as <code>LD_LBFGS</code>&#39;s own NLopt step heuristics. It was also far more expensive per iteration than <code>LD_LBFGS</code> here — one 5-iteration test run took over an hour, since each failed Wolfe-condition check inside a single L-BFGS step can trigger many more dual-number ODE solves via the line search&#39;s own internal iteration budget — which is why it isn&#39;t included as an executed step in this benchmark: at the 50-iteration budget used for <code>LD_LBFGS</code> above, it would likely run for many hours per starting point. So the derivative-based disadvantage documented here isn&#39;t an artifact of our particular choice of <code>LD_LBFGS</code>; the &quot;standard&quot; <code>SimpleLBFGS</code> alternative fares no better on this problem&#39;s discontinuous penalty landscape, and costs substantially more to run besides.</p><pre><code class="language-julia hljs">df = DataFrame(
+    res_pso.u, &quot;ParallelPSOArray -&gt; LD_LBFGS&quot;)</code></pre><pre><code class="nohighlight hljs">BBO -&gt; LN_BOBYQA: 325.03787508010106 (27.604675389s)
+GN_CRS2_LM -&gt; LN_BOBYQA: 560.9021584446184 (26.162405522s)
+ParallelPSOArray -&gt; LN_BOBYQA: 602.6937427258182 (40.060554598s)
+BBO -&gt; LD_LBFGS: 478.6695326345099 (27.338029444s)
+GN_CRS2_LM -&gt; LD_LBFGS: 1110.868843356289 (14.810594312s)
+ParallelPSOArray -&gt; LD_LBFGS: 641.3017071415309 (22.451879791s)
+(retcode: MaxIters
+u: [0.4258051765594918, 1.4171371384520437, 0.175, 0.09334554994290695, 4.3
+17852500809818, 0.0035000000000000005, 0.053, 1.049027652091542, 0.21144500
+86041911, 0.9997627736855271  …  52.7983453952747, 0.2540667505074926, 0.00
+30247784863873285, 0.4806959317037739, 108.1841756043156, 21.89510312684347
+, 59.84401578135631, 37.62367176069147, 0.0003412161237213955, 12.200564804
+476466]
+Final objective value:     641.3017071415309
+, [645.8901685772242, 499304.64805902314, 1091.293479726078, 659.4344158875
+126, 645.7139157854592, 645.71377310816, 645.7118105845321, 645.70829499133
+7, 645.6980983131823, 645.6740077559704  …  641.5231643705972, 641.37939056
+01715, 641.363098718362, 641.3564547923884, 641.5164704026881, 641.32803599
+32903, 641.3031628270353, 641.3020132808794, 641.3019300620969, 641.3017071
+415309], [0.5115208625793457, 0.7241849899291992, 1.128255844116211, 1.5704
+748630523682, 2.0139658451080322, 2.4632458686828613, 2.910166025161743, 3.
+354818820953369, 3.8032288551330566, 4.248154878616333  …  18.4663867950439
+45, 18.905659914016724, 19.352022886276245, 19.79684281349182, 20.234917879
+104614, 20.678514003753662, 21.121337890625, 21.56424880027771, 22.00605988
+5025024, 22.45185899734497])</code></pre><p>Compare the computed costs and timings of <code>LD_LBFGS</code> and <code>LN_BOBYQA</code> from each starting point. The objective assigns a finite penalty in regions where the ODE solve fails, which can create discontinuities for gradient and line-search methods.</p><pre><code class="language-julia hljs">df = DataFrame(
     method = [&quot;Nominal (no fit)&quot;, &quot;BBO_adaptive_de_rand_1_bin&quot;, &quot;GN_CRS2_LM&quot;,
         &quot;ParallelPSOArray&quot;,
         &quot;LN_BOBYQA polish (from BBO)&quot;, &quot;LD_LBFGS polish (from BBO)&quot;,
@@ -394,15 +396,15 @@ Final objective value:     529.5099710786558
      │ String                             Float64
 ─────┼──────────────────────────────────────────────
    1 │ Nominal (no fit)                   31132.6
-   2 │ BBO_adaptive_de_rand_1_bin           747.708
-   3 │ GN_CRS2_LM                          1042.8
-   4 │ ParallelPSOArray                     531.652
-   5 │ LN_BOBYQA polish (from BBO)          339.477
-   6 │ LD_LBFGS polish (from BBO)           672.132
-   7 │ LN_BOBYQA polish (from GN_CRS2_L…    661.052
-   8 │ LD_LBFGS polish (from GN_CRS2_LM)    936.83
-   9 │ LN_BOBYQA polish (from ParallelP…    463.625
-  10 │ LD_LBFGS polish (from ParallelPS…    529.51</code></pre><h3 id="Convergence"><a class="docs-heading-anchor" href="#Convergence">Convergence</a><a id="Convergence-1"></a><a class="docs-heading-anchor-permalink" href="#Convergence" title="Permalink"></a></h3><pre><code class="language-julia hljs">bestcost_bbo = accumulate(min, losses_bbo)
+   2 │ BBO_adaptive_de_rand_1_bin           614.552
+   3 │ GN_CRS2_LM                          1150.58
+   4 │ ParallelPSOArray                     645.89
+   5 │ LN_BOBYQA polish (from BBO)          325.038
+   6 │ LD_LBFGS polish (from BBO)           478.67
+   7 │ LN_BOBYQA polish (from GN_CRS2_L…    560.902
+   8 │ LD_LBFGS polish (from GN_CRS2_LM)   1110.87
+   9 │ LN_BOBYQA polish (from ParallelP…    602.694
+  10 │ LD_LBFGS polish (from ParallelPS…    641.302</code></pre><h3 id="Convergence"><a class="docs-heading-anchor" href="#Convergence">Convergence</a><a id="Convergence-1"></a><a class="docs-heading-anchor-permalink" href="#Convergence" title="Permalink"></a></h3><pre><code class="language-julia hljs">bestcost_bbo = accumulate(min, losses_bbo)
 bestcost_nlopt = accumulate(min, losses_nlopt)
 bestcost_bbo_polish = accumulate(min, losses_bbo_polish)
 bestcost_nlopt_polish = accumulate(min, losses_nlopt_polish)
@@ -440,16 +442,16 @@ plot!(times_nlopt_polish, bestcost_nlopt_polish, label = &quot;LN_BOBYQA polish 
 plot!(times_nlopt_lbfgs, bestcost_nlopt_lbfgs, label = &quot;LD_LBFGS polish (from GN_CRS2_LM)&quot;)
 plot!(times_pso_polish, bestcost_pso_polish, label = &quot;LN_BOBYQA polish (from PSO)&quot;)
 plot!(times_pso_lbfgs, bestcost_pso_lbfgs, label = &quot;LD_LBFGS polish (from PSO)&quot;)
-hline!([234.2], label = &quot;paper reference (eSS, ~10^5 evals)&quot;, linestyle = :dash)</code></pre><p><img src="../figures/BioPreDynB2ParameterEstimation_15_1.png" alt/></p><p><code>ParallelPSOArray</code>&#39;s own result isn&#39;t shown as a curve (no per-iteration history is available, as noted above), but both of its polish curves start from wherever <code>res_pso.objective</code> landed, plotted alongside the BBO- and <code>GN_CRS2_LM</code>-seeded polish curves for direct comparison.</p><h2 id="Conclusion"><a class="docs-heading-anchor" href="#Conclusion">Conclusion</a><a id="Conclusion-1"></a><a class="docs-heading-anchor-permalink" href="#Conclusion" title="Permalink"></a></h2><p>This benchmark demonstrates SciML&#39;s parameter estimation stack (<code>OrdinaryDiffEq</code> + <code>Optimization.jl</code>) on a real, published, hard parameter-estimation problem with real experimental data and 116 unknown parameters — BioPreDyn-bench B2. Unlike the small toy systems elsewhere in this folder, global convergence to the literature-reported optimum (<code>Jf ≈ 234.2</code>) is a multi-hour undertaking even in the original study, so the runs here are best read as relative comparisons between optimizers given a fixed, modest evaluation budget rather than as fully converged fits.</p><p>Two practical findings stand out. First, derivative-free local refinement (<code>LN_BOBYQA</code>) substantially outperforms a derivative-based method (<code>LD_LBFGS</code> with a <code>ForwardDiff</code> gradient) on this problem, both in solution quality and iteration cost, and consistently so from all three global-search starting points (BBO, <code>GN_CRS2_LM</code>, and <code>ParallelPSOArray</code>) — the gradient method does make real progress from every start, but each of its iterations is both far more expensive (a dual-number-propagated ODE solve vs. a single real one) and less productive, consistent with the <code>DomainError</code>-penalized regions of the search space making the landscape locally discontinuous in a way that limits how much a local slope can be trusted. This isn&#39;t specific to <code>LD_LBFGS</code>&#39;s particular implementation: <code>SimpleLBFGS</code> — the exact bounded L-BFGS-with-Strong-Wolfe algorithm <code>HybridPSO</code> itself uses for local refinement — was checked directly (outside this benchmark&#39;s executed script, for the runtime reasons given above) from the same starting points and did no better, typically returning <code>ReturnCode.Failure</code> rather than converging, while also costing far more per iteration. So the derivative-based disadvantage documented here reflects this problem&#39;s discontinuous penalty landscape, not an artifact of our particular choice of local solver. Second, <code>ParallelParticleSwarms.jl</code>&#39;s <code>ParallelPSOArray</code> is a viable additional global optimizer for this kind of high-dimensional problem. Its <code>HybridPSO</code> would be a natural fit for the local-refinement step done manually here (it pairs PSO with <code>SimpleLBFGS</code> in one call), and does work correctly with its default swarm at moderate dimension, but its <code>SArray</code>-based kernels did not finish within two hours at this problem&#39;s 116-parameter scale — a practical scaling limit rather than a missing or broken feature. <code>SerialPSO</code> separately errors with a <code>Random.Sampler</code> <code>MethodError</code>; neither issue is specific to how this benchmark uses the package.</p><h3 id="Appendix"><a class="docs-heading-anchor" href="#Appendix">Appendix</a><a id="Appendix-1"></a><a class="docs-heading-anchor-permalink" href="#Appendix" title="Permalink"></a></h3><p>These benchmarks are a part of the SciMLBenchmarks.jl repository, found at: <a href="https://github.com/SciML/SciMLBenchmarks.jl">https://github.com/SciML/SciMLBenchmarks.jl</a>. For more information on high-performance scientific machine learning, check out the SciML Open Source Software Organization <a href="https://sciml.ai">https://sciml.ai</a>.</p><p>To locally run this benchmark, do the following commands:</p><pre><code class="nohighlight hljs">using SciMLBenchmarks
+hline!([234.2], label = &quot;paper reference (eSS, ~10^5 evals)&quot;, linestyle = :dash)</code></pre><p><img src="../figures/BioPreDynB2ParameterEstimation_15_1.png" alt/></p><p><code>ParallelPSOArray</code>&#39;s own result isn&#39;t shown as a curve (no per-iteration history is available, as noted above), but both of its polish curves start from wherever <code>res_pso.objective</code> landed, plotted alongside the BBO- and <code>GN_CRS2_LM</code>-seeded polish curves for direct comparison.</p><h2 id="Conclusion"><a class="docs-heading-anchor" href="#Conclusion">Conclusion</a><a id="Conclusion-1"></a><a class="docs-heading-anchor-permalink" href="#Conclusion" title="Permalink"></a></h2><p>This benchmark demonstrates SciML&#39;s parameter estimation stack (<code>OrdinaryDiffEq</code> + <code>Optimization.jl</code>) on a real, published, hard parameter-estimation problem with real experimental data and 116 unknown parameters — BioPreDyn-bench B2. Unlike the small toy systems elsewhere in this folder, global convergence to the literature-reported optimum (<code>Jf ≈ 234.2</code>) is a multi-hour undertaking even in the original study, so the runs here are best read as relative comparisons between optimizers given a fixed, modest evaluation budget rather than as fully converged fits.</p><p>For each global optimizer, compare the cost before and after each local refinement against the additional time spent. The plots use the best cost seen so far.</p><h3 id="Appendix"><a class="docs-heading-anchor" href="#Appendix">Appendix</a><a id="Appendix-1"></a><a class="docs-heading-anchor-permalink" href="#Appendix" title="Permalink"></a></h3><p>These benchmarks are a part of the SciMLBenchmarks.jl repository, found at: <a href="https://github.com/SciML/SciMLBenchmarks.jl">https://github.com/SciML/SciMLBenchmarks.jl</a>. For more information on high-performance scientific machine learning, check out the SciML Open Source Software Organization <a href="https://sciml.ai">https://sciml.ai</a>.</p><p>To locally run this benchmark, do the following commands:</p><pre><code class="nohighlight hljs">using SciMLBenchmarks
 SciMLBenchmarks.weave_file(&quot;benchmarks/ParameterEstimation&quot;,&quot;BioPreDynB2ParameterEstimation.jmd&quot;)</code></pre><p>Computer Information:</p><pre><code class="nohighlight hljs">Julia Version 1.12.7
 Commit 6d172b025e4 (2026-08-15 08:05 UTC)
 Build Info:
   Official https://julialang.org release
 Platform Info:
   OS: Linux (x86_64-linux-gnu)
-  CPU: 10 × 12th Gen Intel(R) Core(TM) i5-12600
+  CPU: 10 × AMD Ryzen 5 9600X 6-Core Processor
   WORD_SIZE: 64
-  LLVM: libLLVM-18.1.7 (ORCJIT, alderlake)
+  LLVM: libLLVM-18.1.7 (ORCJIT, znver5)
   GC: Built with stock GC
 Threads: 10 default, 1 interactive, 10 GC (on 10 virtual cores)
 Environment:
@@ -459,24 +461,24 @@ Environment:
 ⌃ [a134a8b2] BlackBoxOptim v0.6.12
   [a93c6f00] DataFrames v1.8.3
   [bcd4f6db] DelayDiffEq v6.5.2
-  [1130ab10] DiffEqParamEstim v2.7.1
-  [31c24e10] Distributions v0.25.136
+⌃ [1130ab10] DiffEqParamEstim v2.7.1
+⌃ [31c24e10] Distributions v0.25.136
   [f6369f11] ForwardDiff v1.5.1
-  [961ee093] ModelingToolkit v11.49.1
+⌃ [961ee093] ModelingToolkit v11.49.1
 ⌃ [7771a370] ModelingToolkitBase v1.86.0
   [76087f3c] NLopt v1.3.0
   [7f7a1694] Optimization v5.9.3
   [3e6eede4] OptimizationBBO v0.4.18
   [4e6fcdb7] OptimizationNLopt v0.3.23
   [1dea7af3] OrdinaryDiffEq v7.8.4
-  [ab63da0c] ParallelParticleSwarms v1.8.1
-  [65888b18] ParameterizedFunctions v5.27.3
+⌃ [ab63da0c] ParallelParticleSwarms v1.8.1
+⌃ [65888b18] ParameterizedFunctions v5.27.3
   [91a5bcdd] Plots v1.41.11
-  [731186ca] RecursiveArrayTools v4.8.0
-  [91a8cdf1] SciCompDSL v1.0.6
-  [31c91b34] SciMLBenchmarks v0.2.3
+⌃ [731186ca] RecursiveArrayTools v4.8.0
+⌃ [91a8cdf1] SciCompDSL v1.0.6
+⌃ [31c91b34] SciMLBenchmarks v0.2.3
 Info Packages marked with ⌃ have new versions available and may be upgradable.</code></pre><p>And the full manifest:</p><pre><code class="nohighlight hljs">Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/ParameterEstimation/Manifest.toml`
-  [47edcb42] ADTypes v1.25.1
+⌃ [47edcb42] ADTypes v1.25.1
   [14f7f29c] AMD v0.5.4
   [6e696c72] AbstractPlutoDingetjes v1.4.1
   [1520ce14] AbstractTrees v0.4.5
@@ -490,25 +492,25 @@ Info Packages marked with ⌃ have new versions available and may be upgradable.
   [aae01518] BandedMatrices v1.15.0
   [6e4b80f9] BenchmarkTools v1.8.0
   [e2ed5e7c] Bijections v0.2.2
-  [b2a6c25c] BinaryHeaps v1.1.0
-  [caf10ac8] BipartiteGraphs v0.1.16
+⌃ [b2a6c25c] BinaryHeaps v1.1.0
+⌃ [caf10ac8] BipartiteGraphs v0.1.16
 ⌃ [a134a8b2] BlackBoxOptim v0.6.12
   [8e7c35d0] BlockArrays v1.11.0
   [70df07ce] BracketingNonlinearSolve v1.17.0
   [fa961155] CEnum v1.0.0
   [d360d2e6] ChainRulesCore v1.27.1
   [35d6a980] ColorSchemes v3.32.0
-  [3da002f7] ColorTypes v0.12.5
+⌃ [3da002f7] ColorTypes v0.12.5
   [c3611d14] ColorVectorSpace v0.11.3
-  [5ae59095] Colors v0.13.4
+⌃ [5ae59095] Colors v0.13.4
 ⌅ [861a8166] Combinatorics v1.0.2
-  [38540f10] CommonSolve v0.2.14
+⌃ [38540f10] CommonSolve v0.2.14
   [bbf7d656] CommonSubexpressions v0.3.1
-  [f70d9fcc] CommonWorldInvalidations v1.2.3
+⌃ [f70d9fcc] CommonWorldInvalidations v1.2.3
   [34da2185] Compat v4.18.1
   [b152e2b5] CompositeTypes v0.1.4
   [a33af91c] CompositionsBase v0.1.2
-  [2569d6c7] ConcreteStructs v0.2.10
+⌃ [2569d6c7] ConcreteStructs v0.2.10
   [88cd18e8] ConsoleProgressMonitor v0.1.2
   [187b0558] ConstructionBase v1.6.1
   [d38c429a] Contour v0.6.3
@@ -520,39 +522,39 @@ Info Packages marked with ⌃ have new versions available and may be upgradable.
   [bcd4f6db] DelayDiffEq v6.5.2
   [8bb1440f] DelimitedFiles v1.9.1
   [39dd38d3] Dierckx v0.5.4
-  [2b5f629d] DiffEqBase v7.23.3
-  [459566f4] DiffEqCallbacks v4.20.1
+⌃ [2b5f629d] DiffEqBase v7.23.3
+⌃ [459566f4] DiffEqCallbacks v4.20.1
   [071ae1c0] DiffEqGPU v3.24.1
-  [1130ab10] DiffEqParamEstim v2.7.1
+⌃ [1130ab10] DiffEqParamEstim v2.7.1
   [163ba53b] DiffResults v1.1.0
   [b552c78f] DiffRules v1.18.1
   [a0c0ee7d] DifferentiationInterface v0.7.22
-  [31c24e10] Distributions v0.25.136
+⌃ [31c24e10] Distributions v0.25.136
 ⌅ [ffbed154] DocStringExtensions v0.9.5
   [5b8099bc] DomainSets v0.8.3
   [7c1d4256] DynamicPolynomials v0.7.1
   [4e289a0a] EnumX v1.0.7
-  [7da242da] Enzyme v0.13.233
+⌃ [7da242da] Enzyme v0.13.233
   [f151be2c] EnzymeCore v0.8.31
   [e2ba6199] ExprTools v0.1.11
   [21656369] ExpressionExplorer v1.1.6
   [55351af7] ExproniconLite v0.10.16
   [c87230d0] FFMPEG v0.4.6
-  [7034ab61] FastBroadcast v2.0.0
+⌃ [7034ab61] FastBroadcast v2.0.0
   [9aa1b823] FastClosures v0.3.2
   [a4df4552] FastPower v1.5.3
   [1a297f60] FillArrays v1.19.0
-  [64ca27bc] FindFirstFunctions v3.4.2
+⌃ [64ca27bc] FindFirstFunctions v3.4.2
   [6a86dc24] FiniteDiff v2.33.1
   [53c48c17] FixedPointNumbers v0.9.4
   [1fa38f19] Format v1.3.7
   [f6369f11] ForwardDiff v1.5.1
   [a85aefff] FunctionMaps v0.1.2
   [069b7b12] FunctionWrappers v1.1.3
-  [77dc65aa] FunctionWrappersWrappers v1.13.1
+⌃ [77dc65aa] FunctionWrappersWrappers v1.13.1
   [46192b85] GPUArraysCore v0.2.2
 ⌃ [61eb1bfa] GPUCompiler v1.23.1
-  [28b8d3ca] GR v0.73.30
+⌃ [28b8d3ca] GR v0.73.30
   [a0844989] Gamma v1.2.2
   [86223c79] Graphs v1.15.0
   [076d061b] HashArrayMappedTries v0.2.0
@@ -574,69 +576,69 @@ Info Packages marked with ⌃ have new versions available and may be upgradable.
   [ccbc3e58] JumpProcesses v10.3.0
 ⌅ [63c18a36] KernelAbstractions v0.9.48
   [ba0b0d4f] Krylov v0.10.14
-  [2faa5264] LHLFactorization v2.6.0
-  [929cbde3] LLVM v10.14.1
+⌃ [2faa5264] LHLFactorization v2.6.0
+⌃ [929cbde3] LLVM v10.14.1
   [b964fa9f] LaTeXStrings v1.4.1
 ⌅ [23fbe1c1] Latexify v0.16.18
   [73f95e8e] LatticeRules v0.0.3
-  [21706172] LazyJLLWrappers v1.2.7
+⌃ [21706172] LazyJLLWrappers v1.2.7
   [1d6d02ad] LeftChildRightSiblingTrees v0.3.0
 ⌃ [87fe0de2] LineSearch v0.1.22
-  [7ed4a6bd] LinearSolve v5.26.1
+⌃ [7ed4a6bd] LinearSolve v5.26.1
   [2ab3a3ac] LogExpFunctions v1.0.6
   [e6f89c97] LoggingExtras v1.3.0
   [d8e11817] MLStyle v0.4.17
   [1914dd2f] MacroTools v0.5.17
-  [a3da1e36] MatchMaker v1.3.3
-  [bb5d69b7] MaybeInplace v0.1.9
+⌃ [a3da1e36] MatchMaker v1.3.3
+⌃ [bb5d69b7] MaybeInplace v0.1.9
   [442fdcdd] Measures v0.3.3
   [e1d29d7a] Missings v1.2.1
-  [961ee093] ModelingToolkit v11.49.1
+⌃ [961ee093] ModelingToolkit v11.49.1
 ⌃ [7771a370] ModelingToolkitBase v1.86.0
   [6bb917b9] ModelingToolkitTearing v1.20.10
   [2e0e35c7] Moshi v0.3.13
-  [46d2c3a1] MuladdMacro v0.2.8
+⌃ [46d2c3a1] MuladdMacro v0.2.8
   [102ac46a] MultivariatePolynomials v0.6.7
   [ffc61752] Mustache v1.1.0
   [d8a4904e] MutableArithmetics v1.9.5
   [76087f3c] NLopt v1.3.0
   [77ba4419] NaNMath v1.2.0
-  [8913a72c] NonlinearSolve v4.34.1
+⌃ [8913a72c] NonlinearSolve v4.34.1
 ⌃ [be0214bd] NonlinearSolveBase v2.59.0
-  [5959db7a] NonlinearSolveFirstOrder v2.11.3
-  [9a2c21bd] NonlinearSolveQuasiNewton v1.17.2
+⌃ [5959db7a] NonlinearSolveFirstOrder v2.11.3
+⌃ [9a2c21bd] NonlinearSolveQuasiNewton v1.17.2
   [26075421] NonlinearSolveSpectralMethods v1.9.1
   [d8793406] ObjectFile v0.6.5
   [6fe1bfb0] OffsetArrays v1.18.0
   [7f7a1694] Optimization v5.9.3
   [3e6eede4] OptimizationBBO v0.4.18
-  [bca83a33] OptimizationBase v5.11.2
+⌃ [bca83a33] OptimizationBase v5.11.2
   [4e6fcdb7] OptimizationNLopt v0.3.23
   [bac558e1] OrderedCollections v2.0.3
   [1dea7af3] OrdinaryDiffEq v7.8.4
-  [6ad6398a] OrdinaryDiffEqBDF v2.7.1
+⌃ [6ad6398a] OrdinaryDiffEqBDF v2.7.1
 ⌃ [bbf590c4] OrdinaryDiffEqCore v4.23.4
   [50262376] OrdinaryDiffEqDefault v2.6.4
-  [4302a76b] OrdinaryDiffEqDifferentiation v3.16.3
+⌃ [4302a76b] OrdinaryDiffEqDifferentiation v3.16.3
   [d3585ca7] OrdinaryDiffEqFunctionMap v2.3.2
-  [127b3ac7] OrdinaryDiffEqNonlinearSolve v2.13.1
+⌃ [127b3ac7] OrdinaryDiffEqNonlinearSolve v2.13.1
 ⌃ [43230ef6] OrdinaryDiffEqRosenbrock v2.9.4
-  [b4bd8bb3] OrdinaryDiffEqRosenbrockTableaus v2.4.2
-  [2d112036] OrdinaryDiffEqSDIRK v2.11.3
+⌃ [b4bd8bb3] OrdinaryDiffEqRosenbrockTableaus v2.4.2
+⌃ [2d112036] OrdinaryDiffEqSDIRK v2.11.3
   [b1df2697] OrdinaryDiffEqTsit5 v2.2.1
   [79d7bb75] OrdinaryDiffEqVerner v2.5.4
   [90014a1f] PDMats v0.11.41
-  [ab63da0c] ParallelParticleSwarms v1.8.1
-  [65888b18] ParameterizedFunctions v5.27.3
+⌃ [ab63da0c] ParallelParticleSwarms v1.8.1
+⌃ [65888b18] ParameterizedFunctions v5.27.3
   [d96e819e] Parameters v0.13.1
 ⌅ [69de0a69] Parsers v2.8.11
   [06bb1623] PenaltyFunctions v0.3.0
   [ccf2f8ad] PlotThemes v3.3.0
-  [995b91a9] PlotUtils v1.5.1
+⌅ [995b91a9] PlotUtils v1.5.1
   [91a5bcdd] Plots v1.41.11
-  [e409e4f3] PoissonRandom v0.4.16
+⌃ [e409e4f3] PoissonRandom v0.4.16
   [2dfb63ee] PooledArrays v1.4.3
-  [d236fae5] PreallocationTools v1.7.3
+⌃ [d236fae5] PreallocationTools v1.7.3
   [aea7be01] PrecompileTools v1.4.0
   [21216c6a] Preferences v1.6.1
   [08abe8d2] PrettyTables v3.5.1
@@ -644,30 +646,30 @@ Info Packages marked with ⌃ have new versions available and may be upgradable.
   [33c8b6b6] ProgressLogging v0.1.6
   [92933f4c] ProgressMeter v1.13.0
   [43287f4e] PtrArrays v1.4.0
-  [0c0d3e7f] PureKLU v1.8.0
+⌃ [0c0d3e7f] PureKLU v1.8.0
   [1fd47b50] QuadGK v2.11.3
-  [8a4e6c94] QuasiMonteCarlo v0.5.4
-  [a3311ec8] ReactantCore v0.1.28
+⌃ [8a4e6c94] QuasiMonteCarlo v0.5.4
+⌃ [a3311ec8] ReactantCore v0.1.28
   [988b38a3] ReadOnlyArrays v0.2.0
   [795d4caa] ReadOnlyDicts v1.0.1
   [3cdcf5f2] RecipesBase v1.4.0
   [01d81517] RecipesPipeline v0.6.12
-  [731186ca] RecursiveArrayTools v4.8.0
+⌃ [731186ca] RecursiveArrayTools v4.8.0
   [189a3867] Reexport v1.2.2
   [05181044] RelocatableFolders v1.0.1
   [ae029012] Requires v1.3.1
   [9fe22ead] RespecializeParams v1.3.1
   [79098fc4] Rmath v0.9.0
   [f2b01f46] Roots v3.0.18
-  [7e49a35a] RuntimeGeneratedFunctions v0.5.28
-  [9dfe8606] SCCNonlinearSolve v1.17.2
-  [91a8cdf1] SciCompDSL v1.0.6
+⌃ [7e49a35a] RuntimeGeneratedFunctions v0.5.28
+⌃ [9dfe8606] SCCNonlinearSolve v1.17.2
+⌃ [91a8cdf1] SciCompDSL v1.0.6
 ⌃ [0bca4576] SciMLBase v3.63.5
-  [31c91b34] SciMLBenchmarks v0.2.3
+⌃ [31c91b34] SciMLBenchmarks v0.2.3
   [19f34311] SciMLJacobianOperators v0.1.21
-  [a6db7da4] SciMLLogging v2.1.1
-  [c0aeaf25] SciMLOperators v1.31.0
-  [431bcebd] SciMLPublic v1.3.1
+⌃ [a6db7da4] SciMLLogging v2.1.1
+⌃ [c0aeaf25] SciMLOperators v1.31.0
+⌃ [431bcebd] SciMLPublic v1.3.1
   [53ae85a6] SciMLStructures v1.10.7
   [7e506255] ScopedValues v1.6.2
   [6c6a2e73] Scratch v1.3.0
@@ -675,19 +677,19 @@ Info Packages marked with ⌃ have new versions available and may be upgradable.
   [efcf1570] Setfield v1.2.0
   [992d4aef] Showoff v1.1.1
   [05bca326] SimpleDiffEq v1.18.2
-  [727e6d20] SimpleNonlinearSolve v2.15.2
+⌃ [727e6d20] SimpleNonlinearSolve v2.15.2
   [510db2f7] SimpleOptimization v2.0.4
   [699a6c99] SimpleTraits v0.9.6
   [ed01d8cd] Sobol v1.5.0
   [a2af1166] SortingAlgorithms v1.2.3
-  [a57abbd0] SparseColumnPivotedQR v2.2.1
+⌃ [a57abbd0] SparseColumnPivotedQR v2.2.1
   [9f842d2f] SparseConnectivityTracer v1.2.5
   [0a514795] SparseMatrixColorings v0.4.30
   [276daf66] SpecialFunctions v2.9.2
   [d9f839d0] SpecializedDeepcopy v0.3.1
   [0c0c59c1] StarAlgebras v0.4.7
-  [64909d44] StateSelection v1.11.1
-  [90137ffa] StaticArrays v1.9.26
+⌃ [64909d44] StateSelection v1.11.1
+⌃ [90137ffa] StaticArrays v1.9.26
   [1e83bf80] StaticArraysCore v1.4.5
   [10745b16] Statistics v1.11.5
   [82ae8749] StatsAPI v1.8.0
@@ -696,20 +698,20 @@ Info Packages marked with ⌃ have new versions available and may be upgradable.
   [69024149] StringEncodings v0.3.7
   [892a3eda] StringManipulation v0.6.1
   [53d494c1] StructIO v0.3.1
-  [2efcf032] SymbolicIndexingInterface v0.3.59
-  [19f23fe9] SymbolicLimits v1.3.6
+⌃ [2efcf032] SymbolicIndexingInterface v0.3.59
+⌃ [19f23fe9] SymbolicLimits v1.3.6
 ⌃ [d1185830] SymbolicUtils v4.58.3
 ⌃ [0c5d862f] Symbolics v7.55.1
   [3783bdb8] TableTraits v1.0.1
   [bd369af6] Tables v1.14.0
   [ed4db957] TaskLocalValues v0.1.3
   [62fd8b95] TensorCore v0.1.1
-  [8ea1fca8] TermInterface v2.0.1
+⌃ [8ea1fca8] TermInterface v2.0.1
   [5d786b92] TerminalLoggers v0.1.8
   [a759f4b9] TimerOutputs v1.2.3
   [e689c965] Tracy v0.1.6
   [781d530d] TruncatedStacktraces v1.4.0
-  [5c2747f8] URIs v1.8.0
+⌃ [5c2747f8] URIs v1.8.0
   [3a884ed6] UnPack v1.0.2
   [1cfade01] UnicodeFun v0.4.1
 ⌅ [013be700] UnsafeAtomics v0.3.4
@@ -722,15 +724,15 @@ Info Packages marked with ⌃ have new versions available and may be upgradable.
   [83423d85] Cairo_jll v1.18.8+1
   [ee1fde0b] Dbus_jll v1.16.2+0
   [cd4c43a9] Dierckx_jll v0.2.0+0
-  [7cc45869] Enzyme_jll v0.0.320+0
+⌅ [7cc45869] Enzyme_jll v0.0.320+0
   [2702e6a9] EpollShim_jll v0.0.20230411+1
   [2e619515] Expat_jll v2.11.0+0
   [b22a6f82] FFMPEG_jll v9.1.0+0
-  [a3f928ae] Fontconfig_jll v2.18.4+0
+⌃ [a3f928ae] Fontconfig_jll v2.18.4+0
   [d7e528f0] FreeType2_jll v2.15.0+0
   [559328eb] FriBidi_jll v1.0.19+0
   [0656b61e] GLFW_jll v3.5.1+0
-  [d2c73de3] GR_jll v0.73.30+0
+⌅ [d2c73de3] GR_jll v0.73.30+0
 ⌅ [b0724c58] GettextRuntime_jll v0.22.4+0
   [61579ee1] Ghostscript_jll v10.8.0+0
   [7746bdde] Glib_jll v2.90.3+0
@@ -857,4 +859,4 @@ Info Packages marked with ⌃ have new versions available and may be upgradable.
   [8e850b90] libblastrampoline_jll v5.15.0+0
   [8e850ede] nghttp2_jll v1.64.0+1
   [3f19e933] p7zip_jll v17.7.0+0
-Info Packages marked with ⌃ and ⌅ have new versions available. Those with ⌃ may be upgradable, but those with ⌅ are restricted by compatibility constraints from upgrading. To see why use `status --outdated -m`</code></pre></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../BioPreDynB1ParameterEstimation/">« BioPreDyn-bench B1 (Yeast Glycolysis) Parameter Estimation Benchmark</a><a class="docs-footer-nextpage" href="../BioPreDynB3ParameterEstimation/">BioPreDyn-bench B3 (E. coli Enzymatic and Transcriptional Regulation) Parameter Estimation Benchmark »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Wednesday 30 December 2026 11:13">Wednesday 30 December 2026</span>. Using Julia version 1.13.6.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
+Info Packages marked with ⌃ and ⌅ have new versions available. Those with ⌃ may be upgradable, but those with ⌅ are restricted by compatibility constraints from upgrading. To see why use `status --outdated -m`</code></pre></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../BioPreDynB1ParameterEstimation/">« BioPreDyn-bench B1 (Yeast Glycolysis) Parameter Estimation Benchmark</a><a class="docs-footer-nextpage" href="../BioPreDynB3ParameterEstimation/">BioPreDyn-bench B3 (E. coli Enzymatic and Transcriptional Regulation) Parameter Estimation Benchmark »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Wednesday 30 December 2026 12:24">Wednesday 30 December 2026</span>. Using Julia version 1.13.6.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
