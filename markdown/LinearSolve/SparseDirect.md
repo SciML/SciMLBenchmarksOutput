@@ -10,13 +10,8 @@ given at the end) — including the new pure-Julia
 `SupernodalLUFactorization` (Schenk–Gärtner supernodal LU) — on finite-difference
 matrices in 1, 2, and 3 space dimensions, across sizes from 10 to ~40,000 unknowns.
 
-Two costs are reported separately, because real workloads pay them differently:
-
-* **First solve** — `init` + numeric factorization + triangular solve. What you pay
-  the first time, or every time if you throw the factorization away.
-* **Cached re-solve** — a new right-hand side through the *existing* factorization
-  via `solve!` on the cache. This is the cost that dominates ODE/nonlinear workflows,
-  and the reason LinearSolve's `init`/`solve!` API exists.
+The sweep times the first `solve!` and repeated calls on a warm cache
+separately.
 
 The **Default** line runs `LinearProblem` with no algorithm specified — it shows what
 LinearSolve's automatic selection actually picks for these matrices, so you can judge
@@ -109,10 +104,10 @@ cols = [:red, :blue, :green, :magenta, :gold, :brown, :turquoise, :orange, :blac
 
 For each matrix and algorithm we measure:
 
-1. `t_first`: `init` + `solve!` from scratch, fresh per sample. Includes symbolic
-   analysis, numeric factorization, and one triangular solve.
-2. `t_resolve`: `solve!` on the already-factorized cache. LinearSolve only refactors
-   when the matrix changes, so this isolates the backsolve.
+1. `t_first` times the first `solve!` on a fresh cache. BenchmarkTools runs
+   `init` in untimed setup for each sample.
+2. `t_resolve` times `solve!` on the factorized cache with the same right-hand
+   side.
 
 Every timed configuration is first checked for correctness (relative residual
 `< 1e-8`); a failing method is recorded as `NaN` and reported, never silently
@@ -264,11 +259,11 @@ end
 dim | phase           | fastest at N=max | time (s)
 ----+-----------------+------------------+---------
   1 | first solve     | PureKLU          | 0.00242
-  1 | cached re-solve | PureKLU          | 0.000328
-  2 | first solve     | Sparspak         | 0.029
+  1 | cached re-solve | PureKLU          | 0.000327
+  2 | first solve     | Sparspak         | 0.0289
   2 | cached re-solve | UMFPACK          | 0.00109
-  3 | first solve     | Default          | 0.0508
-  3 | cached re-solve | Pardiso          | 0.00869
+  3 | first solve     | Default          | 0.0506
+  3 | cached re-solve | Pardiso          | 0.00883
 ```
 
 
@@ -285,18 +280,9 @@ Two things to look for, beyond the raw winner:
   Newton iterations); a method with cheap factorization wins one-shot solves. This is
   why the two phases are plotted separately.
 
-What this document does *not* show: fill-in (factor nnz), peak memory, and
-non-grid sparsity structures (see the SuiteSparse benchmark in this folder for
-structure variety). **ParU is omitted from this sweep entirely**: repeated ParU
-factorizations within one process ratchet Julia's GC allocation accounting
-upward irreversibly (its METIS ordering routes every allocation through the
-counted-malloc path, and `GC.gc(true)` does not reset the pressure). Once
-tripped, *every* allocation-heavy code path in the process slows to a crawl —
-one sweep run wedged inside a different solver's symbolic analysis purely as
-collateral damage. Standalone ParU solves are unaffected, and a capped variant
-(N ≤ 10,240) still poisoned the process for later sizes, so exclusion is the
-only honest option until the upstream issue is resolved. Found by this
-benchmark's own runs and reported upstream rather than silently plotted.
+The sweep covers grid matrices and omits fill-in and peak memory.
+ParU is excluded because repeated factorizations have interfered with
+Julia GC accounting and slowed later measurements in the same process.
 
 Matrices here are diagonally dominant FD discretizations —
 well-conditioned, no pivoting stress; conclusions transfer to problems of similar
@@ -356,33 +342,33 @@ Base.Text(report_summary_markdown(sparse_report))
 
 | Algorithm | Usable points | Best error | Min time (s) | Tags |
 |:--|:--|--:|--:|:--|
-| Default | 4/4 | 4.62e-14 | 0.00819 | polyalgorithm, linearsolve, reference, sparse, factorize, linear_solver |
-| KLUFactorization | 4/4 | 7.28e-14 | 0.00906 | sparse_lu, linearsolve, reference, direct, sparse, factorize, linear_solver |
-| QRFactorization | 4/4 | 1.45e-13 | 0.0218 | qr, linearsolve, direct, sparse, factorize, linear_solver |
-| UMFPACKFactorization | 4/4 | 4.82e-14 | 0.00892 | sparse_lu, linearsolve, reference, direct, sparse, factorize, linear_solver |
-| PureKLUFactorization | 4/4 | 6.44e-14 | 0.0093 | sparse_lu, linearsolve, pure_julia, direct, sparse, factorize, linear_solver |
-| PureUMFPACKFactorization | 4/4 | 7.01e-14 | 0.0162 | sparse_lu, linearsolve, pure_julia, direct, sparse, factorize, linear_solver |
-| SupernodalLUFactorization | 4/4 | 4.62e-14 | 0.00746 | sparse_lu, linearsolve, pure_julia, direct, sparse, factorize, linear_solver |
-| MKLPardisoFactorize | 4/4 | 3.12e-14 | 0.0116 | sparse_lu, pardiso, external, direct, sparse, factorize, linear_solver |
-| SparspakFactorization | 4/4 | 3.92e-14 | 0.00645 | sparse_lu, sparspak, external, direct, sparse, factorize, linear_solver |
-| SparseColumnPivotedQRFactorization | 4/4 | 1.04e-13 | 0.583 | sparse_qr, linearsolve, direct, sparse, factorize, linear_solver |
-| SupernodalLUFactorization (threaded) | 4/4 | 4.62e-14 | 0.00828 | sparse_lu, linearsolve, pure_julia, threaded, direct, sparse, factorize, linear_solver |
+| Default | 4/4 | 4.62e-14 | 0.00753 | polyalgorithm, linearsolve, reference, sparse, factorize, linear_solver |
+| KLUFactorization | 4/4 | 7.28e-14 | 0.00904 | sparse_lu, linearsolve, reference, direct, sparse, factorize, linear_solver |
+| QRFactorization | 4/4 | 1.45e-13 | 0.0189 | qr, linearsolve, direct, sparse, factorize, linear_solver |
+| UMFPACKFactorization | 4/4 | 4.82e-14 | 0.0087 | sparse_lu, linearsolve, reference, direct, sparse, factorize, linear_solver |
+| PureKLUFactorization | 4/4 | 6.44e-14 | 0.00906 | sparse_lu, linearsolve, pure_julia, direct, sparse, factorize, linear_solver |
+| PureUMFPACKFactorization | 4/4 | 7.01e-14 | 0.015 | sparse_lu, linearsolve, pure_julia, direct, sparse, factorize, linear_solver |
+| SupernodalLUFactorization | 4/4 | 4.62e-14 | 0.00776 | sparse_lu, linearsolve, pure_julia, direct, sparse, factorize, linear_solver |
+| MKLPardisoFactorize | 4/4 | 3.12e-14 | 0.0114 | sparse_lu, pardiso, external, direct, sparse, factorize, linear_solver |
+| SparspakFactorization | 4/4 | 3.92e-14 | 0.00644 | sparse_lu, sparspak, external, direct, sparse, factorize, linear_solver |
+| SparseColumnPivotedQRFactorization | 4/4 | 1.04e-13 | 0.579 | sparse_qr, linearsolve, direct, sparse, factorize, linear_solver |
+| SupernodalLUFactorization (threaded) | 4/4 | 4.62e-14 | 0.00786 | sparse_lu, linearsolve, pure_julia, threaded, direct, sparse, factorize, linear_solver |
 
 ## Lane: `:resolve` (`:relres`)
 
 | Algorithm | Usable points | Best error | Min time (s) | Tags |
 |:--|:--|--:|--:|:--|
-| Default | 4/4 | 3.5e-14 | 0.000258 | polyalgorithm, linearsolve, reference, sparse, resolve, cache_reuse, linear_solver |
-| KLUFactorization | 4/4 | 5.52e-14 | 0.000201 | sparse_lu, linearsolve, reference, direct, sparse, resolve, cache_reuse, linear_solver |
-| QRFactorization | 4/4 | 1.09e-13 | 0.00125 | qr, linearsolve, direct, sparse, resolve, cache_reuse, linear_solver |
-| UMFPACKFactorization | 4/4 | 3.68e-14 | 0.000187 | sparse_lu, linearsolve, reference, direct, sparse, resolve, cache_reuse, linear_solver |
-| PureKLUFactorization | 4/4 | 4.87e-14 | 0.000222 | sparse_lu, linearsolve, pure_julia, direct, sparse, resolve, cache_reuse, linear_solver |
-| PureUMFPACKFactorization | 4/4 | 5.33e-14 | 0.000229 | sparse_lu, linearsolve, pure_julia, direct, sparse, resolve, cache_reuse, linear_solver |
-| SupernodalLUFactorization | 4/4 | 3.5e-14 | 0.000269 | sparse_lu, linearsolve, pure_julia, direct, sparse, resolve, cache_reuse, linear_solver |
-| MKLPardisoFactorize | 4/4 | 2.35e-14 | 0.000634 | sparse_lu, pardiso, external, direct, sparse, resolve, cache_reuse, linear_solver |
-| SparspakFactorization | 4/4 | 2.98e-14 | 0.00166 | sparse_lu, sparspak, external, direct, sparse, resolve, cache_reuse, linear_solver |
-| SparseColumnPivotedQRFactorization | 4/4 | 7.85e-14 | 0.00405 | sparse_qr, linearsolve, direct, sparse, resolve, cache_reuse, linear_solver |
-| SupernodalLUFactorization (threaded) | 4/4 | 3.5e-14 | 0.000302 | sparse_lu, linearsolve, pure_julia, threaded, direct, sparse, resolve, cache_reuse, linear_solver |
+| Default | 4/4 | 3.5e-14 | 0.000268 | polyalgorithm, linearsolve, reference, sparse, resolve, cache_reuse, linear_solver |
+| KLUFactorization | 4/4 | 5.52e-14 | 0.000192 | sparse_lu, linearsolve, reference, direct, sparse, resolve, cache_reuse, linear_solver |
+| QRFactorization | 4/4 | 1.09e-13 | 0.0013 | qr, linearsolve, direct, sparse, resolve, cache_reuse, linear_solver |
+| UMFPACKFactorization | 4/4 | 3.68e-14 | 0.000188 | sparse_lu, linearsolve, reference, direct, sparse, resolve, cache_reuse, linear_solver |
+| PureKLUFactorization | 4/4 | 4.87e-14 | 0.00022 | sparse_lu, linearsolve, pure_julia, direct, sparse, resolve, cache_reuse, linear_solver |
+| PureUMFPACKFactorization | 4/4 | 5.33e-14 | 0.000228 | sparse_lu, linearsolve, pure_julia, direct, sparse, resolve, cache_reuse, linear_solver |
+| SupernodalLUFactorization | 4/4 | 3.5e-14 | 0.000261 | sparse_lu, linearsolve, pure_julia, direct, sparse, resolve, cache_reuse, linear_solver |
+| MKLPardisoFactorize | 4/4 | 2.35e-14 | 0.000601 | sparse_lu, pardiso, external, direct, sparse, resolve, cache_reuse, linear_solver |
+| SparspakFactorization | 4/4 | 2.98e-14 | 0.00108 | sparse_lu, sparspak, external, direct, sparse, resolve, cache_reuse, linear_solver |
+| SparseColumnPivotedQRFactorization | 4/4 | 7.85e-14 | 0.00385 | sparse_qr, linearsolve, direct, sparse, resolve, cache_reuse, linear_solver |
+| SupernodalLUFactorization (threaded) | 4/4 | 3.5e-14 | 0.000301 | sparse_lu, linearsolve, pure_julia, threaded, direct, sparse, resolve, cache_reuse, linear_solver |
 
 ## Failures and Timeouts
 
@@ -476,7 +462,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [b51810bb] MatrixDepot v1.1.3
   [46dd5b70] Pardiso v1.1.2
   [91a5bcdd] Plots v1.41.11
-  [b7e1f0a2] PureUMFPACK v1.2.1
+⌃ [b7e1f0a2] PureUMFPACK v1.2.1
   [f2c3362d] RecursiveFactorization v0.2.30
 ⌃ [0bca4576] SciMLBase v3.63.0
 ⌃ [b3e5b1b7] SciMLBenchmarkTools v1.1.0
@@ -497,7 +483,7 @@ And the full manifest:
 
 ```
 Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/LinearSolve/Manifest.toml`
-  [47edcb42] ADTypes v1.25.1
+⌃ [47edcb42] ADTypes v1.25.1
   [14f7f29c] AMD v0.5.4
   [7d9f7c33] Accessors v0.1.46
   [79e6a3ab] Adapt v4.8.1
@@ -540,10 +526,10 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [53c48c17] FixedPointNumbers v0.9.4
   [1fa38f19] Format v1.3.7
   [069b7b12] FunctionWrappers v1.1.3
-  [77dc65aa] FunctionWrappersWrappers v1.13.1
+⌃ [77dc65aa] FunctionWrappersWrappers v1.13.1
   [46192b85] GPUArraysCore v0.2.2
-  [28b8d3ca] GR v0.73.30
-  [f67ccb44] HDF5 v0.17.5
+⌃ [28b8d3ca] GR v0.73.30
+⌅ [f67ccb44] HDF5 v0.17.5
   [0e5da7e1] HDF5DocURLs v1.1.0
   [076d061b] HashArrayMappedTries v0.2.0
 ⌅ [eafb193a] Highlights v0.5.3
@@ -593,7 +579,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [08abe8d2] PrettyTables v3.5.1
   [43287f4e] PtrArrays v1.4.0
 ⌃ [0c0d3e7f] PureKLU v1.7.2
-  [b7e1f0a2] PureUMFPACK v1.2.1
+⌃ [b7e1f0a2] PureUMFPACK v1.2.1
   [3cdcf5f2] RecipesBase v1.4.0
   [01d81517] RecipesPipeline v0.6.12
 ⌃ [731186ca] RecursiveArrayTools v4.7.0
@@ -609,7 +595,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [31c91b34] SciMLBenchmarks v0.2.3
 ⌃ [a6db7da4] SciMLLogging v2.1.1
 ⌃ [c0aeaf25] SciMLOperators v1.30.7
-  [431bcebd] SciMLPublic v1.3.1
+⌃ [431bcebd] SciMLPublic v1.3.1
   [53ae85a6] SciMLStructures v1.10.7
   [7e506255] ScopedValues v1.6.2
   [6c6a2e73] Scratch v1.3.0
@@ -617,8 +603,8 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [efcf1570] Setfield v1.2.0
   [992d4aef] Showoff v1.1.1
   [a2af1166] SortingAlgorithms v1.2.3
-  [bd59d7e1] SparseBandedMatrices v1.4.2
-  [a57abbd0] SparseColumnPivotedQR v2.2.1
+⌃ [bd59d7e1] SparseBandedMatrices v1.4.2
+⌃ [a57abbd0] SparseColumnPivotedQR v2.2.1
   [e56a9233] Sparspak v0.3.15
 ⌃ [d9f839d0] SpecializedDeepcopy v0.2.2
   [aedffcd0] Static v1.4.7
