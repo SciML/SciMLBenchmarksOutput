@@ -16,7 +16,7 @@ using Pkg
 # Rev fixes precompilation https://github.com/hzgzh/XSteam.jl/pull/2
 Pkg.add(Pkg.PackageSpec(;name="XSteam", rev="f2a1c589054cfd6bba307985a3a534b6f5a1863b"))
 
-using ModelingToolkit, Symbolics, XSteam, Polynomials, CairoMakie, PrettyTables
+using ModelingToolkit, Symbolics, XSteam, Polynomials, CairoMakie, PrettyTables, Markdown
 using SparseArrays, Chairmarks, Statistics
 using ModelingToolkit: t_nounits as t, D_nounits as D
 using SymbolicIndexingInterface: default_values
@@ -361,10 +361,11 @@ second_call_times = copy.(build_times)
 
 ```
 2-element Vector{Vector{Float64}}:
- [6.8308290976477e-310, 6.8308371978014e-310, 9.224e-320, 1.93614e-319, 6.8
-3046001058875e-310, 9.278962268176477e242, 5.88942558275795e-310]
- [6.8308290976477e-310, 6.8308371978014e-310, 2.4086e-320, 1.93614e-319, 6.
-8304600105919e-310, 6.83039692752114e-310, 1.37123e-319]
+ [6.93893654148954e-310, 6.939192953763e-310, 6.93893654149033e-310, 6.9391
+929459006e-310, 6.9389365414911e-310, 6.9389365414919e-310, 6.9391862016638
+4e-310]
+ [6.93893654148954e-310, 6.9389365414524e-310, 6.93893654149033e-310, 6.939
+063290767e-310, 6.9389365414911e-310, 6.9389365414919e-310, 0.0]
 ```
 
 
@@ -390,20 +391,20 @@ end
 ```
 
 ```
-45.068587 seconds (738.61 M allocations: 24.570 GiB, 3.71% gc time, 0.20% 
+45.069430 seconds (738.67 M allocations: 24.627 GiB, 3.56% gc time, 0.20% 
 compilation time: 100% of which was recompilation)
- 45.131019 seconds (781.38 M allocations: 25.276 GiB, 3.44% gc time, 0.22% 
+ 45.134909 seconds (785.32 M allocations: 25.414 GiB, 3.34% gc time, 0.22% 
 compilation time: 100% of which was recompilation)
- 45.269077 seconds (801.83 M allocations: 26.624 GiB, 3.86% gc time, 0.23% 
+ 45.246884 seconds (808.68 M allocations: 26.892 GiB, 3.70% gc time, 0.23% 
 compilation time: 100% of which was recompilation)
- 45.494797 seconds (812.60 M allocations: 26.092 GiB, 4.20% gc time, 0.23% 
+ 45.481448 seconds (805.47 M allocations: 26.000 GiB, 3.96% gc time, 0.23% 
 compilation time: 100% of which was recompilation)
- 46.466275 seconds (688.51 M allocations: 21.812 GiB, 4.29% gc time, 0.23% 
-compilation time: 92% of which was recompilation)
- 47.288585 seconds (719.39 M allocations: 22.947 GiB, 5.14% gc time, 0.23% 
-compilation time: 82% of which was recompilation)
- 49.589138 seconds (725.67 M allocations: 22.918 GiB, 5.43% gc time, 0.22% 
-compilation time: 82% of which was recompilation)
+ 45.979591 seconds (800.11 M allocations: 25.226 GiB, 4.39% gc time, 0.24% 
+compilation time: 95% of which was recompilation)
+ 47.125831 seconds (782.06 M allocations: 25.177 GiB, 4.79% gc time, 0.23% 
+compilation time: 90% of which was recompilation)
+ 49.488827 seconds (709.81 M allocations: 22.413 GiB, 5.92% gc time, 0.22% 
+compilation time: 78% of which was recompilation)
 ```
 
 
@@ -415,112 +416,19 @@ compilation time: 82% of which was recompilation)
 ```julia
 tabledata = hcat(N, jacobian_times, jacobian_gctimes, jacobian_allocs, build_times..., first_call_times..., second_call_times...)
 header = ["N", "Jacobian time", "Jacobian GC time", "Jacobian allocated memory (B)", "`build_function` time (no CSE)", "`build_function` time (CSE)", "First call time (no CSE)", "First call time (CSE)", "Second call time (no CSE)", "Second call time (CSE)"]
-pretty_table(tabledata; column_labels = header, backend = :html)
+Markdown.parse(pretty_table(String, tabledata; column_labels = header, backend = :markdown))
 ```
 
 
-<table>
-  <thead>
-    <tr class = "columnLabelRow">
-      <th style = "font-weight: bold; text-align: right;">N</th>
-      <th style = "font-weight: bold; text-align: right;">Jacobian time</th>
-      <th style = "font-weight: bold; text-align: right;">Jacobian GC time</th>
-      <th style = "font-weight: bold; text-align: right;">Jacobian allocated memory (B)</th>
-      <th style = "font-weight: bold; text-align: right;">`build_function` time (no CSE)</th>
-      <th style = "font-weight: bold; text-align: right;">`build_function` time (CSE)</th>
-      <th style = "font-weight: bold; text-align: right;">First call time (no CSE)</th>
-      <th style = "font-weight: bold; text-align: right;">First call time (CSE)</th>
-      <th style = "font-weight: bold; text-align: right;">Second call time (no CSE)</th>
-      <th style = "font-weight: bold; text-align: right;">Second call time (CSE)</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr class = "dataRow">
-      <td style = "text-align: right;">5.0</td>
-      <td style = "text-align: right;">0.00297565</td>
-      <td style = "text-align: right;">5.82786e-5</td>
-      <td style = "text-align: right;">893248.0</td>
-      <td style = "text-align: right;">0.000968954</td>
-      <td style = "text-align: right;">0.000752137</td>
-      <td style = "text-align: right;">0.185583</td>
-      <td style = "text-align: right;">0.034709</td>
-      <td style = "text-align: right;">3.52544e-6</td>
-      <td style = "text-align: right;">1.80808e-7</td>
-    </tr>
-    <tr class = "dataRow">
-      <td style = "text-align: right;">10.0</td>
-      <td style = "text-align: right;">0.00522609</td>
-      <td style = "text-align: right;">0.000130481</td>
-      <td style = "text-align: right;">1.85927e6</td>
-      <td style = "text-align: right;">0.00195834</td>
-      <td style = "text-align: right;">0.00133049</td>
-      <td style = "text-align: right;">0.302669</td>
-      <td style = "text-align: right;">0.0539113</td>
-      <td style = "text-align: right;">7.0876e-6</td>
-      <td style = "text-align: right;">2.04885e-7</td>
-    </tr>
-    <tr class = "dataRow">
-      <td style = "text-align: right;">20.0</td>
-      <td style = "text-align: right;">0.00948598</td>
-      <td style = "text-align: right;">0.000264375</td>
-      <td style = "text-align: right;">3.79268e6</td>
-      <td style = "text-align: right;">0.00399246</td>
-      <td style = "text-align: right;">0.00255867</td>
-      <td style = "text-align: right;">0.668668</td>
-      <td style = "text-align: right;">0.098528</td>
-      <td style = "text-align: right;">1.42085e-5</td>
-      <td style = "text-align: right;">2.48189e-7</td>
-    </tr>
-    <tr class = "dataRow">
-      <td style = "text-align: right;">40.0</td>
-      <td style = "text-align: right;">0.0185212</td>
-      <td style = "text-align: right;">0.000826051</td>
-      <td style = "text-align: right;">7.66079e6</td>
-      <td style = "text-align: right;">0.00798815</td>
-      <td style = "text-align: right;">0.00505406</td>
-      <td style = "text-align: right;">1.4175</td>
-      <td style = "text-align: right;">0.235252</td>
-      <td style = "text-align: right;">2.84805e-5</td>
-      <td style = "text-align: right;">3.24873e-7</td>
-    </tr>
-    <tr class = "dataRow">
-      <td style = "text-align: right;">80.0</td>
-      <td style = "text-align: right;">0.0446317</td>
-      <td style = "text-align: right;">0.00114787</td>
-      <td style = "text-align: right;">1.54282e7</td>
-      <td style = "text-align: right;">0.0194047</td>
-      <td style = "text-align: right;">0.0110535</td>
-      <td style = "text-align: right;">3.5383</td>
-      <td style = "text-align: right;">0.730729</td>
-      <td style = "text-align: right;">5.77279e-5</td>
-      <td style = "text-align: right;">5.23415e-7</td>
-    </tr>
-    <tr class = "dataRow">
-      <td style = "text-align: right;">160.0</td>
-      <td style = "text-align: right;">0.0820414</td>
-      <td style = "text-align: right;">0.00238333</td>
-      <td style = "text-align: right;">3.09868e7</td>
-      <td style = "text-align: right;">0.0359191</td>
-      <td style = "text-align: right;">0.0251119</td>
-      <td style = "text-align: right;">8.37633</td>
-      <td style = "text-align: right;">1.72459</td>
-      <td style = "text-align: right;">0.000114355</td>
-      <td style = "text-align: right;">9.05027e-7</td>
-    </tr>
-    <tr class = "dataRow">
-      <td style = "text-align: right;">320.0</td>
-      <td style = "text-align: right;">0.167842</td>
-      <td style = "text-align: right;">0.00571495</td>
-      <td style = "text-align: right;">6.21147e7</td>
-      <td style = "text-align: right;">0.0744038</td>
-      <td style = "text-align: right;">0.0493487</td>
-      <td style = "text-align: right;">22.0841</td>
-      <td style = "text-align: right;">4.13153</td>
-      <td style = "text-align: right;">0.000233252</td>
-      <td style = "text-align: right;">1.66131e-6</td>
-    </tr>
-  </tbody>
-</table>
+| **N** | **Jacobian time** | **Jacobian GC time** | **Jacobian allocated memory (B)** | **`build_function` time (no CSE)** | **`build_function` time (CSE)** | **First call time (no CSE)** | **First call time (CSE)** | **Second call time (no CSE)** | **Second call time (CSE)** |
+| -----:| -----------------:| --------------------:| ---------------------------------:| ----------------------------------:| -------------------------------:| ----------------------------:| -------------------------:| -----------------------------:| --------------------------:|
+|   5.0 |        0.00292667 |           5.83074e-5 |                         8.93179e5 |                        0.000989981 |                     0.000740166 |                     0.152894 |                 0.0342637 |                       3.51e-6 |                 1.80166e-7 |
+|  10.0 |        0.00511125 |          0.000117039 |                         1.85892e6 |                          0.0019856 |                      0.00130159 |                     0.306242 |                 0.0526919 |                    7.05575e-6 |                 2.03158e-7 |
+|  20.0 |        0.00928086 |          0.000234967 |                           3.791e6 |                         0.00403719 |                      0.00248697 |                     0.896965 |                 0.0992804 |                      1.414e-5 |                 2.47015e-7 |
+|  40.0 |          0.018811 |          0.000688414 |                         7.66087e6 |                         0.00834713 |                       0.0047858 |                       1.4494 |                  0.222372 |                    2.83249e-5 |                 3.23348e-7 |
+|  80.0 |         0.0363808 |           0.00108603 |                         1.54148e7 |                          0.0173184 |                       0.0096936 |                      3.44654 |                  0.713442 |                    5.73551e-5 |                 5.16607e-7 |
+| 160.0 |         0.0758869 |           0.00234605 |                         3.09973e7 |                           0.035669 |                       0.0203813 |                      8.39837 |                   1.57996 |                   0.000113993 |                 9.34635e-7 |
+| 320.0 |          0.168612 |           0.00797654 |                         6.21295e7 |                          0.0765921 |                       0.0501146 |                      21.5777 |                   4.08136 |                   0.000232309 |                 1.67373e-6 |
 
 
 ```julia
@@ -648,7 +556,7 @@ And the full manifest:
 
 ```
 Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/Symbolics/Manifest.toml`
-  [47edcb42] ADTypes v1.25.1
+⌃ [47edcb42] ADTypes v1.25.1
   [14f7f29c] AMD v0.5.4
   [621f4979] AbstractFFTs v1.5.0
   [6e696c72] AbstractPlutoDingetjes v1.4.1
@@ -745,7 +653,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [663a7486] FreeTypeAbstraction v0.10.8
   [a85aefff] FunctionMaps v0.1.2
   [069b7b12] FunctionWrappers v1.1.3
-  [77dc65aa] FunctionWrappersWrappers v1.13.1
+⌃ [77dc65aa] FunctionWrappersWrappers v1.13.1
   [46192b85] GPUArraysCore v0.2.2
 ⌃ [28b8d3ca] GR v0.73.30
   [a0844989] Gamma v1.2.2
@@ -785,7 +693,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [ccbc3e58] JumpProcesses v10.3.0
   [5ab0869b] KernelDensity v0.6.13
   [ba0b0d4f] Krylov v0.10.14
-  [2faa5264] LHLFactorization v2.6.0
+⌃ [2faa5264] LHLFactorization v2.6.0
   [b964fa9f] LaTeXStrings v1.4.1
 ⌅ [23fbe1c1] Latexify v0.16.18
 ⌃ [21706172] LazyJLLWrappers v1.2.7
@@ -798,9 +706,9 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [1914dd2f] MacroTools v0.5.17
   [ee78f7c6] Makie v0.24.17
   [dbb5928d] MappedArrays v0.4.3
-  [a3da1e36] MatchMaker v1.3.3
+⌃ [a3da1e36] MatchMaker v1.3.3
   [0a4f8689] MathTeXEngine v0.6.9
-  [bb5d69b7] MaybeInplace v0.1.9
+⌃ [bb5d69b7] MaybeInplace v0.1.9
   [442fdcdd] Measures v0.3.3
   [0b3b1443] MicroMamba v0.1.16
   [e1d29d7a] Missings v1.2.1
@@ -818,7 +726,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [8913a72c] NonlinearSolve v4.34.1
 ⌃ [be0214bd] NonlinearSolveBase v2.59.0
 ⌃ [5959db7a] NonlinearSolveFirstOrder v2.11.3
-  [9a2c21bd] NonlinearSolveQuasiNewton v1.17.2
+⌃ [9a2c21bd] NonlinearSolveQuasiNewton v1.17.2
   [26075421] NonlinearSolveSpectralMethods v1.9.1
   [510215fc] Observables v0.5.7
   [6fe1bfb0] OffsetArrays v1.18.0
@@ -831,7 +739,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [4302a76b] OrdinaryDiffEqDifferentiation v3.16.3
 ⌃ [127b3ac7] OrdinaryDiffEqNonlinearSolve v2.13.1
 ⌃ [43230ef6] OrdinaryDiffEqRosenbrock v2.9.4
-  [b4bd8bb3] OrdinaryDiffEqRosenbrockTableaus v2.4.2
+⌃ [b4bd8bb3] OrdinaryDiffEqRosenbrockTableaus v2.4.2
 ⌃ [2d112036] OrdinaryDiffEqSDIRK v2.11.3
   [b1df2697] OrdinaryDiffEqTsit5 v2.2.1
   [79d7bb75] OrdinaryDiffEqVerner v2.5.4
@@ -846,7 +754,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [ccf2f8ad] PlotThemes v3.3.0
 ⌅ [995b91a9] PlotUtils v1.5.1
   [91a5bcdd] Plots v1.41.11
-  [e409e4f3] PoissonRandom v0.4.16
+⌃ [e409e4f3] PoissonRandom v0.4.16
   [647866c9] PolygonOps v0.1.2
   [f27b6e38] Polynomials v4.1.6
   [2dfb63ee] PooledArrays v1.4.3
@@ -857,7 +765,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [27ebfcd6] Primes v0.5.7
   [92933f4c] ProgressMeter v1.13.0
   [43287f4e] PtrArrays v1.4.0
-  [0c0d3e7f] PureKLU v1.8.0
+⌃ [0c0d3e7f] PureKLU v1.8.0
 ⌃ [6099a3de] PythonCall v0.9.36
   [4b34888f] QOI v1.0.3
   [1fd47b50] QuadGK v2.11.3
@@ -885,7 +793,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [19f34311] SciMLJacobianOperators v0.1.21
 ⌃ [a6db7da4] SciMLLogging v2.1.1
 ⌃ [c0aeaf25] SciMLOperators v1.31.0
-  [431bcebd] SciMLPublic v1.3.1
+⌃ [431bcebd] SciMLPublic v1.3.1
   [53ae85a6] SciMLStructures v1.10.7
   [7e506255] ScopedValues v1.6.2
   [6c6a2e73] Scratch v1.3.0
@@ -899,13 +807,13 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [45858cf5] Sixel v0.1.7
   [ed01d8cd] Sobol v1.5.0
   [a2af1166] SortingAlgorithms v1.2.3
-  [a57abbd0] SparseColumnPivotedQR v2.2.1
+⌃ [a57abbd0] SparseColumnPivotedQR v2.2.1
   [0a514795] SparseMatrixColorings v0.4.30
   [276daf66] SpecialFunctions v2.9.2
   [d9f839d0] SpecializedDeepcopy v0.3.1
   [cae243ae] StackViews v0.1.2
   [0c0c59c1] StarAlgebras v0.4.7
-  [64909d44] StateSelection v1.11.1
+⌃ [64909d44] StateSelection v1.11.1
 ⌃ [90137ffa] StaticArrays v1.9.26
   [1e83bf80] StaticArraysCore v1.4.5
   [10745b16] Statistics v1.11.5
@@ -918,7 +826,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [856f2bd8] StructTypes v1.11.1
   [123dc426] SymEngine v0.13.4
 ⌃ [2efcf032] SymbolicIndexingInterface v0.3.59
-  [19f23fe9] SymbolicLimits v1.3.6
+⌃ [19f23fe9] SymbolicLimits v1.3.6
 ⌃ [d1185830] SymbolicUtils v4.58.3
 ⌃ [0c5d862f] Symbolics v7.55.1
   [3783bdb8] TableTraits v1.0.1
@@ -926,7 +834,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [ed4db957] TaskLocalValues v0.1.3
   [6aa5eb33] TaylorSeries v0.23.6
   [62fd8b95] TensorCore v0.1.1
-  [8ea1fca8] TermInterface v2.0.1
+⌃ [8ea1fca8] TermInterface v2.0.1
   [1c621080] TestItems v1.1.0
   [731e570b] TiffImages v0.11.10
   [a759f4b9] TimerOutputs v1.2.3
