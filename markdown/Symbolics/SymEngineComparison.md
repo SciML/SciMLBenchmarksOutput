@@ -38,7 +38,7 @@ use warmed inputs and package caches.
 
 ```julia
 using SymEngine, SymbolicUtils, Symbolics, Chairmarks, Random,
-      CairoMakie, PrettyTables, OrderedCollections, PythonCall, CondaPkg
+      CairoMakie, PrettyTables, Markdown, OrderedCollections, PythonCall, CondaPkg
 using TaylorSeries: Taylor1, getcoeff
 
 const SU = SymbolicUtils
@@ -292,48 +292,18 @@ se_expand_t = [tmin(@be SymEngine.expand($(e_x + e_y + e_z + e_w)^$n)) for n in 
 su_expand_t = [tmin(@be SU.expand($(s_x + s_y + s_z + s_w)^$n)) for n in expand_ns]
 sp_expand_t = [pytime(PYNS["sp_expand"](n)) for n in expand_ns]
 
-pretty_table(hcat(expand_ns, se_expand_t, su_expand_t, sp_expand_t);
+Markdown.parse(pretty_table(String, hcat(expand_ns, se_expand_t, su_expand_t, sp_expand_t);
     column_labels = ["n", "SymEngine (s)", "SymbolicUtils (s)", "SymPy (s)"],
-    backend = :html)
+    backend = :markdown))
 ```
 
 
-<table>
-  <thead>
-    <tr class = "columnLabelRow">
-      <th style = "font-weight: bold; text-align: right;">n</th>
-      <th style = "font-weight: bold; text-align: right;">SymEngine (s)</th>
-      <th style = "font-weight: bold; text-align: right;">SymbolicUtils (s)</th>
-      <th style = "font-weight: bold; text-align: right;">SymPy (s)</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr class = "dataRow">
-      <td style = "text-align: right;">8.0</td>
-      <td style = "text-align: right;">0.000100721</td>
-      <td style = "text-align: right;">0.000660592</td>
-      <td style = "text-align: right;">0.0129263</td>
-    </tr>
-    <tr class = "dataRow">
-      <td style = "text-align: right;">16.0</td>
-      <td style = "text-align: right;">0.00089192</td>
-      <td style = "text-align: right;">0.00556003</td>
-      <td style = "text-align: right;">0.104613</td>
-    </tr>
-    <tr class = "dataRow">
-      <td style = "text-align: right;">24.0</td>
-      <td style = "text-align: right;">0.00292435</td>
-      <td style = "text-align: right;">0.0228744</td>
-      <td style = "text-align: right;">0.327106</td>
-    </tr>
-    <tr class = "dataRow">
-      <td style = "text-align: right;">32.0</td>
-      <td style = "text-align: right;">0.00582051</td>
-      <td style = "text-align: right;">0.180874</td>
-      <td style = "text-align: right;">0.758131</td>
-    </tr>
-  </tbody>
-</table>
+| **n** | **SymEngine (s)** | **SymbolicUtils (s)** | **SymPy (s)** |
+| -----:| -----------------:| ---------------------:| -------------:|
+|   8.0 |       0.000100428 |           0.000985149 |     0.0205184 |
+|  16.0 |       0.000808118 |            0.00821381 |      0.168727 |
+|  24.0 |        0.00275297 |             0.0365854 |      0.524939 |
+|  32.0 |        0.00600649 |              0.227063 |       1.19793 |
 
 
 ```julia
@@ -384,30 +354,15 @@ su_diff_t = tmin(@be Symbolics.executediff($(Symbolics.Differential(s_x)), $s3_s
 sp_diff_t = pytime(PYNS["sp_diff"]())
 RESULTS["diff of expand((x^y+y^z+z^x)^50)"] = (se_diff_t, su_diff_t, sp_diff_t)
 
-pretty_table(hcat(["d/dx expand((x^y+y^z+z^x)^50)"], se_diff_t, su_diff_t, sp_diff_t);
+Markdown.parse(pretty_table(String, hcat(["d/dx expand((x^y+y^z+z^x)^50)"], se_diff_t, su_diff_t, sp_diff_t);
     column_labels = ["benchmark", "SymEngine (s)", "SymbolicUtils (s)", "SymPy (s)"],
-    backend = :html)
+    backend = :markdown))
 ```
 
 
-<table>
-  <thead>
-    <tr class = "columnLabelRow">
-      <th style = "font-weight: bold; text-align: right;">benchmark</th>
-      <th style = "font-weight: bold; text-align: right;">SymEngine (s)</th>
-      <th style = "font-weight: bold; text-align: right;">SymbolicUtils (s)</th>
-      <th style = "font-weight: bold; text-align: right;">SymPy (s)</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr class = "dataRow">
-      <td style = "text-align: right;">d/dx expand((x^y+y^z+z^x)^50)</td>
-      <td style = "text-align: right;">0.00239301</td>
-      <td style = "text-align: right;">0.212919</td>
-      <td style = "text-align: right;">1.8668</td>
-    </tr>
-  </tbody>
-</table>
+|                 **benchmark** | **SymEngine (s)** | **SymbolicUtils (s)** | **SymPy (s)** |
+| -----------------------------:| -----------------:| ---------------------:| -------------:|
+| d/dx expand((x^y+y^z+z^x)^50) |        0.00269252 |              0.046969 |       2.82603 |
 
 
 
@@ -441,46 +396,21 @@ jet_series_t = tmin(@be jet_series($series_expr_su, $s_x, 0, 14))
 sp_series_t = pytime(PYNS["sp_series"]())
 RESULTS["series(sin(cos(1+x)), 15 terms)"] = (se_series_t, su_series_t, sp_series_t)
 
-pretty_table(
+Markdown.parse(pretty_table(String,
     hcat(["SymEngine", "Symbolics.taylor", "SymbolicUtils + TaylorSeries", "SymPy"],
          ["symbolic", "numerical", "numerical", "symbolic"],
          [se_series_t, su_series_t, jet_series_t, sp_series_t]);
     column_labels = ["method", "coefficients", "time (s)"],
-    backend = :html)
+    backend = :markdown))
 ```
 
 
-<table>
-  <thead>
-    <tr class = "columnLabelRow">
-      <th style = "font-weight: bold; text-align: right;">method</th>
-      <th style = "font-weight: bold; text-align: right;">coefficients</th>
-      <th style = "font-weight: bold; text-align: right;">time (s)</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr class = "dataRow">
-      <td style = "text-align: right;">SymEngine</td>
-      <td style = "text-align: right;">symbolic</td>
-      <td style = "text-align: right;">0.000551826</td>
-    </tr>
-    <tr class = "dataRow">
-      <td style = "text-align: right;">Symbolics.taylor</td>
-      <td style = "text-align: right;">numerical</td>
-      <td style = "text-align: right;">0.0038935</td>
-    </tr>
-    <tr class = "dataRow">
-      <td style = "text-align: right;">SymbolicUtils + TaylorSeries</td>
-      <td style = "text-align: right;">numerical</td>
-      <td style = "text-align: right;">6.4201e-5</td>
-    </tr>
-    <tr class = "dataRow">
-      <td style = "text-align: right;">SymPy</td>
-      <td style = "text-align: right;">symbolic</td>
-      <td style = "text-align: right;">0.373387</td>
-    </tr>
-  </tbody>
-</table>
+|                   **method** | **coefficients** | **time (s)** |
+| ----------------------------:| ----------------:| ------------:|
+|                    SymEngine |         symbolic |  0.000595432 |
+|             Symbolics.taylor |        numerical |   0.00675301 |
+| SymbolicUtils + TaylorSeries |        numerical |  0.000105247 |
+|                        SymPy |         symbolic |     0.580956 |
 
 
 
@@ -509,31 +439,16 @@ su_trig_t = tmin(@be SU.substitute($trig_su, $(Dict(s_a => 1, s_b => 2, s_c => 3
 sp_trig_t = pytime(PYNS["sp_trig_subs"]())
 RESULTS["substitute trig product {a,b,c}"] = (se_trig_t, su_trig_t, sp_trig_t)
 
-pretty_table(hcat(["{a,b,c} -> {1,2,3} in trig product"], se_trig_t, su_trig_t,
+Markdown.parse(pretty_table(String, hcat(["{a,b,c} -> {1,2,3} in trig product"], se_trig_t, su_trig_t,
                   sp_trig_t);
     column_labels = ["benchmark", "SymEngine (s)", "SymbolicUtils (s)", "SymPy (s)"],
-    backend = :html)
+    backend = :markdown))
 ```
 
 
-<table>
-  <thead>
-    <tr class = "columnLabelRow">
-      <th style = "font-weight: bold; text-align: right;">benchmark</th>
-      <th style = "font-weight: bold; text-align: right;">SymEngine (s)</th>
-      <th style = "font-weight: bold; text-align: right;">SymbolicUtils (s)</th>
-      <th style = "font-weight: bold; text-align: right;">SymPy (s)</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr class = "dataRow">
-      <td style = "text-align: right;">{a,b,c} -&gt; {1,2,3} in trig product</td>
-      <td style = "text-align: right;">4.6268e-6</td>
-      <td style = "text-align: right;">1.4136e-5</td>
-      <td style = "text-align: right;">0.00163363</td>
-    </tr>
-  </tbody>
-</table>
+|                       **benchmark** | **SymEngine (s)** | **SymbolicUtils (s)** | **SymPy (s)** |
+| -----------------------------------:| -----------------:| ---------------------:| -------------:|
+| {a,b,c} -\> {1,2,3} in trig product |         4.4182e-6 |             2.2201e-5 |     0.0027202 |
 
 
 
@@ -600,12 +515,22 @@ sp_sub_sparse_t = pytime(PYNS["sp_sub_sparse"]())
 RESULTS["substitute 10^5-draw random expr (sparse rule)"] =
     (se_sub_sparse_t, min(su_sub_sparse_ref_t, su_sub_sparse_ir_t), sp_sub_sparse_t)
 
-pretty_table(
+Markdown.parse(pretty_table(String,
     hcat(["SymEngine", "SymbolicUtils", "SymPy"],
          [se_nodecount(rt_se), su_nodecount(rt_su), pyconvert(Int, PYNS["rt_nodes"])]);
-    column_labels = ["package", "realized tree nodes"], backend = :html)
+    column_labels = ["package", "realized tree nodes"], backend = :markdown))
+```
 
-pretty_table(
+
+|   **package** | **realized tree nodes** |
+| -------------:| -----------------------:|
+|     SymEngine |                    3271 |
+| SymbolicUtils |                    2810 |
+|         SymPy |                    8498 |
+
+
+```julia
+Markdown.parse(pretty_table(String,
     hcat(["dense rule", "sparse rule"],
          [se_sub_dense_t, se_sub_sparse_t],
          [su_sub_dense_ref_t, su_sub_sparse_ref_t],
@@ -613,60 +538,14 @@ pretty_table(
          [sp_sub_dense_t, sp_sub_sparse_t]);
     column_labels = ["workload", "SymEngine subs (s)",
                      "SU Substituter (s)", "SU IRSubstituter (s)", "SymPy subs (s)"],
-    backend = :html)
+    backend = :markdown))
 ```
 
 
-<table>
-  <thead>
-    <tr class = "columnLabelRow">
-      <th style = "font-weight: bold; text-align: right;">package</th>
-      <th style = "font-weight: bold; text-align: right;">realized tree nodes</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr class = "dataRow">
-      <td style = "text-align: right;">SymEngine</td>
-      <td style = "text-align: right;">3271</td>
-    </tr>
-    <tr class = "dataRow">
-      <td style = "text-align: right;">SymbolicUtils</td>
-      <td style = "text-align: right;">2810</td>
-    </tr>
-    <tr class = "dataRow">
-      <td style = "text-align: right;">SymPy</td>
-      <td style = "text-align: right;">8498</td>
-    </tr>
-  </tbody>
-</table>
-
-<table>
-  <thead>
-    <tr class = "columnLabelRow">
-      <th style = "font-weight: bold; text-align: right;">workload</th>
-      <th style = "font-weight: bold; text-align: right;">SymEngine subs (s)</th>
-      <th style = "font-weight: bold; text-align: right;">SU Substituter (s)</th>
-      <th style = "font-weight: bold; text-align: right;">SU IRSubstituter (s)</th>
-      <th style = "font-weight: bold; text-align: right;">SymPy subs (s)</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr class = "dataRow">
-      <td style = "text-align: right;">dense rule</td>
-      <td style = "text-align: right;">0.00033266</td>
-      <td style = "text-align: right;">0.00099219</td>
-      <td style = "text-align: right;">0.000957514</td>
-      <td style = "text-align: right;">0.613919</td>
-    </tr>
-    <tr class = "dataRow">
-      <td style = "text-align: right;">sparse rule</td>
-      <td style = "text-align: right;">0.000328142</td>
-      <td style = "text-align: right;">0.000213975</td>
-      <td style = "text-align: right;">0.000137881</td>
-      <td style = "text-align: right;">0.265568</td>
-    </tr>
-  </tbody>
-</table>
+| **workload** | **SymEngine subs (s)** | **SU Substituter (s)** | **SU IRSubstituter (s)** | **SymPy subs (s)** |
+| ------------:| ----------------------:| ----------------------:| ------------------------:| ------------------:|
+|   dense rule |            0.000439871 |              0.0017537 |               0.00163909 |           0.921311 |
+|  sparse rule |            0.000424312 |             0.00038568 |              0.000276175 |           0.406242 |
 
 
 ```julia
@@ -690,7 +569,7 @@ Legend(f[2, 1], ax, orientation = :horizontal)
 f
 ```
 
-![](figures/SymEngineComparison_10_1.png)
+![](figures/SymEngineComparison_11_1.png)
 
 
 
@@ -774,7 +653,7 @@ sp_sv_dissim_t = pytime(PYNS["sp_sv_dissim"]())
 RESULTS["variable search (dissimilar exprs)"] =
     (se_sv_dissim_t, min(su_sv_dissim_ref_t, su_sv_dissim_ir_t), sp_sv_dissim_t)
 
-pretty_table(
+Markdown.parse(pretty_table(String,
     hcat(["common subtree", "dissimilar"],
          [se_sv_common_t, se_sv_dissim_t],
          [su_sv_common_ref_t, su_sv_dissim_ref_t],
@@ -783,37 +662,14 @@ pretty_table(
     column_labels = ["workload", "SymEngine free_symbols (s)",
                      "SU search_variables! (s)", "SU + IRStructure (s)",
                      "SymPy free_symbols (s)"],
-    backend = :html)
+    backend = :markdown))
 ```
 
 
-<table>
-  <thead>
-    <tr class = "columnLabelRow">
-      <th style = "font-weight: bold; text-align: right;">workload</th>
-      <th style = "font-weight: bold; text-align: right;">SymEngine free_symbols (s)</th>
-      <th style = "font-weight: bold; text-align: right;">SU search_variables! (s)</th>
-      <th style = "font-weight: bold; text-align: right;">SU + IRStructure (s)</th>
-      <th style = "font-weight: bold; text-align: right;">SymPy free_symbols (s)</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr class = "dataRow">
-      <td style = "text-align: right;">common subtree</td>
-      <td style = "text-align: right;">0.000310088</td>
-      <td style = "text-align: right;">0.000366865</td>
-      <td style = "text-align: right;">0.000169982</td>
-      <td style = "text-align: right;">0.00301618</td>
-    </tr>
-    <tr class = "dataRow">
-      <td style = "text-align: right;">dissimilar</td>
-      <td style = "text-align: right;">0.000134906</td>
-      <td style = "text-align: right;">0.000141798</td>
-      <td style = "text-align: right;">6.9011e-5</td>
-      <td style = "text-align: right;">0.00100888</td>
-    </tr>
-  </tbody>
-</table>
+|   **workload** | **SymEngine free_symbols (s)** | **SU search_variables! (s)** | **SU + IRStructure (s)** | **SymPy free_symbols (s)** |
+| --------------:| ------------------------------:| ----------------------------:| ------------------------:| --------------------------:|
+| common subtree |                    0.000333462 |                  0.000561358 |               0.00026278 |                 0.00489533 |
+|     dissimilar |                    0.000215131 |                  0.000257891 |              0.000115095 |                 0.00165948 |
 
 
 ```julia
@@ -834,7 +690,7 @@ Legend(f[2, 1], ax, orientation = :horizontal)
 f
 ```
 
-![](figures/SymEngineComparison_12_1.png)
+![](figures/SymEngineComparison_13_1.png)
 
 
 
@@ -845,10 +701,8 @@ repeatedly to `sin(1)`) to double precision. SymEngine evaluates the tree in
 C++. The other two packages cannot use their built-in evaluators here:
 SymbolicUtils' recursive `evaluate` overflows the stack, and SymPy's `evalf`
 re-evaluates each `Pow`'s base at increasing working precision, which makes
-it exponential in the nesting depth (roughly 4x slower per level on this
-expression, measured separately when this benchmark was written). Both
-therefore use the
-same bottom-up postorder-traversal approach -- `su_eval_double` on the
+its cost grow exponentially with nesting depth. Both use the same bottom-up
+postorder traversal -- `su_eval_double` on the
 Julia side, `eval_double` in Python -- so this measures the practical cost
 of deep-tree evaluation in each system.
 
@@ -904,30 +758,15 @@ RESULTS["eval_double of 10000-deep expr"] = (se_eval_t, su_eval_t, sp_eval_t)
     rtol = 1e-10)
 @assert isapprox(su_eval_double(deep_su), sp_eval_v; rtol = 1e-10)
 
-pretty_table(hcat(["eval_double(10000-deep nest)"], se_eval_t, su_eval_t, sp_eval_t);
+Markdown.parse(pretty_table(String, hcat(["eval_double(10000-deep nest)"], se_eval_t, su_eval_t, sp_eval_t);
     column_labels = ["benchmark", "SymEngine (s)", "SymbolicUtils (s)", "SymPy (s)"],
-    backend = :html)
+    backend = :markdown))
 ```
 
 
-<table>
-  <thead>
-    <tr class = "columnLabelRow">
-      <th style = "font-weight: bold; text-align: right;">benchmark</th>
-      <th style = "font-weight: bold; text-align: right;">SymEngine (s)</th>
-      <th style = "font-weight: bold; text-align: right;">SymbolicUtils (s)</th>
-      <th style = "font-weight: bold; text-align: right;">SymPy (s)</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr class = "dataRow">
-      <td style = "text-align: right;">eval_double(10000-deep nest)</td>
-      <td style = "text-align: right;">0.00377317</td>
-      <td style = "text-align: right;">0.0295842</td>
-      <td style = "text-align: right;">9.57316</td>
-    </tr>
-  </tbody>
-</table>
+|                **benchmark** | **SymEngine (s)** | **SymbolicUtils (s)** | **SymPy (s)** |
+| ----------------------------:| -----------------:| ---------------------:| -------------:|
+| eval_double(10000-deep nest) |        0.00418452 |             0.0489701 |       13.7175 |
 
 
 
@@ -1046,52 +885,22 @@ sp_call_t = pytime(PYNS["sp_call"]())
 sp_call_cse_t = pytime(PYNS["sp_call_cse"]())
 RESULTS["compiled call (CSE)"] = (se_call_cse_t, su_call_cse_t, sp_call_cse_t)
 
-pretty_table(
+Markdown.parse(pretty_table(String,
     hcat(["init (no CSE)", "init (CSE)", "call (no CSE)", "call (CSE)"],
          [se_codegen_t, se_codegen_cse_t, se_call_t, se_call_cse_t],
          [su_codegen_t, su_codegen_cse_t, su_call_t, su_call_cse_t],
          [sp_codegen_t, sp_codegen_cse_t, sp_call_t, sp_call_cse_t]);
     column_labels = ["benchmark", "SymEngine (s)", "SymbolicUtils (s)", "SymPy (s)"],
-    backend = :html)
+    backend = :markdown))
 ```
 
 
-<table>
-  <thead>
-    <tr class = "columnLabelRow">
-      <th style = "font-weight: bold; text-align: right;">benchmark</th>
-      <th style = "font-weight: bold; text-align: right;">SymEngine (s)</th>
-      <th style = "font-weight: bold; text-align: right;">SymbolicUtils (s)</th>
-      <th style = "font-weight: bold; text-align: right;">SymPy (s)</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr class = "dataRow">
-      <td style = "text-align: right;">init (no CSE)</td>
-      <td style = "text-align: right;">0.000435585</td>
-      <td style = "text-align: right;">0.003909</td>
-      <td style = "text-align: right;">0.0128786</td>
-    </tr>
-    <tr class = "dataRow">
-      <td style = "text-align: right;">init (CSE)</td>
-      <td style = "text-align: right;">4.1238e-5</td>
-      <td style = "text-align: right;">0.000988864</td>
-      <td style = "text-align: right;">0.00957752</td>
-    </tr>
-    <tr class = "dataRow">
-      <td style = "text-align: right;">call (no CSE)</td>
-      <td style = "text-align: right;">3.52814e-6</td>
-      <td style = "text-align: right;">5.94184e-7</td>
-      <td style = "text-align: right;">2.9176e-5</td>
-    </tr>
-    <tr class = "dataRow">
-      <td style = "text-align: right;">call (CSE)</td>
-      <td style = "text-align: right;">2.27617e-7</td>
-      <td style = "text-align: right;">8.52781e-8</td>
-      <td style = "text-align: right;">2.10397e-6</td>
-    </tr>
-  </tbody>
-</table>
+| **benchmark** | **SymEngine (s)** | **SymbolicUtils (s)** | **SymPy (s)** |
+| -------------:| -----------------:| ---------------------:| -------------:|
+| init (no CSE) |       0.000628824 |            0.00690618 |     0.0202106 |
+|    init (CSE) |         5.7057e-5 |            0.00163153 |     0.0147787 |
+| call (no CSE) |          5.278e-6 |            9.44355e-7 |     3.5516e-5 |
+|    call (CSE) |         3.4772e-7 |            1.17311e-7 |      2.645e-6 |
 
 
 
@@ -1108,84 +917,24 @@ names = collect(keys(RESULTS))
 se_t = [RESULTS[n][1] for n in names]
 su_t = [RESULTS[n][2] for n in names]
 sp_t = [RESULTS[n][3] for n in names]
-pretty_table(hcat(names, se_t, su_t, sp_t);
+Markdown.parse(pretty_table(String, hcat(names, se_t, su_t, sp_t);
     column_labels = ["benchmark", "SymEngine (s)", "SymbolicUtils (s)",
-                     "SymPy (s)"], backend = :html)
+                     "SymPy (s)"], backend = :markdown))
 ```
 
 
-<table>
-  <thead>
-    <tr class = "columnLabelRow">
-      <th style = "font-weight: bold; text-align: right;">benchmark</th>
-      <th style = "font-weight: bold; text-align: right;">SymEngine (s)</th>
-      <th style = "font-weight: bold; text-align: right;">SymbolicUtils (s)</th>
-      <th style = "font-weight: bold; text-align: right;">SymPy (s)</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr class = "dataRow">
-      <td style = "text-align: right;">diff of expand((x^y+y^z+z^x)^50)</td>
-      <td style = "text-align: right;">0.00239301</td>
-      <td style = "text-align: right;">0.212919</td>
-      <td style = "text-align: right;">1.8668</td>
-    </tr>
-    <tr class = "dataRow">
-      <td style = "text-align: right;">series(sin(cos(1+x)), 15 terms)</td>
-      <td style = "text-align: right;">0.000551826</td>
-      <td style = "text-align: right;">0.0038935</td>
-      <td style = "text-align: right;">0.373387</td>
-    </tr>
-    <tr class = "dataRow">
-      <td style = "text-align: right;">substitute trig product {a,b,c}</td>
-      <td style = "text-align: right;">4.6268e-6</td>
-      <td style = "text-align: right;">1.4136e-5</td>
-      <td style = "text-align: right;">0.00163363</td>
-    </tr>
-    <tr class = "dataRow">
-      <td style = "text-align: right;">substitute 10^5-draw random expr (dense rule)</td>
-      <td style = "text-align: right;">0.00033266</td>
-      <td style = "text-align: right;">0.000957514</td>
-      <td style = "text-align: right;">0.613919</td>
-    </tr>
-    <tr class = "dataRow">
-      <td style = "text-align: right;">substitute 10^5-draw random expr (sparse rule)</td>
-      <td style = "text-align: right;">0.000328142</td>
-      <td style = "text-align: right;">0.000137881</td>
-      <td style = "text-align: right;">0.265568</td>
-    </tr>
-    <tr class = "dataRow">
-      <td style = "text-align: right;">variable search (common subtrees)</td>
-      <td style = "text-align: right;">0.000310088</td>
-      <td style = "text-align: right;">0.000169982</td>
-      <td style = "text-align: right;">0.00301618</td>
-    </tr>
-    <tr class = "dataRow">
-      <td style = "text-align: right;">variable search (dissimilar exprs)</td>
-      <td style = "text-align: right;">0.000134906</td>
-      <td style = "text-align: right;">6.9011e-5</td>
-      <td style = "text-align: right;">0.00100888</td>
-    </tr>
-    <tr class = "dataRow">
-      <td style = "text-align: right;">eval_double of 10000-deep expr</td>
-      <td style = "text-align: right;">0.00377317</td>
-      <td style = "text-align: right;">0.0295842</td>
-      <td style = "text-align: right;">9.57316</td>
-    </tr>
-    <tr class = "dataRow">
-      <td style = "text-align: right;">codegen init (no CSE)</td>
-      <td style = "text-align: right;">0.000435585</td>
-      <td style = "text-align: right;">0.003909</td>
-      <td style = "text-align: right;">0.0128786</td>
-    </tr>
-    <tr class = "dataRow">
-      <td style = "text-align: right;">compiled call (CSE)</td>
-      <td style = "text-align: right;">2.27617e-7</td>
-      <td style = "text-align: right;">8.52781e-8</td>
-      <td style = "text-align: right;">2.10397e-6</td>
-    </tr>
-  </tbody>
-</table>
+|                                  **benchmark** | **SymEngine (s)** | **SymbolicUtils (s)** | **SymPy (s)** |
+| ----------------------------------------------:| -----------------:| ---------------------:| -------------:|
+|               diff of expand((x^y+y^z+z^x)^50) |        0.00269252 |              0.046969 |       2.82603 |
+|                series(sin(cos(1+x)), 15 terms) |       0.000595432 |            0.00675301 |      0.580956 |
+|                substitute trig product {a,b,c} |         4.4182e-6 |             2.2201e-5 |     0.0027202 |
+|  substitute 10^5-draw random expr (dense rule) |       0.000439871 |            0.00163909 |      0.921311 |
+| substitute 10^5-draw random expr (sparse rule) |       0.000424312 |           0.000276175 |      0.406242 |
+|              variable search (common subtrees) |       0.000333462 |            0.00026278 |    0.00489533 |
+|             variable search (dissimilar exprs) |       0.000215131 |           0.000115095 |    0.00165948 |
+|                 eval_double of 10000-deep expr |        0.00418452 |             0.0489701 |       13.7175 |
+|                          codegen init (no CSE) |       0.000628824 |            0.00690618 |     0.0202106 |
+|                            compiled call (CSE) |         3.4772e-7 |            1.17311e-7 |      2.645e-6 |
 
 
 ```julia
@@ -1213,7 +962,7 @@ axislegend(ax, position = :lt)
 f
 ```
 
-![](figures/SymEngineComparison_16_1.png)
+![](figures/SymEngineComparison_17_1.png)
 
 
 ## Appendix
@@ -1235,11 +984,11 @@ Build Info:
   Official https://julialang.org release
 Platform Info:
   OS: Linux (x86_64-linux-gnu)
-  CPU: 10 × AMD Ryzen 5 9600X 6-Core Processor
+  CPU: 28 × AMD Ryzen 9 5950X 16-Core Processor
   WORD_SIZE: 64
-  LLVM: libLLVM-18.1.7 (ORCJIT, znver5)
+  LLVM: libLLVM-18.1.7 (ORCJIT, znver3)
   GC: Built with stock GC
-Threads: 10 default, 1 interactive, 10 GC (on 10 virtual cores)
+Threads: 28 default, 1 interactive, 28 GC (on 28 virtual cores)
 Environment:
   JULIA_NUM_THREADS = auto
   JULIA_PYTHONCALL_EXE = /home/fleet/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/Symbolics/.CondaPkg/.pixi/envs/default/bin/python
@@ -1284,7 +1033,7 @@ And the full manifest:
 
 ```
 Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/Symbolics/Manifest.toml`
-  [47edcb42] ADTypes v1.25.1
+⌃ [47edcb42] ADTypes v1.25.1
   [14f7f29c] AMD v0.5.4
   [621f4979] AbstractFFTs v1.5.0
   [6e696c72] AbstractPlutoDingetjes v1.4.1
@@ -1381,7 +1130,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [663a7486] FreeTypeAbstraction v0.10.8
   [a85aefff] FunctionMaps v0.1.2
   [069b7b12] FunctionWrappers v1.1.3
-  [77dc65aa] FunctionWrappersWrappers v1.13.1
+⌃ [77dc65aa] FunctionWrappersWrappers v1.13.1
   [46192b85] GPUArraysCore v0.2.2
 ⌃ [28b8d3ca] GR v0.73.30
   [a0844989] Gamma v1.2.2
@@ -1421,7 +1170,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [ccbc3e58] JumpProcesses v10.3.0
   [5ab0869b] KernelDensity v0.6.13
   [ba0b0d4f] Krylov v0.10.14
-  [2faa5264] LHLFactorization v2.6.0
+⌃ [2faa5264] LHLFactorization v2.6.0
   [b964fa9f] LaTeXStrings v1.4.1
 ⌅ [23fbe1c1] Latexify v0.16.18
 ⌃ [21706172] LazyJLLWrappers v1.2.7
@@ -1434,9 +1183,9 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [1914dd2f] MacroTools v0.5.17
   [ee78f7c6] Makie v0.24.17
   [dbb5928d] MappedArrays v0.4.3
-  [a3da1e36] MatchMaker v1.3.3
+⌃ [a3da1e36] MatchMaker v1.3.3
   [0a4f8689] MathTeXEngine v0.6.9
-  [bb5d69b7] MaybeInplace v0.1.9
+⌃ [bb5d69b7] MaybeInplace v0.1.9
   [442fdcdd] Measures v0.3.3
   [0b3b1443] MicroMamba v0.1.16
   [e1d29d7a] Missings v1.2.1
@@ -1454,7 +1203,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [8913a72c] NonlinearSolve v4.34.1
 ⌃ [be0214bd] NonlinearSolveBase v2.59.0
 ⌃ [5959db7a] NonlinearSolveFirstOrder v2.11.3
-  [9a2c21bd] NonlinearSolveQuasiNewton v1.17.2
+⌃ [9a2c21bd] NonlinearSolveQuasiNewton v1.17.2
   [26075421] NonlinearSolveSpectralMethods v1.9.1
   [510215fc] Observables v0.5.7
   [6fe1bfb0] OffsetArrays v1.18.0
@@ -1467,7 +1216,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [4302a76b] OrdinaryDiffEqDifferentiation v3.16.3
 ⌃ [127b3ac7] OrdinaryDiffEqNonlinearSolve v2.13.1
 ⌃ [43230ef6] OrdinaryDiffEqRosenbrock v2.9.4
-  [b4bd8bb3] OrdinaryDiffEqRosenbrockTableaus v2.4.2
+⌃ [b4bd8bb3] OrdinaryDiffEqRosenbrockTableaus v2.4.2
 ⌃ [2d112036] OrdinaryDiffEqSDIRK v2.11.3
   [b1df2697] OrdinaryDiffEqTsit5 v2.2.1
   [79d7bb75] OrdinaryDiffEqVerner v2.5.4
@@ -1482,7 +1231,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [ccf2f8ad] PlotThemes v3.3.0
 ⌅ [995b91a9] PlotUtils v1.5.1
   [91a5bcdd] Plots v1.41.11
-  [e409e4f3] PoissonRandom v0.4.16
+⌃ [e409e4f3] PoissonRandom v0.4.16
   [647866c9] PolygonOps v0.1.2
   [f27b6e38] Polynomials v4.1.6
   [2dfb63ee] PooledArrays v1.4.3
@@ -1493,7 +1242,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [27ebfcd6] Primes v0.5.7
   [92933f4c] ProgressMeter v1.13.0
   [43287f4e] PtrArrays v1.4.0
-  [0c0d3e7f] PureKLU v1.8.0
+⌃ [0c0d3e7f] PureKLU v1.8.0
 ⌃ [6099a3de] PythonCall v0.9.36
   [4b34888f] QOI v1.0.3
   [1fd47b50] QuadGK v2.11.3
@@ -1521,7 +1270,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [19f34311] SciMLJacobianOperators v0.1.21
 ⌃ [a6db7da4] SciMLLogging v2.1.1
 ⌃ [c0aeaf25] SciMLOperators v1.31.0
-  [431bcebd] SciMLPublic v1.3.1
+⌃ [431bcebd] SciMLPublic v1.3.1
   [53ae85a6] SciMLStructures v1.10.7
   [7e506255] ScopedValues v1.6.2
   [6c6a2e73] Scratch v1.3.0
@@ -1535,13 +1284,13 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [45858cf5] Sixel v0.1.7
   [ed01d8cd] Sobol v1.5.0
   [a2af1166] SortingAlgorithms v1.2.3
-  [a57abbd0] SparseColumnPivotedQR v2.2.1
+⌃ [a57abbd0] SparseColumnPivotedQR v2.2.1
   [0a514795] SparseMatrixColorings v0.4.30
   [276daf66] SpecialFunctions v2.9.2
   [d9f839d0] SpecializedDeepcopy v0.3.1
   [cae243ae] StackViews v0.1.2
   [0c0c59c1] StarAlgebras v0.4.7
-  [64909d44] StateSelection v1.11.1
+⌃ [64909d44] StateSelection v1.11.1
 ⌃ [90137ffa] StaticArrays v1.9.26
   [1e83bf80] StaticArraysCore v1.4.5
   [10745b16] Statistics v1.11.5
@@ -1554,7 +1303,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [856f2bd8] StructTypes v1.11.1
   [123dc426] SymEngine v0.13.4
 ⌃ [2efcf032] SymbolicIndexingInterface v0.3.59
-  [19f23fe9] SymbolicLimits v1.3.6
+⌃ [19f23fe9] SymbolicLimits v1.3.6
 ⌃ [d1185830] SymbolicUtils v4.58.3
 ⌃ [0c5d862f] Symbolics v7.55.1
   [3783bdb8] TableTraits v1.0.1
@@ -1562,7 +1311,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [ed4db957] TaskLocalValues v0.1.3
   [6aa5eb33] TaylorSeries v0.23.6
   [62fd8b95] TensorCore v0.1.1
-  [8ea1fca8] TermInterface v2.0.1
+⌃ [8ea1fca8] TermInterface v2.0.1
   [1c621080] TestItems v1.1.0
   [731e570b] TiffImages v0.11.10
   [a759f4b9] TimerOutputs v1.2.3
