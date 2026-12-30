@@ -107,7 +107,7 @@ end
 
 
 using Printf
-println("alg           | family |  naive (s) | new-b (s) | new-A (s) | b-speedup | A-speedup | allocs/solve")
+println("alg           | family |  naive (s) | new-b (s) | new-A (s) | b-speedup | A-speedup | bytes/solve")
 println("--------------+--------+------------+-----------+-----------+-----------+-----------+-------------")
 for r in results
     @printf("%-13s | %-6s | %10.3g | %9.3g | %9.3g | %8.1fx | %8.2fx | %d\n",
