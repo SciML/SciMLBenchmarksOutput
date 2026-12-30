@@ -83,7 +83,7 @@ end;
 
 
 
-We define an `AutoSparse` backend for stiff solvers to automatically detect the Jacobian sparsity pattern using `SparseConnectivityTracer` and exploit it via graph coloring. The finite-difference stencil produces a genuinely sparse Jacobian (only 1.2% nonzero at $N = 256$), so this gives a large speedup over dense differentiation.
+We define an `AutoSparse` backend for stiff solvers to detect the Jacobian sparsity pattern using `SparseConnectivityTracer` and exploit it via graph coloring. The finite-difference stencil produces a sparse Jacobian with 1.2% nonzero entries at $N = 256$.
 
 ```julia
 autosparse_ad = AutoSparse(
@@ -117,7 +117,7 @@ plt = heatmap(xs, tslices, ys_u', xlabel="x", ylabel="t", title="Re(ψ)")
 ```
 
 ```
-4.430301 seconds (11.67 M allocations: 675.524 MiB, 1.21% gc time, 80.60%
+5.683670 seconds (11.67 M allocations: 675.111 MiB, 3.82% gc time, 77.35%
  compilation time)
 ```
 
@@ -162,7 +162,7 @@ Rodas5P (autosparse)
 Rodas5 (dense)
 Tsit5
 Vern7
- 19.196250 seconds (81.24 M allocations: 4.403 GiB, 2.92% gc time, 93.07% c
+ 23.374909 seconds (81.24 M allocations: 4.403 GiB, 3.48% gc time, 91.86% c
 ompilation time: 2% of which was recompilation)
 ```
 
@@ -196,7 +196,7 @@ Rodas5 (autosparse)
 Rodas5P (autosparse)
 Vern7
 Vern9
-  3.270174 seconds (9.43 M allocations: 626.044 MiB, 4.87% gc time, 72.73% 
+  3.838531 seconds (9.43 M allocations: 626.076 MiB, 2.51% gc time, 71.33% 
 compilation time)
 ```
 
@@ -236,7 +236,7 @@ Tsit5
 Vern7
 Vern9
 DP8
-  3.641382 seconds (8.28 M allocations: 518.153 MiB, 1.18% gc time, 69.93% 
+  4.294966 seconds (8.28 M allocations: 518.228 MiB, 2.11% gc time, 68.25% 
 compilation time)
 ```
 
@@ -277,7 +277,7 @@ IMEXEuler
 CNAB2
 CNLF2
 SBDF2
- 46.487708 seconds (101.63 M allocations: 5.152 GiB, 1.39% gc time, 30.52% 
+ 57.572491 seconds (101.07 M allocations: 5.128 GiB, 1.59% gc time, 28.94% 
 compilation time)
 ```
 
@@ -316,7 +316,7 @@ NorsettEuler (m=5)
 NorsettEuler (m=20)
 ETDRK2 (m=5)
 ETDRK2 (m=20)
- 25.525749 seconds (28.85 M allocations: 1.538 GiB, 0.54% gc time, 18.14% c
+ 34.204414 seconds (28.82 M allocations: 1.536 GiB, 1.17% gc time, 17.06% c
 ompilation time)
 ```
 
@@ -355,7 +355,7 @@ Vern7
 CNAB2 (dense)
 CNAB2 (Krylov)
 ETDRK2 (Krylov, m=20)
- 24.204848 seconds (9.55 M allocations: 1.364 GiB, 1.05% gc time, 8.20% com
+ 32.078510 seconds (9.55 M allocations: 1.368 GiB, 0.62% gc time, 7.16% com
 pilation time)
 ```
 
@@ -368,7 +368,7 @@ pilation time)
 
 #### Non-Stiff vs IMEX
 
-Note: `KenCarp3`/`KenCarp4`/`KenCarp5` with dense linear solvers were tested but stall at several seconds per solve due to the $(2N) \times (2N)$ dense linear system. They are excluded from these diagrams, and ARKODE with GMRES is used as the adaptive IMEX representative instead. In the latest run it is still several to more than ten times slower than the explicit `Vern7`/`Vern9` at matched error.
+`KenCarp3`, `KenCarp4` and `KenCarp5` with dense linear solvers are excluded from these diagrams because the $(2N) \times (2N)$ dense linear system is expensive. ARKODE with GMRES is the adaptive IMEX representative.
 
 ```julia
 abstols = 0.1 .^ (8:11)
@@ -400,7 +400,7 @@ Vern9
 ARKODE3 (GMRES)
 ARKODE4 (GMRES)
 ARKODE5 (GMRES)
-  8.417356 seconds (17.07 M allocations: 650.024 MiB, 0.68% gc time, 22.20%
+  9.795609 seconds (17.07 M allocations: 650.050 MiB, 0.97% gc time, 23.75%
  compilation time: <1% of which was recompilation)
 ```
 
@@ -436,7 +436,7 @@ plot(wp, label=labels, markershape=:auto, title="ExpRK Methods, Low Tolerances")
 ETDRK3 (m=20)
 ETDRK4 (m=20)
 HochOst4 (m=20)
-106.317518 seconds (32.79 M allocations: 1.762 GiB, 0.16% gc time, 5.80% co
+147.845497 seconds (32.79 M allocations: 1.762 GiB, 0.28% gc time, 5.08% co
 mpilation time)
 ```
 
@@ -478,7 +478,7 @@ Vern9
 ARKODE5 (GMRES)
 ETDRK3 (m=20)
 ETDRK4 (m=20)
- 65.414484 seconds (6.09 M allocations: 290.129 MiB, 0.27% gc time)
+ 89.876351 seconds (6.09 M allocations: 290.129 MiB, 0.06% gc time)
 ```
 
 
@@ -504,9 +504,9 @@ Build Info:
   Official https://julialang.org release
 Platform Info:
   OS: Linux (x86_64-linux-gnu)
-  CPU: 10 × AMD Ryzen 5 9600X 6-Core Processor
+  CPU: 10 × 12th Gen Intel(R) Core(TM) i5-12600
   WORD_SIZE: 64
-  LLVM: libLLVM-18.1.7 (ORCJIT, znver5)
+  LLVM: libLLVM-18.1.7 (ORCJIT, alderlake)
   GC: Built with stock GC
 Threads: 10 default, 1 interactive, 10 GC (on 10 virtual cores)
 Environment:
@@ -565,7 +565,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [15f4f7f2] AutoHashEquals v2.3.0
   [aae01518] BandedMatrices v1.15.0
   [0e736298] Bessels v0.2.8
-  [b2a6c25c] BinaryHeaps v1.1.0
+⌃ [b2a6c25c] BinaryHeaps v1.1.0
   [62783981] BitTwiddlingConvenienceFunctions v0.1.6
   [8e7c35d0] BlockArrays v1.11.0
   [ffab5731] BlockBandedMatrices v0.13.12
@@ -575,10 +575,10 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [b30e2e7b] ClassicalOrthogonalPolynomials v0.15.32
   [fb6a15b2] CloseOpenIntervals v0.1.13
   [35d6a980] ColorSchemes v3.32.0
-  [3da002f7] ColorTypes v0.12.5
+⌃ [3da002f7] ColorTypes v0.12.5
   [c3611d14] ColorVectorSpace v0.11.3
-  [5ae59095] Colors v0.13.4
-  [38540f10] CommonSolve v0.2.14
+⌃ [5ae59095] Colors v0.13.4
+⌃ [38540f10] CommonSolve v0.2.14
   [bbf7d656] CommonSubexpressions v0.3.1
 ⌃ [f70d9fcc] CommonWorldInvalidations v1.2.2
   [34da2185] Compat v4.18.1
@@ -627,7 +627,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [069b7b12] FunctionWrappers v1.1.3
 ⌃ [77dc65aa] FunctionWrappersWrappers v1.13.0
   [46192b85] GPUArraysCore v0.2.2
-  [28b8d3ca] GR v0.73.30
+⌃ [28b8d3ca] GR v0.73.30
   [a0844989] Gamma v1.2.2
   [a8297547] GenericFFT v0.1.7
   [c145ed77] GenericSchur v0.6.0
@@ -657,7 +657,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [10f19ff3] LayoutPointers v0.1.17
   [5078a376] LazyArrays v2.14.14
   [d7e5e226] LazyBandedMatrices v0.11.20
-  [21706172] LazyJLLWrappers v1.2.7
+⌃ [21706172] LazyJLLWrappers v1.2.7
 ⌃ [87fe0de2] LineSearch v0.1.21
 ⌃ [7ed4a6bd] LinearSolve v5.21.0
   [2ab3a3ac] LogExpFunctions v1.0.6
@@ -692,7 +692,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌅ [d4b830b4] OrdinaryDiffEqMultirate v2.7.0
 ⌃ [127b3ac7] OrdinaryDiffEqNonlinearSolve v2.10.0
 ⌃ [43230ef6] OrdinaryDiffEqRosenbrock v2.7.5
-  [b4bd8bb3] OrdinaryDiffEqRosenbrockTableaus v2.4.2
+⌃ [b4bd8bb3] OrdinaryDiffEqRosenbrockTableaus v2.4.2
 ⌃ [2d112036] OrdinaryDiffEqSDIRK v2.9.11
 ⌃ [358294b1] OrdinaryDiffEqStabilizedRK v2.7.2
 ⌃ [b1df2697] OrdinaryDiffEqTsit5 v2.1.6
@@ -701,7 +701,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌅ [d96e819e] Parameters v0.12.3
 ⌅ [69de0a69] Parsers v2.8.11
   [ccf2f8ad] PlotThemes v3.3.0
-⌃ [995b91a9] PlotUtils v1.5.1
+⌅ [995b91a9] PlotUtils v1.5.1
   [91a5bcdd] Plots v1.41.11
 ⌃ [e409e4f3] PoissonRandom v0.4.15
   [f517fe37] Polyester v0.7.19
@@ -718,7 +718,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [0c0d3e7f] PureKLU v1.7.0
   [1fd47b50] QuadGK v2.11.3
   [c4ea9172] QuasiArrays v0.13.18
-  [a3311ec8] ReactantCore v0.1.28
+⌃ [a3311ec8] ReactantCore v0.1.28
   [3cdcf5f2] RecipesBase v1.4.0
   [01d81517] RecipesPipeline v0.6.12
   [b889d2dc] RecurrenceRelationshipArrays v0.1.6
@@ -736,7 +736,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [94e857df] SIMDTypes v0.1.0
   [476501e8] SLEEFPirates v0.6.46
 ⌃ [0bca4576] SciMLBase v3.61.1
-  [b3e5b1b7] SciMLBenchmarkTools v1.2.0
+⌃ [b3e5b1b7] SciMLBenchmarkTools v1.2.0
 ⌃ [31c91b34] SciMLBenchmarks v0.2.2
 ⌃ [19f34311] SciMLJacobianOperators v0.1.20
 ⌃ [a6db7da4] SciMLLogging v2.1.0
@@ -794,11 +794,11 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [b22a6f82] FFMPEG_jll v9.1.0+0
   [f5851436] FFTW_jll v3.3.12+0
   [34b6f7d7] FastTransforms_jll v0.6.4+0
-  [a3f928ae] Fontconfig_jll v2.18.4+0
+⌃ [a3f928ae] Fontconfig_jll v2.18.4+0
   [d7e528f0] FreeType2_jll v2.15.0+0
   [559328eb] FriBidi_jll v1.0.19+0
   [0656b61e] GLFW_jll v3.5.1+0
-  [d2c73de3] GR_jll v0.73.30+0
+⌅ [d2c73de3] GR_jll v0.73.30+0
 ⌅ [b0724c58] GettextRuntime_jll v0.22.4+0
   [61579ee1] Ghostscript_jll v10.8.0+0
 ⌃ [7746bdde] Glib_jll v2.90.2+0
