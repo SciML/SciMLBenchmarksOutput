@@ -25,7 +25,7 @@ and on.
 using Catalyst, ReactionNetworkImporters,
     TimerOutputs, LinearAlgebra, ModelingToolkit, Chairmarks,
     LinearSolve, Symbolics, SymbolicUtils.Code, SparseArrays, CairoMakie,
-    PrettyTables
+    PrettyTables, Markdown
 using SymbolicIndexingInterface: default_values
 
 datadir  = joinpath(dirname(pathof(ReactionNetworkImporters)),"../data/bcr")
@@ -57,7 +57,7 @@ Parsing and adding reactions...done
 ────────────────────────────────────────────────────────────
                           Time              Allocations
                     ─────────────────    ──────────────────
- Tot / % measured:    13.4s / 0.0%         2.36GiB / 0.0%
+ Tot / % measured:    13.2s / 0.0%         2.37GiB / 0.0%
  ─────────────────  ─────────────────    ──────────────────
  Section    ncalls  time  %tot  avg      alloc  %tot  avg
 ────────────────────────────────────────────────────────────
@@ -126,7 +126,7 @@ show(to)
           Allocations
                                       ────────────────────────────────    ─
 ─────────────────────────────────
-          Tot / % measured:                     150s / 78.5%               
+          Tot / % measured:                     150s / 78.6%               
         22.8GiB / 72.7%
  ───────────────────────────────────  ────────────────────────────────    ─
 ─────────────────────────────────
@@ -134,19 +134,19 @@ show(to)
  alloc    %tot      avg
 ───────────────────────────────────────────────────────────────────────────
 ──────────────────────────────────
- Compile jacobian - no CSE         1   70.1s   59.3%   70.1s  ████▊       8
+ Compile jacobian - no CSE         1   70.0s   59.2%   70.0s  ████▊       8
 .81GiB   53.2%  8.81GiB  ████▎
- Compile jacobian - CSE            1   34.3s   29.0%   34.3s  ██▍         2
+ Compile jacobian - CSE            1   34.5s   29.2%   34.5s  ██▍         2
 .55GiB   15.4%  2.55GiB  █▎
- Calculate symbolic jacobian       1   9.49s    8.0%   9.49s  ▋           3
-.72GiB   22.4%  3.72GiB  █▊
- Build jacobian - no CSE           1   4.08s    3.4%   4.08s  ▎           1
+ Calculate symbolic jacobian       1   9.51s    8.0%   9.51s  ▋           3
+.72GiB   22.5%  3.72GiB  █▊
+ Build jacobian - no CSE           1   3.96s    3.4%   3.96s  ▎           1
 .36GiB    8.2%  1.36GiB  ▋
- Build jacobian - CSE              1   216ms    0.2%   216ms               
+ Build jacobian - CSE              1   211ms    0.2%   211ms               
 143MiB    0.8%   143MiB  ▏
- Compute jacobian - no CSE         1   403μs    0.0%   403μs               
+ Compute jacobian - no CSE         1   267μs    0.0%   267μs               
   176B    0.0%     176B
- Compute jacobian - CSE            1  38.4μs    0.0%  38.4μs               
+ Compute jacobian - CSE            1  70.9μs    0.0%  70.9μs               
   176B    0.0%     176B
 ───────────────────────────────────────────────────────────────────────────
 ──────────────────────────────────
@@ -253,93 +253,18 @@ end
 ```julia
 tabledata = hcat(N, jacobian_times, jacobian_allocs, build_times..., first_call_times..., second_call_times...)
 header = ["N", "Jacobian time", "Jacobian allocated memory (B)", "`build_function` time (no CSE)", "`build_function` time (CSE)", "First call time (no CSE)", "First call time (CSE)", "Second call time (no CSE)", "Second call time (CSE)"]
-pretty_table(tabledata; column_labels = header, backend = :html)
+Markdown.parse(pretty_table(String, tabledata; column_labels = header, backend = :markdown))
 ```
 
 
-<table>
-  <thead>
-    <tr class = "columnLabelRow">
-      <th style = "font-weight: bold; text-align: right;">N</th>
-      <th style = "font-weight: bold; text-align: right;">Jacobian time</th>
-      <th style = "font-weight: bold; text-align: right;">Jacobian allocated memory (B)</th>
-      <th style = "font-weight: bold; text-align: right;">`build_function` time (no CSE)</th>
-      <th style = "font-weight: bold; text-align: right;">`build_function` time (CSE)</th>
-      <th style = "font-weight: bold; text-align: right;">First call time (no CSE)</th>
-      <th style = "font-weight: bold; text-align: right;">First call time (CSE)</th>
-      <th style = "font-weight: bold; text-align: right;">Second call time (no CSE)</th>
-      <th style = "font-weight: bold; text-align: right;">Second call time (CSE)</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr class = "dataRow">
-      <td style = "text-align: right;">10.0</td>
-      <td style = "text-align: right;">1.00349</td>
-      <td style = "text-align: right;">4.478e8</td>
-      <td style = "text-align: right;">0.0069924</td>
-      <td style = "text-align: right;">0.0103045</td>
-      <td style = "text-align: right;">3.17988</td>
-      <td style = "text-align: right;">2.39704</td>
-      <td style = "text-align: right;">1.20313e-6</td>
-      <td style = "text-align: right;">8.31286e-7</td>
-    </tr>
-    <tr class = "dataRow">
-      <td style = "text-align: right;">20.0</td>
-      <td style = "text-align: right;">1.24323</td>
-      <td style = "text-align: right;">5.80649e8</td>
-      <td style = "text-align: right;">0.0104341</td>
-      <td style = "text-align: right;">0.0147692</td>
-      <td style = "text-align: right;">5.51338</td>
-      <td style = "text-align: right;">3.18278</td>
-      <td style = "text-align: right;">2.04457e-6</td>
-      <td style = "text-align: right;">1.32341e-6</td>
-    </tr>
-    <tr class = "dataRow">
-      <td style = "text-align: right;">40.0</td>
-      <td style = "text-align: right;">1.64546</td>
-      <td style = "text-align: right;">7.61849e8</td>
-      <td style = "text-align: right;">0.0170887</td>
-      <td style = "text-align: right;">0.0209875</td>
-      <td style = "text-align: right;">9.09221</td>
-      <td style = "text-align: right;">5.03557</td>
-      <td style = "text-align: right;">3.88886e-6</td>
-      <td style = "text-align: right;">2.04923e-6</td>
-    </tr>
-    <tr class = "dataRow">
-      <td style = "text-align: right;">80.0</td>
-      <td style = "text-align: right;">2.51368</td>
-      <td style = "text-align: right;">1.1694e9</td>
-      <td style = "text-align: right;">0.0319487</td>
-      <td style = "text-align: right;">0.0344543</td>
-      <td style = "text-align: right;">18.3303</td>
-      <td style = "text-align: right;">8.27131</td>
-      <td style = "text-align: right;">7.06325e-6</td>
-      <td style = "text-align: right;">3.20167e-6</td>
-    </tr>
-    <tr class = "dataRow">
-      <td style = "text-align: right;">160.0</td>
-      <td style = "text-align: right;">2.90134</td>
-      <td style = "text-align: right;">1.33725e9</td>
-      <td style = "text-align: right;">0.0426777</td>
-      <td style = "text-align: right;">0.0449539</td>
-      <td style = "text-align: right;">23.7098</td>
-      <td style = "text-align: right;">11.3458</td>
-      <td style = "text-align: right;">8.633e-6</td>
-      <td style = "text-align: right;">4.89417e-6</td>
-    </tr>
-    <tr class = "dataRow">
-      <td style = "text-align: right;">320.0</td>
-      <td style = "text-align: right;">3.37924</td>
-      <td style = "text-align: right;">1.51499e9</td>
-      <td style = "text-align: right;">0.0562282</td>
-      <td style = "text-align: right;">0.059164</td>
-      <td style = "text-align: right;">31.3594</td>
-      <td style = "text-align: right;">15.7699</td>
-      <td style = "text-align: right;">1.2719e-5</td>
-      <td style = "text-align: right;">5.38e-6</td>
-    </tr>
-  </tbody>
-</table>
+| **N** | **Jacobian time** | **Jacobian allocated memory (B)** | **`build_function` time (no CSE)** | **`build_function` time (CSE)** | **First call time (no CSE)** | **First call time (CSE)** | **Second call time (no CSE)** | **Second call time (CSE)** |
+| -----:| -----------------:| ---------------------------------:| ----------------------------------:| -------------------------------:| ----------------------------:| -------------------------:| -----------------------------:| --------------------------:|
+|  10.0 |           1.00566 |                         4.47808e8 |                         0.00676837 |                       0.0100217 |                      3.20316 |                   2.32249 |                    1.14856e-6 |                 8.29286e-7 |
+|  20.0 |           1.23694 |                         5.80636e8 |                          0.0100948 |                       0.0145765 |                      5.29642 |                   3.15222 |                    2.21115e-6 |                  1.4322e-6 |
+|  40.0 |           1.59755 |                         7.61847e8 |                          0.0163742 |                       0.0206656 |                      9.06611 |                   4.84075 |                      3.843e-6 |                 1.97729e-6 |
+|  80.0 |           2.47191 |                          1.1694e9 |                          0.0305363 |                       0.0337952 |                      17.6475 |                   8.09502 |                     6.8605e-6 |                 3.53175e-6 |
+| 160.0 |           2.92231 |                         1.33729e9 |                          0.0404635 |                       0.0435165 |                      24.3047 |                   11.1837 |                      8.446e-6 |                 4.14643e-6 |
+| 320.0 |           3.33697 |                         1.51495e9 |                          0.0531795 |                       0.0583803 |                      30.7792 |                   15.1105 |                    1.03245e-5 |                  6.0865e-6 |
 
 
 ```julia
@@ -463,7 +388,7 @@ And the full manifest:
 
 ```
 Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/Symbolics/Manifest.toml`
-  [47edcb42] ADTypes v1.25.1
+⌃ [47edcb42] ADTypes v1.25.1
   [14f7f29c] AMD v0.5.4
   [621f4979] AbstractFFTs v1.5.0
   [6e696c72] AbstractPlutoDingetjes v1.4.1
@@ -560,7 +485,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [663a7486] FreeTypeAbstraction v0.10.8
   [a85aefff] FunctionMaps v0.1.2
   [069b7b12] FunctionWrappers v1.1.3
-  [77dc65aa] FunctionWrappersWrappers v1.13.1
+⌃ [77dc65aa] FunctionWrappersWrappers v1.13.1
   [46192b85] GPUArraysCore v0.2.2
 ⌃ [28b8d3ca] GR v0.73.30
   [a0844989] Gamma v1.2.2
@@ -600,7 +525,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [ccbc3e58] JumpProcesses v10.3.0
   [5ab0869b] KernelDensity v0.6.13
   [ba0b0d4f] Krylov v0.10.14
-  [2faa5264] LHLFactorization v2.6.0
+⌃ [2faa5264] LHLFactorization v2.6.0
   [b964fa9f] LaTeXStrings v1.4.1
 ⌅ [23fbe1c1] Latexify v0.16.18
 ⌃ [21706172] LazyJLLWrappers v1.2.7
@@ -613,9 +538,9 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [1914dd2f] MacroTools v0.5.17
   [ee78f7c6] Makie v0.24.17
   [dbb5928d] MappedArrays v0.4.3
-  [a3da1e36] MatchMaker v1.3.3
+⌃ [a3da1e36] MatchMaker v1.3.3
   [0a4f8689] MathTeXEngine v0.6.9
-  [bb5d69b7] MaybeInplace v0.1.9
+⌃ [bb5d69b7] MaybeInplace v0.1.9
   [442fdcdd] Measures v0.3.3
   [0b3b1443] MicroMamba v0.1.16
   [e1d29d7a] Missings v1.2.1
@@ -633,7 +558,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [8913a72c] NonlinearSolve v4.34.1
 ⌃ [be0214bd] NonlinearSolveBase v2.59.0
 ⌃ [5959db7a] NonlinearSolveFirstOrder v2.11.3
-  [9a2c21bd] NonlinearSolveQuasiNewton v1.17.2
+⌃ [9a2c21bd] NonlinearSolveQuasiNewton v1.17.2
   [26075421] NonlinearSolveSpectralMethods v1.9.1
   [510215fc] Observables v0.5.7
   [6fe1bfb0] OffsetArrays v1.18.0
@@ -646,7 +571,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [4302a76b] OrdinaryDiffEqDifferentiation v3.16.3
 ⌃ [127b3ac7] OrdinaryDiffEqNonlinearSolve v2.13.1
 ⌃ [43230ef6] OrdinaryDiffEqRosenbrock v2.9.4
-  [b4bd8bb3] OrdinaryDiffEqRosenbrockTableaus v2.4.2
+⌃ [b4bd8bb3] OrdinaryDiffEqRosenbrockTableaus v2.4.2
 ⌃ [2d112036] OrdinaryDiffEqSDIRK v2.11.3
   [b1df2697] OrdinaryDiffEqTsit5 v2.2.1
   [79d7bb75] OrdinaryDiffEqVerner v2.5.4
@@ -661,7 +586,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [ccf2f8ad] PlotThemes v3.3.0
 ⌅ [995b91a9] PlotUtils v1.5.1
   [91a5bcdd] Plots v1.41.11
-  [e409e4f3] PoissonRandom v0.4.16
+⌃ [e409e4f3] PoissonRandom v0.4.16
   [647866c9] PolygonOps v0.1.2
   [f27b6e38] Polynomials v4.1.6
   [2dfb63ee] PooledArrays v1.4.3
@@ -672,7 +597,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [27ebfcd6] Primes v0.5.7
   [92933f4c] ProgressMeter v1.13.0
   [43287f4e] PtrArrays v1.4.0
-  [0c0d3e7f] PureKLU v1.8.0
+⌃ [0c0d3e7f] PureKLU v1.8.0
 ⌃ [6099a3de] PythonCall v0.9.36
   [4b34888f] QOI v1.0.3
   [1fd47b50] QuadGK v2.11.3
@@ -700,7 +625,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [19f34311] SciMLJacobianOperators v0.1.21
 ⌃ [a6db7da4] SciMLLogging v2.1.1
 ⌃ [c0aeaf25] SciMLOperators v1.31.0
-  [431bcebd] SciMLPublic v1.3.1
+⌃ [431bcebd] SciMLPublic v1.3.1
   [53ae85a6] SciMLStructures v1.10.7
   [7e506255] ScopedValues v1.6.2
   [6c6a2e73] Scratch v1.3.0
@@ -714,13 +639,13 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [45858cf5] Sixel v0.1.7
   [ed01d8cd] Sobol v1.5.0
   [a2af1166] SortingAlgorithms v1.2.3
-  [a57abbd0] SparseColumnPivotedQR v2.2.1
+⌃ [a57abbd0] SparseColumnPivotedQR v2.2.1
   [0a514795] SparseMatrixColorings v0.4.30
   [276daf66] SpecialFunctions v2.9.2
   [d9f839d0] SpecializedDeepcopy v0.3.1
   [cae243ae] StackViews v0.1.2
   [0c0c59c1] StarAlgebras v0.4.7
-  [64909d44] StateSelection v1.11.1
+⌃ [64909d44] StateSelection v1.11.1
 ⌃ [90137ffa] StaticArrays v1.9.26
   [1e83bf80] StaticArraysCore v1.4.5
   [10745b16] Statistics v1.11.5
@@ -733,7 +658,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [856f2bd8] StructTypes v1.11.1
   [123dc426] SymEngine v0.13.4
 ⌃ [2efcf032] SymbolicIndexingInterface v0.3.59
-  [19f23fe9] SymbolicLimits v1.3.6
+⌃ [19f23fe9] SymbolicLimits v1.3.6
 ⌃ [d1185830] SymbolicUtils v4.58.3
 ⌃ [0c5d862f] Symbolics v7.55.1
   [3783bdb8] TableTraits v1.0.1
@@ -741,7 +666,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [ed4db957] TaskLocalValues v0.1.3
   [6aa5eb33] TaylorSeries v0.23.6
   [62fd8b95] TensorCore v0.1.1
-  [8ea1fca8] TermInterface v2.0.1
+⌃ [8ea1fca8] TermInterface v2.0.1
   [1c621080] TestItems v1.1.0
   [731e570b] TiffImages v0.11.10
   [a759f4b9] TimerOutputs v1.2.3

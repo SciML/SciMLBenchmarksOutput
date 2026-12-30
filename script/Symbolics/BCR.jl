@@ -2,7 +2,7 @@
 using Catalyst, ReactionNetworkImporters,
     TimerOutputs, LinearAlgebra, ModelingToolkit, Chairmarks,
     LinearSolve, Symbolics, SymbolicUtils.Code, SparseArrays, CairoMakie,
-    PrettyTables
+    PrettyTables, Markdown
 using SymbolicIndexingInterface: default_values
 
 datadir  = joinpath(dirname(pathof(ReactionNetworkImporters)),"../data/bcr")
@@ -128,7 +128,7 @@ end
 
 tabledata = hcat(N, jacobian_times, jacobian_allocs, build_times..., first_call_times..., second_call_times...)
 header = ["N", "Jacobian time", "Jacobian allocated memory (B)", "`build_function` time (no CSE)", "`build_function` time (CSE)", "First call time (no CSE)", "First call time (CSE)", "Second call time (no CSE)", "Second call time (CSE)"]
-pretty_table(tabledata; column_labels = header, backend = :html)
+Markdown.parse(pretty_table(String, tabledata; column_labels = header, backend = :markdown))
 
 
 f = Figure(size = (750, 400))
