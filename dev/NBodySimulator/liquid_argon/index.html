@@ -78,7 +78,8 @@ function run_benchmark!(results, t, integrators, tol...; c = ones(length(integra
 
         for (idx, i) in enumerate(integrators)
             push!(results, [
-                string(i), runtime[i], get_tol(idx)..., abs(ΔE[i]), nt[i], nf[i], c[idx]])
+                string(i), runtime[i], get_tol(idx)..., abs(ΔE[i]), nt[i], nf[i],
+                nt[i] &gt; 0 ? runtime[i] / nt[i] : NaN])
         end
     end
     return results
@@ -92,7 +93,7 @@ end</code></pre><pre><code class="nohighlight hljs">run_benchmark! (generic func
     Yoshida6,
     KahanLi8,
     SofSpa10
-];</code></pre><p>Since for each method there is a different cost for a timestep, we need to take that into account when choosing the tolerances (<code>dt</code>s or <code>abstol</code>&amp;<code>reltol</code>) for the solvers. This cost was estimated using the commented code below and the results were hardcoded in order to prevent fluctuations in the results between runs due to differences in calibration times.</p><p>The calibration is based on running a simulation with equal tolerances for all solvers and then computing the cost as the runtime / number of timesteps. The absolute value of the cost is not very relevant, so the cost was normalized to the cost of one <code>VelocityVerlet</code> step.</p><pre><code class="language-julia hljs">config(integrators, c, τ) = [(alg = a, dt = τ*cₐ) for (a, cₐ) in zip(integrators, c)]
+];</code></pre><p>The fixed weights below set the step sizes and tolerances for each integrator. Keeping the weights fixed makes the input grid reproducible. The results report measured seconds per accepted step, including time spent on rejected steps.</p><pre><code class="language-julia hljs">config(integrators, c, τ) = [(alg = a, dt = τ*cₐ) for (a, cₐ) in zip(integrators, c)]
 
 t = 35.0
 τs = 1e-3
@@ -101,14 +102,6 @@ t = 35.0
 c_symplectic = ones(length(symplectic_integrators))
 benchmark(Dict(), Dict(), Dict(), Dict(), Dict(), Dict(), 10.0,
     config(symplectic_integrators, c_symplectic, τs))
-
-# results = DataFrame(:integrator=&gt;String[], :runtime=&gt;Float64[], :τ=&gt;Float64[],
-#     :EnergyError=&gt;Float64[], :timesteps=&gt;Int[], :f_evals=&gt;Int[], :cost=&gt;Float64[]);
-# run_benchmark!(results, t, symplectic_integrators, τs)
-
-# c_symplectic .= results[!, :runtime] ./ results[!, :timesteps]
-# c_Verlet = c_symplectic[1]
-# c_symplectic /= c_Verlet
 
 c_symplectic = [
     1.00,   # VelocityVerlet
@@ -120,20 +113,11 @@ c_symplectic = [
     3.74,   # Yoshida6
     8.44,   # KahanLi8
     15.76   # SofSpa10
-]</code></pre><pre><code class="nohighlight hljs">9-element Vector{Float64}:
-  1.0
-  1.05
-  0.98
-  1.02
-  2.38
-  2.92
-  3.74
-  8.44
- 15.76</code></pre><p>Let us now benchmark the solvers for a fixed simulation time and variable timestep</p><pre><code class="language-julia hljs">t = 10.0
+];</code></pre><p>Let us now benchmark the solvers for a fixed simulation time and variable timestep</p><pre><code class="language-julia hljs">t = 10.0
 τs = 10 .^ range(-4, -3, length = 10)
 
 results = DataFrame(:integrator=&gt;String[], :runtime=&gt;Float64[], :τ=&gt;Float64[],
-    :EnergyError=&gt;Float64[], :timesteps=&gt;Int[], :f_evals=&gt;Int[], :cost=&gt;Float64[]);
+    :EnergyError=&gt;Float64[], :timesteps=&gt;Int[], :f_evals=&gt;Int[], :seconds_per_step=&gt;Float64[]);
 run_benchmark!(results, t, symplectic_integrators, τs, c = c_symplectic)</code></pre><pre><code class="nohighlight hljs">90×7 DataFrame
  Row │ integrator                         runtime   τ         EnergyError  
 tim ⋯
@@ -141,30 +125,30 @@ tim ⋯
 Int ⋯
 ─────┼─────────────────────────────────────────────────────────────────────
 ─────
-   1 │ OrdinaryDiffEqSymplecticRK.Veloc…  23.8599   0.0001     0.00232702  
+   1 │ OrdinaryDiffEqSymplecticRK.Veloc…  24.8878   0.0001     0.00232702  
     ⋯
-   2 │ OrdinaryDiffEqSymplecticRK.Verle…  23.2391   0.000105   0.00213909
-   3 │ OrdinaryDiffEqSymplecticRK.Pseud…  47.4923   9.8e-5     0.00335772
-   4 │ OrdinaryDiffEqSymplecticRK.McAte2  71.545    0.000102   0.00334536
-   5 │ OrdinaryDiffEqSymplecticRK.Calvo…  58.9605   0.000238   0.0009852   
+   2 │ OrdinaryDiffEqSymplecticRK.Verle…  24.3519   0.000105   0.00213909
+   3 │ OrdinaryDiffEqSymplecticRK.Pseud…  49.1296   9.8e-5     0.00335772
+   4 │ OrdinaryDiffEqSymplecticRK.McAte2  74.4922   0.000102   0.00334536
+   5 │ OrdinaryDiffEqSymplecticRK.Calvo…  60.7268   0.000238   0.0009852   
     ⋯
-   6 │ OrdinaryDiffEqSymplecticRK.McAte5  57.8024   0.000292   9.95913e-5
-   7 │ OrdinaryDiffEqSymplecticRK.Yoshi…  50.088    0.000374   0.00135281
-   8 │ OrdinaryDiffEqSymplecticRK.Kahan…  50.8513   0.000844   0.025281
+   6 │ OrdinaryDiffEqSymplecticRK.McAte5  59.7758   0.000292   9.95913e-5
+   7 │ OrdinaryDiffEqSymplecticRK.Yoshi…  52.1862   0.000374   0.00135281
+   8 │ OrdinaryDiffEqSymplecticRK.Kahan…  52.7225   0.000844   0.025281
   ⋮  │                 ⋮                     ⋮         ⋮           ⋮       
     ⋱
-  84 │ OrdinaryDiffEqSymplecticRK.Pseud…   5.3984   0.00098    0.0960019   
+  84 │ OrdinaryDiffEqSymplecticRK.Pseud…   5.51283  0.00098    0.0960019   
     ⋯
-  85 │ OrdinaryDiffEqSymplecticRK.McAte2   7.65517  0.00102    0.0326157
-  86 │ OrdinaryDiffEqSymplecticRK.Calvo…   6.4244   0.00238    0.0347713
-  87 │ OrdinaryDiffEqSymplecticRK.McAte5   6.22558  0.00292    0.0207837
-  88 │ OrdinaryDiffEqSymplecticRK.Yoshi…   5.65326  0.00374    0.0583815   
+  85 │ OrdinaryDiffEqSymplecticRK.McAte2   7.95564  0.00102    0.0326157
+  86 │ OrdinaryDiffEqSymplecticRK.Calvo…   6.65131  0.00238    0.0347713
+  87 │ OrdinaryDiffEqSymplecticRK.McAte5   6.47493  0.00292    0.0207837
+  88 │ OrdinaryDiffEqSymplecticRK.Yoshi…   5.78754  0.00374    0.0583815   
     ⋯
-  89 │ OrdinaryDiffEqSymplecticRK.Kahan…   5.30586  0.00844    0.0647342
-  90 │ OrdinaryDiffEqSymplecticRK.SofSp…   6.03292  0.01576    2.26617
+  89 │ OrdinaryDiffEqSymplecticRK.Kahan…   5.56826  0.00844    0.0647342
+  90 │ OrdinaryDiffEqSymplecticRK.SofSp…   6.23613  0.01576    2.26617
                                                    3 columns and 75 rows om
 itted</code></pre><p>The energy error as a function of runtime is given by</p><pre><code class="language-julia hljs">@df results plot(:EnergyError, :runtime, group = :integrator,
-    xscale = :log10, yscale = :log10, xlabel = &quot;Energy error&quot;, ylabel = &quot;Runtime (s)&quot;)</code></pre><p><img src="../figures/liquid_argon_6_1.png" alt/></p><p>Looking at the runtime as a function of the number of timesteps, the runtime of each method is proportional to the number of steps (in the table above, a 10x larger <code>τ</code> gives a roughly 10x shorter runtime), with the constant of proportionality set by the cost per step estimated above.</p><pre><code class="language-julia hljs">@df results plot(:timesteps, :runtime, group = :integrator,
+    xscale = :log10, yscale = :log10, xlabel = &quot;Energy error&quot;, ylabel = &quot;Runtime (s)&quot;)</code></pre><p><img src="../figures/liquid_argon_6_1.png" alt/></p><p>The slope of runtime against accepted steps shows the average cost per step.</p><pre><code class="language-julia hljs">@df results plot(:timesteps, :runtime, group = :integrator,
     xscale = :log10, yscale = :log10, xlabel = &quot;Number of timesteps&quot;, ylabel = &quot;Runtime (s)&quot;)</code></pre><p><img src="../figures/liquid_argon_7_1.png" alt/></p><p>We can also look at the energy error history</p><pre><code class="language-julia hljs">function benchmark(energyerr, rts, ts, t, configs)
     simulation = setup(t)
     prob = SecondOrderODEProblem(simulation)
@@ -200,7 +184,7 @@ plt</code></pre><p><img src="../figures/liquid_argon_8_1.png" alt/></p><p>Now, l
     DPRKN6,
     DPRKN8,
     DPRKN12
-];</code></pre><p>Similarly to the case of symplectic methods, we will take into account the average cost per timestep in order to have a fair comparison between the solvers.</p><p>A note on the tolerance range. The Lennard-Jones potential used here is <em>truncated</em> at <code>R</code> and not shifted or smoothed, so the acceleration is discontinuous every time a pair of particles crosses the cutoff radius. An adaptive error controller cannot integrate through those jumps: below roughly <code>reltol = 1e-7</code> the majority of the proposed steps are rejected at cutoff crossings, the accepted step size collapses, and the cost diverges. Measured separately when this grid was chosen (not by this page; N=128, t=10, one solve of <code>Tsit5</code>, extrapolated from a step-capped run):</p><table><tr><th style="text-align: right"><code>reltol</code></th><th style="text-align: right">runtime for <code>t = 10</code></th></tr><tr><td style="text-align: right">1.2e-13</td><td style="text-align: right">2260 s</td></tr><tr><td style="text-align: right">1.2e-10</td><td style="text-align: right">1080 s</td></tr><tr><td style="text-align: right">1.2e-09</td><td style="text-align: right">340 s</td></tr><tr><td style="text-align: right">1.2e-08</td><td style="text-align: right">165 s</td></tr><tr><td style="text-align: right">1.2e-07</td><td style="text-align: right">66 s</td></tr><tr><td style="text-align: right">1.2e-06</td><td style="text-align: right">23 s</td></tr><tr><td style="text-align: right">1.2e-05</td><td style="text-align: right">9 s</td></tr><tr><td style="text-align: right">1.2e-04</td><td style="text-align: right">5 s</td></tr></table><p>The <em>loose</em> end of the old grid is dangerous for a different reason: with <code>abstol = reltol = at*2^cₐ</code> the high-order solvers get a tolerance up to <code>2^11.38 = 2666</code> times looser than the grid point, and at that point they stop solving the problem at all. In the last successfully published build of this benchmark <code>Vern9</code> at <code>reltol = 0.267</code> took <strong>55389 s</strong> (15.4 h) for a single configuration, for an energy error of 325 – i.e. no usable answer. That configuration reproduces on current versions.</p><p>So the historical <code>10 .^ range(-14, -4, length = 10)</code> grid spent essentially all of its wall time outside the range where the error controller works, at both ends. We use a grid that stays inside it.</p><pre><code class="language-julia hljs">function config(integrators, c, at, rt)
+];</code></pre><p>The Lennard-Jones potential is truncated at <code>R</code>. Acceleration jumps when a pair of particles crosses the cutoff. Tight tolerances can cause repeated step rejections there. At the other end of the grid, scaling by <code>2^cₐ</code> can make the tolerance too loose to resolve the trajectory. Compare energy error and runtime across the grid below.</p><pre><code class="language-julia hljs">function config(integrators, c, at, rt)
     [(alg = a, abstol = at*2^cₐ, reltol = rt*2^cₐ) for (a, cₐ) in zip(integrators, c)]
 end
 
@@ -215,13 +199,6 @@ c_adaptive = ones(length(adaptive_integrators))
 benchmark(Dict(), Dict(), Dict(), Dict(), Dict(), Dict(), 10.0,
     config(adaptive_integrators, 1, ats[end], rts[end]))
 
-# results = DataFrame(:integrator=&gt;String[], :runtime=&gt;Float64[], :abstol=&gt;Float64[],
-#    :reltol=&gt;Float64[], :EnergyError=&gt;Float64[], :timesteps=&gt;Int[], :f_evals=&gt;Int[], :cost=&gt;Float64[]);
-# run_benchmark!(results, t, adaptive_integrators, ats[1], rts[1])
-
-# c_adaptive .= results[!, :runtime] ./ results[!, :timesteps]
-# c_adaptive /= c_Verlet
-
 c_adaptive = [
     3.55,   # Tsit5,
     7.84,   # Vern7,
@@ -229,16 +206,10 @@ c_adaptive = [
     3.56,   # DPRKN6,
     5.10,   # DPRKN8,
     8.85    # DPRKN12,
-]</code></pre><pre><code class="nohighlight hljs">6-element Vector{Float64}:
-  3.55
-  7.84
- 11.38
-  3.56
-  5.1
-  8.85</code></pre><p>Let us now benchmark the solvers for a fixed simulation time and variable timestep</p><pre><code class="language-julia hljs">t = 10.0
+];</code></pre><p>Let us now benchmark the solvers for a fixed simulation time and variable timestep</p><pre><code class="language-julia hljs">t = 10.0
 
 results = DataFrame(:integrator=&gt;String[], :runtime=&gt;Float64[], :abstol=&gt;Float64[],
-    :reltol=&gt;Float64[], :EnergyError=&gt;Float64[], :timesteps=&gt;Int[], :f_evals=&gt;Int[], :cost=&gt;Float64[]);
+    :reltol=&gt;Float64[], :EnergyError=&gt;Float64[], :timesteps=&gt;Int[], :f_evals=&gt;Int[], :seconds_per_step=&gt;Float64[]);
 run_benchmark!(results, t, adaptive_integrators, ats, rts, c = c_adaptive)</code></pre><pre><code class="nohighlight hljs">30×8 DataFrame
  Row │ integrator                  runtime    abstol       reltol       Ene
 rgy ⋯
@@ -246,42 +217,42 @@ rgy ⋯
 at6 ⋯
 ─────┼─────────────────────────────────────────────────────────────────────
 ─────
-   1 │ OrdinaryDiffEqTsit5.Tsit5    92.0778   1.17127e-8   1.17127e-8     0
+   1 │ OrdinaryDiffEqTsit5.Tsit5    94.9879   1.17127e-8   1.17127e-8     0
 .21 ⋯
-   2 │ OrdinaryDiffEqVerner.Vern7   66.8911   2.29126e-7   2.29126e-7     0
+   2 │ OrdinaryDiffEqVerner.Vern7   69.3441   2.29126e-7   2.29126e-7     0
 .01
-   3 │ OrdinaryDiffEqVerner.Vern9   88.9596   2.66515e-6   2.66515e-6     0
+   3 │ OrdinaryDiffEqVerner.Vern9   91.0835   2.66515e-6   2.66515e-6     0
 .00
-   4 │ OrdinaryDiffEqRKN.DPRKN6    275.473    1.17942e-8   1.17942e-8     0
+   4 │ OrdinaryDiffEqRKN.DPRKN6    285.768    1.17942e-8   1.17942e-8     0
 .03
-   5 │ OrdinaryDiffEqRKN.DPRKN8    282.067    3.42968e-8   3.42968e-8     0
+   5 │ OrdinaryDiffEqRKN.DPRKN8    291.874    3.42968e-8   3.42968e-8     0
 .00 ⋯
-   6 │ OrdinaryDiffEqRKN.DPRKN12   129.862    4.6144e-7    4.6144e-7      0
+   6 │ OrdinaryDiffEqRKN.DPRKN12   130.89     4.6144e-7    4.6144e-7      0
 .00
-   7 │ OrdinaryDiffEqTsit5.Tsit5    33.0719   1.17127e-7   1.17127e-7     0
+   7 │ OrdinaryDiffEqTsit5.Tsit5    33.8459   1.17127e-7   1.17127e-7     0
 .50
-   8 │ OrdinaryDiffEqVerner.Vern7   18.2019   2.29126e-6   2.29126e-6     0
+   8 │ OrdinaryDiffEqVerner.Vern7   18.6876   2.29126e-6   2.29126e-6     0
 .00
   ⋮  │             ⋮                   ⋮           ⋮            ⋮          
     ⋱
-  24 │ OrdinaryDiffEqRKN.DPRKN12     3.83555  0.00046144   0.00046144     0
+  24 │ OrdinaryDiffEqRKN.DPRKN12     4.01437  0.00046144   0.00046144     0
 .02 ⋯
-  25 │ OrdinaryDiffEqTsit5.Tsit5     2.48775  0.000117127  0.000117127   37
+  25 │ OrdinaryDiffEqTsit5.Tsit5     2.57191  0.000117127  0.000117127   37
 .07
-  26 │ OrdinaryDiffEqVerner.Vern7    2.61208  0.00229126   0.00229126    58
+  26 │ OrdinaryDiffEqVerner.Vern7    2.69195  0.00229126   0.00229126    58
 .73
-  27 │ OrdinaryDiffEqVerner.Vern9    2.9637   0.0266515    0.0266515    240
+  27 │ OrdinaryDiffEqVerner.Vern9    3.06391  0.0266515    0.0266515    240
 .82
-  28 │ OrdinaryDiffEqRKN.DPRKN6      2.72527  0.000117942  0.000117942    0
+  28 │ OrdinaryDiffEqRKN.DPRKN6      2.80814  0.000117942  0.000117942    0
 .77 ⋯
-  29 │ OrdinaryDiffEqRKN.DPRKN8      2.51951  0.000342968  0.000342968    0
+  29 │ OrdinaryDiffEqRKN.DPRKN8      2.58558  0.000342968  0.000342968    0
 .08
-  30 │ OrdinaryDiffEqRKN.DPRKN12     1.90706  0.0046144    0.0046144     24
+  30 │ OrdinaryDiffEqRKN.DPRKN12     1.93892  0.0046144    0.0046144     24
 .23
                                                    4 columns and 15 rows om
 itted</code></pre><p>The energy error as a function of runtime is given by</p><pre><code class="language-julia hljs">@df results plot(:EnergyError, :runtime, group = :integrator,
     xscale = :log10, yscale = :log10, xlabel = &quot;Energy error&quot;, ylabel = &quot;Runtime (s)&quot;)</code></pre><p><img src="../figures/liquid_argon_12_1.png" alt/></p><p>If we consider the number of function evaluations instead, we obtain</p><pre><code class="language-julia hljs">@df results plot(:EnergyError, :f_evals, group = :integrator,
-    xscale = :log10, yscale = :log10, xlabel = &quot;Energy error&quot;, ylabel = &quot;Number of f evals&quot;)</code></pre><p><img src="../figures/liquid_argon_13_1.png" alt/></p><p>We will now compare the best performing solvers</p><pre><code class="language-julia hljs">t = 10.0
+    xscale = :log10, yscale = :log10, xlabel = &quot;Energy error&quot;, ylabel = &quot;Number of f evals&quot;)</code></pre><p><img src="../figures/liquid_argon_13_1.png" alt/></p><p>We now compare a subset of the symplectic and adaptive methods.</p><pre><code class="language-julia hljs">t = 10.0
 
 symplectic_integrators = [
     VelocityVerlet,
@@ -300,7 +271,7 @@ c_symplectic = [
 ]
 
 results1 = DataFrame(:integrator=&gt;String[], :runtime=&gt;Float64[], :τ=&gt;Float64[],
-    :EnergyError=&gt;Float64[], :timesteps=&gt;Int[], :f_evals=&gt;Int[], :cost=&gt;Float64[]);
+    :EnergyError=&gt;Float64[], :timesteps=&gt;Int[], :f_evals=&gt;Int[], :seconds_per_step=&gt;Float64[]);
 run_benchmark!(results1, t, symplectic_integrators, τs, c = c_symplectic)
 
 adaptive_integrators=[
@@ -316,7 +287,7 @@ c_adaptive = [
 ]
 
 results2 = DataFrame(:integrator=&gt;String[], :runtime=&gt;Float64[], :abstol=&gt;Float64[],
-    :reltol=&gt;Float64[], :EnergyError=&gt;Float64[], :timesteps=&gt;Int[], :f_evals=&gt;Int[], :cost=&gt;Float64[]);
+    :reltol=&gt;Float64[], :EnergyError=&gt;Float64[], :timesteps=&gt;Int[], :f_evals=&gt;Int[], :seconds_per_step=&gt;Float64[]);
 run_benchmark!(results2, t, adaptive_integrators, ats, rts, c = c_adaptive)
 
 append!(results1, results2, cols = :union)
@@ -327,37 +298,37 @@ gyE ⋯
 t64 ⋯
 ─────┼─────────────────────────────────────────────────────────────────────
 ─────
-   1 │ OrdinaryDiffEqSymplecticRK.Veloc…  23.9028         0.0001        0.0
+   1 │ OrdinaryDiffEqSymplecticRK.Veloc…  24.8934         0.0001        0.0
 023 ⋯
-   2 │ OrdinaryDiffEqSymplecticRK.Verle…  23.4054         0.000105      0.0
+   2 │ OrdinaryDiffEqSymplecticRK.Verle…  24.1938         0.000105      0.0
 021
-   3 │ OrdinaryDiffEqSymplecticRK.Pseud…  47.5223         9.8e-5        0.0
+   3 │ OrdinaryDiffEqSymplecticRK.Pseud…  49.2614         9.8e-5        0.0
 033
-   4 │ OrdinaryDiffEqSymplecticRK.McAte2  72.2119         0.000102      0.0
+   4 │ OrdinaryDiffEqSymplecticRK.McAte2  74.2968         0.000102      0.0
 033
-   5 │ OrdinaryDiffEqSymplecticRK.Calvo…  58.6632         0.000238      0.0
+   5 │ OrdinaryDiffEqSymplecticRK.Calvo…  61.0005         0.000238      0.0
 009 ⋯
-   6 │ OrdinaryDiffEqSymplecticRK.Veloc…  19.1235         0.000129155   0.0
+   6 │ OrdinaryDiffEqSymplecticRK.Veloc…  20.1081         0.000129155   0.0
 071
-   7 │ OrdinaryDiffEqSymplecticRK.Verle…  17.5213         0.000135613   0.0
+   7 │ OrdinaryDiffEqSymplecticRK.Verle…  18.4004         0.000135613   0.0
 050
-   8 │ OrdinaryDiffEqSymplecticRK.Pseud…  36.478          0.000126572   0.0
+   8 │ OrdinaryDiffEqSymplecticRK.Pseud…  37.9082         0.000126572   0.0
 031
   ⋮  │                 ⋮                     ⋮              ⋮              
  ⋮  ⋱
-  59 │ OrdinaryDiffEqRKN.DPRKN12          16.8438   missing             0.0
+  59 │ OrdinaryDiffEqRKN.DPRKN12          17.3532   missing             0.0
 175 ⋯
-  60 │ OrdinaryDiffEqRKN.DPRKN6            5.06068  missing             0.0
+  60 │ OrdinaryDiffEqRKN.DPRKN6            5.22242  missing             0.0
 087
-  61 │ OrdinaryDiffEqRKN.DPRKN8            5.62227  missing             0.0
+  61 │ OrdinaryDiffEqRKN.DPRKN8            5.90012  missing             0.0
 081
-  62 │ OrdinaryDiffEqRKN.DPRKN12           3.85924  missing             0.0
+  62 │ OrdinaryDiffEqRKN.DPRKN12           3.96299  missing             0.0
 288
-  63 │ OrdinaryDiffEqRKN.DPRKN6            2.69537  missing             0.7
+  63 │ OrdinaryDiffEqRKN.DPRKN6            2.80283  missing             0.7
 758 ⋯
-  64 │ OrdinaryDiffEqRKN.DPRKN8            2.48745  missing             0.0
+  64 │ OrdinaryDiffEqRKN.DPRKN8            2.59291  missing             0.0
 889
-  65 │ OrdinaryDiffEqRKN.DPRKN12           1.885    missing            24.2
+  65 │ OrdinaryDiffEqRKN.DPRKN12           1.93912  missing            24.2
 378
                                                    6 columns and 50 rows om
 itted</code></pre><p>The energy error as a function of runtime is given by</p><pre><code class="language-julia hljs">@df results1 plot(:EnergyError, :runtime, group = :integrator,
@@ -378,16 +349,17 @@ Environment:
 </code></pre><p>Package Information:</p><pre><code class="nohighlight hljs">Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/NBodySimulator/Project.toml`
   [6e4b80f9] BenchmarkTools v1.8.0
   [a93c6f00] DataFrames v1.8.3
-  [0e6f8da7] NBodySimulator v1.16.1
+⌃ [0e6f8da7] NBodySimulator v1.16.1
   [1dea7af3] OrdinaryDiffEq v7.8.4
   [af6ede74] OrdinaryDiffEqRKN v2.3.3
   [fa646aed] OrdinaryDiffEqSymplecticRK v2.3.3
   [91a5bcdd] Plots v1.41.11
   [33c8b6b6] ProgressLogging v0.1.6
-  [31c91b34] SciMLBenchmarks v0.2.3
-  [90137ffa] StaticArrays v1.9.26
-  [f3b207a7] StatsPlots v0.15.8</code></pre><p>And the full manifest:</p><pre><code class="nohighlight hljs">Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/NBodySimulator/Manifest.toml`
-  [47edcb42] ADTypes v1.25.1
+⌃ [31c91b34] SciMLBenchmarks v0.2.3
+⌃ [90137ffa] StaticArrays v1.9.26
+  [f3b207a7] StatsPlots v0.15.8
+Info Packages marked with ⌃ have new versions available and may be upgradable.</code></pre><p>And the full manifest:</p><pre><code class="nohighlight hljs">Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/NBodySimulator/Manifest.toml`
+⌃ [47edcb42] ADTypes v1.25.1
   [14f7f29c] AMD v0.5.4
   [621f4979] AbstractFFTs v1.5.0
   [1520ce14] AbstractTrees v0.4.5
@@ -398,19 +370,19 @@ Environment:
   [4fba245c] ArrayInterface v7.31.0
   [13072b0f] AxisAlgorithms v1.1.0
   [6e4b80f9] BenchmarkTools v1.8.0
-  [b2a6c25c] BinaryHeaps v1.1.0
+⌃ [b2a6c25c] BinaryHeaps v1.1.0
   [70df07ce] BracketingNonlinearSolve v1.17.0
   [d360d2e6] ChainRulesCore v1.27.1
   [aaaa29a8] Clustering v0.15.9
   [35d6a980] ColorSchemes v3.32.0
-  [3da002f7] ColorTypes v0.12.5
+⌃ [3da002f7] ColorTypes v0.12.5
   [c3611d14] ColorVectorSpace v0.11.3
-  [5ae59095] Colors v0.13.4
-  [38540f10] CommonSolve v0.2.14
+⌃ [5ae59095] Colors v0.13.4
+⌃ [38540f10] CommonSolve v0.2.14
   [bbf7d656] CommonSubexpressions v0.3.1
   [34da2185] Compat v4.18.1
   [a33af91c] CompositionsBase v0.1.2
-  [2569d6c7] ConcreteStructs v0.2.10
+⌃ [2569d6c7] ConcreteStructs v0.2.10
   [187b0558] ConstructionBase v1.6.1
   [d38c429a] Contour v0.6.3
   [a8cc5b0e] Crayons v4.2.0
@@ -419,12 +391,12 @@ Environment:
   [864edb3b] DataStructures v0.19.7
   [e2d170a0] DataValueInterfaces v1.0.0
   [8bb1440f] DelimitedFiles v1.9.1
-  [2b5f629d] DiffEqBase v7.23.3
+⌃ [2b5f629d] DiffEqBase v7.23.3
   [163ba53b] DiffResults v1.1.0
   [b552c78f] DiffRules v1.18.1
   [a0c0ee7d] DifferentiationInterface v0.7.22
   [b4f34e82] Distances v0.10.12
-  [31c24e10] Distributions v0.25.136
+⌃ [31c24e10] Distributions v0.25.136
 ⌅ [ffbed154] DocStringExtensions v0.9.5
   [4e289a0a] EnumX v1.0.7
   [f151be2c] EnzymeCore v0.8.31
@@ -432,20 +404,20 @@ Environment:
   [21656369] ExpressionExplorer v1.1.6
   [c87230d0] FFMPEG v0.4.6
   [b86e33f2] FFTA v0.3.3
-  [7034ab61] FastBroadcast v2.0.0
+⌃ [7034ab61] FastBroadcast v2.0.0
   [9aa1b823] FastClosures v0.3.2
   [a4df4552] FastPower v1.5.3
   [5789e2e9] FileIO v1.20.0
   [1a297f60] FillArrays v1.19.0
-  [64ca27bc] FindFirstFunctions v3.4.2
+⌃ [64ca27bc] FindFirstFunctions v3.4.2
   [6a86dc24] FiniteDiff v2.33.1
 ⌃ [53c48c17] FixedPointNumbers v0.8.6
   [1fa38f19] Format v1.3.7
   [f6369f11] ForwardDiff v1.5.1
   [069b7b12] FunctionWrappers v1.1.3
-  [77dc65aa] FunctionWrappersWrappers v1.13.1
+⌃ [77dc65aa] FunctionWrappersWrappers v1.13.1
   [46192b85] GPUArraysCore v0.2.2
-  [28b8d3ca] GR v0.73.30
+⌃ [28b8d3ca] GR v0.73.30
   [a0844989] Gamma v1.2.2
 ⌅ [eafb193a] Highlights v0.5.3
   [34004b35] HypergeometricFunctions v0.3.31
@@ -461,91 +433,91 @@ Environment:
 ⌅ [682c06a0] JSON v0.21.4
   [5ab0869b] KernelDensity v0.6.13
   [ba0b0d4f] Krylov v0.10.14
-  [2faa5264] LHLFactorization v2.6.0
+⌃ [2faa5264] LHLFactorization v2.6.0
   [b964fa9f] LaTeXStrings v1.4.1
 ⌅ [23fbe1c1] Latexify v0.16.18
-  [21706172] LazyJLLWrappers v1.2.7
+⌃ [21706172] LazyJLLWrappers v1.2.7
 ⌃ [87fe0de2] LineSearch v0.1.22
-  [7ed4a6bd] LinearSolve v5.26.1
+⌃ [7ed4a6bd] LinearSolve v5.26.1
   [2ab3a3ac] LogExpFunctions v1.0.6
   [e6f89c97] LoggingExtras v1.3.0
   [1914dd2f] MacroTools v0.5.17
-  [bb5d69b7] MaybeInplace v0.1.9
+⌃ [bb5d69b7] MaybeInplace v0.1.9
   [442fdcdd] Measures v0.3.3
   [e1d29d7a] Missings v1.2.1
-  [46d2c3a1] MuladdMacro v0.2.8
+⌃ [46d2c3a1] MuladdMacro v0.2.8
   [6f286f6a] MultivariateStats v0.10.5
   [ffc61752] Mustache v1.1.0
-  [0e6f8da7] NBodySimulator v1.16.1
+⌃ [0e6f8da7] NBodySimulator v1.16.1
   [77ba4419] NaNMath v1.2.0
   [b8a86587] NearestNeighbors v1.1.0
-  [8913a72c] NonlinearSolve v4.34.1
+⌃ [8913a72c] NonlinearSolve v4.34.1
 ⌃ [be0214bd] NonlinearSolveBase v2.59.0
-  [5959db7a] NonlinearSolveFirstOrder v2.11.3
-  [9a2c21bd] NonlinearSolveQuasiNewton v1.17.2
+⌃ [5959db7a] NonlinearSolveFirstOrder v2.11.3
+⌃ [9a2c21bd] NonlinearSolveQuasiNewton v1.17.2
   [26075421] NonlinearSolveSpectralMethods v1.9.1
   [510215fc] Observables v0.5.7
   [6fe1bfb0] OffsetArrays v1.18.0
   [bac558e1] OrderedCollections v2.0.3
   [1dea7af3] OrdinaryDiffEq v7.8.4
-  [6ad6398a] OrdinaryDiffEqBDF v2.7.1
-  [bbf590c4] OrdinaryDiffEqCore v4.23.4
+⌃ [6ad6398a] OrdinaryDiffEqBDF v2.7.1
+⌃ [bbf590c4] OrdinaryDiffEqCore v4.23.4
   [50262376] OrdinaryDiffEqDefault v2.6.4
-  [4302a76b] OrdinaryDiffEqDifferentiation v3.16.3
-  [127b3ac7] OrdinaryDiffEqNonlinearSolve v2.13.1
+⌃ [4302a76b] OrdinaryDiffEqDifferentiation v3.16.3
+⌃ [127b3ac7] OrdinaryDiffEqNonlinearSolve v2.13.1
   [af6ede74] OrdinaryDiffEqRKN v2.3.3
-  [43230ef6] OrdinaryDiffEqRosenbrock v2.9.4
-  [b4bd8bb3] OrdinaryDiffEqRosenbrockTableaus v2.4.2
-  [2d112036] OrdinaryDiffEqSDIRK v2.11.3
+⌃ [43230ef6] OrdinaryDiffEqRosenbrock v2.9.4
+⌃ [b4bd8bb3] OrdinaryDiffEqRosenbrockTableaus v2.4.2
+⌃ [2d112036] OrdinaryDiffEqSDIRK v2.11.3
   [fa646aed] OrdinaryDiffEqSymplecticRK v2.3.3
   [b1df2697] OrdinaryDiffEqTsit5 v2.2.1
   [79d7bb75] OrdinaryDiffEqVerner v2.5.4
   [90014a1f] PDMats v0.11.41
 ⌅ [69de0a69] Parsers v2.8.11
   [ccf2f8ad] PlotThemes v3.3.0
-  [995b91a9] PlotUtils v1.5.1
+⌅ [995b91a9] PlotUtils v1.5.1
   [91a5bcdd] Plots v1.41.11
   [2dfb63ee] PooledArrays v1.4.3
-  [d236fae5] PreallocationTools v1.7.3
+⌃ [d236fae5] PreallocationTools v1.7.3
   [aea7be01] PrecompileTools v1.4.0
   [21216c6a] Preferences v1.6.1
   [08abe8d2] PrettyTables v3.5.1
   [27ebfcd6] Primes v0.5.7
   [33c8b6b6] ProgressLogging v0.1.6
   [43287f4e] PtrArrays v1.4.0
-  [0c0d3e7f] PureKLU v1.8.0
+⌃ [0c0d3e7f] PureKLU v1.8.0
   [1fd47b50] QuadGK v2.11.3
   [c84ed2f1] Ratios v0.4.5
-  [a3311ec8] ReactantCore v0.1.28
+⌃ [a3311ec8] ReactantCore v0.1.28
   [3cdcf5f2] RecipesBase v1.4.0
   [01d81517] RecipesPipeline v0.6.12
-  [731186ca] RecursiveArrayTools v4.8.0
+⌃ [731186ca] RecursiveArrayTools v4.8.0
   [189a3867] Reexport v1.2.2
   [05181044] RelocatableFolders v1.0.1
   [ae029012] Requires v1.3.1
   [9fe22ead] RespecializeParams v1.3.1
   [79098fc4] Rmath v0.9.0
   [f2b01f46] Roots v3.0.18
-  [7e49a35a] RuntimeGeneratedFunctions v0.5.28
+⌃ [7e49a35a] RuntimeGeneratedFunctions v0.5.28
 ⌃ [0bca4576] SciMLBase v3.63.5
-  [31c91b34] SciMLBenchmarks v0.2.3
+⌃ [31c91b34] SciMLBenchmarks v0.2.3
   [19f34311] SciMLJacobianOperators v0.1.21
-  [a6db7da4] SciMLLogging v2.1.1
-  [c0aeaf25] SciMLOperators v1.31.0
-  [431bcebd] SciMLPublic v1.3.1
+⌃ [a6db7da4] SciMLLogging v2.1.1
+⌃ [c0aeaf25] SciMLOperators v1.31.0
+⌃ [431bcebd] SciMLPublic v1.3.1
   [53ae85a6] SciMLStructures v1.10.7
   [6c6a2e73] Scratch v1.3.0
   [91c51154] SentinelArrays v1.4.11
   [efcf1570] Setfield v1.2.0
   [992d4aef] Showoff v1.1.1
-  [727e6d20] SimpleNonlinearSolve v2.15.2
+⌃ [727e6d20] SimpleNonlinearSolve v2.15.2
   [ed01d8cd] Sobol v1.5.0
   [a2af1166] SortingAlgorithms v1.2.3
-  [a57abbd0] SparseColumnPivotedQR v2.2.1
+⌃ [a57abbd0] SparseColumnPivotedQR v2.2.1
   [0a514795] SparseMatrixColorings v0.4.30
   [276daf66] SpecialFunctions v2.9.2
   [d9f839d0] SpecializedDeepcopy v0.3.1
-  [90137ffa] StaticArrays v1.9.26
+⌃ [90137ffa] StaticArrays v1.9.26
   [1e83bf80] StaticArraysCore v1.4.5
   [10745b16] Statistics v1.11.5
   [82ae8749] StatsAPI v1.8.0
@@ -554,7 +526,7 @@ Environment:
   [f3b207a7] StatsPlots v0.15.8
   [69024149] StringEncodings v0.3.7
   [892a3eda] StringManipulation v0.6.1
-  [2efcf032] SymbolicIndexingInterface v0.3.59
+⌃ [2efcf032] SymbolicIndexingInterface v0.3.59
   [ab02a1b2] TableOperations v1.3.0
   [3783bdb8] TableTraits v1.0.1
   [bd369af6] Tables v1.14.0
@@ -574,11 +546,11 @@ Environment:
   [2702e6a9] EpollShim_jll v0.0.20230411+1
   [2e619515] Expat_jll v2.11.0+0
   [b22a6f82] FFMPEG_jll v9.1.0+0
-  [a3f928ae] Fontconfig_jll v2.18.4+0
+⌃ [a3f928ae] Fontconfig_jll v2.18.4+0
   [d7e528f0] FreeType2_jll v2.15.0+0
   [559328eb] FriBidi_jll v1.0.19+0
   [0656b61e] GLFW_jll v3.5.1+0
-  [d2c73de3] GR_jll v0.73.30+0
+⌅ [d2c73de3] GR_jll v0.73.30+0
 ⌅ [b0724c58] GettextRuntime_jll v0.22.4+0
   [61579ee1] Ghostscript_jll v10.8.0+0
   [7746bdde] Glib_jll v2.90.3+0
@@ -703,4 +675,4 @@ Environment:
   [8e850b90] libblastrampoline_jll v5.15.0+0
   [8e850ede] nghttp2_jll v1.64.0+1
   [3f19e933] p7zip_jll v17.7.0+0
-Info Packages marked with ⌃ and ⌅ have new versions available. Those with ⌃ may be upgradable, but those with ⌅ are restricted by compatibility constraints from upgrading. To see why use `status --outdated -m`</code></pre></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../acceleration_functions/">« Acceleration Function Benchmarks</a><a class="docs-footer-nextpage" href="../liquid_argon_long/">Liquid Argon Long-Time Benchmarks »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Wednesday 30 December 2026 12:56">Wednesday 30 December 2026</span>. Using Julia version 1.13.6.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
+Info Packages marked with ⌃ and ⌅ have new versions available. Those with ⌃ may be upgradable, but those with ⌅ are restricted by compatibility constraints from upgrading. To see why use `status --outdated -m`</code></pre></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../acceleration_functions/">« Acceleration Function Benchmarks</a><a class="docs-footer-nextpage" href="../liquid_argon_long/">Liquid Argon Long-Time Benchmarks »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Wednesday 30 December 2026 13:19">Wednesday 30 December 2026</span>. Using Julia version 1.13.6.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
