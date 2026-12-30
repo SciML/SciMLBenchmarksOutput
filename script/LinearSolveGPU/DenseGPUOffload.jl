@@ -25,11 +25,7 @@ algs = Any[
     ("GPU 32-mixed LU", CUDAOffload32MixedLUFactorization(), 1e-4, :gpu),
 ]
 
-# LinearSolve deliberately does not load MKL on CPUs where it defaults away
-# from it — notably AMD EPYC, this folder's runner CPU (LinearSolve.jl#518,
-# the LoadMKL_JLL preference). Probe once and include the MKL row only where
-# it actually runs, so the CPU baselines are exactly the options a user of
-# this machine has; a NaN column with load errors is not a baseline.
+# Check whether this environment can run the optional MKL baseline.
 mkl_works = try
     solve(LinearProblem(Matrix(8.0I, 8, 8), ones(8)), MKLLUFactorization())
     true
@@ -39,8 +35,7 @@ end
 if mkl_works
     insert!(algs, 2, ("CPU MKL LU", MKLLUFactorization(), 1e-10, :cpu))
 else
-    println("MKL LU excluded: LinearSolve does not load MKL_jll on this CPU ",
-        "by default (LoadMKL_JLL preference; see LinearSolve.jl#518).")
+    println("MKL LU excluded because the probe solve failed.")
 end
 cpu_idx = findall(a -> a[4] == :cpu, algs)
 gpu_idx = findall(a -> a[4] == :gpu, algs)
@@ -102,30 +97,31 @@ for (i, n) in enumerate(ns)
     @printf("%6d | %s| %12.4g\n", n, vals, res_xfer[i])
 end
 
-# Crossover: first size where the best GPU variant beats the BEST CPU option
-# (not just one CPU algorithm — a crossover against a slow baseline is not a
-# crossover). The best-CPU column names which algorithm set the bar.
-best_cpu = [minimum(filter(!isnan, res_time[i, cpu_idx]); init = Inf) for i in 1:length(ns)]
-best_gpu = [minimum(filter(!isnan, res_time[i, gpu_idx]); init = Inf) for i in 1:length(ns)]
-println()
-for (i, n) in enumerate(ns)
-    j = cpu_idx[argmin(replace(res_time[i, cpu_idx], NaN => Inf))]
-    @printf(
-        "%6d | best CPU: %-18s %.4g s | best GPU: %.4g s | CPU/GPU: %.2fx\n",
-        n, algs[j][1], best_cpu[i], best_gpu[i], best_cpu[i] / best_gpu[i]
-    )
-end
-cross = findfirst(i -> best_gpu[i] < best_cpu[i], 1:length(ns))
-println()
-println(
-    if cross === nothing
-        "No crossover in the measured range — the best CPU option wins throughout."
-    elseif cross == 1
-        "No crossover in the measured range — GPU offload already beats the best CPU option at the smallest size, N = $(ns[1]), so the crossover lies below it."
-    else
-        "Crossover: GPU offload first beats the best CPU option at N = $(ns[cross]) (the best CPU option still wins at N = $(ns[cross - 1]))."
+# Include only solvers satisfying the stated accuracy requirement.
+for tol in sort(unique([algs[j][3] for j in gpu_idx]))
+    eligible = filter(j -> algs[j][3] <= tol, gpu_idx)
+    println("\nRelative solution error gate < $tol")
+    println("     N | fastest CPU (s) | fastest GPU (s) | CPU/GPU")
+    first_win = nothing
+    for (i, n) in enumerate(ns)
+        cpu = filter(j -> algs[j][3] <= tol && isfinite(res_time[i, j]), cpu_idx)
+        gpu = filter(j -> isfinite(res_time[i, j]), eligible)
+        if isempty(cpu) || isempty(gpu)
+            println(lpad(n, 6), " | no valid CPU/GPU pair")
+            continue
+        end
+        c = argmin(j -> res_time[i, j], cpu)
+        g = argmin(j -> res_time[i, j], gpu)
+        tc, tg = res_time[i, c], res_time[i, g]
+        @printf("%6d | %-18s %.4g | %-18s %.4g | %.2fx\n",
+            n, algs[c][1], tc, algs[g][1], tg, tc / tg)
+        if isnothing(first_win) && tg < tc
+            first_win = n
+        end
     end
-)
+    println(isnothing(first_win) ? "No GPU win among valid pairs." :
+        "First sampled GPU win at N = $first_win.")
+end
 
 
 using SciMLBenchmarks
