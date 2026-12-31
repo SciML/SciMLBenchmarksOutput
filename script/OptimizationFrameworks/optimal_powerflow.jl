@@ -2033,7 +2033,11 @@ function build_opf_optim_prob(dataset)
         return H
     end
 
-    df = Optim.TwiceDifferentiable(opf_objective, var_init)
+    objective_gradient_config = ForwardDiff.GradientConfig(opf_objective, var_init)
+    objective_hessian_config = ForwardDiff.HessianConfig(opf_objective, var_init)
+    objective_gradient!(G, x) = ForwardDiff.gradient!(G, opf_objective, x, objective_gradient_config)
+    objective_hessian!(H, x) = ForwardDiff.hessian!(H, opf_objective, x, objective_hessian_config)
+    df = Optim.TwiceDifferentiable(opf_objective, objective_gradient!, objective_hessian!, var_init)
     dfc = Optim.TwiceDifferentiableConstraints(
         opf_constraints, opf_constraints_jacobian!, opf_constraints_hessian!,
         var_lb, var_ub, con_lbs, con_ubs)
