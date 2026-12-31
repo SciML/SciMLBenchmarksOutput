@@ -28,7 +28,7 @@ function plot_weak_views(report, se_line)
         finite_times = [t for wp in wp_set.wps for t in wp.times if isfinite(t) && t > 0]
         if !isempty(finite_times) && isfinite(se_line) && se_line > 0
             plot!(p, [se_line; se_line], [minimum(finite_times), maximum(finite_times)];
-                color = :red, linestyle = :dash, label = "Sample Error: 1000", lw = 3)
+                color = :red, linestyle = :dash, label = "95% sampling half-width (N = $N)", lw = 3)
         end
         display(p)
     end
