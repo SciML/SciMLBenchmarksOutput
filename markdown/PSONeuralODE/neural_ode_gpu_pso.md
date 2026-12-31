@@ -88,7 +88,7 @@ const LOCAL_MAXITERS = 10       # Hybrid L-BFGS iterations per particle
 ```
 
 ```
-GPU: NVIDIA GeForce RTX 5080
+GPU: NVIDIA GeForce RTX 2080 SUPER
 10
 ```
 
@@ -485,24 +485,24 @@ budget per run: 60 s, 10 seeds; particles: GPU 10000, Serial 512
 
 optimizer                median     best    worst      own  iters     evals
  time(s)
-Adam                     1.9490   1.9289   2.0308   1.9487   2280      2280
+Adam                     1.9571   1.9289   1.9917   1.9534   2277      2277
     60.0
 L-BFGS                  14.4367  14.4367  14.4367  14.4346    139       270
     14.5
 BBO adaptive DE          1.4350   0.5494   1.8744   1.4068    n/a     44557
-    31.6
-NLopt CRS2               1.4428   0.5498  56.8515   1.3648    n/a    148061
+    32.5
+NLopt CRS2               1.4383   0.5516  60.9917   1.2845    n/a    147401
     60.0
-SerialPSO                2.1692   1.1613   4.7421   2.1020    230    118275
-    56.9
-GPU-PSO + common         1.4547   0.5531   8.3367   1.2306  56755 567550000
+SerialPSO                2.1692   1.1812   4.7477   2.1020    224    115203
+    56.3
+GPU-PSO + common         1.4657   1.0994  19.8018   1.4473  44234 442340000
     60.0
-SyncPSOKernel            1.4153   0.58422188.7175   1.4041  79050 790500000
+SyncPSOKernel            1.4266   0.5846   1.5203   1.4266  56700 567000000
     60.0
-HybridPSO-LBFGS          1.4266   1.4041   1.5203   1.4266  76300       n/a
-    58.3
-HybridPSO (restarts)     1.0429   0.8123   1.0567   1.0426   2500       n/a
-    58.8
+HybridPSO-LBFGS          1.4266   0.5482   1.5203   1.4266  51400       n/a
+    60.5
+HybridPSO (restarts)     1.1170   1.0246   1.4337   1.0721    700       n/a
+    57.6
 ```
 
 
@@ -541,104 +541,107 @@ end
 
 ```
 optimizer              seed         own   reference  rel. gap  time(s)
-Adam                      1      1.9714      1.9721      0.0%   60.016
-Adam                      2      1.9487      1.9477      0.1%   60.016
-Adam                      3      1.9287      1.9289      0.0%   60.025
-Adam                      4      1.9287      1.9289      0.0%   60.001
-Adam                      5      2.0308      2.0308      0.0%   60.027
-Adam                      6      1.9487      1.9477      0.1%   60.029
-Adam                      7      1.9541      1.9537      0.0%   60.020
-Adam                      8      1.9502      1.9503      0.0%   60.017
-Adam                      9      1.9442      1.9442      0.0%   60.022
-Adam                     10      2.0121      2.0122      0.0%   60.004
-L-BFGS                    1     14.4346     14.4367      0.0%   14.979
-L-BFGS                    2     14.4346     14.4367      0.0%   14.475
-L-BFGS                    3     14.4346     14.4367      0.0%   14.431
-L-BFGS                    4     14.4346     14.4367      0.0%   14.475
-L-BFGS                    5     14.4346     14.4367      0.0%   14.438
-L-BFGS                    6     14.4346     14.4367      0.0%   14.552
-L-BFGS                    7     14.4346     14.4367      0.0%   14.802
-L-BFGS                    8     14.4346     14.4367      0.0%   14.506
-L-BFGS                    9     14.4346     14.4367      0.0%   14.458
-L-BFGS                   10     14.4346     14.4367      0.0%   14.484
-BBO adaptive DE           1      1.2925      1.4527     11.0%   27.835   <-
+Adam                      1      1.9399      1.9400      0.0%   60.022
+Adam                      2      1.9491      1.9483      0.0%   60.014
+Adam                      3      1.9405      1.9394      0.1%   60.021
+Adam                      4      1.9751      1.9753      0.0%   60.008
+Adam                      5      1.9748      1.9746      0.0%   60.026
+Adam                      6      1.9534      1.9536      0.0%   60.017
+Adam                      7      1.9630      1.9607      0.1%   60.006
+Adam                      8      1.9287      1.9289      0.0%   60.002
+Adam                      9      1.9775      1.9777      0.0%   60.012
+Adam                     10      1.9917      1.9917      0.0%   60.031
+L-BFGS                    1     14.4346     14.4367      0.0%   15.083
+L-BFGS                    2     14.4346     14.4367      0.0%   14.528
+L-BFGS                    3     14.4346     14.4367      0.0%   14.539
+L-BFGS                    4     14.4346     14.4367      0.0%   14.505
+L-BFGS                    5     14.4346     14.4367      0.0%   14.534
+L-BFGS                    6     14.4346     14.4367      0.0%   14.564
+L-BFGS                    7     14.4346     14.4367      0.0%   14.549
+L-BFGS                    8     14.4346     14.4367      0.0%   14.545
+L-BFGS                    9     14.4346     14.4367      0.0%   14.532
+L-BFGS                   10     14.4346     14.4367      0.0%   14.513
+BBO adaptive DE           1      1.2925      1.4527     11.0%   27.868   <-
 - exceeds tolerance
-BBO adaptive DE           2      1.2301      1.8744     34.4%   30.131   <-
+BBO adaptive DE           2      1.2301      1.8744     34.4%   30.152   <-
 - exceeds tolerance
-BBO adaptive DE           3      1.3834      1.4530      4.8%   32.995
+BBO adaptive DE           3      1.3834      1.4530      4.8%   34.935
 BBO adaptive DE           4      1.3457      1.5911     15.4%   60.001   <-
 - exceeds tolerance
-BBO adaptive DE           5      1.4057      1.4297      1.7%   18.627
+BBO adaptive DE           5      1.4057      1.4297      1.7%   18.765
 BBO adaptive DE           6      1.2609      1.4297     11.8%   60.001   <-
 - exceeds tolerance
-BBO adaptive DE           7      0.5472      0.5494      0.4%   29.638
-BBO adaptive DE           8      1.2672      1.4374     11.8%   37.569   <-
+BBO adaptive DE           7      0.5472      0.5494      0.4%   29.747
+BBO adaptive DE           8      1.2672      1.4374     11.8%   37.677   <-
 - exceeds tolerance
-BBO adaptive DE           9      1.4068      1.4325      1.8%   20.513
-BBO adaptive DE          10      0.5464      0.5497      0.6%   37.511
-NLopt CRS2                1      1.4619      1.5429      5.3%   60.000
-NLopt CRS2                2      1.4174      1.5504      8.6%   60.000
-NLopt CRS2                3      1.3271      1.4347      7.5%   60.000
-NLopt CRS2                4      0.5456      0.5498      0.8%   60.000
-NLopt CRS2                5      0.5461      0.5513      0.9%   60.000
-NLopt CRS2                6      1.4154      1.4508      2.4%   60.000
-NLopt CRS2                7     56.8506     56.8515      0.0%   60.000
-NLopt CRS2                8      1.2010      1.4437     16.8%   60.000   <-
+BBO adaptive DE           9      1.4068      1.4325      1.8%   20.541
+BBO adaptive DE          10      0.5464      0.5497      0.6%   37.641
+NLopt CRS2                1      0.6083      0.6089      0.1%   60.000
+NLopt CRS2                2      1.2198      1.5147     19.5%   60.000   <-
 - exceeds tolerance
-NLopt CRS2                9      0.5442      0.5546      1.9%   60.000
-NLopt CRS2               10      1.3648      1.4418      5.3%   60.000
-SerialPSO                 1      4.2514      4.2515      0.0%   58.594
-SerialPSO                 2      1.5289      1.5952      4.2%   55.129
-SerialPSO                 3      3.0247      3.0354      0.4%   63.305
-SerialPSO                 4      4.7420      4.7421      0.0%   59.734
-SerialPSO                 5      1.1614      1.1613      0.0%   44.545
-SerialPSO                 6      2.1020      2.1078      0.3%   52.493
-SerialPSO                 7      1.6258      1.7030      4.5%   44.661
-SerialPSO                 8      2.2040      2.2305      1.2%   58.764
-SerialPSO                 9      4.1210      4.3615      5.5%   59.906
-SerialPSO                10      1.4258      1.4528      1.9%   51.198
-GPU-PSO + common          1      1.4458      1.4460      0.0%   60.001
-GPU-PSO + common          2      0.5530      0.5531      0.0%   60.001
-GPU-PSO + common          3      1.4207      1.4209      0.0%   60.000
-GPU-PSO + common          4      1.2306      1.4540     15.4%   60.001   <-
+NLopt CRS2                3      1.3662      1.4464      5.5%   60.000
+NLopt CRS2                4      1.2845      1.4301     10.2%   60.000   <-
 - exceeds tolerance
-GPU-PSO + common          5      1.4859      1.4857      0.0%   60.001
-GPU-PSO + common          6      1.5235      1.5236      0.0%   60.000
-GPU-PSO + common          7      1.4505      1.4506      0.0%   60.001
-GPU-PSO + common          8      8.2515      8.3367      1.0%   60.000
-GPU-PSO + common          9      1.4353      1.4553      1.4%   60.001
-GPU-PSO + common         10      1.4966      1.4966      0.0%   60.001
-SyncPSOKernel             1      1.4266      1.4266      0.0%   60.005
-SyncPSOKernel             2      1.4266      1.4266      0.0%   60.017
-SyncPSOKernel             3      1.4041      1.4041      0.0%   60.037
-SyncPSOKernel             4      0.6540      0.6540      0.0%   60.005
-SyncPSOKernel             5      0.5842      0.5842      0.0%   60.007
-SyncPSOKernel             6      1.4266      1.4266      0.0%   60.024
-SyncPSOKernel             7      1.5203      1.5203      0.0%   60.008
-SyncPSOKernel             8      4.1708   2188.7175     99.8%   60.008   <-
+NLopt CRS2                5     60.9832     60.9917      0.0%   60.000
+NLopt CRS2                6      0.5451      0.5516      1.2%   60.000
+NLopt CRS2                7      1.2828      1.4561     11.9%   60.000   <-
 - exceeds tolerance
-SyncPSOKernel             9      0.5884      0.5884      0.0%   60.021
-SyncPSOKernel            10      0.6540      0.6539      0.0%   60.019
-HybridPSO-LBFGS           1      1.4266      1.4266      0.0%   58.315
-HybridPSO-LBFGS           2      1.4266      1.4266      0.0%   58.295
-HybridPSO-LBFGS           3      1.5203      1.5203      0.0%   58.142
-HybridPSO-LBFGS           4      1.4041      1.4041      0.0%   58.298
-HybridPSO-LBFGS           5      1.4266      1.4266      0.0%   58.305
-HybridPSO-LBFGS           6      1.4266      1.4266      0.0%   58.116
-HybridPSO-LBFGS           7      1.4266      1.4266      0.0%   58.117
-HybridPSO-LBFGS           8      1.5203      1.5203      0.0%   58.511
-HybridPSO-LBFGS           9      1.4266      1.4266      0.0%   58.256
-HybridPSO-LBFGS          10      1.5203      1.5203      0.0%   58.319
-HybridPSO (restarts)      1      1.0567      1.0567      0.0%   59.481
-HybridPSO (restarts)      2      1.0036      1.0036      0.0%   60.864
-HybridPSO (restarts)      3      1.0433      1.0433      0.0%   58.664
-HybridPSO (restarts)      4      1.0445      1.0445      0.0%   58.479
-HybridPSO (restarts)      5      1.0456      1.0456      0.0%   58.665
-HybridPSO (restarts)      6      1.0241      1.0241      0.0%   58.704
-HybridPSO (restarts)      7      1.0426      1.0426      0.0%   60.041
-HybridPSO (restarts)      8      0.8123      0.8123      0.0%   58.485
-HybridPSO (restarts)      9      1.0439      1.0439      0.0%   60.523
-HybridPSO (restarts)     10      0.9832      0.9832      0.0%   58.820
+NLopt CRS2                8      1.2547      1.4972     16.2%   60.000   <-
+- exceeds tolerance
+NLopt CRS2                9      0.6058      0.6092      0.6%   60.000
+NLopt CRS2               10      0.5444      0.5518      1.3%   60.000
+SerialPSO                 1      4.2758      4.2753      0.0%   52.572
+SerialPSO                 2      1.5289      1.5952      4.2%   54.510
+SerialPSO                 3      3.0247      3.0354      0.4%   62.419
+SerialPSO                 4      4.7479      4.7477      0.0%   59.035
+SerialPSO                 5      1.1746      1.1812      0.6%   43.771
+SerialPSO                 6      2.1020      2.1078      0.3%   58.019
+SerialPSO                 7      1.6852      1.7194      2.0%   44.265
+SerialPSO                 8      2.2040      2.2305      1.2%   58.228
+SerialPSO                 9      4.1210      4.3615      5.5%   59.221
+SerialPSO                10      1.4258      1.4528      1.9%   50.621
+GPU-PSO + common          1      0.9490      1.0994     13.7%   60.000   <-
+- exceeds tolerance
+GPU-PSO + common          2      2.9320      2.9321      0.0%   60.000
+GPU-PSO + common          3      1.4296      1.4296      0.0%   60.000
+GPU-PSO + common          4      1.4473      1.4473      0.0%   60.002
+GPU-PSO + common          5      1.4468      1.4469      0.0%   60.002
+GPU-PSO + common          6     19.3226     19.8018      2.4%   60.001
+GPU-PSO + common          7      1.2939      1.5369     15.8%   60.010   <-
+- exceeds tolerance
+GPU-PSO + common          8      1.4841      1.4841      0.0%   60.010
+GPU-PSO + common          9      1.4926      1.4927      0.0%   60.001
+GPU-PSO + common         10      1.1863      1.1863      0.0%   60.001
+SyncPSOKernel             1      1.4041      1.4041      0.0%   60.034
+SyncPSOKernel             2      0.5846      0.5846      0.0%   60.031
+SyncPSOKernel             3      1.4266      1.4266      0.0%   60.051
+SyncPSOKernel             4      1.4266      1.4266      0.0%   60.024
+SyncPSOKernel             5      0.5850      0.5850      0.0%   60.033
+SyncPSOKernel             6      1.4266      1.4266      0.0%   60.050
+SyncPSOKernel             7      0.6540      0.6540      0.0%   60.044
+SyncPSOKernel             8      1.5203      1.5203      0.0%   60.011
+SyncPSOKernel             9      1.4266      1.4266      0.0%   60.028
+SyncPSOKernel            10      1.4266      1.4266      0.0%   60.023
+HybridPSO-LBFGS           1      1.4454      1.4455      0.0%   62.551
+HybridPSO-LBFGS           2      1.4266      1.4266      0.0%   60.034
+HybridPSO-LBFGS           3      1.5203      1.5203      0.0%   59.991
+HybridPSO-LBFGS           4      0.5861      0.5861      0.0%   84.197
+HybridPSO-LBFGS           5      0.5845      0.5845      0.0%   81.714
+HybridPSO-LBFGS           6      0.5482      0.5482      0.0%   65.290
+HybridPSO-LBFGS           7      1.4494      1.4494      0.0%   61.048
+HybridPSO-LBFGS           8      1.4266      1.4266      0.0%   60.023
+HybridPSO-LBFGS           9      1.4266      1.4266      0.0%   59.761
+HybridPSO-LBFGS          10      1.4266      1.4266      0.0%   59.762
+HybridPSO (restarts)      1      1.0717      1.0717      0.0%   64.012
+HybridPSO (restarts)      2      1.0246      1.0246      0.0%   58.014
+HybridPSO (restarts)      3      1.0721      1.0721      0.0%   56.074
+HybridPSO (restarts)      4      1.4336      1.4337      0.0%   55.968
+HybridPSO (restarts)      5      1.4042      1.4042      0.0%   62.383
+HybridPSO (restarts)      6      1.3390      1.3390      0.0%   54.907
+HybridPSO (restarts)      7      1.3531      1.3531      0.0%   79.721
+HybridPSO (restarts)      8      1.0585      1.0585      0.0%   55.464
+HybridPSO (restarts)      9      1.1619      1.1619      0.0%   57.914
+HybridPSO (restarts)     10      1.0443      1.0443      0.0%   57.368
 ```
 
 
@@ -734,7 +737,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [36348300] OptimizationOptimJL v0.4.21
 ⌃ [42dfb2eb] OptimizationOptimisers v0.3.24
 ⌃ [1dea7af3] OrdinaryDiffEq v7.8.1
-⌃ [ab63da0c] ParallelParticleSwarms v1.7.0
+  [ab63da0c] ParallelParticleSwarms v1.8.4
 ⌃ [31c91b34] SciMLBenchmarks v0.2.1
 ⌃ [1ed8b502] SciMLSensitivity v7.119.7
 ⌅ [de6bee2f] SimpleChains v0.4.8
@@ -763,7 +766,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [39de3d68] AxisArrays v0.4.8
 ⌃ [ab4f0b2a] BFloat16s v0.6.2
   [18cc8868] BaseDirs v1.4.0
-  [b2a6c25c] BinaryHeaps v1.1.0
+⌃ [b2a6c25c] BinaryHeaps v1.1.0
   [62783981] BitTwiddlingConvenienceFunctions v0.1.6
 ⌃ [a134a8b2] BlackBoxOptim v0.6.12
 ⌃ [70df07ce] BracketingNonlinearSolve v1.12.8
@@ -932,7 +935,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [4302a76b] OrdinaryDiffEqDifferentiation v3.12.4
 ⌃ [127b3ac7] OrdinaryDiffEqNonlinearSolve v2.9.9
 ⌃ [43230ef6] OrdinaryDiffEqRosenbrock v2.7.5
-  [b4bd8bb3] OrdinaryDiffEqRosenbrockTableaus v2.4.2
+⌃ [b4bd8bb3] OrdinaryDiffEqRosenbrockTableaus v2.4.2
 ⌃ [2d112036] OrdinaryDiffEqSDIRK v2.9.7
 ⌃ [b1df2697] OrdinaryDiffEqTsit5 v2.1.5
 ⌃ [79d7bb75] OrdinaryDiffEqVerner v2.4.2
@@ -940,7 +943,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [f57f5aa1] PNGFiles v0.4.5
   [19eb6ba3] Packing v0.5.1
   [5432bcbf] PaddedViews v0.5.12
-⌃ [ab63da0c] ParallelParticleSwarms v1.7.0
+  [ab63da0c] ParallelParticleSwarms v1.8.4
   [d96e819e] Parameters v0.13.1
 ⌅ [69de0a69] Parsers v2.8.8
 ⌃ [eebad327] PkgVersion v0.3.3
@@ -962,7 +965,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [0c0d3e7f] PureKLU v1.6.0
 ⌃ [4b34888f] QOI v1.0.2
   [1fd47b50] QuadGK v2.11.3
-⌅ [8a4e6c94] QuasiMonteCarlo v0.4.4
+⌃ [8a4e6c94] QuasiMonteCarlo v0.4.4
   [74087812] Random123 v1.7.1
   [e6cf234a] RandomNumbers v1.6.0
   [b3c3ace0] RangeArrays v0.3.2
@@ -1039,7 +1042,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [781d530d] TruncatedStacktraces v1.4.0
   [3a884ed6] UnPack v1.0.2
   [1cfade01] UnicodeFun v0.4.1
-  [1986cc42] Unitful v1.29.0
+⌃ [1986cc42] Unitful v1.29.0
 ⌅ [013be700] UnsafeAtomics v0.3.2
   [3d5dd08c] VectorizationBase v0.21.74
   [33b4df10] VectorizedRNG v0.2.26
