@@ -117,13 +117,13 @@ lia/artifacts/447005f21c5764d18f6ace9915318fb802f6c548/optrove-sif-0b335a4b
 1a3c
       From worker 2:	[ Info: Call set_mastsif() if you want to use the full
  SIF collection.
-Benchmark worker 2 ready (startup 15.5s)
+Benchmark worker 2 ready (startup 15.8s)
 
 Warming up solvers (JIT), results are not benchmarked:
-  Ipopt              ROSENBR                  OK Success first 3.867s compi
-le 3.848s clean 0.009s (total 6.016s)
-  MadNLP             ROSENBR                  OK Success first 7.201s compi
-le 7.192s clean 0.005s (total 7.509s)
+  Ipopt              ROSENBR                  OK Success first 4.773s compi
+le 4.747s clean 0.010s (total 7.017s)
+  MadNLP             ROSENBR                  OK Success first 7.131s compi
+le 7.124s clean 0.005s (total 7.508s)
   NLopt AUGLAG (LD_LBFGS) HS35                          From worker 2:	CUTE
 st solve skipped for HS35 with NLopt AUGLAG (LD_LBFGS): constraint bounds a
 re not of the cons(x) &lt;= 0 / cons(x) == 0 form that OptimizationNLopt passe
@@ -138,10 +138,10 @@ Running unbounded equality constrained benchmarks
 Problems: 30
 Solvers: Ipopt, MadNLP, NLopt AUGLAG (LD_LBFGS), NLopt LD_SLSQP
 Per-solve time cap: 60.0 s
-  Ipopt              ARGAUSS                  OK Failure 0.001s (first 0.68
-5s, compile 0.681s, decode 0.109s)
+  Ipopt              ARGAUSS                  OK Failure 0.001s (first 0.69
+0s, compile 0.687s, decode 0.114s)
   MadNLP             ARGAUSS                  OK Infeasible 0.000s (first 5
-.404s, compile 5.402s, decode 0.107s)
+.372s, compile 5.371s, decode 0.107s)
   NLopt AUGLAG (LD_LBFGS) ARGAUSS                       From worker 2:	┌ Wa
 rning: Verbosity toggle: convergence_failure 
       From worker 2:	│  NLopt failed to converge: FAILURE
@@ -151,23 +151,23 @@ opt/ah6Sq/src/OptimizationNLopt.jl:285
       From worker 2:	│  NLopt failed to converge: FAILURE
       From worker 2:	└ @ OptimizationNLopt ~/.julia/packages/OptimizationNL
 opt/ah6Sq/src/OptimizationNLopt.jl:285
- OK Failure 0.001s (first 1.250s, compile 1.242s, decode 0.105s)
+ OK Failure 0.000s (first 1.246s, compile 1.238s, decode 0.108s)
   NLopt LD_SLSQP     ARGAUSS                       From worker 2:	CUTEst so
 lve skipped for ARGAUSS with NLopt LD_SLSQP: SLSQP supports at most nvar eq
 uality constraints
- SKIPPED SKIPPED 0.000s (first 0.000s, compile 0.000s, decode 0.105s)
+ SKIPPED SKIPPED 0.000s (first 0.000s, compile 0.000s, decode 0.131s)
   Ipopt              BT5                      OK Success 0.002s (first 0.01
-6s, compile 0.013s, decode 0.103s)
+6s, compile 0.012s, decode 0.105s)
   MadNLP             BT5                      OK Success 0.001s (first 0.01
-7s, compile 0.015s, decode 0.113s)
+7s, compile 0.016s, decode 0.130s)
   NLopt AUGLAG (LD_LBFGS) BT5                      OK Success 0.000s (first
- 0.000s, compile 0.000s, decode 0.114s)
+ 0.000s, compile 0.000s, decode 0.138s)
   NLopt LD_SLSQP     BT5                      OK Success 0.000s (first 0.12
-5s, compile 0.125s, decode 0.113s)
+6s, compile 0.125s, decode 0.118s)
   Ipopt              DANIWOOD                 OK Failure 0.001s (first 0.00
-1s, compile 0.000s, decode 0.116s)
+1s, compile 0.000s, decode 0.118s)
   MadNLP             DANIWOOD                 OK Infeasible 0.000s (first 0
-.001s, compile 0.000s, decode 0.115s)
+.000s, compile 0.000s, decode 0.134s)
   NLopt AUGLAG (LD_LBFGS) DANIWOOD                      From worker 2:	┌ Wa
 rning: Verbosity toggle: convergence_failure 
       From worker 2:	│  NLopt failed to converge: FAILURE
@@ -177,39 +177,39 @@ opt/ah6Sq/src/OptimizationNLopt.jl:285
       From worker 2:	│  NLopt failed to converge: FAILURE
       From worker 2:	└ @ OptimizationNLopt ~/.julia/packages/OptimizationNL
 opt/ah6Sq/src/OptimizationNLopt.jl:285
- OK Failure 0.000s (first 0.001s, compile 0.000s, decode 0.104s)
+ OK Failure 0.000s (first 0.001s, compile 0.000s, decode 0.117s)
   NLopt LD_SLSQP     DANIWOOD                      From worker 2:	CUTEst so
 lve skipped for DANIWOOD with NLopt LD_SLSQP: SLSQP supports at most nvar e
 quality constraints
- SKIPPED SKIPPED 0.000s (first 0.000s, compile 0.000s, decode 0.104s)
+ SKIPPED SKIPPED 0.000s (first 0.000s, compile 0.000s, decode 0.115s)
   Ipopt              FLT                      OK Success 0.006s (first 0.00
 7s, compile 0.000s, decode 0.119s)
   MadNLP             FLT                      OK Success 0.002s (first 0.00
-2s, compile 0.000s, decode 0.120s)
+2s, compile 0.000s, decode 0.119s)
   NLopt AUGLAG (LD_LBFGS) FLT                      OK Success 0.000s (first
- 0.000s, compile 0.000s, decode 0.120s)
+ 0.000s, compile 0.000s, decode 0.119s)
   NLopt LD_SLSQP     FLT                      OK Success 0.000s (first 0.00
-0s, compile 0.000s, decode 0.119s)
+0s, compile 0.000s, decode 0.117s)
   Ipopt              HIMMELBA                 OK Success 0.001s (first 0.00
-2s, compile 0.000s, decode 0.090s)
-  MadNLP             HIMMELBA                 OK Success 0.000s (first 0.00
-1s, compile 0.000s, decode 0.090s)
+2s, compile 0.000s, decode 0.101s)
+  MadNLP             HIMMELBA                 OK Success 0.001s (first 0.00
+1s, compile 0.000s, decode 0.100s)
   NLopt AUGLAG (LD_LBFGS) HIMMELBA                 OK Success 0.000s (first
- 0.000s, compile 0.000s, decode 0.089s)
+ 0.000s, compile 0.000s, decode 0.090s)
   NLopt LD_SLSQP     HIMMELBA                 OK Success 0.000s (first 0.00
-0s, compile 0.000s, decode 0.090s)
-  Ipopt              HS49                     OK Success 0.007s (first 0.00
-8s, compile 0.000s, decode 0.117s)
+0s, compile 0.000s, decode 0.093s)
+  Ipopt              HS49                     OK Success 0.006s (first 0.00
+7s, compile 0.000s, decode 0.111s)
   MadNLP             HS49                     OK Success 0.003s (first 0.00
-4s, compile 0.000s, decode 0.120s)
+4s, compile 0.000s, decode 0.122s)
   NLopt AUGLAG (LD_LBFGS) HS49                     OK Success 0.000s (first
- 0.000s, compile 0.000s, decode 0.120s)
+ 0.000s, compile 0.000s, decode 0.123s)
   NLopt LD_SLSQP     HS49                     OK Success 0.000s (first 0.00
-0s, compile 0.000s, decode 0.121s)
+0s, compile 0.000s, decode 0.130s)
   Ipopt              KOWOSBNE                 OK Failure 0.001s (first 0.00
-1s, compile 0.000s, decode 0.117s)
+1s, compile 0.000s, decode 0.152s)
   MadNLP             KOWOSBNE                 OK Infeasible 0.000s (first 0
-.000s, compile 0.000s, decode 0.107s)
+.000s, compile 0.000s, decode 0.121s)
   NLopt AUGLAG (LD_LBFGS) KOWOSBNE                      From worker 2:	┌ Wa
 rning: Verbosity toggle: convergence_failure 
       From worker 2:	│  NLopt failed to converge: FAILURE
@@ -219,73 +219,73 @@ opt/ah6Sq/src/OptimizationNLopt.jl:285
       From worker 2:	│  NLopt failed to converge: FAILURE
       From worker 2:	└ @ OptimizationNLopt ~/.julia/packages/OptimizationNL
 opt/ah6Sq/src/OptimizationNLopt.jl:285
- OK Failure 0.001s (first 0.001s, compile 0.000s, decode 0.107s)
+ OK Failure 0.001s (first 0.001s, compile 0.000s, decode 0.118s)
   NLopt LD_SLSQP     KOWOSBNE                      From worker 2:	CUTEst so
 lve skipped for KOWOSBNE with NLopt LD_SLSQP: SLSQP supports at most nvar e
 quality constraints
- SKIPPED SKIPPED 0.000s (first 0.000s, compile 0.000s, decode 0.120s)
+ SKIPPED SKIPPED 0.000s (first 0.000s, compile 0.000s, decode 0.118s)
   Ipopt              MOREBVNE                 OK Success 0.001s (first 0.00
 2s, compile 0.000s, decode 0.113s)
   MadNLP             MOREBVNE                 OK Success 0.000s (first 0.00
 1s, compile 0.000s, decode 0.113s)
   NLopt AUGLAG (LD_LBFGS) MOREBVNE                 OK Success 0.001s (first
- 0.001s, compile 0.000s, decode 0.113s)
+ 0.001s, compile 0.000s, decode 0.116s)
   NLopt LD_SLSQP     MOREBVNE                 OK Success 0.000s (first 0.00
-0s, compile 0.000s, decode 0.113s)
-  Ipopt              RECIPE                   OK Success 0.004s (first 0.00
-4s, compile 0.000s, decode 0.117s)
-  MadNLP             RECIPE                   OK Success 0.002s (first 0.00
-2s, compile 0.000s, decode 0.120s)
+0s, compile 0.000s, decode 0.110s)
+  Ipopt              RECIPE                   OK Success 0.003s (first 0.00
+4s, compile 0.000s, decode 0.110s)
+  MadNLP             RECIPE                   OK Success 0.001s (first 0.00
+2s, compile 0.000s, decode 0.105s)
   NLopt AUGLAG (LD_LBFGS) RECIPE                   OK Success 0.000s (first
- 0.001s, compile 0.000s, decode 0.119s)
+ 0.000s, compile 0.000s, decode 0.118s)
   NLopt LD_SLSQP     RECIPE                   OK Success 0.000s (first 0.00
-0s, compile 0.000s, decode 0.119s)
+0s, compile 0.000s, decode 0.122s)
   Ipopt              ZANGWIL3                 OK Success 0.001s (first 0.00
-2s, compile 0.000s, decode 0.100s)
+2s, compile 0.000s, decode 0.104s)
   MadNLP             ZANGWIL3                 OK Success 0.000s (first 0.00
 1s, compile 0.000s, decode 0.100s)
   NLopt AUGLAG (LD_LBFGS) ZANGWIL3                 OK Success 0.000s (first
- 0.000s, compile 0.000s, decode 0.099s)
+ 0.000s, compile 0.000s, decode 0.100s)
   NLopt LD_SLSQP     ZANGWIL3                 OK Success 0.000s (first 0.00
-0s, compile 0.000s, decode 0.099s)
+0s, compile 0.000s, decode 0.100s)
   Ipopt              BA-L1                    OK Success 0.001s (first 0.00
-2s, compile 0.000s, decode 0.357s)
+3s, compile 0.000s, decode 0.366s)
   MadNLP             BA-L1                    OK Success 0.001s (first 0.00
-1s, compile 0.000s, decode 0.332s)
+1s, compile 0.000s, decode 0.339s)
   NLopt AUGLAG (LD_LBFGS) BA-L1                    OK Success 0.000s (first
- 0.001s, compile 0.000s, decode 0.331s)
+ 0.000s, compile 0.000s, decode 0.347s)
   NLopt LD_SLSQP     BA-L1                    OK Success 0.001s (first 0.00
-1s, compile 0.000s, decode 0.335s)
+1s, compile 0.000s, decode 0.337s)
   Ipopt              CHNRSNBMNE               OK Failure 0.001s (first 0.00
-1s, compile 0.000s, decode 0.102s)
+1s, compile 0.000s, decode 0.122s)
   MadNLP             CHNRSNBMNE               OK Infeasible 0.000s (first 0
-.001s, compile 0.000s, decode 0.100s)
-  NLopt AUGLAG (LD_LBFGS) CHNRSNBMNE               OK Success 0.022s (first
- 0.007s, compile 0.000s, decode 0.112s)
+.001s, compile 0.000s, decode 0.101s)
+  NLopt AUGLAG (LD_LBFGS) CHNRSNBMNE               OK Success 0.015s (first
+ 0.022s, compile 0.005s, decode 0.103s)
   NLopt LD_SLSQP     CHNRSNBMNE                    From worker 2:	CUTEst so
 lve skipped for CHNRSNBMNE with NLopt LD_SLSQP: SLSQP supports at most nvar
  equality constraints
- SKIPPED SKIPPED 0.000s (first 0.000s, compile 0.000s, decode 0.114s)
+ SKIPPED SKIPPED 0.000s (first 0.000s, compile 0.000s, decode 0.111s)
   Ipopt              HATFLDG                  OK Success 0.002s (first 0.00
-3s, compile 0.000s, decode 0.110s)
+3s, compile 0.000s, decode 0.116s)
   MadNLP             HATFLDG                  OK Success 0.001s (first 0.00
-1s, compile 0.000s, decode 0.110s)
+1s, compile 0.000s, decode 0.118s)
   NLopt AUGLAG (LD_LBFGS) HATFLDG                  OK Success 0.001s (first
- 0.001s, compile 0.000s, decode 0.107s)
+ 0.001s, compile 0.000s, decode 0.121s)
   NLopt LD_SLSQP     HATFLDG                  OK Success 0.000s (first 0.00
-0s, compile 0.000s, decode 0.110s)
+0s, compile 0.000s, decode 0.119s)
   Ipopt              INTEQNE                  OK Success 0.001s (first 0.00
-2s, compile 0.000s, decode 0.102s)
+2s, compile 0.000s, decode 0.108s)
   MadNLP             INTEQNE                  OK Success 0.000s (first 0.00
-1s, compile 0.000s, decode 0.103s)
+1s, compile 0.000s, decode 0.102s)
   NLopt AUGLAG (LD_LBFGS) INTEQNE                  OK Success 0.000s (first
- 0.000s, compile 0.000s, decode 0.112s)
+ 0.000s, compile 0.000s, decode 0.119s)
   NLopt LD_SLSQP     INTEQNE                  OK Success 0.000s (first 0.00
 0s, compile 0.000s, decode 0.114s)
   Ipopt              LUKSAN13                 OK Failure 0.002s (first 0.00
-2s, compile 0.000s, decode 0.121s)
-  MadNLP             LUKSAN13                 OK Infeasible 0.012s (first 0
-.001s, compile 0.000s, decode 0.119s)
+2s, compile 0.000s, decode 0.123s)
+  MadNLP             LUKSAN13                 OK Infeasible 0.001s (first 0
+.001s, compile 0.000s, decode 0.120s)
   NLopt AUGLAG (LD_LBFGS) LUKSAN13                      From worker 2:	┌ Wa
 rning: Verbosity toggle: convergence_failure 
       From worker 2:	│  NLopt failed to converge: FAILURE
@@ -295,15 +295,15 @@ opt/ah6Sq/src/OptimizationNLopt.jl:285
       From worker 2:	│  NLopt failed to converge: FAILURE
       From worker 2:	└ @ OptimizationNLopt ~/.julia/packages/OptimizationNL
 opt/ah6Sq/src/OptimizationNLopt.jl:285
- OK Failure 0.014s (first 0.016s, compile 0.000s, decode 0.122s)
+ OK Failure 0.013s (first 0.017s, compile 0.000s, decode 0.122s)
   NLopt LD_SLSQP     LUKSAN13                      From worker 2:	CUTEst so
 lve skipped for LUKSAN13 with NLopt LD_SLSQP: SLSQP supports at most nvar e
 quality constraints
- SKIPPED SKIPPED 0.000s (first 0.000s, compile 0.000s, decode 0.120s)
-  Ipopt              LUKSAN16                 OK Failure 0.002s (first 0.00
-2s, compile 0.000s, decode 0.124s)
+ SKIPPED SKIPPED 0.000s (first 0.000s, compile 0.000s, decode 0.114s)
+  Ipopt              LUKSAN16                 OK Failure 0.001s (first 0.00
+2s, compile 0.000s, decode 0.114s)
   MadNLP             LUKSAN16                 OK Infeasible 0.001s (first 0
-.001s, compile 0.000s, decode 0.123s)
+.001s, compile 0.000s, decode 0.112s)
   NLopt AUGLAG (LD_LBFGS) LUKSAN16                      From worker 2:	┌ Wa
 rning: Verbosity toggle: convergence_failure 
       From worker 2:	│  NLopt failed to converge: FAILURE
@@ -313,15 +313,15 @@ opt/ah6Sq/src/OptimizationNLopt.jl:285
       From worker 2:	│  NLopt failed to converge: FAILURE
       From worker 2:	└ @ OptimizationNLopt ~/.julia/packages/OptimizationNL
 opt/ah6Sq/src/OptimizationNLopt.jl:285
- OK Failure 0.006s (first 0.009s, compile 0.000s, decode 0.124s)
+ OK Failure 0.006s (first 0.010s, compile 0.000s, decode 0.125s)
   NLopt LD_SLSQP     LUKSAN16                      From worker 2:	CUTEst so
 lve skipped for LUKSAN16 with NLopt LD_SLSQP: SLSQP supports at most nvar e
 quality constraints
- SKIPPED SKIPPED 0.000s (first 0.000s, compile 0.000s, decode 0.124s)
+ SKIPPED SKIPPED 0.000s (first 0.000s, compile 0.000s, decode 0.123s)
   Ipopt              LUKSAN22                 OK Failure 0.002s (first 0.00
-2s, compile 0.000s, decode 0.123s)
-  MadNLP             LUKSAN22                 OK Infeasible 0.001s (first 0
-.001s, compile 0.000s, decode 0.124s)
+2s, compile 0.000s, decode 0.127s)
+  MadNLP             LUKSAN22                 OK Infeasible 0.004s (first 0
+.001s, compile 0.000s, decode 0.123s)
   NLopt AUGLAG (LD_LBFGS) LUKSAN22                      From worker 2:	┌ Wa
 rning: Verbosity toggle: convergence_failure 
       From worker 2:	│  NLopt failed to converge: FAILURE
@@ -331,23 +331,23 @@ opt/ah6Sq/src/OptimizationNLopt.jl:285
       From worker 2:	│  NLopt failed to converge: FAILURE
       From worker 2:	└ @ OptimizationNLopt ~/.julia/packages/OptimizationNL
 opt/ah6Sq/src/OptimizationNLopt.jl:285
- OK Failure 0.044s (first 0.199s, compile 0.000s, decode 0.122s)
+ OK Failure 0.041s (first 0.046s, compile 0.000s, decode 0.122s)
   NLopt LD_SLSQP     LUKSAN22                      From worker 2:	CUTEst so
 lve skipped for LUKSAN22 with NLopt LD_SLSQP: SLSQP supports at most nvar e
 quality constraints
- SKIPPED SKIPPED 0.000s (first 0.000s, compile 0.000s, decode 0.117s)
+ SKIPPED SKIPPED 0.000s (first 0.000s, compile 0.000s, decode 0.125s)
   Ipopt              METHANL8                 OK Success 0.002s (first 0.00
-3s, compile 0.000s, decode 0.147s)
+3s, compile 0.000s, decode 0.144s)
   MadNLP             METHANL8                 OK Success 0.001s (first 0.00
 2s, compile 0.000s, decode 0.146s)
   NLopt AUGLAG (LD_LBFGS) METHANL8                 OK MaxIters 0.015s (firs
-t 0.017s, compile 0.000s, decode 0.145s)
+t 0.019s, compile 0.000s, decode 0.157s)
   NLopt LD_SLSQP     METHANL8                 OK Success 0.000s (first 0.00
-0s, compile 0.000s, decode 0.144s)
+0s, compile 0.000s, decode 0.147s)
   Ipopt              OSBORNE2                 OK Failure 0.001s (first 0.00
-1s, compile 0.000s, decode 0.126s)
+1s, compile 0.000s, decode 0.128s)
   MadNLP             OSBORNE2                 OK Infeasible 0.000s (first 0
-.001s, compile 0.000s, decode 0.127s)
+.001s, compile 0.000s, decode 0.115s)
   NLopt AUGLAG (LD_LBFGS) OSBORNE2                      From worker 2:	┌ Wa
 rning: Verbosity toggle: convergence_failure 
       From worker 2:	│  NLopt failed to converge: FAILURE
@@ -361,21 +361,21 @@ opt/ah6Sq/src/OptimizationNLopt.jl:285
   NLopt LD_SLSQP     OSBORNE2                      From worker 2:	CUTEst so
 lve skipped for OSBORNE2 with NLopt LD_SLSQP: SLSQP supports at most nvar e
 quality constraints
- SKIPPED SKIPPED 0.000s (first 0.000s, compile 0.000s, decode 0.110s)
+ SKIPPED SKIPPED 0.000s (first 0.000s, compile 0.000s, decode 0.111s)
   Ipopt              WATSONNE                 OK Failure 0.001s (first 0.00
-1s, compile 0.000s, decode 0.148s)
+1s, compile 0.000s, decode 0.162s)
   MadNLP             WATSONNE                 OK Infeasible 0.000s (first 0
-.001s, compile 0.000s, decode 0.155s)
-  NLopt AUGLAG (LD_LBFGS) WATSONNE                 OK Success 0.003s (first
- 0.006s, compile 0.000s, decode 0.148s)
+.001s, compile 0.000s, decode 0.154s)
+  NLopt AUGLAG (LD_LBFGS) WATSONNE                 OK Success 0.005s (first
+ 0.003s, compile 0.000s, decode 0.155s)
   NLopt LD_SLSQP     WATSONNE                      From worker 2:	CUTEst so
 lve skipped for WATSONNE with NLopt LD_SLSQP: SLSQP supports at most nvar e
 quality constraints
- SKIPPED SKIPPED 0.000s (first 0.000s, compile 0.000s, decode 0.157s)
-  Ipopt              10FOLDTR                 OK Success 15.921s (first 16.
-098s, compile 0.000s, decode 0.509s)
-  MadNLP             10FOLDTR                 OK Success 10.516s (first 10.
-973s, compile 0.000s, decode 0.496s)
+ SKIPPED SKIPPED 0.000s (first 0.000s, compile 0.000s, decode 0.167s)
+  Ipopt              10FOLDTR                 OK Success 15.867s (first 15.
+913s, compile 0.000s, decode 0.509s)
+  MadNLP             10FOLDTR                 OK Success 10.156s (first 10.
+848s, compile 0.000s, decode 0.489s)
   NLopt AUGLAG (LD_LBFGS) 10FOLDTR                      From worker 2:	┌ Wa
 rning: Verbosity toggle: convergence_failure 
       From worker 2:	│  NLopt failed to converge: FAILURE
@@ -385,13 +385,13 @@ opt/ah6Sq/src/OptimizationNLopt.jl:285
       From worker 2:	│  NLopt failed to converge: FAILURE
       From worker 2:	└ @ OptimizationNLopt ~/.julia/packages/OptimizationNL
 opt/ah6Sq/src/OptimizationNLopt.jl:285
- OK Failure 0.315s (first 0.147s, compile 0.000s, decode 0.500s)
-  NLopt LD_SLSQP     10FOLDTR                 OK MaxTime 61.347s (first 61.
-347s, compile 0.000s, decode 0.493s)
-  Ipopt              ARGLBLE                  OK Failure 0.004s (first 0.00
-9s, compile 0.000s, decode 0.163s)
-  MadNLP             ARGLBLE                  OK Infeasible 0.007s (first 0
-.003s, compile 0.000s, decode 0.160s)
+ OK Failure 0.217s (first 0.232s, compile 0.000s, decode 0.490s)
+  NLopt LD_SLSQP     10FOLDTR                 OK MaxTime 61.569s (first 61.
+569s, compile 0.000s, decode 0.503s)
+  Ipopt              ARGLBLE                  OK Failure 0.009s (first 0.00
+7s, compile 0.000s, decode 0.165s)
+  MadNLP             ARGLBLE                  OK Infeasible 0.089s (first 0
+.039s, compile 0.000s, decode 0.159s)
   NLopt AUGLAG (LD_LBFGS) ARGLBLE                       From worker 2:	 [re
 run skipped: first run ended with MaxTime]┌ Warning: Verbosity toggle: conv
 ergence_failure 
@@ -402,15 +402,15 @@ opt/ah6Sq/src/OptimizationNLopt.jl:285
       From worker 2:	│  NLopt failed to converge: FAILURE
       From worker 2:	└ @ OptimizationNLopt ~/.julia/packages/OptimizationNL
 opt/ah6Sq/src/OptimizationNLopt.jl:285
- OK Failure 0.010s (first 0.012s, compile 0.000s, decode 0.165s)
+ OK Failure 0.025s (first 0.008s, compile 0.000s, decode 0.163s)
   NLopt LD_SLSQP     ARGLBLE                       From worker 2:	CUTEst so
 lve skipped for ARGLBLE with NLopt LD_SLSQP: SLSQP supports at most nvar eq
 uality constraints
- SKIPPED SKIPPED 0.000s (first 0.000s, compile 0.000s, decode 0.165s)
-  Ipopt              ARGLCLE                  OK Failure 0.004s (first 0.00
-8s, compile 0.000s, decode 0.165s)
+ SKIPPED SKIPPED 0.000s (first 0.000s, compile 0.000s, decode 0.161s)
+  Ipopt              ARGLCLE                  OK Failure 0.006s (first 0.00
+7s, compile 0.000s, decode 0.165s)
   MadNLP             ARGLCLE                  OK Infeasible 0.003s (first 0
-.006s, compile 0.000s, decode 0.166s)
+.044s, compile 0.000s, decode 0.164s)
   NLopt AUGLAG (LD_LBFGS) ARGLCLE                       From worker 2:	┌ Wa
 rning: Verbosity toggle: convergence_failure 
       From worker 2:	│  NLopt failed to converge: FAILURE
@@ -420,15 +420,15 @@ opt/ah6Sq/src/OptimizationNLopt.jl:285
       From worker 2:	│  NLopt failed to converge: FAILURE
       From worker 2:	└ @ OptimizationNLopt ~/.julia/packages/OptimizationNL
 opt/ah6Sq/src/OptimizationNLopt.jl:285
- OK Failure 0.009s (first 0.137s, compile 0.000s, decode 0.167s)
+ OK Failure 0.015s (first 0.105s, compile 0.000s, decode 0.166s)
   NLopt LD_SLSQP     ARGLCLE                       From worker 2:	CUTEst so
 lve skipped for ARGLCLE with NLopt LD_SLSQP: SLSQP supports at most nvar eq
 uality constraints
- SKIPPED SKIPPED 0.000s (first 0.000s, compile 0.000s, decode 0.162s)
-  Ipopt              ARWHDNE                  OK Failure 0.048s (first 0.03
-1s, compile 0.000s, decode 0.106s)
-  MadNLP             ARWHDNE                  OK Infeasible 0.039s (first 0
-.160s, compile 0.000s, decode 0.107s)
+ SKIPPED SKIPPED 0.000s (first 0.000s, compile 0.000s, decode 0.165s)
+  Ipopt              ARWHDNE                  OK Failure 0.029s (first 0.03
+4s, compile 0.000s, decode 0.126s)
+  MadNLP             ARWHDNE                  OK Infeasible 0.066s (first 0
+.158s, compile 0.000s, decode 0.120s)
   NLopt AUGLAG (LD_LBFGS) ARWHDNE                       From worker 2:	┌ Wa
 rning: Verbosity toggle: convergence_failure 
       From worker 2:	│  NLopt failed to converge: FAILURE
@@ -438,49 +438,49 @@ opt/ah6Sq/src/OptimizationNLopt.jl:285
       From worker 2:	│  NLopt failed to converge: FAILURE
       From worker 2:	└ @ OptimizationNLopt ~/.julia/packages/OptimizationNL
 opt/ah6Sq/src/OptimizationNLopt.jl:285
- OK Failure 0.091s (first 0.099s, compile 0.000s, decode 0.107s)
+ OK Failure 0.090s (first 0.116s, compile 0.000s, decode 0.139s)
   NLopt LD_SLSQP     ARWHDNE                       From worker 2:	CUTEst so
 lve skipped for ARWHDNE with NLopt LD_SLSQP: SLSQP supports at most nvar eq
 uality constraints
- SKIPPED SKIPPED 0.000s (first 0.000s, compile 0.000s, decode 0.105s)
-  Ipopt              BROWNALE                 OK Success 0.031s (first 0.03
-3s, compile 0.000s, decode 0.164s)
-  MadNLP             BROWNALE                 OK Success 0.033s (first 0.16
-2s, compile 0.000s, decode 0.159s)
-  NLopt AUGLAG (LD_LBFGS) BROWNALE                 OK Success 0.041s (first
- 0.048s, compile 0.000s, decode 0.159s)
+ SKIPPED SKIPPED 0.000s (first 0.000s, compile 0.000s, decode 0.106s)
+  Ipopt              BROWNALE                 OK Success 0.030s (first 0.03
+1s, compile 0.000s, decode 0.167s)
+  MadNLP             BROWNALE                 OK Success 0.033s (first 0.15
+8s, compile 0.000s, decode 0.158s)
+  NLopt AUGLAG (LD_LBFGS) BROWNALE                 OK Success 0.040s (first
+ 0.047s, compile 0.000s, decode 0.157s)
   NLopt LD_SLSQP     BROWNALE                 OK Success 0.032s (first 0.03
-3s, compile 0.000s, decode 0.159s)
+1s, compile 0.000s, decode 0.160s)
   Ipopt              COATINGNE                OK Failure 0.002s (first 0.00
-3s, compile 0.000s, decode 0.109s)
+3s, compile 0.000s, decode 0.108s)
   MadNLP             COATINGNE                OK Infeasible 0.005s (first 0
-.002s, compile 0.000s, decode 0.121s)
+.002s, compile 0.000s, decode 0.119s)
   NLopt AUGLAG (LD_LBFGS) COATINGNE                OK MaxIters 0.101s (firs
-t 0.110s, compile 0.000s, decode 0.122s)
+t 0.105s, compile 0.000s, decode 0.132s)
   NLopt LD_SLSQP     COATINGNE                     From worker 2:	CUTEst so
 lve skipped for COATINGNE with NLopt LD_SLSQP: SLSQP supports at most nvar 
 equality constraints
- SKIPPED SKIPPED 0.000s (first 0.000s, compile 0.000s, decode 0.109s)
-  Ipopt              ELEC                     OK Success 8.770s (first 7.73
-9s, compile 0.000s, decode 0.239s)
-  MadNLP             ELEC                     OK Success 3.512s (first 3.62
-5s, compile 0.000s, decode 0.230s)
-  NLopt AUGLAG (LD_LBFGS) ELEC                     OK MaxIters 0.869s (firs
-t 0.872s, compile 0.000s, decode 0.229s)
-  NLopt LD_SLSQP     ELEC                     OK MaxIters 43.791s (first 43
-.805s, compile 0.000s, decode 0.227s)
-  Ipopt              KSS                      OK Success 2.141s (first 2.23
-1s, compile 0.000s, decode 0.877s)
-  MadNLP             KSS                      OK Success 2.369s (first 2.46
-3s, compile 0.000s, decode 0.875s)
-  NLopt AUGLAG (LD_LBFGS) KSS                      OK Success 0.278s (first
- 0.416s, compile 0.000s, decode 0.879s)
-  NLopt LD_SLSQP     KSS                      OK Success 13.196s (first 13.
-155s, compile 0.000s, decode 0.883s)
-  Ipopt              MSS2                     OK MaxTime 60.089s (first 60.
-089s, compile 0.000s, decode 0.124s)
-  MadNLP             MSS2                     OK Infeasible 6.626s (first 6
-.648s, compile 0.020s, decode 0.118s)
+ SKIPPED SKIPPED 0.000s (first 0.000s, compile 0.000s, decode 0.112s)
+  Ipopt              ELEC                     OK Success 7.763s (first 7.70
+1s, compile 0.000s, decode 0.244s)
+  MadNLP             ELEC                     OK Success 3.617s (first 3.44
+3s, compile 0.000s, decode 0.232s)
+  NLopt AUGLAG (LD_LBFGS) ELEC                     OK MaxIters 0.862s (firs
+t 0.842s, compile 0.000s, decode 0.228s)
+  NLopt LD_SLSQP     ELEC                     OK MaxIters 43.968s (first 43
+.515s, compile 0.000s, decode 0.229s)
+  Ipopt              KSS                      OK Success 2.068s (first 2.26
+5s, compile 0.000s, decode 0.874s)
+  MadNLP             KSS                      OK Success 2.285s (first 2.44
+8s, compile 0.000s, decode 0.915s)
+  NLopt AUGLAG (LD_LBFGS) KSS                      OK Success 0.399s (first
+ 0.403s, compile 0.000s, decode 0.903s)
+  NLopt LD_SLSQP     KSS                      OK Success 12.896s (first 12.
+798s, compile 0.000s, decode 0.881s)
+  Ipopt              MSS2                     OK MaxTime 60.056s (first 60.
+056s, compile 0.000s, decode 0.124s)
+  MadNLP             MSS2                     OK Infeasible 6.620s (first 6
+.637s, compile 0.022s, decode 0.118s)
   NLopt AUGLAG (LD_LBFGS) MSS2                          From worker 2:	 [re
 run skipped: first run ended with MaxTime]┌ Warning: Verbosity toggle: conv
 ergence_failure 
@@ -491,31 +491,31 @@ opt/ah6Sq/src/OptimizationNLopt.jl:285
       From worker 2:	│  NLopt failed to converge: FAILURE
       From worker 2:	└ @ OptimizationNLopt ~/.julia/packages/OptimizationNL
 opt/ah6Sq/src/OptimizationNLopt.jl:285
- OK Failure 0.274s (first 0.274s, compile 0.000s, decode 0.121s)
-  NLopt LD_SLSQP     MSS2                     OK MaxTime 60.378s (first 60.
-378s, compile 0.000s, decode 0.119s)
+ OK Failure 0.261s (first 0.272s, compile 0.000s, decode 0.118s)
+  NLopt LD_SLSQP     MSS2                     OK MaxTime 60.529s (first 60.
+529s, compile 0.000s, decode 0.116s)
   Ipopt              SPIN2OP                  OK Success 0.011s (first 0.01
-2s, compile 0.000s, decode 0.132s)
-  MadNLP             SPIN2OP                  OK Success 0.015s (first 0.01
-7s, compile 0.000s, decode 0.124s)
-  NLopt AUGLAG (LD_LBFGS) SPIN2OP                  OK MaxIters 0.151s (firs
-t 0.155s, compile 0.000s, decode 0.125s)
+4s, compile 0.000s, decode 0.130s)
+  MadNLP             SPIN2OP                  OK Success 0.014s (first 0.01
+6s, compile 0.000s, decode 0.131s)
+  NLopt AUGLAG (LD_LBFGS) SPIN2OP                  OK MaxIters 0.150s (firs
+t 0.152s, compile 0.000s, decode 0.147s)
   NLopt LD_SLSQP     SPIN2OP                  OK Success 0.085s (first 0.08
-8s, compile 0.000s, decode 0.126s)
+7s, compile 0.000s, decode 0.127s)
   unbounded equality constrained: 107/107 attempted rows completed (100.0%)
 ; 13 skipped; status: OK=107, SKIPPED=13
 Hard timeout: 180.0s per solve (worker process)
 
 Warming up solvers (JIT), results are not benchmarked:
-  Ipopt              ROSENBR                  OK Success first 0.010s compi
-le 0.000s clean 0.009s (total 0.502s)
-  MadNLP             ROSENBR                  OK Success first 0.006s compi
-le 0.000s clean 0.005s (total 0.502s)
+  Ipopt              ROSENBR                  OK Success first 0.009s compi
+le 0.000s clean 0.008s (total 0.502s)
+  MadNLP             ROSENBR                  OK Success first 0.005s compi
+le 0.000s clean 0.004s (total 0.501s)
   NLopt AUGLAG (LD_LBFGS) HS35                          From worker 2:	 [re
 run skipped: first run ended with MaxTime]CUTEst solve skipped for HS35 wit
 h NLopt AUGLAG (LD_LBFGS): constraint bounds are not of the cons(x) &lt;= 0 / 
 cons(x) == 0 form that OptimizationNLopt passes to NLopt
- SKIPPED SKIPPED first 0.000s compile 0.000s clean 0.000s (total 0.502s)
+ SKIPPED SKIPPED first 0.000s compile 0.000s clean 0.000s (total 0.501s)
   NLopt LD_SLSQP     HS35                          From worker 2:	CUTEst so
 lve skipped for HS35 with NLopt LD_SLSQP: constraint bounds are not of the 
 cons(x) &lt;= 0 / cons(x) == 0 form that OptimizationNLopt passes to NLopt
@@ -526,22 +526,22 @@ Problems: 30
 Solvers: Ipopt, MadNLP, NLopt AUGLAG (LD_LBFGS), NLopt LD_SLSQP
 Per-solve time cap: 60.0 s
   Ipopt              CB2                      OK Success 0.003s (first 0.00
-3s, compile 0.000s, decode 0.120s)
+4s, compile 0.000s, decode 0.121s)
   MadNLP             CB2                      OK Success 0.001s (first 0.00
-2s, compile 0.000s, decode 0.121s)
+2s, compile 0.000s, decode 0.109s)
   NLopt AUGLAG (LD_LBFGS) CB2                           From worker 2:	CUTE
 st solve skipped for CB2 with NLopt AUGLAG (LD_LBFGS): constraint bounds ar
 e not of the cons(x) &lt;= 0 / cons(x) == 0 form that OptimizationNLopt passes
  to NLopt
- SKIPPED SKIPPED 0.000s (first 0.000s, compile 0.000s, decode 0.122s)
+ SKIPPED SKIPPED 0.000s (first 0.000s, compile 0.000s, decode 0.125s)
   NLopt LD_SLSQP     CB2                           From worker 2:	CUTEst so
 lve skipped for CB2 with NLopt LD_SLSQP: constraint bounds are not of the c
 ons(x) &lt;= 0 / cons(x) == 0 form that OptimizationNLopt passes to NLopt
- SKIPPED SKIPPED 0.000s (first 0.000s, compile 0.000s, decode 0.120s)
+ SKIPPED SKIPPED 0.000s (first 0.000s, compile 0.000s, decode 0.109s)
   Ipopt              CHACONN2                 OK Success 0.002s (first 0.00
-3s, compile 0.000s, decode 0.109s)
+3s, compile 0.000s, decode 0.135s)
   MadNLP             CHACONN2                 OK Success 0.001s (first 0.00
-2s, compile 0.000s, decode 0.107s)
+2s, compile 0.000s, decode 0.113s)
   NLopt AUGLAG (LD_LBFGS) CHACONN2                      From worker 2:	┌ Wa
 rning: Verbosity toggle: convergence_failure 
       From worker 2:	│  NLopt failed to converge: FAILURE
@@ -551,47 +551,47 @@ opt/ah6Sq/src/OptimizationNLopt.jl:285
       From worker 2:	│  NLopt failed to converge: FAILURE
       From worker 2:	└ @ OptimizationNLopt ~/.julia/packages/OptimizationNL
 opt/ah6Sq/src/OptimizationNLopt.jl:285
- OK Failure 0.000s (first 0.232s, compile 0.229s, decode 0.119s)
+ OK Failure 0.000s (first 0.240s, compile 0.237s, decode 0.109s)
   NLopt LD_SLSQP     CHACONN2                 OK Success 0.000s (first 0.00
-0s, compile 0.000s, decode 0.110s)
+0s, compile 0.000s, decode 0.108s)
   Ipopt              DIPIGRI                  OK Success 0.005s (first 0.00
-6s, compile 0.000s, decode 0.127s)
-  MadNLP             DIPIGRI                  OK Success 0.003s (first 0.00
-3s, compile 0.000s, decode 0.126s)
+6s, compile 0.000s, decode 0.117s)
+  MadNLP             DIPIGRI                  OK Success 0.002s (first 0.00
+3s, compile 0.000s, decode 0.124s)
   NLopt AUGLAG (LD_LBFGS) DIPIGRI                  OK Success 0.001s (first
- 0.001s, compile 0.000s, decode 0.127s)
+ 0.001s, compile 0.000s, decode 0.128s)
   NLopt LD_SLSQP     DIPIGRI                  OK Success 0.000s (first 0.00
-0s, compile 0.000s, decode 0.118s)
-  Ipopt              EXPFITB                  OK Success 0.019s (first 0.02
-0s, compile 0.000s, decode 0.115s)
+0s, compile 0.000s, decode 0.125s)
+  Ipopt              EXPFITB                  OK Success 0.026s (first 0.02
+5s, compile 0.000s, decode 0.135s)
   MadNLP             EXPFITB                  OK Success 0.010s (first 0.01
-1s, compile 0.000s, decode 0.121s)
+1s, compile 0.000s, decode 0.145s)
   NLopt AUGLAG (LD_LBFGS) EXPFITB                       From worker 2:	CUTE
 st solve skipped for EXPFITB with NLopt AUGLAG (LD_LBFGS): constraint bound
 s are not of the cons(x) &lt;= 0 / cons(x) == 0 form that OptimizationNLopt pa
 sses to NLopt
- SKIPPED SKIPPED 0.000s (first 0.000s, compile 0.000s, decode 0.128s)
+ SKIPPED SKIPPED 0.000s (first 0.000s, compile 0.000s, decode 0.121s)
   NLopt LD_SLSQP     EXPFITB                       From worker 2:	CUTEst so
 lve skipped for EXPFITB with NLopt LD_SLSQP: constraint bounds are not of t
 he cons(x) &lt;= 0 / cons(x) == 0 form that OptimizationNLopt passes to NLopt
- SKIPPED SKIPPED 0.000s (first 0.000s, compile 0.000s, decode 0.117s)
+ SKIPPED SKIPPED 0.000s (first 0.000s, compile 0.000s, decode 0.137s)
   Ipopt              GIGOMEZ1                 OK Success 0.003s (first 0.00
-3s, compile 0.000s, decode 0.101s)
+4s, compile 0.000s, decode 0.117s)
   MadNLP             GIGOMEZ1                 OK Success 0.001s (first 0.00
-2s, compile 0.000s, decode 0.113s)
+2s, compile 0.000s, decode 0.116s)
   NLopt AUGLAG (LD_LBFGS) GIGOMEZ1                      From worker 2:	CUTE
 st solve skipped for GIGOMEZ1 with NLopt AUGLAG (LD_LBFGS): constraint boun
 ds are not of the cons(x) &lt;= 0 / cons(x) == 0 form that OptimizationNLopt p
 asses to NLopt
- SKIPPED SKIPPED 0.000s (first 0.000s, compile 0.000s, decode 0.112s)
+ SKIPPED SKIPPED 0.000s (first 0.000s, compile 0.000s, decode 0.136s)
   NLopt LD_SLSQP     GIGOMEZ1                      From worker 2:	CUTEst so
 lve skipped for GIGOMEZ1 with NLopt LD_SLSQP: constraint bounds are not of 
 the cons(x) &lt;= 0 / cons(x) == 0 form that OptimizationNLopt passes to NLopt
  SKIPPED SKIPPED 0.000s (first 0.000s, compile 0.000s, decode 0.113s)
   Ipopt              HALDMADS                 OK Success 0.015s (first 0.01
-6s, compile 0.000s, decode 0.126s)
-  MadNLP             HALDMADS                 OK Success 0.007s (first 0.00
-7s, compile 0.000s, decode 0.131s)
+6s, compile 0.000s, decode 0.131s)
+  MadNLP             HALDMADS                 OK Success 0.006s (first 0.01
+7s, compile 0.000s, decode 0.122s)
   NLopt AUGLAG (LD_LBFGS) HALDMADS                      From worker 2:	┌ Wa
 rning: Verbosity toggle: convergence_failure 
       From worker 2:	│  NLopt failed to converge: FAILURE
@@ -601,99 +601,99 @@ opt/ah6Sq/src/OptimizationNLopt.jl:285
       From worker 2:	│  NLopt failed to converge: FAILURE
       From worker 2:	└ @ OptimizationNLopt ~/.julia/packages/OptimizationNL
 opt/ah6Sq/src/OptimizationNLopt.jl:285
- OK Failure 0.015s (first 0.002s, compile 0.000s, decode 0.127s)
+ OK Failure 0.002s (first 0.002s, compile 0.000s, decode 0.124s)
   NLopt LD_SLSQP     HALDMADS                 OK Success 0.000s (first 0.00
-0s, compile 0.000s, decode 0.137s)
-  Ipopt              HS100MOD                 OK Success 0.006s (first 0.00
-7s, compile 0.000s, decode 0.129s)
+0s, compile 0.000s, decode 0.136s)
+  Ipopt              HS100MOD                 OK Success 0.005s (first 0.00
+6s, compile 0.000s, decode 0.123s)
   MadNLP             HS100MOD                 OK Success 0.003s (first 0.00
-3s, compile 0.000s, decode 0.124s)
+3s, compile 0.000s, decode 0.115s)
   NLopt AUGLAG (LD_LBFGS) HS100MOD                      From worker 2:	CUTE
 st solve skipped for HS100MOD with NLopt AUGLAG (LD_LBFGS): constraint boun
 ds are not of the cons(x) &lt;= 0 / cons(x) == 0 form that OptimizationNLopt p
 asses to NLopt
- SKIPPED SKIPPED 0.000s (first 0.000s, compile 0.000s, decode 0.120s)
+ SKIPPED SKIPPED 0.000s (first 0.000s, compile 0.000s, decode 0.114s)
   NLopt LD_SLSQP     HS100MOD                      From worker 2:	CUTEst so
 lve skipped for HS100MOD with NLopt LD_SLSQP: constraint bounds are not of 
 the cons(x) &lt;= 0 / cons(x) == 0 form that OptimizationNLopt passes to NLopt
- SKIPPED SKIPPED 0.000s (first 0.000s, compile 0.000s, decode 0.117s)
-  Ipopt              HS12                     OK Success 0.002s (first 0.00
-3s, compile 0.000s, decode 0.105s)
-  MadNLP             HS12                     OK Success 0.001s (first 0.00
-2s, compile 0.000s, decode 0.102s)
+ SKIPPED SKIPPED 0.000s (first 0.000s, compile 0.000s, decode 0.126s)
+  Ipopt              HS12                     OK Success 0.003s (first 0.00
+4s, compile 0.000s, decode 0.117s)
+  MadNLP             HS12                     OK Success 0.002s (first 0.00
+2s, compile 0.000s, decode 0.117s)
   NLopt AUGLAG (LD_LBFGS) HS12                          From worker 2:	CUTE
 st solve skipped for HS12 with NLopt AUGLAG (LD_LBFGS): constraint bounds a
 re not of the cons(x) &lt;= 0 / cons(x) == 0 form that OptimizationNLopt passe
 s to NLopt
- SKIPPED SKIPPED 0.000s (first 0.000s, compile 0.000s, decode 0.102s)
+ SKIPPED SKIPPED 0.000s (first 0.000s, compile 0.000s, decode 0.122s)
   NLopt LD_SLSQP     HS12                          From worker 2:	CUTEst so
 lve skipped for HS12 with NLopt LD_SLSQP: constraint bounds are not of the 
 cons(x) &lt;= 0 / cons(x) == 0 form that OptimizationNLopt passes to NLopt
- SKIPPED SKIPPED 0.000s (first 0.000s, compile 0.000s, decode 0.115s)
+ SKIPPED SKIPPED 0.000s (first 0.000s, compile 0.000s, decode 0.104s)
   Ipopt              HS29                     OK Success 0.003s (first 0.00
-4s, compile 0.000s, decode 0.119s)
+4s, compile 0.000s, decode 0.120s)
   MadNLP             HS29                     OK Success 0.001s (first 0.00
-2s, compile 0.000s, decode 0.117s)
+2s, compile 0.000s, decode 0.118s)
   NLopt AUGLAG (LD_LBFGS) HS29                          From worker 2:	CUTE
 st solve skipped for HS29 with NLopt AUGLAG (LD_LBFGS): constraint bounds a
 re not of the cons(x) &lt;= 0 / cons(x) == 0 form that OptimizationNLopt passe
 s to NLopt
- SKIPPED SKIPPED 0.000s (first 0.000s, compile 0.000s, decode 0.119s)
+ SKIPPED SKIPPED 0.000s (first 0.000s, compile 0.000s, decode 0.118s)
   NLopt LD_SLSQP     HS29                          From worker 2:	CUTEst so
 lve skipped for HS29 with NLopt LD_SLSQP: constraint bounds are not of the 
 cons(x) &lt;= 0 / cons(x) == 0 form that OptimizationNLopt passes to NLopt
- SKIPPED SKIPPED 0.000s (first 0.000s, compile 0.000s, decode 0.117s)
+ SKIPPED SKIPPED 0.000s (first 0.000s, compile 0.000s, decode 0.118s)
   Ipopt              HS88                     OK Success 0.006s (first 0.00
-6s, compile 0.000s, decode 0.160s)
-  MadNLP             HS88                     OK Success 0.003s (first 0.00
-4s, compile 0.000s, decode 0.157s)
+8s, compile 0.000s, decode 0.177s)
+  MadNLP             HS88                     OK Success 0.004s (first 0.00
+4s, compile 0.000s, decode 0.183s)
   NLopt AUGLAG (LD_LBFGS) HS88                          From worker 2:	CUTE
 st solve skipped for HS88 with NLopt AUGLAG (LD_LBFGS): constraint bounds a
 re not of the cons(x) &lt;= 0 / cons(x) == 0 form that OptimizationNLopt passe
 s to NLopt
- SKIPPED SKIPPED 0.000s (first 0.000s, compile 0.000s, decode 0.155s)
+ SKIPPED SKIPPED 0.000s (first 0.000s, compile 0.000s, decode 0.176s)
   NLopt LD_SLSQP     HS88                          From worker 2:	CUTEst so
 lve skipped for HS88 with NLopt LD_SLSQP: constraint bounds are not of the 
 cons(x) &lt;= 0 / cons(x) == 0 form that OptimizationNLopt passes to NLopt
- SKIPPED SKIPPED 0.000s (first 0.000s, compile 0.000s, decode 0.153s)
-  Ipopt              HS91                     OK Success 0.027s (first 0.02
-7s, compile 0.000s, decode 0.203s)
+ SKIPPED SKIPPED 0.000s (first 0.000s, compile 0.000s, decode 0.185s)
+  Ipopt              HS91                     OK Success 0.028s (first 0.03
+0s, compile 0.000s, decode 0.209s)
   MadNLP             HS91                     OK Success 0.027s (first 0.02
-8s, compile 0.000s, decode 0.199s)
+8s, compile 0.000s, decode 0.200s)
   NLopt AUGLAG (LD_LBFGS) HS91                          From worker 2:	CUTE
 st solve skipped for HS91 with NLopt AUGLAG (LD_LBFGS): constraint bounds a
 re not of the cons(x) &lt;= 0 / cons(x) == 0 form that OptimizationNLopt passe
 s to NLopt
- SKIPPED SKIPPED 0.000s (first 0.000s, compile 0.000s, decode 0.195s)
+ SKIPPED SKIPPED 0.000s (first 0.000s, compile 0.000s, decode 0.196s)
   NLopt LD_SLSQP     HS91                          From worker 2:	CUTEst so
 lve skipped for HS91 with NLopt LD_SLSQP: constraint bounds are not of the 
 cons(x) &lt;= 0 / cons(x) == 0 form that OptimizationNLopt passes to NLopt
- SKIPPED SKIPPED 0.000s (first 0.000s, compile 0.000s, decode 0.203s)
+ SKIPPED SKIPPED 0.000s (first 0.000s, compile 0.000s, decode 0.208s)
   Ipopt              MADSEN                   OK Success 0.003s (first 0.00
-4s, compile 0.000s, decode 0.120s)
+4s, compile 0.000s, decode 0.124s)
   MadNLP             MADSEN                   OK Success 0.001s (first 0.00
 2s, compile 0.000s, decode 0.120s)
   NLopt AUGLAG (LD_LBFGS) MADSEN                        From worker 2:	CUTE
 st solve skipped for MADSEN with NLopt AUGLAG (LD_LBFGS): constraint bounds
  are not of the cons(x) &lt;= 0 / cons(x) == 0 form that OptimizationNLopt pas
 ses to NLopt
- SKIPPED SKIPPED 0.000s (first 0.000s, compile 0.000s, decode 0.118s)
+ SKIPPED SKIPPED 0.000s (first 0.000s, compile 0.000s, decode 0.140s)
   NLopt LD_SLSQP     MADSEN                        From worker 2:	CUTEst so
 lve skipped for MADSEN with NLopt LD_SLSQP: constraint bounds are not of th
 e cons(x) &lt;= 0 / cons(x) == 0 form that OptimizationNLopt passes to NLopt
- SKIPPED SKIPPED 0.000s (first 0.000s, compile 0.000s, decode 0.118s)
+ SKIPPED SKIPPED 0.000s (first 0.000s, compile 0.000s, decode 0.116s)
   Ipopt              MIFFLIN1                 OK Success 0.002s (first 0.00
-3s, compile 0.000s, decode 0.110s)
+3s, compile 0.000s, decode 0.105s)
   MadNLP             MIFFLIN1                 OK Success 0.001s (first 0.00
-1s, compile 0.000s, decode 0.112s)
+1s, compile 0.000s, decode 0.113s)
   NLopt AUGLAG (LD_LBFGS) MIFFLIN1                 OK Success 0.000s (first
- 0.000s, compile 0.000s, decode 0.110s)
+ 0.000s, compile 0.000s, decode 0.113s)
   NLopt LD_SLSQP     MIFFLIN1                 OK Success 0.000s (first 0.00
-0s, compile 0.000s, decode 0.112s)
+0s, compile 0.000s, decode 0.117s)
   Ipopt              MINMAXRB                 OK Success 0.002s (first 0.00
-3s, compile 0.000s, decode 0.102s)
+3s, compile 0.000s, decode 0.117s)
   MadNLP             MINMAXRB                 OK Success 0.001s (first 0.00
-1s, compile 0.000s, decode 0.101s)
+1s, compile 0.000s, decode 0.117s)
   NLopt AUGLAG (LD_LBFGS) MINMAXRB                      From worker 2:	CUTE
 st solve skipped for MINMAXRB with NLopt AUGLAG (LD_LBFGS): constraint boun
 ds are not of the cons(x) &lt;= 0 / cons(x) == 0 form that OptimizationNLopt p
@@ -702,11 +702,11 @@ asses to NLopt
   NLopt LD_SLSQP     MINMAXRB                      From worker 2:	CUTEst so
 lve skipped for MINMAXRB with NLopt LD_SLSQP: constraint bounds are not of 
 the cons(x) &lt;= 0 / cons(x) == 0 form that OptimizationNLopt passes to NLopt
- SKIPPED SKIPPED 0.000s (first 0.000s, compile 0.000s, decode 0.110s)
+ SKIPPED SKIPPED 0.000s (first 0.000s, compile 0.000s, decode 0.114s)
   Ipopt              POLAK4                   OK Success 0.002s (first 0.00
-3s, compile 0.000s, decode 0.113s)
+3s, compile 0.000s, decode 0.125s)
   MadNLP             POLAK4                   OK Success 0.001s (first 0.00
-1s, compile 0.000s, decode 0.111s)
+1s, compile 0.000s, decode 0.101s)
   NLopt AUGLAG (LD_LBFGS) POLAK4                        From worker 2:	┌ Wa
 rning: Verbosity toggle: convergence_failure 
       From worker 2:	│  NLopt failed to converge: FAILURE
@@ -716,60 +716,60 @@ opt/ah6Sq/src/OptimizationNLopt.jl:285
       From worker 2:	│  NLopt failed to converge: FAILURE
       From worker 2:	└ @ OptimizationNLopt ~/.julia/packages/OptimizationNL
 opt/ah6Sq/src/OptimizationNLopt.jl:285
- OK Failure 0.000s (first 0.000s, compile 0.000s, decode 0.112s)
+ OK Failure 0.000s (first 0.000s, compile 0.000s, decode 0.101s)
   NLopt LD_SLSQP     POLAK4                   OK Success 0.000s (first 0.00
+0s, compile 0.000s, decode 0.115s)
+  Ipopt              PT                       OK Success 0.033s (first 0.03
+4s, compile 0.000s, decode 0.118s)
+  MadNLP             PT                       OK Success 0.009s (first 0.01
 0s, compile 0.000s, decode 0.103s)
-  Ipopt              PT                       OK Success 0.029s (first 0.03
-0s, compile 0.000s, decode 0.093s)
-  MadNLP             PT                       OK Success 0.008s (first 0.00
-9s, compile 0.000s, decode 0.091s)
   NLopt AUGLAG (LD_LBFGS) PT                            From worker 2:	CUTE
 st solve skipped for PT with NLopt AUGLAG (LD_LBFGS): constraint bounds are
  not of the cons(x) &lt;= 0 / cons(x) == 0 form that OptimizationNLopt passes 
 to NLopt
- SKIPPED SKIPPED 0.000s (first 0.000s, compile 0.000s, decode 0.103s)
+ SKIPPED SKIPPED 0.000s (first 0.000s, compile 0.000s, decode 0.105s)
   NLopt LD_SLSQP     PT                            From worker 2:	CUTEst so
 lve skipped for PT with NLopt LD_SLSQP: constraint bounds are not of the co
 ns(x) &lt;= 0 / cons(x) == 0 form that OptimizationNLopt passes to NLopt
- SKIPPED SKIPPED 0.000s (first 0.000s, compile 0.000s, decode 0.101s)
-  Ipopt              S268                     OK Success 0.030s (first 0.03
-1s, compile 0.000s, decode 0.116s)
+ SKIPPED SKIPPED 0.000s (first 0.000s, compile 0.000s, decode 0.103s)
+  Ipopt              S268                     OK Success 0.034s (first 0.03
+5s, compile 0.000s, decode 0.123s)
   MadNLP             S268                     OK Infeasible 0.022s (first 0
-.022s, compile 0.000s, decode 0.117s)
+.022s, compile 0.000s, decode 0.119s)
   NLopt AUGLAG (LD_LBFGS) S268                          From worker 2:	CUTE
 st solve skipped for S268 with NLopt AUGLAG (LD_LBFGS): constraint bounds a
 re not of the cons(x) &lt;= 0 / cons(x) == 0 form that OptimizationNLopt passe
 s to NLopt
- SKIPPED SKIPPED 0.000s (first 0.000s, compile 0.000s, decode 0.116s)
+ SKIPPED SKIPPED 0.000s (first 0.000s, compile 0.000s, decode 0.113s)
   NLopt LD_SLSQP     S268                          From worker 2:	CUTEst so
 lve skipped for S268 with NLopt LD_SLSQP: constraint bounds are not of the 
 cons(x) &lt;= 0 / cons(x) == 0 form that OptimizationNLopt passes to NLopt
- SKIPPED SKIPPED 0.000s (first 0.000s, compile 0.000s, decode 0.115s)
-  Ipopt              TFI1                     OK Success 0.022s (first 0.02
-3s, compile 0.000s, decode 0.119s)
-  MadNLP             TFI1                     OK Success 0.011s (first 0.01
-1s, compile 0.000s, decode 0.121s)
+ SKIPPED SKIPPED 0.000s (first 0.000s, compile 0.000s, decode 0.113s)
+  Ipopt              TFI1                     OK Success 0.034s (first 0.02
+4s, compile 0.000s, decode 0.122s)
+  MadNLP             TFI1                     OK Success 0.010s (first 0.01
+1s, compile 0.000s, decode 0.117s)
   NLopt AUGLAG (LD_LBFGS) TFI1                     OK Success 0.002s (first
  0.002s, compile 0.000s, decode 0.120s)
   NLopt LD_SLSQP     TFI1                     OK Success 0.000s (first 0.00
-0s, compile 0.000s, decode 0.119s)
-  Ipopt              WOMFLET                  OK Success 0.004s (first 0.00
-5s, compile 0.000s, decode 0.118s)
+0s, compile 0.000s, decode 0.117s)
+  Ipopt              WOMFLET                  OK Success 0.003s (first 0.00
+4s, compile 0.000s, decode 0.120s)
   MadNLP             WOMFLET                  OK Success 0.001s (first 0.00
-2s, compile 0.000s, decode 0.103s)
+2s, compile 0.000s, decode 0.112s)
   NLopt AUGLAG (LD_LBFGS) WOMFLET                       From worker 2:	CUTE
 st solve skipped for WOMFLET with NLopt AUGLAG (LD_LBFGS): constraint bound
 s are not of the cons(x) &lt;= 0 / cons(x) == 0 form that OptimizationNLopt pa
 sses to NLopt
- SKIPPED SKIPPED 0.000s (first 0.000s, compile 0.000s, decode 0.106s)
+ SKIPPED SKIPPED 0.000s (first 0.000s, compile 0.000s, decode 0.101s)
   NLopt LD_SLSQP     WOMFLET                       From worker 2:	CUTEst so
 lve skipped for WOMFLET with NLopt LD_SLSQP: constraint bounds are not of t
 he cons(x) &lt;= 0 / cons(x) == 0 form that OptimizationNLopt passes to NLopt
- SKIPPED SKIPPED 0.000s (first 0.000s, compile 0.000s, decode 0.110s)
-  Ipopt              GOFFIN                   OK Success 0.005s (first 0.01
-9s, compile 0.000s, decode 0.106s)
+ SKIPPED SKIPPED 0.000s (first 0.000s, compile 0.000s, decode 0.115s)
+  Ipopt              GOFFIN                   OK Success 0.005s (first 0.00
+6s, compile 0.000s, decode 0.107s)
   MadNLP             GOFFIN                   OK Success 0.002s (first 0.00
-3s, compile 0.000s, decode 0.103s)
+3s, compile 0.000s, decode 0.095s)
   NLopt AUGLAG (LD_LBFGS) GOFFIN                        From worker 2:	┌ Wa
 rning: Verbosity toggle: convergence_failure 
       From worker 2:	│  NLopt failed to converge: FAILURE
@@ -779,29 +779,29 @@ opt/ah6Sq/src/OptimizationNLopt.jl:285
       From worker 2:	│  NLopt failed to converge: FAILURE
       From worker 2:	└ @ OptimizationNLopt ~/.julia/packages/OptimizationNL
 opt/ah6Sq/src/OptimizationNLopt.jl:285
- OK Failure 0.008s (first 0.009s, compile 0.000s, decode 0.104s)
+ OK Failure 0.006s (first 0.011s, compile 0.000s, decode 0.091s)
   NLopt LD_SLSQP     GOFFIN                   OK Success 0.006s (first 0.00
-7s, compile 0.000s, decode 0.103s)
+9s, compile 0.000s, decode 0.102s)
   Ipopt              HAIFAM                   OK Success 0.101s (first 0.10
-7s, compile 0.000s, decode 0.122s)
-  MadNLP             HAIFAM                   OK MaxIters 1.853s (first 1.8
-57s, compile 0.000s, decode 0.109s)
-  NLopt AUGLAG (LD_LBFGS) HAIFAM                   OK MaxIters 0.078s (firs
-t 0.084s, compile 0.000s, decode 0.110s)
+7s, compile 0.000s, decode 0.123s)
+  MadNLP             HAIFAM                   OK MaxIters 1.848s (first 1.8
+57s, compile 0.000s, decode 0.117s)
+  NLopt AUGLAG (LD_LBFGS) HAIFAM                   OK MaxIters 0.079s (firs
+t 0.086s, compile 0.000s, decode 0.107s)
   NLopt LD_SLSQP     HAIFAM                   OK Success 0.065s (first 0.06
-5s, compile 0.000s, decode 0.109s)
+6s, compile 0.000s, decode 0.113s)
   Ipopt              HAIFAS                   OK Success 0.004s (first 0.00
-5s, compile 0.000s, decode 0.103s)
+5s, compile 0.000s, decode 0.102s)
   MadNLP             HAIFAS                   OK Success 0.002s (first 0.00
 3s, compile 0.000s, decode 0.114s)
   NLopt AUGLAG (LD_LBFGS) HAIFAS                   OK Success 0.000s (first
- 0.000s, compile 0.000s, decode 0.115s)
+ 0.000s, compile 0.000s, decode 0.114s)
   NLopt LD_SLSQP     HAIFAS                   OK Success 0.000s (first 0.00
-0s, compile 0.000s, decode 0.118s)
+0s, compile 0.000s, decode 0.114s)
   Ipopt              LHAIFAM                  OK Failure 0.001s (first 0.00
-2s, compile 0.000s, decode 0.128s)
+5s, compile 0.000s, decode 0.121s)
   MadNLP             LHAIFAM                  OK Failure 0.002s (first 0.00
-6s, compile 0.000s, decode 0.129s)
+2s, compile 0.000s, decode 0.129s)
   NLopt AUGLAG (LD_LBFGS) LHAIFAM                       From worker 2:	┌ Wa
 rning: Verbosity toggle: convergence_failure 
       From worker 2:	│  NLopt failed to converge: FAILURE
@@ -811,13 +811,13 @@ opt/ah6Sq/src/OptimizationNLopt.jl:285
       From worker 2:	│  NLopt failed to converge: FAILURE
       From worker 2:	└ @ OptimizationNLopt ~/.julia/packages/OptimizationNL
 opt/ah6Sq/src/OptimizationNLopt.jl:285
- OK Failure 0.003s (first 0.003s, compile 0.000s, decode 0.130s)
+ OK Failure 0.006s (first 0.003s, compile 0.000s, decode 0.138s)
   NLopt LD_SLSQP     LHAIFAM                  OK MaxIters 0.002s (first 0.0
-03s, compile 0.000s, decode 0.129s)
-  Ipopt              MAKELA3                  OK Success 0.005s (first 0.00
-6s, compile 0.000s, decode 0.114s)
+03s, compile 0.000s, decode 0.117s)
+  Ipopt              MAKELA3                  OK Success 0.004s (first 0.00
+6s, compile 0.000s, decode 0.108s)
   MadNLP             MAKELA3                  OK Success 0.003s (first 0.00
-6s, compile 0.000s, decode 0.102s)
+3s, compile 0.000s, decode 0.104s)
   NLopt AUGLAG (LD_LBFGS) MAKELA3                       From worker 2:	┌ Wa
 rning: Verbosity toggle: convergence_failure 
       From worker 2:	│  NLopt failed to converge: FAILURE
@@ -827,13 +827,13 @@ opt/ah6Sq/src/OptimizationNLopt.jl:285
       From worker 2:	│  NLopt failed to converge: FAILURE
       From worker 2:	└ @ OptimizationNLopt ~/.julia/packages/OptimizationNL
 opt/ah6Sq/src/OptimizationNLopt.jl:285
- OK Failure 0.000s (first 0.001s, compile 0.000s, decode 0.102s)
+ OK Failure 0.000s (first 0.001s, compile 0.000s, decode 0.113s)
   NLopt LD_SLSQP     MAKELA3                  OK Success 0.001s (first 0.00
-1s, compile 0.000s, decode 0.112s)
+1s, compile 0.000s, decode 0.111s)
   Ipopt              MAKELA4                  OK Success 0.003s (first 0.00
-4s, compile 0.000s, decode 0.094s)
-  MadNLP             MAKELA4                  OK Success 0.026s (first 0.02
-6s, compile 0.000s, decode 0.091s)
+4s, compile 0.000s, decode 0.104s)
+  MadNLP             MAKELA4                  OK Success 0.029s (first 0.03
+0s, compile 0.000s, decode 0.100s)
   NLopt AUGLAG (LD_LBFGS) MAKELA4                       From worker 2:	┌ Wa
 rning: Verbosity toggle: convergence_failure 
       From worker 2:	│  NLopt failed to converge: FAILURE
@@ -843,13 +843,13 @@ opt/ah6Sq/src/OptimizationNLopt.jl:285
       From worker 2:	│  NLopt failed to converge: FAILURE
       From worker 2:	└ @ OptimizationNLopt ~/.julia/packages/OptimizationNL
 opt/ah6Sq/src/OptimizationNLopt.jl:285
- OK Failure 0.000s (first 0.001s, compile 0.000s, decode 0.090s)
-  NLopt LD_SLSQP     MAKELA4                  OK Success 0.001s (first 0.00
-1s, compile 0.000s, decode 0.102s)
-  Ipopt              POLAK2                   OK MaxIters 0.279s (first 0.2
-89s, compile 0.000s, decode 0.147s)
-  MadNLP             POLAK2                   OK MaxIters 0.039s (first 0.0
-41s, compile 0.000s, decode 0.130s)
+ OK Failure 0.000s (first 0.001s, compile 0.000s, decode 0.104s)
+  NLopt LD_SLSQP     MAKELA4                  OK Success 0.038s (first 0.00
+1s, compile 0.000s, decode 0.093s)
+  Ipopt              POLAK2                   OK MaxIters 0.272s (first 0.2
+72s, compile 0.000s, decode 0.128s)
+  MadNLP             POLAK2                   OK MaxIters 0.056s (first 0.1
+33s, compile 0.000s, decode 0.133s)
   NLopt AUGLAG (LD_LBFGS) POLAK2                        From worker 2:	┌ Wa
 rning: Verbosity toggle: convergence_failure 
       From worker 2:	│  NLopt failed to converge: FAILURE
@@ -859,46 +859,46 @@ opt/ah6Sq/src/OptimizationNLopt.jl:285
       From worker 2:	│  NLopt failed to converge: FAILURE
       From worker 2:	└ @ OptimizationNLopt ~/.julia/packages/OptimizationNL
 opt/ah6Sq/src/OptimizationNLopt.jl:285
- OK Failure 0.000s (first 0.000s, compile 0.000s, decode 0.131s)
+ OK Failure 0.000s (first 0.000s, compile 0.000s, decode 0.136s)
   NLopt LD_SLSQP     POLAK2                   OK Success 0.000s (first 0.00
-0s, compile 0.000s, decode 0.145s)
-  Ipopt              POLAK3                   OK MaxIters 0.335s (first 0.3
-43s, compile 0.000s, decode 0.120s)
-  MadNLP             POLAK3                   OK Success 0.007s (first 0.00
-8s, compile 0.000s, decode 0.107s)
+0s, compile 0.000s, decode 0.129s)
+  Ipopt              POLAK3                   OK MaxIters 0.337s (first 0.3
+41s, compile 0.000s, decode 0.118s)
+  MadNLP             POLAK3                   OK Success 0.006s (first 0.01
+1s, compile 0.000s, decode 0.104s)
   NLopt AUGLAG (LD_LBFGS) POLAK3                   OK Success 0.005s (first
- 0.005s, compile 0.000s, decode 0.106s)
+ 0.006s, compile 0.000s, decode 0.117s)
   NLopt LD_SLSQP     POLAK3                   OK Success 0.000s (first 0.00
-0s, compile 0.000s, decode 0.117s)
-  Ipopt              GMNCASE1                 OK Success 0.444s (first 0.31
-9s, compile 0.000s, decode 0.169s)
-  MadNLP             GMNCASE1                 OK Success 0.673s (first 0.56
-3s, compile 0.000s, decode 0.150s)
-  NLopt AUGLAG (LD_LBFGS) GMNCASE1                 OK MaxIters 0.565s (firs
-t 0.418s, compile 0.000s, decode 0.151s)
+0s, compile 0.000s, decode 0.115s)
+  Ipopt              GMNCASE1                 OK Success 0.322s (first 0.32
+8s, compile 0.000s, decode 0.154s)
+  MadNLP             GMNCASE1                 OK Success 0.561s (first 0.69
+7s, compile 0.000s, decode 0.147s)
+  NLopt AUGLAG (LD_LBFGS) GMNCASE1                 OK MaxIters 0.586s (firs
+t 0.424s, compile 0.000s, decode 0.156s)
   NLopt LD_SLSQP     GMNCASE1                 OK Success 0.146s (first 0.14
-6s, compile 0.000s, decode 0.152s)
-  Ipopt              GMNCASE4                 OK Success 0.168s (first 0.17
-0s, compile 0.000s, decode 0.160s)
-  MadNLP             GMNCASE4                 OK Success 0.277s (first 0.27
-3s, compile 0.000s, decode 0.159s)
-  NLopt AUGLAG (LD_LBFGS) GMNCASE4                 OK Success 0.528s (first
- 0.633s, compile 0.000s, decode 0.160s)
-  NLopt LD_SLSQP     GMNCASE4                 OK Success 0.038s (first 0.03
-8s, compile 0.000s, decode 0.159s)
-  Ipopt              MADSSCHJ                 OK Success 0.204s (first 0.20
-5s, compile 0.000s, decode 0.165s)
-  MadNLP             MADSSCHJ                 OK Success 0.209s (first 0.34
-5s, compile 0.000s, decode 0.167s)
+9s, compile 0.000s, decode 0.159s)
+  Ipopt              GMNCASE4                 OK Success 0.169s (first 0.16
+9s, compile 0.000s, decode 0.164s)
+  MadNLP             GMNCASE4                 OK Success 0.311s (first 0.27
+7s, compile 0.000s, decode 0.157s)
+  NLopt AUGLAG (LD_LBFGS) GMNCASE4                 OK Success 0.519s (first
+ 0.626s, compile 0.000s, decode 0.156s)
+  NLopt LD_SLSQP     GMNCASE4                 OK Success 0.038s (first 0.04
+1s, compile 0.000s, decode 0.154s)
+  Ipopt              MADSSCHJ                 OK Success 0.224s (first 0.33
+3s, compile 0.000s, decode 0.167s)
+  MadNLP             MADSSCHJ                 OK Success 0.219s (first 0.21
+1s, compile 0.000s, decode 0.178s)
   NLopt AUGLAG (LD_LBFGS) MADSSCHJ                      From worker 2:	CUTE
 st solve skipped for MADSSCHJ with NLopt AUGLAG (LD_LBFGS): constraint boun
 ds are not of the cons(x) &lt;= 0 / cons(x) == 0 form that OptimizationNLopt p
 asses to NLopt
- SKIPPED SKIPPED 0.000s (first 0.000s, compile 0.000s, decode 0.163s)
+ SKIPPED SKIPPED 0.000s (first 0.000s, compile 0.000s, decode 0.166s)
   NLopt LD_SLSQP     MADSSCHJ                      From worker 2:	CUTEst so
 lve skipped for MADSSCHJ with NLopt LD_SLSQP: constraint bounds are not of 
 the cons(x) &lt;= 0 / cons(x) == 0 form that OptimizationNLopt passes to NLopt
- SKIPPED SKIPPED 0.000s (first 0.000s, compile 0.000s, decode 0.169s)
+ SKIPPED SKIPPED 0.000s (first 0.000s, compile 0.000s, decode 0.167s)
   unbounded inequality constrained: 92/92 attempted rows completed (100.0%)
 ; 28 skipped; status: OK=92, SKIPPED=28
 240×19 DataFrame
@@ -1023,7 +1023,7 @@ Environment:
   [de0858da] Printf v1.11.0
   [9e88b42a] Serialization v1.11.0
 Info Packages marked with ⌃ and ⌅ have new versions available. Those with ⌃ may be upgradable, but those with ⌅ are restricted by compatibility constraints from upgrading. To see why use `status --outdated`</code></pre><p>And the full manifest:</p><pre><code class="nohighlight hljs">Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/OptimizationCUTEst/Manifest.toml`
-  [47edcb42] ADTypes v1.25.1
+⌃ [47edcb42] ADTypes v1.25.1
   [14f7f29c] AMD v0.5.4
   [621f4979] AbstractFFTs v1.5.0
   [6e696c72] AbstractPlutoDingetjes v1.4.1
@@ -1038,7 +1038,7 @@ Info Packages marked with ⌃ and ⌅ have new versions available. Those with �
   [13072b0f] AxisAlgorithms v1.1.0
   [aae01518] BandedMatrices v1.15.0
   [e2ed5e7c] Bijections v0.2.2
-  [b2a6c25c] BinaryHeaps v1.1.0
+⌃ [b2a6c25c] BinaryHeaps v1.1.0
 ⌃ [caf10ac8] BipartiteGraphs v0.1.16
   [8e7c35d0] BlockArrays v1.11.0
   [70df07ce] BracketingNonlinearSolve v1.17.0
@@ -1097,7 +1097,7 @@ Info Packages marked with ⌃ and ⌅ have new versions available. Those with �
   [f6369f11] ForwardDiff v1.5.1
   [a85aefff] FunctionMaps v0.1.2
   [069b7b12] FunctionWrappers v1.1.3
-  [77dc65aa] FunctionWrappersWrappers v1.13.1
+⌃ [77dc65aa] FunctionWrappersWrappers v1.13.1
   [d9f16b24] Functors v0.5.5
   [46192b85] GPUArraysCore v0.2.2
 ⌃ [28b8d3ca] GR v0.73.30
@@ -1126,7 +1126,7 @@ Info Packages marked with ⌃ and ⌅ have new versions available. Those with �
   [ba0b0d4f] Krylov v0.10.14
   [5be7bae1] LBFGSB v0.4.1
   [40e66cde] LDLFactorizations v0.10.2
-  [2faa5264] LHLFactorization v2.6.0
+⌃ [2faa5264] LHLFactorization v2.6.0
   [b964fa9f] LaTeXStrings v1.4.1
 ⌅ [23fbe1c1] Latexify v0.16.18
 ⌃ [21706172] LazyJLLWrappers v1.2.7
@@ -1139,9 +1139,9 @@ Info Packages marked with ⌃ and ⌅ have new versions available. Those with �
   [e6f89c97] LoggingExtras v1.3.0
   [1914dd2f] MacroTools v0.5.17
 ⌅ [2621e9c9] MadNLP v0.10.3
-  [a3da1e36] MatchMaker v1.3.3
+⌃ [a3da1e36] MatchMaker v1.3.3
 ⌃ [b8f27783] MathOptInterface v1.55.0
-  [bb5d69b7] MaybeInplace v0.1.9
+⌃ [bb5d69b7] MaybeInplace v0.1.9
   [442fdcdd] Measures v0.3.3
   [e1d29d7a] Missings v1.2.1
 ⌃ [7771a370] ModelingToolkitBase v1.86.1
@@ -1180,7 +1180,7 @@ Info Packages marked with ⌃ and ⌅ have new versions available. Those with �
   [ccf2f8ad] PlotThemes v3.3.0
 ⌅ [995b91a9] PlotUtils v1.5.1
   [91a5bcdd] Plots v1.41.11
-  [e409e4f3] PoissonRandom v0.4.16
+⌃ [e409e4f3] PoissonRandom v0.4.16
   [2dfb63ee] PooledArrays v1.4.3
   [85a6dd25] PositiveFactorizations v0.2.4
 ⌃ [d236fae5] PreallocationTools v1.7.3
@@ -1191,7 +1191,7 @@ Info Packages marked with ⌃ and ⌅ have new versions available. Those with �
   [33c8b6b6] ProgressLogging v0.1.6
   [92933f4c] ProgressMeter v1.13.0
   [43287f4e] PtrArrays v1.4.0
-  [0c0d3e7f] PureKLU v1.8.0
+⌃ [0c0d3e7f] PureKLU v1.8.0
   [1fd47b50] QuadGK v2.11.3
 ⌅ [be4d8f0f] Quadmath v0.5.13
   [c84ed2f1] Ratios v0.4.5
@@ -1215,7 +1215,7 @@ Info Packages marked with ⌃ and ⌅ have new versions available. Those with �
   [19f34311] SciMLJacobianOperators v0.1.21
 ⌃ [a6db7da4] SciMLLogging v2.1.1
 ⌃ [c0aeaf25] SciMLOperators v1.31.1
-  [431bcebd] SciMLPublic v1.3.1
+⌃ [431bcebd] SciMLPublic v1.3.1
   [53ae85a6] SciMLStructures v1.10.7
   [7e506255] ScopedValues v1.6.2
   [6c6a2e73] Scratch v1.3.0
@@ -1227,7 +1227,7 @@ Info Packages marked with ⌃ and ⌅ have new versions available. Those with �
   [ed01d8cd] Sobol v1.5.0
   [ff4d7338] SolverCore v0.3.11
   [a2af1166] SortingAlgorithms v1.2.3
-  [a57abbd0] SparseColumnPivotedQR v2.2.1
+⌃ [a57abbd0] SparseColumnPivotedQR v2.2.1
   [9f842d2f] SparseConnectivityTracer v1.2.5
   [0a514795] SparseMatrixColorings v0.4.30
   [276daf66] SpecialFunctions v2.9.2
@@ -1244,7 +1244,7 @@ Info Packages marked with ⌃ and ⌅ have new versions available. Those with �
   [892a3eda] StringManipulation v0.6.1
   [09ab397b] StructArrays v0.7.5
 ⌃ [2efcf032] SymbolicIndexingInterface v0.3.59
-  [19f23fe9] SymbolicLimits v1.3.6
+⌃ [19f23fe9] SymbolicLimits v1.3.6
 ⌃ [d1185830] SymbolicUtils v4.58.4
 ⌃ [0c5d862f] Symbolics v7.55.2
   [ab02a1b2] TableOperations v1.3.0
@@ -1252,7 +1252,7 @@ Info Packages marked with ⌃ and ⌅ have new versions available. Those with �
   [bd369af6] Tables v1.14.0
   [ed4db957] TaskLocalValues v0.1.3
   [62fd8b95] TensorCore v0.1.1
-  [8ea1fca8] TermInterface v2.0.1
+⌃ [8ea1fca8] TermInterface v2.0.1
   [5d786b92] TerminalLoggers v0.1.8
   [a759f4b9] TimerOutputs v1.2.3
   [3bb67fe8] TranscodingStreams v0.11.3
@@ -1412,4 +1412,4 @@ Info Packages marked with ⌃ and ⌅ have new versions available. Those with �
   [8e850b90] libblastrampoline_jll v5.15.0+0
   [8e850ede] nghttp2_jll v1.64.0+1
   [3f19e933] p7zip_jll v17.7.0+0
-Info Packages marked with ⌃ and ⌅ have new versions available. Those with ⌃ may be upgradable, but those with ⌅ are restricted by compatibility constraints from upgrading. To see why use `status --outdated -m`</code></pre></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../CUTEst_quadratic/">« CUTEst Quadratic Optimization.jl Benchmarks</a><a class="docs-footer-nextpage" href="../CUTEst_unconstrained/">CUTEst Unconstrained Optimization.jl Benchmarks »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Thursday 31 December 2026 14:37">Thursday 31 December 2026</span>. Using Julia version 1.13.6.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
+Info Packages marked with ⌃ and ⌅ have new versions available. Those with ⌃ may be upgradable, but those with ⌅ are restricted by compatibility constraints from upgrading. To see why use `status --outdated -m`</code></pre></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../CUTEst_quadratic/">« CUTEst Quadratic Optimization.jl Benchmarks</a><a class="docs-footer-nextpage" href="../CUTEst_unconstrained/">CUTEst Unconstrained Optimization.jl Benchmarks »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Thursday 31 December 2026 15:11">Thursday 31 December 2026</span>. Using Julia version 1.13.6.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
