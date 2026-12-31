@@ -173,7 +173,7 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">84</td>
       <td style = "text-align: center;">0.0</td>
       <td style = "text-align: center;">0.0</td>
-      <td style = "text-align: center;">33.7 μs</td>
+      <td style = "text-align: center;">33.8 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">HomotopySweep (NewtonRaphson)</td>
@@ -183,7 +183,7 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">69</td>
       <td style = "text-align: center;">0.0</td>
       <td style = "text-align: center;">0.0</td>
-      <td style = "text-align: center;">7.6 μs</td>
+      <td style = "text-align: center;">7.7 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">KantorovichHomotopy (NewtonRaphson)</td>
@@ -193,7 +193,7 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">62</td>
       <td style = "text-align: center;">0.0</td>
       <td style = "text-align: center;">0.0</td>
-      <td style = "text-align: center;">7.6 μs</td>
+      <td style = "text-align: center;">7.7 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">ArcLengthContinuation (secant)</td>
@@ -203,7 +203,7 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">68</td>
       <td style = "text-align: center;">0.0</td>
       <td style = "text-align: center;">0.0</td>
-      <td style = "text-align: center;">44.0 μs</td>
+      <td style = "text-align: center;">43.9 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">ArcLengthContinuation (tangent)</td>
@@ -213,7 +213,7 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">78</td>
       <td style = "text-align: center;">0.0</td>
       <td style = "text-align: center;">0.0</td>
-      <td style = "text-align: center;">50.1 μs</td>
+      <td style = "text-align: center;">49.7 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">solve(prob) default</td>
@@ -223,7 +223,7 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">84</td>
       <td style = "text-align: center;">0.0</td>
       <td style = "text-align: center;">0.0</td>
-      <td style = "text-align: center;">34.9 μs</td>
+      <td style = "text-align: center;">35.5 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">NewtonRaphson</td>
@@ -253,7 +253,7 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">28</td>
       <td style = "text-align: center;">2.75e-13</td>
       <td style = "text-align: center;">6.88e-14</td>
-      <td style = "text-align: center;">13.9 μs</td>
+      <td style = "text-align: center;">15.5 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">Broyden</td>
@@ -263,7 +263,7 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">2</td>
       <td style = "text-align: center;">0.0</td>
       <td style = "text-align: center;">0.0</td>
-      <td style = "text-align: center;">0.5 μs</td>
+      <td style = "text-align: center;">0.4 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">Default PolyAlgorithm</td>
@@ -273,7 +273,7 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">11</td>
       <td style = "text-align: center;">8.88e-15</td>
       <td style = "text-align: center;">2.22e-15</td>
-      <td style = "text-align: center;">4.9 μs</td>
+      <td style = "text-align: center;">5.0 μs</td>
     </tr>
   </tbody>
 </table><p>Compare the computed residual calls, return codes and timings for direct and homotopy methods. Homotopy methods traverse a parameter path before reaching the target problem.</p><h3 id="Problem-2:-S-curve-with-folds-2"><a class="docs-heading-anchor" href="#Problem-2:-S-curve-with-folds-2">Problem 2: S-curve with folds</a><a class="docs-heading-anchor-permalink" href="#Problem-2:-S-curve-with-folds-2" title="Permalink"></a></h3><pre><code class="language-julia hljs">res_fold = benchmark_case(HomotopyProblem(h_fold, copy(u0_fold)),
@@ -299,7 +299,7 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">2227</td>
       <td style = "text-align: center;">1.0</td>
       <td style = "text-align: center;">3.1</td>
-      <td style = "text-align: center;">490.6 μs</td>
+      <td style = "text-align: center;">489.7 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">HomotopySweep (NewtonRaphson)</td>
@@ -309,7 +309,7 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">712</td>
       <td style = "text-align: center;">1.0</td>
       <td style = "text-align: center;">3.1</td>
-      <td style = "text-align: center;">32.0 μs</td>
+      <td style = "text-align: center;">32.2 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">KantorovichHomotopy (NewtonRaphson)</td>
@@ -329,7 +329,7 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">226</td>
       <td style = "text-align: center;">1.78e-15</td>
       <td style = "text-align: center;">0.0</td>
-      <td style = "text-align: center;">92.1 μs</td>
+      <td style = "text-align: center;">93.8 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">ArcLengthContinuation (tangent)</td>
@@ -339,7 +339,7 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">126</td>
       <td style = "text-align: center;">1.78e-15</td>
       <td style = "text-align: center;">0.0</td>
-      <td style = "text-align: center;">60.5 μs</td>
+      <td style = "text-align: center;">61.4 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">solve(prob) default</td>
@@ -349,7 +349,7 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">2401</td>
       <td style = "text-align: center;">1.78e-15</td>
       <td style = "text-align: center;">0.0</td>
-      <td style = "text-align: center;">716.0 μs</td>
+      <td style = "text-align: center;">573.2 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">NewtonRaphson</td>
@@ -359,7 +359,7 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">23</td>
       <td style = "text-align: center;">1.78e-15</td>
       <td style = "text-align: center;">0.0</td>
-      <td style = "text-align: center;">5.3 μs</td>
+      <td style = "text-align: center;">5.4 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">TrustRegion</td>
@@ -369,7 +369,7 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">72</td>
       <td style = "text-align: center;">1.0</td>
       <td style = "text-align: center;">3.1</td>
-      <td style = "text-align: center;">14.7 μs</td>
+      <td style = "text-align: center;">15.0 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">LevenbergMarquardt</td>
@@ -379,7 +379,7 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">174</td>
       <td style = "text-align: center;">1.0</td>
       <td style = "text-align: center;">3.1</td>
-      <td style = "text-align: center;">97.6 μs</td>
+      <td style = "text-align: center;">98.3 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">Broyden</td>
@@ -389,7 +389,7 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">56</td>
       <td style = "text-align: center;">1.78e-15</td>
       <td style = "text-align: center;">0.0</td>
-      <td style = "text-align: center;">8.6 μs</td>
+      <td style = "text-align: center;">8.4 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">Default PolyAlgorithm</td>
@@ -425,7 +425,7 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">1034</td>
       <td style = "text-align: center;">2.86e-13</td>
       <td style = "text-align: center;">7.03e-14</td>
-      <td style = "text-align: center;">381.6 μs</td>
+      <td style = "text-align: center;">380.1 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">HomotopySweep (NewtonRaphson)</td>
@@ -435,7 +435,7 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">828</td>
       <td style = "text-align: center;">2.86e-13</td>
       <td style = "text-align: center;">7.03e-14</td>
-      <td style = "text-align: center;">195.1 μs</td>
+      <td style = "text-align: center;">194.8 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">KantorovichHomotopy (NewtonRaphson)</td>
@@ -445,7 +445,7 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">779</td>
       <td style = "text-align: center;">3.82e-14</td>
       <td style = "text-align: center;">9.55e-15</td>
-      <td style = "text-align: center;">189.1 μs</td>
+      <td style = "text-align: center;">188.6 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">ArcLengthContinuation (secant)</td>
@@ -455,7 +455,7 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">1281</td>
       <td style = "text-align: center;">1.07e-13</td>
       <td style = "text-align: center;">2.6e-14</td>
-      <td style = "text-align: center;">629.9 μs</td>
+      <td style = "text-align: center;">633.4 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">ArcLengthContinuation (tangent)</td>
@@ -465,7 +465,7 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">2191</td>
       <td style = "text-align: center;">2.01e-13</td>
       <td style = "text-align: center;">4.93e-14</td>
-      <td style = "text-align: center;">1.74 ms</td>
+      <td style = "text-align: center;">1.76 ms</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">solve(prob) default</td>
@@ -475,7 +475,7 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">1034</td>
       <td style = "text-align: center;">2.86e-13</td>
       <td style = "text-align: center;">7.03e-14</td>
-      <td style = "text-align: center;">384.5 μs</td>
+      <td style = "text-align: center;">384.7 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">NewtonRaphson</td>
@@ -495,7 +495,7 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">52</td>
       <td style = "text-align: center;">0.0</td>
       <td style = "text-align: center;">0.0</td>
-      <td style = "text-align: center;">56.5 μs</td>
+      <td style = "text-align: center;">56.8 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">LevenbergMarquardt</td>
@@ -505,7 +505,7 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">53</td>
       <td style = "text-align: center;">0.0</td>
       <td style = "text-align: center;">0.0</td>
-      <td style = "text-align: center;">54.9 μs</td>
+      <td style = "text-align: center;">55.4 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">Broyden</td>
@@ -515,7 +515,7 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">2</td>
       <td style = "text-align: center;">0.0</td>
       <td style = "text-align: center;">0.0</td>
-      <td style = "text-align: center;">31.5 μs</td>
+      <td style = "text-align: center;">31.8 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">Default PolyAlgorithm</td>
@@ -525,7 +525,7 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">2</td>
       <td style = "text-align: center;">0.0</td>
       <td style = "text-align: center;">0.0</td>
-      <td style = "text-align: center;">31.6 μs</td>
+      <td style = "text-align: center;">31.9 μs</td>
     </tr>
   </tbody>
 </table><p>The good start is already the target root. Compare its results with the bad-start case to assess the cost of traversing the homotopy path.</p><h3 id="Problem-3b:-n-50-coupled-cubic,-bad-start"><a class="docs-heading-anchor" href="#Problem-3b:-n-50-coupled-cubic,-bad-start">Problem 3b: n = 50 coupled cubic, bad start</a><a id="Problem-3b:-n-50-coupled-cubic,-bad-start-1"></a><a class="docs-heading-anchor-permalink" href="#Problem-3b:-n-50-coupled-cubic,-bad-start" title="Permalink"></a></h3><pre><code class="language-julia hljs">res_cubic_bad = benchmark_case(HomotopyProblem{true}(h_cubic!, 10 .* ones(N_CUBIC)),
@@ -551,7 +551,7 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">1034</td>
       <td style = "text-align: center;">2.86e-13</td>
       <td style = "text-align: center;">7.03e-14</td>
-      <td style = "text-align: center;">382.8 μs</td>
+      <td style = "text-align: center;">382.4 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">HomotopySweep (NewtonRaphson)</td>
@@ -561,7 +561,7 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">828</td>
       <td style = "text-align: center;">2.86e-13</td>
       <td style = "text-align: center;">7.03e-14</td>
-      <td style = "text-align: center;">195.3 μs</td>
+      <td style = "text-align: center;">195.0 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">KantorovichHomotopy (NewtonRaphson)</td>
@@ -571,7 +571,7 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">779</td>
       <td style = "text-align: center;">3.82e-14</td>
       <td style = "text-align: center;">9.55e-15</td>
-      <td style = "text-align: center;">188.3 μs</td>
+      <td style = "text-align: center;">188.9 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">ArcLengthContinuation (secant)</td>
@@ -581,7 +581,7 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">1287</td>
       <td style = "text-align: center;">1.07e-13</td>
       <td style = "text-align: center;">2.6e-14</td>
-      <td style = "text-align: center;">663.7 μs</td>
+      <td style = "text-align: center;">668.0 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">ArcLengthContinuation (tangent)</td>
@@ -601,7 +601,7 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">1034</td>
       <td style = "text-align: center;">2.86e-13</td>
       <td style = "text-align: center;">7.03e-14</td>
-      <td style = "text-align: center;">383.9 μs</td>
+      <td style = "text-align: center;">384.4 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">NewtonRaphson</td>
@@ -611,7 +611,7 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">418</td>
       <td style = "text-align: center;">4.44e-16</td>
       <td style = "text-align: center;">1.11e-16</td>
-      <td style = "text-align: center;">91.9 μs</td>
+      <td style = "text-align: center;">91.4 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">TrustRegion</td>
@@ -621,7 +621,7 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">418</td>
       <td style = "text-align: center;">4.44e-16</td>
       <td style = "text-align: center;">1.11e-16</td>
-      <td style = "text-align: center;">293.7 μs</td>
+      <td style = "text-align: center;">293.2 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">LevenbergMarquardt</td>
@@ -631,27 +631,27 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">636</td>
       <td style = "text-align: center;">7.86e-14</td>
       <td style = "text-align: center;">2.0e-14</td>
-      <td style = "text-align: center;">807.2 μs</td>
+      <td style = "text-align: center;">816.8 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">Broyden</td>
       <td style = "text-align: center;">direct</td>
-      <td style = "text-align: center;">Stalled</td>
-      <td style = "text-align: center;">no</td>
-      <td style = "text-align: center;">130</td>
-      <td style = "text-align: center;">4.12e-13</td>
-      <td style = "text-align: center;">1.02e-13</td>
-      <td style = "text-align: center;">189.6 μs</td>
+      <td style = "text-align: center;">Success</td>
+      <td style = "text-align: center;">yes</td>
+      <td style = "text-align: center;">132</td>
+      <td style = "text-align: center;">7.28e-14</td>
+      <td style = "text-align: center;">1.82e-14</td>
+      <td style = "text-align: center;">191.9 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">Default PolyAlgorithm</td>
       <td style = "text-align: center;">direct</td>
       <td style = "text-align: center;">Success</td>
       <td style = "text-align: center;">yes</td>
-      <td style = "text-align: center;">162</td>
-      <td style = "text-align: center;">8.22e-14</td>
-      <td style = "text-align: center;">2.13e-14</td>
-      <td style = "text-align: center;">198.8 μs</td>
+      <td style = "text-align: center;">132</td>
+      <td style = "text-align: center;">7.28e-14</td>
+      <td style = "text-align: center;">1.82e-14</td>
+      <td style = "text-align: center;">192.2 μs</td>
     </tr>
   </tbody>
 </table><p>From the bad start the direct methods need several times more work than from the good start, but the globalization built into NonlinearSolve&#39;s damped methods still gets them home. The homotopy cost is nearly independent of the starting point: the <span>$\lambda = 0$</span> anchor system is linear, so the anchor solve absorbs the bad guess and the rest of the path is traversed from warm starts.</p><h3 id="Problem-4:-Hard-ramp"><a class="docs-heading-anchor" href="#Problem-4:-Hard-ramp">Problem 4: Hard ramp</a><a id="Problem-4:-Hard-ramp-1"></a><a class="docs-heading-anchor-permalink" href="#Problem-4:-Hard-ramp" title="Permalink"></a></h3><pre><code class="language-julia hljs">res_ramp = benchmark_case(HomotopyProblem(h_ramp, copy(u0_ramp)),
@@ -687,7 +687,7 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">108</td>
       <td style = "text-align: center;">1.6e-14</td>
       <td style = "text-align: center;">1.33e-15</td>
-      <td style = "text-align: center;">13.5 μs</td>
+      <td style = "text-align: center;">13.6 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">KantorovichHomotopy (NewtonRaphson)</td>
@@ -707,7 +707,7 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">91</td>
       <td style = "text-align: center;">0.0</td>
       <td style = "text-align: center;">0.0</td>
-      <td style = "text-align: center;">44.5 μs</td>
+      <td style = "text-align: center;">44.4 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">ArcLengthContinuation (tangent)</td>
@@ -717,7 +717,7 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">100</td>
       <td style = "text-align: center;">0.0</td>
       <td style = "text-align: center;">0.0</td>
-      <td style = "text-align: center;">48.8 μs</td>
+      <td style = "text-align: center;">48.2 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">solve(prob) default</td>
@@ -727,7 +727,7 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">193</td>
       <td style = "text-align: center;">1.6e-14</td>
       <td style = "text-align: center;">1.33e-15</td>
-      <td style = "text-align: center;">68.1 μs</td>
+      <td style = "text-align: center;">55.1 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">NewtonRaphson</td>
@@ -737,7 +737,7 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">29</td>
       <td style = "text-align: center;">5.33e-15</td>
       <td style = "text-align: center;">4.44e-16</td>
-      <td style = "text-align: center;">5.5 μs</td>
+      <td style = "text-align: center;">5.4 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">TrustRegion</td>
@@ -747,7 +747,7 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">29</td>
       <td style = "text-align: center;">5.33e-15</td>
       <td style = "text-align: center;">4.44e-16</td>
-      <td style = "text-align: center;">6.1 μs</td>
+      <td style = "text-align: center;">6.2 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">LevenbergMarquardt</td>
@@ -757,7 +757,7 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">77</td>
       <td style = "text-align: center;">2.4e-14</td>
       <td style = "text-align: center;">2.0e-15</td>
-      <td style = "text-align: center;">39.1 μs</td>
+      <td style = "text-align: center;">38.4 μs</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: center;">Broyden</td>
@@ -777,7 +777,7 @@ end</code></pre><pre><code class="nohighlight hljs">result_table (generic functi
       <td style = "text-align: center;">29</td>
       <td style = "text-align: center;">5.33e-15</td>
       <td style = "text-align: center;">4.44e-16</td>
-      <td style = "text-align: center;">5.6 μs</td>
+      <td style = "text-align: center;">5.7 μs</td>
     </tr>
   </tbody>
 </table><h3 id="Summary-across-problems"><a class="docs-heading-anchor" href="#Summary-across-problems">Summary across problems</a><a id="Summary-across-problems-1"></a><a class="docs-heading-anchor-permalink" href="#Summary-across-problems" title="Permalink"></a></h3><pre><code class="language-julia hljs">problem_names = [&quot;Quadratic&quot;, &quot;S-curve fold&quot;, &quot;Cubic n=50 (good u₀)&quot;,
@@ -838,7 +838,7 @@ Environment:
   [6e4b80f9] BenchmarkTools v1.8.0
   [13f3f980] CairoMakie v0.15.17
 ⌃ [2b5f629d] DiffEqBase v7.23.2
-  [f3b72e0c] DiffEqDevTools v5.0.0
+⌃ [f3b72e0c] DiffEqDevTools v5.0.0
   [a0c0ee7d] DifferentiationInterface v0.7.22
 ⌃ [7da242da] Enzyme v0.13.225
   [f6369f11] ForwardDiff v1.5.1
@@ -850,7 +850,7 @@ Environment:
   [2774e3e8] NLsolve v5.0.2
 ⌃ [b7050fa9] NonlinearProblemLibrary v0.1.8
 ⌃ [8913a72c] NonlinearSolve v4.33.0
-⌃ [be0214bd] NonlinearSolveBase v2.59.0
+  [be0214bd] NonlinearSolveBase v2.60.0
 ⌃ [5959db7a] NonlinearSolveFirstOrder v2.11.3
 ⌅ [ace2c81b] PETSc v0.4.14
   [91a5bcdd] Plots v1.41.11
@@ -931,7 +931,7 @@ Info Packages marked with ⌃ and ⌅ have new versions available. Those with �
   [927a84f5] DelaunayTriangulation v1.7.0
   [8bb1440f] DelimitedFiles v1.9.1
 ⌃ [2b5f629d] DiffEqBase v7.23.2
-  [f3b72e0c] DiffEqDevTools v5.0.0
+⌃ [f3b72e0c] DiffEqDevTools v5.0.0
 ⌃ [77a26b50] DiffEqNoiseProcess v5.36.6
   [163ba53b] DiffResults v1.1.0
   [b552c78f] DiffRules v1.18.1
@@ -1046,7 +1046,7 @@ Info Packages marked with ⌃ and ⌅ have new versions available. Those with �
   [f09324ee] Netpbm v1.1.1
 ⌃ [b7050fa9] NonlinearProblemLibrary v0.1.8
 ⌃ [8913a72c] NonlinearSolve v4.33.0
-⌃ [be0214bd] NonlinearSolveBase v2.59.0
+  [be0214bd] NonlinearSolveBase v2.60.0
 ⌃ [5959db7a] NonlinearSolveFirstOrder v2.11.3
 ⌃ [9a2c21bd] NonlinearSolveQuasiNewton v1.16.1
 ⌃ [26075421] NonlinearSolveSpectralMethods v1.9.0
@@ -1080,7 +1080,7 @@ Info Packages marked with ⌃ and ⌅ have new versions available. Those with �
   [43287f4e] PtrArrays v1.4.0
 ⌃ [0c0d3e7f] PureKLU v1.7.0
   [4b34888f] QOI v1.0.3
-  [1fd47b50] QuadGK v2.11.3
+⌃ [1fd47b50] QuadGK v2.11.3
   [b3c3ace0] RangeArrays v0.3.2
   [c84ed2f1] Ratios v0.4.5
 ⌃ [a3311ec8] ReactantCore v0.1.28
@@ -1363,4 +1363,4 @@ Info Packages marked with ⌃ and ⌅ have new versions available. Those with �
   [8e850b90] libblastrampoline_jll v5.15.0+0
   [8e850ede] nghttp2_jll v1.64.0+1
   [3f19e933] p7zip_jll v17.7.0+0
-Info Packages marked with ⌃ and ⌅ have new versions available. Those with ⌃ may be upgradable, but those with ⌅ are restricted by compatibility constraints from upgrading. To see why use `status --outdated -m`</code></pre></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../bruss_krylov/">« Ill-Conditioned Nonlinear System Work-Precision Diagrams (Krylov Methods)</a><a class="docs-footer-nextpage" href="../nonlinear_battery_problem/">Doyle-Fuller-Newman (DFN) Battery Model Initialization »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Thursday 31 December 2026 17:48">Thursday 31 December 2026</span>. Using Julia version 1.13.6.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
+Info Packages marked with ⌃ and ⌅ have new versions available. Those with ⌃ may be upgradable, but those with ⌅ are restricted by compatibility constraints from upgrading. To see why use `status --outdated -m`</code></pre></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../bruss_krylov/">« Ill-Conditioned Nonlinear System Work-Precision Diagrams (Krylov Methods)</a><a class="docs-footer-nextpage" href="../nonlinear_battery_problem/">Doyle-Fuller-Newman (DFN) Battery Model Initialization »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Thursday 31 December 2026 23:35">Thursday 31 December 2026</span>. Using Julia version 1.13.6.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
