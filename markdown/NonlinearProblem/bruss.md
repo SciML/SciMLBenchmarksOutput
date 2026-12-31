@@ -274,18 +274,18 @@ nothing
 ```
 
 ```
-2 5.244833333333333e-64.250857142857143e-64.160714285714285e-64.38
-11428571428566e-6     3.281125e-6     2.969375e-63.963142857142857e-6
-         4        2.0659e-5       1.8174e-5       1.5039e-5       1.8284e-5
-       1.6331e-5       1.2824e-5       1.6331e-5
-         8        8.6735e-5       7.7798e-5       6.1767e-5       0.0001105
-     0.000112653       8.3538e-5     0.000117272
-        16      0.000346606      0.00033238     0.000259983     0.000986008
-     0.001034421     0.000849821     0.001191828
-        32      0.001526292     0.001747512      0.00114492     0.013439739
-     0.013532046     0.011818929     0.017343469
-        64      0.008427631       0.0093342     0.006636586             NaN
-             NaN             NaN     0.410662413
+2          5.23e-64.5271428571428565e-64.1335714285714286e-64.3754
+28571428572e-6     3.208625e-6     2.943125e-6        3.803e-6
+         4        2.0248e-5       1.8565e-5       1.4828e-5       1.8114e-5
+        1.599e-5       1.2534e-5       1.7413e-5
+         8      0.000116071       8.0092e-5       6.1637e-5     0.000109919
+     0.000118536       8.4641e-5      0.00016294
+        16      0.000343843     0.000345607     0.000258632     0.000989642
+     0.001065556     0.000859493     0.001188029
+        32      0.001477328     0.001918145     0.001128145     0.013607265
+      0.01418727      0.01197374     0.018225715
+        64      0.008571221     0.010795873     0.006967305             NaN
+             NaN             NaN     0.479683099
 ```
 
 
@@ -526,19 +526,19 @@ runtimes_scaling = map(x -> x == -1 ? NaN : x, runtimes_scaling)
 
 ```
 12×9 Matrix{Float64}:
- 1.5229e-5    0.000106973  0.0159931   …  NaN         NaN         NaN
- 4.8502e-5    0.000248401  0.00155132       0.354481    0.630714    0.85854
-1
- 4.6097e-5    0.000430075  0.0112155      NaN         NaN         NaN
- 2.122e-5     0.000268239  0.00502977     NaN         NaN         NaN
- 0.000267056  0.00127836   0.0121658      NaN         NaN         NaN
- 0.000198236  0.000319175  0.00248503  …  NaN         NaN         NaN
- 5.265e-5     0.00134437   0.0622899      NaN         NaN         NaN
- 0.00011102   0.000888394  0.0107335      NaN         NaN         NaN
- 6.7748e-5    0.000821286  0.00804812     NaN         NaN         NaN
- 0.000665301  0.00312462   0.0410869      NaN         NaN         NaN
- 0.000188337  0.000721417  0.0039147   …  NaN         NaN         NaN
- 3.1319e-5    0.000905857  0.0481536      NaN         NaN         NaN
+ 1.5239e-5    9.988e-5     0.0239725   …  NaN         NaN         NaN
+ 4.8743e-5    0.000261768  0.001842         0.469358    0.614613    0.82778
+6
+ 2.8815e-5    0.000424156  0.00682028     NaN         NaN         NaN
+ 2.645e-5     0.000241349  0.00355843     NaN         NaN         NaN
+ 0.000322834  0.00164613   0.0109256      NaN         NaN         NaN
+ 0.000196383  0.000483229  0.00127142  …  NaN         NaN         NaN
+ 6.0175e-5    0.00110059   0.0620617      NaN         NaN         NaN
+ 0.000111622  0.00105048   0.010486       NaN         NaN         NaN
+ 3.18e-5      0.00079427   0.0119851      NaN         NaN         NaN
+ 0.000753783  0.00458822   0.0299523      NaN         NaN         NaN
+ 0.000185512  0.000720099  0.00414206  …  NaN         NaN         NaN
+ 3.1149e-5    0.000855907  0.0495473      NaN         NaN         NaN
 ```
 
 
@@ -889,7 +889,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [6e4b80f9] BenchmarkTools v1.8.0
   [13f3f980] CairoMakie v0.15.17
 ⌃ [2b5f629d] DiffEqBase v7.23.2
-  [f3b72e0c] DiffEqDevTools v5.0.0
+⌃ [f3b72e0c] DiffEqDevTools v5.0.0
   [a0c0ee7d] DifferentiationInterface v0.7.22
 ⌃ [7da242da] Enzyme v0.13.225
   [f6369f11] ForwardDiff v1.5.1
@@ -901,7 +901,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [2774e3e8] NLsolve v5.0.2
 ⌃ [b7050fa9] NonlinearProblemLibrary v0.1.8
 ⌃ [8913a72c] NonlinearSolve v4.33.0
-⌃ [be0214bd] NonlinearSolveBase v2.59.0
+  [be0214bd] NonlinearSolveBase v2.60.0
 ⌃ [5959db7a] NonlinearSolveFirstOrder v2.11.3
 ⌅ [ace2c81b] PETSc v0.4.14
   [91a5bcdd] Plots v1.41.11
@@ -964,9 +964,9 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [6b39b394] CodecZstd v0.8.7
   [a2cac450] ColorBrewer v0.4.2
   [35d6a980] ColorSchemes v3.32.0
-  [3da002f7] ColorTypes v0.12.5
+⌃ [3da002f7] ColorTypes v0.12.5
   [c3611d14] ColorVectorSpace v0.11.3
-  [5ae59095] Colors v0.13.4
+⌃ [5ae59095] Colors v0.13.4
 ⌅ [861a8166] Combinatorics v1.0.2
 ⌃ [38540f10] CommonSolve v0.2.14
   [bbf7d656] CommonSubexpressions v0.3.1
@@ -988,7 +988,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [927a84f5] DelaunayTriangulation v1.7.0
   [8bb1440f] DelimitedFiles v1.9.1
 ⌃ [2b5f629d] DiffEqBase v7.23.2
-  [f3b72e0c] DiffEqDevTools v5.0.0
+⌃ [f3b72e0c] DiffEqDevTools v5.0.0
 ⌃ [77a26b50] DiffEqNoiseProcess v5.36.6
   [163ba53b] DiffResults v1.1.0
   [b552c78f] DiffRules v1.18.1
@@ -1027,7 +1027,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [77dc65aa] FunctionWrappersWrappers v1.13.0
   [46192b85] GPUArraysCore v0.2.2
 ⌃ [61eb1bfa] GPUCompiler v1.23.1
-  [28b8d3ca] GR v0.73.30
+⌃ [28b8d3ca] GR v0.73.30
   [a0844989] Gamma v1.2.2
   [5c1252a2] GeometryBasics v0.5.13
   [a2bd30eb] Graphics v1.1.3
@@ -1070,7 +1070,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [b964fa9f] LaTeXStrings v1.4.1
 ⌅ [23fbe1c1] Latexify v0.16.18
   [10f19ff3] LayoutPointers v0.1.17
-  [21706172] LazyJLLWrappers v1.2.7
+⌃ [21706172] LazyJLLWrappers v1.2.7
   [8cdb02fc] LazyModules v0.3.1
 ⌃ [87fe0de2] LineSearch v0.1.21
   [d3d80556] LineSearches v7.8.2
@@ -1086,7 +1086,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [d125e4d3] ManualMemory v0.1.8
   [dbb5928d] MappedArrays v0.4.3
   [299715c1] MarchingCubes v0.1.11
-  [a3da1e36] MatchMaker v1.3.3
+⌃ [a3da1e36] MatchMaker v1.3.3
   [0a4f8689] MathTeXEngine v0.6.9
 ⌃ [bb5d69b7] MaybeInplace v0.1.8
   [442fdcdd] Measures v0.3.3
@@ -1103,7 +1103,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [f09324ee] Netpbm v1.1.1
 ⌃ [b7050fa9] NonlinearProblemLibrary v0.1.8
 ⌃ [8913a72c] NonlinearSolve v4.33.0
-⌃ [be0214bd] NonlinearSolveBase v2.59.0
+  [be0214bd] NonlinearSolveBase v2.60.0
 ⌃ [5959db7a] NonlinearSolveFirstOrder v2.11.3
 ⌃ [9a2c21bd] NonlinearSolveQuasiNewton v1.16.1
 ⌃ [26075421] NonlinearSolveSpectralMethods v1.9.0
@@ -1137,7 +1137,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [43287f4e] PtrArrays v1.4.0
 ⌃ [0c0d3e7f] PureKLU v1.7.0
   [4b34888f] QOI v1.0.3
-  [1fd47b50] QuadGK v2.11.3
+⌃ [1fd47b50] QuadGK v2.11.3
   [b3c3ace0] RangeArrays v0.3.2
   [c84ed2f1] Ratios v0.4.5
 ⌃ [a3311ec8] ReactantCore v0.1.28
@@ -1211,7 +1211,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [bd369af6] Tables v1.14.0
   [ed4db957] TaskLocalValues v0.1.3
   [62fd8b95] TensorCore v0.1.1
-  [8ea1fca8] TermInterface v2.0.1
+⌃ [8ea1fca8] TermInterface v2.0.1
 ⌃ [8290d209] ThreadingUtilities v0.5.7
   [731e570b] TiffImages v0.11.10
   [a759f4b9] TimerOutputs v1.2.3
@@ -1223,7 +1223,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [3a884ed6] UnPack v1.0.2
   [1cfade01] UnicodeFun v0.4.1
   [b8865327] UnicodePlots v3.9.0
-  [1986cc42] Unitful v1.29.0
+⌃ [1986cc42] Unitful v1.29.0
   [41fe7b60] Unzip v0.2.0
   [3d5dd08c] VectorizationBase v0.21.74
   [33b4df10] VectorizedRNG v0.2.26
@@ -1246,7 +1246,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌅ [d7e528f0] FreeType2_jll v2.14.3+1
   [559328eb] FriBidi_jll v1.0.19+0
   [0656b61e] GLFW_jll v3.5.1+0
-  [d2c73de3] GR_jll v0.73.30+0
+⌅ [d2c73de3] GR_jll v0.73.30+0
 ⌅ [b0724c58] GettextRuntime_jll v0.22.4+0
   [61579ee1] Ghostscript_jll v10.8.0+0
   [59f7168a] Giflib_jll v6.1.3+0

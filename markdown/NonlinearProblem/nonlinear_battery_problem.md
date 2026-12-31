@@ -382,54 +382,54 @@ wp_set, successful_solvers = generate_wpset(testcase, solvers_all);
 
 ```
 [Info] Solver Default PolyAlgorithm successfully solved the problem (norm =
- 3.7679587000433744e-5).
-[Info] Solver Newton Raphson successfully solved the problem (norm = 3.7679
-587000433744e-5).
+ 3.768360013032534e-5).
+[Info] Solver Newton Raphson successfully solved the problem (norm = 3.7683
+60013032534e-5).
 [Warn] Solver Newton Raphson (HagerZhang LineSearch) returned retcode MaxIt
-ers with an residual norm = 202.47344633685796.
+ers with an residual norm = 200.53197984669998.
 [Warn] Solver Newton Raphson (MoreThuente LineSearch) returned retcode MaxI
-ters with an residual norm = 208.56523105443586.
+ters with an residual norm = 208.5652309650766.
 [Warn] Solver Newton Raphson (BackTracking LineSearch) returned retcode Max
-Iters with an residual norm = 205.065780919762.
+Iters with an residual norm = 205.06578059221877.
 [Warn] Solver Newton Krylov with GMRES returned retcode Unstable with an re
 sidual norm = 292.3000724036127.
 [Warn] Solver DFSane returned retcode Stalled with an residual norm = 292.3
 000724036127.
 [Warn] Solver Trust Region returned retcode Stalled with an residual norm =
- 0.00044282986340086767.
+ 0.0003904418661203017.
 [Info] Solver Trust Region (Dogleg) successfully solved the problem (norm =
- 1.593985556218051e-6).
+ 1.5941693560434724e-6).
 [Warn] Solver Trust Region (NLsolve Update) returned retcode Stalled with a
-n residual norm = 0.0004428306912648371.
+n residual norm = 0.00039044250084314746.
 [Warn] Solver Trust Region (Nocedal Wright) returned retcode Stalled with a
-n residual norm = 0.00046575575710301346.
+n residual norm = 0.0003904421614696652.
 [Warn] Solver Trust Region (Hei) returned retcode Stalled with an residual 
-norm = 0.00047680449450661155.
+norm = 0.00039044723320853184.
 [Warn] Solver Trust Region (Yuan) returned retcode Stalled with an residual
  norm = 292.2989932006222.
 [Warn] Solver Trust Region (Bastin) returned retcode Stalled with an residu
-al norm = 0.0003976362077557496.
+al norm = 0.00039043619390688244.
 [Warn] Solver Trust Region (Fan) returned retcode Stalled with an residual 
-norm = 0.0005251016981030653.
-[Info] Solver Levenberg-Marquardt successfully solved the problem (norm = 1
-.6024528775228913e-5).
+norm = 0.002299398299050369.
+[Info] Solver Levenberg-Marquardt successfully solved the problem (norm = 2
+.0529193226280418e-5).
 [Warn] Solver Levenberg-Marquardt with Cholesky returned retcode Stalled wi
-th an residual norm = 0.0004154671668663372.
+th an residual norm = 0.0003167927184172196.
 [Info] Solver Levenberg-Marquardt (No Geodesic Accln.) successfully solved 
-the problem (norm = 1.1429514775589135e-5).
+the problem (norm = 8.267175995602903e-6).
 [Warn] Solver Levenberg-Marquardt (No Geodesic Accln.) with Cholesky return
-ed retcode InternalLinearSolveFailed with an residual norm = 0.000301550622
-4049135.
+ed retcode InternalLinearSolveFailed with an residual norm = 0.000301547270
+65459096.
 [Info] Solver Newton Raphson [Sundials] successfully solved the problem (no
-rm = 7.519869977085293e-7).
+rm = 1.6205733409240167e-6).
 [Warn] Solver Newton Krylov [Sundials] had a very large residual (norm = In
 f).
 [Warn] Solver Newton Raphson with LineSearch [Sundials] returned retcode Fa
 ilure with an residual norm = 203.8024932082229.
 [Info] Solver Newton Raphson [NLsolve.jl] successfully solved the problem (
-norm = 1.5941061369767164e-6).
+norm = 1.5941104186169045e-6).
 [Info] Solver Trust Region [NLsolve.jl] successfully solved the problem (no
-rm = 8.132133785364999e-7).
+rm = 6.940612093440701e-7).
 [Warn] Solver Modified Powell [MINPACK] returned retcode Failure with an re
 sidual norm = 292.3000724036127.
 [Warn] Solver Levenberg-Marquardt [MINPACK] returned retcode Failure with a
@@ -437,17 +437,17 @@ n residual norm = 292.3000724036127.
 [Warn] Solver Speed Mapping [SpeedMapping.jl] returned retcode Failure with
  an residual norm = 773.9600302958914.
 [Warn] Solver Newton Raphson [PETSc] returned retcode Failure with an resid
-ual norm = 8.91859815191676e8.
+ual norm = 8.918598151838181e8.
 [Warn] Solver Newton Raphson with QR [PETSc] returned retcode Failure with 
-an residual norm = 8.918582023795861e8.
+an residual norm = 9.00359351535279e8.
 [Warn] Solver Newton Raphson with BackTracking [PETSc] returned retcode Fai
-lure with an residual norm = 280.83522493089725.
+lure with an residual norm = 280.83522493021263.
 [Warn] Solver Newton Raphson with BackTracking & QR [PETSc] returned retcod
-e Failure with an residual norm = 280.83281790703404.
+e Failure with an residual norm = 280.8411768058062.
 [Warn] Solver Trust Region [PETSc] returned retcode Failure with an residua
-l norm = 202.0073047929393.
+l norm = 202.00730475517162.
 [Warn] Solver Newton Krylov with GMRES [PETSc] returned retcode Failure wit
-h an residual norm = 8.91859815191676e8.
+h an residual norm = 8.918598151838181e8.
 ```
 
 
@@ -705,11 +705,11 @@ end
 Test Summary:           | Pass  Total  Time
 DFN guarded row scaling |   28     28  0.5s
 Test.DefaultTestSet("DFN guarded row scaling", Any[], 28, false, false, tru
-e, 1.798629527795062e9, 1.798629528289797e9, false, "/home/fleet/.local/sha
+e, 1.798753126278484e9, 1.798753126793793e9, false, "/home/fleet/.local/sha
 re/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl
 /benchmarks/NonlinearProblem/nonlinear_battery_problem.jmd", Random.Xoshiro
-(0xcb4a7bfe39390c03, 0xba16d01965deeb46, 0x8e477c15026a9a4d, 0x751ebe56d483
-723f, 0xf4cb8d134682f10f))
+(0xbb012893ed51a7e1, 0x0b92df73b16b4b48, 0x20f2d50ebcd997df, 0x15fa4d6ea215
+4595, 0x1c500e3f20686827))
 ```
 
 
@@ -742,10 +742,10 @@ Docs.Text(String(take!(io)))
       <td style = "text-align: right;">Raw</td>
       <td style = "text-align: right;">0.001</td>
       <td style = "text-align: right;">0.001</td>
-      <td style = "text-align: right;">Stalled</td>
-      <td style = "text-align: right;">0.00292543</td>
-      <td style = "text-align: right;">0.00292543</td>
-      <td style = "text-align: right;">0.475861</td>
+      <td style = "text-align: right;">Success</td>
+      <td style = "text-align: right;">0.000752217</td>
+      <td style = "text-align: right;">0.000752217</td>
+      <td style = "text-align: right;">0.47586</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: right;">Scaled</td>
@@ -761,17 +761,17 @@ Docs.Text(String(take!(io)))
       <td style = "text-align: right;">0.001</td>
       <td style = "text-align: right;">0.001</td>
       <td style = "text-align: right;">Success</td>
-      <td style = "text-align: right;">3.75793e-5</td>
-      <td style = "text-align: right;">8.77102e-16</td>
-      <td style = "text-align: right;">4.29677e-13</td>
+      <td style = "text-align: right;">3.75784e-5</td>
+      <td style = "text-align: right;">8.7708e-16</td>
+      <td style = "text-align: right;">4.29863e-13</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: right;">Raw</td>
       <td style = "text-align: right;">0.000316228</td>
       <td style = "text-align: right;">0.000316228</td>
-      <td style = "text-align: right;">Stalled</td>
-      <td style = "text-align: right;">0.000752217</td>
-      <td style = "text-align: right;">0.000752217</td>
+      <td style = "text-align: right;">Success</td>
+      <td style = "text-align: right;">0.000279035</td>
+      <td style = "text-align: right;">0.000279035</td>
       <td style = "text-align: right;">0.47586</td>
     </tr>
     <tr class = "dataRow">
@@ -788,17 +788,17 @@ Docs.Text(String(take!(io)))
       <td style = "text-align: right;">0.000316228</td>
       <td style = "text-align: right;">0.000316228</td>
       <td style = "text-align: right;">Success</td>
-      <td style = "text-align: right;">3.75793e-5</td>
-      <td style = "text-align: right;">8.77102e-16</td>
-      <td style = "text-align: right;">4.29677e-13</td>
+      <td style = "text-align: right;">3.75784e-5</td>
+      <td style = "text-align: right;">8.7708e-16</td>
+      <td style = "text-align: right;">4.29863e-13</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: right;">Raw</td>
       <td style = "text-align: right;">0.0001</td>
       <td style = "text-align: right;">0.0001</td>
       <td style = "text-align: right;">Stalled</td>
-      <td style = "text-align: right;">0.000279035</td>
-      <td style = "text-align: right;">0.000279035</td>
+      <td style = "text-align: right;">0.000279029</td>
+      <td style = "text-align: right;">0.000279029</td>
       <td style = "text-align: right;">0.47586</td>
     </tr>
     <tr class = "dataRow">
@@ -815,9 +815,9 @@ Docs.Text(String(take!(io)))
       <td style = "text-align: right;">0.0001</td>
       <td style = "text-align: right;">0.0001</td>
       <td style = "text-align: right;">Success</td>
-      <td style = "text-align: right;">3.75793e-5</td>
-      <td style = "text-align: right;">8.77102e-16</td>
-      <td style = "text-align: right;">4.29677e-13</td>
+      <td style = "text-align: right;">3.75784e-5</td>
+      <td style = "text-align: right;">8.7708e-16</td>
+      <td style = "text-align: right;">4.29863e-13</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: right;">Raw</td>
@@ -842,9 +842,9 @@ Docs.Text(String(take!(io)))
       <td style = "text-align: right;">3.16228e-5</td>
       <td style = "text-align: right;">3.16228e-5</td>
       <td style = "text-align: right;">Success</td>
-      <td style = "text-align: right;">5.98899e-7</td>
-      <td style = "text-align: right;">1.8108e-16</td>
-      <td style = "text-align: right;">8.73114e-16</td>
+      <td style = "text-align: right;">5.49393e-7</td>
+      <td style = "text-align: right;">2.50421e-16</td>
+      <td style = "text-align: right;">1.13099e-15</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: right;">Raw</td>
@@ -869,9 +869,9 @@ Docs.Text(String(take!(io)))
       <td style = "text-align: right;">1.0e-5</td>
       <td style = "text-align: right;">1.0e-5</td>
       <td style = "text-align: right;">Success</td>
-      <td style = "text-align: right;">5.98899e-7</td>
-      <td style = "text-align: right;">1.8108e-16</td>
-      <td style = "text-align: right;">8.73114e-16</td>
+      <td style = "text-align: right;">5.49393e-7</td>
+      <td style = "text-align: right;">2.50421e-16</td>
+      <td style = "text-align: right;">1.13099e-15</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: right;">Raw</td>
@@ -896,9 +896,9 @@ Docs.Text(String(take!(io)))
       <td style = "text-align: right;">3.16228e-6</td>
       <td style = "text-align: right;">3.16228e-6</td>
       <td style = "text-align: right;">Success</td>
-      <td style = "text-align: right;">5.98899e-7</td>
-      <td style = "text-align: right;">1.8108e-16</td>
-      <td style = "text-align: right;">8.73114e-16</td>
+      <td style = "text-align: right;">5.49393e-7</td>
+      <td style = "text-align: right;">2.50421e-16</td>
+      <td style = "text-align: right;">1.13099e-15</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: right;">Raw</td>
@@ -923,9 +923,9 @@ Docs.Text(String(take!(io)))
       <td style = "text-align: right;">1.0e-6</td>
       <td style = "text-align: right;">1.0e-6</td>
       <td style = "text-align: right;">Success</td>
-      <td style = "text-align: right;">5.98899e-7</td>
-      <td style = "text-align: right;">1.8108e-16</td>
-      <td style = "text-align: right;">8.73114e-16</td>
+      <td style = "text-align: right;">5.49393e-7</td>
+      <td style = "text-align: right;">2.50421e-16</td>
+      <td style = "text-align: right;">1.13099e-15</td>
     </tr>
   </tbody>
 </table>
@@ -953,9 +953,9 @@ Build Info:
   Official https://julialang.org release
 Platform Info:
   OS: Linux (x86_64-linux-gnu)
-  CPU: 10 × AMD Ryzen 5 9600X 6-Core Processor
+  CPU: 10 × 12th Gen Intel(R) Core(TM) i5-12600
   WORD_SIZE: 64
-  LLVM: libLLVM-18.1.7 (ORCJIT, znver5)
+  LLVM: libLLVM-18.1.7 (ORCJIT, alderlake)
   GC: Built with stock GC
 Threads: 10 default, 1 interactive, 10 GC (on 10 virtual cores)
 Environment:
@@ -972,7 +972,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [6e4b80f9] BenchmarkTools v1.8.0
   [13f3f980] CairoMakie v0.15.17
 ⌃ [2b5f629d] DiffEqBase v7.23.2
-  [f3b72e0c] DiffEqDevTools v5.0.0
+⌃ [f3b72e0c] DiffEqDevTools v5.0.0
   [a0c0ee7d] DifferentiationInterface v0.7.22
 ⌃ [7da242da] Enzyme v0.13.225
   [f6369f11] ForwardDiff v1.5.1
@@ -984,7 +984,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [2774e3e8] NLsolve v5.0.2
 ⌃ [b7050fa9] NonlinearProblemLibrary v0.1.8
 ⌃ [8913a72c] NonlinearSolve v4.33.0
-⌃ [be0214bd] NonlinearSolveBase v2.59.0
+  [be0214bd] NonlinearSolveBase v2.60.0
 ⌃ [5959db7a] NonlinearSolveFirstOrder v2.11.3
 ⌅ [ace2c81b] PETSc v0.4.14
   [91a5bcdd] Plots v1.41.11
@@ -1071,7 +1071,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [927a84f5] DelaunayTriangulation v1.7.0
   [8bb1440f] DelimitedFiles v1.9.1
 ⌃ [2b5f629d] DiffEqBase v7.23.2
-  [f3b72e0c] DiffEqDevTools v5.0.0
+⌃ [f3b72e0c] DiffEqDevTools v5.0.0
 ⌃ [77a26b50] DiffEqNoiseProcess v5.36.6
   [163ba53b] DiffResults v1.1.0
   [b552c78f] DiffRules v1.18.1
@@ -1186,7 +1186,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [f09324ee] Netpbm v1.1.1
 ⌃ [b7050fa9] NonlinearProblemLibrary v0.1.8
 ⌃ [8913a72c] NonlinearSolve v4.33.0
-⌃ [be0214bd] NonlinearSolveBase v2.59.0
+  [be0214bd] NonlinearSolveBase v2.60.0
 ⌃ [5959db7a] NonlinearSolveFirstOrder v2.11.3
 ⌃ [9a2c21bd] NonlinearSolveQuasiNewton v1.16.1
 ⌃ [26075421] NonlinearSolveSpectralMethods v1.9.0
@@ -1220,7 +1220,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [43287f4e] PtrArrays v1.4.0
 ⌃ [0c0d3e7f] PureKLU v1.7.0
   [4b34888f] QOI v1.0.3
-  [1fd47b50] QuadGK v2.11.3
+⌃ [1fd47b50] QuadGK v2.11.3
   [b3c3ace0] RangeArrays v0.3.2
   [c84ed2f1] Ratios v0.4.5
 ⌃ [a3311ec8] ReactantCore v0.1.28
