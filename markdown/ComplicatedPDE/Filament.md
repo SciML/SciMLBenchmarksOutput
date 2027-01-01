@@ -588,11 +588,11 @@ Summary computed from the final errors and times above:
   Runs without a finite error and time (failed, timed out or diverged): dop853 at abstol 0.001, 0.0001, 1.0e-5, 1.0e-6, 1.0e-7, 1.0e-8
   Smallest error reached, most accurate first: ESERK5 (1.19e-9) ≈ ROCK2 (1.39e-9) < TSRKC3 (1.79e-9) ≈ ROCK4 (1.81e-9) < BS3 (2.6e-9) < Tsit5 (4.88e-9) < lsoda (8.41e-8) < CVODE_BDF (1.94e-7) < RKC (2.74e-7) < Trapezoid (6.02e-7) < rodas (8.2e-7) < TRBDF2 (1.58e-5) < ImplicitEuler (2.07e-5)
   Unbeaten runs by method, as error (time); a run is beaten when another run is at least as accurate (as printed) and more than 1.2x faster:
-    ESERK5: 1 of 6 usable runs: 1.19e-9 (0.735 s)
-    ROCK2: 2 of 6 usable runs: 1.39e-9 (0.0915 s), 1.35e-7 (0.0252 s)
-    TSRKC3: 3 of 6 usable runs: 1.79e-9 (0.0331 s), 1.76e-8 (0.0215 s), 1.71e-7 (0.0143 s)
-    CVODE_BDF: 6 of 6 usable runs: 1.94e-7 (0.00476 s), 9.15e-7 (0.00453 s), 4.31e-6 (0.00282 s), 0.000175 (0.00268 s), 0.000272 (0.00134 s), 0.00118 (0.00147 s)
-    Trapezoid: 1 of 6 usable runs: 5.2e-5 (0.00274 s)
+    ESERK5: 1 of 6 usable runs: 1.19e-9 (0.732 s)
+    ROCK2: 2 of 6 usable runs: 1.39e-9 (0.0907 s), 1.35e-7 (0.0245 s)
+    TSRKC3: 3 of 6 usable runs: 1.79e-9 (0.033 s), 1.76e-8 (0.0215 s), 1.71e-7 (0.0143 s)
+    CVODE_BDF: 6 of 6 usable runs: 1.94e-7 (0.00481 s), 9.15e-7 (0.00451 s), 4.31e-6 (0.00284 s), 0.000175 (0.00268 s), 0.000272 (0.00134 s), 0.00118 (0.00147 s)
+    Trapezoid: 1 of 6 usable runs: 5.2e-5 (0.00276 s)
     BS3: none of 6 usable runs (every run is beaten)
     Tsit5: none of 6 usable runs (every run is beaten)
     ImplicitEuler: none of 6 usable runs (every run is beaten)
@@ -638,10 +638,10 @@ Summary computed from the final errors and times above:
   Runs without a finite error and time (failed, timed out or diverged): none
   Smallest error reached, most accurate first: Kvaerno4 (7.63e-9) < QNDF (1.55e-8) ≈ RadauIIA5 (1.65e-8) < KenCarp4 (2.25e-8) < NordsieckBDF (9.17e-8) < CVODE_BDF (1.94e-7) < KenCarp3 (8.93e-7) ≈ ABDF2 (9.35e-7) ≈ Kvaerno3 (1.04e-6) < TRBDF2 (1.58e-5) < ImplicitEuler (2.07e-5)
   Unbeaten runs by method, as error (time); a run is beaten when another run is at least as accurate (as printed) and more than 1.2x faster:
-    Kvaerno4: 2 of 6 usable runs: 7.63e-9 (0.0274 s), 1.02e-8 (0.0241 s)
-    QNDF: 4 of 6 usable runs: 1.55e-8 (0.00329 s), 1.09e-7 (0.00218 s), 1.97e-6 (0.0015 s), 1.54e-5 (0.00128 s)
-    NordsieckBDF: 4 of 6 usable runs: 9.17e-8 (0.00205 s), 4.48e-7 (0.00178 s), 2.33e-6 (0.00119 s), 0.000186 (0.00129 s)
-    CVODE_BDF: 1 of 6 usable runs: 0.000272 (0.00134 s)
+    Kvaerno4: 2 of 6 usable runs: 7.63e-9 (0.0272 s), 1.02e-8 (0.024 s)
+    QNDF: 4 of 6 usable runs: 1.55e-8 (0.0033 s), 1.09e-7 (0.00218 s), 1.97e-6 (0.00149 s), 1.54e-5 (0.00127 s)
+    NordsieckBDF: 4 of 6 usable runs: 9.17e-8 (0.00204 s), 4.48e-7 (0.00178 s), 2.33e-6 (0.00118 s), 0.000186 (0.0013 s)
+    CVODE_BDF: 1 of 6 usable runs: 0.000272 (0.00135 s)
     ImplicitEuler: none of 6 usable runs (every run is beaten)
     TRBDF2: none of 6 usable runs (every run is beaten)
     KenCarp3: none of 6 usable runs (every run is beaten)
@@ -690,8 +690,8 @@ Summary computed from the final errors and times above:
   Runs without a finite error and time (failed, timed out or diverged): none
   Smallest error reached, most accurate first: KenCarp4 (2.25e-8) < CVODE-BDF (GMRES) (6.42e-8) < CVODE-BDF (1.94e-7) < KenCarp4 (GMRES) (1.83e-6) < TRBDF2 (1.58e-5) < TRBDF2 (GMRES) (8.78e-5)
   Unbeaten runs by method, as error (time); a run is beaten when another run is at least as accurate (as printed) and more than 1.2x faster:
-    KenCarp4: 3 of 6 usable runs: 2.25e-8 (0.0211 s), 3.17e-8 (0.0234 s), 4.7e-8 (0.0178 s)
-    CVODE-BDF: 6 of 6 usable runs: 1.94e-7 (0.00477 s), 9.15e-7 (0.00454 s), 4.31e-6 (0.00284 s), 0.000175 (0.00269 s), 0.000272 (0.00134 s), 0.00118 (0.00147 s)
+    KenCarp4: 3 of 6 usable runs: 2.25e-8 (0.021 s), 3.17e-8 (0.0232 s), 4.7e-8 (0.0175 s)
+    CVODE-BDF: 6 of 6 usable runs: 1.94e-7 (0.00475 s), 9.15e-7 (0.00454 s), 4.31e-6 (0.00285 s), 0.000175 (0.00272 s), 0.000272 (0.00135 s), 0.00118 (0.00149 s)
     CVODE-BDF (GMRES): none of 6 usable runs (every run is beaten)
     TRBDF2: none of 6 usable runs (every run is beaten)
     TRBDF2 (GMRES): none of 6 usable runs (every run is beaten)
@@ -740,11 +740,11 @@ Summary computed from the l2 errors and times above:
   Runs without a finite error and time (failed, timed out or diverged): none
   Smallest error reached, most accurate first: TSRKC3 (1.42e-9) < ROCK2 (2.01e-9) < ESERK5 (3.75e-9) < ROCK4 (6.23e-9) < Kvaerno4 (5.02e-8) < KenCarp4 (8.7e-8) < lsoda (1.24e-7) < CVODE_BDF (1.51e-7) < RKC (3.32e-7) < Trapezoid (7.12e-7) ≈ rodas (7.84e-7) ≈ Kvaerno3 (8.37e-7) < KenCarp3 (1.27e-6) < TRBDF2 (2.23e-5)
   Unbeaten runs by method, as error (time); a run is beaten when another run is at least as accurate (as printed) and more than 1.2x faster:
-    TSRKC3: 3 of 6 usable runs: 1.42e-9 (0.033 s), 1.39e-8 (0.0215 s), 1.45e-7 (0.0143 s)
-    Kvaerno4: 2 of 6 usable runs: 5.88e-8 (0.0249 s), 6.79e-8 (0.0242 s)
-    KenCarp4: 1 of 6 usable runs: 8.7e-8 (0.0211 s)
-    CVODE_BDF: 6 of 6 usable runs: 1.51e-7 (0.00492 s), 1.69e-6 (0.00449 s), 5.43e-6 (0.00283 s), 0.00016 (0.00268 s), 0.000368 (0.00134 s), 0.0016 (0.00147 s)
-    Trapezoid: 1 of 6 usable runs: 5.1e-5 (0.00275 s)
+    TSRKC3: 3 of 6 usable runs: 1.42e-9 (0.0329 s), 1.39e-8 (0.0214 s), 1.45e-7 (0.0143 s)
+    Kvaerno4: 2 of 6 usable runs: 5.88e-8 (0.0248 s), 6.79e-8 (0.024 s)
+    KenCarp4: 1 of 6 usable runs: 8.7e-8 (0.0209 s)
+    CVODE_BDF: 6 of 6 usable runs: 1.51e-7 (0.00479 s), 1.69e-6 (0.00453 s), 5.43e-6 (0.00285 s), 0.00016 (0.00269 s), 0.000368 (0.00135 s), 0.0016 (0.00149 s)
+    Trapezoid: 1 of 6 usable runs: 5.1e-5 (0.00276 s)
     TRBDF2: none of 6 usable runs (every run is beaten)
     rodas: none of 6 usable runs (every run is beaten)
     lsoda: none of 6 usable runs (every run is beaten)
@@ -800,10 +800,10 @@ Summary computed from the L2 errors and times above:
   Runs without a finite error and time (failed, timed out or diverged): none
   Smallest error reached, most accurate first: TSRKC3 (1.52e-9) < ROCK2 (2.09e-9) < ESERK5 (5.11e-9) < ROCK4 (1.94e-8) < Kvaerno4 (8.82e-8) < KenCarp4 (1.26e-7) < CVODE_BDF (2.03e-7) < RKC (3.64e-7) < Kvaerno3 (8.77e-7) < KenCarp3 (1.28e-6) < TRBDF2 (2.26e-5)
   Unbeaten runs by method, as error (time); a run is beaten when another run is at least as accurate (as printed) and more than 1.2x faster:
-    TSRKC3: 3 of 6 usable runs: 1.52e-9 (0.033 s), 1.5e-8 (0.0215 s), 1.58e-7 (0.0143 s)
-    Kvaerno4: 1 of 6 usable runs: 8.82e-8 (0.0241 s)
-    KenCarp4: 1 of 6 usable runs: 1.26e-7 (0.0211 s)
-    CVODE_BDF: 6 of 6 usable runs: 2.03e-7 (0.00477 s), 1.81e-6 (0.00454 s), 5.66e-6 (0.00284 s), 0.000163 (0.00268 s), 0.000385 (0.00133 s), 0.00156 (0.00147 s)
+    TSRKC3: 3 of 6 usable runs: 1.52e-9 (0.0329 s), 1.5e-8 (0.0215 s), 1.58e-7 (0.0143 s)
+    Kvaerno4: 1 of 6 usable runs: 8.82e-8 (0.024 s)
+    KenCarp4: 1 of 6 usable runs: 1.26e-7 (0.0209 s)
+    CVODE_BDF: 6 of 6 usable runs: 2.03e-7 (0.00477 s), 1.81e-6 (0.00454 s), 5.66e-6 (0.00282 s), 0.000163 (0.00269 s), 0.000385 (0.00133 s), 0.00156 (0.00147 s)
     TRBDF2: none of 6 usable runs (every run is beaten)
     KenCarp3: none of 6 usable runs (every run is beaten)
     Kvaerno3: none of 6 usable runs (every run is beaten)
@@ -847,9 +847,9 @@ Summary computed from the final errors and times above:
   Runs without a finite error and time (failed, timed out or diverged): dop853 at abstol 1.0e-6, 1.0e-7, 1.0e-8, 1.0e-9, 1.0e-10, 1.0e-11, 1.0e-12
   Smallest error reached, most accurate first: Vern7 (2.81e-15) < Vern9 (4.58e-15) < ROCK4 (2.66e-13) < CVODE_BDF (4.6e-11) < TRBDF2 (9.51e-7)
   Unbeaten runs by method, as error (time); a run is beaten when another run is at least as accurate (as printed) and more than 1.2x faster:
-    Vern7: 2 of 7 usable runs: 2.81e-15 (0.379 s), 8.46e-14 (0.379 s)
-    ROCK4: 3 of 7 usable runs: 2.66e-13 (0.157 s), 8.1e-12 (0.0989 s), 3.33e-11 (0.076 s)
-    CVODE_BDF: 7 of 7 usable runs: 4.6e-11 (0.0116 s), 2.71e-10 (0.0109 s), 4.28e-9 (0.00657 s), 5.47e-8 (0.00446 s), 1.94e-7 (0.00477 s), 9.15e-7 (0.00454 s), 4.31e-6 (0.00283 s)
+    Vern7: 2 of 7 usable runs: 2.81e-15 (0.38 s), 8.46e-14 (0.379 s)
+    ROCK4: 3 of 7 usable runs: 2.66e-13 (0.157 s), 8.1e-12 (0.099 s), 3.33e-11 (0.0759 s)
+    CVODE_BDF: 7 of 7 usable runs: 4.6e-11 (0.0117 s), 2.71e-10 (0.0109 s), 4.28e-9 (0.0066 s), 5.47e-8 (0.00446 s), 1.94e-7 (0.00476 s), 9.15e-7 (0.00454 s), 4.31e-6 (0.00286 s)
     Vern9: none of 7 usable runs (every run is beaten)
     TRBDF2: none of 7 usable runs (every run is beaten)
 ```
@@ -895,9 +895,9 @@ Summary computed from the final errors and times above:
   Runs without a finite error and time (failed, timed out or diverged): radau at abstol 1.0e-7
   Smallest error reached, most accurate first: radau (1.81e-12) < lsoda (1.84e-11) < CVODE_BDF (4.6e-11) < KenCarp5 (9.52e-11) < Kvaerno5 (2.72e-10) < Kvaerno4 (6.56e-10) < RadauIIA5 (8.18e-10) < KenCarp4 (1.29e-9) < Kvaerno3 (5.16e-9) < KenCarp3 (3.03e-8) < TRBDF2 (9.51e-7)
   Unbeaten runs by method, as error (time); a run is beaten when another run is at least as accurate (as printed) and more than 1.2x faster:
-    radau: 4 of 6 usable runs: 1.81e-12 (0.0133 s), 9.27e-12 (0.011 s), 3.42e-10 (0.0128 s), 4.42e-10 (0.0126 s)
-    CVODE_BDF: 7 of 7 usable runs: 4.6e-11 (0.0115 s), 2.71e-10 (0.0109 s), 4.28e-9 (0.00658 s), 5.47e-8 (0.00448 s), 1.94e-7 (0.00474 s), 9.15e-7 (0.00451 s), 4.31e-6 (0.00284 s)
-    RadauIIA5: 3 of 7 usable runs: 8.18e-10 (0.0116 s), 8.51e-10 (0.0126 s), 3.55e-9 (0.00989 s)
+    radau: 4 of 6 usable runs: 1.81e-12 (0.0133 s), 9.27e-12 (0.011 s), 3.42e-10 (0.0129 s), 4.42e-10 (0.0126 s)
+    CVODE_BDF: 7 of 7 usable runs: 4.6e-11 (0.0116 s), 2.71e-10 (0.0108 s), 4.28e-9 (0.00657 s), 5.47e-8 (0.00445 s), 1.94e-7 (0.00476 s), 9.15e-7 (0.00456 s), 4.31e-6 (0.00284 s)
+    RadauIIA5: 3 of 7 usable runs: 8.18e-10 (0.0116 s), 8.51e-10 (0.0126 s), 3.55e-9 (0.00991 s)
     TRBDF2: none of 7 usable runs (every run is beaten)
     Kvaerno3: none of 7 usable runs (every run is beaten)
     KenCarp3: none of 7 usable runs (every run is beaten)
@@ -1023,7 +1023,7 @@ Summary computed from the final errors and times above:
   Unbeaten runs by method, as error (time); a run is beaten when another run is at least as accurate (as printed) and more than 1.2x faster:
     BS3: 1 of 6 usable runs: 2.6e-9 (0.209 s)
     rodas: 2 of 6 usable runs: 2.36e-8 (0.101 s), 7.49e-8 (0.0348 s)
-    CVODE_BDF: 5 of 6 usable runs: 9.32e-8 (0.0138 s), 2.61e-6 (0.013 s), 9.11e-6 (0.0127 s), 7.24e-5 (0.0107 s), 0.00012 (0.00939 s)
+    CVODE_BDF: 5 of 6 usable runs: 9.32e-8 (0.0138 s), 2.61e-6 (0.0131 s), 9.11e-6 (0.0128 s), 7.24e-5 (0.0107 s), 0.00012 (0.00936 s)
     Trapezoid: 1 of 6 usable runs: 6.79e-5 (0.014 s)
     Tsit5: none of 6 usable runs (every run is beaten)
     ImplicitEuler: none of 6 usable runs (every run is beaten)
@@ -1069,11 +1069,11 @@ Summary computed from the final errors and times above:
   Runs without a finite error and time (failed, timed out or diverged): dop853 at abstol 0.001, 0.0001, 1.0e-5, 1.0e-6, 1.0e-7, 1.0e-8
   Smallest error reached, most accurate first: ESERK5 (1.19e-9) ≈ ROCK2 (1.39e-9) < TSRKC3 (1.79e-9) ≈ ROCK4 (1.81e-9) < BS3 (2.6e-9) < Tsit5 (4.88e-9) < rodas (2.36e-8) < lsoda (8.41e-8) ≈ CVODE_BDF (9.32e-8) < RKC (2.74e-7) < Trapezoid (6.75e-7) < TRBDF2 (9.66e-6) < ImplicitEuler (2.07e-5)
   Unbeaten runs by method, as error (time); a run is beaten when another run is at least as accurate (as printed) and more than 1.2x faster:
-    ESERK5: 1 of 6 usable runs: 1.19e-9 (0.726 s)
-    ROCK2: 4 of 6 usable runs: 1.39e-9 (0.0898 s), 1.31e-6 (0.0136 s), 1.31e-5 (0.00819 s), 0.000108 (0.00523 s)
-    TSRKC3: 6 of 6 usable runs: 1.79e-9 (0.0325 s), 1.76e-8 (0.0212 s), 1.71e-7 (0.0141 s), 1.66e-6 (0.00973 s), 2.3e-5 (0.0073 s), 5.68e-5 (0.00759 s)
+    ESERK5: 1 of 6 usable runs: 1.19e-9 (0.728 s)
+    ROCK2: 4 of 6 usable runs: 1.39e-9 (0.0901 s), 1.31e-6 (0.0136 s), 1.31e-5 (0.0083 s), 0.000108 (0.00534 s)
+    TSRKC3: 6 of 6 usable runs: 1.79e-9 (0.0325 s), 1.76e-8 (0.0212 s), 1.71e-7 (0.0141 s), 1.66e-6 (0.00974 s), 2.3e-5 (0.00731 s), 5.68e-5 (0.00763 s)
     CVODE_BDF: 1 of 6 usable runs: 9.32e-8 (0.0138 s)
-    RKC: 3 of 6 usable runs: 2.72e-5 (0.00806 s), 0.000124 (0.00572 s), 0.00052 (0.00438 s)
+    RKC: 3 of 6 usable runs: 2.72e-5 (0.00806 s), 0.000124 (0.00573 s), 0.00052 (0.00439 s)
     BS3: none of 6 usable runs (every run is beaten)
     Tsit5: none of 6 usable runs (every run is beaten)
     ImplicitEuler: none of 6 usable runs (every run is beaten)
@@ -1123,11 +1123,11 @@ Summary computed from the final errors and times above:
   Runs without a finite error and time (failed, timed out or diverged): none
   Smallest error reached, most accurate first: KenCarp4 (2.08e-8) < CVODE-BDF (GMRES) (6.42e-8) < CVODE-BDF (9.32e-8) < KenCarp4 (GMRES) (1.83e-6) < TRBDF2 (9.66e-6) < TRBDF2 (GMRES) (8.78e-5)
   Unbeaten runs by method, as error (time); a run is beaten when another run is at least as accurate (as printed) and more than 1.2x faster:
-    KenCarp4: 3 of 6 usable runs: 2.08e-8 (0.025 s), 2.81e-8 (0.0233 s), 4.01e-8 (0.0258 s)
+    KenCarp4: 3 of 6 usable runs: 2.08e-8 (0.0249 s), 2.81e-8 (0.0232 s), 4.01e-8 (0.0257 s)
     CVODE-BDF (GMRES): 2 of 6 usable runs: 6.42e-8 (0.0233 s), 3.09e-5 (0.00958 s)
-    CVODE-BDF: 5 of 6 usable runs: 9.32e-8 (0.0138 s), 2.61e-6 (0.013 s), 9.11e-6 (0.0127 s), 7.24e-5 (0.0107 s), 0.00012 (0.00935 s)
-    KenCarp4 (GMRES): 4 of 6 usable runs: 1.46e-5 (0.0139 s), 5.05e-5 (0.0101 s), 0.00018 (0.00627 s), 0.000443 (0.00554 s)
-    TRBDF2 (GMRES): 2 of 6 usable runs: 0.00165 (0.00467 s), 0.0039 (0.00455 s)
+    CVODE-BDF: 5 of 6 usable runs: 9.32e-8 (0.0138 s), 2.61e-6 (0.013 s), 9.11e-6 (0.0127 s), 7.24e-5 (0.0107 s), 0.00012 (0.00934 s)
+    KenCarp4 (GMRES): 4 of 6 usable runs: 1.46e-5 (0.0137 s), 5.05e-5 (0.0101 s), 0.00018 (0.00623 s), 0.000443 (0.0055 s)
+    TRBDF2 (GMRES): 2 of 6 usable runs: 0.00165 (0.00466 s), 0.0039 (0.00456 s)
     TRBDF2: none of 6 usable runs (every run is beaten)
 ```
 
@@ -1175,7 +1175,7 @@ Summary computed from the final errors and times above:
   Runs without a finite error and time (failed, timed out or diverged): radau at abstol 1.0e-7
   Smallest error reached, most accurate first: CVODE_BDF (1.53e-11) ≈ radau (1.7e-11) ≈ lsoda (1.84e-11) < RadauIIA5 (2.01e-10) < Kvaerno4 (3.39e-10) < Kvaerno5 (4.48e-10) < KenCarp4 (5.92e-10) < KenCarp5 (4.85e-9) ≈ Kvaerno3 (5.18e-9) < KenCarp3 (3.06e-8) < TRBDF2 (9.55e-7)
   Unbeaten runs by method, as error (time); a run is beaten when another run is at least as accurate (as printed) and more than 1.2x faster:
-    CVODE_BDF: 7 of 7 usable runs: 1.53e-11 (0.0177 s), 9.53e-11 (0.0162 s), 4.62e-9 (0.015 s), 4.2e-8 (0.0136 s), 9.32e-8 (0.0138 s), 2.61e-6 (0.013 s), 9.11e-6 (0.0127 s)
+    CVODE_BDF: 7 of 7 usable runs: 1.53e-11 (0.0177 s), 9.53e-11 (0.0161 s), 4.62e-9 (0.0149 s), 4.2e-8 (0.0135 s), 9.32e-8 (0.0138 s), 2.61e-6 (0.013 s), 9.11e-6 (0.0127 s)
     radau: none of 6 usable runs (every run is beaten)
     RadauIIA5: none of 7 usable runs (every run is beaten)
     TRBDF2: none of 7 usable runs (every run is beaten)
@@ -1236,7 +1236,7 @@ Package Information:
 ```
 Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/ComplicatedPDE/Project.toml`
 ⌃ [47edcb42] ADTypes v1.25.0
-  [f3b72e0c] DiffEqDevTools v5.0.0
+⌃ [f3b72e0c] DiffEqDevTools v5.0.0
   [e4b2fa32] GaussianRandomFields v2.2.7
   [7073ff75] IJulia v1.34.5
   [7f56f5a3] LSODA v1.2.0
@@ -1252,7 +1252,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [1344f307] OrdinaryDiffEqLowOrderRK v2.2.8
 ⌃ [43230ef6] OrdinaryDiffEqRosenbrock v2.7.5
 ⌃ [2d112036] OrdinaryDiffEqSDIRK v2.9.11
-⌃ [358294b1] OrdinaryDiffEqStabilizedRK v2.7.2
+  [358294b1] OrdinaryDiffEqStabilizedRK v2.8.2
   [91a5bcdd] Plots v1.41.11
   [f2c3362d] RecursiveFactorization v0.2.30
 ⌃ [31c91b34] SciMLBenchmarks v0.2.2
@@ -1282,7 +1282,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [4c555306] ArrayLayouts v1.16.2
   [aae01518] BandedMatrices v1.15.0
   [e2ed5e7c] Bijections v0.2.2
-  [b2a6c25c] BinaryHeaps v1.1.0
+⌃ [b2a6c25c] BinaryHeaps v1.1.0
 ⌃ [caf10ac8] BipartiteGraphs v0.1.15
   [62783981] BitTwiddlingConvenienceFunctions v0.1.6
   [8e7c35d0] BlockArrays v1.11.0
@@ -1314,7 +1314,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [8bb1440f] DelimitedFiles v1.9.1
 ⌃ [2b5f629d] DiffEqBase v7.23.2
 ⌃ [459566f4] DiffEqCallbacks v4.20.0
-  [f3b72e0c] DiffEqDevTools v5.0.0
+⌃ [f3b72e0c] DiffEqDevTools v5.0.0
 ⌃ [77a26b50] DiffEqNoiseProcess v5.36.6
   [163ba53b] DiffResults v1.1.0
   [b552c78f] DiffRules v1.18.1
@@ -1345,7 +1345,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [069b7b12] FunctionWrappers v1.1.3
 ⌃ [77dc65aa] FunctionWrappersWrappers v1.13.0
   [46192b85] GPUArraysCore v0.2.2
-  [28b8d3ca] GR v0.73.30
+⌃ [28b8d3ca] GR v0.73.30
   [a0844989] Gamma v1.2.2
   [e4b2fa32] GaussianRandomFields v2.2.7
   [c145ed77] GenericSchur v0.6.0
@@ -1383,14 +1383,14 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [bdcacae8] LoopVectorization v0.12.178
   [1914dd2f] MacroTools v0.5.17
   [d125e4d3] ManualMemory v0.1.8
-  [a3da1e36] MatchMaker v1.3.3
+⌃ [a3da1e36] MatchMaker v1.3.3
   [a3b82374] MatrixFactorizations v3.2.1
 ⌃ [bb5d69b7] MaybeInplace v0.1.8
   [442fdcdd] Measures v0.3.3
   [e1d29d7a] Missings v1.2.1
 ⌃ [961ee093] ModelingToolkit v11.48.0
 ⌃ [7771a370] ModelingToolkitBase v1.84.0
-  [6bb917b9] ModelingToolkitTearing v1.20.10
+⌃ [6bb917b9] ModelingToolkitTearing v1.20.10
   [2e0e35c7] Moshi v0.3.13
 ⌃ [46d2c3a1] MuladdMacro v0.2.7
 ⌃ [102ac46a] MultivariatePolynomials v0.6.6
@@ -1417,9 +1417,9 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [1344f307] OrdinaryDiffEqLowOrderRK v2.2.8
 ⌃ [127b3ac7] OrdinaryDiffEqNonlinearSolve v2.10.0
 ⌃ [43230ef6] OrdinaryDiffEqRosenbrock v2.7.5
-  [b4bd8bb3] OrdinaryDiffEqRosenbrockTableaus v2.4.2
+⌃ [b4bd8bb3] OrdinaryDiffEqRosenbrockTableaus v2.4.2
 ⌃ [2d112036] OrdinaryDiffEqSDIRK v2.9.11
-⌃ [358294b1] OrdinaryDiffEqStabilizedRK v2.7.2
+  [358294b1] OrdinaryDiffEqStabilizedRK v2.8.2
 ⌃ [b1df2697] OrdinaryDiffEqTsit5 v2.1.6
 ⌃ [79d7bb75] OrdinaryDiffEqVerner v2.4.3
   [90014a1f] PDMats v0.11.41
@@ -1440,7 +1440,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [43287f4e] PtrArrays v1.4.0
 ⌃ [78ab2635] PureGebal v1.1.1
 ⌃ [0c0d3e7f] PureKLU v1.7.0
-  [1fd47b50] QuadGK v2.11.3
+⌃ [1fd47b50] QuadGK v2.11.3
 ⌃ [a3311ec8] ReactantCore v0.1.28
   [988b38a3] ReadOnlyArrays v0.2.0
   [795d4caa] ReadOnlyDicts v1.0.1
@@ -1483,7 +1483,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌅ [d9f839d0] SpecializedDeepcopy v0.2.2
   [860ef19b] StableRNGs v1.1.0
 ⌃ [0c0c59c1] StarAlgebras v0.4.6
-  [64909d44] StateSelection v1.11.1
+⌃ [64909d44] StateSelection v1.11.1
 ⌃ [aedffcd0] Static v1.4.6
   [0d7ed370] StaticArrayInterface v1.10.0
 ⌃ [90137ffa] StaticArrays v1.9.26
@@ -1505,7 +1505,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [bd369af6] Tables v1.14.0
   [ed4db957] TaskLocalValues v0.1.3
   [62fd8b95] TensorCore v0.1.1
-  [8ea1fca8] TermInterface v2.0.1
+⌃ [8ea1fca8] TermInterface v2.0.1
 ⌃ [8290d209] ThreadingUtilities v0.5.7
   [a759f4b9] TimerOutputs v1.2.3
   [d5829a12] TriangularSolve v0.2.6
