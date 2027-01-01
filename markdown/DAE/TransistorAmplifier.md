@@ -172,82 +172,82 @@ x{Float64}}, LinearSolve.AppleAccelerateLUCache{Matrix{Float64}, Vector{Int
 32}, Base.RefValue{Int32}}, Tuple{LinearAlgebra.LU{Float64, Matrix{Float64}
 , Vector{Int64}}, Base.RefValue{Int64}}, LinearAlgebra.QRPivoted{Float64, M
 atrix{Float64}, Vector{Float64}, Vector{Int64}}, Nothing, Nothing, Nothing,
- Nothing, Nothing, Nothing, Nothing, Matrix{Float64}, Vector{Float64}, Noth
-ing}, SciMLOperators.IdentityOperator, SciMLOperators.IdentityOperator, Flo
-at64, LinearSolve.LinearVerbosity{true}, Bool, LinearSolve.LinearSolveAdjoi
-nt{Missing, Missing, Missing}, Nothing}, Tuple{DifferentiationInterfaceForw
-ardDiffExt.ForwardDiffTwoArgJacobianPrep{Nothing, ForwardDiff.JacobianConfi
-g{ForwardDiff.Tag{DiffEqBase.OrdinaryDiffEqTag, Float64}, Float64, 1, Tuple
-{Vector{ForwardDiff.Dual{ForwardDiff.Tag{DiffEqBase.OrdinaryDiffEqTag, Floa
-t64}, Float64, 1}}, Vector{ForwardDiff.Dual{ForwardDiff.Tag{DiffEqBase.Ordi
-naryDiffEqTag, Float64}, Float64, 1}}}}, Tuple{}}, DifferentiationInterface
-ForwardDiffExt.ForwardDiffTwoArgJacobianPrep{Nothing, ForwardDiff.JacobianC
-onfig{ForwardDiff.Tag{DiffEqBase.OrdinaryDiffEqTag, Float64}, Float64, 1, T
-uple{Vector{ForwardDiff.Dual{ForwardDiff.Tag{DiffEqBase.OrdinaryDiffEqTag, 
-Float64}, Float64, 1}}, Vector{ForwardDiff.Dual{ForwardDiff.Tag{DiffEqBase.
-OrdinaryDiffEqTag, Float64}, Float64, 1}}}}, Tuple{}}}, Tuple{Differentiati
-onInterfaceForwardDiffExt.ForwardDiffTwoArgDerivativePrep{Tuple{SciMLBase.T
-imeGradientWrapper{true, SciMLBase.ODEFunction{true, SciMLBase.AutoSpeciali
-ze, FunctionWrappersWrappers.FunctionWrappersWrapper{Tuple{FunctionWrappers
-.FunctionWrapper{Nothing, Tuple{Vector{Float64}, Vector{Float64}, SciMLBase
-.NullParameters, Float64}}, FunctionWrappers.FunctionWrapper{Nothing, Tuple
-{Vector{ForwardDiff.Dual{ForwardDiff.Tag{DiffEqBase.OrdinaryDiffEqTag, Floa
-t64}, Float64, 1}}, Vector{ForwardDiff.Dual{ForwardDiff.Tag{DiffEqBase.Ordi
-naryDiffEqTag, Float64}, Float64, 1}}, SciMLBase.NullParameters, Float64}},
- FunctionWrappers.FunctionWrapper{Nothing, Tuple{Vector{ForwardDiff.Dual{Fo
-rwardDiff.Tag{DiffEqBase.OrdinaryDiffEqTag, Float64}, Float64, 1}}, Vector{
-Float64}, SciMLBase.NullParameters, ForwardDiff.Dual{ForwardDiff.Tag{DiffEq
-Base.OrdinaryDiffEqTag, Float64}, Float64, 1}}}, FunctionWrappers.FunctionW
-rapper{Nothing, Tuple{Vector{ForwardDiff.Dual{ForwardDiff.Tag{DiffEqBase.Or
-dinaryDiffEqTag, Float64}, Float64, 1}}, Vector{ForwardDiff.Dual{ForwardDif
-f.Tag{DiffEqBase.OrdinaryDiffEqTag, Float64}, Float64, 1}}, SciMLBase.NullP
-arameters, ForwardDiff.Dual{ForwardDiff.Tag{DiffEqBase.OrdinaryDiffEqTag, F
-loat64}, Float64, 1}}}}, FunctionWrappersWrappers.AllowNonIsBits, FunctionW
-rappersWrappers.SingleCacheStorage}, Matrix{Float64}, Nothing, Nothing, Not
+ Nothing, Nothing, Nothing, Nothing, Nothing, Matrix{Float64}, Vector{Float
+64}, Nothing}, SciMLOperators.IdentityOperator, SciMLOperators.IdentityOper
+ator, Float64, LinearSolve.LinearVerbosity{true}, Bool, LinearSolve.LinearS
+olveAdjoint{Missing, Missing, Missing}, Nothing}, Tuple{DifferentiationInte
+rfaceForwardDiffExt.ForwardDiffTwoArgJacobianPrep{Nothing, ForwardDiff.Jaco
+bianConfig{ForwardDiff.Tag{DiffEqBase.OrdinaryDiffEqTag, Float64}, Float64,
+ 1, Tuple{Vector{ForwardDiff.Dual{ForwardDiff.Tag{DiffEqBase.OrdinaryDiffEq
+Tag, Float64}, Float64, 1}}, Vector{ForwardDiff.Dual{ForwardDiff.Tag{DiffEq
+Base.OrdinaryDiffEqTag, Float64}, Float64, 1}}}}, Tuple{}}, Differentiation
+InterfaceForwardDiffExt.ForwardDiffTwoArgJacobianPrep{Nothing, ForwardDiff.
+JacobianConfig{ForwardDiff.Tag{DiffEqBase.OrdinaryDiffEqTag, Float64}, Floa
+t64, 1, Tuple{Vector{ForwardDiff.Dual{ForwardDiff.Tag{DiffEqBase.OrdinaryDi
+ffEqTag, Float64}, Float64, 1}}, Vector{ForwardDiff.Dual{ForwardDiff.Tag{Di
+ffEqBase.OrdinaryDiffEqTag, Float64}, Float64, 1}}}}, Tuple{}}}, Tuple{Diff
+erentiationInterfaceForwardDiffExt.ForwardDiffTwoArgDerivativePrep{Tuple{Sc
+iMLBase.TimeGradientWrapper{true, SciMLBase.ODEFunction{true, SciMLBase.Aut
+oSpecialize, FunctionWrappersWrappers.FunctionWrappersWrapper{Tuple{Functio
+nWrappers.FunctionWrapper{Nothing, Tuple{Vector{Float64}, Vector{Float64}, 
+SciMLBase.NullParameters, Float64}}, FunctionWrappers.FunctionWrapper{Nothi
+ng, Tuple{Vector{ForwardDiff.Dual{ForwardDiff.Tag{DiffEqBase.OrdinaryDiffEq
+Tag, Float64}, Float64, 1}}, Vector{ForwardDiff.Dual{ForwardDiff.Tag{DiffEq
+Base.OrdinaryDiffEqTag, Float64}, Float64, 1}}, SciMLBase.NullParameters, F
+loat64}}, FunctionWrappers.FunctionWrapper{Nothing, Tuple{Vector{ForwardDif
+f.Dual{ForwardDiff.Tag{DiffEqBase.OrdinaryDiffEqTag, Float64}, Float64, 1}}
+, Vector{Float64}, SciMLBase.NullParameters, ForwardDiff.Dual{ForwardDiff.T
+ag{DiffEqBase.OrdinaryDiffEqTag, Float64}, Float64, 1}}}, FunctionWrappers.
+FunctionWrapper{Nothing, Tuple{Vector{ForwardDiff.Dual{ForwardDiff.Tag{Diff
+EqBase.OrdinaryDiffEqTag, Float64}, Float64, 1}}, Vector{ForwardDiff.Dual{F
+orwardDiff.Tag{DiffEqBase.OrdinaryDiffEqTag, Float64}, Float64, 1}}, SciMLB
+ase.NullParameters, ForwardDiff.Dual{ForwardDiff.Tag{DiffEqBase.OrdinaryDif
+fEqTag, Float64}, Float64, 1}}}}, FunctionWrappersWrappers.AllowNonIsBits, 
+FunctionWrappersWrappers.SingleCacheStorage}, Matrix{Float64}, Nothing, Not
 hing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothin
-g, Nothing, typeof(SciMLBase.DEFAULT_OBSERVED), Nothing, Nothing, Nothing, 
-Nothing}, Vector{Float64}, SciMLBase.NullParameters}, Vector{Float64}, ADTy
-pes.AutoForwardDiff{1, ForwardDiff.Tag{DiffEqBase.OrdinaryDiffEqTag, Float6
-4}}, Float64, Tuple{}}, Float64, ForwardDiff.DerivativeConfig{ForwardDiff.T
-ag{DiffEqBase.OrdinaryDiffEqTag, Float64}, Vector{ForwardDiff.Dual{ForwardD
-iff.Tag{DiffEqBase.OrdinaryDiffEqTag, Float64}, Float64, 1}}}, Tuple{}}, Di
-fferentiationInterfaceForwardDiffExt.ForwardDiffTwoArgDerivativePrep{Tuple{
-SciMLBase.TimeGradientWrapper{true, SciMLBase.ODEFunction{true, SciMLBase.A
-utoSpecialize, FunctionWrappersWrappers.FunctionWrappersWrapper{Tuple{Funct
-ionWrappers.FunctionWrapper{Nothing, Tuple{Vector{Float64}, Vector{Float64}
-, SciMLBase.NullParameters, Float64}}, FunctionWrappers.FunctionWrapper{Not
-hing, Tuple{Vector{ForwardDiff.Dual{ForwardDiff.Tag{DiffEqBase.OrdinaryDiff
-EqTag, Float64}, Float64, 1}}, Vector{ForwardDiff.Dual{ForwardDiff.Tag{Diff
-EqBase.OrdinaryDiffEqTag, Float64}, Float64, 1}}, SciMLBase.NullParameters,
- Float64}}, FunctionWrappers.FunctionWrapper{Nothing, Tuple{Vector{ForwardD
-iff.Dual{ForwardDiff.Tag{DiffEqBase.OrdinaryDiffEqTag, Float64}, Float64, 1
-}}, Vector{Float64}, SciMLBase.NullParameters, ForwardDiff.Dual{ForwardDiff
-.Tag{DiffEqBase.OrdinaryDiffEqTag, Float64}, Float64, 1}}}, FunctionWrapper
-s.FunctionWrapper{Nothing, Tuple{Vector{ForwardDiff.Dual{ForwardDiff.Tag{Di
-ffEqBase.OrdinaryDiffEqTag, Float64}, Float64, 1}}, Vector{ForwardDiff.Dual
-{ForwardDiff.Tag{DiffEqBase.OrdinaryDiffEqTag, Float64}, Float64, 1}}, SciM
-LBase.NullParameters, ForwardDiff.Dual{ForwardDiff.Tag{DiffEqBase.OrdinaryD
-iffEqTag, Float64}, Float64, 1}}}}, FunctionWrappersWrappers.AllowNonIsBits
-, FunctionWrappersWrappers.SingleCacheStorage}, Matrix{Float64}, Nothing, N
+g, Nothing, Nothing, typeof(SciMLBase.DEFAULT_OBSERVED), Nothing, Nothing, 
+Nothing, Nothing}, Vector{Float64}, SciMLBase.NullParameters}, Vector{Float
+64}, ADTypes.AutoForwardDiff{1, ForwardDiff.Tag{DiffEqBase.OrdinaryDiffEqTa
+g, Float64}}, Float64, Tuple{}}, Float64, ForwardDiff.DerivativeConfig{Forw
+ardDiff.Tag{DiffEqBase.OrdinaryDiffEqTag, Float64}, Vector{ForwardDiff.Dual
+{ForwardDiff.Tag{DiffEqBase.OrdinaryDiffEqTag, Float64}, Float64, 1}}}, Tup
+le{}}, DifferentiationInterfaceForwardDiffExt.ForwardDiffTwoArgDerivativePr
+ep{Tuple{SciMLBase.TimeGradientWrapper{true, SciMLBase.ODEFunction{true, Sc
+iMLBase.AutoSpecialize, FunctionWrappersWrappers.FunctionWrappersWrapper{Tu
+ple{FunctionWrappers.FunctionWrapper{Nothing, Tuple{Vector{Float64}, Vector
+{Float64}, SciMLBase.NullParameters, Float64}}, FunctionWrappers.FunctionWr
+apper{Nothing, Tuple{Vector{ForwardDiff.Dual{ForwardDiff.Tag{DiffEqBase.Ord
+inaryDiffEqTag, Float64}, Float64, 1}}, Vector{ForwardDiff.Dual{ForwardDiff
+.Tag{DiffEqBase.OrdinaryDiffEqTag, Float64}, Float64, 1}}, SciMLBase.NullPa
+rameters, Float64}}, FunctionWrappers.FunctionWrapper{Nothing, Tuple{Vector
+{ForwardDiff.Dual{ForwardDiff.Tag{DiffEqBase.OrdinaryDiffEqTag, Float64}, F
+loat64, 1}}, Vector{Float64}, SciMLBase.NullParameters, ForwardDiff.Dual{Fo
+rwardDiff.Tag{DiffEqBase.OrdinaryDiffEqTag, Float64}, Float64, 1}}}, Functi
+onWrappers.FunctionWrapper{Nothing, Tuple{Vector{ForwardDiff.Dual{ForwardDi
+ff.Tag{DiffEqBase.OrdinaryDiffEqTag, Float64}, Float64, 1}}, Vector{Forward
+Diff.Dual{ForwardDiff.Tag{DiffEqBase.OrdinaryDiffEqTag, Float64}, Float64, 
+1}}, SciMLBase.NullParameters, ForwardDiff.Dual{ForwardDiff.Tag{DiffEqBase.
+OrdinaryDiffEqTag, Float64}, Float64, 1}}}}, FunctionWrappersWrappers.Allow
+NonIsBits, FunctionWrappersWrappers.SingleCacheStorage}, Matrix{Float64}, N
 othing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Noth
-ing, Nothing, Nothing, typeof(SciMLBase.DEFAULT_OBSERVED), Nothing, Nothing
-, Nothing, Nothing}, Vector{Float64}, SciMLBase.NullParameters}, Vector{Flo
-at64}, ADTypes.AutoForwardDiff{1, ForwardDiff.Tag{DiffEqBase.OrdinaryDiffEq
-Tag, Float64}}, Float64, Tuple{}}, Float64, ForwardDiff.DerivativeConfig{Fo
-rwardDiff.Tag{DiffEqBase.OrdinaryDiffEqTag, Float64}, Vector{ForwardDiff.Du
-al{ForwardDiff.Tag{DiffEqBase.OrdinaryDiffEqTag, Float64}, Float64, 1}}}, T
-uple{}}}, Float64, OrdinaryDiffEqRosenbrock.Rodas5{ADTypes.AutoForwardDiff{
-1, ForwardDiff.Tag{DiffEqBase.OrdinaryDiffEqTag, Float64}}, Nothing, typeof
-(OrdinaryDiffEqCore.trivial_limiter!), typeof(OrdinaryDiffEqCore.trivial_li
-miter!), Nothing}, typeof(OrdinaryDiffEqCore.trivial_limiter!), typeof(Ordi
-naryDiffEqCore.trivial_limiter!), OrdinaryDiffEqRosenbrock.JacReuseState{Fl
-oat64, Matrix{Float64}, Vector{Float64}, Matrix{Float64}}}, OrdinaryDiffEqC
-ore.DifferentialVarsUndefined}, SciMLBase.DEStats, Nothing, Nothing, Nothin
-g, Nothing, Nothing, SciMLBase.ReturnCode.T}}:
- [0.0 5.1340033168300436e-5 … -0.005674893818359743 -0.0055621450122577895;
- 3.0 3.0000513342871336 … 3.006421651659528 3.0065224719030352; … ; 6.0 5.9
-99990006369713 … 4.770902266883463 4.770927631616825; 0.0 -9.99351922257957
-8e-6 … 1.2370295748187043 1.23699586809147]
+ing, Nothing, Nothing, Nothing, typeof(SciMLBase.DEFAULT_OBSERVED), Nothing
+, Nothing, Nothing, Nothing}, Vector{Float64}, SciMLBase.NullParameters}, V
+ector{Float64}, ADTypes.AutoForwardDiff{1, ForwardDiff.Tag{DiffEqBase.Ordin
+aryDiffEqTag, Float64}}, Float64, Tuple{}}, Float64, ForwardDiff.Derivative
+Config{ForwardDiff.Tag{DiffEqBase.OrdinaryDiffEqTag, Float64}, Vector{Forwa
+rdDiff.Dual{ForwardDiff.Tag{DiffEqBase.OrdinaryDiffEqTag, Float64}, Float64
+, 1}}}, Tuple{}}}, Float64, OrdinaryDiffEqRosenbrock.Rodas5{ADTypes.AutoFor
+wardDiff{1, ForwardDiff.Tag{DiffEqBase.OrdinaryDiffEqTag, Float64}}, Nothin
+g, typeof(OrdinaryDiffEqCore.trivial_limiter!), typeof(OrdinaryDiffEqCore.t
+rivial_limiter!), Nothing}, typeof(OrdinaryDiffEqCore.trivial_limiter!), ty
+peof(OrdinaryDiffEqCore.trivial_limiter!), OrdinaryDiffEqRosenbrock.JacReus
+eState{Float64, Matrix{Float64}, Vector{Float64}, Matrix{Float64}}}, Ordina
+ryDiffEqCore.DifferentialVarsUndefined}, SciMLBase.DEStats, Nothing, Nothin
+g, Nothing, Nothing, Nothing, SciMLBase.ReturnCode.T}}:
+ [0.0 5.1340033168300436e-5 … -0.005580491916239755 -0.005562145012257117; 
+3.0 3.0000513342871336 … 3.0065060692452654 3.006522471903033; … ; 6.0 5.99
+9990006369713 … 4.770923507454095 4.770927631616742; 0.0 -9.993519222579535
+e-6 … 1.2370013557819357 1.2369958680915516]
 ```
 
 
@@ -287,7 +287,7 @@ radau      retcode = Unstable  t_final = 0.0126, steps = 14
  EXIT OF RADAU5 AT X=        0.1260E-01
   MATRIX IS REPEATEDLY SINGULAR, IER=                    8
 radau5     retcode = Unstable  t_final = 0.0126, steps = 14
-RadauIIA5  retcode = Success   t_final = 0.2, steps = 296
+RadauIIA5  retcode = Success   t_final = 0.2, steps = 292
 ```
 
 
@@ -336,7 +336,7 @@ EXIT OF RADAU AT X=        0.1260E-01
  EXIT OF RADAU AT X=        0.1260E-01
   MATRIX IS REPEATEDLY SINGULAR, IER=                    8
 BenchmarkReport("TransistorAmplifier", lanes=[:endpoint, :dense_output], fa
-ilures=72, skipped=10, fingerprint=2f9a0925103a...)
+ilures=74, skipped=10, fingerprint=86cecb6a1305...)
   :endpoint -> 13 series (default :final)
   :dense_output -> 12 series (default :L2)
 ```
@@ -394,35 +394,35 @@ Base.Text(report_summary_markdown(report; error_floor = 1e-13))
 
 | Algorithm | Usable points | Best error | Min time (s) | Tags |
 |:--|:--|--:|--:|:--|
-| radau | 7/8 | 5.7e-09 | 0.00199 | order_13, adaptive, firk, odeinterface, stiff, reference, external, mass_matrix |
-| FBDF | 3/8 | 6.61e-05 | 0.00111 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, recommended, reference, mass_matrix |
-| RadauIIA5 | 7/8 | 5.95e-09 | 0.00202 | order_5, adaptive, implicit, ordinarydiffeq, firk, stiff, recommended, mass_matrix |
-| Rodas5P | 8/8 | 9.8e-11 | 0.001 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, recommended, reference, mass_matrix |
-| QNDF | 5/8 | 8.9e-07 | 0.00453 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, mass_matrix |
-| Rodas4P | 8/8 | 1.3e-10 | 0.000873 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
-| seulex | 6/8 | 3.33e-09 | 0.00317 | order_12, adaptive, extrapolation, odeinterface, stiff, external, mass_matrix |
-| NordsieckBDF | 1/8 | 1.68e-05 | 0.00203 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, reference, mass_matrix |
-| RadauIIA3 | 1/8 | 1.58e+15 | 0.00134 | order_3, adaptive, implicit, ordinarydiffeq, firk, stiff, mass_matrix |
-| RadauIIA9 | 5/8 | 2.17e-07 | 0.00283 | order_9, adaptive, implicit, ordinarydiffeq, firk, stiff, mass_matrix |
-| Rodas4 | 8/8 | 2.42e-10 | 0.00111 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
-| Rodas5 | 8/8 | 8.12e-10 | 0.000918 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
+| radau | 7/8 | 5.7e-09 | 0.0016 | order_13, adaptive, firk, odeinterface, stiff, reference, external, mass_matrix |
+| FBDF | 3/8 | 2.45e-05 | 0.000902 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, recommended, reference, mass_matrix |
+| NordsieckBDF | 0/8 | — | — | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, recommended, reference, mass_matrix |
+| RadauIIA5 | 7/8 | 6.09e-09 | 0.0019 | order_5, adaptive, implicit, ordinarydiffeq, firk, stiff, recommended, mass_matrix |
+| Rodas5P | 8/8 | 1.97e-11 | 0.000912 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, recommended, reference, mass_matrix |
+| QNDF | 5/8 | 3.92e-07 | 0.0034 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, mass_matrix |
+| Rodas4P | 8/8 | 1.3e-10 | 0.000828 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
+| seulex | 6/8 | 3.33e-09 | 0.00258 | order_12, adaptive, extrapolation, odeinterface, stiff, external, mass_matrix |
+| RadauIIA3 | 1/8 | 1.32e+05 | 0.00149 | order_3, adaptive, implicit, ordinarydiffeq, firk, stiff, mass_matrix |
+| RadauIIA9 | 5/8 | 4.27e-07 | 0.00278 | order_9, adaptive, implicit, ordinarydiffeq, firk, stiff, mass_matrix |
+| Rodas4 | 8/8 | 2.42e-10 | 0.00099 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
+| Rodas5 | 8/8 | 1.13e-09 | 0.000834 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
 | SDIRK2 | 0/8 | — | — | order_2, adaptive, implicit, ordinarydiffeq, sdirk, stiff, mass_matrix |
 
 ## Lane: `:dense_output` (`:L2`)
 
 | Algorithm | Usable points | Best error | Min time (s) | Tags |
 |:--|:--|--:|--:|:--|
-| radau | 7/8 | 0.00146 | 0.00242 | order_13, adaptive, firk, odeinterface, stiff, reference, external, mass_matrix |
-| FBDF | 3/8 | 0.00111 | 0.00123 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, recommended, reference, mass_matrix |
-| RadauIIA5 | 7/8 | 7.38e-07 | 0.00203 | order_5, adaptive, implicit, ordinarydiffeq, firk, stiff, recommended, mass_matrix |
-| Rodas5P | 8/8 | 1.69e-08 | 0.00103 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, recommended, reference, mass_matrix |
-| QNDF | 5/8 | 2.11e-05 | 0.00474 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, mass_matrix |
-| Rodas4P | 8/8 | 1.91e-07 | 0.000907 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
-| NordsieckBDF | 1/8 | 0.000238 | 0.00211 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, reference, mass_matrix |
-| RadauIIA3 | 1/8 | 3.08e+16 | 0.00137 | order_3, adaptive, implicit, ordinarydiffeq, firk, stiff, mass_matrix |
-| RadauIIA9 | 5/8 | 1.11e-05 | 0.00283 | order_9, adaptive, implicit, ordinarydiffeq, firk, stiff, mass_matrix |
-| Rodas4 | 8/8 | 1.78e-07 | 0.00114 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
-| Rodas5 | 8/8 | 5.56e-09 | 0.000957 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
+| radau | 7/8 | 0.00146 | 0.00185 | order_13, adaptive, firk, odeinterface, stiff, reference, external, mass_matrix |
+| FBDF | 3/8 | 0.0011 | 0.000966 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, recommended, reference, mass_matrix |
+| NordsieckBDF | 0/8 | — | — | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, recommended, reference, mass_matrix |
+| RadauIIA5 | 7/8 | 7.37e-07 | 0.00193 | order_5, adaptive, implicit, ordinarydiffeq, firk, stiff, recommended, mass_matrix |
+| Rodas5P | 8/8 | 1.81e-08 | 0.000959 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, recommended, reference, mass_matrix |
+| QNDF | 5/8 | 1.63e-05 | 0.00348 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, mass_matrix |
+| Rodas4P | 8/8 | 1.85e-07 | 0.000848 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
+| RadauIIA3 | 1/8 | 2.46e+06 | 0.00151 | order_3, adaptive, implicit, ordinarydiffeq, firk, stiff, mass_matrix |
+| RadauIIA9 | 5/8 | 1.21e-05 | 0.0028 | order_9, adaptive, implicit, ordinarydiffeq, firk, stiff, mass_matrix |
+| Rodas4 | 8/8 | 1.42e-07 | 0.00102 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
+| Rodas5 | 8/8 | 6.72e-09 | 0.000853 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, mass_matrix |
 | SDIRK2 | 0/8 | — | — | order_2, adaptive, implicit, ordinarydiffeq, sdirk, stiff, mass_matrix |
 
 ## Failures and Timeouts
@@ -435,19 +435,20 @@ Base.Text(report_summary_markdown(report; error_floor = 1e-13))
 | endpoint | FBDF | 1e-10 | 1e-06 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
 | endpoint | FBDF | 1e-11 | 1e-07 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
 | endpoint | FBDF | 1e-12 | 1e-08 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
+| endpoint | NordsieckBDF | 1e-05 | 0.1 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
+| endpoint | NordsieckBDF | 1e-06 | 0.01 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
+| endpoint | NordsieckBDF | 1e-07 | 0.001 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
+| endpoint | NordsieckBDF | 1e-08 | 0.0001 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
+| endpoint | NordsieckBDF | 1e-09 | 1e-05 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
+| endpoint | NordsieckBDF | 1e-10 | 1e-06 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
+| endpoint | NordsieckBDF | 1e-11 | 1e-07 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
+| endpoint | NordsieckBDF | 1e-12 | 1e-08 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
 | endpoint | RadauIIA5 | 1e-11 | 1e-07 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
 | endpoint | QNDF | 1e-05 | 0.1 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
 | endpoint | QNDF | 1e-11 | 1e-07 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
 | endpoint | QNDF | 1e-12 | 1e-08 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
 | endpoint | seulex | 1e-05 | 0.1 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
 | endpoint | seulex | 1e-06 | 0.01 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
-| endpoint | NordsieckBDF | 1e-05 | 0.1 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
-| endpoint | NordsieckBDF | 1e-06 | 0.01 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
-| endpoint | NordsieckBDF | 1e-07 | 0.001 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
-| endpoint | NordsieckBDF | 1e-09 | 1e-05 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
-| endpoint | NordsieckBDF | 1e-10 | 1e-06 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
-| endpoint | NordsieckBDF | 1e-11 | 1e-07 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
-| endpoint | NordsieckBDF | 1e-12 | 1e-08 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
 | endpoint | RadauIIA3 | 1e-05 | 0.1 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
 | endpoint | RadauIIA3 | 1e-06 | 0.01 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
 | endpoint | RadauIIA3 | 1e-08 | 0.0001 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
@@ -455,7 +456,7 @@ Base.Text(report_summary_markdown(report; error_floor = 1e-13))
 | endpoint | RadauIIA3 | 1e-10 | 1e-06 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
 | endpoint | RadauIIA3 | 1e-11 | 1e-07 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
 | endpoint | RadauIIA3 | 1e-12 | 1e-08 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
-| endpoint | RadauIIA9 | 1e-08 | 0.0001 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
+| endpoint | RadauIIA9 | 1e-05 | 0.1 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
 | endpoint | RadauIIA9 | 1e-10 | 1e-06 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
 | endpoint | RadauIIA9 | 1e-12 | 1e-08 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
 | endpoint | SDIRK2 | 1e-05 | 0.1 | failed_or_timed_out | Non-finite result (time=NaN, final=NaN) |
@@ -472,17 +473,18 @@ Base.Text(report_summary_markdown(report; error_floor = 1e-13))
 | dense_output | FBDF | 1e-10 | 1e-06 | failed_or_timed_out | Non-finite result (time=NaN, L2=NaN) |
 | dense_output | FBDF | 1e-11 | 1e-07 | failed_or_timed_out | Non-finite result (time=NaN, L2=NaN) |
 | dense_output | FBDF | 1e-12 | 1e-08 | failed_or_timed_out | Non-finite result (time=NaN, L2=NaN) |
-| dense_output | RadauIIA5 | 1e-11 | 1e-07 | failed_or_timed_out | Non-finite result (time=NaN, L2=NaN) |
-| dense_output | QNDF | 1e-05 | 0.1 | failed_or_timed_out | Non-finite result (time=NaN, L2=NaN) |
-| dense_output | QNDF | 1e-11 | 1e-07 | failed_or_timed_out | Non-finite result (time=NaN, L2=NaN) |
-| dense_output | QNDF | 1e-12 | 1e-08 | failed_or_timed_out | Non-finite result (time=NaN, L2=NaN) |
 | dense_output | NordsieckBDF | 1e-05 | 0.1 | failed_or_timed_out | Non-finite result (time=NaN, L2=NaN) |
 | dense_output | NordsieckBDF | 1e-06 | 0.01 | failed_or_timed_out | Non-finite result (time=NaN, L2=NaN) |
 | dense_output | NordsieckBDF | 1e-07 | 0.001 | failed_or_timed_out | Non-finite result (time=NaN, L2=NaN) |
+| dense_output | NordsieckBDF | 1e-08 | 0.0001 | failed_or_timed_out | Non-finite result (time=NaN, L2=NaN) |
 | dense_output | NordsieckBDF | 1e-09 | 1e-05 | failed_or_timed_out | Non-finite result (time=NaN, L2=NaN) |
 | dense_output | NordsieckBDF | 1e-10 | 1e-06 | failed_or_timed_out | Non-finite result (time=NaN, L2=NaN) |
 | dense_output | NordsieckBDF | 1e-11 | 1e-07 | failed_or_timed_out | Non-finite result (time=NaN, L2=NaN) |
 | dense_output | NordsieckBDF | 1e-12 | 1e-08 | failed_or_timed_out | Non-finite result (time=NaN, L2=NaN) |
+| dense_output | RadauIIA5 | 1e-11 | 1e-07 | failed_or_timed_out | Non-finite result (time=NaN, L2=NaN) |
+| dense_output | QNDF | 1e-05 | 0.1 | failed_or_timed_out | Non-finite result (time=NaN, L2=NaN) |
+| dense_output | QNDF | 1e-11 | 1e-07 | failed_or_timed_out | Non-finite result (time=NaN, L2=NaN) |
+| dense_output | QNDF | 1e-12 | 1e-08 | failed_or_timed_out | Non-finite result (time=NaN, L2=NaN) |
 | dense_output | RadauIIA3 | 1e-05 | 0.1 | failed_or_timed_out | Non-finite result (time=NaN, L2=NaN) |
 | dense_output | RadauIIA3 | 1e-06 | 0.01 | failed_or_timed_out | Non-finite result (time=NaN, L2=NaN) |
 | dense_output | RadauIIA3 | 1e-08 | 0.0001 | failed_or_timed_out | Non-finite result (time=NaN, L2=NaN) |
@@ -490,7 +492,7 @@ Base.Text(report_summary_markdown(report; error_floor = 1e-13))
 | dense_output | RadauIIA3 | 1e-10 | 1e-06 | failed_or_timed_out | Non-finite result (time=NaN, L2=NaN) |
 | dense_output | RadauIIA3 | 1e-11 | 1e-07 | failed_or_timed_out | Non-finite result (time=NaN, L2=NaN) |
 | dense_output | RadauIIA3 | 1e-12 | 1e-08 | failed_or_timed_out | Non-finite result (time=NaN, L2=NaN) |
-| dense_output | RadauIIA9 | 1e-08 | 0.0001 | failed_or_timed_out | Non-finite result (time=NaN, L2=NaN) |
+| dense_output | RadauIIA9 | 1e-05 | 0.1 | failed_or_timed_out | Non-finite result (time=NaN, L2=NaN) |
 | dense_output | RadauIIA9 | 1e-10 | 1e-06 | failed_or_timed_out | Non-finite result (time=NaN, L2=NaN) |
 | dense_output | RadauIIA9 | 1e-12 | 1e-08 | failed_or_timed_out | Non-finite result (time=NaN, L2=NaN) |
 | dense_output | SDIRK2 | 1e-05 | 0.1 | failed_or_timed_out | Non-finite result (time=NaN, L2=NaN) |
@@ -540,9 +542,9 @@ Build Info:
   Official https://julialang.org release
 Platform Info:
   OS: Linux (x86_64-linux-gnu)
-  CPU: 10 × 12th Gen Intel(R) Core(TM) i5-12600
+  CPU: 10 × AMD Ryzen 5 9600X 6-Core Processor
   WORD_SIZE: 64
-  LLVM: libLLVM-18.1.7 (ORCJIT, alderlake)
+  LLVM: libLLVM-18.1.7 (ORCJIT, znver5)
   GC: Built with stock GC
 Threads: 10 default, 1 interactive, 10 GC (on 10 virtual cores)
 Environment:
@@ -554,13 +556,13 @@ Package Information:
 
 ```
 Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/DAE/Project.toml`
-⌃ [165a45c3] DASKR v3.2.3
-⌃ [e993076c] DASSL v3.2.1
-  [f3b72e0c] DiffEqDevTools v5.0.0
+  [165a45c3] DASKR v3.2.5
+  [e993076c] DASSL v3.2.4
+⌃ [f3b72e0c] DiffEqDevTools v5.0.0
 ⌃ [961ee093] ModelingToolkit v11.49.0
 ⌃ [09606e27] ODEInterfaceDiffEq v5.5.1
 ⌃ [1dea7af3] OrdinaryDiffEq v7.8.3
-⌃ [6ad6398a] OrdinaryDiffEqBDF v2.7.1
+  [6ad6398a] OrdinaryDiffEqBDF v2.8.3
   [5960d6e9] OrdinaryDiffEqFIRK v2.10.1
 ⌃ [43230ef6] OrdinaryDiffEqRosenbrock v2.9.3
 ⌃ [2d112036] OrdinaryDiffEqSDIRK v2.11.1
@@ -571,7 +573,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [a6db7da4] SciMLLogging v2.1.1
 ⌃ [90137ffa] StaticArrays v1.9.26
   [10745b16] Statistics v1.11.5
-⌃ [c3572dad] Sundials v6.12.0
+⌃ [c3572dad] Sundials v6.12.11
 ⌃ [2efcf032] SymbolicIndexingInterface v0.3.58
 ⌃ [0c5d862f] Symbolics v7.53.6
 Info Packages marked with ⌃ have new versions available and may be upgradable.
@@ -617,8 +619,8 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [d38c429a] Contour v0.6.3
   [adafc99b] CpuId v0.3.3
   [a8cc5b0e] Crayons v4.2.0
-⌃ [165a45c3] DASKR v3.2.3
-⌃ [e993076c] DASSL v3.2.1
+  [165a45c3] DASKR v3.2.5
+  [e993076c] DASSL v3.2.4
   [9a962f9c] DataAPI v1.16.0
   [a93c6f00] DataFrames v1.8.3
   [864edb3b] DataStructures v0.19.7
@@ -626,7 +628,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [8bb1440f] DelimitedFiles v1.9.1
 ⌃ [2b5f629d] DiffEqBase v7.23.3
 ⌃ [459566f4] DiffEqCallbacks v4.20.1
-  [f3b72e0c] DiffEqDevTools v5.0.0
+⌃ [f3b72e0c] DiffEqDevTools v5.0.0
 ⌃ [77a26b50] DiffEqNoiseProcess v5.36.7
   [163ba53b] DiffResults v1.1.0
   [b552c78f] DiffRules v1.18.1
@@ -683,7 +685,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [10f19ff3] LayoutPointers v0.1.17
 ⌃ [21706172] LazyJLLWrappers v1.2.7
 ⌃ [87fe0de2] LineSearch v0.1.22
-⌃ [7ed4a6bd] LinearSolve v5.23.0
+  [7ed4a6bd] LinearSolve v5.26.16
   [2ab3a3ac] LogExpFunctions v1.0.6
   [e6f89c97] LoggingExtras v1.3.0
   [da04e1cc] MPI v0.20.29
@@ -697,7 +699,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [e1d29d7a] Missings v1.2.1
 ⌃ [961ee093] ModelingToolkit v11.49.0
 ⌃ [7771a370] ModelingToolkitBase v1.85.2
-  [6bb917b9] ModelingToolkitTearing v1.20.10
+⌃ [6bb917b9] ModelingToolkitTearing v1.20.10
   [2e0e35c7] Moshi v0.3.13
 ⌃ [46d2c3a1] MuladdMacro v0.2.8
   [102ac46a] MultivariatePolynomials v0.6.7
@@ -714,10 +716,10 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [6fe1bfb0] OffsetArrays v1.18.0
   [bac558e1] OrderedCollections v2.0.3
 ⌃ [1dea7af3] OrdinaryDiffEq v7.8.3
-⌃ [6ad6398a] OrdinaryDiffEqBDF v2.7.1
+  [6ad6398a] OrdinaryDiffEqBDF v2.8.3
 ⌃ [bbf590c4] OrdinaryDiffEqCore v4.23.1
 ⌃ [50262376] OrdinaryDiffEqDefault v2.6.3
-⌃ [4302a76b] OrdinaryDiffEqDifferentiation v3.16.2
+  [4302a76b] OrdinaryDiffEqDifferentiation v3.16.5
   [5960d6e9] OrdinaryDiffEqFIRK v2.10.1
 ⌃ [127b3ac7] OrdinaryDiffEqNonlinearSolve v2.13.0
 ⌃ [43230ef6] OrdinaryDiffEqRosenbrock v2.9.3
@@ -744,7 +746,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [27ebfcd6] Primes v0.5.7
   [43287f4e] PtrArrays v1.4.0
 ⌃ [0c0d3e7f] PureKLU v1.8.0
-  [1fd47b50] QuadGK v2.11.3
+⌃ [1fd47b50] QuadGK v2.11.3
 ⌃ [a3311ec8] ReactantCore v0.1.28
   [988b38a3] ReadOnlyArrays v0.2.0
   [795d4caa] ReadOnlyDicts v1.0.1
@@ -758,7 +760,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [9fe22ead] RespecializeParams v1.3.1
   [79098fc4] Rmath v0.9.0
 ⌃ [47965b36] RootedTrees v2.27.1
-  [f2b01f46] Roots v3.0.18
+⌃ [f2b01f46] Roots v3.0.18
 ⌃ [7e49a35a] RuntimeGeneratedFunctions v0.5.28
 ⌃ [9dfe8606] SCCNonlinearSolve v1.17.0
   [94e857df] SIMDTypes v0.1.0
@@ -782,7 +784,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [a57abbd0] SparseColumnPivotedQR v2.2.1
   [0a514795] SparseMatrixColorings v0.4.30
   [276daf66] SpecialFunctions v2.9.2
-⌅ [d9f839d0] SpecializedDeepcopy v0.2.3
+⌃ [d9f839d0] SpecializedDeepcopy v0.2.3
   [0c0c59c1] StarAlgebras v0.4.7
 ⌃ [64909d44] StateSelection v1.11.1
   [aedffcd0] Static v1.4.7
@@ -797,7 +799,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [69024149] StringEncodings v0.3.7
   [892a3eda] StringManipulation v0.6.1
   [09ab397b] StructArrays v0.7.5
-⌃ [c3572dad] Sundials v6.12.0
+⌃ [c3572dad] Sundials v6.12.11
 ⌃ [2efcf032] SymbolicIndexingInterface v0.3.58
 ⌃ [19f23fe9] SymbolicLimits v1.3.3
 ⌃ [d1185830] SymbolicUtils v4.58.1

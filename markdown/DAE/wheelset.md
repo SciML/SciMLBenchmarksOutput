@@ -827,7 +827,7 @@ println("Reference (MM): retcode = $(ref_sol.retcode), npoints = $(length(ref_so
 ```
 
 ```
-Reference (MM): retcode = Success, npoints = 87162
+Reference (MM): retcode = Success, npoints = 87417
 ```
 
 
@@ -839,7 +839,7 @@ println("Reference (MTK): retcode = $(ref_sol_mtk.retcode), npoints = $(length(r
 ```
 
 ```
-Reference (MTK): retcode = Success, npoints = 532334
+Reference (MTK): retcode = Success, npoints = 531898
 ```
 
 
@@ -892,23 +892,23 @@ end
 Variable  | IVP Test Set Ref       | Our Solution          | Rel Error
 ---------------------------------------------------------------------------
 ---
-x         |      0.0086355386965811 |         0.008635538195 | 5.81e-8 ✓
-y         |      1.3038281022727e-5 |         1.303834095e-5 | 4.6e-6 ✓
-z         |     -9.3635784016818e-5 |        -9.363580919e-5 | 2.69e-7 ✓
-θ         |      -0.013642299804033 |          -0.0136422961 | 2.71e-7 ✓
-φ         |      0.0015292895005422 |         0.001529289412 | 5.82e-8 ✓
-ẋ         |      -0.076985374142666 |          -0.0769852467 | 1.66e-6 ✓
-ẏ         |    -0.00025151106429207 |       -0.0002515106532 | 1.63e-6 ✓
-ż         |      0.0020541188079539 |         0.002054115058 | 1.83e-6 ✓
-θ̇         |       -0.23904837703692 |          -0.2390483951 | 7.54e-8 ✓
-φ̇         |      -0.013633468454173 |         -0.01363344588 | 1.66e-6 ✓
-β̇         |       -0.24421377661131 |          -0.2442137081 | 2.8e-7 ✓
-ψ_L       |    -0.00033666751972196 |       -0.0003366674295 | 2.68e-7 ✓
-ξ_L       |       -0.15949425684022 |          -0.1594942563 | 3.28e-9 ✓
-ψ_R       |     0.00037839614386969 |          0.00037839604 | 2.74e-7 ✓
-ξ_R       |        0.14173214964613 |           0.1417321502 | 3.59e-9 ✓
-λ₁/C      |      -0.010124044903201 |         -0.01012404495 | 4.61e-9 ✓
-λ₂/C      |     -0.0056285630573753 |        -0.005628562956 | 1.81e-8 ✓
+x         |      0.0086355386965811 |         0.008635538218 | 5.54e-8 ✓
+y         |      1.3038281022727e-5 |         1.303834103e-5 | 4.6e-6 ✓
+z         |     -9.3635784016818e-5 |        -9.363580677e-5 | 2.43e-7 ✓
+θ         |      -0.013642299804033 |         -0.01364229606 | 2.75e-7 ✓
+φ         |      0.0015292895005422 |         0.001529289416 | 5.55e-8 ✓
+ẋ         |      -0.076985374142666 |         -0.07698524518 | 1.68e-6 ✓
+ẏ         |    -0.00025151106429207 |       -0.0002515106492 | 1.65e-6 ✓
+ż         |      0.0020541188079539 |         0.002054114965 | 1.87e-6 ✓
+θ̇         |       -0.23904837703692 |          -0.2390483978 | 8.7e-8 ✓
+φ̇         |      -0.013633468454173 |         -0.01363344561 | 1.68e-6 ✓
+β̇         |       -0.24421377661131 |          -0.2442137074 | 2.83e-7 ✓
+ψ_L       |    -0.00033666751972196 |       -0.0003366674284 | 2.71e-7 ✓
+ξ_L       |       -0.15949425684022 |          -0.1594942563 | 3.13e-9 ✓
+ψ_R       |     0.00037839614386969 |        0.0003783960388 | 2.78e-7 ✓
+ξ_R       |        0.14173214964613 |           0.1417321501 | 3.42e-9 ✓
+λ₁/C      |      -0.010124044903201 |         -0.01012404502 | 1.13e-8 ✓
+λ₂/C      |     -0.0056285630573753 |        -0.005628562965 | 1.64e-8 ✓
 ```
 
 
@@ -1125,11 +1125,11 @@ Build Info:
   Official https://julialang.org release
 Platform Info:
   OS: Linux (x86_64-linux-gnu)
-  CPU: 28 × AMD Ryzen 9 5950X 16-Core Processor
+  CPU: 10 × AMD Ryzen 5 9600X 6-Core Processor
   WORD_SIZE: 64
-  LLVM: libLLVM-18.1.7 (ORCJIT, znver3)
+  LLVM: libLLVM-18.1.7 (ORCJIT, znver5)
   GC: Built with stock GC
-Threads: 28 default, 1 interactive, 28 GC (on 28 virtual cores)
+Threads: 10 default, 1 interactive, 10 GC (on 10 virtual cores)
 Environment:
   JULIA_NUM_THREADS = auto
 
@@ -1139,13 +1139,13 @@ Package Information:
 
 ```
 Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/DAE/Project.toml`
-⌃ [165a45c3] DASKR v3.2.3
-⌃ [e993076c] DASSL v3.2.1
-  [f3b72e0c] DiffEqDevTools v5.0.0
+⌃ [165a45c3] DASKR v3.2.5
+  [e993076c] DASSL v3.2.4
+⌃ [f3b72e0c] DiffEqDevTools v5.0.0
 ⌃ [961ee093] ModelingToolkit v11.49.0
 ⌃ [09606e27] ODEInterfaceDiffEq v5.5.1
 ⌃ [1dea7af3] OrdinaryDiffEq v7.8.3
-⌃ [6ad6398a] OrdinaryDiffEqBDF v2.7.1
+  [6ad6398a] OrdinaryDiffEqBDF v2.8.3
   [5960d6e9] OrdinaryDiffEqFIRK v2.10.1
 ⌃ [43230ef6] OrdinaryDiffEqRosenbrock v2.9.3
 ⌃ [2d112036] OrdinaryDiffEqSDIRK v2.11.1
@@ -1156,7 +1156,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [a6db7da4] SciMLLogging v2.1.1
 ⌃ [90137ffa] StaticArrays v1.9.26
   [10745b16] Statistics v1.11.5
-⌃ [c3572dad] Sundials v6.12.0
+⌃ [c3572dad] Sundials v6.12.11
 ⌃ [2efcf032] SymbolicIndexingInterface v0.3.58
 ⌃ [0c5d862f] Symbolics v7.53.6
 Info Packages marked with ⌃ have new versions available and may be upgradable.
@@ -1202,8 +1202,8 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [d38c429a] Contour v0.6.3
   [adafc99b] CpuId v0.3.3
   [a8cc5b0e] Crayons v4.2.0
-⌃ [165a45c3] DASKR v3.2.3
-⌃ [e993076c] DASSL v3.2.1
+⌃ [165a45c3] DASKR v3.2.5
+  [e993076c] DASSL v3.2.4
   [9a962f9c] DataAPI v1.16.0
   [a93c6f00] DataFrames v1.8.3
   [864edb3b] DataStructures v0.19.7
@@ -1211,7 +1211,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [8bb1440f] DelimitedFiles v1.9.1
 ⌃ [2b5f629d] DiffEqBase v7.23.3
 ⌃ [459566f4] DiffEqCallbacks v4.20.1
-  [f3b72e0c] DiffEqDevTools v5.0.0
+⌃ [f3b72e0c] DiffEqDevTools v5.0.0
 ⌃ [77a26b50] DiffEqNoiseProcess v5.36.7
   [163ba53b] DiffResults v1.1.0
   [b552c78f] DiffRules v1.18.1
@@ -1268,7 +1268,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [10f19ff3] LayoutPointers v0.1.17
 ⌃ [21706172] LazyJLLWrappers v1.2.7
 ⌃ [87fe0de2] LineSearch v0.1.22
-⌃ [7ed4a6bd] LinearSolve v5.23.0
+  [7ed4a6bd] LinearSolve v5.26.16
   [2ab3a3ac] LogExpFunctions v1.0.6
   [e6f89c97] LoggingExtras v1.3.0
   [da04e1cc] MPI v0.20.29
@@ -1282,7 +1282,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [e1d29d7a] Missings v1.2.1
 ⌃ [961ee093] ModelingToolkit v11.49.0
 ⌃ [7771a370] ModelingToolkitBase v1.85.2
-  [6bb917b9] ModelingToolkitTearing v1.20.10
+⌃ [6bb917b9] ModelingToolkitTearing v1.20.10
   [2e0e35c7] Moshi v0.3.13
 ⌃ [46d2c3a1] MuladdMacro v0.2.8
   [102ac46a] MultivariatePolynomials v0.6.7
@@ -1299,10 +1299,10 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [6fe1bfb0] OffsetArrays v1.18.0
   [bac558e1] OrderedCollections v2.0.3
 ⌃ [1dea7af3] OrdinaryDiffEq v7.8.3
-⌃ [6ad6398a] OrdinaryDiffEqBDF v2.7.1
+  [6ad6398a] OrdinaryDiffEqBDF v2.8.3
 ⌃ [bbf590c4] OrdinaryDiffEqCore v4.23.1
 ⌃ [50262376] OrdinaryDiffEqDefault v2.6.3
-⌃ [4302a76b] OrdinaryDiffEqDifferentiation v3.16.2
+  [4302a76b] OrdinaryDiffEqDifferentiation v3.16.5
   [5960d6e9] OrdinaryDiffEqFIRK v2.10.1
 ⌃ [127b3ac7] OrdinaryDiffEqNonlinearSolve v2.13.0
 ⌃ [43230ef6] OrdinaryDiffEqRosenbrock v2.9.3
@@ -1329,7 +1329,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [27ebfcd6] Primes v0.5.7
   [43287f4e] PtrArrays v1.4.0
 ⌃ [0c0d3e7f] PureKLU v1.8.0
-  [1fd47b50] QuadGK v2.11.3
+⌃ [1fd47b50] QuadGK v2.11.3
 ⌃ [a3311ec8] ReactantCore v0.1.28
   [988b38a3] ReadOnlyArrays v0.2.0
   [795d4caa] ReadOnlyDicts v1.0.1
@@ -1343,7 +1343,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [9fe22ead] RespecializeParams v1.3.1
   [79098fc4] Rmath v0.9.0
 ⌃ [47965b36] RootedTrees v2.27.1
-  [f2b01f46] Roots v3.0.18
+⌃ [f2b01f46] Roots v3.0.18
 ⌃ [7e49a35a] RuntimeGeneratedFunctions v0.5.28
 ⌃ [9dfe8606] SCCNonlinearSolve v1.17.0
   [94e857df] SIMDTypes v0.1.0
@@ -1367,10 +1367,10 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [a57abbd0] SparseColumnPivotedQR v2.2.1
   [0a514795] SparseMatrixColorings v0.4.30
   [276daf66] SpecialFunctions v2.9.2
-⌅ [d9f839d0] SpecializedDeepcopy v0.2.3
+⌃ [d9f839d0] SpecializedDeepcopy v0.2.3
   [0c0c59c1] StarAlgebras v0.4.7
 ⌃ [64909d44] StateSelection v1.11.1
-  [aedffcd0] Static v1.4.7
+⌃ [aedffcd0] Static v1.4.7
   [0d7ed370] StaticArrayInterface v1.10.0
 ⌃ [90137ffa] StaticArrays v1.9.26
   [1e83bf80] StaticArraysCore v1.4.5
@@ -1382,7 +1382,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [69024149] StringEncodings v0.3.7
   [892a3eda] StringManipulation v0.6.1
   [09ab397b] StructArrays v0.7.5
-⌃ [c3572dad] Sundials v6.12.0
+⌃ [c3572dad] Sundials v6.12.11
 ⌃ [2efcf032] SymbolicIndexingInterface v0.3.58
 ⌃ [19f23fe9] SymbolicLimits v1.3.3
 ⌃ [d1185830] SymbolicUtils v4.58.1
