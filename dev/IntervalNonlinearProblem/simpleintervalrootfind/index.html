@@ -13,7 +13,7 @@ function froots(out, levels, u0)
     end
 end
 
-@btime froots(out, levels, (0, 2))</code></pre><pre><code class="nohighlight hljs">32.749 ms (0 allocations: 0 bytes)</code></pre><pre><code class="language-julia hljs">using BracketingNonlinearSolve, SimpleNonlinearSolve, BenchmarkTools
+@btime froots(out, levels, (0, 2))</code></pre><pre><code class="nohighlight hljs">32.659 ms (0 allocations: 0 bytes)</code></pre><pre><code class="language-julia hljs">using BracketingNonlinearSolve, SimpleNonlinearSolve, BenchmarkTools
 using BracketingNonlinearSolve: Bisection # Roots also exports Bisection leading to a name conflict
 
 function f(out, levels, u0)
@@ -45,9 +45,9 @@ end
 
 @btime f(out, levels, (0.0, 2.0))
 @btime f2(out, levels, (0.0, 2.0))
-@btime f3(out, levels, 1.0)</code></pre><pre><code class="nohighlight hljs">22.443 ms (0 allocations: 0 bytes)
-  57.050 ms (0 allocations: 0 bytes)
-  7.099 ms (0 allocations: 0 bytes)</code></pre><p>The three timings above are for <code>ITP</code>, <code>Bisection</code> and <code>SimpleNewtonRaphson</code>, in that order. Compare them with the Roots.jl timing from this run. The MATLAB screenshot comes from a separate machine.</p><h2 id="Appendix"><a class="docs-heading-anchor" href="#Appendix">Appendix</a><a id="Appendix-1"></a><a class="docs-heading-anchor-permalink" href="#Appendix" title="Permalink"></a></h2><p>These benchmarks are a part of the SciMLBenchmarks.jl repository, found at: <a href="https://github.com/SciML/SciMLBenchmarks.jl">https://github.com/SciML/SciMLBenchmarks.jl</a>. For more information on high-performance scientific machine learning, check out the SciML Open Source Software Organization <a href="https://sciml.ai">https://sciml.ai</a>.</p><p>To locally run this benchmark, do the following commands:</p><pre><code class="nohighlight hljs">using SciMLBenchmarks
+@btime f3(out, levels, 1.0)</code></pre><pre><code class="nohighlight hljs">22.357 ms (0 allocations: 0 bytes)
+  56.267 ms (0 allocations: 0 bytes)
+  7.082 ms (0 allocations: 0 bytes)</code></pre><p>The three timings above are for <code>ITP</code>, <code>Bisection</code> and <code>SimpleNewtonRaphson</code>, in that order. Compare them with the Roots.jl timing from this run. The MATLAB screenshot comes from a separate machine.</p><h2 id="Appendix"><a class="docs-heading-anchor" href="#Appendix">Appendix</a><a id="Appendix-1"></a><a class="docs-heading-anchor-permalink" href="#Appendix" title="Permalink"></a></h2><p>These benchmarks are a part of the SciMLBenchmarks.jl repository, found at: <a href="https://github.com/SciML/SciMLBenchmarks.jl">https://github.com/SciML/SciMLBenchmarks.jl</a>. For more information on high-performance scientific machine learning, check out the SciML Open Source Software Organization <a href="https://sciml.ai">https://sciml.ai</a>.</p><p>To locally run this benchmark, do the following commands:</p><pre><code class="nohighlight hljs">using SciMLBenchmarks
 SciMLBenchmarks.weave_file(&quot;benchmarks/IntervalNonlinearProblem&quot;,&quot;simpleintervalrootfind.jmd&quot;)</code></pre><p>Computer Information:</p><pre><code class="nohighlight hljs">Julia Version 1.12.7
 Commit 6d172b025e4 (2026-08-15 08:05 UTC)
 Build Info:
@@ -63,8 +63,8 @@ Environment:
   JULIA_NUM_THREADS = auto
 </code></pre><p>Package Information:</p><pre><code class="nohighlight hljs">Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/IntervalNonlinearProblem/Project.toml`
   [6e4b80f9] BenchmarkTools v1.8.0
-  [70df07ce] BracketingNonlinearSolve v1.17.0
-  [f2b01f46] Roots v3.0.18
+  [70df07ce] BracketingNonlinearSolve v1.17.1
+⌃ [f2b01f46] Roots v3.0.18
 ⌃ [31c91b34] SciMLBenchmarks v0.2.3
 ⌃ [727e6d20] SimpleNonlinearSolve v2.15.2
   [10745b16] Statistics v1.11.5
@@ -76,7 +76,7 @@ Info Packages marked with ⌃ have new versions available and may be upgradable.
   [79e6a3ab] Adapt v4.8.1
   [4fba245c] ArrayInterface v7.31.0
   [6e4b80f9] BenchmarkTools v1.8.0
-  [70df07ce] BracketingNonlinearSolve v1.17.0
+  [70df07ce] BracketingNonlinearSolve v1.17.1
 ⌃ [38540f10] CommonSolve v0.2.14
   [bbf7d656] CommonSubexpressions v0.3.1
   [34da2185] Compat v4.18.1
@@ -136,7 +136,7 @@ Info Packages marked with ⌃ have new versions available and may be upgradable.
   [05181044] RelocatableFolders v1.0.1
   [ae029012] Requires v1.3.1
   [9fe22ead] RespecializeParams v1.3.1
-  [f2b01f46] Roots v3.0.18
+⌃ [f2b01f46] Roots v3.0.18
 ⌃ [7e49a35a] RuntimeGeneratedFunctions v0.5.28
 ⌃ [0bca4576] SciMLBase v3.63.5
 ⌃ [31c91b34] SciMLBenchmarks v0.2.3
@@ -206,4 +206,4 @@ Info Packages marked with ⌃ have new versions available and may be upgradable.
   [8e850b90] libblastrampoline_jll v5.15.0+0
   [8e850ede] nghttp2_jll v1.64.0+1
   [3f19e933] p7zip_jll v17.7.0+0
-Info Packages marked with ⌃ and ⌅ have new versions available. Those with ⌃ may be upgradable, but those with ⌅ are restricted by compatibility constraints from upgrading. To see why use `status --outdated -m`</code></pre></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../../DiffEqGPU/lorenz_workprecision/">« Lorenz — DiffEqGPU PI/I controllers and GRADSOLVE</a><a class="docs-footer-nextpage" href="../suite/">Interval Rootfinding Test Suite »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Friday 1 January 2027 03:53">Friday 1 January 2027</span>. Using Julia version 1.13.6.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
+Info Packages marked with ⌃ and ⌅ have new versions available. Those with ⌃ may be upgradable, but those with ⌅ are restricted by compatibility constraints from upgrading. To see why use `status --outdated -m`</code></pre></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../../DiffEqGPU/lorenz_workprecision/">« Lorenz — DiffEqGPU PI/I controllers and GRADSOLVE</a><a class="docs-footer-nextpage" href="../suite/">Interval Rootfinding Test Suite »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Friday 1 January 2027 04:18">Friday 1 January 2027</span>. Using Julia version 1.13.6.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
