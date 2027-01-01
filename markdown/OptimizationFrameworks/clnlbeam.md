@@ -304,126 +304,126 @@ L).
 ***************************************************************************
 ***
 
-run_enzyme_diff(1): 0.001589178 s
-run_forward_diff(1): 0.001717029 s
-run_reverse_diff(1): 0.002002609 s
-run_modelingtoolkit(1): 0.011956486 s
-run_modelingtoolkit_no_simplify(1): 0.005192698 s
-run_jump(1): 0.002434316 s
-run_enzyme_diff(2): 0.001688026 s
-run_forward_diff(2): 0.001687712 s
-run_reverse_diff(2): 0.002108881 s
-run_modelingtoolkit(2): 0.007502017 s
-run_modelingtoolkit_no_simplify(2): 0.006384319 s
-run_jump(2): 0.001797972 s
-run_enzyme_diff(3): 0.001569823 s
-run_forward_diff(3): 0.001618969 s
-run_reverse_diff(3): 0.002170446 s
-run_modelingtoolkit(3): 0.008707338 s
-run_modelingtoolkit_no_simplify(3): 0.007534019 s
-run_jump(3): 0.001989948 s
-run_enzyme_diff(4): 0.001968714 s
-run_forward_diff(4): 0.002487084 s
-run_reverse_diff(4): 0.002808069 s
-run_modelingtoolkit(4): 0.009500224 s
-run_modelingtoolkit_no_simplify(4): 0.007749098 s
-run_jump(4): 0.002299817 s
-run_enzyme_diff(5): 0.002269207 s
-run_forward_diff(5): 0.002091187 s
-run_reverse_diff(5): 0.00259819 s
-run_modelingtoolkit(5): 0.010036702 s
-run_modelingtoolkit_no_simplify(5): 0.009014559 s
-run_jump(5): 0.001971551 s
-run_enzyme_diff(6): 0.002448233 s
-run_forward_diff(6): 0.002210249 s
-run_reverse_diff(6): 0.002708908 s
-run_modelingtoolkit(6): 0.011219823 s
-run_modelingtoolkit_no_simplify(6): 0.010675868 s
-run_jump(6): 0.002385126 s
-run_enzyme_diff(7): 0.00204319 s
-run_forward_diff(7): 0.001942287 s
-run_reverse_diff(7): 0.002831174 s
-run_modelingtoolkit(7): 0.013881252 s
-run_modelingtoolkit_no_simplify(7): 0.010913589 s
-run_jump(7): 0.002483785 s
-run_enzyme_diff(8): 0.002219966 s
-run_forward_diff(8): 0.001819121 s
-run_reverse_diff(8): 0.003284516 s
-run_modelingtoolkit(8): 0.013052521 s
-run_modelingtoolkit_no_simplify(8): 0.013743667 s
-run_jump(8): 0.002514213 s
-run_enzyme_diff(9): 0.002364865 s
-run_forward_diff(9): 0.001908353 s
-run_reverse_diff(9): 0.003209067 s
-run_modelingtoolkit(9): 0.018760662 s
-run_modelingtoolkit_no_simplify(9): 0.014839569 s
-run_jump(9): 0.002666442 s
-run_enzyme_diff(10): 0.002816241 s
-run_forward_diff(10): 0.00193332 s
-run_reverse_diff(10): 0.003266823 s
-run_modelingtoolkit(10): 0.016396585 s
-run_modelingtoolkit_no_simplify(10): 0.013696345 s
-run_jump(10): 0.002732847 s
-run_enzyme_diff(20): 0.005033924 s
-run_forward_diff(20): 0.002359347 s
-run_reverse_diff(20): 0.005160977 s
-run_modelingtoolkit(20): 0.027754054 s
-run_modelingtoolkit_no_simplify(20): 0.024560767 s
-run_jump(20): 0.003152601 s
-run_enzyme_diff(40): 0.01593818 s
-run_forward_diff(40): 0.003894273 s
-run_reverse_diff(40): 0.008579817 s
-run_modelingtoolkit(40): 0.055394261 s
-run_modelingtoolkit_no_simplify(40): 0.052635979 s
-run_jump(40): 0.003985287 s
-run_enzyme_diff(60): 0.053825777 s
-run_forward_diff(60): 0.005022249 s
-run_reverse_diff(60): 0.012030811 s
-run_modelingtoolkit(60): 0.090904308 s
-run_modelingtoolkit_no_simplify(60): 0.08063176 s
-run_jump(60): 0.004678979 s
-run_enzyme_diff(80): 0.105960148 s
-run_forward_diff(80): 0.006379628 s
-run_reverse_diff(80): 0.015140673 s
-run_modelingtoolkit(80): 0.163131584 s
-run_modelingtoolkit_no_simplify(80): 0.120675165 s
-run_jump(80): 0.005142655 s
-run_enzyme_diff(100): 0.363601679 s
-run_forward_diff(100): 0.007881723 s
-run_reverse_diff(100): 0.018875769 s
-run_modelingtoolkit(100): 0.233379412 s
-run_modelingtoolkit_no_simplify(100): 0.185493509 s
-run_jump(100): 0.007941692 s
-run_enzyme_diff(120): 0.523818497 s
-run_forward_diff(120): 0.009754327 s
-run_reverse_diff(120): 0.022639349 s
-run_modelingtoolkit(120): 0.242531808 s
-run_modelingtoolkit_no_simplify(120): 0.245584042 s
-run_jump(120): 0.006788717 s
-run_enzyme_diff(140): 0.47380487 s
-run_forward_diff(140): 0.013828107 s
-run_reverse_diff(140): 0.028394523 s
-run_modelingtoolkit(140): 0.507004141 s
-run_modelingtoolkit_no_simplify(140): 0.440130175 s
-run_jump(140): 0.007087851 s
-run_enzyme_diff(160): 0.770540541 s
-run_forward_diff(160): 0.016218147 s
-run_reverse_diff(160): 0.03168214 s
-run_modelingtoolkit(160): 0.742113072 s
-run_modelingtoolkit_no_simplify(160): 0.725185181 s
-run_jump(160): 0.008054504 s
-run_enzyme_diff(180): 1.004457332 s
-run_forward_diff(180): 0.016530611 s
-run_reverse_diff(180): 0.03894366 s
-run_modelingtoolkit(180): 1.108101885 s
-run_modelingtoolkit_no_simplify(180): 1.045393679 s
-run_jump(180): 0.008715649 s
-run_enzyme_diff(200): skipped
-run_forward_diff(200): 0.018931638 s
-run_reverse_diff(200): 0.040789481 s
-run_modelingtoolkit(200): skipped
-run_modelingtoolkit_no_simplify(200): skipped
-run_jump(200): 0.009183541 s
+run_enzyme_diff(1): 0.000930476 s
+run_forward_diff(1): 0.001075121 s
+run_reverse_diff(1): 0.001157815 s
+run_modelingtoolkit(1): 0.019910215 s
+run_modelingtoolkit_no_simplify(1): 0.003611193 s
+run_jump(1): 0.001386251 s
+run_enzyme_diff(2): 0.001047508 s
+run_forward_diff(2): 0.001144703 s
+run_reverse_diff(2): 0.001431035 s
+run_modelingtoolkit(2): 0.005168867 s
+run_modelingtoolkit_no_simplify(2): 0.0043632 s
+run_jump(2): 0.001374819 s
+run_enzyme_diff(3): 0.000997954 s
+run_forward_diff(3): 0.001031016 s
+run_reverse_diff(3): 0.001353068 s
+run_modelingtoolkit(3): 0.006169928 s
+run_modelingtoolkit_no_simplify(3): 0.005390009 s
+run_jump(3): 0.001303043 s
+run_enzyme_diff(4): 0.001274739 s
+run_forward_diff(4): 0.001209766 s
+run_reverse_diff(4): 0.001634452 s
+run_modelingtoolkit(4): 0.006644578 s
+run_modelingtoolkit_no_simplify(4): 0.006013793 s
+run_jump(4): 0.001529813 s
+run_enzyme_diff(5): 0.001151966 s
+run_forward_diff(5): 0.001017591 s
+run_reverse_diff(5): 0.001799455 s
+run_modelingtoolkit(5): 0.008046982 s
+run_modelingtoolkit_no_simplify(5): 0.006890307 s
+run_jump(5): 0.001530364 s
+run_enzyme_diff(6): 0.001218773 s
+run_forward_diff(6): 0.001334222 s
+run_reverse_diff(6): 0.001855902 s
+run_modelingtoolkit(6): 0.008911311 s
+run_modelingtoolkit_no_simplify(6): 0.008048553 s
+run_jump(6): 0.001523271 s
+run_enzyme_diff(7): 0.001363036 s
+run_forward_diff(7): 0.001149211 s
+run_reverse_diff(7): 0.001852686 s
+run_modelingtoolkit(7): 0.009782485 s
+run_modelingtoolkit_no_simplify(7): 0.008273191 s
+run_jump(7): 0.001578525 s
+run_enzyme_diff(8): 0.001612831 s
+run_forward_diff(8): 0.001250113 s
+run_reverse_diff(8): 0.002102489 s
+run_modelingtoolkit(8): 0.010047719 s
+run_modelingtoolkit_no_simplify(8): 0.009253561 s
+run_jump(8): 0.00163357 s
+run_enzyme_diff(9): 0.001655963 s
+run_forward_diff(9): 0.001322149 s
+run_reverse_diff(9): 0.002026746 s
+run_modelingtoolkit(9): 0.012874302 s
+run_modelingtoolkit_no_simplify(9): 0.010569938 s
+run_jump(9): 0.001841826 s
+run_enzyme_diff(10): 0.001768948 s
+run_forward_diff(10): 0.001183256 s
+run_reverse_diff(10): 0.002056913 s
+run_modelingtoolkit(10): 0.013311351 s
+run_modelingtoolkit_no_simplify(10): 0.010648177 s
+run_jump(10): 0.001664358 s
+run_enzyme_diff(20): 0.003436291 s
+run_forward_diff(20): 0.001567124 s
+run_reverse_diff(20): 0.003213127 s
+run_modelingtoolkit(20): 0.022045667 s
+run_modelingtoolkit_no_simplify(20): 0.019100048 s
+run_jump(20): 0.002063606 s
+run_enzyme_diff(40): 0.010700336 s
+run_forward_diff(40): 0.00271877 s
+run_reverse_diff(40): 0.005605338 s
+run_modelingtoolkit(40): 0.046163045 s
+run_modelingtoolkit_no_simplify(40): 0.042149399 s
+run_jump(40): 0.002857082 s
+run_enzyme_diff(60): 0.024708132 s
+run_forward_diff(60): 0.003648454 s
+run_reverse_diff(60): 0.007674866 s
+run_modelingtoolkit(60): 0.091076453 s
+run_modelingtoolkit_no_simplify(60): 0.069046535 s
+run_jump(60): 0.003522135 s
+run_enzyme_diff(80): 0.046015564 s
+run_forward_diff(80): 0.004856988 s
+run_reverse_diff(80): 0.009740935 s
+run_modelingtoolkit(80): 0.142831289 s
+run_modelingtoolkit_no_simplify(80): 0.112723499 s
+run_jump(80): 0.00413084 s
+run_enzyme_diff(100): 0.076517641 s
+run_forward_diff(100): 0.006172012 s
+run_reverse_diff(100): 0.012617103 s
+run_modelingtoolkit(100): 0.168177606 s
+run_modelingtoolkit_no_simplify(100): 0.210061833 s
+run_jump(100): 0.004765484 s
+run_enzyme_diff(120): 0.126428727 s
+run_forward_diff(120): 0.007878291 s
+run_reverse_diff(120): 0.015888432 s
+run_modelingtoolkit(120): 0.261601173 s
+run_modelingtoolkit_no_simplify(120): 0.216778993 s
+run_jump(120): 0.005346116 s
+run_enzyme_diff(140): 0.175440444 s
+run_forward_diff(140): 0.008938904 s
+run_reverse_diff(140): 0.017253392 s
+run_modelingtoolkit(140): 0.402692141 s
+run_modelingtoolkit_no_simplify(140): 0.329652016 s
+run_jump(140): 0.005498736 s
+run_enzyme_diff(160): 0.2856352 s
+run_forward_diff(160): 0.010649581 s
+run_reverse_diff(160): 0.020997258 s
+run_modelingtoolkit(160): 0.651821445 s
+run_modelingtoolkit_no_simplify(160): 0.624337576 s
+run_jump(160): 0.006406347 s
+run_enzyme_diff(180): 0.35198977 s
+run_forward_diff(180): 0.012955587 s
+run_reverse_diff(180): 0.026923695 s
+run_modelingtoolkit(180): 0.922125869 s
+run_modelingtoolkit_no_simplify(180): 0.925212756 s
+run_jump(180): 0.007836851 s
+run_enzyme_diff(200): 0.496543006 s
+run_forward_diff(200): 0.015337285 s
+run_reverse_diff(200): 0.028780649 s
+run_modelingtoolkit(200): 1.196637272 s
+run_modelingtoolkit_no_simplify(200): 1.158607947 s
+run_jump(200): 0.008122976 s
 ```
 
 
@@ -449,9 +449,9 @@ Build Info:
   Official https://julialang.org release
 Platform Info:
   OS: Linux (x86_64-linux-gnu)
-  CPU: 10 × 12th Gen Intel(R) Core(TM) i5-12600
+  CPU: 10 × AMD Ryzen 5 9600X 6-Core Processor
   WORD_SIZE: 64
-  LLVM: libLLVM-18.1.7 (ORCJIT, alderlake)
+  LLVM: libLLVM-18.1.7 (ORCJIT, znver5)
   GC: Built with stock GC
 Threads: 10 default, 1 interactive, 10 GC (on 10 virtual cores)
 Environment:
@@ -478,8 +478,8 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [bf347577] NonconvexIpopt v0.9.2
   [429524aa] Optim v2.3.2
 ⌃ [7f7a1694] Optimization v5.9.1
-⌃ [bca83a33] OptimizationBase v5.10.3
-⌃ [fd9f6733] OptimizationMOI v1.6.3
+⌃ [bca83a33] OptimizationBase v5.11.5
+  [fd9f6733] OptimizationMOI v1.6.5
   [91a5bcdd] Plots v1.41.11
   [c36e90e8] PowerModels v0.21.7
   [08abe8d2] PrettyTables v3.5.1
@@ -621,7 +621,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [e1d29d7a] Missings v1.2.1
 ⌃ [961ee093] ModelingToolkit v11.48.0
 ⌃ [7771a370] ModelingToolkitBase v1.84.0
-  [6bb917b9] ModelingToolkitTearing v1.20.10
+⌃ [6bb917b9] ModelingToolkitTearing v1.20.10
   [2e0e35c7] Moshi v0.3.13
 ⌃ [46d2c3a1] MuladdMacro v0.2.7
 ⌅ [102ac46a] MultivariatePolynomials v0.5.20
@@ -643,8 +643,8 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [6fe1bfb0] OffsetArrays v1.18.0
   [429524aa] Optim v2.3.2
 ⌃ [7f7a1694] Optimization v5.9.1
-⌃ [bca83a33] OptimizationBase v5.10.3
-⌃ [fd9f6733] OptimizationMOI v1.6.3
+⌃ [bca83a33] OptimizationBase v5.11.5
+  [fd9f6733] OptimizationMOI v1.6.5
   [bac558e1] OrderedCollections v2.0.3
 ⌃ [bbf590c4] OrdinaryDiffEqCore v4.20.0
   [d96e819e] Parameters v0.13.1
