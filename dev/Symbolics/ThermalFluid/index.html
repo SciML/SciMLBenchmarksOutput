@@ -315,11 +315,10 @@ jacobian_allocs = similar(jacobian_times)
 build_times = [similar(jacobian_times), similar(jacobian_times)]
 first_call_times = copy.(build_times)
 second_call_times = copy.(build_times)</code></pre><pre><code class="nohighlight hljs">2-element Vector{Vector{Float64}}:
- [6.93893654148954e-310, 6.939192953763e-310, 6.93893654149033e-310, 6.9391
-929459006e-310, 6.9389365414911e-310, 6.9389365414919e-310, 6.9391862016638
-4e-310]
- [6.93893654148954e-310, 6.9389365414524e-310, 6.93893654149033e-310, 6.939
-063290767e-310, 6.9389365414911e-310, 6.9389365414919e-310, 0.0]</code></pre><h2 id="Timings"><a class="docs-heading-anchor" href="#Timings">Timings</a><a id="Timings-1"></a><a class="docs-heading-anchor-permalink" href="#Timings" title="Permalink"></a></h2><pre><code class="language-julia hljs">Chairmarks.DEFAULTS.seconds = 15.0
+ [6.2650669937776e-310, 6.26507509393127e-310, 4.254e-321, 1.93614e-319, 6.
+26492089940127e-310, 1.0055568963024978e267, 6.26476852157036e-310]
+ [6.2650669937776e-310, 6.26507509393127e-310, 8.537e-321, 1.93614e-319, 6.
+2649208994329e-310, 2.42744713949e-312, 6.26494590166205e-310]</code></pre><h2 id="Timings"><a class="docs-heading-anchor" href="#Timings">Timings</a><a id="Timings-1"></a><a class="docs-heading-anchor-permalink" href="#Timings" title="Permalink"></a></h2><pre><code class="language-julia hljs">Chairmarks.DEFAULTS.seconds = 15.0
 # compile
 run_and_time_construction!(jacobian_times, jacobian_gctimes, jacobian_allocs, build_times, functions, 1, 5)
 run_and_time_call!(functions, first_call_times, second_call_times, 1)
@@ -331,22 +330,22 @@ end
 for (i, n) in enumerate(N)
   @info i n
   run_and_time_call!(functions, first_call_times, second_call_times, i)
-end</code></pre><pre><code class="nohighlight hljs">45.069430 seconds (738.67 M allocations: 24.627 GiB, 3.56% gc time, 0.20% 
+end</code></pre><pre><code class="nohighlight hljs">45.067038 seconds (738.34 M allocations: 24.921 GiB, 3.32% gc time, 0.21% 
 compilation time: 100% of which was recompilation)
- 45.134909 seconds (785.32 M allocations: 25.414 GiB, 3.34% gc time, 0.22% 
+ 45.128379 seconds (779.61 M allocations: 25.443 GiB, 3.76% gc time, 0.23% 
 compilation time: 100% of which was recompilation)
- 45.246884 seconds (808.68 M allocations: 26.892 GiB, 3.70% gc time, 0.23% 
+ 45.244720 seconds (803.55 M allocations: 26.756 GiB, 3.72% gc time, 0.24% 
 compilation time: 100% of which was recompilation)
- 45.481448 seconds (805.47 M allocations: 26.000 GiB, 3.96% gc time, 0.23% 
-compilation time: 100% of which was recompilation)
- 45.979591 seconds (800.11 M allocations: 25.226 GiB, 4.39% gc time, 0.24% 
+ 45.474500 seconds (820.95 M allocations: 26.613 GiB, 4.18% gc time, 0.26% 
 compilation time: 95% of which was recompilation)
- 47.125831 seconds (782.06 M allocations: 25.177 GiB, 4.79% gc time, 0.23% 
-compilation time: 90% of which was recompilation)
- 49.488827 seconds (709.81 M allocations: 22.413 GiB, 5.92% gc time, 0.22% 
-compilation time: 78% of which was recompilation)</code></pre><h2 id="Results"><a class="docs-heading-anchor" href="#Results">Results</a><a id="Results-1"></a><a class="docs-heading-anchor-permalink" href="#Results" title="Permalink"></a></h2><pre><code class="language-julia hljs">tabledata = hcat(N, jacobian_times, jacobian_gctimes, jacobian_allocs, build_times..., first_call_times..., second_call_times...)
+ 45.999030 seconds (796.84 M allocations: 25.294 GiB, 4.53% gc time, 0.24% 
+compilation time: 100% of which was recompilation)
+ 47.033591 seconds (732.84 M allocations: 23.538 GiB, 5.09% gc time, 0.24% 
+compilation time: 85% of which was recompilation)
+ 49.366412 seconds (706.17 M allocations: 22.328 GiB, 6.48% gc time, 0.20% 
+compilation time: 89% of which was recompilation)</code></pre><h2 id="Results"><a class="docs-heading-anchor" href="#Results">Results</a><a id="Results-1"></a><a class="docs-heading-anchor-permalink" href="#Results" title="Permalink"></a></h2><pre><code class="language-julia hljs">tabledata = hcat(N, jacobian_times, jacobian_gctimes, jacobian_allocs, build_times..., first_call_times..., second_call_times...)
 header = [&quot;N&quot;, &quot;Jacobian time&quot;, &quot;Jacobian GC time&quot;, &quot;Jacobian allocated memory (B)&quot;, &quot;`build_function` time (no CSE)&quot;, &quot;`build_function` time (CSE)&quot;, &quot;First call time (no CSE)&quot;, &quot;First call time (CSE)&quot;, &quot;Second call time (no CSE)&quot;, &quot;Second call time (CSE)&quot;]
-Markdown.parse(pretty_table(String, tabledata; column_labels = header, backend = :markdown))</code></pre><table><tr><th style="text-align: right"><strong>N</strong></th><th style="text-align: right"><strong>Jacobian time</strong></th><th style="text-align: right"><strong>Jacobian GC time</strong></th><th style="text-align: right"><strong>Jacobian allocated memory (B)</strong></th><th style="text-align: right"><strong><code>build_function</code> time (no CSE)</strong></th><th style="text-align: right"><strong><code>build_function</code> time (CSE)</strong></th><th style="text-align: right"><strong>First call time (no CSE)</strong></th><th style="text-align: right"><strong>First call time (CSE)</strong></th><th style="text-align: right"><strong>Second call time (no CSE)</strong></th><th style="text-align: right"><strong>Second call time (CSE)</strong></th></tr><tr><td style="text-align: right">5.0</td><td style="text-align: right">0.00292667</td><td style="text-align: right">5.83074e-5</td><td style="text-align: right">8.93179e5</td><td style="text-align: right">0.000989981</td><td style="text-align: right">0.000740166</td><td style="text-align: right">0.152894</td><td style="text-align: right">0.0342637</td><td style="text-align: right">3.51e-6</td><td style="text-align: right">1.80166e-7</td></tr><tr><td style="text-align: right">10.0</td><td style="text-align: right">0.00511125</td><td style="text-align: right">0.000117039</td><td style="text-align: right">1.85892e6</td><td style="text-align: right">0.0019856</td><td style="text-align: right">0.00130159</td><td style="text-align: right">0.306242</td><td style="text-align: right">0.0526919</td><td style="text-align: right">7.05575e-6</td><td style="text-align: right">2.03158e-7</td></tr><tr><td style="text-align: right">20.0</td><td style="text-align: right">0.00928086</td><td style="text-align: right">0.000234967</td><td style="text-align: right">3.791e6</td><td style="text-align: right">0.00403719</td><td style="text-align: right">0.00248697</td><td style="text-align: right">0.896965</td><td style="text-align: right">0.0992804</td><td style="text-align: right">1.414e-5</td><td style="text-align: right">2.47015e-7</td></tr><tr><td style="text-align: right">40.0</td><td style="text-align: right">0.018811</td><td style="text-align: right">0.000688414</td><td style="text-align: right">7.66087e6</td><td style="text-align: right">0.00834713</td><td style="text-align: right">0.0047858</td><td style="text-align: right">1.4494</td><td style="text-align: right">0.222372</td><td style="text-align: right">2.83249e-5</td><td style="text-align: right">3.23348e-7</td></tr><tr><td style="text-align: right">80.0</td><td style="text-align: right">0.0363808</td><td style="text-align: right">0.00108603</td><td style="text-align: right">1.54148e7</td><td style="text-align: right">0.0173184</td><td style="text-align: right">0.0096936</td><td style="text-align: right">3.44654</td><td style="text-align: right">0.713442</td><td style="text-align: right">5.73551e-5</td><td style="text-align: right">5.16607e-7</td></tr><tr><td style="text-align: right">160.0</td><td style="text-align: right">0.0758869</td><td style="text-align: right">0.00234605</td><td style="text-align: right">3.09973e7</td><td style="text-align: right">0.035669</td><td style="text-align: right">0.0203813</td><td style="text-align: right">8.39837</td><td style="text-align: right">1.57996</td><td style="text-align: right">0.000113993</td><td style="text-align: right">9.34635e-7</td></tr><tr><td style="text-align: right">320.0</td><td style="text-align: right">0.168612</td><td style="text-align: right">0.00797654</td><td style="text-align: right">6.21295e7</td><td style="text-align: right">0.0765921</td><td style="text-align: right">0.0501146</td><td style="text-align: right">21.5777</td><td style="text-align: right">4.08136</td><td style="text-align: right">0.000232309</td><td style="text-align: right">1.67373e-6</td></tr></table><pre><code class="language-julia hljs">f = Figure(size = (750, 400))
+Markdown.parse(pretty_table(String, tabledata; column_labels = header, backend = :markdown))</code></pre><table><tr><th style="text-align: right"><strong>N</strong></th><th style="text-align: right"><strong>Jacobian time</strong></th><th style="text-align: right"><strong>Jacobian GC time</strong></th><th style="text-align: right"><strong>Jacobian allocated memory (B)</strong></th><th style="text-align: right"><strong><code>build_function</code> time (no CSE)</strong></th><th style="text-align: right"><strong><code>build_function</code> time (CSE)</strong></th><th style="text-align: right"><strong>First call time (no CSE)</strong></th><th style="text-align: right"><strong>First call time (CSE)</strong></th><th style="text-align: right"><strong>Second call time (no CSE)</strong></th><th style="text-align: right"><strong>Second call time (CSE)</strong></th></tr><tr><td style="text-align: right">5.0</td><td style="text-align: right">0.00286089</td><td style="text-align: right">5.38856e-5</td><td style="text-align: right">8.46637e5</td><td style="text-align: right">0.00102027</td><td style="text-align: right">0.000658361</td><td style="text-align: right">0.178038</td><td style="text-align: right">0.0349871</td><td style="text-align: right">3.52297e-6</td><td style="text-align: right">1.79418e-7</td></tr><tr><td style="text-align: right">10.0</td><td style="text-align: right">0.00497015</td><td style="text-align: right">0.000122256</td><td style="text-align: right">1.76184e6</td><td style="text-align: right">0.00209376</td><td style="text-align: right">0.00115795</td><td style="text-align: right">0.348896</td><td style="text-align: right">0.0532137</td><td style="text-align: right">7.08379e-6</td><td style="text-align: right">2.0081e-7</td></tr><tr><td style="text-align: right">20.0</td><td style="text-align: right">0.00904611</td><td style="text-align: right">0.000240466</td><td style="text-align: right">3.59398e6</td><td style="text-align: right">0.00416201</td><td style="text-align: right">0.00227761</td><td style="text-align: right">0.682589</td><td style="text-align: right">0.100193</td><td style="text-align: right">1.41887e-5</td><td style="text-align: right">2.4687e-7</td></tr><tr><td style="text-align: right">40.0</td><td style="text-align: right">0.0174424</td><td style="text-align: right">0.000542773</td><td style="text-align: right">7.26459e6</td><td style="text-align: right">0.00859597</td><td style="text-align: right">0.00427494</td><td style="text-align: right">1.45286</td><td style="text-align: right">0.225012</td><td style="text-align: right">2.8427e-5</td><td style="text-align: right">3.32355e-7</td></tr><tr><td style="text-align: right">80.0</td><td style="text-align: right">0.0364217</td><td style="text-align: right">0.00158191</td><td style="text-align: right">1.46255e7</td><td style="text-align: right">0.0179966</td><td style="text-align: right">0.00873951</td><td style="text-align: right">3.56281</td><td style="text-align: right">0.69499</td><td style="text-align: right">5.68457e-5</td><td style="text-align: right">5.11978e-7</td></tr><tr><td style="text-align: right">160.0</td><td style="text-align: right">0.0763235</td><td style="text-align: right">0.00327658</td><td style="text-align: right">2.94046e7</td><td style="text-align: right">0.0381537</td><td style="text-align: right">0.0213027</td><td style="text-align: right">8.56019</td><td style="text-align: right">1.58456</td><td style="text-align: right">0.000114367</td><td style="text-align: right">9.0378e-7</td></tr><tr><td style="text-align: right">320.0</td><td style="text-align: right">0.161468</td><td style="text-align: right">0.00741044</td><td style="text-align: right">5.8944e7</td><td style="text-align: right">0.0799655</td><td style="text-align: right">0.0460093</td><td style="text-align: right">22.0549</td><td style="text-align: right">3.83275</td><td style="text-align: right">0.000233759</td><td style="text-align: right">1.77508e-6</td></tr></table><pre><code class="language-julia hljs">f = Figure(size = (750, 400))
 titles = [
     &quot;Jacobian symbolic computation&quot;, &quot;Jacobian symbolic computation&quot;, &quot;Code generation&quot;,
     &quot;Numerical function compilation&quot;, &quot;Numerical function evaluation&quot;]
@@ -419,7 +418,7 @@ Environment:
   [bac558e1] OrderedCollections v2.0.3
   [1dea7af3] OrdinaryDiffEq v7.8.4
   [91a5bcdd] Plots v1.41.11
-  [f27b6e38] Polynomials v4.1.6
+⌃ [f27b6e38] Polynomials v4.1.6
   [08abe8d2] PrettyTables v3.5.1
 ⌃ [6099a3de] PythonCall v0.9.36
 ⌃ [b4db0fb7] ReactionNetworkImporters v1.5.4
@@ -427,7 +426,7 @@ Environment:
   [10745b16] Statistics v1.11.5
   [123dc426] SymEngine v0.13.4
 ⌃ [2efcf032] SymbolicIndexingInterface v0.3.59
-⌃ [d1185830] SymbolicUtils v4.58.3
+  [d1185830] SymbolicUtils v4.61.3
 ⌃ [0c5d862f] Symbolics v7.55.1
   [6aa5eb33] TaylorSeries v0.23.6
   [a759f4b9] TimerOutputs v1.2.3
@@ -460,7 +459,7 @@ Info Packages marked with ⌃ have new versions available and may be upgradable.
 ⌃ [b2a6c25c] BinaryHeaps v1.1.0
 ⌃ [caf10ac8] BipartiteGraphs v0.1.16
   [8e7c35d0] BlockArrays v1.11.0
-  [70df07ce] BracketingNonlinearSolve v1.17.0
+⌃ [70df07ce] BracketingNonlinearSolve v1.17.0
 ⌅ [fa961155] CEnum v0.5.0
   [96374032] CRlibm v1.2.0
   [159f3aea] Cairo v1.1.1
@@ -594,7 +593,7 @@ Info Packages marked with ⌃ have new versions available and may be upgradable.
   [e1d29d7a] Missings v1.2.1
 ⌃ [961ee093] ModelingToolkit v11.49.1
 ⌃ [7771a370] ModelingToolkitBase v1.86.0
-  [6bb917b9] ModelingToolkitTearing v1.20.10
+⌃ [6bb917b9] ModelingToolkitTearing v1.20.10
   [e94cdb99] MosaicViews v0.3.4
   [2e0e35c7] Moshi v0.3.13
 ⌃ [46d2c3a1] MuladdMacro v0.2.8
@@ -636,7 +635,7 @@ Info Packages marked with ⌃ have new versions available and may be upgradable.
   [91a5bcdd] Plots v1.41.11
 ⌃ [e409e4f3] PoissonRandom v0.4.16
   [647866c9] PolygonOps v0.1.2
-  [f27b6e38] Polynomials v4.1.6
+⌃ [f27b6e38] Polynomials v4.1.6
   [2dfb63ee] PooledArrays v1.4.3
 ⌃ [d236fae5] PreallocationTools v1.7.3
   [aea7be01] PrecompileTools v1.4.0
@@ -648,7 +647,7 @@ Info Packages marked with ⌃ have new versions available and may be upgradable.
 ⌃ [0c0d3e7f] PureKLU v1.8.0
 ⌃ [6099a3de] PythonCall v0.9.36
   [4b34888f] QOI v1.0.3
-  [1fd47b50] QuadGK v2.11.3
+⌃ [1fd47b50] QuadGK v2.11.3
   [b3c3ace0] RangeArrays v0.3.2
   [c84ed2f1] Ratios v0.4.5
 ⌃ [a3311ec8] ReactantCore v0.1.28
@@ -663,7 +662,7 @@ Info Packages marked with ⌃ have new versions available and may be upgradable.
   [ae029012] Requires v1.3.1
   [9fe22ead] RespecializeParams v1.3.1
   [79098fc4] Rmath v0.9.0
-  [f2b01f46] Roots v3.0.18
+⌃ [f2b01f46] Roots v3.0.18
   [5eaf0fd0] RoundingEmulator v0.2.2
 ⌃ [7e49a35a] RuntimeGeneratedFunctions v0.5.28
 ⌃ [9dfe8606] SCCNonlinearSolve v1.17.2
@@ -707,7 +706,7 @@ Info Packages marked with ⌃ have new versions available and may be upgradable.
   [123dc426] SymEngine v0.13.4
 ⌃ [2efcf032] SymbolicIndexingInterface v0.3.59
 ⌃ [19f23fe9] SymbolicLimits v1.3.6
-⌃ [d1185830] SymbolicUtils v4.58.3
+  [d1185830] SymbolicUtils v4.61.3
 ⌃ [0c5d862f] Symbolics v7.55.1
   [3783bdb8] TableTraits v1.0.1
   [bd369af6] Tables v1.14.0
@@ -887,4 +886,4 @@ Info Packages marked with ⌃ have new versions available and may be upgradable.
   [8e850b90] libblastrampoline_jll v5.15.0+0
   [8e850ede] nghttp2_jll v1.64.0+1
   [3f19e933] p7zip_jll v17.7.0+0
-Info Packages marked with ⌃ and ⌅ have new versions available. Those with ⌃ may be upgradable, but those with ⌅ are restricted by compatibility constraints from upgrading. To see why use `status --outdated -m`</code></pre></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../SymEngineComparison/">« Symbolic Engine Comparison: Symbolics.jl vs SymEngine.jl vs SymPy</a><a class="docs-footer-nextpage" href="../../PSOGlobalOptimization/pso_global_optimizers/">PSO Global Optimizer Benchmarks »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Friday 1 January 2027 04:18">Friday 1 January 2027</span>. Using Julia version 1.13.6.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
+Info Packages marked with ⌃ and ⌅ have new versions available. Those with ⌃ may be upgradable, but those with ⌅ are restricted by compatibility constraints from upgrading. To see why use `status --outdated -m`</code></pre></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../SymEngineComparison/">« Symbolic Engine Comparison: Symbolics.jl vs SymEngine.jl vs SymPy</a><a class="docs-footer-nextpage" href="../../PSOGlobalOptimization/pso_global_optimizers/">PSO Global Optimizer Benchmarks »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Friday 1 January 2027 04:40">Friday 1 January 2027</span>. Using Julia version 1.13.6.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>

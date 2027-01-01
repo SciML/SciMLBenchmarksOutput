@@ -30,7 +30,7 @@ Parsing and adding reactions...done
 ────────────────────────────────────────────────────────────
                           Time              Allocations
                     ─────────────────    ──────────────────
- Tot / % measured:    13.2s / 0.0%         2.37GiB / 0.0%
+ Tot / % measured:    5.98s / 0.0%         0.96GiB / 0.0%
  ─────────────────  ─────────────────    ──────────────────
  Section    ncalls  time  %tot  avg      alloc  %tot  avg
 ────────────────────────────────────────────────────────────
@@ -89,27 +89,27 @@ show(to)</code></pre><pre><code class="nohighlight hljs">───────�
           Allocations
                                       ────────────────────────────────    ─
 ─────────────────────────────────
-          Tot / % measured:                     150s / 78.6%               
-        22.8GiB / 72.7%
+          Tot / % measured:                     138s / 85.7%               
+        18.9GiB / 79.0%
  ───────────────────────────────────  ────────────────────────────────    ─
 ─────────────────────────────────
  Section                      ncalls    time    %tot     avg               
  alloc    %tot      avg
 ───────────────────────────────────────────────────────────────────────────
 ──────────────────────────────────
- Compile jacobian - no CSE         1   70.0s   59.2%   70.0s  ████▊       8
-.81GiB   53.2%  8.81GiB  ████▎
- Compile jacobian - CSE            1   34.5s   29.2%   34.5s  ██▍         2
-.55GiB   15.4%  2.55GiB  █▎
- Calculate symbolic jacobian       1   9.51s    8.0%   9.51s  ▋           3
-.72GiB   22.5%  3.72GiB  █▊
- Build jacobian - no CSE           1   3.96s    3.4%   3.96s  ▎           1
-.36GiB    8.2%  1.36GiB  ▋
- Build jacobian - CSE              1   211ms    0.2%   211ms               
-143MiB    0.8%   143MiB  ▏
- Compute jacobian - no CSE         1   267μs    0.0%   267μs               
+ Compile jacobian - no CSE         1   70.1s   59.4%   70.1s  ████▊       8
+.81GiB   59.2%  8.81GiB  ████▊
+ Compile jacobian - CSE            1   36.3s   30.8%   36.3s  ██▌         2
+.55GiB   17.1%  2.55GiB  █▍
+ Calculate symbolic jacobian       1   8.76s    7.4%   8.76s  ▋           2
+.77GiB   18.6%  2.77GiB  █▌
+ Build jacobian - no CSE           1   2.60s    2.2%   2.60s  ▏            
+665MiB    4.4%   665MiB  ▍
+ Build jacobian - CSE              1   175ms    0.1%   175ms               
+117MiB    0.8%   117MiB
+ Compute jacobian - no CSE         1   122μs    0.0%   122μs               
   176B    0.0%     176B
- Compute jacobian - CSE            1  70.9μs    0.0%  70.9μs               
+ Compute jacobian - CSE            1  68.3μs    0.0%  68.3μs               
   176B    0.0%     176B
 ───────────────────────────────────────────────────────────────────────────
 ──────────────────────────────────</code></pre><p>We&#39;ll also measure scaling.</p><pre><code class="language-julia hljs">function run_and_time_construct!(rhs, vars, pars, iv, N, i, jac_times, jac_allocs, build_times, functions)
@@ -182,7 +182,7 @@ for (i, n) in enumerate(N)
     run_and_time_call!(i, u, p, tt, functions, first_call_times, second_call_times)
 end</code></pre><h2 id="Plot-figures"><a class="docs-heading-anchor" href="#Plot-figures">Plot figures</a><a id="Plot-figures-1"></a><a class="docs-heading-anchor-permalink" href="#Plot-figures" title="Permalink"></a></h2><pre><code class="language-julia hljs">tabledata = hcat(N, jacobian_times, jacobian_allocs, build_times..., first_call_times..., second_call_times...)
 header = [&quot;N&quot;, &quot;Jacobian time&quot;, &quot;Jacobian allocated memory (B)&quot;, &quot;`build_function` time (no CSE)&quot;, &quot;`build_function` time (CSE)&quot;, &quot;First call time (no CSE)&quot;, &quot;First call time (CSE)&quot;, &quot;Second call time (no CSE)&quot;, &quot;Second call time (CSE)&quot;]
-Markdown.parse(pretty_table(String, tabledata; column_labels = header, backend = :markdown))</code></pre><table><tr><th style="text-align: right"><strong>N</strong></th><th style="text-align: right"><strong>Jacobian time</strong></th><th style="text-align: right"><strong>Jacobian allocated memory (B)</strong></th><th style="text-align: right"><strong><code>build_function</code> time (no CSE)</strong></th><th style="text-align: right"><strong><code>build_function</code> time (CSE)</strong></th><th style="text-align: right"><strong>First call time (no CSE)</strong></th><th style="text-align: right"><strong>First call time (CSE)</strong></th><th style="text-align: right"><strong>Second call time (no CSE)</strong></th><th style="text-align: right"><strong>Second call time (CSE)</strong></th></tr><tr><td style="text-align: right">10.0</td><td style="text-align: right">1.00566</td><td style="text-align: right">4.47808e8</td><td style="text-align: right">0.00676837</td><td style="text-align: right">0.0100217</td><td style="text-align: right">3.20316</td><td style="text-align: right">2.32249</td><td style="text-align: right">1.14856e-6</td><td style="text-align: right">8.29286e-7</td></tr><tr><td style="text-align: right">20.0</td><td style="text-align: right">1.23694</td><td style="text-align: right">5.80636e8</td><td style="text-align: right">0.0100948</td><td style="text-align: right">0.0145765</td><td style="text-align: right">5.29642</td><td style="text-align: right">3.15222</td><td style="text-align: right">2.21115e-6</td><td style="text-align: right">1.4322e-6</td></tr><tr><td style="text-align: right">40.0</td><td style="text-align: right">1.59755</td><td style="text-align: right">7.61847e8</td><td style="text-align: right">0.0163742</td><td style="text-align: right">0.0206656</td><td style="text-align: right">9.06611</td><td style="text-align: right">4.84075</td><td style="text-align: right">3.843e-6</td><td style="text-align: right">1.97729e-6</td></tr><tr><td style="text-align: right">80.0</td><td style="text-align: right">2.47191</td><td style="text-align: right">1.1694e9</td><td style="text-align: right">0.0305363</td><td style="text-align: right">0.0337952</td><td style="text-align: right">17.6475</td><td style="text-align: right">8.09502</td><td style="text-align: right">6.8605e-6</td><td style="text-align: right">3.53175e-6</td></tr><tr><td style="text-align: right">160.0</td><td style="text-align: right">2.92231</td><td style="text-align: right">1.33729e9</td><td style="text-align: right">0.0404635</td><td style="text-align: right">0.0435165</td><td style="text-align: right">24.3047</td><td style="text-align: right">11.1837</td><td style="text-align: right">8.446e-6</td><td style="text-align: right">4.14643e-6</td></tr><tr><td style="text-align: right">320.0</td><td style="text-align: right">3.33697</td><td style="text-align: right">1.51495e9</td><td style="text-align: right">0.0531795</td><td style="text-align: right">0.0583803</td><td style="text-align: right">30.7792</td><td style="text-align: right">15.1105</td><td style="text-align: right">1.03245e-5</td><td style="text-align: right">6.0865e-6</td></tr></table><pre><code class="language-julia hljs">f = Figure(size = (750, 400))
+Markdown.parse(pretty_table(String, tabledata; column_labels = header, backend = :markdown))</code></pre><table><tr><th style="text-align: right"><strong>N</strong></th><th style="text-align: right"><strong>Jacobian time</strong></th><th style="text-align: right"><strong>Jacobian allocated memory (B)</strong></th><th style="text-align: right"><strong><code>build_function</code> time (no CSE)</strong></th><th style="text-align: right"><strong><code>build_function</code> time (CSE)</strong></th><th style="text-align: right"><strong>First call time (no CSE)</strong></th><th style="text-align: right"><strong>First call time (CSE)</strong></th><th style="text-align: right"><strong>Second call time (no CSE)</strong></th><th style="text-align: right"><strong>Second call time (CSE)</strong></th></tr><tr><td style="text-align: right">10.0</td><td style="text-align: right">1.03702</td><td style="text-align: right">4.47934e8</td><td style="text-align: right">0.00738591</td><td style="text-align: right">0.0101737</td><td style="text-align: right">3.17323</td><td style="text-align: right">2.35758</td><td style="text-align: right">1.14896e-6</td><td style="text-align: right">8.9612e-7</td></tr><tr><td style="text-align: right">20.0</td><td style="text-align: right">1.29552</td><td style="text-align: right">5.80815e8</td><td style="text-align: right">0.0108711</td><td style="text-align: right">0.014665</td><td style="text-align: right">5.3284</td><td style="text-align: right">3.21137</td><td style="text-align: right">2.04743e-6</td><td style="text-align: right">1.26891e-6</td></tr><tr><td style="text-align: right">40.0</td><td style="text-align: right">1.68137</td><td style="text-align: right">7.62148e8</td><td style="text-align: right">0.0176768</td><td style="text-align: right">0.0207035</td><td style="text-align: right">9.14959</td><td style="text-align: right">4.82735</td><td style="text-align: right">3.6005e-6</td><td style="text-align: right">2.03457e-6</td></tr><tr><td style="text-align: right">80.0</td><td style="text-align: right">2.58546</td><td style="text-align: right">1.17001e9</td><td style="text-align: right">0.032651</td><td style="text-align: right">0.0340962</td><td style="text-align: right">19.0549</td><td style="text-align: right">8.3396</td><td style="text-align: right">6.8655e-6</td><td style="text-align: right">3.21156e-6</td></tr><tr><td style="text-align: right">160.0</td><td style="text-align: right">2.99387</td><td style="text-align: right">1.33805e9</td><td style="text-align: right">0.0436409</td><td style="text-align: right">0.0446382</td><td style="text-align: right">23.7236</td><td style="text-align: right">11.117</td><td style="text-align: right">8.42933e-6</td><td style="text-align: right">4.40167e-6</td></tr><tr><td style="text-align: right">320.0</td><td style="text-align: right">3.45284</td><td style="text-align: right">1.51579e9</td><td style="text-align: right">0.0574129</td><td style="text-align: right">0.0589558</td><td style="text-align: right">30.6967</td><td style="text-align: right">15.4145</td><td style="text-align: right">1.29045e-5</td><td style="text-align: right">6.0515e-6</td></tr></table><pre><code class="language-julia hljs">f = Figure(size = (750, 400))
 titles = [
     &quot;Jacobian symbolic computation&quot;, &quot;Jacobian symbolic computation&quot;, &quot;Code generation&quot;,
     &quot;Numerical function compilation&quot;, &quot;Numerical function evaluation&quot;]
@@ -255,7 +255,7 @@ Environment:
   [bac558e1] OrderedCollections v2.0.3
   [1dea7af3] OrdinaryDiffEq v7.8.4
   [91a5bcdd] Plots v1.41.11
-  [f27b6e38] Polynomials v4.1.6
+⌃ [f27b6e38] Polynomials v4.1.6
   [08abe8d2] PrettyTables v3.5.1
 ⌃ [6099a3de] PythonCall v0.9.36
 ⌃ [b4db0fb7] ReactionNetworkImporters v1.5.4
@@ -263,7 +263,7 @@ Environment:
   [10745b16] Statistics v1.11.5
   [123dc426] SymEngine v0.13.4
 ⌃ [2efcf032] SymbolicIndexingInterface v0.3.59
-⌃ [d1185830] SymbolicUtils v4.58.3
+  [d1185830] SymbolicUtils v4.61.3
 ⌃ [0c5d862f] Symbolics v7.55.1
   [6aa5eb33] TaylorSeries v0.23.6
   [a759f4b9] TimerOutputs v1.2.3
@@ -296,7 +296,7 @@ Info Packages marked with ⌃ have new versions available and may be upgradable.
 ⌃ [b2a6c25c] BinaryHeaps v1.1.0
 ⌃ [caf10ac8] BipartiteGraphs v0.1.16
   [8e7c35d0] BlockArrays v1.11.0
-  [70df07ce] BracketingNonlinearSolve v1.17.0
+⌃ [70df07ce] BracketingNonlinearSolve v1.17.0
 ⌅ [fa961155] CEnum v0.5.0
   [96374032] CRlibm v1.2.0
   [159f3aea] Cairo v1.1.1
@@ -430,7 +430,7 @@ Info Packages marked with ⌃ have new versions available and may be upgradable.
   [e1d29d7a] Missings v1.2.1
 ⌃ [961ee093] ModelingToolkit v11.49.1
 ⌃ [7771a370] ModelingToolkitBase v1.86.0
-  [6bb917b9] ModelingToolkitTearing v1.20.10
+⌃ [6bb917b9] ModelingToolkitTearing v1.20.10
   [e94cdb99] MosaicViews v0.3.4
   [2e0e35c7] Moshi v0.3.13
 ⌃ [46d2c3a1] MuladdMacro v0.2.8
@@ -472,7 +472,7 @@ Info Packages marked with ⌃ have new versions available and may be upgradable.
   [91a5bcdd] Plots v1.41.11
 ⌃ [e409e4f3] PoissonRandom v0.4.16
   [647866c9] PolygonOps v0.1.2
-  [f27b6e38] Polynomials v4.1.6
+⌃ [f27b6e38] Polynomials v4.1.6
   [2dfb63ee] PooledArrays v1.4.3
 ⌃ [d236fae5] PreallocationTools v1.7.3
   [aea7be01] PrecompileTools v1.4.0
@@ -484,7 +484,7 @@ Info Packages marked with ⌃ have new versions available and may be upgradable.
 ⌃ [0c0d3e7f] PureKLU v1.8.0
 ⌃ [6099a3de] PythonCall v0.9.36
   [4b34888f] QOI v1.0.3
-  [1fd47b50] QuadGK v2.11.3
+⌃ [1fd47b50] QuadGK v2.11.3
   [b3c3ace0] RangeArrays v0.3.2
   [c84ed2f1] Ratios v0.4.5
 ⌃ [a3311ec8] ReactantCore v0.1.28
@@ -499,7 +499,7 @@ Info Packages marked with ⌃ have new versions available and may be upgradable.
   [ae029012] Requires v1.3.1
   [9fe22ead] RespecializeParams v1.3.1
   [79098fc4] Rmath v0.9.0
-  [f2b01f46] Roots v3.0.18
+⌃ [f2b01f46] Roots v3.0.18
   [5eaf0fd0] RoundingEmulator v0.2.2
 ⌃ [7e49a35a] RuntimeGeneratedFunctions v0.5.28
 ⌃ [9dfe8606] SCCNonlinearSolve v1.17.2
@@ -543,7 +543,7 @@ Info Packages marked with ⌃ have new versions available and may be upgradable.
   [123dc426] SymEngine v0.13.4
 ⌃ [2efcf032] SymbolicIndexingInterface v0.3.59
 ⌃ [19f23fe9] SymbolicLimits v1.3.6
-⌃ [d1185830] SymbolicUtils v4.58.3
+  [d1185830] SymbolicUtils v4.61.3
 ⌃ [0c5d862f] Symbolics v7.55.1
   [3783bdb8] TableTraits v1.0.1
   [bd369af6] Tables v1.14.0
@@ -723,4 +723,4 @@ Info Packages marked with ⌃ have new versions available and may be upgradable.
   [8e850b90] libblastrampoline_jll v5.15.0+0
   [8e850ede] nghttp2_jll v1.64.0+1
   [3f19e933] p7zip_jll v17.7.0+0
-Info Packages marked with ⌃ and ⌅ have new versions available. Those with ⌃ may be upgradable, but those with ⌅ are restricted by compatibility constraints from upgrading. To see why use `status --outdated -m`</code></pre></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../../Surrogates/tensor_product/">« Tensor Product Function</a><a class="docs-footer-nextpage" href="../SymEngineComparison/">Symbolic Engine Comparison: Symbolics.jl vs SymEngine.jl vs SymPy »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Friday 1 January 2027 04:18">Friday 1 January 2027</span>. Using Julia version 1.13.6.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
+Info Packages marked with ⌃ and ⌅ have new versions available. Those with ⌃ may be upgradable, but those with ⌅ are restricted by compatibility constraints from upgrading. To see why use `status --outdated -m`</code></pre></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../../Surrogates/tensor_product/">« Tensor Product Function</a><a class="docs-footer-nextpage" href="../SymEngineComparison/">Symbolic Engine Comparison: Symbolics.jl vs SymEngine.jl vs SymPy »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Friday 1 January 2027 04:40">Friday 1 January 2027</span>. Using Julia version 1.13.6.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
