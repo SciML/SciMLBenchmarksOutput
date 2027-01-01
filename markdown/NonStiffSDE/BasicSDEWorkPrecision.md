@@ -100,21 +100,21 @@ Base.Text(report_summary_markdown(report_add_sys))
 
 | Algorithm | Usable points | Best error | Min time (s) | Tags |
 |:--|:--|--:|--:|:--|
-| EM | 5/5 | 5.43e-06 | 4.03e-05 | order_1_2, fixed_step, sde, euler_maruyama, stochasticdiffeq, nonstiff, stiff, weak, reference |
-| RKMil | 5/5 | 0.00086 | 3.44e-05 | order_1_1, adaptive, sde, milstein, stochasticdiffeq, nonstiff, stiff, diagonal_only |
-| SOSRA | 5/5 | 1.38e-12 | 3.78e-05 | order_2_1, adaptive, sde, sra, stochasticdiffeq, nonstiff, recommended, reference |
-| SOSRI | 5/5 | 1.12e-11 | 4.34e-05 | order_3_2, adaptive, sde, sri, stochasticdiffeq, nonstiff, recommended, reference, diagonal_only |
-| SRA1 | 5/5 | 3.93e-12 | 3.74e-05 | order_2_1, adaptive, sde, sra, stochasticdiffeq, nonstiff, reference |
-| SRIW1 | 5/5 | 1.94e-10 | 3.75e-05 | order_3_2, adaptive, sde, sri, stochasticdiffeq, nonstiff, recommended, reference, diagonal_only |
-| LambaEM | 5/5 | 0.000703 | 3.48e-05 | order_1_2, adaptive, sde, euler_maruyama, stochasticdiffeq, nonstiff |
-| RKMilCommute | 5/5 | 0.000861 | 3.7e-05 | order_1_1, adaptive, sde, milstein, stochasticdiffeq, nonstiff |
-| RKMilGeneral | 5/5 | 0.00086 | 3.93e-05 | order_1_1, adaptive, sde, milstein, stochasticdiffeq, nonstiff |
-| SOSRA2 | 5/5 | 5.8e-12 | 4.05e-05 | order_2_1, adaptive, sde, sra, stochasticdiffeq, nonstiff |
-| SOSRI2 | 5/5 | 1.53e-12 | 4.83e-05 | order_3_2, adaptive, sde, sri, stochasticdiffeq, nonstiff, diagonal_only |
-| SRA2 | 5/5 | 3.61e-12 | 3.64e-05 | order_2_1, adaptive, sde, sra, stochasticdiffeq, nonstiff |
-| SRA3 | 5/5 | 6.58e-14 | 3.71e-05 | order_2_1, adaptive, sde, sra, stochasticdiffeq, nonstiff |
-| SRIW2 | 5/5 | 3.12e-13 | 4.2e-05 | order_3_2, adaptive, sde, sri, stochasticdiffeq, nonstiff, diagonal_only |
-| SRI | 5/5 | 1.35e-12 | 5.05e-05 | order_3_2, adaptive, sde, sri, stochasticdiffeq, nonstiff, diagonal_only |
+| EM | 5/5 | 5.42e-06 | 3.38e-05 | order_1_2, fixed_step, sde, euler_maruyama, stochasticdiffeq, nonstiff, stiff, weak, reference |
+| RKMil | 5/5 | 0.000861 | 2.88e-05 | order_1_1, adaptive, sde, milstein, stochasticdiffeq, nonstiff, stiff, diagonal_only |
+| SOSRA | 5/5 | 1.36e-12 | 3.38e-05 | order_2_1, adaptive, sde, sra, stochasticdiffeq, nonstiff, recommended, reference |
+| SOSRI | 5/5 | 1.12e-11 | 3.6e-05 | order_3_2, adaptive, sde, sri, stochasticdiffeq, nonstiff, recommended, reference, diagonal_only |
+| SRA1 | 5/5 | 3.9e-12 | 3.17e-05 | order_2_1, adaptive, sde, sra, stochasticdiffeq, nonstiff, reference |
+| SRIW1 | 5/5 | 1.95e-10 | 3.39e-05 | order_3_2, adaptive, sde, sri, stochasticdiffeq, nonstiff, recommended, reference, diagonal_only |
+| LambaEM | 5/5 | 0.000701 | 2.6e-05 | order_1_2, adaptive, sde, euler_maruyama, stochasticdiffeq, nonstiff |
+| RKMilCommute | 5/5 | 0.000861 | 2.86e-05 | order_1_1, adaptive, sde, milstein, stochasticdiffeq, nonstiff |
+| RKMilGeneral | 5/5 | 0.000862 | 3.53e-05 | order_1_1, adaptive, sde, milstein, stochasticdiffeq, nonstiff |
+| SOSRA2 | 5/5 | 5.78e-12 | 3.15e-05 | order_2_1, adaptive, sde, sra, stochasticdiffeq, nonstiff |
+| SOSRI2 | 5/5 | 1.53e-12 | 3.46e-05 | order_3_2, adaptive, sde, sri, stochasticdiffeq, nonstiff, diagonal_only |
+| SRA2 | 5/5 | 3.61e-12 | 3.48e-05 | order_2_1, adaptive, sde, sra, stochasticdiffeq, nonstiff |
+| SRA3 | 5/5 | 6.75e-14 | 3.21e-05 | order_2_1, adaptive, sde, sra, stochasticdiffeq, nonstiff |
+| SRIW2 | 5/5 | 3.15e-13 | 3.45e-05 | order_3_2, adaptive, sde, sri, stochasticdiffeq, nonstiff, diagonal_only |
+| SRI | 5/5 | 1.35e-12 | 4.39e-05 | order_3_2, adaptive, sde, sri, stochasticdiffeq, nonstiff, diagonal_only |
 
 ## Failures and Timeouts
 
@@ -178,28 +178,28 @@ Base.Text(report_summary_markdown(report_add))
 
 | Algorithm | Usable points | Best error | Min time (s) | Tags |
 |:--|:--|--:|--:|:--|
-| EM | 5/5 | 7.86e-06 | 3.06e-05 | order_1_2, fixed_step, sde, euler_maruyama, stochasticdiffeq, nonstiff, stiff, weak, reference |
-| RKMil | 5/5 | 0.00107 | 2.92e-05 | order_1_1, adaptive, sde, milstein, stochasticdiffeq, nonstiff, stiff, diagonal_only |
-| SOSRA | 5/5 | 6.31e-13 | 3.14e-05 | order_2_1, adaptive, sde, sra, stochasticdiffeq, nonstiff, recommended, reference |
-| SOSRI | 5/5 | 5.56e-12 | 3.31e-05 | order_3_2, adaptive, sde, sri, stochasticdiffeq, nonstiff, recommended, reference, diagonal_only |
-| SRA1 | 5/5 | 2.21e-12 | 3.2e-05 | order_2_1, adaptive, sde, sra, stochasticdiffeq, nonstiff, reference |
-| SRIW1 | 5/5 | 1.13e-10 | 3e-05 | order_3_2, adaptive, sde, sri, stochasticdiffeq, nonstiff, recommended, reference, diagonal_only |
-| LambaEM | 5/5 | 0.00107 | 2.88e-05 | order_1_2, adaptive, sde, euler_maruyama, stochasticdiffeq, nonstiff |
-| RKMilCommute | 5/5 | 0.00107 | 3.12e-05 | order_1_1, adaptive, sde, milstein, stochasticdiffeq, nonstiff |
-| RKMilGeneral | 3/5 | 8.15e-06 | 4.67e-05 | order_1_1, adaptive, sde, milstein, stochasticdiffeq, nonstiff |
-| SOSRA2 | 5/5 | 2.9e-12 | 3.1e-05 | order_2_1, adaptive, sde, sra, stochasticdiffeq, nonstiff |
-| SOSRI2 | 5/5 | 1.75e-12 | 3.24e-05 | order_3_2, adaptive, sde, sri, stochasticdiffeq, nonstiff, diagonal_only |
-| SRA2 | 5/5 | 2.21e-12 | 3.15e-05 | order_2_1, adaptive, sde, sra, stochasticdiffeq, nonstiff |
-| SRA3 | 5/5 | 1.13e-14 | 3.03e-05 | order_2_1, adaptive, sde, sra, stochasticdiffeq, nonstiff |
-| SRIW2 | 5/5 | 1.16e-12 | 3.16e-05 | order_3_2, adaptive, sde, sri, stochasticdiffeq, nonstiff, diagonal_only |
-| SRI | 5/5 | 7.84e-13 | 3.41e-05 | order_3_2, adaptive, sde, sri, stochasticdiffeq, nonstiff, diagonal_only |
+| EM | 5/5 | 7.86e-06 | 2.61e-05 | order_1_2, fixed_step, sde, euler_maruyama, stochasticdiffeq, nonstiff, stiff, weak, reference |
+| RKMil | 5/5 | 0.00107 | 2.42e-05 | order_1_1, adaptive, sde, milstein, stochasticdiffeq, nonstiff, stiff, diagonal_only |
+| SOSRA | 5/5 | 6.29e-13 | 2.67e-05 | order_2_1, adaptive, sde, sra, stochasticdiffeq, nonstiff, recommended, reference |
+| SOSRI | 5/5 | 5.56e-12 | 2.88e-05 | order_3_2, adaptive, sde, sri, stochasticdiffeq, nonstiff, recommended, reference, diagonal_only |
+| SRA1 | 5/5 | 2.21e-12 | 3.06e-05 | order_2_1, adaptive, sde, sra, stochasticdiffeq, nonstiff, reference |
+| SRIW1 | 5/5 | 1.13e-10 | 2.54e-05 | order_3_2, adaptive, sde, sri, stochasticdiffeq, nonstiff, recommended, reference, diagonal_only |
+| LambaEM | 5/5 | 0.00107 | 2.57e-05 | order_1_2, adaptive, sde, euler_maruyama, stochasticdiffeq, nonstiff |
+| RKMilCommute | 5/5 | 0.00107 | 2.58e-05 | order_1_1, adaptive, sde, milstein, stochasticdiffeq, nonstiff |
+| RKMilGeneral | 3/5 | 4.63e-06 | 3.84e-05 | order_1_1, adaptive, sde, milstein, stochasticdiffeq, nonstiff |
+| SOSRA2 | 5/5 | 2.89e-12 | 2.57e-05 | order_2_1, adaptive, sde, sra, stochasticdiffeq, nonstiff |
+| SOSRI2 | 5/5 | 1.75e-12 | 2.73e-05 | order_3_2, adaptive, sde, sri, stochasticdiffeq, nonstiff, diagonal_only |
+| SRA2 | 5/5 | 2.21e-12 | 2.59e-05 | order_2_1, adaptive, sde, sra, stochasticdiffeq, nonstiff |
+| SRA3 | 5/5 | 1.16e-14 | 2.61e-05 | order_2_1, adaptive, sde, sra, stochasticdiffeq, nonstiff |
+| SRIW2 | 5/5 | 1.16e-12 | 2.72e-05 | order_3_2, adaptive, sde, sri, stochasticdiffeq, nonstiff, diagonal_only |
+| SRI | 5/5 | 7.86e-13 | 2.77e-05 | order_3_2, adaptive, sde, sri, stochasticdiffeq, nonstiff, diagonal_only |
 
 ## Failures and Timeouts
 
 | Lane | Algorithm | abstol | reltol | Status | Detail |
 |:--|:--|--:|--:|:--|:--|
-| strong | RKMilGeneral | 0.0001 | 0.0001 | nonfinite_error | Non-finite result (time=0.8667435497500001, final=NaN) |
-| strong | RKMilGeneral | 1e-05 | 1e-05 | nonfinite_error | Non-finite result (time=0.8651365182500002, final=NaN) |
+| strong | RKMilGeneral | 0.0001 | 0.0001 | nonfinite_error | Non-finite result (time=0.9200931905499999, final=NaN) |
+| strong | RKMilGeneral | 1e-05 | 1e-05 | nonfinite_error | Non-finite result (time=0.8647330142499999, final=NaN) |
 
 ## Skipped / Unavailable Candidates
 
@@ -270,16 +270,16 @@ Base.Text(report_summary_markdown(report_2dlin))
 
 | Algorithm | Usable points | Best error | Min time (s) | Tags |
 |:--|:--|--:|--:|:--|
-| EM | 5/5 | 0.00467 | 4.17e-05 | order_1_2, fixed_step, sde, euler_maruyama, stochasticdiffeq, nonstiff, stiff, weak, reference |
-| RKMil | 5/5 | 0.00112 | 3.92e-05 | order_1_1, adaptive, sde, milstein, stochasticdiffeq, nonstiff, stiff, diagonal_only |
-| SOSRI | 5/5 | 5.34e-09 | 6.2e-05 | order_3_2, adaptive, sde, sri, stochasticdiffeq, nonstiff, recommended, reference, diagonal_only |
-| SRIW1 | 5/5 | 2.03e-07 | 4.91e-05 | order_3_2, adaptive, sde, sri, stochasticdiffeq, nonstiff, recommended, reference, diagonal_only |
-| LambaEM | 5/5 | 0.0124 | 4.69e-05 | order_1_2, adaptive, sde, euler_maruyama, stochasticdiffeq, nonstiff |
-| RKMilCommute | 5/5 | 0.00203 | 3.94e-05 | order_1_1, adaptive, sde, milstein, stochasticdiffeq, nonstiff |
-| RKMilGeneral | 5/5 | 0.002 | 4.79e-05 | order_1_1, adaptive, sde, milstein, stochasticdiffeq, nonstiff |
-| SOSRI2 | 5/5 | 3.62e-09 | 6.1e-05 | order_3_2, adaptive, sde, sri, stochasticdiffeq, nonstiff, diagonal_only |
-| SRIW2 | 5/5 | 3.19e-09 | 5.98e-05 | order_3_2, adaptive, sde, sri, stochasticdiffeq, nonstiff, diagonal_only |
-| SRI | 5/5 | 4.81e-09 | 8.1e-05 | order_3_2, adaptive, sde, sri, stochasticdiffeq, nonstiff, diagonal_only |
+| EM | 5/5 | 0.00466 | 3.03e-05 | order_1_2, fixed_step, sde, euler_maruyama, stochasticdiffeq, nonstiff, stiff, weak, reference |
+| RKMil | 5/5 | 0.0011 | 2.95e-05 | order_1_1, adaptive, sde, milstein, stochasticdiffeq, nonstiff, stiff, diagonal_only |
+| SOSRI | 5/5 | 5.36e-09 | 4.74e-05 | order_3_2, adaptive, sde, sri, stochasticdiffeq, nonstiff, recommended, reference, diagonal_only |
+| SRIW1 | 5/5 | 2e-07 | 4.15e-05 | order_3_2, adaptive, sde, sri, stochasticdiffeq, nonstiff, recommended, reference, diagonal_only |
+| LambaEM | 5/5 | 0.0121 | 3.55e-05 | order_1_2, adaptive, sde, euler_maruyama, stochasticdiffeq, nonstiff |
+| RKMilCommute | 5/5 | 0.00206 | 3.25e-05 | order_1_1, adaptive, sde, milstein, stochasticdiffeq, nonstiff |
+| RKMilGeneral | 5/5 | 0.00204 | 3.5e-05 | order_1_1, adaptive, sde, milstein, stochasticdiffeq, nonstiff |
+| SOSRI2 | 5/5 | 3.72e-09 | 4.78e-05 | order_3_2, adaptive, sde, sri, stochasticdiffeq, nonstiff, diagonal_only |
+| SRIW2 | 5/5 | 3.24e-09 | 4.76e-05 | order_3_2, adaptive, sde, sri, stochasticdiffeq, nonstiff, diagonal_only |
+| SRI | 5/5 | 4.81e-09 | 6.68e-05 | order_3_2, adaptive, sde, sri, stochasticdiffeq, nonstiff, diagonal_only |
 
 ## Failures and Timeouts
 
@@ -342,23 +342,24 @@ Base.Text(report_summary_markdown(report_lin))
 
 | Algorithm | Usable points | Best error | Min time (s) | Tags |
 |:--|:--|--:|--:|:--|
-| EM | 5/5 | 0.00477 | 3.52e-05 | order_1_2, fixed_step, sde, euler_maruyama, stochasticdiffeq, nonstiff, stiff, weak, reference |
-| RKMil | 5/5 | 0.00119 | 3.02e-05 | order_1_1, adaptive, sde, milstein, stochasticdiffeq, nonstiff, stiff, diagonal_only |
-| SOSRI | 5/5 | 5.2e-09 | 3.81e-05 | order_3_2, adaptive, sde, sri, stochasticdiffeq, nonstiff, recommended, reference, diagonal_only |
-| SRIW1 | 5/5 | 2.02e-07 | 3.3e-05 | order_3_2, adaptive, sde, sri, stochasticdiffeq, nonstiff, recommended, reference, diagonal_only |
-| LambaEM | 5/5 | 0.0157 | 3.48e-05 | order_1_2, adaptive, sde, euler_maruyama, stochasticdiffeq, nonstiff |
-| RKMilCommute | 5/5 | 0.00162 | 3.95e-05 | order_1_1, adaptive, sde, milstein, stochasticdiffeq, nonstiff |
-| RKMilGeneral | 3/5 | 0.00231 | 3.28e-05 | order_1_1, adaptive, sde, milstein, stochasticdiffeq, nonstiff |
-| SOSRI2 | 5/5 | 3.63e-09 | 3.85e-05 | order_3_2, adaptive, sde, sri, stochasticdiffeq, nonstiff, diagonal_only |
-| SRIW2 | 5/5 | 3.38e-09 | 3.74e-05 | order_3_2, adaptive, sde, sri, stochasticdiffeq, nonstiff, diagonal_only |
-| SRI | 5/5 | 4.85e-09 | 3.68e-05 | order_3_2, adaptive, sde, sri, stochasticdiffeq, nonstiff, diagonal_only |
+| EM | 5/5 | 0.00473 | 3.07e-05 | order_1_2, fixed_step, sde, euler_maruyama, stochasticdiffeq, nonstiff, stiff, weak, reference |
+| RKMil | 5/5 | 0.00116 | 2.61e-05 | order_1_1, adaptive, sde, milstein, stochasticdiffeq, nonstiff, stiff, diagonal_only |
+| SOSRI | 5/5 | 5.64e-09 | 3.36e-05 | order_3_2, adaptive, sde, sri, stochasticdiffeq, nonstiff, recommended, reference, diagonal_only |
+| SRIW1 | 5/5 | 1.99e-07 | 2.99e-05 | order_3_2, adaptive, sde, sri, stochasticdiffeq, nonstiff, recommended, reference, diagonal_only |
+| LambaEM | 5/5 | 0.016 | 2.69e-05 | order_1_2, adaptive, sde, euler_maruyama, stochasticdiffeq, nonstiff |
+| RKMilCommute | 5/5 | 0.00174 | 2.61e-05 | order_1_1, adaptive, sde, milstein, stochasticdiffeq, nonstiff |
+| RKMilGeneral | 2/5 | 0.0388 | 2.69e-05 | order_1_1, adaptive, sde, milstein, stochasticdiffeq, nonstiff |
+| SOSRI2 | 5/5 | 3.63e-09 | 3e-05 | order_3_2, adaptive, sde, sri, stochasticdiffeq, nonstiff, diagonal_only |
+| SRIW2 | 5/5 | 3.33e-09 | 3.3e-05 | order_3_2, adaptive, sde, sri, stochasticdiffeq, nonstiff, diagonal_only |
+| SRI | 5/5 | 5.11e-09 | 3.4e-05 | order_3_2, adaptive, sde, sri, stochasticdiffeq, nonstiff, diagonal_only |
 
 ## Failures and Timeouts
 
 | Lane | Algorithm | abstol | reltol | Status | Detail |
 |:--|:--|--:|--:|:--|:--|
-| strong | RKMilGeneral | 0.0001 | 0.0001 | nonfinite_error | Non-finite result (time=0.4002715243, final=NaN) |
-| strong | RKMilGeneral | 1e-05 | 1e-05 | nonfinite_error | Non-finite result (time=0.7693005231999999, final=NaN) |
+| strong | RKMilGeneral | 0.001 | 0.001 | nonfinite_error | Non-finite result (time=0.009464273300000001, final=NaN) |
+| strong | RKMilGeneral | 0.0001 | 0.0001 | nonfinite_error | Non-finite result (time=0.31993338084999995, final=NaN) |
+| strong | RKMilGeneral | 1e-05 | 1e-05 | nonfinite_error | Non-finite result (time=0.7786081502, final=NaN) |
 
 ## Skipped / Unavailable Candidates
 
@@ -427,16 +428,16 @@ Base.Text(report_summary_markdown(report_wave))
 
 | Algorithm | Usable points | Best error | Min time (s) | Tags |
 |:--|:--|--:|--:|:--|
-| EM | 5/5 | 1.16e-05 | 5.62e-05 | order_1_2, fixed_step, sde, euler_maruyama, stochasticdiffeq, nonstiff, stiff, weak, reference |
-| RKMil | 5/5 | 2.73e-05 | 2.93e-05 | order_1_1, adaptive, sde, milstein, stochasticdiffeq, nonstiff, stiff, diagonal_only |
-| SOSRI | 5/5 | 2.23e-09 | 3.34e-05 | order_3_2, adaptive, sde, sri, stochasticdiffeq, nonstiff, recommended, reference, diagonal_only |
-| SRIW1 | 5/5 | 3.97e-08 | 3.02e-05 | order_3_2, adaptive, sde, sri, stochasticdiffeq, nonstiff, recommended, reference, diagonal_only |
-| LambaEM | 5/5 | 0.000142 | 2.99e-05 | order_1_2, adaptive, sde, euler_maruyama, stochasticdiffeq, nonstiff |
-| RKMilCommute | 5/5 | 2.5e-05 | 4.02e-05 | order_1_1, adaptive, sde, milstein, stochasticdiffeq, nonstiff |
-| RKMilGeneral | 5/5 | 3.08e-08 | 3.26e-05 | order_1_1, adaptive, sde, milstein, stochasticdiffeq, nonstiff |
-| SOSRI2 | 5/5 | 1.1e-09 | 3.23e-05 | order_3_2, adaptive, sde, sri, stochasticdiffeq, nonstiff, diagonal_only |
-| SRIW2 | 5/5 | 9.77e-10 | 3.37e-05 | order_3_2, adaptive, sde, sri, stochasticdiffeq, nonstiff, diagonal_only |
-| SRI | 5/5 | 1.25e-09 | 5.37e-05 | order_3_2, adaptive, sde, sri, stochasticdiffeq, nonstiff, diagonal_only |
+| EM | 5/5 | 1.18e-05 | 2.92e-05 | order_1_2, fixed_step, sde, euler_maruyama, stochasticdiffeq, nonstiff, stiff, weak, reference |
+| RKMil | 5/5 | 2.76e-05 | 2.6e-05 | order_1_1, adaptive, sde, milstein, stochasticdiffeq, nonstiff, stiff, diagonal_only |
+| SOSRI | 5/5 | 2.4e-09 | 3.44e-05 | order_3_2, adaptive, sde, sri, stochasticdiffeq, nonstiff, recommended, reference, diagonal_only |
+| SRIW1 | 5/5 | 4.1e-08 | 2.79e-05 | order_3_2, adaptive, sde, sri, stochasticdiffeq, nonstiff, recommended, reference, diagonal_only |
+| LambaEM | 5/5 | 0.000141 | 3.15e-05 | order_1_2, adaptive, sde, euler_maruyama, stochasticdiffeq, nonstiff |
+| RKMilCommute | 5/5 | 2.53e-05 | 2.93e-05 | order_1_1, adaptive, sde, milstein, stochasticdiffeq, nonstiff |
+| RKMilGeneral | 5/5 | 3.34e-08 | 2.79e-05 | order_1_1, adaptive, sde, milstein, stochasticdiffeq, nonstiff |
+| SOSRI2 | 5/5 | 1.09e-09 | 2.87e-05 | order_3_2, adaptive, sde, sri, stochasticdiffeq, nonstiff, diagonal_only |
+| SRIW2 | 5/5 | 1e-09 | 3.74e-05 | order_3_2, adaptive, sde, sri, stochasticdiffeq, nonstiff, diagonal_only |
+| SRI | 5/5 | 1.28e-09 | 3.45e-05 | order_3_2, adaptive, sde, sri, stochasticdiffeq, nonstiff, diagonal_only |
 
 ## Failures and Timeouts
 
@@ -478,9 +479,9 @@ Build Info:
   Official https://julialang.org release
 Platform Info:
   OS: Linux (x86_64-linux-gnu)
-  CPU: 10 × 12th Gen Intel(R) Core(TM) i5-12600
+  CPU: 10 × AMD Ryzen 5 9600X 6-Core Processor
   WORD_SIZE: 64
-  LLVM: libLLVM-18.1.7 (ORCJIT, alderlake)
+  LLVM: libLLVM-18.1.7 (ORCJIT, znver5)
   GC: Built with stock GC
 Threads: 10 default, 1 interactive, 10 GC (on 10 virtual cores)
 Environment:
@@ -492,7 +493,7 @@ Package Information:
 
 ```
 Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/NonStiffSDE/Project.toml`
-  [f3b72e0c] DiffEqDevTools v5.0.0
+  [f3b72e0c] DiffEqDevTools v5.0.1
 ⌃ [77a26b50] DiffEqNoiseProcess v5.36.7
 ⌃ [65888b18] ParameterizedFunctions v5.27.3
   [91a5bcdd] Plots v1.41.11
@@ -545,7 +546,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [8bb1440f] DelimitedFiles v1.9.1
 ⌃ [2b5f629d] DiffEqBase v7.23.3
 ⌃ [459566f4] DiffEqCallbacks v4.20.1
-  [f3b72e0c] DiffEqDevTools v5.0.0
+  [f3b72e0c] DiffEqDevTools v5.0.1
 ⌃ [77a26b50] DiffEqNoiseProcess v5.36.7
   [163ba53b] DiffResults v1.1.0
   [b552c78f] DiffRules v1.18.1
@@ -609,7 +610,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [e1d29d7a] Missings v1.2.1
 ⌃ [961ee093] ModelingToolkit v11.49.0
 ⌃ [7771a370] ModelingToolkitBase v1.85.2
-  [6bb917b9] ModelingToolkitTearing v1.20.10
+⌃ [6bb917b9] ModelingToolkitTearing v1.20.10
   [2e0e35c7] Moshi v0.3.13
 ⌃ [46d2c3a1] MuladdMacro v0.2.8
   [102ac46a] MultivariatePolynomials v0.6.7
@@ -641,7 +642,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [27ebfcd6] Primes v0.5.7
   [43287f4e] PtrArrays v1.4.0
 ⌃ [0c0d3e7f] PureKLU v1.8.0
-  [1fd47b50] QuadGK v2.11.3
+⌃ [1fd47b50] QuadGK v2.11.3
 ⌃ [a3311ec8] ReactantCore v0.1.28
   [988b38a3] ReadOnlyArrays v0.2.0
   [795d4caa] ReadOnlyDicts v1.0.1
@@ -655,7 +656,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [9fe22ead] RespecializeParams v1.3.1
   [79098fc4] Rmath v0.9.0
 ⌃ [47965b36] RootedTrees v2.27.1
-  [f2b01f46] Roots v3.0.18
+⌃ [f2b01f46] Roots v3.0.18
 ⌃ [7e49a35a] RuntimeGeneratedFunctions v0.5.28
 ⌃ [9dfe8606] SCCNonlinearSolve v1.17.0
 ⌃ [c72e72a9] SDEProblemLibrary v1.2.5
@@ -699,7 +700,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [8c95a807] StochasticDiffEqMilstein v2.2.0
   [db241ea8] StochasticDiffEqROCK v2.2.0
   [49714585] StochasticDiffEqRODE v2.2.3
-⌃ [af2a2fcd] StochasticDiffEqWeak v2.3.1
+  [af2a2fcd] StochasticDiffEqWeak v2.3.2
   [69024149] StringEncodings v0.3.7
   [892a3eda] StringManipulation v0.6.1
   [09ab397b] StructArrays v0.7.5
