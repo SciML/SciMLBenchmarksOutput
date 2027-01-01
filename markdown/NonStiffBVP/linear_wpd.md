@@ -257,19 +257,19 @@ wp_verdict(wps; estimate = :l∞)
 ```
 Summary computed from the l∞ errors and times above:
   Runs without a finite error and time (failed, timed out or diverged): none
-  Smallest error reached, most accurate first: LobattoIIIc4 (1.06e-11) ≈ MIRK4 (1.14e-11) ≈ SimpleMIRK4 (1.14e-11) ≈ BVPM2 (1.14e-11) < LobattoIIIa5 (1.75e-11) ≈ RadauIIa3 (1.75e-11) ≈ SimpleMIRK5 (1.75e-11) ≈ LobattoIIIa4 (1.75e-11) ≈ MIRK5 (1.75e-11) ≈ LobattoIIIb5 (1.75e-11) ≈ RadauIIa5 (1.76e-11) ≈ LobattoIIIb4 (1.76e-11) ≈ SimpleMIRK6 (1.76e-11) ≈ MIRK6 (1.76e-11) ≈ LobattoIIIc5 (1.76e-11) ≈ RadauIIa7 (1.76e-11) < Single Shooting (8.68e-7) ≈ Multiple Shooting (8.68e-7) < COLNEW (8.39e-6)
+  Smallest error reached, most accurate first: LobattoIIIc4 (1.06e-11) ≈ SimpleMIRK4 (1.14e-11) ≈ BVPM2 (1.14e-11) ≈ MIRK4 (1.14e-11) < COLNEW (1.74e-11) ≈ LobattoIIIa5 (1.75e-11) ≈ RadauIIa3 (1.75e-11) ≈ MIRK6 (1.75e-11) ≈ SimpleMIRK5 (1.75e-11) ≈ MIRK5 (1.75e-11) ≈ LobattoIIIa4 (1.75e-11) ≈ LobattoIIIb5 (1.75e-11) ≈ RadauIIa7 (1.76e-11) ≈ LobattoIIIb4 (1.76e-11) ≈ SimpleMIRK6 (1.76e-11) ≈ LobattoIIIc5 (1.76e-11) ≈ RadauIIa5 (1.76e-11) < Single Shooting (8.68e-7) ≈ Multiple Shooting (8.68e-7)
   Unbeaten runs by method, as error (time); a run is beaten when another run is at least as accurate (as printed) and more than 1.2x faster:
-    LobattoIIIc4: 1 of 3 usable runs: 1.06e-11 (0.000211 s)
-    MIRK4: 2 of 3 usable runs: 1.14e-11 (0.000249 s), 1.55e-7 (4.22e-5 s)
-    MIRK5: 2 of 3 usable runs: 1.75e-11 (0.000248 s), 2.28e-9 (4.36e-5 s)
-    LobattoIIIa5: 1 of 3 usable runs: 1.76e-11 (0.000191 s)
-    RadauIIa5: 1 of 3 usable runs: 1.76e-11 (0.000202 s)
-    LobattoIIIc5: 1 of 3 usable runs: 1.76e-11 (0.000183 s)
-    MIRK6: 1 of 3 usable runs: 2.86e-11 (6.5e-5 s)
-    Single Shooting: 3 of 3 usable runs: 8.68e-7 (1.7e-5 s), 5.76e-6 (1.52e-5 s), 9.93e-6 (1.47e-5 s)
+    LobattoIIIc4: 1 of 3 usable runs: 1.06e-11 (0.000342 s)
+    LobattoIIIc5: 1 of 3 usable runs: 1.76e-11 (0.00039 s)
+    MIRK6: 1 of 3 usable runs: 2.86e-11 (0.00015 s)
+    MIRK5: 1 of 3 usable runs: 2.28e-9 (0.00015 s)
+    MIRK4: 1 of 3 usable runs: 1.55e-7 (9.43e-5 s)
+    Single Shooting: 3 of 3 usable runs: 8.68e-7 (3.21e-5 s), 5.76e-6 (3.01e-5 s), 9.93e-6 (2.91e-5 s)
     RadauIIa3: none of 3 usable runs (every run is beaten)
+    RadauIIa5: none of 3 usable runs (every run is beaten)
     RadauIIa7: none of 3 usable runs (every run is beaten)
     LobattoIIIa4: none of 3 usable runs (every run is beaten)
+    LobattoIIIa5: none of 3 usable runs (every run is beaten)
     LobattoIIIb4: none of 3 usable runs (every run is beaten)
     LobattoIIIb5: none of 3 usable runs (every run is beaten)
     Multiple Shooting: none of 3 usable runs (every run is beaten)
@@ -301,12 +301,12 @@ wp_verdict(wps; estimate = :l∞)
 ```
 Summary computed from the l∞ errors and times above:
   Runs without a finite error and time (failed, timed out or diverged): none
-  Smallest error reached, most accurate first: LobattoIIIa4 (1.15e-11) ≈ SimpleMIRK6 (1.15e-11) ≈ LobattoIIIb4 (1.15e-11) ≈ MIRK6 (1.15e-11) < MIRK5 (2.16e-11) ≈ SimpleMIRK5 (2.16e-11) ≈ LobattoIIIa5 (2.16e-11) ≈ RadauIIa3 (2.16e-11) ≈ LobattoIIIc4 (2.16e-11) ≈ LobattoIIIb5 (2.16e-11) ≈ RadauIIa7 (2.16e-11) ≈ RadauIIa5 (2.16e-11) ≈ LobattoIIIc5 (2.16e-11) ≈ SimpleMIRK4 (2.16e-11) ≈ BVPM2 (2.16e-11) ≈ MIRK4 (2.17e-11) < Single Shooting (2.22e-7) ≈ Multiple Shooting (2.22e-7) < COLNEW (6.14e-5)
+  Smallest error reached, most accurate first: LobattoIIIa4 (1.15e-11) ≈ SimpleMIRK6 (1.15e-11) ≈ LobattoIIIb4 (1.15e-11) ≈ MIRK6 (1.15e-11) < MIRK5 (2.16e-11) ≈ SimpleMIRK5 (2.16e-11) ≈ LobattoIIIa5 (2.16e-11) ≈ RadauIIa3 (2.16e-11) ≈ LobattoIIIc4 (2.16e-11) ≈ LobattoIIIb5 (2.16e-11) ≈ RadauIIa7 (2.16e-11) ≈ RadauIIa5 (2.16e-11) ≈ LobattoIIIc5 (2.16e-11) ≈ SimpleMIRK4 (2.16e-11) ≈ BVPM2 (2.16e-11) ≈ MIRK4 (2.17e-11) ≈ COLNEW (2.18e-11) < Single Shooting (2.22e-7) ≈ Multiple Shooting (2.22e-7)
   Unbeaten runs by method, as error (time); a run is beaten when another run is at least as accurate (as printed) and more than 1.2x faster:
-    MIRK6: 1 of 3 usable runs: 1.15e-11 (6.52e-5 s)
-    MIRK5: 1 of 3 usable runs: 2.94e-9 (4.91e-5 s)
-    MIRK4: 1 of 3 usable runs: 1.45e-7 (4.11e-5 s)
-    Single Shooting: 3 of 3 usable runs: 2.22e-7 (1.52e-5 s), 3.23e-6 (1.43e-5 s), 5.95e-6 (1.42e-5 s)
+    MIRK6: 1 of 3 usable runs: 1.15e-11 (0.00015 s)
+    MIRK5: 1 of 3 usable runs: 2.94e-9 (8.85e-5 s)
+    MIRK4: 1 of 3 usable runs: 1.45e-7 (8.28e-5 s)
+    Single Shooting: 3 of 3 usable runs: 2.22e-7 (3.15e-5 s), 3.23e-6 (3.23e-5 s), 5.95e-6 (3.12e-5 s)
     RadauIIa3: none of 3 usable runs (every run is beaten)
     RadauIIa5: none of 3 usable runs (every run is beaten)
     RadauIIa7: none of 3 usable runs (every run is beaten)
@@ -345,27 +345,27 @@ wp_verdict(wps; estimate = :l∞)
 ```
 Summary computed from the l∞ errors and times above:
   Runs without a finite error and time (failed, timed out or diverged): none
-  Smallest error reached, most accurate first: RadauIIa7 (2.94e-9) ≈ RadauIIa5 (2.94e-9) ≈ LobattoIIIa5 (2.94e-9) ≈ LobattoIIIb5 (2.94e-9) ≈ LobattoIIIc5 (2.95e-9) ≈ MIRK5 (3.26e-9) ≈ SimpleMIRK5 (3.26e-9) ≈ RadauIIa3 (3.27e-9) ≈ LobattoIIIb4 (3.27e-9) ≈ LobattoIIIc4 (3.27e-9) ≈ MIRK6 (3.27e-9) ≈ SimpleMIRK6 (3.27e-9) ≈ LobattoIIIa4 (3.27e-9) ≈ MIRK4 (3.27e-9) ≈ SimpleMIRK4 (3.27e-9) ≈ BVPM2 (3.27e-9) < COLNEW (7.0e-5) ≈ Single Shooting (7.88e-5) ≈ Multiple Shooting (7.88e-5)
+  Smallest error reached, most accurate first: COLNEW (2.94e-9) ≈ RadauIIa7 (2.94e-9) ≈ RadauIIa5 (2.94e-9) ≈ LobattoIIIa5 (2.94e-9) ≈ LobattoIIIb5 (2.94e-9) ≈ LobattoIIIc5 (2.95e-9) ≈ MIRK5 (3.26e-9) ≈ SimpleMIRK5 (3.26e-9) ≈ RadauIIa3 (3.27e-9) ≈ LobattoIIIb4 (3.27e-9) ≈ LobattoIIIc4 (3.27e-9) ≈ MIRK6 (3.27e-9) ≈ SimpleMIRK6 (3.27e-9) ≈ LobattoIIIa4 (3.27e-9) ≈ MIRK4 (3.27e-9) ≈ SimpleMIRK4 (3.27e-9) ≈ BVPM2 (3.27e-9) < Single Shooting (7.88e-5) ≈ Multiple Shooting (7.88e-5)
   Unbeaten runs by method, as error (time); a run is beaten when another run is at least as accurate (as printed) and more than 1.2x faster:
-    RadauIIa5: 1 of 3 usable runs: 2.94e-9 (0.000373 s)
-    LobattoIIIa5: 1 of 3 usable runs: 2.94e-9 (0.000366 s)
-    LobattoIIIb5: 1 of 3 usable runs: 2.94e-9 (0.000409 s)
-    LobattoIIIc5: 1 of 3 usable runs: 2.95e-9 (0.000397 s)
-    LobattoIIIa4: 1 of 3 usable runs: 3.17e-8 (0.000353 s)
-    LobattoIIIc4: 1 of 3 usable runs: 4.48e-8 (0.000307 s)
-    MIRK6: 1 of 3 usable runs: 4.81e-8 (0.000136 s)
-    MIRK5: 1 of 3 usable runs: 1.33e-6 (0.0001 s)
-    MIRK4: 1 of 3 usable runs: 3.45e-5 (9.0e-5 s)
-    Single Shooting: 3 of 3 usable runs: 7.88e-5 (8.68e-5 s), 0.00034 (7.21e-5 s), 0.00356 (5.72e-5 s)
+    COLNEW: 2 of 3 usable runs: 2.94e-9 (0.000629 s), 3.27e-9 (0.000718 s)
+    LobattoIIIa4: 1 of 3 usable runs: 3.17e-8 (0.000615 s)
+    LobattoIIIc4: 1 of 3 usable runs: 4.48e-8 (0.000611 s)
+    MIRK6: 1 of 3 usable runs: 4.81e-8 (0.000313 s)
+    MIRK5: 1 of 3 usable runs: 1.33e-6 (0.000198 s)
+    MIRK4: 1 of 3 usable runs: 3.45e-5 (0.000184 s)
+    Single Shooting: 3 of 3 usable runs: 7.88e-5 (0.000115 s), 0.00034 (9.49e-5 s), 0.00356 (7.94e-5 s)
     RadauIIa3: none of 3 usable runs (every run is beaten)
+    RadauIIa5: none of 3 usable runs (every run is beaten)
     RadauIIa7: none of 3 usable runs (every run is beaten)
+    LobattoIIIa5: none of 3 usable runs (every run is beaten)
     LobattoIIIb4: none of 3 usable runs (every run is beaten)
+    LobattoIIIb5: none of 3 usable runs (every run is beaten)
+    LobattoIIIc5: none of 3 usable runs (every run is beaten)
     Multiple Shooting: none of 3 usable runs (every run is beaten)
     SimpleMIRK4: none of 3 usable runs (every run is beaten)
     SimpleMIRK5: none of 3 usable runs (every run is beaten)
     SimpleMIRK6: none of 3 usable runs (every run is beaten)
     BVPM2: none of 3 usable runs (every run is beaten)
-    COLNEW: none of 3 usable runs (every run is beaten)
 ```
 
 
@@ -389,16 +389,17 @@ wp_verdict(wps; estimate = :l∞)
 ```
 Summary computed from the l∞ errors and times above:
   Runs without a finite error and time (failed, timed out or diverged): none
-  Smallest error reached, most accurate first: MIRK4 (3.33e-10) ≈ SimpleMIRK4 (3.33e-10) ≈ BVPM2 (3.33e-10) ≈ LobattoIIIa5 (3.83e-10) ≈ LobattoIIIb5 (3.83e-10) ≈ RadauIIa5 (3.83e-10) ≈ RadauIIa7 (3.83e-10) ≈ LobattoIIIc5 (3.84e-10) ≈ SimpleMIRK5 (3.84e-10) ≈ MIRK5 (3.84e-10) ≈ RadauIIa3 (3.84e-10) ≈ LobattoIIIc4 (3.84e-10) ≈ SimpleMIRK6 (3.84e-10) ≈ MIRK6 (3.84e-10) ≈ LobattoIIIa4 (3.84e-10) ≈ LobattoIIIb4 (3.84e-10) < COLNEW (5.35e-10) < Single Shooting (3.2e-5) ≈ Multiple Shooting (3.2e-5)
+  Smallest error reached, most accurate first: SimpleMIRK4 (3.33e-10) ≈ BVPM2 (3.33e-10) ≈ MIRK4 (3.33e-10) ≈ LobattoIIIa5 (3.83e-10) ≈ LobattoIIIb5 (3.83e-10) ≈ RadauIIa5 (3.83e-10) ≈ RadauIIa7 (3.83e-10) ≈ COLNEW (3.84e-10) ≈ LobattoIIIc5 (3.84e-10) ≈ SimpleMIRK5 (3.84e-10) ≈ MIRK5 (3.84e-10) ≈ RadauIIa3 (3.84e-10) ≈ LobattoIIIc4 (3.84e-10) ≈ SimpleMIRK6 (3.84e-10) ≈ MIRK6 (3.84e-10) ≈ LobattoIIIa4 (3.84e-10) ≈ LobattoIIIb4 (3.84e-10) < Single Shooting (3.2e-5) ≈ Multiple Shooting (3.2e-5)
   Unbeaten runs by method, as error (time); a run is beaten when another run is at least as accurate (as printed) and more than 1.2x faster:
-    MIRK4: 2 of 3 usable runs: 3.33e-10 (0.000527 s), 1.62e-6 (6.85e-5 s)
-    LobattoIIIa5: 1 of 3 usable runs: 3.83e-10 (0.000349 s)
-    LobattoIIIb5: 1 of 3 usable runs: 3.83e-10 (0.000326 s)
-    RadauIIa5: 1 of 3 usable runs: 3.83e-10 (0.000325 s)
-    LobattoIIIc4: 1 of 3 usable runs: 5.34e-10 (0.000268 s)
-    MIRK6: 1 of 3 usable runs: 5.55e-10 (0.000108 s)
-    MIRK5: 1 of 3 usable runs: 6.6e-8 (6.64e-5 s)
-    Single Shooting: 3 of 3 usable runs: 3.2e-5 (2.25e-5 s), 8.53e-5 (1.99e-5 s), 0.000641 (1.91e-5 s)
+    MIRK4: 2 of 3 usable runs: 3.33e-10 (0.00112 s), 1.62e-6 (0.000133 s)
+    LobattoIIIa5: 1 of 3 usable runs: 3.83e-10 (0.000708 s)
+    LobattoIIIb5: 1 of 3 usable runs: 3.83e-10 (0.000668 s)
+    RadauIIa5: 1 of 3 usable runs: 3.83e-10 (0.000687 s)
+    COLNEW: 2 of 3 usable runs: 3.84e-10 (0.000623 s), 3.84e-10 (0.000629 s)
+    LobattoIIIc4: 1 of 3 usable runs: 5.34e-10 (0.000522 s)
+    MIRK6: 1 of 3 usable runs: 5.55e-10 (0.000207 s)
+    MIRK5: 1 of 3 usable runs: 6.6e-8 (0.000133 s)
+    Single Shooting: 3 of 3 usable runs: 3.2e-5 (4.05e-5 s), 8.53e-5 (3.81e-5 s), 0.000641 (3.6e-5 s)
     RadauIIa3: none of 3 usable runs (every run is beaten)
     RadauIIa7: none of 3 usable runs (every run is beaten)
     LobattoIIIa4: none of 3 usable runs (every run is beaten)
@@ -409,7 +410,6 @@ Summary computed from the l∞ errors and times above:
     SimpleMIRK5: none of 3 usable runs (every run is beaten)
     SimpleMIRK6: none of 3 usable runs (every run is beaten)
     BVPM2: none of 3 usable runs (every run is beaten)
-    COLNEW: none of 3 usable runs (every run is beaten)
 ```
 
 
@@ -433,27 +433,27 @@ wp_verdict(wps; estimate = :l∞)
 ```
 Summary computed from the l∞ errors and times above:
   Runs without a finite error and time (failed, timed out or diverged): none
-  Smallest error reached, most accurate first: RadauIIa5 (3.88e-9) ≈ RadauIIa7 (3.88e-9) ≈ LobattoIIIc5 (3.88e-9) ≈ LobattoIIIb5 (3.88e-9) ≈ LobattoIIIa5 (3.88e-9) ≈ MIRK5 (4.13e-9) ≈ SimpleMIRK5 (4.13e-9) ≈ RadauIIa3 (4.13e-9) ≈ LobattoIIIc4 (4.13e-9) ≈ MIRK6 (4.13e-9) ≈ SimpleMIRK6 (4.13e-9) ≈ LobattoIIIa4 (4.13e-9) ≈ LobattoIIIb4 (4.13e-9) ≈ SimpleMIRK4 (4.13e-9) ≈ MIRK4 (4.13e-9) < BVPM2 (7.37e-9) < Single Shooting (1.54e-5) ≈ Multiple Shooting (1.54e-5) < COLNEW (2.2e-5)
+  Smallest error reached, most accurate first: COLNEW (3.87e-9) ≈ RadauIIa5 (3.88e-9) ≈ RadauIIa7 (3.88e-9) ≈ LobattoIIIc5 (3.88e-9) ≈ LobattoIIIb5 (3.88e-9) ≈ LobattoIIIa5 (3.88e-9) ≈ MIRK5 (4.13e-9) ≈ SimpleMIRK5 (4.13e-9) ≈ RadauIIa3 (4.13e-9) ≈ LobattoIIIc4 (4.13e-9) ≈ MIRK6 (4.13e-9) ≈ LobattoIIIa4 (4.13e-9) ≈ SimpleMIRK6 (4.13e-9) ≈ LobattoIIIb4 (4.13e-9) ≈ SimpleMIRK4 (4.13e-9) ≈ MIRK4 (4.13e-9) < BVPM2 (7.37e-9) < Single Shooting (1.54e-5) ≈ Multiple Shooting (1.54e-5)
   Unbeaten runs by method, as error (time); a run is beaten when another run is at least as accurate (as printed) and more than 1.2x faster:
-    RadauIIa5: 1 of 3 usable runs: 3.88e-9 (0.000338 s)
-    LobattoIIIb5: 1 of 3 usable runs: 3.88e-9 (0.00037 s)
-    LobattoIIIa4: 1 of 3 usable runs: 6.21e-9 (0.000259 s)
-    LobattoIIIc4: 1 of 3 usable runs: 6.56e-9 (0.00029 s)
-    MIRK6: 1 of 3 usable runs: 1.37e-8 (9.79e-5 s)
-    MIRK5: 1 of 3 usable runs: 2.93e-7 (7.92e-5 s)
-    Single Shooting: 3 of 3 usable runs: 1.54e-5 (2.49e-5 s), 0.000285 (2.21e-5 s), 0.000489 (2.19e-5 s)
+    COLNEW: 2 of 3 usable runs: 3.87e-9 (0.000693 s), 4.18e-9 (0.000779 s)
+    RadauIIa5: 1 of 3 usable runs: 3.88e-9 (0.000691 s)
+    LobattoIIIc5: 1 of 3 usable runs: 3.88e-9 (0.000791 s)
+    LobattoIIIb5: 1 of 3 usable runs: 3.88e-9 (0.000693 s)
+    LobattoIIIa5: 1 of 3 usable runs: 3.88e-9 (0.000735 s)
+    LobattoIIIa4: 1 of 3 usable runs: 6.21e-9 (0.000616 s)
+    LobattoIIIb4: 1 of 3 usable runs: 6.33e-9 (0.000557 s)
+    LobattoIIIc4: 1 of 3 usable runs: 6.56e-9 (0.000559 s)
+    MIRK6: 1 of 3 usable runs: 1.37e-8 (0.000253 s)
+    MIRK5: 1 of 3 usable runs: 2.93e-7 (0.000155 s)
+    Single Shooting: 3 of 3 usable runs: 1.54e-5 (4.76e-5 s), 0.000285 (4.25e-5 s), 0.000489 (4.06e-5 s)
     MIRK4: none of 3 usable runs (every run is beaten)
     RadauIIa3: none of 3 usable runs (every run is beaten)
     RadauIIa7: none of 3 usable runs (every run is beaten)
-    LobattoIIIa5: none of 3 usable runs (every run is beaten)
-    LobattoIIIb4: none of 3 usable runs (every run is beaten)
-    LobattoIIIc5: none of 3 usable runs (every run is beaten)
     Multiple Shooting: none of 3 usable runs (every run is beaten)
     SimpleMIRK4: none of 3 usable runs (every run is beaten)
     SimpleMIRK5: none of 3 usable runs (every run is beaten)
     SimpleMIRK6: none of 3 usable runs (every run is beaten)
     BVPM2: none of 3 usable runs (every run is beaten)
-    COLNEW: none of 3 usable runs (every run is beaten)
 ```
 
 
@@ -477,27 +477,27 @@ wp_verdict(wps; estimate = :l∞)
 ```
 Summary computed from the l∞ errors and times above:
   Runs without a finite error and time (failed, timed out or diverged): none
-  Smallest error reached, most accurate first: RadauIIa7 (1.65e-9) ≈ RadauIIa5 (1.65e-9) ≈ LobattoIIIb5 (1.65e-9) ≈ LobattoIIIa5 (1.65e-9) ≈ LobattoIIIc5 (1.65e-9) ≈ MIRK5 (1.65e-9) ≈ SimpleMIRK5 (1.65e-9) ≈ RadauIIa3 (1.65e-9) ≈ LobattoIIIc4 (1.66e-9) ≈ SimpleMIRK6 (1.66e-9) ≈ LobattoIIIb4 (1.66e-9) ≈ MIRK6 (1.66e-9) ≈ LobattoIIIa4 (1.66e-9) ≈ SimpleMIRK4 (1.67e-9) ≈ MIRK4 (1.67e-9) ≈ BVPM2 (1.68e-9) < Single Shooting (1.06e-5) ≈ Multiple Shooting (1.06e-5) < COLNEW (0.000455)
+  Smallest error reached, most accurate first: COLNEW (1.65e-9) ≈ RadauIIa5 (1.65e-9) ≈ RadauIIa7 (1.65e-9) ≈ LobattoIIIb5 (1.65e-9) ≈ LobattoIIIa5 (1.65e-9) ≈ LobattoIIIc5 (1.65e-9) ≈ SimpleMIRK5 (1.65e-9) ≈ MIRK5 (1.65e-9) ≈ RadauIIa3 (1.65e-9) ≈ LobattoIIIc4 (1.66e-9) ≈ SimpleMIRK6 (1.66e-9) ≈ LobattoIIIb4 (1.66e-9) ≈ MIRK6 (1.66e-9) ≈ LobattoIIIa4 (1.66e-9) ≈ SimpleMIRK4 (1.67e-9) ≈ MIRK4 (1.67e-9) ≈ BVPM2 (1.68e-9) < Single Shooting (1.06e-5) ≈ Multiple Shooting (1.06e-5)
   Unbeaten runs by method, as error (time); a run is beaten when another run is at least as accurate (as printed) and more than 1.2x faster:
-    RadauIIa5: 1 of 3 usable runs: 1.65e-9 (0.000349 s)
-    LobattoIIIb5: 1 of 3 usable runs: 1.65e-9 (0.000349 s)
-    LobattoIIIa5: 1 of 3 usable runs: 1.65e-9 (0.000325 s)
-    LobattoIIIc5: 1 of 3 usable runs: 1.65e-9 (0.000353 s)
-    LobattoIIIb4: 1 of 3 usable runs: 3.24e-9 (0.000259 s)
-    MIRK6: 1 of 3 usable runs: 3.88e-9 (0.00011 s)
-    MIRK5: 1 of 3 usable runs: 5.57e-7 (7.78e-5 s)
-    Single Shooting: 3 of 3 usable runs: 1.06e-5 (3.14e-5 s), 4.92e-5 (2.91e-5 s), 0.000838 (2.33e-5 s)
+    COLNEW: 2 of 3 usable runs: 1.65e-9 (0.000541 s), 1.65e-9 (0.000628 s)
+    LobattoIIIb4: 1 of 3 usable runs: 3.24e-9 (0.00054 s)
+    MIRK6: 1 of 3 usable runs: 3.88e-9 (0.000299 s)
+    MIRK5: 1 of 3 usable runs: 5.57e-7 (0.00015 s)
+    Single Shooting: 3 of 3 usable runs: 1.06e-5 (6.3e-5 s), 4.92e-5 (5.81e-5 s), 0.000838 (5.48e-5 s)
     MIRK4: none of 3 usable runs (every run is beaten)
     RadauIIa3: none of 3 usable runs (every run is beaten)
+    RadauIIa5: none of 3 usable runs (every run is beaten)
     RadauIIa7: none of 3 usable runs (every run is beaten)
     LobattoIIIa4: none of 3 usable runs (every run is beaten)
+    LobattoIIIa5: none of 3 usable runs (every run is beaten)
+    LobattoIIIb5: none of 3 usable runs (every run is beaten)
     LobattoIIIc4: none of 3 usable runs (every run is beaten)
+    LobattoIIIc5: none of 3 usable runs (every run is beaten)
     Multiple Shooting: none of 3 usable runs (every run is beaten)
     SimpleMIRK4: none of 3 usable runs (every run is beaten)
     SimpleMIRK5: none of 3 usable runs (every run is beaten)
     SimpleMIRK6: none of 3 usable runs (every run is beaten)
     BVPM2: none of 3 usable runs (every run is beaten)
-    COLNEW: none of 3 usable runs (every run is beaten)
 ```
 
 
@@ -521,14 +521,15 @@ wp_verdict(wps; estimate = :l∞)
 ```
 Summary computed from the l∞ errors and times above:
   Runs without a finite error and time (failed, timed out or diverged): none
-  Smallest error reached, most accurate first: SimpleMIRK4 (3.19e-9) ≈ MIRK4 (3.19e-9) < RadauIIa7 (3.92e-9) ≈ RadauIIa5 (3.92e-9) ≈ LobattoIIIa5 (3.93e-9) ≈ LobattoIIIb5 (3.93e-9) ≈ LobattoIIIc5 (3.93e-9) ≈ SimpleMIRK5 (4.18e-9) ≈ MIRK5 (4.18e-9) ≈ RadauIIa3 (4.18e-9) ≈ LobattoIIIb4 (4.18e-9) ≈ SimpleMIRK6 (4.18e-9) ≈ MIRK6 (4.18e-9) ≈ LobattoIIIc4 (4.18e-9) ≈ LobattoIIIa4 (4.18e-9) ≈ BVPM2 (4.19e-9) < COLNEW (1.62e-5) < Single Shooting (4.26e-5) ≈ Multiple Shooting (4.26e-5)
+  Smallest error reached, most accurate first: SimpleMIRK4 (3.19e-9) ≈ MIRK4 (3.19e-9) < COLNEW (3.92e-9) ≈ RadauIIa7 (3.92e-9) ≈ RadauIIa5 (3.92e-9) ≈ LobattoIIIa5 (3.93e-9) ≈ LobattoIIIb5 (3.93e-9) ≈ LobattoIIIc5 (3.93e-9) ≈ SimpleMIRK5 (4.18e-9) ≈ MIRK5 (4.18e-9) ≈ RadauIIa3 (4.18e-9) ≈ LobattoIIIb4 (4.18e-9) ≈ SimpleMIRK6 (4.18e-9) ≈ MIRK6 (4.18e-9) ≈ LobattoIIIa4 (4.18e-9) ≈ LobattoIIIc4 (4.18e-9) ≈ BVPM2 (4.19e-9) < Single Shooting (4.26e-5) ≈ Multiple Shooting (4.26e-5)
   Unbeaten runs by method, as error (time); a run is beaten when another run is at least as accurate (as printed) and more than 1.2x faster:
-    MIRK4: 2 of 3 usable runs: 3.19e-9 (0.00054 s), 2.4e-5 (6.9e-5 s)
-    RadauIIa5: 1 of 3 usable runs: 3.92e-9 (0.000354 s)
-    MIRK6: 1 of 3 usable runs: 7.28e-9 (0.000103 s)
-    MIRK5: 1 of 3 usable runs: 7.25e-7 (7.34e-5 s)
-    Single Shooting: 3 of 3 usable runs: 4.26e-5 (2.76e-5 s), 0.0003 (2.65e-5 s), 0.000398 (2.08e-5 s)
+    MIRK4: 2 of 3 usable runs: 3.19e-9 (0.00116 s), 2.4e-5 (0.000132 s)
+    COLNEW: 1 of 3 usable runs: 3.92e-9 (0.000547 s)
+    MIRK6: 1 of 3 usable runs: 7.28e-9 (0.00024 s)
+    MIRK5: 1 of 3 usable runs: 7.25e-7 (0.000145 s)
+    Single Shooting: 3 of 3 usable runs: 4.26e-5 (4.69e-5 s), 0.0003 (4.47e-5 s), 0.000398 (4.2e-5 s)
     RadauIIa3: none of 3 usable runs (every run is beaten)
+    RadauIIa5: none of 3 usable runs (every run is beaten)
     RadauIIa7: none of 3 usable runs (every run is beaten)
     LobattoIIIa4: none of 3 usable runs (every run is beaten)
     LobattoIIIa5: none of 3 usable runs (every run is beaten)
@@ -541,7 +542,6 @@ Summary computed from the l∞ errors and times above:
     SimpleMIRK5: none of 3 usable runs (every run is beaten)
     SimpleMIRK6: none of 3 usable runs (every run is beaten)
     BVPM2: none of 3 usable runs (every run is beaten)
-    COLNEW: none of 3 usable runs (every run is beaten)
 ```
 
 
@@ -565,21 +565,21 @@ wp_verdict(wps; estimate = :l∞)
 ```
 Summary computed from the l∞ errors and times above:
   Runs without a finite error and time (failed, timed out or diverged): none
-  Smallest error reached, most accurate first: MIRK4 (9.28e-12) ≈ SimpleMIRK4 (9.28e-12) ≈ BVPM2 (9.28e-12) ≈ LobattoIIIc4 (1.02e-11) < RadauIIa7 (2.2e-11) ≈ LobattoIIIb5 (2.2e-11) ≈ LobattoIIIa5 (2.2e-11) ≈ RadauIIa5 (2.2e-11) ≈ LobattoIIIc5 (2.2e-11) ≈ SimpleMIRK5 (2.21e-11) ≈ MIRK5 (2.21e-11) ≈ LobattoIIIa4 (2.21e-11) ≈ RadauIIa3 (2.21e-11) ≈ MIRK6 (2.21e-11) ≈ SimpleMIRK6 (2.21e-11) ≈ LobattoIIIb4 (2.21e-11) < Single Shooting (7.91e-7) ≈ Multiple Shooting (7.91e-7) < COLNEW (0.000533)
+  Smallest error reached, most accurate first: MIRK4 (9.28e-12) ≈ SimpleMIRK4 (9.28e-12) ≈ BVPM2 (9.28e-12) ≈ LobattoIIIc4 (1.02e-11) < COLNEW (2.19e-11) ≈ RadauIIa7 (2.2e-11) ≈ RadauIIa5 (2.2e-11) ≈ LobattoIIIb5 (2.2e-11) ≈ LobattoIIIa5 (2.2e-11) ≈ LobattoIIIc5 (2.2e-11) ≈ SimpleMIRK5 (2.21e-11) ≈ MIRK5 (2.21e-11) ≈ LobattoIIIa4 (2.21e-11) ≈ RadauIIa3 (2.21e-11) ≈ MIRK6 (2.21e-11) ≈ SimpleMIRK6 (2.21e-11) ≈ LobattoIIIb4 (2.21e-11) < Single Shooting (7.91e-7) ≈ Multiple Shooting (7.91e-7)
   Unbeaten runs by method, as error (time); a run is beaten when another run is at least as accurate (as printed) and more than 1.2x faster:
-    MIRK4: 2 of 3 usable runs: 9.28e-12 (0.000247 s), 1.45e-7 (4.4e-5 s)
-    LobattoIIIc4: 1 of 3 usable runs: 1.02e-11 (0.000153 s)
-    MIRK6: 1 of 3 usable runs: 3.11e-11 (6.91e-5 s)
-    MIRK5: 1 of 3 usable runs: 2.81e-9 (4.19e-5 s)
-    Single Shooting: 3 of 3 usable runs: 7.91e-7 (1.65e-5 s), 5.64e-6 (1.55e-5 s), 1.39e-5 (1.4e-5 s)
+    MIRK4: 2 of 3 usable runs: 9.28e-12 (0.000456 s), 1.45e-7 (8.11e-5 s)
+    LobattoIIIc4: 1 of 3 usable runs: 1.02e-11 (0.000399 s)
+    RadauIIa5: 1 of 3 usable runs: 2.2e-11 (0.000453 s)
+    LobattoIIIb5: 1 of 3 usable runs: 2.2e-11 (0.000463 s)
+    LobattoIIIa5: 1 of 3 usable runs: 2.2e-11 (0.000443 s)
+    LobattoIIIc5: 1 of 3 usable runs: 2.2e-11 (0.000478 s)
+    MIRK5: 2 of 3 usable runs: 2.21e-11 (0.000478 s), 2.81e-9 (8.96e-5 s)
+    MIRK6: 1 of 3 usable runs: 3.11e-11 (0.000182 s)
+    Single Shooting: 3 of 3 usable runs: 7.91e-7 (3.6e-5 s), 5.64e-6 (3.5e-5 s), 1.39e-5 (3.37e-5 s)
     RadauIIa3: none of 3 usable runs (every run is beaten)
-    RadauIIa5: none of 3 usable runs (every run is beaten)
     RadauIIa7: none of 3 usable runs (every run is beaten)
     LobattoIIIa4: none of 3 usable runs (every run is beaten)
-    LobattoIIIa5: none of 3 usable runs (every run is beaten)
     LobattoIIIb4: none of 3 usable runs (every run is beaten)
-    LobattoIIIb5: none of 3 usable runs (every run is beaten)
-    LobattoIIIc5: none of 3 usable runs (every run is beaten)
     Multiple Shooting: none of 3 usable runs (every run is beaten)
     SimpleMIRK4: none of 3 usable runs (every run is beaten)
     SimpleMIRK5: none of 3 usable runs (every run is beaten)
@@ -608,22 +608,23 @@ wp_verdict(wps; estimate = :l∞)
 
 ```
 Summary computed from the l∞ errors and times above:
-  Runs without a finite error and time (failed, timed out or diverged): COLNEW at dt 0.1, 0.01, 0.001
-  Smallest error reached, most accurate first: LobattoIIIb5 (1.95e-9) ≈ LobattoIIIb4 (1.95e-9) ≈ RadauIIa5 (1.95e-9) ≈ LobattoIIIc5 (1.95e-9) ≈ RadauIIa7 (1.95e-9) ≈ LobattoIIIa5 (1.95e-9) ≈ LobattoIIIc4 (1.95e-9) < LobattoIIIa4 (3.16e-9) ≈ MIRK5 (3.69e-9) ≈ SimpleMIRK5 (3.69e-9) ≈ SimpleMIRK6 (3.69e-9) ≈ MIRK6 (3.69e-9) ≈ RadauIIa3 (3.69e-9) ≈ MIRK4 (3.7e-9) ≈ SimpleMIRK4 (3.7e-9) ≈ BVPM2 (3.89e-9) < Single Shooting (4.35e-6) ≈ Multiple Shooting (4.35e-6)
+  Runs without a finite error and time (failed, timed out or diverged): none
+  Smallest error reached, most accurate first: COLNEW (1.84e-9) ≈ LobattoIIIb5 (1.95e-9) ≈ LobattoIIIb4 (1.95e-9) ≈ LobattoIIIc5 (1.95e-9) ≈ LobattoIIIa5 (1.95e-9) ≈ RadauIIa5 (1.95e-9) ≈ LobattoIIIc4 (1.95e-9) ≈ RadauIIa7 (1.95e-9) < LobattoIIIa4 (3.16e-9) ≈ MIRK5 (3.69e-9) ≈ SimpleMIRK5 (3.69e-9) ≈ MIRK6 (3.69e-9) ≈ SimpleMIRK6 (3.69e-9) ≈ RadauIIa3 (3.69e-9) ≈ MIRK4 (3.7e-9) ≈ SimpleMIRK4 (3.7e-9) ≈ BVPM2 (3.89e-9) < Single Shooting (4.35e-6) ≈ Multiple Shooting (4.35e-6)
   Unbeaten runs by method, as error (time); a run is beaten when another run is at least as accurate (as printed) and more than 1.2x faster:
-    LobattoIIIb5: 1 of 3 usable runs: 1.95e-9 (0.000352 s)
-    LobattoIIIb4: 1 of 3 usable runs: 1.95e-9 (0.000328 s)
-    RadauIIa5: 1 of 3 usable runs: 1.95e-9 (0.000383 s)
-    LobattoIIIc5: 1 of 3 usable runs: 1.95e-9 (0.000355 s)
-    LobattoIIIa5: 1 of 3 usable runs: 1.95e-9 (0.00036 s)
-    LobattoIIIc4: 1 of 3 usable runs: 1.95e-9 (0.000345 s)
-    LobattoIIIa4: 1 of 3 usable runs: 3.16e-9 (0.000258 s)
-    MIRK6: 1 of 3 usable runs: 5.42e-9 (0.000101 s)
-    MIRK5: 1 of 3 usable runs: 1.28e-7 (6.73e-5 s)
-    MIRK4: 1 of 3 usable runs: 3.67e-6 (6.39e-5 s)
-    Single Shooting: 3 of 3 usable runs: 4.35e-6 (2.04e-5 s), 7.28e-6 (1.89e-5 s), 0.0002 (1.71e-5 s)
+    COLNEW: 2 of 3 usable runs: 1.84e-9 (0.00364 s), 3.82e-9 (0.000637 s)
+    LobattoIIIb4: 1 of 3 usable runs: 1.95e-9 (0.000544 s)
+    MIRK6: 1 of 3 usable runs: 5.42e-9 (0.000218 s)
+    MIRK5: 1 of 3 usable runs: 1.28e-7 (0.000137 s)
+    MIRK4: 1 of 3 usable runs: 3.67e-6 (0.000127 s)
+    Single Shooting: 3 of 3 usable runs: 4.35e-6 (4.15e-5 s), 7.28e-6 (3.98e-5 s), 0.0002 (3.7e-5 s)
     RadauIIa3: none of 3 usable runs (every run is beaten)
+    RadauIIa5: none of 3 usable runs (every run is beaten)
     RadauIIa7: none of 3 usable runs (every run is beaten)
+    LobattoIIIa4: none of 3 usable runs (every run is beaten)
+    LobattoIIIa5: none of 3 usable runs (every run is beaten)
+    LobattoIIIb5: none of 3 usable runs (every run is beaten)
+    LobattoIIIc4: none of 3 usable runs (every run is beaten)
+    LobattoIIIc5: none of 3 usable runs (every run is beaten)
     Multiple Shooting: none of 3 usable runs (every run is beaten)
     SimpleMIRK4: none of 3 usable runs (every run is beaten)
     SimpleMIRK5: none of 3 usable runs (every run is beaten)
@@ -652,13 +653,13 @@ wp_verdict(wps; estimate = :l∞)
 ```
 Summary computed from the l∞ errors and times above:
   Runs without a finite error and time (failed, timed out or diverged): none
-  Smallest error reached, most accurate first: LobattoIIIb4 (3.24e-10) < SimpleMIRK6 (4.21e-10) ≈ MIRK6 (4.21e-10) ≈ MIRK4 (4.38e-10) ≈ SimpleMIRK4 (4.38e-10) ≈ BVPM2 (4.38e-10) ≈ LobattoIIIa5 (4.42e-10) ≈ RadauIIa7 (4.42e-10) ≈ RadauIIa5 (4.42e-10) ≈ LobattoIIIb5 (4.42e-10) ≈ LobattoIIIc5 (4.42e-10) ≈ LobattoIIIc4 (4.5e-10) ≈ MIRK5 (4.53e-10) ≈ SimpleMIRK5 (4.53e-10) ≈ RadauIIa3 (4.53e-10) ≈ LobattoIIIa4 (4.53e-10) < Single Shooting (1.82e-5) ≈ Multiple Shooting (1.82e-5) < COLNEW (0.000488)
+  Smallest error reached, most accurate first: LobattoIIIb4 (3.24e-10) < SimpleMIRK6 (4.21e-10) ≈ MIRK6 (4.21e-10) ≈ MIRK4 (4.38e-10) ≈ SimpleMIRK4 (4.38e-10) ≈ BVPM2 (4.38e-10) ≈ COLNEW (4.42e-10) ≈ LobattoIIIa5 (4.42e-10) ≈ RadauIIa7 (4.42e-10) ≈ RadauIIa5 (4.42e-10) ≈ LobattoIIIb5 (4.42e-10) ≈ LobattoIIIc5 (4.42e-10) ≈ LobattoIIIc4 (4.5e-10) ≈ MIRK5 (4.53e-10) ≈ SimpleMIRK5 (4.53e-10) ≈ RadauIIa3 (4.53e-10) ≈ LobattoIIIa4 (4.53e-10) < Single Shooting (1.82e-5) ≈ Multiple Shooting (1.82e-5)
   Unbeaten runs by method, as error (time); a run is beaten when another run is at least as accurate (as printed) and more than 1.2x faster:
-    LobattoIIIb4: 1 of 3 usable runs: 3.24e-10 (0.000324 s)
-    MIRK6: 1 of 3 usable runs: 4.21e-10 (0.00013 s)
-    MIRK5: 1 of 3 usable runs: 4.39e-9 (6.82e-5 s)
-    MIRK4: 1 of 3 usable runs: 2.61e-7 (6.59e-5 s)
-    Single Shooting: 3 of 3 usable runs: 1.82e-5 (2.1e-5 s), 3.75e-5 (2.06e-5 s), 9.36e-5 (2.01e-5 s)
+    LobattoIIIb4: 1 of 3 usable runs: 3.24e-10 (0.000547 s)
+    MIRK6: 1 of 3 usable runs: 4.21e-10 (0.00024 s)
+    MIRK5: 1 of 3 usable runs: 4.39e-9 (0.000135 s)
+    MIRK4: 1 of 3 usable runs: 2.61e-7 (0.00014 s)
+    Single Shooting: 3 of 3 usable runs: 1.82e-5 (5.21e-5 s), 3.75e-5 (5.09e-5 s), 9.36e-5 (5.07e-5 s)
     RadauIIa3: none of 3 usable runs (every run is beaten)
     RadauIIa5: none of 3 usable runs (every run is beaten)
     RadauIIa7: none of 3 usable runs (every run is beaten)
@@ -696,27 +697,27 @@ wp_verdict(wps; estimate = :l∞)
 ```
 Summary computed from the l∞ errors and times above:
   Runs without a finite error and time (failed, timed out or diverged): none
-  Smallest error reached, most accurate first: MIRK5 (1.56e-9) ≈ SimpleMIRK5 (1.56e-9) ≈ LobattoIIIa5 (1.56e-9) ≈ LobattoIIIb5 (1.56e-9) ≈ LobattoIIIc5 (1.56e-9) ≈ RadauIIa7 (1.56e-9) ≈ RadauIIa5 (1.56e-9) ≈ LobattoIIIa4 (1.57e-9) ≈ RadauIIa3 (1.57e-9) ≈ BVPM2 (1.57e-9) ≈ SimpleMIRK4 (1.57e-9) ≈ MIRK4 (1.57e-9) ≈ LobattoIIIb4 (1.57e-9) ≈ MIRK6 (1.57e-9) ≈ SimpleMIRK6 (1.57e-9) ≈ LobattoIIIc4 (1.57e-9) < COLNEW (2.16e-9) < Single Shooting (1.43e-5) ≈ Multiple Shooting (1.43e-5)
+  Smallest error reached, most accurate first: MIRK5 (1.56e-9) ≈ SimpleMIRK5 (1.56e-9) ≈ LobattoIIIa5 (1.56e-9) ≈ COLNEW (1.56e-9) ≈ LobattoIIIb5 (1.56e-9) ≈ LobattoIIIc5 (1.56e-9) ≈ RadauIIa7 (1.56e-9) ≈ RadauIIa5 (1.56e-9) ≈ LobattoIIIa4 (1.57e-9) ≈ MIRK6 (1.57e-9) ≈ RadauIIa3 (1.57e-9) ≈ MIRK4 (1.57e-9) ≈ BVPM2 (1.57e-9) ≈ SimpleMIRK4 (1.57e-9) ≈ LobattoIIIb4 (1.57e-9) ≈ SimpleMIRK6 (1.57e-9) ≈ LobattoIIIc4 (1.57e-9) < Single Shooting (1.43e-5) ≈ Multiple Shooting (1.43e-5)
   Unbeaten runs by method, as error (time); a run is beaten when another run is at least as accurate (as printed) and more than 1.2x faster:
-    LobattoIIIb5: 1 of 3 usable runs: 1.56e-9 (0.000343 s)
-    RadauIIa5: 1 of 3 usable runs: 1.56e-9 (0.000324 s)
-    LobattoIIIb4: 1 of 3 usable runs: 4.36e-9 (0.000306 s)
-    LobattoIIIc4: 1 of 3 usable runs: 5.04e-9 (0.000273 s)
-    MIRK6: 1 of 3 usable runs: 6.94e-9 (0.000119 s)
-    MIRK5: 1 of 3 usable runs: 2.79e-7 (9.45e-5 s)
-    Single Shooting: 3 of 3 usable runs: 1.43e-5 (2.76e-5 s), 8.11e-5 (2.63e-5 s), 0.00041 (2.4e-5 s)
+    COLNEW: 2 of 3 usable runs: 1.56e-9 (0.000594 s), 1.58e-9 (0.00063 s)
+    LobattoIIIc4: 1 of 3 usable runs: 5.04e-9 (0.000671 s)
+    MIRK6: 1 of 3 usable runs: 6.94e-9 (0.000272 s)
+    MIRK5: 1 of 3 usable runs: 2.79e-7 (0.000162 s)
+    Single Shooting: 3 of 3 usable runs: 1.43e-5 (5.7e-5 s), 8.11e-5 (5.17e-5 s), 0.00041 (4.87e-5 s)
     MIRK4: none of 3 usable runs (every run is beaten)
     RadauIIa3: none of 3 usable runs (every run is beaten)
+    RadauIIa5: none of 3 usable runs (every run is beaten)
     RadauIIa7: none of 3 usable runs (every run is beaten)
     LobattoIIIa4: none of 3 usable runs (every run is beaten)
     LobattoIIIa5: none of 3 usable runs (every run is beaten)
+    LobattoIIIb4: none of 3 usable runs (every run is beaten)
+    LobattoIIIb5: none of 3 usable runs (every run is beaten)
     LobattoIIIc5: none of 3 usable runs (every run is beaten)
     Multiple Shooting: none of 3 usable runs (every run is beaten)
     SimpleMIRK4: none of 3 usable runs (every run is beaten)
     SimpleMIRK5: none of 3 usable runs (every run is beaten)
     SimpleMIRK6: none of 3 usable runs (every run is beaten)
     BVPM2: none of 3 usable runs (every run is beaten)
-    COLNEW: none of 3 usable runs (every run is beaten)
 ```
 
 
@@ -740,27 +741,27 @@ wp_verdict(wps; estimate = :l∞)
 ```
 Summary computed from the l∞ errors and times above:
   Runs without a finite error and time (failed, timed out or diverged): none
-  Smallest error reached, most accurate first: MIRK5 (1.56e-9) ≈ SimpleMIRK5 (1.56e-9) ≈ LobattoIIIa5 (1.56e-9) ≈ LobattoIIIb5 (1.56e-9) ≈ LobattoIIIc5 (1.56e-9) ≈ RadauIIa5 (1.56e-9) ≈ RadauIIa7 (1.56e-9) ≈ RadauIIa3 (1.57e-9) ≈ LobattoIIIa4 (1.57e-9) ≈ BVPM2 (1.57e-9) ≈ SimpleMIRK4 (1.57e-9) ≈ MIRK4 (1.57e-9) ≈ LobattoIIIb4 (1.57e-9) ≈ SimpleMIRK6 (1.57e-9) ≈ MIRK6 (1.57e-9) ≈ LobattoIIIc4 (1.57e-9) < COLNEW (2.22e-9) < Single Shooting (1.23e-5) ≈ Multiple Shooting (1.23e-5)
+  Smallest error reached, most accurate first: MIRK5 (1.56e-9) ≈ SimpleMIRK5 (1.56e-9) ≈ LobattoIIIa5 (1.56e-9) ≈ LobattoIIIb5 (1.56e-9) ≈ COLNEW (1.56e-9) ≈ LobattoIIIc5 (1.56e-9) ≈ RadauIIa5 (1.56e-9) ≈ RadauIIa7 (1.56e-9) ≈ LobattoIIIa4 (1.57e-9) ≈ RadauIIa3 (1.57e-9) ≈ MIRK4 (1.57e-9) ≈ BVPM2 (1.57e-9) ≈ SimpleMIRK4 (1.57e-9) ≈ LobattoIIIb4 (1.57e-9) ≈ MIRK6 (1.57e-9) ≈ SimpleMIRK6 (1.57e-9) ≈ LobattoIIIc4 (1.57e-9) < Single Shooting (1.23e-5) ≈ Multiple Shooting (1.23e-5)
   Unbeaten runs by method, as error (time); a run is beaten when another run is at least as accurate (as printed) and more than 1.2x faster:
-    RadauIIa5: 1 of 3 usable runs: 1.56e-9 (0.000332 s)
-    LobattoIIIb4: 1 of 3 usable runs: 4.36e-9 (0.000276 s)
-    MIRK6: 1 of 3 usable runs: 6.93e-9 (0.000136 s)
-    MIRK5: 1 of 3 usable runs: 2.81e-7 (9.75e-5 s)
-    Single Shooting: 3 of 3 usable runs: 1.23e-5 (3.25e-5 s), 7.99e-5 (3.07e-5 s), 0.000386 (2.99e-5 s)
-    MIRK4: none of 3 usable runs (every run is beaten)
+    LobattoIIIa5: 1 of 3 usable runs: 1.56e-9 (0.000776 s)
+    LobattoIIIb5: 1 of 3 usable runs: 1.56e-9 (0.000872 s)
+    COLNEW: 2 of 3 usable runs: 1.56e-9 (0.00089 s), 1.58e-9 (0.000892 s)
+    LobattoIIIc5: 1 of 3 usable runs: 1.56e-9 (0.00092 s)
+    RadauIIa5: 1 of 3 usable runs: 1.56e-9 (0.000898 s)
+    LobattoIIIb4: 1 of 3 usable runs: 4.36e-9 (0.000687 s)
+    MIRK6: 1 of 3 usable runs: 6.93e-9 (0.000378 s)
+    MIRK5: 1 of 3 usable runs: 2.81e-7 (0.000215 s)
+    Single Shooting: 3 of 3 usable runs: 1.23e-5 (0.000147 s), 7.99e-5 (0.000146 s), 0.000386 (0.000143 s)
+    MIRK4: 1 of 3 usable runs: 2.12e-5 (0.000153 s)
     RadauIIa3: none of 3 usable runs (every run is beaten)
     RadauIIa7: none of 3 usable runs (every run is beaten)
     LobattoIIIa4: none of 3 usable runs (every run is beaten)
-    LobattoIIIa5: none of 3 usable runs (every run is beaten)
-    LobattoIIIb5: none of 3 usable runs (every run is beaten)
     LobattoIIIc4: none of 3 usable runs (every run is beaten)
-    LobattoIIIc5: none of 3 usable runs (every run is beaten)
     Multiple Shooting: none of 3 usable runs (every run is beaten)
     SimpleMIRK4: none of 3 usable runs (every run is beaten)
     SimpleMIRK5: none of 3 usable runs (every run is beaten)
     SimpleMIRK6: none of 3 usable runs (every run is beaten)
     BVPM2: none of 3 usable runs (every run is beaten)
-    COLNEW: none of 3 usable runs (every run is beaten)
 ```
 
 
@@ -784,27 +785,27 @@ wp_verdict(wps; estimate = :l∞)
 ```
 Summary computed from the l∞ errors and times above:
   Runs without a finite error and time (failed, timed out or diverged): none
-  Smallest error reached, most accurate first: MIRK5 (1.56e-9) ≈ SimpleMIRK5 (1.56e-9) ≈ LobattoIIIa5 (1.56e-9) ≈ LobattoIIIb5 (1.56e-9) ≈ LobattoIIIc5 (1.56e-9) ≈ RadauIIa7 (1.56e-9) ≈ RadauIIa5 (1.56e-9) ≈ LobattoIIIa4 (1.57e-9) ≈ RadauIIa3 (1.57e-9) ≈ LobattoIIIb4 (1.57e-9) ≈ SimpleMIRK6 (1.57e-9) ≈ MIRK6 (1.57e-9) ≈ LobattoIIIc4 (1.57e-9) ≈ BVPM2 (1.57e-9) ≈ SimpleMIRK4 (1.57e-9) ≈ MIRK4 (1.57e-9) < COLNEW (4.24e-8) < Single Shooting (1.4e-5) ≈ Multiple Shooting (1.4e-5)
+  Smallest error reached, most accurate first: MIRK5 (1.56e-9) ≈ SimpleMIRK5 (1.56e-9) ≈ COLNEW (1.56e-9) ≈ LobattoIIIa5 (1.56e-9) ≈ LobattoIIIb5 (1.56e-9) ≈ LobattoIIIc5 (1.56e-9) ≈ RadauIIa5 (1.56e-9) ≈ RadauIIa7 (1.56e-9) ≈ LobattoIIIa4 (1.57e-9) ≈ LobattoIIIb4 (1.57e-9) ≈ SimpleMIRK6 (1.57e-9) ≈ MIRK6 (1.57e-9) ≈ LobattoIIIc4 (1.57e-9) ≈ RadauIIa3 (1.57e-9) ≈ BVPM2 (1.57e-9) ≈ SimpleMIRK4 (1.57e-9) ≈ MIRK4 (1.57e-9) < Single Shooting (1.4e-5) ≈ Multiple Shooting (1.4e-5)
   Unbeaten runs by method, as error (time); a run is beaten when another run is at least as accurate (as printed) and more than 1.2x faster:
-    LobattoIIIb5: 1 of 3 usable runs: 1.56e-9 (0.000354 s)
-    LobattoIIIc5: 1 of 3 usable runs: 1.56e-9 (0.000337 s)
-    LobattoIIIb4: 1 of 3 usable runs: 4.35e-9 (0.00029 s)
-    LobattoIIIc4: 1 of 3 usable runs: 5.04e-9 (0.000279 s)
-    MIRK6: 1 of 3 usable runs: 6.93e-9 (0.000156 s)
-    Single Shooting: 3 of 3 usable runs: 1.4e-5 (2.06e-5 s), 8.02e-5 (1.88e-5 s), 0.000406 (1.65e-5 s)
+    COLNEW: 2 of 3 usable runs: 1.56e-9 (0.00055 s), 1.58e-9 (0.000622 s)
+    LobattoIIIb4: 1 of 3 usable runs: 4.35e-9 (0.000536 s)
+    LobattoIIIc4: 1 of 3 usable runs: 5.04e-9 (0.000564 s)
+    MIRK6: 1 of 3 usable runs: 6.93e-9 (0.000367 s)
+    MIRK5: 1 of 3 usable runs: 2.8e-7 (0.000127 s)
+    Single Shooting: 3 of 3 usable runs: 1.4e-5 (6.15e-5 s), 8.02e-5 (5.62e-5 s), 0.000406 (5.22e-5 s)
     MIRK4: none of 3 usable runs (every run is beaten)
-    MIRK5: none of 3 usable runs (every run is beaten)
     RadauIIa3: none of 3 usable runs (every run is beaten)
     RadauIIa5: none of 3 usable runs (every run is beaten)
     RadauIIa7: none of 3 usable runs (every run is beaten)
     LobattoIIIa4: none of 3 usable runs (every run is beaten)
     LobattoIIIa5: none of 3 usable runs (every run is beaten)
+    LobattoIIIb5: none of 3 usable runs (every run is beaten)
+    LobattoIIIc5: none of 3 usable runs (every run is beaten)
     Multiple Shooting: none of 3 usable runs (every run is beaten)
     SimpleMIRK4: none of 3 usable runs (every run is beaten)
     SimpleMIRK5: none of 3 usable runs (every run is beaten)
     SimpleMIRK6: none of 3 usable runs (every run is beaten)
     BVPM2: none of 3 usable runs (every run is beaten)
-    COLNEW: none of 3 usable runs (every run is beaten)
 ```
 
 
@@ -828,27 +829,27 @@ wp_verdict(wps; estimate = :l∞)
 ```
 Summary computed from the l∞ errors and times above:
   Runs without a finite error and time (failed, timed out or diverged): none
-  Smallest error reached, most accurate first: MIRK5 (1.56e-9) ≈ SimpleMIRK5 (1.56e-9) ≈ LobattoIIIa5 (1.56e-9) ≈ LobattoIIIb5 (1.56e-9) ≈ LobattoIIIc5 (1.56e-9) ≈ RadauIIa7 (1.56e-9) ≈ RadauIIa5 (1.56e-9) ≈ RadauIIa3 (1.57e-9) ≈ LobattoIIIa4 (1.57e-9) ≈ LobattoIIIb4 (1.57e-9) ≈ MIRK6 (1.57e-9) ≈ SimpleMIRK6 (1.57e-9) ≈ LobattoIIIc4 (1.57e-9) ≈ BVPM2 (1.57e-9) ≈ SimpleMIRK4 (1.57e-9) ≈ MIRK4 (1.57e-9) < COLNEW (4.24e-8) < Single Shooting (1.29e-5) ≈ Multiple Shooting (1.29e-5)
+  Smallest error reached, most accurate first: MIRK5 (1.56e-9) ≈ SimpleMIRK5 (1.56e-9) ≈ COLNEW (1.56e-9) ≈ LobattoIIIa5 (1.56e-9) ≈ LobattoIIIb5 (1.56e-9) ≈ LobattoIIIc5 (1.56e-9) ≈ RadauIIa7 (1.56e-9) ≈ RadauIIa5 (1.56e-9) ≈ LobattoIIIa4 (1.57e-9) ≈ RadauIIa3 (1.57e-9) ≈ LobattoIIIb4 (1.57e-9) ≈ MIRK6 (1.57e-9) ≈ SimpleMIRK6 (1.57e-9) ≈ LobattoIIIc4 (1.57e-9) ≈ MIRK4 (1.57e-9) ≈ BVPM2 (1.57e-9) ≈ SimpleMIRK4 (1.57e-9) < Single Shooting (1.29e-5) ≈ Multiple Shooting (1.29e-5)
   Unbeaten runs by method, as error (time); a run is beaten when another run is at least as accurate (as printed) and more than 1.2x faster:
-    LobattoIIIa5: 1 of 3 usable runs: 1.56e-9 (0.000358 s)
-    LobattoIIIb5: 1 of 3 usable runs: 1.56e-9 (0.000364 s)
-    LobattoIIIc5: 1 of 3 usable runs: 1.56e-9 (0.000325 s)
-    RadauIIa5: 1 of 3 usable runs: 1.56e-9 (0.000355 s)
-    LobattoIIIb4: 1 of 3 usable runs: 4.35e-9 (0.00027 s)
-    LobattoIIIc4: 1 of 3 usable runs: 5.05e-9 (0.000265 s)
-    LobattoIIIa4: 1 of 3 usable runs: 8.08e-9 (0.000284 s)
-    RadauIIa3: 1 of 3 usable runs: 2.51e-7 (0.000228 s)
-    MIRK5: 1 of 3 usable runs: 2.81e-7 (8.02e-5 s)
-    Single Shooting: 3 of 3 usable runs: 1.29e-5 (2.08e-5 s), 0.000104 (1.87e-5 s), 0.000352 (1.72e-5 s)
+    COLNEW: 2 of 3 usable runs: 1.56e-9 (0.000547 s), 1.58e-9 (0.000574 s)
+    LobattoIIIb4: 1 of 3 usable runs: 4.35e-9 (0.000559 s)
+    MIRK6: 1 of 3 usable runs: 6.93e-9 (0.000212 s)
+    MIRK5: 1 of 3 usable runs: 2.81e-7 (0.00013 s)
+    Single Shooting: 3 of 3 usable runs: 1.29e-5 (5.31e-5 s), 0.000104 (4.87e-5 s), 0.000352 (4.45e-5 s)
     MIRK4: none of 3 usable runs (every run is beaten)
-    MIRK6: none of 3 usable runs (every run is beaten)
+    RadauIIa3: none of 3 usable runs (every run is beaten)
+    RadauIIa5: none of 3 usable runs (every run is beaten)
     RadauIIa7: none of 3 usable runs (every run is beaten)
+    LobattoIIIa4: none of 3 usable runs (every run is beaten)
+    LobattoIIIa5: none of 3 usable runs (every run is beaten)
+    LobattoIIIb5: none of 3 usable runs (every run is beaten)
+    LobattoIIIc4: none of 3 usable runs (every run is beaten)
+    LobattoIIIc5: none of 3 usable runs (every run is beaten)
     Multiple Shooting: none of 3 usable runs (every run is beaten)
     SimpleMIRK4: none of 3 usable runs (every run is beaten)
     SimpleMIRK5: none of 3 usable runs (every run is beaten)
     SimpleMIRK6: none of 3 usable runs (every run is beaten)
     BVPM2: none of 3 usable runs (every run is beaten)
-    COLNEW: none of 3 usable runs (every run is beaten)
 ```
 
 
@@ -872,27 +873,27 @@ wp_verdict(wps; estimate = :l∞)
 ```
 Summary computed from the l∞ errors and times above:
   Runs without a finite error and time (failed, timed out or diverged): none
-  Smallest error reached, most accurate first: LobattoIIIc4 (1.28e-9) ≈ LobattoIIIb4 (1.3e-9) ≈ MIRK4 (1.31e-9) ≈ SimpleMIRK4 (1.31e-9) ≈ BVPM2 (1.31e-9) ≈ RadauIIa3 (1.32e-9) ≈ SimpleMIRK5 (1.32e-9) ≈ MIRK5 (1.32e-9) ≈ RadauIIa5 (1.32e-9) ≈ LobattoIIIc5 (1.32e-9) ≈ LobattoIIIb5 (1.32e-9) ≈ RadauIIa7 (1.32e-9) ≈ LobattoIIIa5 (1.32e-9) ≈ MIRK6 (1.32e-9) ≈ SimpleMIRK6 (1.32e-9) ≈ LobattoIIIa4 (1.32e-9) < Single Shooting (1.27e-6) ≈ Multiple Shooting (1.27e-6) < COLNEW (1.12e-5)
+  Smallest error reached, most accurate first: LobattoIIIc4 (1.28e-9) ≈ LobattoIIIb4 (1.3e-9) ≈ MIRK4 (1.31e-9) ≈ SimpleMIRK4 (1.31e-9) ≈ BVPM2 (1.31e-9) ≈ RadauIIa3 (1.32e-9) ≈ SimpleMIRK5 (1.32e-9) ≈ MIRK5 (1.32e-9) ≈ RadauIIa5 (1.32e-9) ≈ LobattoIIIc5 (1.32e-9) ≈ LobattoIIIb5 (1.32e-9) ≈ RadauIIa7 (1.32e-9) ≈ LobattoIIIa5 (1.32e-9) ≈ MIRK6 (1.32e-9) ≈ SimpleMIRK6 (1.32e-9) ≈ LobattoIIIa4 (1.32e-9) ≈ COLNEW (1.32e-9) < Single Shooting (1.27e-6) ≈ Multiple Shooting (1.27e-6)
   Unbeaten runs by method, as error (time); a run is beaten when another run is at least as accurate (as printed) and more than 1.2x faster:
-    LobattoIIIc4: 1 of 3 usable runs: 1.28e-9 (0.000264 s)
-    LobattoIIIb4: 1 of 3 usable runs: 1.3e-9 (0.000302 s)
-    LobattoIIIb5: 1 of 3 usable runs: 1.32e-9 (0.0003 s)
-    LobattoIIIa4: 1 of 3 usable runs: 1.32e-9 (0.000261 s)
-    MIRK6: 1 of 3 usable runs: 1.35e-9 (9.83e-5 s)
-    MIRK5: 1 of 3 usable runs: 3.95e-9 (7.83e-5 s)
-    MIRK4: 1 of 3 usable runs: 2.08e-7 (7.7e-5 s)
-    BVPM2: 1 of 3 usable runs: 2.08e-7 (8.68e-5 s)
-    Single Shooting: 3 of 3 usable runs: 1.27e-6 (1.7e-5 s), 6.19e-6 (1.54e-5 s), 7.34e-5 (1.41e-5 s)
+    LobattoIIIc4: 1 of 3 usable runs: 1.28e-9 (0.000504 s)
+    LobattoIIIb4: 1 of 3 usable runs: 1.3e-9 (0.00051 s)
+    COLNEW: 2 of 3 usable runs: 1.32e-9 (0.000562 s), 1.32e-9 (0.00054 s)
+    LobattoIIIa4: 1 of 3 usable runs: 1.32e-9 (0.000507 s)
+    MIRK6: 1 of 3 usable runs: 1.35e-9 (0.000208 s)
+    MIRK5: 1 of 3 usable runs: 3.95e-9 (0.000117 s)
+    MIRK4: 1 of 3 usable runs: 2.08e-7 (0.000136 s)
+    Single Shooting: 3 of 3 usable runs: 1.27e-6 (3.52e-5 s), 6.19e-6 (3.18e-5 s), 7.34e-5 (3.27e-5 s)
     RadauIIa3: none of 3 usable runs (every run is beaten)
     RadauIIa5: none of 3 usable runs (every run is beaten)
     RadauIIa7: none of 3 usable runs (every run is beaten)
     LobattoIIIa5: none of 3 usable runs (every run is beaten)
+    LobattoIIIb5: none of 3 usable runs (every run is beaten)
     LobattoIIIc5: none of 3 usable runs (every run is beaten)
     Multiple Shooting: none of 3 usable runs (every run is beaten)
     SimpleMIRK4: none of 3 usable runs (every run is beaten)
     SimpleMIRK5: none of 3 usable runs (every run is beaten)
     SimpleMIRK6: none of 3 usable runs (every run is beaten)
-    COLNEW: none of 3 usable runs (every run is beaten)
+    BVPM2: none of 3 usable runs (every run is beaten)
 ```
 
 
@@ -915,17 +916,17 @@ wp_verdict(wps; estimate = :l∞)
 
 ```
 Summary computed from the l∞ errors and times above:
-  Runs without a finite error and time (failed, timed out or diverged): COLNEW at dt 0.1, 0.01, 0.001
-  Smallest error reached, most accurate first: LobattoIIIb5 (2.07e-10) ≈ MIRK4 (2.07e-10) ≈ LobattoIIIc5 (2.07e-10) ≈ LobattoIIIa5 (2.07e-10) ≈ MIRK6 (2.07e-10) ≈ LobattoIIIc4 (2.07e-10) ≈ SimpleMIRK4 (2.07e-10) ≈ SimpleMIRK5 (2.07e-10) ≈ SimpleMIRK6 (2.07e-10) ≈ BVPM2 (2.07e-10) ≈ RadauIIa5 (2.07e-10) ≈ RadauIIa7 (2.07e-10) ≈ LobattoIIIb4 (2.07e-10) ≈ LobattoIIIa4 (2.07e-10) ≈ RadauIIa3 (2.07e-10) ≈ MIRK5 (2.07e-10) < Single Shooting (1.86e-6) ≈ Multiple Shooting (1.86e-6)
+  Runs without a finite error and time (failed, timed out or diverged): none
+  Smallest error reached, most accurate first: LobattoIIIb5 (2.07e-10) ≈ MIRK4 (2.07e-10) ≈ LobattoIIIc5 (2.07e-10) ≈ LobattoIIIa5 (2.07e-10) ≈ MIRK6 (2.07e-10) ≈ RadauIIa5 (2.07e-10) ≈ RadauIIa7 (2.07e-10) ≈ SimpleMIRK4 (2.07e-10) ≈ SimpleMIRK5 (2.07e-10) ≈ SimpleMIRK6 (2.07e-10) ≈ BVPM2 (2.07e-10) ≈ LobattoIIIc4 (2.07e-10) ≈ LobattoIIIa4 (2.07e-10) ≈ COLNEW (2.07e-10) ≈ MIRK5 (2.07e-10) ≈ LobattoIIIb4 (2.07e-10) ≈ RadauIIa3 (2.08e-10) < Single Shooting (1.86e-6) ≈ Multiple Shooting (1.86e-6)
   Unbeaten runs by method, as error (time); a run is beaten when another run is at least as accurate (as printed) and more than 1.2x faster:
-    LobattoIIIb5: 1 of 3 usable runs: 2.07e-10 (0.000242 s)
-    LobattoIIIa5: 1 of 3 usable runs: 2.07e-10 (0.000234 s)
-    RadauIIa5: 1 of 3 usable runs: 2.07e-10 (0.000215 s)
-    LobattoIIIc5: 1 of 3 usable runs: 2.07e-10 (0.000216 s)
-    MIRK6: 1 of 3 usable runs: 3.34e-10 (8.91e-5 s)
-    MIRK5: 1 of 3 usable runs: 6.56e-8 (5.23e-5 s)
-    Single Shooting: 3 of 3 usable runs: 1.86e-6 (2.46e-5 s), 2.12e-5 (2.44e-5 s), 2.73e-5 (2.4e-5 s)
-    MIRK4: none of 3 usable runs (every run is beaten)
+    LobattoIIIb5: 1 of 3 usable runs: 2.07e-10 (0.000523 s)
+    RadauIIa5: 1 of 3 usable runs: 2.07e-10 (0.000474 s)
+    LobattoIIIa5: 1 of 3 usable runs: 2.07e-10 (0.000527 s)
+    LobattoIIIc5: 1 of 3 usable runs: 2.07e-10 (0.000482 s)
+    MIRK4: 1 of 3 usable runs: 2.09e-10 (0.0005 s)
+    MIRK6: 1 of 3 usable runs: 3.34e-10 (0.000213 s)
+    MIRK5: 1 of 3 usable runs: 6.56e-8 (0.000122 s)
+    Single Shooting: 3 of 3 usable runs: 1.86e-6 (4.31e-5 s), 2.12e-5 (4.18e-5 s), 2.73e-5 (4.12e-5 s)
     RadauIIa3: none of 3 usable runs (every run is beaten)
     RadauIIa7: none of 3 usable runs (every run is beaten)
     LobattoIIIa4: none of 3 usable runs (every run is beaten)
@@ -936,6 +937,7 @@ Summary computed from the l∞ errors and times above:
     SimpleMIRK5: none of 3 usable runs (every run is beaten)
     SimpleMIRK6: none of 3 usable runs (every run is beaten)
     BVPM2: none of 3 usable runs (every run is beaten)
+    COLNEW: none of 3 usable runs (every run is beaten)
 ```
 
 
@@ -958,27 +960,28 @@ wp_verdict(wps; estimate = :l∞)
 
 ```
 Summary computed from the l∞ errors and times above:
-  Runs without a finite error and time (failed, timed out or diverged): COLNEW at dt 0.1, 0.01, 0.001
-  Smallest error reached, most accurate first: LobattoIIIb5 (1.2e-11) ≈ LobattoIIIa5 (1.2e-11) ≈ LobattoIIIc5 (1.38e-11) < LobattoIIIb4 (1.8e-11) ≈ BVPM2 (1.8e-11) ≈ MIRK4 (1.8e-11) ≈ RadauIIa3 (1.81e-11) ≈ LobattoIIIa4 (1.81e-11) ≈ RadauIIa5 (1.81e-11) ≈ LobattoIIIc4 (1.81e-11) ≈ MIRK6 (1.81e-11) ≈ RadauIIa7 (1.81e-11) ≈ MIRK5 (1.81e-11) < SimpleMIRK6 (3.07e-9) < Single Shooting (2.24e-8) ≈ Multiple Shooting (2.24e-8) < SimpleMIRK5 (3.56e-8) < SimpleMIRK4 (6.02e-6)
+  Runs without a finite error and time (failed, timed out or diverged): none
+  Smallest error reached, most accurate first: LobattoIIIb5 (1.2e-11) ≈ LobattoIIIa5 (1.2e-11) ≈ LobattoIIIc5 (1.38e-11) < COLNEW (1.8e-11) ≈ LobattoIIIb4 (1.8e-11) ≈ BVPM2 (1.8e-11) ≈ MIRK4 (1.8e-11) ≈ RadauIIa3 (1.81e-11) ≈ LobattoIIIa4 (1.81e-11) ≈ LobattoIIIc4 (1.81e-11) ≈ RadauIIa5 (1.81e-11) ≈ MIRK6 (1.81e-11) ≈ RadauIIa7 (1.81e-11) ≈ MIRK5 (1.81e-11) < SimpleMIRK6 (3.07e-9) < Single Shooting (2.24e-8) ≈ Multiple Shooting (2.24e-8) < SimpleMIRK5 (3.56e-8) < SimpleMIRK4 (6.02e-6)
   Unbeaten runs by method, as error (time); a run is beaten when another run is at least as accurate (as printed) and more than 1.2x faster:
-    LobattoIIIa5: 1 of 3 usable runs: 1.2e-11 (0.0001 s)
-    LobattoIIIc5: 1 of 3 usable runs: 1.38e-11 (0.000103 s)
-    MIRK6: 2 of 3 usable runs: 1.81e-11 (9.66e-5 s), 3.07e-9 (5.97e-5 s)
-    RadauIIa5: 1 of 3 usable runs: 1.81e-11 (0.000101 s)
-    MIRK5: 2 of 3 usable runs: 1.83e-11 (8.28e-5 s), 3.56e-8 (3.0e-5 s)
-    MIRK4: 1 of 3 usable runs: 4.87e-10 (6.21e-5 s)
-    SimpleMIRK6: 1 of 3 usable runs: 3.07e-9 (6.91e-5 s)
-    Single Shooting: 3 of 3 usable runs: 2.24e-8 (2.66e-5 s), 3.65e-8 (2.17e-5 s), 1.35e-7 (2.37e-5 s)
-    BVPM2: 1 of 3 usable runs: 6.02e-6 (2.55e-5 s)
+    LobattoIIIb5: 1 of 3 usable runs: 1.2e-11 (0.000267 s)
+    LobattoIIIa5: 1 of 3 usable runs: 1.2e-11 (0.000254 s)
+    LobattoIIIc5: 1 of 3 usable runs: 1.38e-11 (0.000246 s)
+    MIRK6: 2 of 3 usable runs: 1.81e-11 (0.000226 s), 3.07e-9 (0.000125 s)
+    RadauIIa5: 1 of 3 usable runs: 1.81e-11 (0.000248 s)
+    MIRK5: 1 of 3 usable runs: 1.83e-11 (0.000182 s)
+    MIRK4: 1 of 3 usable runs: 4.87e-10 (0.000123 s)
+    SimpleMIRK6: 1 of 3 usable runs: 3.07e-9 (0.000111 s)
+    Single Shooting: 3 of 3 usable runs: 2.24e-8 (3.89e-5 s), 3.65e-8 (3.74e-5 s), 1.35e-7 (3.76e-5 s)
     RadauIIa3: none of 3 usable runs (every run is beaten)
     RadauIIa7: none of 3 usable runs (every run is beaten)
     LobattoIIIa4: none of 3 usable runs (every run is beaten)
     LobattoIIIb4: none of 3 usable runs (every run is beaten)
-    LobattoIIIb5: none of 3 usable runs (every run is beaten)
     LobattoIIIc4: none of 3 usable runs (every run is beaten)
     Multiple Shooting: none of 3 usable runs (every run is beaten)
     SimpleMIRK4: none of 3 usable runs (every run is beaten)
     SimpleMIRK5: none of 3 usable runs (every run is beaten)
+    BVPM2: none of 3 usable runs (every run is beaten)
+    COLNEW: none of 3 usable runs (every run is beaten)
 ```
 
 
@@ -1002,26 +1005,26 @@ wp_verdict(wps; estimate = :l∞)
 ```
 Summary computed from the l∞ errors and times above:
   Runs without a finite error and time (failed, timed out or diverged): none
-  Smallest error reached, most accurate first: MIRK4 (5.57e-12) ≈ SimpleMIRK4 (5.57e-12) ≈ BVPM2 (5.57e-12) ≈ LobattoIIIc4 (5.85e-12) < LobattoIIIa5 (1.38e-11) ≈ LobattoIIIc5 (1.38e-11) ≈ RadauIIa5 (1.38e-11) ≈ LobattoIIIb5 (1.38e-11) ≈ RadauIIa7 (1.38e-11) ≈ SimpleMIRK5 (1.43e-11) ≈ MIRK5 (1.43e-11) ≈ RadauIIa3 (1.43e-11) ≈ LobattoIIIa4 (1.43e-11) ≈ MIRK6 (1.43e-11) ≈ SimpleMIRK6 (1.43e-11) ≈ LobattoIIIb4 (1.43e-11) < Single Shooting (5.0e-7) ≈ Multiple Shooting (5.0e-7) < COLNEW (0.000414)
+  Smallest error reached, most accurate first: MIRK4 (5.57e-12) ≈ SimpleMIRK4 (5.57e-12) ≈ BVPM2 (5.57e-12) ≈ LobattoIIIc4 (5.85e-12) < COLNEW (1.38e-11) ≈ LobattoIIIa5 (1.38e-11) ≈ LobattoIIIc5 (1.38e-11) ≈ RadauIIa7 (1.38e-11) ≈ RadauIIa5 (1.38e-11) ≈ LobattoIIIb5 (1.38e-11) ≈ SimpleMIRK5 (1.43e-11) ≈ MIRK5 (1.43e-11) ≈ RadauIIa3 (1.43e-11) ≈ MIRK6 (1.43e-11) ≈ LobattoIIIa4 (1.43e-11) ≈ SimpleMIRK6 (1.43e-11) ≈ LobattoIIIb4 (1.43e-11) < Single Shooting (5.0e-7) ≈ Multiple Shooting (5.0e-7)
   Unbeaten runs by method, as error (time); a run is beaten when another run is at least as accurate (as printed) and more than 1.2x faster:
-    MIRK4: 2 of 3 usable runs: 5.57e-12 (0.00027 s), 9.15e-8 (4.91e-5 s)
-    LobattoIIIc4: 1 of 3 usable runs: 5.85e-12 (0.000166 s)
-    LobattoIIIc5: 1 of 3 usable runs: 1.38e-11 (0.000191 s)
-    MIRK6: 1 of 3 usable runs: 2.0e-11 (7.36e-5 s)
-    MIRK5: 1 of 3 usable runs: 1.78e-9 (5.85e-5 s)
-    BVPM2: 1 of 3 usable runs: 9.15e-8 (5.63e-5 s)
-    Single Shooting: 3 of 3 usable runs: 5.0e-7 (1.58e-5 s), 3.57e-6 (1.54e-5 s), 8.78e-6 (1.52e-5 s)
+    MIRK4: 2 of 3 usable runs: 5.57e-12 (0.000483 s), 9.15e-8 (8.75e-5 s)
+    LobattoIIIc4: 1 of 3 usable runs: 5.85e-12 (0.000352 s)
+    LobattoIIIb5: 1 of 3 usable runs: 1.38e-11 (0.000421 s)
+    MIRK6: 1 of 3 usable runs: 2.0e-11 (0.000163 s)
+    MIRK5: 1 of 3 usable runs: 1.78e-9 (8.16e-5 s)
+    Single Shooting: 3 of 3 usable runs: 5.0e-7 (3.81e-5 s), 3.57e-6 (3.73e-5 s), 8.78e-6 (3.72e-5 s)
     RadauIIa3: none of 3 usable runs (every run is beaten)
     RadauIIa5: none of 3 usable runs (every run is beaten)
     RadauIIa7: none of 3 usable runs (every run is beaten)
     LobattoIIIa4: none of 3 usable runs (every run is beaten)
     LobattoIIIa5: none of 3 usable runs (every run is beaten)
     LobattoIIIb4: none of 3 usable runs (every run is beaten)
-    LobattoIIIb5: none of 3 usable runs (every run is beaten)
+    LobattoIIIc5: none of 3 usable runs (every run is beaten)
     Multiple Shooting: none of 3 usable runs (every run is beaten)
     SimpleMIRK4: none of 3 usable runs (every run is beaten)
     SimpleMIRK5: none of 3 usable runs (every run is beaten)
     SimpleMIRK6: none of 3 usable runs (every run is beaten)
+    BVPM2: none of 3 usable runs (every run is beaten)
     COLNEW: none of 3 usable runs (every run is beaten)
 ```
 
@@ -1139,9 +1142,9 @@ Build Info:
   Official https://julialang.org release
 Platform Info:
   OS: Linux (x86_64-linux-gnu)
-  CPU: 10 × AMD Ryzen 5 9600X 6-Core Processor
+  CPU: 10 × Intel(R) Core(TM) i7-8700 CPU @ 3.20GHz
   WORD_SIZE: 64
-  LLVM: libLLVM-18.1.7 (ORCJIT, znver5)
+  LLVM: libLLVM-18.1.7 (ORCJIT, skylake)
   GC: Built with stock GC
 Threads: 10 default, 1 interactive, 10 GC (on 10 virtual cores)
 Environment:
@@ -1155,9 +1158,9 @@ Package Information:
 Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/NonStiffBVP/Project.toml`
 ⌃ [ded0fc24] BVProblemLibrary v0.1.13
   [6e4b80f9] BenchmarkTools v1.8.0
-⌃ [764a87c0] BoundaryValueDiffEq v5.25.1
+  [764a87c0] BoundaryValueDiffEq v5.25.4
   [13f3f980] CairoMakie v0.15.17
-  [f3b72e0c] DiffEqDevTools v5.0.0
+⌃ [f3b72e0c] DiffEqDevTools v5.0.0
 ⌃ [5959db7a] NonlinearSolveFirstOrder v2.10.0
   [54ca160b] ODEInterface v0.5.2
 ⌃ [1dea7af3] OrdinaryDiffEq v7.8.1
@@ -1194,8 +1197,8 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [aae01518] BandedMatrices v1.14.0
   [18cc8868] BaseDirs v1.4.0
   [6e4b80f9] BenchmarkTools v1.8.0
-  [b2a6c25c] BinaryHeaps v1.1.0
-⌃ [764a87c0] BoundaryValueDiffEq v5.25.1
+⌃ [b2a6c25c] BinaryHeaps v1.1.0
+  [764a87c0] BoundaryValueDiffEq v5.25.4
 ⌃ [7227322d] BoundaryValueDiffEqAscher v1.18.1
 ⌃ [56b672f2] BoundaryValueDiffEqCore v2.8.5
 ⌃ [85d9eb09] BoundaryValueDiffEqFIRK v1.20.1
@@ -1211,11 +1214,11 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [6b39b394] CodecZstd v0.8.7
   [a2cac450] ColorBrewer v0.4.2
   [35d6a980] ColorSchemes v3.32.0
-  [3da002f7] ColorTypes v0.12.5
+⌃ [3da002f7] ColorTypes v0.12.5
   [c3611d14] ColorVectorSpace v0.11.3
-  [5ae59095] Colors v0.13.4
+⌃ [5ae59095] Colors v0.13.4
   [861a8166] Combinatorics v1.1.0
-  [38540f10] CommonSolve v0.2.14
+⌃ [38540f10] CommonSolve v0.2.14
   [bbf7d656] CommonSubexpressions v0.3.1
   [34da2185] Compat v4.18.1
   [a33af91c] CompositionsBase v0.1.2
@@ -1232,7 +1235,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [927a84f5] DelaunayTriangulation v1.7.0
   [8bb1440f] DelimitedFiles v1.9.1
 ⌃ [2b5f629d] DiffEqBase v7.21.6
-  [f3b72e0c] DiffEqDevTools v5.0.0
+⌃ [f3b72e0c] DiffEqDevTools v5.0.0
 ⌃ [77a26b50] DiffEqNoiseProcess v5.36.5
   [163ba53b] DiffResults v1.1.0
 ⌃ [b552c78f] DiffRules v1.18.0
@@ -1307,7 +1310,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌅ [23fbe1c1] Latexify v0.16.12
 ⌅ [73f95e8e] LatticeRules v0.0.2
 ⌃ [5078a376] LazyArrays v2.14.9
-  [21706172] LazyJLLWrappers v1.2.7
+⌃ [21706172] LazyJLLWrappers v1.2.7
   [8cdb02fc] LazyModules v0.3.1
 ⌃ [87fe0de2] LineSearch v0.1.20
 ⌃ [7ed4a6bd] LinearSolve v5.18.3
@@ -1346,7 +1349,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [1344f307] OrdinaryDiffEqLowOrderRK v2.2.6
 ⌃ [127b3ac7] OrdinaryDiffEqNonlinearSolve v2.9.10
 ⌃ [43230ef6] OrdinaryDiffEqRosenbrock v2.7.5
-  [b4bd8bb3] OrdinaryDiffEqRosenbrockTableaus v2.4.2
+⌃ [b4bd8bb3] OrdinaryDiffEqRosenbrockTableaus v2.4.2
 ⌃ [2d112036] OrdinaryDiffEqSDIRK v2.9.8
 ⌃ [b1df2697] OrdinaryDiffEqTsit5 v2.1.5
 ⌃ [79d7bb75] OrdinaryDiffEqVerner v2.4.2
@@ -1357,7 +1360,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌅ [69de0a69] Parsers v2.8.11
 ⌃ [eebad327] PkgVersion v0.3.3
   [ccf2f8ad] PlotThemes v3.3.0
-⌃ [995b91a9] PlotUtils v1.5.1
+⌅ [995b91a9] PlotUtils v1.5.1
 ⌃ [91a5bcdd] Plots v1.41.8
 ⌃ [e409e4f3] PoissonRandom v0.4.14
   [647866c9] PolygonOps v0.1.2
@@ -1371,7 +1374,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [43287f4e] PtrArrays v1.4.0
 ⌃ [0c0d3e7f] PureKLU v1.6.0
   [4b34888f] QOI v1.0.3
-  [1fd47b50] QuadGK v2.11.3
+⌃ [1fd47b50] QuadGK v2.11.3
 ⌅ [8a4e6c94] QuasiMonteCarlo v0.4.4
   [b3c3ace0] RangeArrays v0.3.2
   [c84ed2f1] Ratios v0.4.5
@@ -1391,7 +1394,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [7e49a35a] RuntimeGeneratedFunctions v0.5.27
 ⌃ [fdea26ae] SIMD v3.8.2
 ⌃ [0bca4576] SciMLBase v3.63.8
-  [b3e5b1b7] SciMLBenchmarkTools v1.2.0
+⌃ [b3e5b1b7] SciMLBenchmarkTools v1.2.0
 ⌃ [31c91b34] SciMLBenchmarks v0.2.1
 ⌃ [19f34311] SciMLJacobianOperators v0.1.20
 ⌃ [a6db7da4] SciMLLogging v2.1.0
@@ -1435,7 +1438,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [981d1d27] TriplotBase v0.1.0
   [781d530d] TruncatedStacktraces v1.4.0
   [1cfade01] UnicodeFun v0.4.1
-  [1986cc42] Unitful v1.29.0
+⌃ [1986cc42] Unitful v1.29.0
   [013be700] UnsafeAtomics v0.4.0
   [41fe7b60] Unzip v0.2.0
   [44d3d7a6] Weave v0.10.12
@@ -1451,7 +1454,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [2702e6a9] EpollShim_jll v0.0.20230411+1
 ⌃ [2e619515] Expat_jll v2.10.0+0
 ⌃ [b22a6f82] FFMPEG_jll v9.0.2+0
-  [a3f928ae] Fontconfig_jll v2.18.4+0
+⌃ [a3f928ae] Fontconfig_jll v2.18.4+0
 ⌅ [d7e528f0] FreeType2_jll v2.14.3+1
   [559328eb] FriBidi_jll v1.0.19+0
   [0656b61e] GLFW_jll v3.5.1+0

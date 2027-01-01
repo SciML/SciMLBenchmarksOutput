@@ -104,7 +104,7 @@ validate_solution(sol, tolerance)
 ```
 
 ```
-Shooting(DP5()): 0.000107 s, 0.363 MiB, 2 time points
+Shooting(DP5()): 0.000108 s, 0.363 MiB, 2 time points
 retcode: Success
 Interpolation: specialized 4th order "free" interpolation
 t: 2-element Vector{Float64}:
@@ -129,7 +129,7 @@ validate_solution(sol, tolerance)
 ```
 
 ```
-MIRK2: 2.27 s, 388.0 MiB, 2868 time points
+MIRK2: 2.41 s, 388.0 MiB, 2868 time points
 retcode: Success
 Interpolation: MIRK Order 2 Interpolation
 t: 2868-element Vector{Float64}:
@@ -206,7 +206,7 @@ validate_solution(sol, tolerance)
 ```
 
 ```
-MIRK3: 0.102 s, 94.7 MiB, 233 time points
+MIRK3: 0.109 s, 94.7 MiB, 233 time points
 retcode: Success
 Interpolation: MIRK Order 3 Interpolation
 t: 233-element Vector{Float64}:
@@ -283,7 +283,7 @@ validate_solution(sol, tolerance)
 ```
 
 ```
-MIRK4: 0.0444 s, 61.0 MiB, 68 time points
+MIRK4: 0.047 s, 61.0 MiB, 68 time points
 retcode: Success
 Interpolation: MIRK Order 4 Interpolation
 t: 68-element Vector{Float64}:
@@ -360,7 +360,7 @@ validate_solution(sol, tolerance)
 ```
 
 ```
-MIRK5: 0.0431 s, 68.2 MiB, 88 time points
+MIRK5: 0.0454 s, 68.2 MiB, 88 time points
 retcode: Success
 Interpolation: MIRK Order 5 Interpolation
 t: 88-element Vector{Float64}:
@@ -437,7 +437,7 @@ validate_solution(sol, tolerance)
 ```
 
 ```
-MIRK6: 0.0569 s, 92.7 MiB, 102 time points
+MIRK6: 0.0621 s, 92.7 MiB, 102 time points
 retcode: Success
 Interpolation: MIRK Order 6 Interpolation
 t: 102-element Vector{Float64}:
@@ -536,13 +536,13 @@ end
 
 ```
 Summary computed from the timings above, fastest first:
-  Shooting(DP5()) (0.000107 s) < MIRK5 (0.0431 s) ≈ MIRK4 (0.0444 s) < MIRK6 (0.0569 s) < MIRK3 (0.102 s) < MIRK2 (2.27 s)
+  Shooting(DP5()) (0.000108 s) < MIRK5 (0.0454 s) ≈ MIRK4 (0.047 s) < MIRK6 (0.0621 s) < MIRK3 (0.109 s) < MIRK2 (2.41 s)
   Shooting(DP5()): 1.0x the fastest, 0.363 MiB, 2 time points
-  MIRK5: 401.0x the fastest, 68.2 MiB, 88 time points
-  MIRK4: 413.0x the fastest, 61.0 MiB, 68 time points
-  MIRK6: 529.0x the fastest, 92.7 MiB, 102 time points
-  MIRK3: 952.0x the fastest, 94.7 MiB, 233 time points
-  MIRK2: 21100.0x the fastest, 388.0 MiB, 2868 time points
+  MIRK5: 419.0x the fastest, 68.2 MiB, 88 time points
+  MIRK4: 435.0x the fastest, 61.0 MiB, 68 time points
+  MIRK6: 574.0x the fastest, 92.7 MiB, 102 time points
+  MIRK3: 1010.0x the fastest, 94.7 MiB, 233 time points
+  MIRK2: 22200.0x the fastest, 388.0 MiB, 2868 time points
 ```
 
 
@@ -587,9 +587,9 @@ Package Information:
 Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/NonStiffBVP/Project.toml`
 ⌃ [ded0fc24] BVProblemLibrary v0.1.13
   [6e4b80f9] BenchmarkTools v1.8.0
-⌃ [764a87c0] BoundaryValueDiffEq v5.25.1
+  [764a87c0] BoundaryValueDiffEq v5.25.4
   [13f3f980] CairoMakie v0.15.17
-  [f3b72e0c] DiffEqDevTools v5.0.0
+⌃ [f3b72e0c] DiffEqDevTools v5.0.0
 ⌃ [5959db7a] NonlinearSolveFirstOrder v2.10.0
   [54ca160b] ODEInterface v0.5.2
 ⌃ [1dea7af3] OrdinaryDiffEq v7.8.1
@@ -626,8 +626,8 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [aae01518] BandedMatrices v1.14.0
   [18cc8868] BaseDirs v1.4.0
   [6e4b80f9] BenchmarkTools v1.8.0
-  [b2a6c25c] BinaryHeaps v1.1.0
-⌃ [764a87c0] BoundaryValueDiffEq v5.25.1
+⌃ [b2a6c25c] BinaryHeaps v1.1.0
+  [764a87c0] BoundaryValueDiffEq v5.25.4
 ⌃ [7227322d] BoundaryValueDiffEqAscher v1.18.1
 ⌃ [56b672f2] BoundaryValueDiffEqCore v2.8.5
 ⌃ [85d9eb09] BoundaryValueDiffEqFIRK v1.20.1
@@ -643,11 +643,11 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [6b39b394] CodecZstd v0.8.7
   [a2cac450] ColorBrewer v0.4.2
   [35d6a980] ColorSchemes v3.32.0
-  [3da002f7] ColorTypes v0.12.5
+⌃ [3da002f7] ColorTypes v0.12.5
   [c3611d14] ColorVectorSpace v0.11.3
-  [5ae59095] Colors v0.13.4
+⌃ [5ae59095] Colors v0.13.4
   [861a8166] Combinatorics v1.1.0
-  [38540f10] CommonSolve v0.2.14
+⌃ [38540f10] CommonSolve v0.2.14
   [bbf7d656] CommonSubexpressions v0.3.1
   [34da2185] Compat v4.18.1
   [a33af91c] CompositionsBase v0.1.2
@@ -664,7 +664,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [927a84f5] DelaunayTriangulation v1.7.0
   [8bb1440f] DelimitedFiles v1.9.1
 ⌃ [2b5f629d] DiffEqBase v7.21.6
-  [f3b72e0c] DiffEqDevTools v5.0.0
+⌃ [f3b72e0c] DiffEqDevTools v5.0.0
 ⌃ [77a26b50] DiffEqNoiseProcess v5.36.5
   [163ba53b] DiffResults v1.1.0
 ⌃ [b552c78f] DiffRules v1.18.0
@@ -739,7 +739,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌅ [23fbe1c1] Latexify v0.16.12
 ⌅ [73f95e8e] LatticeRules v0.0.2
 ⌃ [5078a376] LazyArrays v2.14.9
-  [21706172] LazyJLLWrappers v1.2.7
+⌃ [21706172] LazyJLLWrappers v1.2.7
   [8cdb02fc] LazyModules v0.3.1
 ⌃ [87fe0de2] LineSearch v0.1.20
 ⌃ [7ed4a6bd] LinearSolve v5.18.3
@@ -778,7 +778,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [1344f307] OrdinaryDiffEqLowOrderRK v2.2.6
 ⌃ [127b3ac7] OrdinaryDiffEqNonlinearSolve v2.9.10
 ⌃ [43230ef6] OrdinaryDiffEqRosenbrock v2.7.5
-  [b4bd8bb3] OrdinaryDiffEqRosenbrockTableaus v2.4.2
+⌃ [b4bd8bb3] OrdinaryDiffEqRosenbrockTableaus v2.4.2
 ⌃ [2d112036] OrdinaryDiffEqSDIRK v2.9.8
 ⌃ [b1df2697] OrdinaryDiffEqTsit5 v2.1.5
 ⌃ [79d7bb75] OrdinaryDiffEqVerner v2.4.2
@@ -789,7 +789,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌅ [69de0a69] Parsers v2.8.11
 ⌃ [eebad327] PkgVersion v0.3.3
   [ccf2f8ad] PlotThemes v3.3.0
-⌃ [995b91a9] PlotUtils v1.5.1
+⌅ [995b91a9] PlotUtils v1.5.1
 ⌃ [91a5bcdd] Plots v1.41.8
 ⌃ [e409e4f3] PoissonRandom v0.4.14
   [647866c9] PolygonOps v0.1.2
@@ -803,7 +803,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [43287f4e] PtrArrays v1.4.0
 ⌃ [0c0d3e7f] PureKLU v1.6.0
   [4b34888f] QOI v1.0.3
-  [1fd47b50] QuadGK v2.11.3
+⌃ [1fd47b50] QuadGK v2.11.3
 ⌅ [8a4e6c94] QuasiMonteCarlo v0.4.4
   [b3c3ace0] RangeArrays v0.3.2
   [c84ed2f1] Ratios v0.4.5
@@ -823,7 +823,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [7e49a35a] RuntimeGeneratedFunctions v0.5.27
 ⌃ [fdea26ae] SIMD v3.8.2
 ⌃ [0bca4576] SciMLBase v3.63.8
-  [b3e5b1b7] SciMLBenchmarkTools v1.2.0
+⌃ [b3e5b1b7] SciMLBenchmarkTools v1.2.0
 ⌃ [31c91b34] SciMLBenchmarks v0.2.1
 ⌃ [19f34311] SciMLJacobianOperators v0.1.20
 ⌃ [a6db7da4] SciMLLogging v2.1.0
@@ -867,7 +867,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [981d1d27] TriplotBase v0.1.0
   [781d530d] TruncatedStacktraces v1.4.0
   [1cfade01] UnicodeFun v0.4.1
-  [1986cc42] Unitful v1.29.0
+⌃ [1986cc42] Unitful v1.29.0
   [013be700] UnsafeAtomics v0.4.0
   [41fe7b60] Unzip v0.2.0
   [44d3d7a6] Weave v0.10.12
@@ -883,7 +883,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [2702e6a9] EpollShim_jll v0.0.20230411+1
 ⌃ [2e619515] Expat_jll v2.10.0+0
 ⌃ [b22a6f82] FFMPEG_jll v9.0.2+0
-  [a3f928ae] Fontconfig_jll v2.18.4+0
+⌃ [a3f928ae] Fontconfig_jll v2.18.4+0
 ⌅ [d7e528f0] FreeType2_jll v2.14.3+1
   [559328eb] FriBidi_jll v1.0.19+0
   [0656b61e] GLFW_jll v3.5.1+0
