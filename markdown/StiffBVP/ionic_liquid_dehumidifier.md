@@ -177,6 +177,8 @@ reltols = 1.0 ./ 10.0 .^ (1:3);
 
 # Benchmarks
 
+The benchmark measures final-time error against a separate `MIRK6` solve with initial mesh spacing `dt = 0.05` and `abstol = reltol = 1e-7`. Scoring proceeds only if this reference solve succeeds.
+
 ```julia
 iᵥ_ₛₐₜ(T) = 10^(6.697227966814859 - 273.8702703951898 /
                                     (T + 642.1729733423742))
@@ -307,8 +309,10 @@ bvp_fun = BVPFunction(
 )
 
 prob = TwoPointBVProblem(bvp_fun, u0, tspan, p)
-sol = solve(prob, RadauIIa7(nested_nlsolve = true, nested_nlsolve_kwargs = (; abstol = 1e-3, reltol = 1e-3)), dt = dt, abstol = 1e-5)
-testsol = TestSolution(sol)
+reference_sol = solve(prob, MIRK6(), dt = dt, abstol = 1.0e-7, reltol = 1.0e-7)
+successful_retcode(reference_sol) ||
+    error("Reference solve failed with return code $(reference_sol.retcode)")
+testsol = TestSolution(reference_sol)
 wp_set = WorkPrecisionSet(prob, abstols, reltols, getfield.(solvers_all, :solver);
     names = getfield.(solvers_all, :name), appxsol = testsol, maxiters = Int(1e4),
     error_estimate = :final)
@@ -385,9 +389,9 @@ wp_verdict(wp_set)
 ```
 Summary computed from the final errors and times above:
   Runs without a finite error and time (failed, timed out or diverged): none
-  Smallest error reached, most accurate first: COLNEW (1.42e-7) < LobattoIIIa4 (0.000517) ≈ LobattoIIIc4 (0.000517) ≈ LobattoIIIb4 (0.000517) ≈ RadauIIa3 (0.000517) ≈ RadauIIa7 (0.000517) ≈ LobattoIIIa3 (0.000517) ≈ LobattoIIIb3 (0.000517) ≈ LobattoIIIc3 (0.000517) ≈ RadauIIa5 (0.000517) ≈ LobattoIIIc5 (0.000517) ≈ LobattoIIIa5 (0.000517) ≈ LobattoIIIb5 (0.000517)
+  Smallest error reached, most accurate first: COLNEW (4.9e-8) < LobattoIIIa4 (0.000517) ≈ LobattoIIIc4 (0.000517) ≈ LobattoIIIb4 (0.000517) ≈ RadauIIa3 (0.000517) ≈ RadauIIa7 (0.000517) ≈ LobattoIIIa3 (0.000517) ≈ LobattoIIIb3 (0.000517) ≈ LobattoIIIc3 (0.000517) ≈ RadauIIa5 (0.000517) ≈ LobattoIIIc5 (0.000517) ≈ LobattoIIIa5 (0.000517) ≈ LobattoIIIb5 (0.000517)
   Unbeaten runs by method, as error (time); a run is beaten when another run is at least as accurate (as printed) and more than 1.2x faster:
-    COLNEW: 2 of 3 usable runs: 1.42e-7 (0.00244 s), 1.42e-7 (0.00249 s)
+    COLNEW: 3 of 3 usable runs: 4.9e-8 (0.0117 s), 4.9e-8 (0.0118 s), 4.9e-8 (0.0125 s)
     RadauIIa3: none of 3 usable runs (every run is beaten)
     RadauIIa5: none of 3 usable runs (every run is beaten)
     RadauIIa7: none of 3 usable runs (every run is beaten)

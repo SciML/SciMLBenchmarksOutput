@@ -262,8 +262,10 @@ bvp_fun = BVPFunction(
 )
 
 prob = TwoPointBVProblem(bvp_fun, u0, tspan, p)
-sol = solve(prob, RadauIIa7(nested_nlsolve = true, nested_nlsolve_kwargs = (; abstol = 1e-3, reltol = 1e-3)), dt = dt, abstol = 1e-5)
-testsol = TestSolution(sol)
+reference_sol = solve(prob, MIRK6(), dt = dt, abstol = 1.0e-7, reltol = 1.0e-7)
+successful_retcode(reference_sol) ||
+    error("Reference solve failed with return code $(reference_sol.retcode)")
+testsol = TestSolution(reference_sol)
 wp_set = WorkPrecisionSet(prob, abstols, reltols, getfield.(solvers_all, :solver);
     names = getfield.(solvers_all, :name), appxsol = testsol, maxiters = Int(1e4),
     error_estimate = :final)
