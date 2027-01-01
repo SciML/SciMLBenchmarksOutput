@@ -634,12 +634,12 @@ end
 
 ```
 6-element Vector{Float64}:
- 2.8875e-5
- 1.8856e-5
- 7.4361e-5
- 9.5511e-5
- 7.5373e-5
- 7.2107e-5
+ 2.9856e-5
+ 1.8935e-5
+ 7.5794e-5
+ 9.6533e-5
+ 7.5924e-5
+ 7.2627e-5
 ```
 
 
@@ -693,24 +693,24 @@ end
 ```
 
 ```
-3.095376 seconds (11.72 M allocations: 578.757 MiB, 1.52% gc time, 91.11%
+3.209159 seconds (11.72 M allocations: 579.150 MiB, 1.64% gc time, 91.08%
  compilation time)
-  5.846188 seconds (24.32 M allocations: 1.121 GiB, 1.41% gc time, 96.59% c
+  5.923725 seconds (24.32 M allocations: 1.120 GiB, 1.38% gc time, 96.65% c
 ompilation time)
- 56.154765 seconds (13.76 M allocations: 1.216 GiB, 0.41% gc time, 6.05% co
+ 56.373845 seconds (13.76 M allocations: 1.217 GiB, 0.42% gc time, 5.89% co
 mpilation time)
- 57.334410 seconds (19.76 M allocations: 1.671 GiB, 0.93% gc time, 6.76% co
+ 60.328223 seconds (19.76 M allocations: 1.671 GiB, 0.88% gc time, 6.27% co
 mpilation time)
- 43.899808 seconds (8.00 M allocations: 1.096 GiB, 0.95% gc time, 5.25% com
+ 43.427873 seconds (8.00 M allocations: 1.096 GiB, 0.98% gc time, 5.60% com
 pilation time)
 
 6-element Vector{Float64}:
- 40.554507649
-  0.197449031
- 54.390606408
- 49.962865645
- 51.245395974
-  0.190031565
+ 41.027869013
+  0.19718208
+ 54.932523883
+ 50.080849744
+ 57.945118666
+  0.194538228
 ```
 
 
@@ -750,11 +750,11 @@ end
 ```
 6-element Vector{Float64}:
  0.0
- 0.004458216
- 0.061465833
- 0.092378919
- 0.085822867
- 0.003338366
+ 0.004433424
+ 0.061813928
+ 0.106221475
+ 0.076263599
+ 0.003379133
 ```
 
 
@@ -798,11 +798,11 @@ end
 ```
 6-element Vector{Float64}:
  0.0
- 0.000540745
- 0.001788449
- 0.001418629
- 0.002228081
- 0.002347317
+ 0.000551005
+ 0.001785418
+ 0.001431487
+ 0.002249189
+ 0.002374657
 ```
 
 
@@ -822,17 +822,17 @@ display(forward_timings)
      │ String                     Float64    Float64    Float64     Float64
 ─────┼─────────────────────────────────────────────────────────────────────
 ─────
-   1 │ Compile-time CSA           2.8875e-5  40.5545    0.0         0.0
-   2 │ DSA                        1.8856e-5   0.197449  0.00445822  0.00054
-0745
-   3 │ CSA user-Jacobian          7.4361e-5  54.3906    0.0614658   0.00178
-845
-   4 │ AD-Jacobian                9.5511e-5  49.9629    0.0923789   0.00141
-863
-   5 │ AD-Jv seeding              7.5373e-5  51.2454    0.0858229   0.00222
-808
-   6 │ Numerical Differentiation  7.2107e-5   0.190032  0.00333837  0.00234
-732
+   1 │ Compile-time CSA           2.9856e-5  41.0279    0.0         0.0
+   2 │ DSA                        1.8935e-5   0.197182  0.00443342  0.00055
+1005
+   3 │ CSA user-Jacobian          7.5794e-5  54.9325    0.0618139   0.00178
+542
+   4 │ AD-Jacobian                9.6533e-5  50.0808    0.106221    0.00143
+149
+   5 │ AD-Jv seeding              7.5924e-5  57.9451    0.0762636   0.00224
+919
+   6 │ Numerical Differentiation  7.2627e-5   0.194538  0.00337913  0.00237
+466
 ```
 
 
@@ -930,11 +930,11 @@ SciMLSensitivity.BacksolveAdjoint{0, true, Val{:central}, Bool}(false, true
 Test Summary:                               | Pass  Total  Time
 Report missing Backsolve timings and errors |    3      3  2.0s
 Test.DefaultTestSet("Report missing Backsolve timings and errors", Any[], 3
-, false, false, true, 1.798636809605189e9, 1.798636811640481e9, false, "/ho
+, false, false, true, 1.798768294691926e9, 1.798768296737441e9, false, "/ho
 me/fleet/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl
 /SciMLBenchmarks.jl/benchmarks/AutomaticDifferentiation/SimpleODEAD.jmd", R
-andom.Xoshiro(0x3c1b15fbbf7d3350, 0x6434f9301e26063f, 0xcbef193609af30e3, 0
-x1f131535a964c560, 0x3deb1411ec1ca01c))
+andom.Xoshiro(0xb0af425bdc86a254, 0xa36662bbc88d16f3, 0xfb9400004b3462d9, 0
+xb15d0248a26ba1c2, 0x5e517a8d1f2541b8))
 ```
 
 
@@ -1005,15 +1005,15 @@ end
 
 ```
 Test Summary:               | Pass  Total   Time
-Backsolve forward endpoints |   27     27  17.2s
+Backsolve forward endpoints |   27     27  17.4s
 Test Summary:                 | Pass  Total  Time
 Reject partial reverse solves |    3      3  2.1s
 Test.DefaultTestSet("Reject partial reverse solves", Any[], 3, false, false
-, true, 1.798636828975725e9, 1.798636831117177e9, false, "/home/fleet/.loca
+, true, 1.798768314260209e9, 1.798768316352171e9, false, "/home/fleet/.loca
 l/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmar
 ks.jl/benchmarks/AutomaticDifferentiation/SimpleODEAD.jmd", Random.Xoshiro(
-0x3c1b15fbbf7d3350, 0x6434f9301e26063f, 0xcbef193609af30e3, 0x1f131535a964c
-560, 0x3deb1411ec1ca01c))
+0xb0af425bdc86a254, 0xa36662bbc88d16f3, 0xfb9400004b3462d9, 0xb15d0248a26ba
+1c2, 0x5e517a8d1f2541b8))
 ```
 
 
@@ -1056,20 +1056,20 @@ end
 ```
 
 ```
-2.044102 seconds (9.90 M allocations: 503.421 MiB, 1.10% gc time, 99.98% 
+2.092247 seconds (9.90 M allocations: 502.968 MiB, 2.06% gc time, 99.98% 
 compilation time)
-  4.209091 seconds (23.13 M allocations: 1.108 GiB, 1.90% gc time, 99.81% c
+  4.279431 seconds (23.13 M allocations: 1.108 GiB, 2.02% gc time, 99.85% c
 ompilation time)
- 50.005742 seconds (197.53 M allocations: 10.430 GiB, 3.18% gc time, 99.96%
+ 51.782906 seconds (197.52 M allocations: 10.429 GiB, 2.76% gc time, 99.96%
  compilation time)
-  0.397616 seconds (2.13 M allocations: 110.542 MiB, 99.78% compilation tim
-e)
-(times = [3.4796e-5, 0.002830144, 0.000161727, 0.000197784, 0.000150154, 0.
-00025308, 0.00055406, 0.000390861, 0.000273358, 0.000375392, 0.000236248, 0
-.000201131], errors = [0.0, 0.0001361867564566343, 7.825104894891871e-5, 7.
-846724290080916e-5, 7.847017720150285e-5, 7.82010206575425e-5, 7.8201015148
-33208e-5, 7.820486665579423e-5, 0.00010391621804207256, 0.00010392586207838
-939, 0.00010392586216108072, 0.0001570014403840637])
+  0.429647 seconds (2.13 M allocations: 110.558 MiB, 4.72% gc time, 99.79% 
+compilation time)
+(times = [3.4706e-5, 0.002773383, 0.000164683, 0.000202694, 0.000154172, 0.
+000254032, 0.000544744, 0.000392264, 0.000276565, 0.000387275, 0.000233122,
+ 0.000202224], errors = [0.0, 0.0001361867564566343, 7.825104894891871e-5, 
+7.846724290080916e-5, 7.847017720150285e-5, 7.82010206575425e-5, 7.82010151
+4833208e-5, 7.820486665579423e-5, 0.00010391621804207256, 0.000103925862078
+38939, 0.00010392586216108072, 0.0001570014403840637])
 ```
 
 
@@ -1121,18 +1121,18 @@ end
 ```
 
 ```
-5.564159 seconds (21.47 M allocations: 1018.106 MiB, 1.32% gc time, 96.34
+5.634333 seconds (21.47 M allocations: 1018.118 MiB, 1.52% gc time, 95.84
 % compilation time)
 ReverseDiff fails: Algorithm Choice not Allowed
- 20.231773 seconds (58.31 M allocations: 2.605 GiB, 2.00% gc time, 99.91% c
+ 20.213278 seconds (58.31 M allocations: 2.605 GiB, 1.83% gc time, 99.87% c
 ompilation time)
- 91.867823 seconds (127.85 M allocations: 6.842 GiB, 0.89% gc time, 46.72% 
+ 96.847169 seconds (127.84 M allocations: 6.842 GiB, 0.91% gc time, 44.97% 
 compilation time: <1% of which was recompilation)
-  3.067649 seconds (7.08 M allocations: 392.550 MiB, 3.31% gc time, 82.47% 
+  3.070989 seconds (7.08 M allocations: 392.512 MiB, 2.83% gc time, 82.47% 
 compilation time: <1% of which was recompilation)
-(times = Union{Missing, Float64}[0.20093383, missing, 1.23603566, 0.8768345
-33, 0.196867736, 0.070002476, 0.132742244, 0.075919689, 23.054561373, 21.75
-0276291, 4.860318948, 0.472469308], errors = Union{Missing, Float64}[0.0, m
+(times = Union{Missing, Float64}[0.202589394, missing, 1.222312954, 1.11649
+5327, 0.21503446, 0.070718358, 0.163050112, 0.077201802, 24.305203942, 19.1
+1176869, 4.886227499, 0.474984756], errors = Union{Missing, Float64}[0.0, m
 issing, 6.452414656827577e-5, 6.456450182635997e-5, 6.459654417825827e-5, 6
 .477872068270398e-5, 6.441080189007214e-5, 6.480872796179541e-5, 6.43481447
 594538e-5, 6.436418947228962e-5, 6.436450111166044e-5, 3.8397717615815606e-
@@ -1194,18 +1194,18 @@ end
 ```
 
 ```
-5.014183 seconds (18.58 M allocations: 862.581 MiB, 1.65% gc time, 99.91%
+5.173741 seconds (18.58 M allocations: 862.592 MiB, 1.62% gc time, 99.92%
  compilation time)
 ReverseDiff fails: Algorithm Choice not Allowed
- 14.211077 seconds (60.27 M allocations: 2.805 GiB, 2.96% gc time, 99.96% c
+ 14.560753 seconds (60.27 M allocations: 2.805 GiB, 2.85% gc time, 99.96% c
 ompilation time)
- 60.592042 seconds (99.58 M allocations: 5.068 GiB, 1.24% gc time, 65.04% c
+ 59.457108 seconds (99.58 M allocations: 5.068 GiB, 1.19% gc time, 63.45% c
 ompilation time)
-  4.362208 seconds (31.78 M allocations: 1.498 GiB, 8.81% gc time, 99.84% c
+  4.017419 seconds (31.78 M allocations: 1.498 GiB, 7.94% gc time, 99.83% c
 ompilation time)
-(times = Union{Missing, Float64}[0.003888819, missing, 0.265259504, 0.61432
-2921, 0.117968835, 0.074812954, 0.29805276, 0.085845738, 4.957510618, 10.83
-8886835, 2.230352332, 0.006273055], errors = Union{Missing, Float64}[0.0, m
+(times = Union{Missing, Float64}[0.003829668, missing, 0.266378654, 0.70326
+4634, 0.118397003, 0.074925975, 0.285377695, 0.08446691, 4.877574988, 11.10
+7560914, 2.291499235, 0.006199586], errors = Union{Missing, Float64}[0.0, m
 issing, 2.7139437907163305e-7, 2.7020629282956885e-7, 2.7152282006605374e-7
 , 2.7268075162772045e-7, 2.7255012346744245e-7, 2.726260068528149e-7, 2.682
 162590450647e-7, 2.680583712804545e-7, 2.6809182476168576e-7, 5.76041820057
@@ -1276,20 +1276,20 @@ end
 ```
 Test Summary:                             | Pass  Total  Time
 PKPD checkpoints preserve the saved times |    3      3  0.1s
-  2.008102 seconds (9.37 M allocations: 473.785 MiB, 1.41% gc time, 99.92% 
+  1.915490 seconds (9.37 M allocations: 473.800 MiB, 0.87% gc time, 99.93% 
 compilation time)
-  2.439839 seconds (13.45 M allocations: 644.247 MiB, 1.25% gc time, 96.43%
+  2.453244 seconds (13.45 M allocations: 644.157 MiB, 2.10% gc time, 96.17%
  compilation time)
- 22.124769 seconds (71.82 M allocations: 3.693 GiB, 1.33% gc time, 99.78% c
+ 21.986437 seconds (71.81 M allocations: 3.693 GiB, 1.26% gc time, 99.78% c
 ompilation time)
-  0.468657 seconds (5.83 M allocations: 301.003 MiB, 4.90% gc time, 97.66% 
+  0.472323 seconds (5.83 M allocations: 300.997 MiB, 5.01% gc time, 97.34% 
 compilation time)
-(times = [0.000864538, 0.078742486, 0.002172908, 0.001758912, 0.000819913, 
-0.00153603, 0.002325135, 0.00161505, 0.005926761, 0.005691564, 0.002157768,
- 0.005172721], errors = [0.0, 2.4048016549991466e-9, 1.903648672693317e-6, 
-1.993458446464645e-6, 1.9029716123873985e-6, 4.505023818307959e-9, 4.506135
-936625484e-9, 4.6040476355632644e-9, 8.965071540012424e-9, 8.98878634092061
-8e-9, 8.988786948120559e-9, 9.799362441685318e-5])
+(times = [0.000742599, 0.077780958, 0.002188693, 0.001722469, 0.000838461, 
+0.001551996, 0.002321175, 0.001598403, 0.00597042, 0.005793736, 0.002138348
+, 0.005161084], errors = [0.0, 2.4048016549991466e-9, 1.903648672693317e-6,
+ 1.993458446464645e-6, 1.9029716123873985e-6, 4.505023818307959e-9, 4.50613
+5936625484e-9, 4.6040476355632644e-9, 8.965071540012424e-9, 8.9887863409206
+18e-9, 8.988786948120559e-9, 9.799362441685318e-5])
 ```
 
 
@@ -1314,18 +1314,18 @@ Markdown.parse(PrettyTables.pretty_table(
 
 |                   **methods** |      **LV** | **Bruss** | **Pollution** |    **PKPD** |
 | -----------------------------:| -----------:| ---------:| -------------:| -----------:|
-|                   ForwardDiff |   3.4796e-5 |  0.200934 |    0.00388882 | 0.000864538 |
-|                   ReverseDiff |  0.00283014 |   missing |       missing |   0.0787425 |
-| InterpolatingAdjoint User Jac | 0.000161727 |   1.23604 |       0.26526 |  0.00217291 |
-|   InterpolatingAdjoint AD Jac | 0.000197784 |  0.876835 |      0.614323 |  0.00175891 |
-|      InterpolatingAdjoint v'J | 0.000150154 |  0.196868 |      0.117969 | 0.000819913 |
-|    QuadratureAdjoint User Jac |  0.00025308 | 0.0700025 |      0.074813 |  0.00153603 |
-|      QuadratureAdjoint AD Jac |  0.00055406 |  0.132742 |      0.298053 |  0.00232513 |
-|         QuadratureAdjoint v'J | 0.000390861 | 0.0759197 |     0.0858457 |  0.00161505 |
-|     BacksolveAdjoint User Jac | 0.000273358 |   23.0546 |       4.95751 |  0.00592676 |
-|       BacksolveAdjoint AD Jac | 0.000375392 |   21.7503 |       10.8389 |  0.00569156 |
-|          BacksolveAdjoint v'J | 0.000236248 |   4.86032 |       2.23035 |  0.00215777 |
-|     Numerical Differentiation | 0.000201131 |  0.472469 |    0.00627305 |  0.00517272 |
+|                   ForwardDiff |   3.4706e-5 |  0.202589 |    0.00382967 | 0.000742599 |
+|                   ReverseDiff |  0.00277338 |   missing |       missing |    0.077781 |
+| InterpolatingAdjoint User Jac | 0.000164683 |   1.22231 |      0.266379 |  0.00218869 |
+|   InterpolatingAdjoint AD Jac | 0.000202694 |    1.1165 |      0.703265 |  0.00172247 |
+|      InterpolatingAdjoint v'J | 0.000154172 |  0.215034 |      0.118397 | 0.000838461 |
+|    QuadratureAdjoint User Jac | 0.000254032 | 0.0707184 |      0.074926 |    0.001552 |
+|      QuadratureAdjoint AD Jac | 0.000544744 |   0.16305 |      0.285378 |  0.00232117 |
+|         QuadratureAdjoint v'J | 0.000392264 | 0.0772018 |     0.0844669 |   0.0015984 |
+|     BacksolveAdjoint User Jac | 0.000276565 |   24.3052 |       4.87757 |  0.00597042 |
+|       BacksolveAdjoint AD Jac | 0.000387275 |   19.1118 |       11.1076 |  0.00579374 |
+|          BacksolveAdjoint v'J | 0.000233122 |   4.88623 |        2.2915 |  0.00213835 |
+|     Numerical Differentiation | 0.000202224 |  0.474985 |    0.00619959 |  0.00516108 |
 
 
 
@@ -1405,7 +1405,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [6a86dc24] FiniteDiff v2.33.1
   [f6369f11] ForwardDiff v1.5.1
 ⌃ [7ed4a6bd] LinearSolve v5.26.1
-⌃ [da2b9cff] Mooncake v0.5.81
+  [da2b9cff] Mooncake v0.5.84
   [1dea7af3] OrdinaryDiffEq v7.8.4
 ⌃ [43230ef6] OrdinaryDiffEqRosenbrock v2.9.4
 ⌃ [65888b18] ParameterizedFunctions v5.27.3
@@ -1415,7 +1415,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [31c91b34] SciMLBenchmarks v0.2.3
 ⌃ [1ed8b502] SciMLSensitivity v7.119.18
 ⌃ [90137ffa] StaticArrays v1.9.26
-⌃ [c3572dad] Sundials v6.12.1
+  [c3572dad] Sundials v6.12.12
   [9f7883ad] Tracker v0.2.39
 ⌃ [e88e6eb3] Zygote v0.7.24
   [37e2e46d] LinearAlgebra v1.12.0
@@ -1449,7 +1449,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [b2a6c25c] BinaryHeaps v1.1.0
 ⌃ [caf10ac8] BipartiteGraphs v0.1.16
   [8e7c35d0] BlockArrays v1.11.0
-  [70df07ce] BracketingNonlinearSolve v1.17.0
+⌃ [70df07ce] BracketingNonlinearSolve v1.17.0
   [fa961155] CEnum v1.0.0
   [8be319e6] Chain v1.0.0
 ⌃ [082447d4] ChainRules v1.74.15
@@ -1551,8 +1551,8 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [dbe65cb8] MistyClosures v2.1.0
 ⌃ [961ee093] ModelingToolkit v11.49.1
 ⌃ [7771a370] ModelingToolkitBase v1.86.0
-  [6bb917b9] ModelingToolkitTearing v1.20.10
-⌃ [da2b9cff] Mooncake v0.5.81
+⌃ [6bb917b9] ModelingToolkitTearing v1.20.10
+  [da2b9cff] Mooncake v0.5.84
   [2e0e35c7] Moshi v0.3.13
 ⌃ [46d2c3a1] MuladdMacro v0.2.8
   [102ac46a] MultivariatePolynomials v0.6.7
@@ -1596,7 +1596,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [92933f4c] ProgressMeter v1.13.0
   [43287f4e] PtrArrays v1.4.0
 ⌃ [0c0d3e7f] PureKLU v1.8.0
-  [1fd47b50] QuadGK v2.11.3
+⌃ [1fd47b50] QuadGK v2.11.3
   [e6cf234a] RandomNumbers v1.6.0
 ⌃ [a3311ec8] ReactantCore v0.1.28
   [988b38a3] ReadOnlyArrays v0.2.0
@@ -1612,7 +1612,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [9fe22ead] RespecializeParams v1.3.1
   [37e2e3b7] ReverseDiff v1.18.16
   [79098fc4] Rmath v0.9.0
-  [f2b01f46] Roots v3.0.18
+⌃ [f2b01f46] Roots v3.0.18
 ⌃ [7e49a35a] RuntimeGeneratedFunctions v0.5.28
 ⌃ [9dfe8606] SCCNonlinearSolve v1.17.2
 ⌃ [0bca4576] SciMLBase v3.63.5
@@ -1649,7 +1649,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [892a3eda] StringManipulation v0.6.1
   [09ab397b] StructArrays v0.7.5
   [53d494c1] StructIO v0.3.1
-⌃ [c3572dad] Sundials v6.12.1
+  [c3572dad] Sundials v6.12.12
 ⌃ [2efcf032] SymbolicIndexingInterface v0.3.59
 ⌃ [19f23fe9] SymbolicLimits v1.3.6
 ⌃ [d1185830] SymbolicUtils v4.58.3

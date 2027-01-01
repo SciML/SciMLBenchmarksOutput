@@ -286,29 +286,29 @@ end
 ```
 
 ```
-(n, t) = (2, 0.000440876)
-(n, t) = (3, 0.003927328)
-(n, t) = (4, 0.016308789)
-(n, t) = (5, 0.056938133)
-(n, t) = (6, 0.15056643)
-(n, t) = (7, 0.388246308)
-(n, t) = (8, 0.980557318)
-(n, t) = (9, 1.674558215)
-(n, t) = (10, 3.343842774)
-(n, t) = (12, 10.594913328)
-(n, t) = (15, 46.920677111)
+(n, t) = (2, 0.000449184)
+(n, t) = (3, 0.004075776)
+(n, t) = (4, 0.016346884)
+(n, t) = (5, 0.104861688)
+(n, t) = (6, 0.263251267)
+(n, t) = (7, 0.411870031)
+(n, t) = (8, 0.922866141)
+(n, t) = (9, 1.778150665)
+(n, t) = (10, 3.380633349)
+(n, t) = (12, 11.835610319)
+(n, t) = (15, 52.509843936)
 11-element Vector{Float64}:
-  0.000440876
-  0.003927328
-  0.016308789
-  0.056938133
-  0.15056643
-  0.388246308
-  0.980557318
-  1.674558215
-  3.343842774
- 10.594913328
- 46.920677111
+  0.000449184
+  0.004075776
+  0.016346884
+  0.104861688
+  0.263251267
+  0.411870031
+  0.922866141
+  1.778150665
+  3.380633349
+ 11.835610319
+ 52.509843936
 ```
 
 
@@ -339,27 +339,27 @@ end
 ```
 
 ```
-(n, t) = (2, 0.001234191)
-(n, t) = (3, 0.011067799)
-(n, t) = (4, 0.040133293)
-(n, t) = (5, 0.121697553)
-(n, t) = (6, 0.314639038)
-(n, t) = (7, 0.886849546)
-(n, t) = (8, 1.649324363)
-(n, t) = (9, 3.967164496)
-(n, t) = (10, 7.083288602)
-(n, t) = (12, 19.357610107)
+(n, t) = (2, 0.001348193)
+(n, t) = (3, 0.010945478)
+(n, t) = (4, 0.040689235)
+(n, t) = (5, 0.122021029)
+(n, t) = (6, 0.315263626)
+(n, t) = (7, 0.888197453)
+(n, t) = (8, 1.643900904)
+(n, t) = (9, 3.861942502)
+(n, t) = (10, 7.063294983)
+(n, t) = (12, 19.681905423)
 10-element Vector{Float64}:
-  0.001234191
-  0.011067799
-  0.040133293
-  0.121697553
-  0.314639038
-  0.886849546
-  1.649324363
-  3.967164496
-  7.083288602
- 19.357610107
+  0.001348193
+  0.010945478
+  0.040689235
+  0.122021029
+  0.315263626
+  0.888197453
+  1.643900904
+  3.861942502
+  7.063294983
+ 19.681905423
 ```
 
 
@@ -403,155 +403,154 @@ end
 ```
 
 ```
-0.002380 seconds (9.69 k allocations: 1.127 MiB)
-  0.001450 seconds (6.40 k allocations: 2.068 MiB)
-  0.001824 seconds (7.77 k allocations: 601.648 KiB)
-  0.000764 seconds (4.61 k allocations: 309.508 KiB)
-  0.000758 seconds (2.32 k allocations: 240.523 KiB)
-  0.001285 seconds (7.92 k allocations: 505.797 KiB)
-  0.382716 seconds (1.21 M allocations: 69.770 MiB, 4.04% gc time, 94.02% c
-ompilation time: 9% of which was recompilation)
-(n, ts) = (2, [0.002343685, 0.001215795, 0.001474648, 0.000555213, 0.000482
-275, 0.001026586])
-  0.009731 seconds (14.82 k allocations: 2.068 MiB)
-  3.589186 seconds (8.57 M allocations: 415.203 MiB, 0.90% gc time, 99.83% 
+0.002359 seconds (9.69 k allocations: 1.127 MiB)
+  0.001435 seconds (6.40 k allocations: 2.068 MiB)
+  0.001698 seconds (7.77 k allocations: 601.648 KiB)
+  0.000712 seconds (4.61 k allocations: 309.508 KiB)
+  0.000653 seconds (2.32 k allocations: 240.523 KiB)
+  0.001252 seconds (7.92 k allocations: 505.797 KiB)
+  0.383973 seconds (1.21 M allocations: 69.784 MiB, 5.34% gc time, 94.29% c
+ompilation time: 11% of which was recompilation)
+(n, ts) = (2, [0.002244596, 0.001223136, 0.001402195, 0.000525239, 0.000483
+679, 0.001025069])
+  0.009706 seconds (14.82 k allocations: 2.068 MiB)
+  3.570428 seconds (8.57 M allocations: 415.238 MiB, 0.52% gc time, 99.83% 
 compilation time)
-  0.004463 seconds (11.05 k allocations: 1004.125 KiB)
-  0.001520 seconds (5.63 k allocations: 555.992 KiB)
-  3.753955 seconds (7.48 M allocations: 358.619 MiB, 0.82% gc time, 99.93% 
+  0.004926 seconds (11.05 k allocations: 1004.125 KiB)
+  0.001564 seconds (5.63 k allocations: 555.992 KiB)
+  3.737925 seconds (7.48 M allocations: 358.702 MiB, 0.89% gc time, 99.93% 
 compilation time)
-  0.002527 seconds (9.12 k allocations: 700.953 KiB)
-  7.390847 seconds (16.14 M allocations: 784.412 MiB, 0.85% gc time, 99.24%
+  0.002599 seconds (9.12 k allocations: 700.953 KiB)
+  7.357175 seconds (16.14 M allocations: 784.530 MiB, 0.70% gc time, 99.22%
  compilation time)
-(n, ts) = (3, [0.009489386, 0.005195814, 0.004234631, 0.001419993, 0.001626
-757, 0.002305894])
-  0.036244 seconds (22.95 k allocations: 4.013 MiB)
-  3.645065 seconds (8.58 M allocations: 416.334 MiB, 0.91% gc time, 99.34% 
+(n, ts) = (3, [0.009388153, 0.005331192, 0.00475041, 0.001465305, 0.0015871
+58, 0.002371568])
+  0.035881 seconds (22.95 k allocations: 4.013 MiB)
+  3.773210 seconds (8.58 M allocations: 416.334 MiB, 0.90% gc time, 99.37% 
 compilation time)
-  0.009205 seconds (16.85 k allocations: 1.767 MiB)
-  0.003150 seconds (7.46 k allocations: 1.062 MiB)
-  3.862952 seconds (7.48 M allocations: 358.992 MiB, 4.33% gc time, 99.87% 
+  0.009490 seconds (16.85 k allocations: 1.767 MiB)
+  0.003185 seconds (7.46 k allocations: 1.062 MiB)
+  3.714900 seconds (7.48 M allocations: 358.924 MiB, 0.92% gc time, 99.88% 
 compilation time)
-  0.004359 seconds (11.41 k allocations: 1011.672 KiB)
-  7.644520 seconds (16.19 M allocations: 793.932 MiB, 2.62% gc time, 97.83%
+  0.004421 seconds (11.41 k allocations: 1011.672 KiB)
+  7.624428 seconds (16.19 M allocations: 793.865 MiB, 0.90% gc time, 97.84%
  compilation time)
-(n, ts) = (4, [0.035601127, 0.0230422, 0.009054261, 0.003047981, 0.00400853
-2, 0.004145823])
-  0.117834 seconds (32.80 k allocations: 6.989 MiB)
-  3.434919 seconds (7.60 M allocations: 369.988 MiB, 0.59% gc time, 97.55% 
+(n, ts) = (4, [0.035794541, 0.022848463, 0.009162214, 0.003141963, 0.003588
+231, 0.004157261])
+  0.116951 seconds (32.80 k allocations: 6.989 MiB)
+  3.587926 seconds (7.60 M allocations: 369.986 MiB, 4.71% gc time, 97.64% 
 compilation time)
-  0.019354 seconds (23.88 k allocations: 3.024 MiB)
-  0.006792 seconds (9.88 k allocations: 1.943 MiB)
-  3.708923 seconds (7.47 M allocations: 359.037 MiB, 0.47% gc time, 99.60% 
+  0.019556 seconds (23.88 k allocations: 3.024 MiB)
+  0.006803 seconds (9.88 k allocations: 1.943 MiB)
+  3.721255 seconds (7.47 M allocations: 358.953 MiB, 0.59% gc time, 99.61% 
 compilation time)
-  0.008699 seconds (14.43 k allocations: 1.452 MiB)
-  7.551002 seconds (15.25 M allocations: 760.329 MiB, 0.50% gc time, 93.30%
+  0.008425 seconds (14.43 k allocations: 1.452 MiB)
+  7.714539 seconds (15.25 M allocations: 760.243 MiB, 2.47% gc time, 93.46%
  compilation time)
-(n, ts) = (5, [0.116619348, 0.084591247, 0.018994915, 0.0067333, 0.01411176
-4, 0.00877418])
-  0.330554 seconds (44.87 k allocations: 12.115 MiB, 4.02% gc time)
-  3.660621 seconds (7.62 M allocations: 372.496 MiB, 0.85% gc time, 93.36% 
+(n, ts) = (5, [0.116611321, 0.084094312, 0.019455553, 0.006717108, 0.013937
+032, 0.008040474])
+  0.314764 seconds (44.87 k allocations: 12.115 MiB)
+  3.624970 seconds (7.62 M allocations: 372.503 MiB, 0.95% gc time, 93.33% 
 compilation time)
-  0.036506 seconds (32.51 k allocations: 5.009 MiB)
-  0.012719 seconds (12.62 k allocations: 3.544 MiB)
-  3.769712 seconds (7.47 M allocations: 359.728 MiB, 0.84% gc time, 98.95% 
+  0.036372 seconds (32.51 k allocations: 5.009 MiB)
+  0.012521 seconds (12.62 k allocations: 3.544 MiB)
+  3.801910 seconds (7.47 M allocations: 359.739 MiB, 0.87% gc time, 98.97% 
 compilation time)
-  0.014300 seconds (17.84 k allocations: 2.009 MiB)
-  8.493844 seconds (15.33 M allocations: 784.828 MiB, 0.90% gc time, 84.15%
+  0.014540 seconds (17.84 k allocations: 2.009 MiB)
+  8.468701 seconds (15.33 M allocations: 784.845 MiB, 0.80% gc time, 84.38%
  compilation time)
-(n, ts) = (6, [0.322241384, 0.240665122, 0.036146232, 0.012599305, 0.038088
-117, 0.013971117])
-  0.788998 seconds (61.38 k allocations: 19.871 MiB)
-  3.502326 seconds (6.54 M allocations: 323.708 MiB, 0.43% gc time, 88.35% 
+(n, ts) = (6, [0.315904374, 0.240623248, 0.03636814, 0.012727854, 0.0382751
+54, 0.014054755])
+  0.786350 seconds (61.38 k allocations: 19.871 MiB)
+  3.530898 seconds (6.54 M allocations: 323.777 MiB, 0.46% gc time, 88.57% 
 compilation time)
-  0.063687 seconds (44.32 k allocations: 7.973 MiB)
-  0.025971 seconds (15.84 k allocations: 5.745 MiB)
-  0.758384 seconds (798.44 k allocations: 41.470 MiB, 92.64% compilation ti
+  0.059630 seconds (44.32 k allocations: 7.973 MiB)
+  0.024744 seconds (15.84 k allocations: 5.745 MiB)
+  0.761597 seconds (798.44 k allocations: 41.470 MiB, 92.77% compilation ti
 me)
-  0.022797 seconds (21.87 k allocations: 2.699 MiB)
-  6.564429 seconds (7.65 M allocations: 448.825 MiB, 0.75% gc time, 57.84% 
+  0.022688 seconds (21.87 k allocations: 2.699 MiB)
+  6.572854 seconds (7.65 M allocations: 448.894 MiB, 0.76% gc time, 58.33% 
 compilation time)
-(n, ts) = (7, [0.795567042, 0.413613225, 0.073387776, 0.024516117, 0.066889
-174, 0.022317428])
-  1.619257 seconds (78.41 k allocations: 30.024 MiB)
-  1.316245 seconds (24.26 k allocations: 11.839 MiB)
-  0.094720 seconds (56.48 k allocations: 12.104 MiB)
-  0.084038 seconds (20.64 k allocations: 9.058 MiB, 50.90% gc time)
-  0.192863 seconds (7.29 k allocations: 4.438 MiB)
-  0.036378 seconds (27.74 k allocations: 3.642 MiB)
-  6.669090 seconds (431.74 k allocations: 143.078 MiB, 0.88% gc time)
-(n, ts) = (8, [1.632780939, 1.31978015, 0.097814347, 0.041056525, 0.1918621
-02, 0.035769909])
-  3.303163 seconds (101.17 k allocations: 45.370 MiB, 3.51% gc time)
-  2.749198 seconds (30.76 k allocations: 18.222 MiB)
-  0.163061 seconds (77.71 k allocations: 18.331 MiB)
-  0.074794 seconds (24.99 k allocations: 13.637 MiB, 6.45% gc time)
-  0.378156 seconds (8.38 k allocations: 6.514 MiB)
-  0.056808 seconds (33.18 k allocations: 4.799 MiB)
- 13.412882 seconds (554.49 k allocations: 214.613 MiB, 0.94% gc time)
-(n, ts) = (9, [3.242920304, 2.771616599, 0.163350611, 0.069480004, 0.377500
-949, 0.056543651])
-  6.024351 seconds (123.47 k allocations: 67.514 MiB, 0.17% gc time)
-  5.132664 seconds (37.14 k allocations: 26.805 MiB, 0.09% gc time)
-  0.226870 seconds (88.67 k allocations: 25.629 MiB)
-  0.114467 seconds (29.86 k allocations: 20.842 MiB, 4.21% gc time)
-  0.705659 seconds (9.60 k allocations: 9.240 MiB)
-  0.080680 seconds (39.26 k allocations: 6.163 MiB)
- 24.596692 seconds (658.10 k allocations: 313.255 MiB, 0.32% gc time)
-(n, ts) = (10, [6.023621963, 5.117839685, 0.230392667, 0.108730997, 0.74405
-7249, 0.080299734])
- 18.217009 seconds (182.00 k allocations: 130.722 MiB, 0.75% gc time)
- 16.196637 seconds (56.12 k allocations: 53.349 MiB, 0.02% gc time)
-  0.555337 seconds (130.70 k allocations: 48.705 MiB, 7.75% gc time)
-  0.245072 seconds (41.41 k allocations: 40.373 MiB, 3.61% gc time)
-  2.011685 seconds (12.71 k allocations: 17.474 MiB, 0.09% gc time)
-  0.151084 seconds (53.63 k allocations: 9.892 MiB)
- 74.456031 seconds (955.25 k allocations: 601.898 MiB, 0.46% gc time)
-(n, ts) = (12, [17.972506255, 16.099345541, 0.595425073, 0.237662186, 2.016
-420022, 0.150637213])
- 79.275754 seconds (318.81 k allocations: 330.212 MiB, 0.22% gc time)
- 61.724066 seconds (85.30 k allocations: 125.502 MiB, 0.02% gc time)
-  1.326023 seconds (208.00 k allocations: 109.810 MiB, 9.20% gc time)
-  1.078311 seconds (62.16 k allocations: 96.884 MiB, 15.79% gc time)
-  7.638862 seconds (17.89 k allocations: 39.448 MiB, 0.04% gc time)
-  0.356081 seconds (79.55 k allocations: 18.627 MiB)
-302.290176 seconds (1.55 M allocations: 1.408 GiB, 0.24% gc time)
-(n, ts) = (15, [79.12065954, 61.642919755, 1.209481001, 0.9273489, 7.627233
-557, 0.355651051])
-164.736398 seconds (491.58 k allocations: 489.047 MiB, 0.24% gc time)
-139.660694 seconds (108.36 k allocations: 203.992 MiB, 0.14% gc time)
-  2.145606 seconds (248.17 k allocations: 173.700 MiB, 6.26% gc time)
-  1.967540 seconds (116.42 k allocations: 149.916 MiB, 2.64% gc time)
- 16.104221 seconds (21.99 k allocations: 63.019 MiB, 0.02% gc time)
-  0.608009 seconds (100.04 k allocations: 27.206 MiB, 0.89% gc time)
-656.795806 seconds (2.18 M allocations: 2.163 GiB, 0.22% gc time)
-(n, ts) = (17, [170.385904705, 140.199956242, 2.174504088, 1.97749791, 16.2
-44458982, 0.582861152])
+(n, ts) = (7, [0.7961642, 0.413092373, 0.05904697, 0.02443007, 0.066060421,
+ 0.022177979])
+  1.611859 seconds (78.41 k allocations: 30.024 MiB)
+  1.315330 seconds (24.26 k allocations: 11.839 MiB)
+  0.093253 seconds (56.48 k allocations: 12.104 MiB)
+  0.040540 seconds (20.64 k allocations: 9.058 MiB)
+  0.192739 seconds (7.29 k allocations: 4.438 MiB)
+  0.036360 seconds (27.74 k allocations: 3.642 MiB)
+  6.641756 seconds (431.74 k allocations: 143.077 MiB, 0.91% gc time)
+(n, ts) = (8, [1.622993048, 1.317300631, 0.093422893, 0.084334239, 0.191636
+673, 0.035665756])
+  3.296059 seconds (101.17 k allocations: 45.370 MiB, 3.63% gc time)
+  2.751436 seconds (30.76 k allocations: 18.222 MiB)
+  0.165425 seconds (77.71 k allocations: 18.331 MiB)
+  0.075195 seconds (24.99 k allocations: 13.637 MiB, 6.79% gc time)
+  0.380486 seconds (8.38 k allocations: 6.514 MiB)
+  0.056850 seconds (33.18 k allocations: 4.799 MiB)
+ 13.354844 seconds (554.49 k allocations: 214.613 MiB, 0.97% gc time)
+(n, ts) = (9, [3.196079678, 2.758236789, 0.162527667, 0.069695659, 0.380042
+373, 0.056400956])
+  6.053182 seconds (123.47 k allocations: 67.514 MiB, 0.16% gc time)
+  5.110013 seconds (37.14 k allocations: 26.805 MiB, 0.09% gc time)
+  0.226734 seconds (88.67 k allocations: 25.629 MiB)
+  0.223683 seconds (29.86 k allocations: 20.842 MiB, 51.15% gc time)
+  0.698863 seconds (9.60 k allocations: 9.240 MiB)
+  0.081091 seconds (39.26 k allocations: 6.163 MiB)
+ 24.663659 seconds (658.10 k allocations: 313.255 MiB, 0.75% gc time)
+(n, ts) = (10, [6.00814482, 5.100886057, 0.270835675, 0.109549267, 0.693276
+284, 0.080353997])
+ 18.620545 seconds (182.00 k allocations: 130.722 MiB, 0.08% gc time)
+ 16.118148 seconds (56.12 k allocations: 53.349 MiB, 0.04% gc time)
+  0.602808 seconds (130.70 k allocations: 48.705 MiB, 20.36% gc time)
+  0.246338 seconds (41.41 k allocations: 40.373 MiB, 4.79% gc time)
+  2.016893 seconds (12.71 k allocations: 17.474 MiB)
+  0.151325 seconds (53.63 k allocations: 9.892 MiB)
+ 75.153707 seconds (955.25 k allocations: 601.897 MiB, 0.30% gc time)
+(n, ts) = (12, [18.272956893, 16.222114878, 0.477568029, 0.243985772, 2.023
+96078, 0.149914804])
+ 79.360342 seconds (318.81 k allocations: 330.212 MiB, 0.23% gc time)
+ 61.924269 seconds (85.30 k allocations: 125.502 MiB, 0.02% gc time)
+  1.371514 seconds (208.00 k allocations: 109.810 MiB, 9.31% gc time)
+  1.073471 seconds (62.16 k allocations: 96.884 MiB, 15.22% gc time)
+  7.781347 seconds (17.89 k allocations: 39.448 MiB, 0.03% gc time)
+  0.376657 seconds (79.55 k allocations: 18.627 MiB)
+305.983965 seconds (1.55 M allocations: 1.408 GiB, 0.24% gc time)
+(n, ts) = (15, [79.263593716, 64.550339333, 1.274701797, 0.940325233, 7.674
+584431, 0.384888952])
+163.894332 seconds (491.58 k allocations: 489.044 MiB, 0.22% gc time)
+138.316958 seconds (108.36 k allocations: 203.992 MiB, 0.14% gc time)
+  2.153247 seconds (248.17 k allocations: 173.700 MiB, 6.31% gc time)
+  2.051696 seconds (116.42 k allocations: 149.915 MiB, 2.60% gc time)
+ 16.039187 seconds (21.99 k allocations: 63.019 MiB, 0.02% gc time)
+  0.602848 seconds (100.04 k allocations: 27.206 MiB, 0.89% gc time)
+643.757775 seconds (2.18 M allocations: 2.163 GiB, 0.21% gc time)
+(n, ts) = (17, [162.649893964, 137.058880421, 2.151556739, 2.181738247, 16.
+067859183, 0.580737456])
 12-element Vector{Vector{Float64}}:
- [0.002343685, 0.001215795, 0.001474648, 0.000555213, 0.000482275, 0.001026
-586]
- [0.009489386, 0.005195814, 0.004234631, 0.001419993, 0.001626757, 0.002305
-894]
- [0.035601127, 0.0230422, 0.009054261, 0.003047981, 0.004008532, 0.00414582
-3]
- [0.116619348, 0.084591247, 0.018994915, 0.0067333, 0.014111764, 0.00877418
-]
- [0.322241384, 0.240665122, 0.036146232, 0.012599305, 0.038088117, 0.013971
-117]
- [0.795567042, 0.413613225, 0.073387776, 0.024516117, 0.066889174, 0.022317
-428]
- [1.632780939, 1.31978015, 0.097814347, 0.041056525, 0.191862102, 0.0357699
-09]
- [3.242920304, 2.771616599, 0.163350611, 0.069480004, 0.377500949, 0.056543
-651]
- [6.023621963, 5.117839685, 0.230392667, 0.108730997, 0.744057249, 0.080299
-734]
- [17.972506255, 16.099345541, 0.595425073, 0.237662186, 2.016420022, 0.1506
-37213]
- [79.12065954, 61.642919755, 1.209481001, 0.9273489, 7.627233557, 0.3556510
-51]
- [170.385904705, 140.199956242, 2.174504088, 1.97749791, 16.244458982, 0.58
-2861152]
+ [0.002244596, 0.001223136, 0.001402195, 0.000525239, 0.000483679, 0.001025
+069]
+ [0.009388153, 0.005331192, 0.00475041, 0.001465305, 0.001587158, 0.0023715
+68]
+ [0.035794541, 0.022848463, 0.009162214, 0.003141963, 0.003588231, 0.004157
+261]
+ [0.116611321, 0.084094312, 0.019455553, 0.006717108, 0.013937032, 0.008040
+474]
+ [0.315904374, 0.240623248, 0.03636814, 0.012727854, 0.038275154, 0.0140547
+55]
+ [0.7961642, 0.413092373, 0.05904697, 0.02443007, 0.066060421, 0.022177979]
+ [1.622993048, 1.317300631, 0.093422893, 0.084334239, 0.191636673, 0.035665
+756]
+ [3.196079678, 2.758236789, 0.162527667, 0.069695659, 0.380042373, 0.056400
+956]
+ [6.00814482, 5.100886057, 0.270835675, 0.109549267, 0.693276284, 0.0803539
+97]
+ [18.272956893, 16.222114878, 0.477568029, 0.243985772, 2.02396078, 0.14991
+4804]
+ [79.263593716, 64.550339333, 1.274701797, 0.940325233, 7.674584431, 0.3848
+88952]
+ [162.649893964, 137.058880421, 2.151556739, 2.181738247, 16.067859183, 0.5
+80737456]
 ```
 
 
@@ -572,107 +571,107 @@ end
 ```
 
 ```
-0.000815 seconds (2.62 k allocations: 303.117 KiB)
-  0.001393 seconds (6.26 k allocations: 498.234 KiB)
-  0.000746 seconds (2.88 k allocations: 321.914 KiB)
-  0.001537 seconds (7.05 k allocations: 554.156 KiB)
-  0.189240 seconds (438.82 k allocations: 24.566 MiB, 93.61% compilation ti
+0.000786 seconds (2.62 k allocations: 303.117 KiB)
+  0.001525 seconds (6.26 k allocations: 498.234 KiB)
+  0.000915 seconds (2.88 k allocations: 321.914 KiB)
+  0.001666 seconds (7.05 k allocations: 554.156 KiB)
+  0.196359 seconds (438.82 k allocations: 24.554 MiB, 93.24% compilation ti
 me)
-(n, ts) = (2, [0.000544453, 0.001161443, 0.000521609, 0.001234972])
-  3.302939 seconds (8.12 M allocations: 407.266 MiB, 2.35% gc time, 99.91% 
+(n, ts) = (2, [0.000560946, 0.001109128, 0.000635718, 0.00137274])
+  3.359043 seconds (8.12 M allocations: 407.260 MiB, 2.38% gc time, 99.91% 
 compilation time)
-  0.002501 seconds (7.27 k allocations: 691.484 KiB)
-  3.432984 seconds (8.24 M allocations: 413.579 MiB, 3.91% gc time, 99.89% 
+  0.002525 seconds (7.27 k allocations: 691.484 KiB)
+  3.469523 seconds (8.24 M allocations: 413.581 MiB, 3.81% gc time, 99.89% 
 compilation time)
-  0.002979 seconds (9.56 k allocations: 874.562 KiB)
-  6.754351 seconds (16.40 M allocations: 825.581 MiB, 3.13% gc time, 99.63%
+  0.003027 seconds (9.56 k allocations: 874.562 KiB)
+  6.847784 seconds (16.40 M allocations: 825.577 MiB, 3.10% gc time, 99.62%
  compilation time)
-(n, ts) = (3, [0.001682492, 0.002364324, 0.00257351, 0.002779521])
-  3.261913 seconds (8.12 M allocations: 407.511 MiB, 0.96% gc time, 99.81% 
+(n, ts) = (3, [0.001700673, 0.002343455, 0.002592968, 0.002811675])
+  3.294849 seconds (8.12 M allocations: 407.584 MiB, 1.37% gc time, 99.82% 
 compilation time)
-  0.004499 seconds (9.34 k allocations: 1.076 MiB)
-  3.381067 seconds (8.24 M allocations: 413.525 MiB, 1.25% gc time, 99.71% 
+  0.004300 seconds (9.34 k allocations: 1.076 MiB)
+  3.393426 seconds (8.24 M allocations: 413.533 MiB, 0.91% gc time, 99.71% 
 compilation time)
-  0.005352 seconds (12.81 k allocations: 1.390 MiB)
-  6.678999 seconds (16.41 M allocations: 828.545 MiB, 1.10% gc time, 99.22%
+  0.005198 seconds (12.81 k allocations: 1.390 MiB)
+  6.723757 seconds (16.41 M allocations: 828.626 MiB, 1.13% gc time, 99.24%
  compilation time)
-(n, ts) = (4, [0.004897397, 0.004302469, 0.008514197, 0.005107797])
-  3.154258 seconds (6.36 M allocations: 308.196 MiB, 1.02% gc time, 99.49% 
+(n, ts) = (4, [0.004847504, 0.004120583, 0.008530423, 0.005027085])
+  3.075518 seconds (6.36 M allocations: 308.114 MiB, 1.05% gc time, 99.00% 
 compilation time)
-  0.008729 seconds (11.82 k allocations: 1.752 MiB)
-  3.181607 seconds (6.65 M allocations: 322.629 MiB, 2.12% gc time, 99.17% 
+  0.008270 seconds (11.82 k allocations: 1.752 MiB)
+  3.156156 seconds (6.65 M allocations: 322.632 MiB, 2.14% gc time, 99.16% 
 compilation time)
-  0.009671 seconds (15.79 k allocations: 2.196 MiB)
-  6.416388 seconds (13.07 M allocations: 642.786 MiB, 1.55% gc time, 98.08%
+  0.009615 seconds (15.79 k allocations: 2.196 MiB)
+  6.326268 seconds (13.07 M allocations: 642.707 MiB, 1.57% gc time, 97.60%
  compilation time)
-(n, ts) = (5, [0.015030244, 0.008423254, 0.02543092, 0.009497331])
-  3.128029 seconds (6.36 M allocations: 309.456 MiB, 3.81% gc time, 99.17% 
+(n, ts) = (5, [0.030198203, 0.008068649, 0.025520851, 0.009386883])
+  3.154722 seconds (6.36 M allocations: 309.468 MiB, 3.85% gc time, 99.17% 
 compilation time)
-  0.014911 seconds (14.84 k allocations: 2.851 MiB)
-  3.153000 seconds (6.65 M allocations: 324.182 MiB, 1.01% gc time, 98.49% 
+  0.015210 seconds (14.84 k allocations: 2.851 MiB)
+  3.186538 seconds (6.65 M allocations: 324.109 MiB, 1.01% gc time, 98.52% 
 compilation time)
-  0.016172 seconds (19.22 k allocations: 3.435 MiB)
-  6.418901 seconds (13.09 M allocations: 653.059 MiB, 2.35% gc time, 96.70%
+  0.016191 seconds (19.22 k allocations: 3.435 MiB)
+  6.478463 seconds (13.09 M allocations: 652.998 MiB, 2.37% gc time, 96.75%
  compilation time)
-(n, ts) = (6, [0.025172258, 0.014646005, 0.047296427, 0.016038928])
-  3.053431 seconds (6.15 M allocations: 301.175 MiB, 1.03% gc time, 97.20% 
+(n, ts) = (6, [0.025122372, 0.01478223, 0.04648567, 0.015937565])
+  3.029591 seconds (6.15 M allocations: 301.176 MiB, 0.99% gc time, 97.24% 
 compilation time)
-  0.023643 seconds (18.31 k allocations: 4.441 MiB)
-  3.137828 seconds (6.44 M allocations: 316.083 MiB, 0.93% gc time, 95.66% 
+  0.023588 seconds (18.31 k allocations: 4.441 MiB)
+  3.123043 seconds (6.44 M allocations: 316.070 MiB, 0.53% gc time, 95.57% 
 compilation time)
-  0.026355 seconds (24.02 k allocations: 5.329 MiB)
-  6.527885 seconds (12.69 M allocations: 647.613 MiB, 1.12% gc time, 91.45%
+  0.026125 seconds (24.02 k allocations: 5.329 MiB)
+  6.497545 seconds (12.69 M allocations: 647.602 MiB, 1.07% gc time, 91.28%
  compilation time)
-(n, ts) = (7, [0.08326428, 0.023153851, 0.135915044, 0.040568308])
-  0.118483 seconds (6.68 k allocations: 7.847 MiB)
-  0.036492 seconds (22.37 k allocations: 6.775 MiB)
-  0.236789 seconds (9.42 k allocations: 8.803 MiB, 4.96% gc time)
-  0.040303 seconds (29.68 k allocations: 8.027 MiB)
-  0.852516 seconds (137.64 k allocations: 63.485 MiB, 1.38% gc time)
-(n, ts) = (8, [0.116893599, 0.035803402, 0.223994544, 0.039653102])
-  0.233011 seconds (7.60 k allocations: 12.132 MiB, 2.22% gc time)
-  0.059312 seconds (26.96 k allocations: 10.094 MiB)
-  0.417408 seconds (10.59 k allocations: 13.440 MiB)
-  0.068366 seconds (35.59 k allocations: 11.846 MiB, 7.05% gc time)
-  1.554951 seconds (162.83 k allocations: 95.604 MiB, 0.95% gc time)
-(n, ts) = (9, [0.229336597, 0.062974502, 0.417286491, 0.06289988])
-  0.410978 seconds (8.63 k allocations: 17.904 MiB, 1.29% gc time)
-  0.088654 seconds (34.24 k allocations: 14.590 MiB)
-  0.718670 seconds (11.95 k allocations: 19.640 MiB)
-  0.094114 seconds (43.36 k allocations: 16.735 MiB)
-  2.788915 seconds (197.71 k allocations: 138.318 MiB, 6.05% gc time)
-(n, ts) = (10, [0.405406461, 0.131373319, 0.841530268, 0.093434277])
-  1.265991 seconds (12.38 k allocations: 35.778 MiB, 0.34% gc time)
-  0.158677 seconds (46.26 k allocations: 27.769 MiB, 1.89% gc time)
-  2.120125 seconds (16.77 k allocations: 39.009 MiB, 0.14% gc time)
-  0.169256 seconds (57.55 k allocations: 31.298 MiB, 1.67% gc time)
-  7.492599 seconds (267.27 k allocations: 268.290 MiB, 0.38% gc time)
-(n, ts) = (12, [1.278517108, 0.160459551, 2.126338845, 0.20841282])
-  5.052226 seconds (17.57 k allocations: 84.743 MiB, 0.91% gc time)
-  0.472842 seconds (92.09 k allocations: 64.771 MiB, 0.62% gc time)
-  7.145315 seconds (22.38 k allocations: 90.209 MiB, 0.13% gc time)
-  0.489811 seconds (105.84 k allocations: 71.092 MiB, 0.93% gc time)
- 26.458826 seconds (477.11 k allocations: 622.210 MiB, 1.35% gc time)
-(n, ts) = (15, [5.022488328, 0.475392099, 7.306585202, 0.488802039])
- 10.254632 seconds (20.83 k allocations: 138.076 MiB, 0.50% gc time)
-  0.693087 seconds (89.86 k allocations: 101.694 MiB, 7.01% gc time)
- 14.185919 seconds (26.27 k allocations: 145.934 MiB, 0.08% gc time)
-  0.698504 seconds (105.49 k allocations: 110.599 MiB, 2.66% gc time)
- 52.680132 seconds (486.27 k allocations: 993.190 MiB, 1.34% gc time)
-(n, ts) = (17, [10.442851761, 0.757956327, 14.809547851, 0.831589139])
+(n, ts) = (7, [0.083197072, 0.034929786, 0.147144711, 0.02556622])
+  0.116533 seconds (6.68 k allocations: 7.847 MiB)
+  0.036328 seconds (22.37 k allocations: 6.775 MiB)
+  0.221987 seconds (9.42 k allocations: 8.803 MiB)
+  0.040035 seconds (29.68 k allocations: 8.027 MiB)
+  0.851363 seconds (137.64 k allocations: 63.484 MiB, 1.97% gc time)
+(n, ts) = (8, [0.115904243, 0.048747939, 0.223773553, 0.044025308])
+  0.228624 seconds (7.60 k allocations: 12.132 MiB)
+  0.062862 seconds (26.96 k allocations: 10.094 MiB, 7.70% gc time)
+  0.413663 seconds (10.59 k allocations: 13.440 MiB)
+  0.063318 seconds (35.59 k allocations: 11.846 MiB)
+  1.545545 seconds (162.83 k allocations: 95.604 MiB, 0.61% gc time)
+(n, ts) = (9, [0.233322172, 0.057055174, 0.419821176, 0.062740061])
+  0.412803 seconds (8.63 k allocations: 17.904 MiB, 1.23% gc time)
+  0.092305 seconds (34.24 k allocations: 14.590 MiB, 5.10% gc time)
+  0.741474 seconds (11.95 k allocations: 19.640 MiB, 0.68% gc time)
+  0.098674 seconds (43.36 k allocations: 16.735 MiB, 4.94% gc time)
+  2.670732 seconds (197.73 k allocations: 138.319 MiB, 0.74% gc time)
+(n, ts) = (10, [0.4075303, 0.086707821, 0.733291665, 0.093359654])
+  1.237725 seconds (12.38 k allocations: 35.778 MiB, 0.64% gc time)
+  0.293867 seconds (46.26 k allocations: 27.769 MiB, 46.73% gc time)
+  2.105594 seconds (16.77 k allocations: 39.009 MiB)
+  0.168757 seconds (57.55 k allocations: 31.298 MiB, 1.70% gc time)
+  7.536348 seconds (267.26 k allocations: 268.290 MiB, 2.67% gc time)
+(n, ts) = (12, [1.286815507, 0.175568065, 2.093274524, 0.169468533])
+  4.814077 seconds (17.57 k allocations: 84.743 MiB, 0.20% gc time)
+  0.623168 seconds (92.09 k allocations: 64.771 MiB, 24.43% gc time)
+  7.170006 seconds (22.38 k allocations: 90.209 MiB, 0.08% gc time)
+  0.648473 seconds (105.84 k allocations: 71.092 MiB, 25.17% gc time)
+ 26.203505 seconds (477.11 k allocations: 622.210 MiB, 1.34% gc time)
+(n, ts) = (15, [4.848161052, 0.472596649, 7.13417947, 0.487851102])
+ 10.408941 seconds (20.83 k allocations: 138.074 MiB, 0.51% gc time)
+  0.691667 seconds (89.86 k allocations: 101.694 MiB, 7.42% gc time)
+ 14.329611 seconds (26.27 k allocations: 145.936 MiB, 0.35% gc time)
+  0.870967 seconds (105.49 k allocations: 110.599 MiB, 18.95% gc time)
+ 52.671105 seconds (486.27 k allocations: 993.190 MiB, 1.39% gc time)
+(n, ts) = (17, [10.545591347, 0.765352851, 14.372595265, 0.680988291])
 12-element Vector{Vector{Float64}}:
- [0.000544453, 0.001161443, 0.000521609, 0.001234972]
- [0.001682492, 0.002364324, 0.00257351, 0.002779521]
- [0.004897397, 0.004302469, 0.008514197, 0.005107797]
- [0.015030244, 0.008423254, 0.02543092, 0.009497331]
- [0.025172258, 0.014646005, 0.047296427, 0.016038928]
- [0.08326428, 0.023153851, 0.135915044, 0.040568308]
- [0.116893599, 0.035803402, 0.223994544, 0.039653102]
- [0.229336597, 0.062974502, 0.417286491, 0.06289988]
- [0.405406461, 0.131373319, 0.841530268, 0.093434277]
- [1.278517108, 0.160459551, 2.126338845, 0.20841282]
- [5.022488328, 0.475392099, 7.306585202, 0.488802039]
- [10.442851761, 0.757956327, 14.809547851, 0.831589139]
+ [0.000560946, 0.001109128, 0.000635718, 0.00137274]
+ [0.001700673, 0.002343455, 0.002592968, 0.002811675]
+ [0.004847504, 0.004120583, 0.008530423, 0.005027085]
+ [0.030198203, 0.008068649, 0.025520851, 0.009386883]
+ [0.025122372, 0.01478223, 0.04648567, 0.015937565]
+ [0.083197072, 0.034929786, 0.147144711, 0.02556622]
+ [0.115904243, 0.048747939, 0.223773553, 0.044025308]
+ [0.233322172, 0.057055174, 0.419821176, 0.062740061]
+ [0.4075303, 0.086707821, 0.733291665, 0.093359654]
+ [1.286815507, 0.175568065, 2.093274524, 0.169468533]
+ [4.848161052, 0.472596649, 7.13417947, 0.487851102]
+ [10.545591347, 0.765352851, 14.372595265, 0.680988291]
 ```
 
 
@@ -838,286 +837,288 @@ end
 ```
 
 ```
-0.001845 seconds (7.77 k allocations: 601.648 KiB)
-  0.028319 seconds (731.12 k allocations: 29.436 MiB)
-  0.003355 seconds (3.72 k allocations: 304.711 KiB)
-  0.385935 seconds (2.76 M allocations: 126.308 MiB, 68.87% compilation tim
+0.002004 seconds (7.77 k allocations: 601.648 KiB)
+  0.081358 seconds (731.12 k allocations: 29.436 MiB, 63.71% gc time)
+  0.003406 seconds (3.72 k allocations: 304.711 KiB)
+  0.388968 seconds (2.76 M allocations: 126.792 MiB, 68.70% compilation tim
 e: <1% of which was recompilation)
-  0.001303 seconds (7.92 k allocations: 505.797 KiB)
-  0.019734 seconds (542.11 k allocations: 21.820 MiB)
-  0.002415 seconds (4.28 k allocations: 289.703 KiB)
-  0.000982 seconds (2.45 k allocations: 238.438 KiB)
-  0.001245 seconds (6.26 k allocations: 498.234 KiB)
-  0.020097 seconds (507.76 k allocations: 20.479 MiB)
-  0.002358 seconds (4.82 k allocations: 351.016 KiB)
-  0.001066 seconds (2.95 k allocations: 303.797 KiB)
-  0.001335 seconds (7.05 k allocations: 554.156 KiB)
-  0.022108 seconds (599.37 k allocations: 24.151 MiB)
-  0.002691 seconds (4.96 k allocations: 363.625 KiB)
-  0.001177 seconds (3.08 k allocations: 316.406 KiB)
-  1.241302 seconds (8.88 M allocations: 393.814 MiB, 4.04% gc time, 69.12% 
-compilation time: <1% of which was recompilation)
-(n, ts) = (2, [0.001631654, 0.042665453, 0.003030327, 0.001115986, 0.001063
-727, 0.035016674, 0.002134588, 0.000668658, 0.000991911, 0.018756713, 0.002
-118637, 0.00076473, 0.001095298, 0.022183452, 0.002524257, 0.0008282])
-  0.004278 seconds (11.05 k allocations: 1004.125 KiB)
-  0.093466 seconds (2.55 M allocations: 106.424 MiB)
-  0.010084 seconds (5.18 k allocations: 563.648 KiB)
-  0.003108 seconds (2.83 k allocations: 481.008 KiB)
-  0.002683 seconds (9.12 k allocations: 700.953 KiB)
-  0.071232 seconds (1.56 M allocations: 65.225 MiB, 19.60% gc time)
-  0.006003 seconds (7.07 k allocations: 534.281 KiB)
-  0.001799 seconds (2.42 k allocations: 358.172 KiB)
-  0.002859 seconds (7.27 k allocations: 691.484 KiB)
-  0.058491 seconds (1.37 M allocations: 57.289 MiB, 13.92% gc time)
-  0.005672 seconds (7.81 k allocations: 618.625 KiB)
-  0.001894 seconds (3.12 k allocations: 446.562 KiB)
-  0.003298 seconds (9.56 k allocations: 874.562 KiB)
-  0.078905 seconds (1.95 M allocations: 81.629 MiB, 9.91% gc time)
-  0.007905 seconds (8.17 k allocations: 675.703 KiB)
-  0.002363 seconds (3.48 k allocations: 503.641 KiB)
-  0.706552 seconds (15.03 M allocations: 638.008 MiB, 7.50% gc time)
-(n, ts) = (3, [0.004103794, 0.108047003, 0.009750251, 0.002863159, 0.002320
-662, 0.056560288, 0.005801342, 0.001577642, 0.002416843, 0.049917748, 0.005
-489691, 0.001698591, 0.002784931, 0.077692034, 0.008134326, 0.0021725])
-  0.009332 seconds (16.85 k allocations: 1.767 MiB)
-  0.288069 seconds (7.58 M allocations: 304.288 MiB, 5.54% gc time)
-  0.027807 seconds (7.17 k allocations: 1.049 MiB)
-  0.007512 seconds (2.89 k allocations: 932.062 KiB)
-  0.004386 seconds (11.41 k allocations: 1011.672 KiB)
-  0.149459 seconds (3.97 M allocations: 159.384 MiB, 5.22% gc time)
-  0.014665 seconds (11.01 k allocations: 865.328 KiB)
-  0.003527 seconds (2.50 k allocations: 571.094 KiB)
-  0.004645 seconds (9.34 k allocations: 1.076 MiB)
-  0.132858 seconds (3.51 M allocations: 140.954 MiB, 5.74% gc time)
-  0.013621 seconds (11.76 k allocations: 1.040 MiB)
-  0.003792 seconds (3.21 k allocations: 774.406 KiB)
-  0.005412 seconds (12.81 k allocations: 1.390 MiB)
-  0.195683 seconds (5.07 M allocations: 203.633 MiB, 7.89% gc time)
-  0.019142 seconds (12.31 k allocations: 1.167 MiB)
-  0.004833 seconds (3.76 k allocations: 904.578 KiB)
-  1.791652 seconds (40.46 M allocations: 1.605 GiB, 6.05% gc time)
-(n, ts) = (4, [0.008721029, 0.294399444, 0.027583904, 0.007244569, 0.003991
-049, 0.15789998, 0.014302215, 0.003327821, 0.004137848, 0.132723823, 0.0131
-58356, 0.003574869, 0.004947364, 0.196030576, 0.01875546, 0.004799792])
-  0.019268 seconds (23.88 k allocations: 3.024 MiB)
-  0.682819 seconds (17.63 M allocations: 739.715 MiB, 7.66% gc time)
-  0.063904 seconds (9.71 k allocations: 1.973 MiB)
-  0.016687 seconds (2.90 k allocations: 1.718 MiB)
-  0.008306 seconds (14.43 k allocations: 1.452 MiB)
-  0.340616 seconds (8.68 M allocations: 363.899 MiB, 8.60% gc time)
-  0.031460 seconds (16.08 k allocations: 1.352 MiB)
-  0.007065 seconds (2.51 k allocations: 851.484 KiB)
-  0.008336 seconds (11.82 k allocations: 1.752 MiB)
-  0.289716 seconds (7.51 M allocations: 315.403 MiB, 7.64% gc time)
-  0.029108 seconds (16.83 k allocations: 1.792 MiB)
-  0.007336 seconds (3.22 k allocations: 1.276 MiB)
-  0.009699 seconds (15.79 k allocations: 2.196 MiB)
-  0.392488 seconds (10.23 M allocations: 429.553 MiB, 7.54% gc time)
-  0.038288 seconds (17.45 k allocations: 2.018 MiB)
-  0.009257 seconds (3.84 k allocations: 1.502 MiB)
-  3.903602 seconds (88.38 M allocations: 3.654 GiB, 6.48% gc time)
-(n, ts) = (5, [0.018768185, 0.675157219, 0.064062094, 0.016447954, 0.007904
-29, 0.33502421, 0.030716967, 0.007401396, 0.008000212, 0.289632454, 0.02912
-4275, 0.007286458, 0.009204837, 0.391482423, 0.037997972, 0.009121488])
-  0.036043 seconds (32.51 k allocations: 5.009 MiB)
-  1.528308 seconds (35.58 M allocations: 1.417 GiB, 16.51% gc time)
-  0.130201 seconds (12.84 k allocations: 3.539 MiB)
-  0.033104 seconds (3.01 k allocations: 3.254 MiB)
-  0.014387 seconds (17.84 k allocations: 2.009 MiB)
-  0.638764 seconds (16.54 M allocations: 673.918 MiB, 7.07% gc time)
-  0.057949 seconds (22.27 k allocations: 1.952 MiB)
-  0.012878 seconds (2.65 k allocations: 1.371 MiB)
-  0.014724 seconds (14.84 k allocations: 2.851 MiB)
-  0.556077 seconds (14.33 M allocations: 585.208 MiB, 8.19% gc time)
-  0.059344 seconds (23.06 k allocations: 2.963 MiB)
-  0.013940 seconds (3.40 k allocations: 2.386 MiB)
-  0.017059 seconds (19.22 k allocations: 3.435 MiB)
-  0.729915 seconds (18.74 M allocations: 765.022 MiB, 7.36% gc time)
-  0.067412 seconds (23.75 k allocations: 3.311 MiB)
-  0.016349 seconds (4.10 k allocations: 2.734 MiB)
-  7.835959 seconds (170.75 M allocations: 6.857 GiB, 8.35% gc time)
-(n, ts) = (6, [0.035862153, 1.520445136, 0.129456922, 0.032783742, 0.013795
-623, 0.638852392, 0.057725946, 0.012798051, 0.014180863, 0.548607383, 0.062
-21011, 0.01464344, 0.01743304, 0.71250373, 0.067146261, 0.016178171])
-  0.067387 seconds (44.32 k allocations: 7.973 MiB, 10.73% gc time)
-  2.635459 seconds (67.44 M allocations: 2.828 GiB, 7.35% gc time)
-  0.254646 seconds (16.57 k allocations: 5.928 MiB, 2.80% gc time)
-  0.058184 seconds (3.08 k allocations: 5.466 MiB)
-  0.023287 seconds (21.87 k allocations: 2.699 MiB)
-  1.137208 seconds (29.03 M allocations: 1.216 GiB, 7.29% gc time)
-  0.104884 seconds (29.58 k allocations: 2.739 MiB)
-  0.022397 seconds (2.65 k allocations: 1.805 MiB)
-  0.023657 seconds (18.31 k allocations: 4.441 MiB)
-  0.977333 seconds (25.12 M allocations: 1.055 GiB, 7.72% gc time)
-  0.097190 seconds (30.37 k allocations: 4.686 MiB)
-  0.023058 seconds (3.40 k allocations: 3.756 MiB)
-  0.026610 seconds (24.02 k allocations: 5.329 MiB)
-  1.271001 seconds (32.71 M allocations: 1.373 GiB, 7.58% gc time)
-  0.121893 seconds (31.25 k allocations: 5.250 MiB)
-  0.028292 seconds (4.32 k allocations: 4.344 MiB)
- 13.736317 seconds (309.05 M allocations: 13.051 GiB, 6.72% gc time)
-(n, ts) = (7, [0.058290627, 2.637389935, 0.247213535, 0.05822886, 0.0222271
-52, 1.140953769, 0.103822247, 0.021866743, 0.022945379, 0.974678322, 0.1007
-74345, 0.02290453, 0.025750247, 1.266602795, 0.118077862, 0.028065607])
-  0.094686 seconds (56.48 k allocations: 12.104 MiB)
-  4.446988 seconds (113.76 M allocations: 4.643 GiB, 7.35% gc time)
-  0.441125 seconds (20.80 k allocations: 9.457 MiB)
-  0.097193 seconds (3.10 k allocations: 8.818 MiB)
-  0.041717 seconds (27.74 k allocations: 3.642 MiB, 13.44% gc time)
-  2.194300 seconds (49.29 M allocations: 2.010 GiB, 14.25% gc time)
-  0.176960 seconds (38.49 k allocations: 3.694 MiB)
-  0.037162 seconds (3.14 k allocations: 2.405 MiB)
-  0.036442 seconds (22.37 k allocations: 6.775 MiB)
-  1.615221 seconds (41.36 M allocations: 1.691 GiB, 7.66% gc time)
-  0.152440 seconds (38.82 k allocations: 7.118 MiB)
-  0.037622 seconds (3.42 k allocations: 5.833 MiB)
-  0.039887 seconds (29.68 k allocations: 8.027 MiB)
-  2.122414 seconds (54.68 M allocations: 2.234 GiB, 7.59% gc time)
-  0.214018 seconds (40.46 k allocations: 8.070 MiB)
-  0.046747 seconds (5.04 k allocations: 6.775 MiB)
- 23.361352 seconds (518.78 M allocations: 21.321 GiB, 7.35% gc time)
-(n, ts) = (8, [0.100285259, 4.444566153, 0.444470311, 0.096548976, 0.035428
-791, 1.939854333, 0.177008745, 0.03678889, 0.035847022, 1.612127917, 0.1530
-86357, 0.037269421, 0.045340429, 2.127756831, 0.2159715, 0.045767238])
-  0.181046 seconds (77.71 k allocations: 18.331 MiB, 3.51% gc time)
-  7.575416 seconds (194.11 M allocations: 7.775 GiB, 7.52% gc time)
-  0.727246 seconds (25.57 k allocations: 14.525 MiB, 1.08% gc time)
-  0.167224 seconds (3.10 k allocations: 13.697 MiB)
-  0.056099 seconds (33.18 k allocations: 4.799 MiB)
-  3.023074 seconds (76.92 M allocations: 3.079 GiB, 7.32% gc time)
-  0.278121 seconds (48.05 k allocations: 4.906 MiB)
-  0.058871 seconds (3.14 k allocations: 3.241 MiB)
-  0.065383 seconds (26.96 k allocations: 10.094 MiB, 11.15% gc time)
-  2.527143 seconds (64.61 M allocations: 2.592 GiB, 7.56% gc time)
-  0.248068 seconds (48.37 k allocations: 10.547 MiB)
-  0.060186 seconds (3.42 k allocations: 8.885 MiB)
-  0.062680 seconds (35.59 k allocations: 11.846 MiB)
-  3.199167 seconds (82.58 M allocations: 3.312 GiB, 7.74% gc time)
-  0.324991 seconds (50.12 k allocations: 11.834 MiB)
-  0.071679 seconds (5.17 k allocations: 10.172 MiB)
- 37.582186 seconds (837.17 M allocations: 33.758 GiB, 7.12% gc time)
-(n, ts) = (9, [0.159975263, 7.884748685, 0.722109279, 0.170579463, 0.055664
-057, 3.048942545, 0.278892994, 0.058496657, 0.057309084, 2.513876814, 0.251
-190144, 0.066403198, 0.062406229, 3.203603574, 0.325944244, 0.077900367])
-  0.226066 seconds (88.67 k allocations: 25.629 MiB)
- 11.748701 seconds (283.94 M allocations: 11.217 GiB, 8.85% gc time)
-  1.150690 seconds (30.92 k allocations: 21.346 MiB)
-  0.260389 seconds (3.11 k allocations: 20.294 MiB)
-  0.082403 seconds (39.26 k allocations: 6.163 MiB)
-  4.929147 seconds (115.02 M allocations: 4.540 GiB, 10.48% gc time)
-  0.479442 seconds (58.72 k allocations: 6.333 MiB)
-  0.087271 seconds (3.14 k allocations: 4.219 MiB)
-  0.087560 seconds (34.24 k allocations: 14.590 MiB)
-  4.200372 seconds (107.31 M allocations: 4.244 GiB, 7.60% gc time)
-  0.450473 seconds (59.06 k allocations: 15.028 MiB)
-  0.100583 seconds (3.43 k allocations: 12.918 MiB, 6.00% gc time)
-  0.093170 seconds (43.36 k allocations: 16.735 MiB)
-  5.430182 seconds (131.30 M allocations: 5.192 GiB, 10.60% gc time)
-  0.482248 seconds (60.95 k allocations: 16.717 MiB)
-  0.110303 seconds (5.43 k allocations: 14.695 MiB)
- 58.685874 seconds (1.28 G allocations: 50.729 GiB, 7.48% gc time)
-(n, ts) = (10, [0.229786967, 11.131754944, 1.170937571, 0.25898757, 0.08167
-073, 4.548374715, 0.467637457, 0.086778945, 0.094369643, 4.243757554, 0.503
-319491, 0.094458641, 0.098656501, 5.131430132, 0.495764155, 0.109827316])
-  0.483002 seconds (130.70 k allocations: 48.705 MiB, 1.81% gc time)
- 24.579044 seconds (605.46 M allocations: 24.723 GiB, 9.12% gc time)
-  2.306848 seconds (43.98 k allocations: 42.344 MiB, 0.36% gc time)
-  0.522251 seconds (3.88 k allocations: 41.093 MiB, 0.65% gc time)
-  0.154070 seconds (53.63 k allocations: 9.892 MiB, 2.07% gc time)
-  9.595925 seconds (232.58 M allocations: 9.488 GiB, 9.62% gc time)
-  0.882079 seconds (83.75 k allocations: 10.304 MiB)
-  0.177050 seconds (3.58 k allocations: 7.791 MiB, 4.43% gc time)
-  0.159728 seconds (46.26 k allocations: 27.769 MiB, 2.32% gc time)
-  8.339699 seconds (202.92 M allocations: 8.297 GiB, 9.95% gc time)
-  0.881163 seconds (84.56 k allocations: 28.632 MiB)
-  0.179253 seconds (4.34 k allocations: 26.123 MiB, 1.87% gc time)
-  0.222440 seconds (57.55 k allocations: 31.298 MiB, 20.44% gc time)
-  9.925467 seconds (248.25 M allocations: 10.148 GiB, 8.09% gc time)
-  0.970070 seconds (87.03 k allocations: 31.767 MiB, 0.90% gc time)
-  0.227312 seconds (6.91 k allocations: 29.370 MiB, 1.46% gc time)
-118.697956 seconds (2.58 G allocations: 105.970 GiB, 7.98% gc time)
-(n, ts) = (12, [0.485659893, 24.355929964, 2.360567136, 0.521606199, 0.1500
-94669, 9.297942116, 0.882750023, 0.172322737, 0.155052643, 8.052863018, 0.8
-60060137, 0.204606371, 0.304274701, 10.107981656, 0.957322693, 0.20295248])
-  1.215305 seconds (208.00 k allocations: 109.810 MiB, 0.97% gc time)
- 71.338092 seconds (1.77 G allocations: 70.051 GiB, 8.54% gc time)
-  8.021298 seconds (66.77 k allocations: 99.456 MiB, 0.09% gc time)
-  1.480511 seconds (3.91 k allocations: 97.275 MiB)
-  0.365063 seconds (79.55 k allocations: 18.627 MiB)
- 22.767912 seconds (555.84 M allocations: 21.948 GiB, 9.20% gc time)
-  2.112990 seconds (129.27 k allocations: 19.305 MiB)
-  0.409466 seconds (3.58 k allocations: 14.931 MiB)
-  0.468636 seconds (92.09 k allocations: 64.771 MiB, 0.70% gc time)
- 21.817888 seconds (537.18 M allocations: 21.255 GiB, 9.34% gc time)
-  2.108206 seconds (130.11 k allocations: 64.624 MiB, 0.42% gc time)
-  0.480113 seconds (4.38 k allocations: 60.255 MiB, 1.27% gc time)
-  0.664741 seconds (105.84 k allocations: 71.092 MiB, 26.37% gc time)
- 24.921366 seconds (620.90 M allocations: 24.564 GiB, 8.75% gc time)
-  2.452495 seconds (133.03 k allocations: 70.394 MiB, 0.34% gc time)
-  0.527142 seconds (7.34 k allocations: 66.108 MiB)
-322.450408 seconds (6.98 G allocations: 277.116 GiB, 7.91% gc time)
-(n, ts) = (15, [1.385601915, 71.838884068, 7.406058223, 1.501455088, 0.3539
-4714, 22.416060269, 2.24460316, 0.414894697, 0.475653266, 21.754192868, 2.1
-59444904, 0.474336133, 0.485627047, 25.02910592, 2.801402939, 0.537497922])
-  2.013591 seconds (248.17 k allocations: 173.700 MiB, 0.19% gc time)
- 95.764518 seconds (2.34 G allocations: 96.002 GiB, 9.24% gc time)
- 11.277533 seconds (84.77 k allocations: 161.634 MiB, 0.09% gc time)
-  2.235999 seconds (3.92 k allocations: 158.595 MiB, 0.29% gc time)
-  0.582510 seconds (100.04 k allocations: 27.206 MiB)
- 37.622507 seconds (909.30 M allocations: 37.346 GiB, 9.48% gc time)
-  3.521550 seconds (165.25 k allocations: 28.298 MiB, 0.26% gc time)
-  0.672718 seconds (3.59 k allocations: 22.209 MiB)
-  0.645538 seconds (89.86 k allocations: 101.694 MiB, 1.55% gc time)
- 33.831487 seconds (822.71 M allocations: 33.865 GiB, 10.12% gc time)
-  3.273682 seconds (166.09 k allocations: 103.419 MiB, 0.40% gc time)
-  0.899753 seconds (4.39 k allocations: 97.333 MiB, 19.81% gc time)
-  0.698400 seconds (105.49 k allocations: 110.599 MiB, 0.85% gc time)
- 39.329107 seconds (945.20 M allocations: 38.901 GiB, 9.77% gc time)
-  4.569936 seconds (169.42 k allocations: 111.798 MiB, 0.28% gc time)
-  0.893452 seconds (7.72 k allocations: 105.712 MiB)
-474.704326 seconds (10.03 G allocations: 414.577 GiB, 8.41% gc time)
-(n, ts) = (17, [2.059031772, 96.245583218, 10.034930753, 2.407736583, 0.584
-076833, 37.427810889, 3.872758407, 0.677768482, 0.681278299, 33.606066106, 
-3.599989163, 0.736158281, 0.661627599, 39.0905255, 4.303568011, 0.862504102
-])
+  0.001420 seconds (7.92 k allocations: 505.797 KiB)
+  0.154292 seconds (542.11 k allocations: 21.820 MiB, 86.69% gc time)
+  0.002426 seconds (4.28 k allocations: 289.703 KiB)
+  0.000988 seconds (2.45 k allocations: 238.438 KiB)
+  0.001250 seconds (6.26 k allocations: 498.234 KiB)
+  0.019526 seconds (507.76 k allocations: 20.479 MiB)
+  0.002556 seconds (4.82 k allocations: 351.016 KiB)
+  0.001070 seconds (2.95 k allocations: 303.797 KiB)
+  0.001451 seconds (7.05 k allocations: 554.156 KiB)
+  0.023135 seconds (599.37 k allocations: 24.151 MiB)
+  0.002858 seconds (4.96 k allocations: 363.625 KiB)
+  0.001155 seconds (3.08 k allocations: 316.406 KiB)
+  1.396812 seconds (8.88 M allocations: 394.312 MiB, 13.29% gc time, 60.57%
+ compilation time: <1% of which was recompilation)
+(n, ts) = (2, [0.001721652, 0.028896078, 0.003120713, 0.001144034, 0.001238
+344, 0.021056396, 0.002288471, 0.000685363, 0.001009569, 0.019079297, 0.002
+387478, 0.000791895, 0.00110989, 0.025880951, 0.002637053, 0.000875554])
+  0.004385 seconds (11.05 k allocations: 1004.125 KiB)
+  0.116168 seconds (2.55 M allocations: 106.424 MiB)
+  0.010127 seconds (5.18 k allocations: 563.648 KiB)
+  0.003081 seconds (2.83 k allocations: 481.008 KiB)
+  0.002678 seconds (9.12 k allocations: 700.953 KiB)
+  0.058940 seconds (1.56 M allocations: 65.225 MiB)
+  0.006138 seconds (7.07 k allocations: 534.281 KiB)
+  0.001828 seconds (2.42 k allocations: 358.172 KiB)
+  0.002698 seconds (7.27 k allocations: 691.484 KiB)
+  0.050930 seconds (1.37 M allocations: 57.289 MiB)
+  0.005712 seconds (7.81 k allocations: 618.625 KiB)
+  0.001929 seconds (3.12 k allocations: 446.562 KiB)
+  0.003233 seconds (9.56 k allocations: 874.562 KiB)
+  0.074541 seconds (1.95 M allocations: 81.629 MiB)
+  0.007812 seconds (8.17 k allocations: 675.703 KiB)
+  0.002344 seconds (3.48 k allocations: 503.641 KiB)
+  0.758149 seconds (15.03 M allocations: 638.007 MiB, 8.07% gc time)
+(n, ts) = (3, [0.004276229, 0.123971449, 0.009897478, 0.002918358, 0.002343
+595, 0.076262733, 0.005992472, 0.001572008, 0.002291436, 0.063051266, 0.005
+510737, 0.001689652, 0.002696807, 0.081944966, 0.007586543, 0.002142873])
+  0.009149 seconds (16.85 k allocations: 1.767 MiB)
+  0.295021 seconds (7.58 M allocations: 304.288 MiB, 5.60% gc time)
+  0.028870 seconds (7.17 k allocations: 1.049 MiB)
+  0.007301 seconds (2.89 k allocations: 932.062 KiB)
+  0.004446 seconds (11.41 k allocations: 1011.672 KiB)
+  0.155925 seconds (3.97 M allocations: 159.384 MiB, 5.36% gc time)
+  0.014897 seconds (11.01 k allocations: 865.328 KiB)
+  0.003609 seconds (2.50 k allocations: 571.094 KiB)
+  0.004582 seconds (9.34 k allocations: 1.076 MiB)
+  0.137216 seconds (3.51 M allocations: 140.954 MiB, 5.86% gc time)
+  0.013558 seconds (11.76 k allocations: 1.040 MiB)
+  0.003705 seconds (3.21 k allocations: 774.406 KiB)
+  0.005303 seconds (12.81 k allocations: 1.390 MiB)
+  0.195665 seconds (5.07 M allocations: 203.633 MiB, 4.27% gc time)
+  0.023162 seconds (12.31 k allocations: 1.167 MiB)
+  0.004787 seconds (3.76 k allocations: 904.578 KiB)
+  1.843798 seconds (40.46 M allocations: 1.605 GiB, 5.74% gc time)
+(n, ts) = (4, [0.008684049, 0.305719261, 0.028556147, 0.007108394, 0.003988
+272, 0.154648571, 0.014585949, 0.003391007, 0.004158636, 0.146066577, 0.013
+31868, 0.003567412, 0.004947155, 0.201798079, 0.019421141, 0.004824963])
+  0.019291 seconds (23.88 k allocations: 3.024 MiB)
+  0.698808 seconds (17.63 M allocations: 739.715 MiB, 6.87% gc time)
+  0.067031 seconds (9.71 k allocations: 1.973 MiB)
+  0.016384 seconds (2.90 k allocations: 1.718 MiB)
+  0.008293 seconds (14.43 k allocations: 1.452 MiB)
+  0.343083 seconds (8.68 M allocations: 363.899 MiB, 6.98% gc time)
+  0.032875 seconds (16.08 k allocations: 1.352 MiB)
+  0.007063 seconds (2.51 k allocations: 851.484 KiB)
+  0.008413 seconds (11.82 k allocations: 1.752 MiB)
+  0.301786 seconds (7.51 M allocations: 315.403 MiB, 7.93% gc time)
+  0.027794 seconds (16.83 k allocations: 1.792 MiB)
+  0.007320 seconds (3.22 k allocations: 1.276 MiB)
+  0.009820 seconds (15.79 k allocations: 2.196 MiB)
+  0.408827 seconds (10.23 M allocations: 429.553 MiB, 7.82% gc time)
+  0.037565 seconds (17.45 k allocations: 2.018 MiB)
+  0.009123 seconds (3.84 k allocations: 1.502 MiB)
+  4.013415 seconds (88.38 M allocations: 3.654 GiB, 6.16% gc time)
+(n, ts) = (5, [0.018763992, 0.695961827, 0.065708677, 0.016340987, 0.007859
+181, 0.349716393, 0.031383264, 0.006947337, 0.007945194, 0.292987678, 0.027
+685873, 0.007116709, 0.009257339, 0.409062012, 0.042796673, 0.009073299])
+  0.036309 seconds (32.51 k allocations: 5.009 MiB)
+  1.402388 seconds (35.58 M allocations: 1.417 GiB, 6.29% gc time)
+  0.131402 seconds (12.84 k allocations: 3.539 MiB)
+  0.033098 seconds (3.01 k allocations: 3.254 MiB)
+  0.014367 seconds (17.84 k allocations: 2.009 MiB)
+  0.655440 seconds (16.54 M allocations: 673.918 MiB, 7.21% gc time)
+  0.060169 seconds (22.27 k allocations: 1.952 MiB)
+  0.012917 seconds (2.65 k allocations: 1.371 MiB)
+  0.014842 seconds (14.84 k allocations: 2.851 MiB)
+  0.571075 seconds (14.33 M allocations: 585.208 MiB, 7.17% gc time)
+  0.054269 seconds (23.06 k allocations: 2.963 MiB)
+  0.013234 seconds (3.40 k allocations: 2.386 MiB)
+  0.021716 seconds (19.22 k allocations: 3.435 MiB)
+  0.735033 seconds (18.74 M allocations: 765.022 MiB, 6.61% gc time)
+  0.070255 seconds (23.75 k allocations: 3.311 MiB)
+  0.016070 seconds (4.10 k allocations: 2.734 MiB)
+  7.705188 seconds (170.75 M allocations: 6.857 GiB, 5.95% gc time)
+(n, ts) = (6, [0.035590761, 1.41500574, 0.131913878, 0.032220331, 0.0137586
+06, 0.651480614, 0.062006996, 0.012683392, 0.014240592, 0.569407756, 0.0532
+11012, 0.012962873, 0.015762766, 0.746992615, 0.067859323, 0.01594336])
+  0.061744 seconds (44.32 k allocations: 7.973 MiB)
+  2.710181 seconds (67.44 M allocations: 2.828 GiB, 6.88% gc time)
+  0.262804 seconds (16.57 k allocations: 5.928 MiB)
+  0.058716 seconds (3.08 k allocations: 5.466 MiB)
+  0.024215 seconds (21.87 k allocations: 2.699 MiB)
+  1.154905 seconds (29.03 M allocations: 1.216 GiB, 6.77% gc time)
+  0.116107 seconds (29.58 k allocations: 2.739 MiB)
+  0.022648 seconds (2.65 k allocations: 1.805 MiB)
+  0.023865 seconds (18.31 k allocations: 4.441 MiB)
+  1.023941 seconds (25.12 M allocations: 1.055 GiB, 6.88% gc time)
+  0.092323 seconds (30.37 k allocations: 4.686 MiB)
+  0.022950 seconds (3.40 k allocations: 3.756 MiB)
+  0.026499 seconds (24.02 k allocations: 5.329 MiB)
+  1.307503 seconds (32.71 M allocations: 1.373 GiB, 7.10% gc time)
+  0.119440 seconds (31.25 k allocations: 5.250 MiB)
+  0.027989 seconds (4.32 k allocations: 4.344 MiB)
+ 14.131163 seconds (309.05 M allocations: 13.051 GiB, 6.23% gc time)
+(n, ts) = (7, [0.072775505, 2.721726083, 0.262149769, 0.059206865, 0.022381
+475, 1.160321088, 0.109340973, 0.022127703, 0.023538859, 1.004372483, 0.092
+483085, 0.030568393, 0.025941147, 1.298634974, 0.126991587, 0.027791443])
+  0.094997 seconds (56.48 k allocations: 12.104 MiB)
+  4.546556 seconds (113.76 M allocations: 4.643 GiB, 7.01% gc time)
+  0.427156 seconds (20.80 k allocations: 9.457 MiB)
+  0.103462 seconds (3.10 k allocations: 8.818 MiB, 7.01% gc time)
+  0.035794 seconds (27.74 k allocations: 3.642 MiB)
+  1.962850 seconds (49.29 M allocations: 2.010 GiB, 6.85% gc time)
+  0.178721 seconds (38.49 k allocations: 3.694 MiB)
+  0.037137 seconds (3.14 k allocations: 2.405 MiB)
+  0.035984 seconds (22.37 k allocations: 6.775 MiB)
+  1.653436 seconds (41.36 M allocations: 1.691 GiB, 6.72% gc time)
+  0.155937 seconds (38.82 k allocations: 7.118 MiB)
+  0.037052 seconds (3.42 k allocations: 5.833 MiB)
+  0.040268 seconds (29.68 k allocations: 8.027 MiB)
+  2.174876 seconds (54.68 M allocations: 2.234 GiB, 6.92% gc time)
+  0.198620 seconds (40.46 k allocations: 8.070 MiB)
+  0.045668 seconds (5.04 k allocations: 6.775 MiB)
+ 23.813115 seconds (518.78 M allocations: 21.321 GiB, 6.94% gc time)
+(n, ts) = (8, [0.095981816, 4.8505959, 0.424822842, 0.097327533, 0.03529602
+, 1.974677017, 0.178203928, 0.044965852, 0.03546785, 1.661786182, 0.1559500
+18, 0.036813729, 0.046586106, 2.17575474, 0.208242195, 0.045617689])
+  0.167955 seconds (77.71 k allocations: 18.331 MiB)
+  7.780982 seconds (194.11 M allocations: 7.775 GiB, 6.87% gc time)
+  0.723978 seconds (25.57 k allocations: 14.525 MiB)
+  0.167357 seconds (3.10 k allocations: 13.697 MiB)
+  0.056294 seconds (33.18 k allocations: 4.799 MiB)
+  3.074336 seconds (76.92 M allocations: 3.079 GiB, 7.16% gc time)
+  0.299725 seconds (48.05 k allocations: 4.906 MiB)
+  0.059396 seconds (3.14 k allocations: 3.241 MiB)
+  0.057605 seconds (26.96 k allocations: 10.094 MiB)
+  2.597106 seconds (64.61 M allocations: 2.592 GiB, 7.18% gc time)
+  0.246562 seconds (48.37 k allocations: 10.547 MiB)
+  0.071278 seconds (3.42 k allocations: 8.885 MiB, 9.96% gc time)
+  0.062672 seconds (35.59 k allocations: 11.846 MiB)
+  3.290786 seconds (82.58 M allocations: 3.312 GiB, 6.94% gc time)
+  0.304298 seconds (50.12 k allocations: 11.834 MiB)
+  0.070920 seconds (5.17 k allocations: 10.172 MiB)
+ 38.670150 seconds (837.17 M allocations: 33.758 GiB, 7.09% gc time)
+(n, ts) = (9, [0.176588861, 8.061013108, 0.732433823, 0.166635987, 0.055322
+034, 3.06196166, 0.318388827, 0.058815908, 0.057079902, 2.5867962, 0.245575
+589, 0.060372888, 0.068582413, 3.584939785, 0.314696947, 0.07096566])
+  0.226096 seconds (88.67 k allocations: 25.629 MiB)
+ 11.379327 seconds (283.94 M allocations: 11.217 GiB, 6.87% gc time)
+  1.099979 seconds (30.92 k allocations: 21.346 MiB)
+  0.242143 seconds (3.11 k allocations: 20.294 MiB)
+  0.080009 seconds (39.26 k allocations: 6.163 MiB)
+  4.615759 seconds (115.02 M allocations: 4.540 GiB, 7.10% gc time)
+  0.428520 seconds (58.72 k allocations: 6.333 MiB)
+  0.096078 seconds (3.14 k allocations: 4.219 MiB, 8.35% gc time)
+  0.086829 seconds (34.24 k allocations: 14.590 MiB)
+  4.312053 seconds (107.31 M allocations: 4.244 GiB, 7.13% gc time)
+  0.412205 seconds (59.06 k allocations: 15.028 MiB)
+  0.102558 seconds (3.43 k allocations: 12.918 MiB, 7.80% gc time)
+  0.093288 seconds (43.36 k allocations: 16.735 MiB)
+  5.294198 seconds (131.30 M allocations: 5.192 GiB, 7.02% gc time)
+  0.491253 seconds (60.95 k allocations: 16.717 MiB)
+  0.116452 seconds (5.43 k allocations: 14.695 MiB, 6.08% gc time)
+ 58.755484 seconds (1.28 G allocations: 50.729 GiB, 6.83% gc time)
+(n, ts) = (10, [0.231916097, 11.685391473, 1.115698752, 0.243030464, 0.0794
+14717, 4.592193056, 0.430179248, 0.087625503, 0.086336212, 4.612071201, 0.4
+13927929, 0.093257719, 0.098399264, 5.284487736, 0.495667727, 0.109553736])
+  0.477012 seconds (130.70 k allocations: 48.705 MiB, 0.62% gc time)
+ 24.852000 seconds (605.46 M allocations: 24.723 GiB, 8.05% gc time)
+  2.342233 seconds (43.98 k allocations: 42.344 MiB, 0.26% gc time)
+  0.526845 seconds (3.88 k allocations: 41.093 MiB, 0.61% gc time)
+  0.150371 seconds (53.63 k allocations: 9.892 MiB)
+  9.699691 seconds (232.58 M allocations: 9.488 GiB, 9.16% gc time)
+  0.910384 seconds (83.75 k allocations: 10.304 MiB)
+  0.179683 seconds (3.58 k allocations: 7.791 MiB, 4.64% gc time)
+  0.160974 seconds (46.26 k allocations: 27.769 MiB, 2.18% gc time)
+  8.572951 seconds (202.92 M allocations: 8.297 GiB, 9.48% gc time)
+  0.892833 seconds (84.56 k allocations: 28.632 MiB)
+  0.175582 seconds (4.34 k allocations: 26.123 MiB, 1.91% gc time)
+  0.228121 seconds (57.55 k allocations: 31.298 MiB, 20.21% gc time)
+ 10.168138 seconds (248.25 M allocations: 10.148 GiB, 7.68% gc time)
+  0.959455 seconds (87.03 k allocations: 31.767 MiB)
+  0.207194 seconds (6.91 k allocations: 29.370 MiB, 1.75% gc time)
+121.334722 seconds (2.58 G allocations: 105.970 GiB, 7.62% gc time)
+(n, ts) = (12, [0.483544386, 25.147750487, 2.405566641, 0.521901256, 0.1514
+65503, 9.474870205, 0.911908206, 0.172044292, 0.185111171, 8.269522152, 0.9
+65943092, 0.204633473, 0.304590242, 10.418967896, 0.989317093, 0.203562655]
+)
+  1.206174 seconds (208.00 k allocations: 109.810 MiB, 1.13% gc time)
+ 78.463065 seconds (1.77 G allocations: 70.051 GiB, 7.98% gc time)
+  7.717703 seconds (66.77 k allocations: 99.456 MiB, 0.09% gc time)
+  1.469023 seconds (3.91 k allocations: 97.275 MiB)
+  0.401200 seconds (79.55 k allocations: 18.627 MiB)
+ 23.049614 seconds (555.84 M allocations: 21.948 GiB, 9.11% gc time)
+  2.194788 seconds (129.27 k allocations: 19.305 MiB)
+  0.414911 seconds (3.58 k allocations: 14.931 MiB)
+  0.468229 seconds (92.09 k allocations: 64.771 MiB, 0.69% gc time)
+ 22.377602 seconds (537.18 M allocations: 21.255 GiB, 8.98% gc time)
+  2.189036 seconds (130.11 k allocations: 64.624 MiB, 0.69% gc time)
+  0.600363 seconds (4.38 k allocations: 60.255 MiB, 22.28% gc time)
+  0.506617 seconds (105.84 k allocations: 71.092 MiB, 1.14% gc time)
+ 25.473800 seconds (620.90 M allocations: 24.564 GiB, 8.35% gc time)
+  2.470030 seconds (133.03 k allocations: 70.394 MiB, 0.27% gc time)
+  0.571923 seconds (7.34 k allocations: 66.108 MiB, 8.63% gc time)
+335.514465 seconds (6.98 G allocations: 277.116 GiB, 7.59% gc time)
+(n, ts) = (15, [1.373535863, 73.700375011, 7.432096769, 1.555944788, 0.3540
+16084, 22.83600484, 2.191439772, 0.420307409, 0.476353084, 22.038654061, 2.
+408311327, 0.47270805, 0.496492157, 26.814646918, 2.689027576, 0.659298726]
+)
+  2.031584 seconds (248.17 k allocations: 173.700 MiB, 0.30% gc time)
+ 97.457011 seconds (2.34 G allocations: 96.002 GiB, 8.86% gc time)
+ 10.864450 seconds (84.77 k allocations: 161.634 MiB, 0.10% gc time)
+  2.215263 seconds (3.92 k allocations: 158.595 MiB, 0.46% gc time)
+  0.578844 seconds (100.04 k allocations: 27.206 MiB)
+ 37.728143 seconds (909.30 M allocations: 37.346 GiB, 8.82% gc time)
+  4.413136 seconds (165.25 k allocations: 28.298 MiB)
+  0.680894 seconds (3.59 k allocations: 22.209 MiB)
+  0.708005 seconds (89.86 k allocations: 101.694 MiB, 8.08% gc time)
+ 34.506537 seconds (822.71 M allocations: 33.865 GiB, 9.30% gc time)
+  4.147175 seconds (166.09 k allocations: 103.419 MiB, 0.30% gc time)
+  0.903263 seconds (4.39 k allocations: 97.333 MiB, 19.49% gc time)
+  0.670859 seconds (105.49 k allocations: 110.599 MiB, 0.53% gc time)
+ 39.597938 seconds (945.20 M allocations: 38.901 GiB, 9.58% gc time)
+  4.097930 seconds (169.42 k allocations: 111.798 MiB, 0.35% gc time)
+  0.927444 seconds (7.72 k allocations: 105.712 MiB, 14.95% gc time)
+481.970874 seconds (10.03 G allocations: 414.577 GiB, 8.08% gc time)
+(n, ts) = (17, [2.008194265, 97.600446273, 9.743507811, 2.395716013, 0.5828
+14201, 39.151610941, 3.917748146, 0.695440947, 0.752534985, 34.469369922, 3
+.372037032, 0.712792961, 0.674158874, 39.670601236, 3.877400994, 0.79721680
+3])
 12-element Vector{Vector{Float64}}:
- [0.001631654, 0.042665453, 0.003030327, 0.001115986, 0.001063727, 0.035016
-674, 0.002134588, 0.000668658, 0.000991911, 0.018756713, 0.002118637, 0.000
-76473, 0.001095298, 0.022183452, 0.002524257, 0.0008282]
- [0.004103794, 0.108047003, 0.009750251, 0.002863159, 0.002320662, 0.056560
-288, 0.005801342, 0.001577642, 0.002416843, 0.049917748, 0.005489691, 0.001
-698591, 0.002784931, 0.077692034, 0.008134326, 0.0021725]
- [0.008721029, 0.294399444, 0.027583904, 0.007244569, 0.003991049, 0.157899
-98, 0.014302215, 0.003327821, 0.004137848, 0.132723823, 0.013158356, 0.0035
-74869, 0.004947364, 0.196030576, 0.01875546, 0.004799792]
- [0.018768185, 0.675157219, 0.064062094, 0.016447954, 0.00790429, 0.3350242
-1, 0.030716967, 0.007401396, 0.008000212, 0.289632454, 0.029124275, 0.00728
-6458, 0.009204837, 0.391482423, 0.037997972, 0.009121488]
- [0.035862153, 1.520445136, 0.129456922, 0.032783742, 0.013795623, 0.638852
-392, 0.057725946, 0.012798051, 0.014180863, 0.548607383, 0.06221011, 0.0146
-4344, 0.01743304, 0.71250373, 0.067146261, 0.016178171]
- [0.058290627, 2.637389935, 0.247213535, 0.05822886, 0.022227152, 1.1409537
-69, 0.103822247, 0.021866743, 0.022945379, 0.974678322, 0.100774345, 0.0229
-0453, 0.025750247, 1.266602795, 0.118077862, 0.028065607]
- [0.100285259, 4.444566153, 0.444470311, 0.096548976, 0.035428791, 1.939854
-333, 0.177008745, 0.03678889, 0.035847022, 1.612127917, 0.153086357, 0.0372
-69421, 0.045340429, 2.127756831, 0.2159715, 0.045767238]
- [0.159975263, 7.884748685, 0.722109279, 0.170579463, 0.055664057, 3.048942
-545, 0.278892994, 0.058496657, 0.057309084, 2.513876814, 0.251190144, 0.066
-403198, 0.062406229, 3.203603574, 0.325944244, 0.077900367]
- [0.229786967, 11.131754944, 1.170937571, 0.25898757, 0.08167073, 4.5483747
-15, 0.467637457, 0.086778945, 0.094369643, 4.243757554, 0.503319491, 0.0944
-58641, 0.098656501, 5.131430132, 0.495764155, 0.109827316]
- [0.485659893, 24.355929964, 2.360567136, 0.521606199, 0.150094669, 9.29794
-2116, 0.882750023, 0.172322737, 0.155052643, 8.052863018, 0.860060137, 0.20
-4606371, 0.304274701, 10.107981656, 0.957322693, 0.20295248]
- [1.385601915, 71.838884068, 7.406058223, 1.501455088, 0.35394714, 22.41606
-0269, 2.24460316, 0.414894697, 0.475653266, 21.754192868, 2.159444904, 0.47
-4336133, 0.485627047, 25.02910592, 2.801402939, 0.537497922]
- [2.059031772, 96.245583218, 10.034930753, 2.407736583, 0.584076833, 37.427
-810889, 3.872758407, 0.677768482, 0.681278299, 33.606066106, 3.599989163, 0
-.736158281, 0.661627599, 39.0905255, 4.303568011, 0.862504102]
+ [0.001721652, 0.028896078, 0.003120713, 0.001144034, 0.001238344, 0.021056
+396, 0.002288471, 0.000685363, 0.001009569, 0.019079297, 0.002387478, 0.000
+791895, 0.00110989, 0.025880951, 0.002637053, 0.000875554]
+ [0.004276229, 0.123971449, 0.009897478, 0.002918358, 0.002343595, 0.076262
+733, 0.005992472, 0.001572008, 0.002291436, 0.063051266, 0.005510737, 0.001
+689652, 0.002696807, 0.081944966, 0.007586543, 0.002142873]
+ [0.008684049, 0.305719261, 0.028556147, 0.007108394, 0.003988272, 0.154648
+571, 0.014585949, 0.003391007, 0.004158636, 0.146066577, 0.01331868, 0.0035
+67412, 0.004947155, 0.201798079, 0.019421141, 0.004824963]
+ [0.018763992, 0.695961827, 0.065708677, 0.016340987, 0.007859181, 0.349716
+393, 0.031383264, 0.006947337, 0.007945194, 0.292987678, 0.027685873, 0.007
+116709, 0.009257339, 0.409062012, 0.042796673, 0.009073299]
+ [0.035590761, 1.41500574, 0.131913878, 0.032220331, 0.013758606, 0.6514806
+14, 0.062006996, 0.012683392, 0.014240592, 0.569407756, 0.053211012, 0.0129
+62873, 0.015762766, 0.746992615, 0.067859323, 0.01594336]
+ [0.072775505, 2.721726083, 0.262149769, 0.059206865, 0.022381475, 1.160321
+088, 0.109340973, 0.022127703, 0.023538859, 1.004372483, 0.092483085, 0.030
+568393, 0.025941147, 1.298634974, 0.126991587, 0.027791443]
+ [0.095981816, 4.8505959, 0.424822842, 0.097327533, 0.03529602, 1.974677017
+, 0.178203928, 0.044965852, 0.03546785, 1.661786182, 0.155950018, 0.0368137
+29, 0.046586106, 2.17575474, 0.208242195, 0.045617689]
+ [0.176588861, 8.061013108, 0.732433823, 0.166635987, 0.055322034, 3.061961
+66, 0.318388827, 0.058815908, 0.057079902, 2.5867962, 0.245575589, 0.060372
+888, 0.068582413, 3.584939785, 0.314696947, 0.07096566]
+ [0.231916097, 11.685391473, 1.115698752, 0.243030464, 0.079414717, 4.59219
+3056, 0.430179248, 0.087625503, 0.086336212, 4.612071201, 0.413927929, 0.09
+3257719, 0.098399264, 5.284487736, 0.495667727, 0.109553736]
+ [0.483544386, 25.147750487, 2.405566641, 0.521901256, 0.151465503, 9.47487
+0205, 0.911908206, 0.172044292, 0.185111171, 8.269522152, 0.965943092, 0.20
+4633473, 0.304590242, 10.418967896, 0.989317093, 0.203562655]
+ [1.373535863, 73.700375011, 7.432096769, 1.555944788, 0.354016084, 22.8360
+0484, 2.191439772, 0.420307409, 0.476353084, 22.038654061, 2.408311327, 0.4
+7270805, 0.496492157, 26.814646918, 2.689027576, 0.659298726]
+ [2.008194265, 97.600446273, 9.743507811, 2.395716013, 0.582814201, 39.1516
+10941, 3.917748146, 0.695440947, 0.752534985, 34.469369922, 3.372037032, 0.
+712792961, 0.674158874, 39.670601236, 3.877400994, 0.797216803]
 ```
 
 
@@ -1314,92 +1315,92 @@ end
 ```
 
 ```
-0.001020 seconds (7.28 k allocations: 319.312 KiB)
-  0.001880 seconds (6.97 k allocations: 247.094 KiB)
-  0.000985 seconds (9.43 k allocations: 405.562 KiB)
-  0.002206 seconds (8.32 k allocations: 284.125 KiB)
-  0.120563 seconds (514.70 k allocations: 25.257 MiB, 90.01% compilation ti
+0.000919 seconds (7.26 k allocations: 318.828 KiB)
+  0.001855 seconds (6.95 k allocations: 246.609 KiB)
+  0.001011 seconds (9.41 k allocations: 405.078 KiB)
+  0.002209 seconds (8.30 k allocations: 283.641 KiB)
+  0.121072 seconds (514.54 k allocations: 25.272 MiB, 90.01% compilation ti
 me)
-(n, ts) = (2, [0.000710317, 0.001682671, 0.00081739, 0.002018087])
-  0.001784 seconds (11.21 k allocations: 475.344 KiB)
-  0.004769 seconds (12.46 k allocations: 453.969 KiB)
-  0.002116 seconds (15.21 k allocations: 618.906 KiB)
-  0.005797 seconds (15.56 k allocations: 538.469 KiB)
-  0.028963 seconds (109.44 k allocations: 4.118 MiB)
-(n, ts) = (3, [0.001741222, 0.004682871, 0.002077931, 0.005653251])
-  0.003008 seconds (13.55 k allocations: 577.656 KiB)
-  0.010054 seconds (17.89 k allocations: 671.438 KiB)
-  0.002856 seconds (16.26 k allocations: 667.281 KiB)
-  0.010381 seconds (20.04 k allocations: 728.656 KiB)
-  0.052600 seconds (136.04 k allocations: 5.209 MiB)
-(n, ts) = (4, [0.00289479, 0.010005977, 0.002803878, 0.010291959])
-  0.005121 seconds (15.82 k allocations: 674.000 KiB)
-  0.017837 seconds (24.53 k allocations: 962.938 KiB)
-  0.004130 seconds (18.01 k allocations: 728.969 KiB)
-  0.017321 seconds (26.79 k allocations: 1021.594 KiB)
-  0.089104 seconds (170.85 k allocations: 6.659 MiB)
-(n, ts) = (5, [0.005026113, 0.018368915, 0.004061664, 0.016940918])
-  0.009251 seconds (19.61 k allocations: 842.484 KiB)
-  0.033242 seconds (33.08 k allocations: 1.275 MiB)
-  0.006597 seconds (21.76 k allocations: 869.672 KiB)
-  0.029288 seconds (35.91 k allocations: 1.344 MiB)
-  0.156721 seconds (221.27 k allocations: 8.626 MiB)
-(n, ts) = (6, [0.009131488, 0.033058284, 0.006476132, 0.029376704])
-  0.014121 seconds (22.45 k allocations: 964.422 KiB)
-  0.053902 seconds (42.32 k allocations: 1.692 MiB)
-  0.008203 seconds (22.60 k allocations: 907.047 KiB)
-  0.042233 seconds (44.08 k allocations: 1.731 MiB)
-  0.237739 seconds (263.46 k allocations: 10.545 MiB)
-(n, ts) = (7, [0.013923497, 0.054482385, 0.008008578, 0.042572708])
-  0.024094 seconds (28.34 k allocations: 1.193 MiB)
-  0.090094 seconds (54.51 k allocations: 2.163 MiB)
-  0.013059 seconds (35.38 k allocations: 1.257 MiB)
-  0.066731 seconds (64.20 k allocations: 2.399 MiB)
-  0.394399 seconds (365.41 k allocations: 14.068 MiB)
-(n, ts) = (8, [0.02381194, 0.095669436, 0.013000015, 0.0675031])
-  0.038909 seconds (34.60 k allocations: 1.443 MiB)
-  0.138625 seconds (68.48 k allocations: 2.699 MiB)
-  0.017372 seconds (36.66 k allocations: 1.325 MiB)
-  0.085142 seconds (74.45 k allocations: 2.834 MiB)
-  0.561756 seconds (428.94 k allocations: 16.644 MiB)
-(n, ts) = (9, [0.041075779, 0.136754133, 0.017143434, 0.086175401])
-  0.059041 seconds (39.46 k allocations: 1.668 MiB)
-  0.201554 seconds (81.91 k allocations: 3.240 MiB)
-  0.021073 seconds (32.61 k allocations: 1.296 MiB)
-  0.115282 seconds (79.65 k allocations: 3.164 MiB)
-  0.791838 seconds (467.81 k allocations: 18.777 MiB)
-(n, ts) = (10, [0.058886306, 0.197732139, 0.020859319, 0.116751239])
-  0.135572 seconds (53.48 k allocations: 2.261 MiB)
-  0.410688 seconds (115.78 k allocations: 4.666 MiB)
-  0.043844 seconds (50.52 k allocations: 1.957 MiB)
-  0.259724 seconds (119.00 k allocations: 4.729 MiB)
-  1.702669 seconds (678.10 k allocations: 27.269 MiB)
-(n, ts) = (12, [0.135343428, 0.413094303, 0.043799716, 0.259850625])
-  0.414580 seconds (78.77 k allocations: 3.339 MiB)
-  1.067982 seconds (177.69 k allocations: 7.100 MiB)
-  0.079183 seconds (61.42 k allocations: 2.428 MiB)
-  0.505646 seconds (172.20 k allocations: 6.918 MiB)
-  4.121596 seconds (980.73 k allocations: 39.612 MiB)
-(n, ts) = (15, [0.412724017, 1.058848643, 0.078938647, 0.502901872])
-  0.737772 seconds (98.57 k allocations: 4.185 MiB)
-  1.822241 seconds (226.44 k allocations: 9.223 MiB, 0.96% gc time)
-  0.101142 seconds (61.78 k allocations: 2.495 MiB)
-  0.782017 seconds (207.07 k allocations: 8.658 MiB)
-  6.986894 seconds (1.19 M allocations: 49.164 MiB, 0.25% gc time)
-(n, ts) = (17, [0.737965017, 1.952405615, 0.101308022, 0.751189961])
+(n, ts) = (2, [0.000714579, 0.001652031, 0.000864474, 0.002120862])
+  0.001799 seconds (11.19 k allocations: 474.859 KiB)
+  0.004880 seconds (12.44 k allocations: 453.484 KiB)
+  0.002023 seconds (15.19 k allocations: 618.422 KiB)
+  0.006035 seconds (15.54 k allocations: 537.984 KiB)
+  0.029464 seconds (109.27 k allocations: 4.115 MiB)
+(n, ts) = (3, [0.001685444, 0.004749297, 0.001996996, 0.005945823])
+  0.002901 seconds (13.53 k allocations: 577.172 KiB)
+  0.010095 seconds (17.87 k allocations: 670.953 KiB)
+  0.002744 seconds (16.24 k allocations: 666.797 KiB)
+  0.010830 seconds (20.02 k allocations: 728.172 KiB)
+  0.053263 seconds (135.87 k allocations: 5.205 MiB)
+(n, ts) = (4, [0.002826011, 0.010051777, 0.002683942, 0.010827609])
+  0.004982 seconds (15.80 k allocations: 673.516 KiB)
+  0.018218 seconds (24.51 k allocations: 962.453 KiB)
+  0.003971 seconds (17.99 k allocations: 728.484 KiB)
+  0.017898 seconds (26.77 k allocations: 1021.109 KiB)
+  0.090470 seconds (170.68 k allocations: 6.655 MiB)
+(n, ts) = (5, [0.00487101, 0.018192593, 0.003907158, 0.01814424])
+  0.008951 seconds (19.59 k allocations: 842.000 KiB)
+  0.033714 seconds (33.06 k allocations: 1.275 MiB)
+  0.006204 seconds (21.74 k allocations: 869.188 KiB)
+  0.031004 seconds (35.88 k allocations: 1.344 MiB)
+  0.160067 seconds (221.10 k allocations: 8.622 MiB)
+(n, ts) = (6, [0.008877715, 0.034398209, 0.006196438, 0.030436618])
+  0.013892 seconds (22.43 k allocations: 963.938 KiB)
+  0.054060 seconds (42.30 k allocations: 1.691 MiB)
+  0.007901 seconds (22.58 k allocations: 906.562 KiB)
+  0.044165 seconds (44.05 k allocations: 1.731 MiB)
+  0.239544 seconds (263.29 k allocations: 10.541 MiB)
+(n, ts) = (7, [0.013605472, 0.054012653, 0.007888813, 0.043730316])
+  0.023328 seconds (28.32 k allocations: 1.193 MiB)
+  0.091625 seconds (54.48 k allocations: 2.163 MiB)
+  0.012869 seconds (35.36 k allocations: 1.257 MiB)
+  0.066629 seconds (64.18 k allocations: 2.398 MiB)
+  0.391156 seconds (365.24 k allocations: 14.064 MiB)
+(n, ts) = (8, [0.023530718, 0.091952951, 0.012738143, 0.068185832])
+  0.038511 seconds (34.58 k allocations: 1.442 MiB)
+  0.151342 seconds (68.46 k allocations: 2.698 MiB)
+  0.016863 seconds (36.64 k allocations: 1.325 MiB)
+  0.090718 seconds (74.43 k allocations: 2.834 MiB)
+  0.594555 seconds (428.77 k allocations: 16.640 MiB)
+(n, ts) = (9, [0.038179736, 0.150791717, 0.016737987, 0.091074912])
+  0.059275 seconds (39.44 k allocations: 1.667 MiB)
+  0.247139 seconds (81.89 k allocations: 3.240 MiB)
+  0.021048 seconds (32.59 k allocations: 1.295 MiB)
+  0.135196 seconds (79.63 k allocations: 3.163 MiB)
+  0.896094 seconds (467.64 k allocations: 18.773 MiB)
+(n, ts) = (10, [0.058148845, 0.219759135, 0.020893745, 0.134135054])
+  0.134544 seconds (53.45 k allocations: 2.260 MiB)
+  0.454991 seconds (115.76 k allocations: 4.666 MiB)
+  0.043327 seconds (50.50 k allocations: 1.957 MiB)
+  0.283870 seconds (118.98 k allocations: 4.728 MiB)
+  1.829610 seconds (677.94 k allocations: 27.265 MiB)
+(n, ts) = (12, [0.13401754, 0.453636874, 0.043584308, 0.280993374])
+  0.410759 seconds (78.75 k allocations: 3.339 MiB)
+  1.110074 seconds (177.67 k allocations: 7.100 MiB)
+  0.078711 seconds (61.40 k allocations: 2.427 MiB)
+  0.541455 seconds (172.18 k allocations: 6.917 MiB)
+  4.294508 seconds (980.56 k allocations: 39.608 MiB)
+(n, ts) = (15, [0.410107955, 1.11625572, 0.078226713, 0.548183939])
+  0.735538 seconds (98.55 k allocations: 4.184 MiB)
+  1.867174 seconds (226.42 k allocations: 9.223 MiB)
+  0.101394 seconds (61.76 k allocations: 2.494 MiB)
+  0.718247 seconds (207.05 k allocations: 8.657 MiB, 2.47% gc time)
+  6.850663 seconds (1.19 M allocations: 49.161 MiB, 0.26% gc time)
+(n, ts) = (17, [0.732888465, 1.850304318, 0.10100116, 0.743323254])
 12-element Vector{Vector{Float64}}:
- [0.000710317, 0.001682671, 0.00081739, 0.002018087]
- [0.001741222, 0.004682871, 0.002077931, 0.005653251]
- [0.00289479, 0.010005977, 0.002803878, 0.010291959]
- [0.005026113, 0.018368915, 0.004061664, 0.016940918]
- [0.009131488, 0.033058284, 0.006476132, 0.029376704]
- [0.013923497, 0.054482385, 0.008008578, 0.042572708]
- [0.02381194, 0.095669436, 0.013000015, 0.0675031]
- [0.041075779, 0.136754133, 0.017143434, 0.086175401]
- [0.058886306, 0.197732139, 0.020859319, 0.116751239]
- [0.135343428, 0.413094303, 0.043799716, 0.259850625]
- [0.412724017, 1.058848643, 0.078938647, 0.502901872]
- [0.737965017, 1.952405615, 0.101308022, 0.751189961]
+ [0.000714579, 0.001652031, 0.000864474, 0.002120862]
+ [0.001685444, 0.004749297, 0.001996996, 0.005945823]
+ [0.002826011, 0.010051777, 0.002683942, 0.010827609]
+ [0.00487101, 0.018192593, 0.003907158, 0.01814424]
+ [0.008877715, 0.034398209, 0.006196438, 0.030436618]
+ [0.013605472, 0.054012653, 0.007888813, 0.043730316]
+ [0.023530718, 0.091952951, 0.012738143, 0.068185832]
+ [0.038179736, 0.150791717, 0.016737987, 0.091074912]
+ [0.058148845, 0.219759135, 0.020893745, 0.134135054]
+ [0.13401754, 0.453636874, 0.043584308, 0.280993374]
+ [0.410107955, 1.11625572, 0.078226713, 0.548183939]
+ [0.732888465, 1.850304318, 0.10100116, 0.743323254]
 ```
 
 
@@ -1535,140 +1536,140 @@ end
 ```
 
 ```
-0.000986 seconds (7.28 k allocations: 319.312 KiB)
-  0.001191 seconds (7.57 k allocations: 431.719 KiB)
-  0.000913 seconds (9.43 k allocations: 405.562 KiB)
-  0.001227 seconds (9.23 k allocations: 500.547 KiB)
-  0.000974 seconds (4.20 k allocations: 340.203 KiB)
-  0.002620 seconds (12.29 k allocations: 859.484 KiB)
-  0.149941 seconds (777.18 k allocations: 39.436 MiB, 89.43% compilation ti
+0.001031 seconds (7.26 k allocations: 318.828 KiB)
+  0.001307 seconds (7.01 k allocations: 412.188 KiB)
+  0.001071 seconds (9.41 k allocations: 405.078 KiB)
+  0.001460 seconds (8.67 k allocations: 481.016 KiB)
+  0.001113 seconds (4.20 k allocations: 340.203 KiB)
+  0.002995 seconds (12.29 k allocations: 859.484 KiB)
+  0.159320 seconds (774.88 k allocations: 39.077 MiB, 88.69% compilation ti
 me)
-(n, ts) = (2, [0.000771073, 0.000992332, 0.000836527, 0.001255582, 0.000782
-384, 0.002412085])
-  0.002047 seconds (11.21 k allocations: 475.344 KiB)
-  0.002466 seconds (11.08 k allocations: 622.289 KiB)
-  0.002450 seconds (15.21 k allocations: 618.906 KiB)
-  0.003004 seconds (14.04 k allocations: 738.133 KiB)
-  0.001950 seconds (5.87 k allocations: 528.719 KiB)
-  0.006178 seconds (17.58 k allocations: 1.310 MiB)
-  0.036386 seconds (150.79 k allocations: 8.512 MiB)
-(n, ts) = (3, [0.001928527, 0.002523065, 0.002335219, 0.002923745, 0.001933
-888, 0.006155565])
-  0.003234 seconds (13.55 k allocations: 577.656 KiB)
-  0.003580 seconds (12.58 k allocations: 719.195 KiB)
-  0.003293 seconds (16.26 k allocations: 667.281 KiB)
-  0.003596 seconds (14.59 k allocations: 798.555 KiB)
-  0.002439 seconds (5.96 k allocations: 656.812 KiB)
-  0.008483 seconds (19.81 k allocations: 1.638 MiB)
-  0.049192 seconds (166.31 k allocations: 10.019 MiB)
-(n, ts) = (4, [0.003192915, 0.003592974, 0.003223573, 0.003555533, 0.002376
-727, 0.008150337])
-  0.005494 seconds (15.82 k allocations: 674.000 KiB)
-  0.005503 seconds (14.86 k allocations: 878.914 KiB)
-  0.004261 seconds (18.01 k allocations: 728.969 KiB)
-  0.004770 seconds (15.91 k allocations: 905.945 KiB)
-  0.003581 seconds (6.06 k allocations: 873.594 KiB)
-  0.011897 seconds (21.37 k allocations: 2.023 MiB)
-  0.072273 seconds (184.90 k allocations: 12.042 MiB)
-(n, ts) = (5, [0.005343885, 0.00692363, 0.004197049, 0.004635851, 0.0035539
-7, 0.011679048])
-  0.009357 seconds (19.61 k allocations: 842.484 KiB)
-  0.008925 seconds (17.34 k allocations: 1.014 MiB)
-  0.006611 seconds (21.76 k allocations: 869.672 KiB)
-  0.006796 seconds (18.20 k allocations: 1.056 MiB)
-  0.005411 seconds (6.28 k allocations: 1.170 MiB)
-  0.017925 seconds (23.74 k allocations: 2.472 MiB)
-  0.110171 seconds (214.68 k allocations: 14.832 MiB)
-(n, ts) = (6, [0.009020177, 0.00894833, 0.00655928, 0.006823891, 0.00546530
-4, 0.017885829])
-  0.014150 seconds (22.45 k allocations: 964.422 KiB)
-  0.013859 seconds (20.43 k allocations: 1.205 MiB)
-  0.007910 seconds (22.60 k allocations: 907.047 KiB)
-  0.008637 seconds (19.19 k allocations: 1.184 MiB)
-  0.009358 seconds (6.69 k allocations: 1.632 MiB)
-  0.023635 seconds (25.23 k allocations: 2.881 MiB)
-  0.155711 seconds (234.01 k allocations: 17.523 MiB)
-(n, ts) = (7, [0.014000443, 0.014049374, 0.007805123, 0.008951346, 0.009305
-568, 0.023615117])
-  0.023691 seconds (28.34 k allocations: 1.193 MiB)
-  0.022468 seconds (24.21 k allocations: 1.466 MiB)
-  0.012838 seconds (35.38 k allocations: 1.257 MiB)
-  0.011485 seconds (23.20 k allocations: 1.532 MiB)
-  0.012846 seconds (6.53 k allocations: 2.099 MiB)
-  0.032276 seconds (27.65 k allocations: 3.521 MiB)
-  0.232310 seconds (291.43 k allocations: 22.199 MiB)
-(n, ts) = (8, [0.023858448, 0.022099022, 0.012763375, 0.011533613, 0.012859
-047, 0.033138146])
-  0.039079 seconds (34.60 k allocations: 1.443 MiB)
-  0.035457 seconds (29.32 k allocations: 1.767 MiB)
-  0.017593 seconds (36.66 k allocations: 1.325 MiB)
-  0.015687 seconds (24.51 k allocations: 1.756 MiB)
-  0.023984 seconds (6.75 k allocations: 2.812 MiB)
-  0.043451 seconds (28.99 k allocations: 4.115 MiB)
-  0.350670 seconds (322.50 k allocations: 26.499 MiB)
-(n, ts) = (9, [0.03882451, 0.035464967, 0.017355914, 0.015864717, 0.0239970
-89, 0.04343856])
-  0.059598 seconds (39.46 k allocations: 1.668 MiB)
-  0.053628 seconds (32.80 k allocations: 1.979 MiB)
-  0.021677 seconds (32.61 k allocations: 1.296 MiB)
-  0.019662 seconds (24.71 k allocations: 1.836 MiB)
-  0.033621 seconds (6.90 k allocations: 3.714 MiB)
-  0.056558 seconds (31.60 k allocations: 4.678 MiB)
-  0.489438 seconds (337.00 k allocations: 30.407 MiB)
-(n, ts) = (10, [0.059165296, 0.053586927, 0.021286769, 0.019649825, 0.03351
-4701, 0.056777168])
-  0.136788 seconds (53.48 k allocations: 2.261 MiB)
-  0.117704 seconds (44.00 k allocations: 2.711 MiB)
-  0.044117 seconds (50.52 k allocations: 1.957 MiB)
-  0.043733 seconds (38.96 k allocations: 2.897 MiB)
-  0.042552 seconds (8.14 k allocations: 6.319 MiB)
-  0.119348 seconds (37.24 k allocations: 6.043 MiB, 20.61% gc time)
-  0.976529 seconds (465.50 k allocations: 44.439 MiB, 2.52% gc time)
-(n, ts) = (12, [0.134412923, 0.118489543, 0.044020536, 0.044387451, 0.04234
-3225, 0.087900262])
-  0.414846 seconds (78.77 k allocations: 3.339 MiB)
-  0.355830 seconds (63.87 k allocations: 4.032 MiB)
-  0.078404 seconds (61.42 k allocations: 2.428 MiB)
-  0.077116 seconds (48.44 k allocations: 4.223 MiB)
-  0.127618 seconds (9.11 k allocations: 13.119 MiB)
-  0.158250 seconds (43.74 k allocations: 8.799 MiB)
-  2.461525 seconds (611.54 k allocations: 71.945 MiB)
-(n, ts) = (15, [0.412948254, 0.355708769, 0.077896941, 0.077294057, 0.13955
-9594, 0.184967554])
-  0.824709 seconds (98.57 k allocations: 4.185 MiB)
-  0.643584 seconds (79.33 k allocations: 4.987 MiB)
-  0.102189 seconds (61.78 k allocations: 2.495 MiB)
-  0.097333 seconds (48.09 k allocations: 4.933 MiB)
-  0.203572 seconds (9.85 k allocations: 20.181 MiB, 8.77% gc time)
-  0.220123 seconds (47.57 k allocations: 11.249 MiB)
-  4.085770 seconds (691.21 k allocations: 96.123 MiB, 0.59% gc time)
-(n, ts) = (17, [0.743432095, 0.645416725, 0.101704944, 0.099057163, 0.17903
-8769, 0.224428641])
+(n, ts) = (2, [0.000771978, 0.001124828, 0.000964954, 0.001396004, 0.001044
+255, 0.002824187])
+  0.002077 seconds (11.19 k allocations: 474.859 KiB)
+  0.002631 seconds (10.22 k allocations: 582.914 KiB)
+  0.002252 seconds (15.19 k allocations: 618.422 KiB)
+  0.002822 seconds (13.16 k allocations: 697.352 KiB)
+  0.002048 seconds (5.87 k allocations: 528.719 KiB)
+  0.006464 seconds (17.58 k allocations: 1.310 MiB)
+  0.036429 seconds (147.24 k allocations: 8.353 MiB)
+(n, ts) = (3, [0.001937073, 0.002545648, 0.00222592, 0.002767972, 0.0019794
+93, 0.006171409])
+  0.003105 seconds (13.53 k allocations: 577.172 KiB)
+  0.003330 seconds (11.74 k allocations: 671.133 KiB)
+  0.002843 seconds (16.24 k allocations: 666.797 KiB)
+  0.003337 seconds (13.73 k allocations: 747.492 KiB)
+  0.002463 seconds (5.96 k allocations: 656.812 KiB)
+  0.008197 seconds (19.81 k allocations: 1.638 MiB)
+  0.046793 seconds (162.83 k allocations: 9.824 MiB)
+(n, ts) = (4, [0.002958324, 0.003268543, 0.002830089, 0.003202518, 0.002411
+925, 0.008375981])
+  0.005098 seconds (15.80 k allocations: 673.516 KiB)
+  0.005849 seconds (14.00 k allocations: 811.289 KiB)
+  0.004139 seconds (17.99 k allocations: 728.484 KiB)
+  0.004744 seconds (15.04 k allocations: 837.820 KiB)
+  0.003758 seconds (6.06 k allocations: 873.594 KiB)
+  0.012472 seconds (21.37 k allocations: 2.023 MiB)
+  0.071916 seconds (181.35 k allocations: 11.776 MiB)
+(n, ts) = (5, [0.004872282, 0.005892772, 0.003969416, 0.004555498, 0.003675
+116, 0.012444223])
+  0.008968 seconds (19.59 k allocations: 842.000 KiB)
+  0.008842 seconds (16.50 k allocations: 957.445 KiB)
+  0.006231 seconds (21.74 k allocations: 869.188 KiB)
+  0.006559 seconds (17.28 k allocations: 984.289 KiB)
+  0.005592 seconds (6.28 k allocations: 1.170 MiB)
+  0.018352 seconds (23.74 k allocations: 2.472 MiB)
+  0.109672 seconds (211.08 k allocations: 14.483 MiB)
+(n, ts) = (6, [0.008818193, 0.009056226, 0.006237606, 0.006817669, 0.005532
+588, 0.018224412])
+  0.013877 seconds (22.43 k allocations: 963.938 KiB)
+  0.013718 seconds (19.59 k allocations: 1.108 MiB)
+  0.007933 seconds (22.58 k allocations: 906.562 KiB)
+  0.008371 seconds (18.26 k allocations: 1.063 MiB)
+  0.009434 seconds (6.69 k allocations: 1.632 MiB)
+  0.024194 seconds (25.23 k allocations: 2.881 MiB)
+  0.155092 seconds (230.39 k allocations: 17.086 MiB)
+(n, ts) = (7, [0.013928699, 0.01381498, 0.007857175, 0.008368479, 0.0093325
+, 0.023820159])
+  0.023499 seconds (28.32 k allocations: 1.193 MiB)
+  0.021912 seconds (23.35 k allocations: 1.339 MiB)
+  0.012624 seconds (35.36 k allocations: 1.257 MiB)
+  0.011216 seconds (22.16 k allocations: 1.342 MiB)
+  0.013031 seconds (6.53 k allocations: 2.099 MiB)
+  0.085341 seconds (27.65 k allocations: 3.521 MiB, 60.34% gc time)
+  0.283465 seconds (287.56 k allocations: 21.565 MiB, 18.17% gc time)
+(n, ts) = (8, [0.023400112, 0.021637649, 0.012494851, 0.011333784, 0.013167
+648, 0.03328892])
+  0.038047 seconds (34.58 k allocations: 1.442 MiB)
+  0.034881 seconds (28.46 k allocations: 1.610 MiB)
+  0.016462 seconds (36.64 k allocations: 1.325 MiB)
+  0.015262 seconds (23.45 k allocations: 1.514 MiB)
+  0.023861 seconds (6.75 k allocations: 2.812 MiB)
+  0.043466 seconds (28.99 k allocations: 4.115 MiB)
+  0.343316 seconds (318.55 k allocations: 25.701 MiB)
+(n, ts) = (9, [0.037584685, 0.034501885, 0.016500844, 0.014909058, 0.023721
+904, 0.043441388])
+  0.058178 seconds (39.44 k allocations: 1.667 MiB)
+  0.053039 seconds (31.98 k allocations: 1.812 MiB)
+  0.020613 seconds (32.59 k allocations: 1.295 MiB)
+  0.018575 seconds (23.67 k allocations: 1.585 MiB)
+  0.033491 seconds (6.90 k allocations: 3.714 MiB)
+  0.056380 seconds (31.60 k allocations: 4.678 MiB)
+  0.480644 seconds (333.17 k allocations: 29.567 MiB)
+(n, ts) = (10, [0.058010382, 0.052566853, 0.020327278, 0.018461934, 0.03427
+866, 0.056186192])
+  0.133810 seconds (53.45 k allocations: 2.260 MiB)
+  0.116816 seconds (43.05 k allocations: 2.462 MiB)
+  0.043213 seconds (50.50 k allocations: 1.957 MiB)
+  0.043882 seconds (37.39 k allocations: 2.494 MiB)
+  0.186118 seconds (8.14 k allocations: 6.319 MiB, 75.48% gc time)
+  0.090512 seconds (37.24 k allocations: 6.043 MiB)
+  1.099266 seconds (460.37 k allocations: 43.135 MiB, 12.78% gc time)
+(n, ts) = (12, [0.133364758, 0.117081927, 0.043238812, 0.043799809, 0.05783
+3624, 0.088840423])
+  0.415183 seconds (78.75 k allocations: 3.339 MiB)
+  0.357135 seconds (62.90 k allocations: 3.644 MiB)
+  0.079837 seconds (61.40 k allocations: 2.427 MiB)
+  0.078654 seconds (46.65 k allocations: 3.529 MiB)
+  0.106577 seconds (9.11 k allocations: 13.119 MiB)
+  0.158995 seconds (43.74 k allocations: 8.799 MiB)
+  2.387999 seconds (605.95 k allocations: 69.778 MiB)
+(n, ts) = (15, [0.41260272, 0.35711927, 0.079382326, 0.078587826, 0.1055204
+1, 0.157523495])
+  0.734318 seconds (98.55 k allocations: 4.184 MiB)
+  0.639409 seconds (78.38 k allocations: 4.515 MiB)
+  0.101972 seconds (61.76 k allocations: 2.494 MiB)
+  0.097754 seconds (46.30 k allocations: 4.018 MiB)
+  0.173466 seconds (9.85 k allocations: 20.181 MiB)
+  0.220062 seconds (47.57 k allocations: 11.249 MiB)
+  3.948412 seconds (685.63 k allocations: 93.347 MiB)
+(n, ts) = (17, [0.733151823, 0.643437446, 0.101251889, 0.097704585, 0.18739
+4889, 0.217401958])
 12-element Vector{Vector{Float64}}:
- [0.000771073, 0.000992332, 0.000836527, 0.001255582, 0.000782384, 0.002412
-085]
- [0.001928527, 0.002523065, 0.002335219, 0.002923745, 0.001933888, 0.006155
-565]
- [0.003192915, 0.003592974, 0.003223573, 0.003555533, 0.002376727, 0.008150
-337]
- [0.005343885, 0.00692363, 0.004197049, 0.004635851, 0.00355397, 0.01167904
-8]
- [0.009020177, 0.00894833, 0.00655928, 0.006823891, 0.005465304, 0.01788582
-9]
- [0.014000443, 0.014049374, 0.007805123, 0.008951346, 0.009305568, 0.023615
-117]
- [0.023858448, 0.022099022, 0.012763375, 0.011533613, 0.012859047, 0.033138
-146]
- [0.03882451, 0.035464967, 0.017355914, 0.015864717, 0.023997089, 0.0434385
-6]
- [0.059165296, 0.053586927, 0.021286769, 0.019649825, 0.033514701, 0.056777
-168]
- [0.134412923, 0.118489543, 0.044020536, 0.044387451, 0.042343225, 0.087900
-262]
- [0.412948254, 0.355708769, 0.077896941, 0.077294057, 0.139559594, 0.184967
-554]
- [0.743432095, 0.645416725, 0.101704944, 0.099057163, 0.179038769, 0.224428
-641]
+ [0.000771978, 0.001124828, 0.000964954, 0.001396004, 0.001044255, 0.002824
+187]
+ [0.001937073, 0.002545648, 0.00222592, 0.002767972, 0.001979493, 0.0061714
+09]
+ [0.002958324, 0.003268543, 0.002830089, 0.003202518, 0.002411925, 0.008375
+981]
+ [0.004872282, 0.005892772, 0.003969416, 0.004555498, 0.003675116, 0.012444
+223]
+ [0.008818193, 0.009056226, 0.006237606, 0.006817669, 0.005532588, 0.018224
+412]
+ [0.013928699, 0.01381498, 0.007857175, 0.008368479, 0.0093325, 0.023820159
+]
+ [0.023400112, 0.021637649, 0.012494851, 0.011333784, 0.013167648, 0.033288
+92]
+ [0.037584685, 0.034501885, 0.016500844, 0.014909058, 0.023721904, 0.043441
+388]
+ [0.058010382, 0.052566853, 0.020327278, 0.018461934, 0.03427866, 0.0561861
+92]
+ [0.133364758, 0.117081927, 0.043238812, 0.043799809, 0.057833624, 0.088840
+423]
+ [0.41260272, 0.35711927, 0.079382326, 0.078587826, 0.10552041, 0.157523495
+]
+ [0.733151823, 0.643437446, 0.101251889, 0.097704585, 0.187394889, 0.217401
+958]
 ```
 
 
@@ -2059,32 +2060,32 @@ end
 ```
 
 ```
-(n, result) = (2, (rss_before = 1199.859375, rss_after = 1375.66796875, del
-ta_mib = 175.80859375, timing = 0.000478367))
-(n, result) = (4, (rss_before = 1184.1796875, rss_after = 1376.46484375, de
-lta_mib = 192.28515625, timing = 0.016676818))
-(n, result) = (6, (rss_before = 1201.1953125, rss_after = 1395.58203125, de
-lta_mib = 194.38671875, timing = 0.157352348))
-(n, result) = (8, (rss_before = 1194.3359375, rss_after = 1385.0, delta_mib
- = 190.6640625, timing = 0.851550922))
-(n, result) = (10, (rss_before = 1188.5078125, rss_after = 1408.64453125, d
-elta_mib = 220.13671875, timing = 3.351767893))
-(n, result) = (12, (rss_before = 1189.81640625, rss_after = 1402.71875, del
-ta_mib = 212.90234375, timing = 11.190319465))
+(n, result) = (2, (rss_before = 1187.8359375, rss_after = 1372.2734375, del
+ta_mib = 184.4375, timing = 0.000501223))
+(n, result) = (4, (rss_before = 1194.23046875, rss_after = 1389.59765625, d
+elta_mib = 195.3671875, timing = 0.016271924))
+(n, result) = (6, (rss_before = 1203.1796875, rss_after = 1396.87890625, de
+lta_mib = 193.69921875, timing = 0.17088403))
+(n, result) = (8, (rss_before = 1183.66015625, rss_after = 1385.09765625, d
+elta_mib = 201.4375, timing = 0.999301902))
+(n, result) = (10, (rss_before = 1187.8671875, rss_after = 1391.328125, del
+ta_mib = 203.4609375, timing = 3.454937629))
+(n, result) = (12, (rss_before = 1187.6875, rss_after = 1394.21875, delta_m
+ib = 206.53125, timing = 11.265181683))
 6-element Vector{@NamedTuple{rss_before::Float64, rss_after::Float64, delta
 _mib::Float64, timing::Float64}}:
- (rss_before = 1199.859375, rss_after = 1375.66796875, delta_mib = 175.8085
-9375, timing = 0.000478367)
- (rss_before = 1184.1796875, rss_after = 1376.46484375, delta_mib = 192.285
-15625, timing = 0.016676818)
- (rss_before = 1201.1953125, rss_after = 1395.58203125, delta_mib = 194.386
-71875, timing = 0.157352348)
- (rss_before = 1194.3359375, rss_after = 1385.0, delta_mib = 190.6640625, t
-iming = 0.851550922)
- (rss_before = 1188.5078125, rss_after = 1408.64453125, delta_mib = 220.136
-71875, timing = 3.351767893)
- (rss_before = 1189.81640625, rss_after = 1402.71875, delta_mib = 212.90234
-375, timing = 11.190319465)
+ (rss_before = 1187.8359375, rss_after = 1372.2734375, delta_mib = 184.4375
+, timing = 0.000501223)
+ (rss_before = 1194.23046875, rss_after = 1389.59765625, delta_mib = 195.36
+71875, timing = 0.016271924)
+ (rss_before = 1203.1796875, rss_after = 1396.87890625, delta_mib = 193.699
+21875, timing = 0.17088403)
+ (rss_before = 1183.66015625, rss_after = 1385.09765625, delta_mib = 201.43
+75, timing = 0.999301902)
+ (rss_before = 1187.8671875, rss_after = 1391.328125, delta_mib = 203.46093
+75, timing = 3.454937629)
+ (rss_before = 1187.6875, rss_after = 1394.21875, delta_mib = 206.53125, ti
+ming = 11.265181683)
 ```
 
 
@@ -2103,32 +2104,32 @@ end
 ```
 
 ```
-(n, result) = (2, (rss_before = 1183.78125, rss_after = 1330.40625, delta_m
-ib = 146.625, timing = 0.001256483))
-(n, result) = (4, (rss_before = 1185.953125, rss_after = 1330.1875, delta_m
-ib = 144.234375, timing = 0.119395448))
-(n, result) = (6, (rss_before = 1190.53515625, rss_after = 1331.50390625, d
-elta_mib = 140.96875, timing = 0.314817454))
-(n, result) = (8, (rss_before = 1200.29296875, rss_after = 1330.32421875, d
-elta_mib = 130.03125, timing = 1.645827623))
-(n, result) = (10, (rss_before = 1186.51953125, rss_after = 1328.9453125, d
-elta_mib = 142.42578125, timing = 7.251134624))
-(n, result) = (12, (rss_before = 1186.9140625, rss_after = 1348.86328125, d
-elta_mib = 161.94921875, timing = 17.843210097))
+(n, result) = (2, (rss_before = 1182.6796875, rss_after = 1327.125, delta_m
+ib = 144.4453125, timing = 0.001445307))
+(n, result) = (4, (rss_before = 1180.078125, rss_after = 1331.5625, delta_m
+ib = 151.484375, timing = 0.039968774))
+(n, result) = (6, (rss_before = 1187.46875, rss_after = 1332.1640625, delta
+_mib = 144.6953125, timing = 0.311209104))
+(n, result) = (8, (rss_before = 1189.1328125, rss_after = 1329.48828125, de
+lta_mib = 140.35546875, timing = 1.641910039))
+(n, result) = (10, (rss_before = 1199.421875, rss_after = 1330.47265625, de
+lta_mib = 131.05078125, timing = 7.182308578))
+(n, result) = (12, (rss_before = 1182.71875, rss_after = 1345.64453125, del
+ta_mib = 162.92578125, timing = 18.919443898))
 6-element Vector{@NamedTuple{rss_before::Float64, rss_after::Float64, delta
 _mib::Float64, timing::Float64}}:
- (rss_before = 1183.78125, rss_after = 1330.40625, delta_mib = 146.625, tim
-ing = 0.001256483)
- (rss_before = 1185.953125, rss_after = 1330.1875, delta_mib = 144.234375, 
-timing = 0.119395448)
- (rss_before = 1190.53515625, rss_after = 1331.50390625, delta_mib = 140.96
-875, timing = 0.314817454)
- (rss_before = 1200.29296875, rss_after = 1330.32421875, delta_mib = 130.03
-125, timing = 1.645827623)
- (rss_before = 1186.51953125, rss_after = 1328.9453125, delta_mib = 142.425
-78125, timing = 7.251134624)
- (rss_before = 1186.9140625, rss_after = 1348.86328125, delta_mib = 161.949
-21875, timing = 17.843210097)
+ (rss_before = 1182.6796875, rss_after = 1327.125, delta_mib = 144.4453125,
+ timing = 0.001445307)
+ (rss_before = 1180.078125, rss_after = 1331.5625, delta_mib = 151.484375, 
+timing = 0.039968774)
+ (rss_before = 1187.46875, rss_after = 1332.1640625, delta_mib = 144.695312
+5, timing = 0.311209104)
+ (rss_before = 1189.1328125, rss_after = 1329.48828125, delta_mib = 140.355
+46875, timing = 1.641910039)
+ (rss_before = 1199.421875, rss_after = 1330.47265625, delta_mib = 131.0507
+8125, timing = 7.182308578)
+ (rss_before = 1182.71875, rss_after = 1345.64453125, delta_mib = 162.92578
+125, timing = 18.919443898)
 ```
 
 
@@ -2168,142 +2169,142 @@ end
 ```
 
 ```
-(name, n, result) = ("Interp user-Jacobian", 2, (rss_before = 1183.3125, rs
-s_after = 1422.2734375, delta_mib = 238.9609375, timing = 0.002380134))
-(name, n, result) = ("Interp user-Jacobian", 4, (rss_before = 1188.79296875
-, rss_after = 1438.8671875, delta_mib = 250.07421875, timing = 0.035561863)
+(name, n, result) = ("Interp user-Jacobian", 2, (rss_before = 1188.87109375
+, rss_after = 1431.53515625, delta_mib = 242.6640625, timing = 0.002254305)
 )
-(name, n, result) = ("Interp user-Jacobian", 6, (rss_before = 1217.7578125,
- rss_after = 1438.7734375, delta_mib = 221.015625, timing = 0.324580887))
-(name, n, result) = ("Interp user-Jacobian", 8, (rss_before = 1185.6484375,
- rss_after = 1423.7109375, delta_mib = 238.0625, timing = 1.633191606))
-(name, n, result) = ("Interp user-Jacobian", 10, (rss_before = 1196.859375,
- rss_after = 1423.6171875, delta_mib = 226.7578125, timing = 6.098562109))
-(name, n, result) = ("Interp user-Jacobian", 12, (rss_before = 1202.8125, r
-ss_after = 1466.02734375, delta_mib = 263.21484375, timing = 18.058724853))
-(name, n, result) = ("Interp AD-Jacobian", 2, (rss_before = 1198.8671875, r
-ss_after = 1430.890625, delta_mib = 232.0234375, timing = 0.001452545))
-(name, n, result) = ("Interp AD-Jacobian", 4, (rss_before = 1187.02734375, 
-rss_after = 1418.42578125, delta_mib = 231.3984375, timing = 0.016704681))
-(name, n, result) = ("Interp AD-Jacobian", 6, (rss_before = 1196.80078125, 
-rss_after = 1413.68359375, delta_mib = 216.8828125, timing = 0.173484724))
-(name, n, result) = ("Interp AD-Jacobian", 8, (rss_before = 1199.453125, rs
-s_after = 1436.859375, delta_mib = 237.40625, timing = 0.968568539))
-(name, n, result) = ("Interp AD-Jacobian", 10, (rss_before = 1222.84375, rs
-s_after = 1451.921875, delta_mib = 229.078125, timing = 4.366279479))
-(name, n, result) = ("Interp AD-Jacobian", 12, (rss_before = 1225.16796875,
- rss_after = 1459.42578125, delta_mib = 234.2578125, timing = 16.240772268)
+(name, n, result) = ("Interp user-Jacobian", 4, (rss_before = 1191.34765625
+, rss_after = 1426.38671875, delta_mib = 235.0390625, timing = 0.037653386)
 )
-(name, n, result) = ("Quad user-Jacobian", 2, (rss_before = 1190.125, rss_a
-fter = 1465.5546875, delta_mib = 275.4296875, timing = 0.000855262))
-(name, n, result) = ("Quad user-Jacobian", 4, (rss_before = 1194.953125, rs
-s_after = 1436.97265625, delta_mib = 242.01953125, timing = 0.003236258))
-(name, n, result) = ("Quad user-Jacobian", 6, (rss_before = 1188.3125, rss_
-after = 1470.23828125, delta_mib = 281.92578125, timing = 0.012756594))
-(name, n, result) = ("Quad user-Jacobian", 8, (rss_before = 1187.9765625, r
-ss_after = 1447.6484375, delta_mib = 259.671875, timing = 0.040418754))
-(name, n, result) = ("Quad user-Jacobian", 10, (rss_before = 1185.97265625,
- rss_after = 1504.45703125, delta_mib = 318.484375, timing = 0.19555268))
-(name, n, result) = ("Quad user-Jacobian", 12, (rss_before = 1186.3203125, 
-rss_after = 1479.52734375, delta_mib = 293.20703125, timing = 0.249744461))
-(name, n, result) = ("Quad AD-Jacobian", 2, (rss_before = 1187.73828125, rs
-s_after = 1447.91796875, delta_mib = 260.1796875, timing = 0.000704937))
-(name, n, result) = ("Quad AD-Jacobian", 4, (rss_before = 1199.01953125, rs
-s_after = 1499.1953125, delta_mib = 300.17578125, timing = 0.005747871))
-(name, n, result) = ("Quad AD-Jacobian", 6, (rss_before = 1181.34765625, rs
-s_after = 1451.8515625, delta_mib = 270.50390625, timing = 0.029795368))
-(name, n, result) = ("Quad AD-Jacobian", 8, (rss_before = 1188.140625, rss_
-after = 1442.34765625, delta_mib = 254.20703125, timing = 0.216157643))
-(name, n, result) = ("Quad AD-Jacobian", 10, (rss_before = 1193.83203125, r
-ss_after = 1455.140625, delta_mib = 261.30859375, timing = 0.494428441))
-(name, n, result) = ("Quad AD-Jacobian", 12, (rss_before = 1179.5234375, rs
-s_after = 1500.21484375, delta_mib = 320.69140625, timing = 2.230731774))
-(name, n, result) = ("Gauss AD-Jacobian", 2, (rss_before = 1190.53125, rss_
-after = 1425.01171875, delta_mib = 234.48046875, timing = 0.000807321))
-(name, n, result) = ("Gauss AD-Jacobian", 4, (rss_before = 1197.91796875, r
-ss_after = 1428.7421875, delta_mib = 230.82421875, timing = 0.004751682))
-(name, n, result) = ("Gauss AD-Jacobian", 6, (rss_before = 1189.1171875, rs
-s_after = 1421.56640625, delta_mib = 232.44921875, timing = 0.038543147))
-(name, n, result) = ("Gauss AD-Jacobian", 8, (rss_before = 1183.0078125, rs
-s_after = 1423.84375, delta_mib = 240.8359375, timing = 0.127436649))
-(name, n, result) = ("Gauss AD-Jacobian", 10, (rss_before = 1188.453125, rs
-s_after = 1435.62890625, delta_mib = 247.17578125, timing = 0.668179321))
-(name, n, result) = ("Gauss AD-Jacobian", 12, (rss_before = 1195.92578125, 
-rss_after = 1446.85546875, delta_mib = 250.9296875, timing = 1.366163262))
-(name, n, result) = ("GaussKronrod AD-Jacobian", 2, (rss_before = 1208.8125
-, rss_after = 1434.71484375, delta_mib = 225.90234375, timing = 0.00098614)
+(name, n, result) = ("Interp user-Jacobian", 6, (rss_before = 1194.42578125
+, rss_after = 1429.03515625, delta_mib = 234.609375, timing = 0.31622353))
+(name, n, result) = ("Interp user-Jacobian", 8, (rss_before = 1188.28125, r
+ss_after = 1455.16015625, delta_mib = 266.87890625, timing = 1.629411274))
+(name, n, result) = ("Interp user-Jacobian", 10, (rss_before = 1189.796875,
+ rss_after = 1460.32421875, delta_mib = 270.52734375, timing = 6.462307895)
 )
-(name, n, result) = ("GaussKronrod AD-Jacobian", 4, (rss_before = 1186.6835
-9375, rss_after = 1429.04296875, delta_mib = 242.359375, timing = 0.0088524
-88))
-(name, n, result) = ("GaussKronrod AD-Jacobian", 6, (rss_before = 1197.4414
-0625, rss_after = 1424.16015625, delta_mib = 226.71875, timing = 0.04858044
-2))
-(name, n, result) = ("GaussKronrod AD-Jacobian", 8, (rss_before = 1197.3125
-, rss_after = 1452.71875, delta_mib = 255.40625, timing = 0.247649565))
-(name, n, result) = ("GaussKronrod AD-Jacobian", 10, (rss_before = 1193.941
-40625, rss_after = 1437.1640625, delta_mib = 243.22265625, timing = 0.76197
-3773))
-(name, n, result) = ("GaussKronrod AD-Jacobian", 12, (rss_before = 1189.605
-46875, rss_after = 1467.078125, delta_mib = 277.47265625, timing = 2.200877
-857))
+(name, n, result) = ("Interp user-Jacobian", 12, (rss_before = 1191.8867187
+5, rss_after = 1433.25, delta_mib = 241.36328125, timing = 18.168923181))
+(name, n, result) = ("Interp AD-Jacobian", 2, (rss_before = 1186.98046875, 
+rss_after = 1418.12109375, delta_mib = 231.140625, timing = 0.00144666))
+(name, n, result) = ("Interp AD-Jacobian", 4, (rss_before = 1191.39453125, 
+rss_after = 1425.296875, delta_mib = 233.90234375, timing = 0.024012304))
+(name, n, result) = ("Interp AD-Jacobian", 6, (rss_before = 1203.47265625, 
+rss_after = 1416.625, delta_mib = 213.15234375, timing = 0.185588705))
+(name, n, result) = ("Interp AD-Jacobian", 8, (rss_before = 1190.15625, rss
+_after = 1425.8203125, delta_mib = 235.6640625, timing = 0.983375707))
+(name, n, result) = ("Interp AD-Jacobian", 10, (rss_before = 1201.62109375,
+ rss_after = 1432.95703125, delta_mib = 231.3359375, timing = 3.604732878))
+(name, n, result) = ("Interp AD-Jacobian", 12, (rss_before = 1180.8828125, 
+rss_after = 1442.3125, delta_mib = 261.4296875, timing = 17.71420163))
+(name, n, result) = ("Quad user-Jacobian", 2, (rss_before = 1181.51953125, 
+rss_after = 1466.03515625, delta_mib = 284.515625, timing = 0.000766166))
+(name, n, result) = ("Quad user-Jacobian", 4, (rss_before = 1188.50390625, 
+rss_after = 1457.22265625, delta_mib = 268.71875, timing = 0.003321755))
+(name, n, result) = ("Quad user-Jacobian", 6, (rss_before = 1195.22265625, 
+rss_after = 1478.0, delta_mib = 282.77734375, timing = 0.012697356))
+(name, n, result) = ("Quad user-Jacobian", 8, (rss_before = 1194.1484375, r
+ss_after = 1457.20703125, delta_mib = 263.05859375, timing = 0.040011365))
+(name, n, result) = ("Quad user-Jacobian", 10, (rss_before = 1200.07421875,
+ rss_after = 1462.4140625, delta_mib = 262.33984375, timing = 0.221057729))
+(name, n, result) = ("Quad user-Jacobian", 12, (rss_before = 1196.81640625,
+ rss_after = 1462.62109375, delta_mib = 265.8046875, timing = 0.255978463))
+(name, n, result) = ("Quad AD-Jacobian", 2, (rss_before = 1187.40234375, rs
+s_after = 1457.3828125, delta_mib = 269.98046875, timing = 0.000725039))
+(name, n, result) = ("Quad AD-Jacobian", 4, (rss_before = 1192.02734375, rs
+s_after = 1476.57421875, delta_mib = 284.546875, timing = 0.003972773))
+(name, n, result) = ("Quad AD-Jacobian", 6, (rss_before = 1186.75, rss_afte
+r = 1445.625, delta_mib = 258.875, timing = 0.03215507))
+(name, n, result) = ("Quad AD-Jacobian", 8, (rss_before = 1190.90625, rss_a
+fter = 1482.60546875, delta_mib = 291.69921875, timing = 0.197571663))
+(name, n, result) = ("Quad AD-Jacobian", 10, (rss_before = 1191.546875, rss
+_after = 1444.28515625, delta_mib = 252.73828125, timing = 0.525841597))
+(name, n, result) = ("Quad AD-Jacobian", 12, (rss_before = 1195.4453125, rs
+s_after = 1522.8046875, delta_mib = 327.359375, timing = 1.473590147))
+(name, n, result) = ("Gauss AD-Jacobian", 2, (rss_before = 1196.9609375, rs
+s_after = 1424.5078125, delta_mib = 227.546875, timing = 0.000772669))
+(name, n, result) = ("Gauss AD-Jacobian", 4, (rss_before = 1186.265625, rss
+_after = 1428.8046875, delta_mib = 242.5390625, timing = 0.005967424))
+(name, n, result) = ("Gauss AD-Jacobian", 6, (rss_before = 1184.06640625, r
+ss_after = 1411.57421875, delta_mib = 227.5078125, timing = 0.026375316))
+(name, n, result) = ("Gauss AD-Jacobian", 8, (rss_before = 1187.1875, rss_a
+fter = 1432.87890625, delta_mib = 245.69140625, timing = 0.186774504))
+(name, n, result) = ("Gauss AD-Jacobian", 10, (rss_before = 1198.01171875, 
+rss_after = 1408.34375, delta_mib = 210.33203125, timing = 0.618152533))
+(name, n, result) = ("Gauss AD-Jacobian", 12, (rss_before = 1199.140625, rs
+s_after = 1446.60546875, delta_mib = 247.46484375, timing = 2.035777785))
+(name, n, result) = ("GaussKronrod AD-Jacobian", 2, (rss_before = 1191.0117
+1875, rss_after = 1411.2265625, delta_mib = 220.21484375, timing = 0.000806
+984))
+(name, n, result) = ("GaussKronrod AD-Jacobian", 4, (rss_before = 1184.5390
+625, rss_after = 1426.69140625, delta_mib = 242.15234375, timing = 0.007949
+31))
+(name, n, result) = ("GaussKronrod AD-Jacobian", 6, (rss_before = 1184.5664
+0625, rss_after = 1415.328125, delta_mib = 230.76171875, timing = 0.0591158
+83))
+(name, n, result) = ("GaussKronrod AD-Jacobian", 8, (rss_before = 1194.2734
+375, rss_after = 1441.3359375, delta_mib = 247.0625, timing = 0.304000281))
+(name, n, result) = ("GaussKronrod AD-Jacobian", 10, (rss_before = 1184.609
+375, rss_after = 1448.796875, delta_mib = 264.1875, timing = 0.842994811))
+(name, n, result) = ("GaussKronrod AD-Jacobian", 12, (rss_before = 1196.332
+03125, rss_after = 1453.91796875, delta_mib = 257.5859375, timing = 5.71337
+4423))
 6-element Vector{@NamedTuple{name::String, results::Vector{@NamedTuple{rss_
 before::Float64, rss_after::Float64, delta_mib::Float64, timing::Float64}}}
 }:
- (name = "Interp user-Jacobian", results = [(rss_before = 1183.3125, rss_af
-ter = 1422.2734375, delta_mib = 238.9609375, timing = 0.002380134), (rss_be
-fore = 1188.79296875, rss_after = 1438.8671875, delta_mib = 250.07421875, t
-iming = 0.035561863), (rss_before = 1217.7578125, rss_after = 1438.7734375,
- delta_mib = 221.015625, timing = 0.324580887), (rss_before = 1185.6484375,
- rss_after = 1423.7109375, delta_mib = 238.0625, timing = 1.633191606), (rs
-s_before = 1196.859375, rss_after = 1423.6171875, delta_mib = 226.7578125, 
-timing = 6.098562109), (rss_before = 1202.8125, rss_after = 1466.02734375, 
-delta_mib = 263.21484375, timing = 18.058724853)])
- (name = "Interp AD-Jacobian", results = [(rss_before = 1198.8671875, rss_a
-fter = 1430.890625, delta_mib = 232.0234375, timing = 0.001452545), (rss_be
-fore = 1187.02734375, rss_after = 1418.42578125, delta_mib = 231.3984375, t
-iming = 0.016704681), (rss_before = 1196.80078125, rss_after = 1413.6835937
-5, delta_mib = 216.8828125, timing = 0.173484724), (rss_before = 1199.45312
-5, rss_after = 1436.859375, delta_mib = 237.40625, timing = 0.968568539), (
-rss_before = 1222.84375, rss_after = 1451.921875, delta_mib = 229.078125, t
-iming = 4.366279479), (rss_before = 1225.16796875, rss_after = 1459.4257812
-5, delta_mib = 234.2578125, timing = 16.240772268)])
- (name = "Quad user-Jacobian", results = [(rss_before = 1190.125, rss_after
- = 1465.5546875, delta_mib = 275.4296875, timing = 0.000855262), (rss_befor
-e = 1194.953125, rss_after = 1436.97265625, delta_mib = 242.01953125, timin
-g = 0.003236258), (rss_before = 1188.3125, rss_after = 1470.23828125, delta
-_mib = 281.92578125, timing = 0.012756594), (rss_before = 1187.9765625, rss
-_after = 1447.6484375, delta_mib = 259.671875, timing = 0.040418754), (rss_
-before = 1185.97265625, rss_after = 1504.45703125, delta_mib = 318.484375, 
-timing = 0.19555268), (rss_before = 1186.3203125, rss_after = 1479.52734375
-, delta_mib = 293.20703125, timing = 0.249744461)])
- (name = "Quad AD-Jacobian", results = [(rss_before = 1187.73828125, rss_af
-ter = 1447.91796875, delta_mib = 260.1796875, timing = 0.000704937), (rss_b
-efore = 1199.01953125, rss_after = 1499.1953125, delta_mib = 300.17578125, 
-timing = 0.005747871), (rss_before = 1181.34765625, rss_after = 1451.851562
-5, delta_mib = 270.50390625, timing = 0.029795368), (rss_before = 1188.1406
-25, rss_after = 1442.34765625, delta_mib = 254.20703125, timing = 0.2161576
-43), (rss_before = 1193.83203125, rss_after = 1455.140625, delta_mib = 261.
-30859375, timing = 0.494428441), (rss_before = 1179.5234375, rss_after = 15
-00.21484375, delta_mib = 320.69140625, timing = 2.230731774)])
- (name = "Gauss AD-Jacobian", results = [(rss_before = 1190.53125, rss_afte
-r = 1425.01171875, delta_mib = 234.48046875, timing = 0.000807321), (rss_be
-fore = 1197.91796875, rss_after = 1428.7421875, delta_mib = 230.82421875, t
-iming = 0.004751682), (rss_before = 1189.1171875, rss_after = 1421.56640625
-, delta_mib = 232.44921875, timing = 0.038543147), (rss_before = 1183.00781
-25, rss_after = 1423.84375, delta_mib = 240.8359375, timing = 0.127436649),
- (rss_before = 1188.453125, rss_after = 1435.62890625, delta_mib = 247.1757
-8125, timing = 0.668179321), (rss_before = 1195.92578125, rss_after = 1446.
-85546875, delta_mib = 250.9296875, timing = 1.366163262)])
- (name = "GaussKronrod AD-Jacobian", results = [(rss_before = 1208.8125, rs
-s_after = 1434.71484375, delta_mib = 225.90234375, timing = 0.00098614), (r
-ss_before = 1186.68359375, rss_after = 1429.04296875, delta_mib = 242.35937
-5, timing = 0.008852488), (rss_before = 1197.44140625, rss_after = 1424.160
-15625, delta_mib = 226.71875, timing = 0.048580442), (rss_before = 1197.312
-5, rss_after = 1452.71875, delta_mib = 255.40625, timing = 0.247649565), (r
-ss_before = 1193.94140625, rss_after = 1437.1640625, delta_mib = 243.222656
-25, timing = 0.761973773), (rss_before = 1189.60546875, rss_after = 1467.07
-8125, delta_mib = 277.47265625, timing = 2.200877857)])
+ (name = "Interp user-Jacobian", results = [(rss_before = 1188.87109375, rs
+s_after = 1431.53515625, delta_mib = 242.6640625, timing = 0.002254305), (r
+ss_before = 1191.34765625, rss_after = 1426.38671875, delta_mib = 235.03906
+25, timing = 0.037653386), (rss_before = 1194.42578125, rss_after = 1429.03
+515625, delta_mib = 234.609375, timing = 0.31622353), (rss_before = 1188.28
+125, rss_after = 1455.16015625, delta_mib = 266.87890625, timing = 1.629411
+274), (rss_before = 1189.796875, rss_after = 1460.32421875, delta_mib = 270
+.52734375, timing = 6.462307895), (rss_before = 1191.88671875, rss_after = 
+1433.25, delta_mib = 241.36328125, timing = 18.168923181)])
+ (name = "Interp AD-Jacobian", results = [(rss_before = 1186.98046875, rss_
+after = 1418.12109375, delta_mib = 231.140625, timing = 0.00144666), (rss_b
+efore = 1191.39453125, rss_after = 1425.296875, delta_mib = 233.90234375, t
+iming = 0.024012304), (rss_before = 1203.47265625, rss_after = 1416.625, de
+lta_mib = 213.15234375, timing = 0.185588705), (rss_before = 1190.15625, rs
+s_after = 1425.8203125, delta_mib = 235.6640625, timing = 0.983375707), (rs
+s_before = 1201.62109375, rss_after = 1432.95703125, delta_mib = 231.335937
+5, timing = 3.604732878), (rss_before = 1180.8828125, rss_after = 1442.3125
+, delta_mib = 261.4296875, timing = 17.71420163)])
+ (name = "Quad user-Jacobian", results = [(rss_before = 1181.51953125, rss_
+after = 1466.03515625, delta_mib = 284.515625, timing = 0.000766166), (rss_
+before = 1188.50390625, rss_after = 1457.22265625, delta_mib = 268.71875, t
+iming = 0.003321755), (rss_before = 1195.22265625, rss_after = 1478.0, delt
+a_mib = 282.77734375, timing = 0.012697356), (rss_before = 1194.1484375, rs
+s_after = 1457.20703125, delta_mib = 263.05859375, timing = 0.040011365), (
+rss_before = 1200.07421875, rss_after = 1462.4140625, delta_mib = 262.33984
+375, timing = 0.221057729), (rss_before = 1196.81640625, rss_after = 1462.6
+2109375, delta_mib = 265.8046875, timing = 0.255978463)])
+ (name = "Quad AD-Jacobian", results = [(rss_before = 1187.40234375, rss_af
+ter = 1457.3828125, delta_mib = 269.98046875, timing = 0.000725039), (rss_b
+efore = 1192.02734375, rss_after = 1476.57421875, delta_mib = 284.546875, t
+iming = 0.003972773), (rss_before = 1186.75, rss_after = 1445.625, delta_mi
+b = 258.875, timing = 0.03215507), (rss_before = 1190.90625, rss_after = 14
+82.60546875, delta_mib = 291.69921875, timing = 0.197571663), (rss_before =
+ 1191.546875, rss_after = 1444.28515625, delta_mib = 252.73828125, timing =
+ 0.525841597), (rss_before = 1195.4453125, rss_after = 1522.8046875, delta_
+mib = 327.359375, timing = 1.473590147)])
+ (name = "Gauss AD-Jacobian", results = [(rss_before = 1196.9609375, rss_af
+ter = 1424.5078125, delta_mib = 227.546875, timing = 0.000772669), (rss_bef
+ore = 1186.265625, rss_after = 1428.8046875, delta_mib = 242.5390625, timin
+g = 0.005967424), (rss_before = 1184.06640625, rss_after = 1411.57421875, d
+elta_mib = 227.5078125, timing = 0.026375316), (rss_before = 1187.1875, rss
+_after = 1432.87890625, delta_mib = 245.69140625, timing = 0.186774504), (r
+ss_before = 1198.01171875, rss_after = 1408.34375, delta_mib = 210.33203125
+, timing = 0.618152533), (rss_before = 1199.140625, rss_after = 1446.605468
+75, delta_mib = 247.46484375, timing = 2.035777785)])
+ (name = "GaussKronrod AD-Jacobian", results = [(rss_before = 1191.01171875
+, rss_after = 1411.2265625, delta_mib = 220.21484375, timing = 0.000806984)
+, (rss_before = 1184.5390625, rss_after = 1426.69140625, delta_mib = 242.15
+234375, timing = 0.00794931), (rss_before = 1184.56640625, rss_after = 1415
+.328125, delta_mib = 230.76171875, timing = 0.059115883), (rss_before = 119
+4.2734375, rss_after = 1441.3359375, delta_mib = 247.0625, timing = 0.30400
+0281), (rss_before = 1184.609375, rss_after = 1448.796875, delta_mib = 264.
+1875, timing = 0.842994811), (rss_before = 1196.33203125, rss_after = 1453.
+91796875, delta_mib = 257.5859375, timing = 5.713374423)])
 ```
 
 
@@ -2378,7 +2379,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [6a86dc24] FiniteDiff v2.33.1
   [f6369f11] ForwardDiff v1.5.1
 ⌃ [7ed4a6bd] LinearSolve v5.26.1
-⌃ [da2b9cff] Mooncake v0.5.81
+  [da2b9cff] Mooncake v0.5.84
   [1dea7af3] OrdinaryDiffEq v7.8.4
 ⌃ [43230ef6] OrdinaryDiffEqRosenbrock v2.9.4
 ⌃ [65888b18] ParameterizedFunctions v5.27.3
@@ -2388,7 +2389,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [31c91b34] SciMLBenchmarks v0.2.3
 ⌃ [1ed8b502] SciMLSensitivity v7.119.18
 ⌃ [90137ffa] StaticArrays v1.9.26
-⌃ [c3572dad] Sundials v6.12.1
+  [c3572dad] Sundials v6.12.12
   [9f7883ad] Tracker v0.2.39
 ⌃ [e88e6eb3] Zygote v0.7.24
   [37e2e46d] LinearAlgebra v1.12.0
@@ -2422,7 +2423,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [b2a6c25c] BinaryHeaps v1.1.0
 ⌃ [caf10ac8] BipartiteGraphs v0.1.16
   [8e7c35d0] BlockArrays v1.11.0
-  [70df07ce] BracketingNonlinearSolve v1.17.0
+⌃ [70df07ce] BracketingNonlinearSolve v1.17.0
   [fa961155] CEnum v1.0.0
   [8be319e6] Chain v1.0.0
 ⌃ [082447d4] ChainRules v1.74.15
@@ -2524,8 +2525,8 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [dbe65cb8] MistyClosures v2.1.0
 ⌃ [961ee093] ModelingToolkit v11.49.1
 ⌃ [7771a370] ModelingToolkitBase v1.86.0
-  [6bb917b9] ModelingToolkitTearing v1.20.10
-⌃ [da2b9cff] Mooncake v0.5.81
+⌃ [6bb917b9] ModelingToolkitTearing v1.20.10
+  [da2b9cff] Mooncake v0.5.84
   [2e0e35c7] Moshi v0.3.13
 ⌃ [46d2c3a1] MuladdMacro v0.2.8
   [102ac46a] MultivariatePolynomials v0.6.7
@@ -2569,7 +2570,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [92933f4c] ProgressMeter v1.13.0
   [43287f4e] PtrArrays v1.4.0
 ⌃ [0c0d3e7f] PureKLU v1.8.0
-  [1fd47b50] QuadGK v2.11.3
+⌃ [1fd47b50] QuadGK v2.11.3
   [e6cf234a] RandomNumbers v1.6.0
 ⌃ [a3311ec8] ReactantCore v0.1.28
   [988b38a3] ReadOnlyArrays v0.2.0
@@ -2585,7 +2586,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [9fe22ead] RespecializeParams v1.3.1
   [37e2e3b7] ReverseDiff v1.18.16
   [79098fc4] Rmath v0.9.0
-  [f2b01f46] Roots v3.0.18
+⌃ [f2b01f46] Roots v3.0.18
 ⌃ [7e49a35a] RuntimeGeneratedFunctions v0.5.28
 ⌃ [9dfe8606] SCCNonlinearSolve v1.17.2
 ⌃ [0bca4576] SciMLBase v3.63.5
@@ -2622,7 +2623,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [892a3eda] StringManipulation v0.6.1
   [09ab397b] StructArrays v0.7.5
   [53d494c1] StructIO v0.3.1
-⌃ [c3572dad] Sundials v6.12.1
+  [c3572dad] Sundials v6.12.12
 ⌃ [2efcf032] SymbolicIndexingInterface v0.3.59
 ⌃ [19f23fe9] SymbolicLimits v1.3.6
 ⌃ [d1185830] SymbolicUtils v4.58.3
