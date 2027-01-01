@@ -285,7 +285,7 @@ report = autobenchmark(
 
 ```
 BenchmarkReport("MKMBatteryChemistry", lanes=[:endpoint, :dense_output], fa
-ilures=0, skipped=3, fingerprint=e9f83830f696...)
+ilures=0, skipped=3, fingerprint=f40f8260e67b...)
   :endpoint -> 16 series (default :final)
   :dense_output -> 13 series (default :L2)
 ```
@@ -346,89 +346,89 @@ Base.Text(report_summary_markdown(report; error_floor = 1e-13))
 
 | Algorithm | Usable points | Best error | Min time (s) | Tags |
 |:--|:--|--:|--:|:--|
-| FBDF | 7/8 | 1.1e-10 | 1.1e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, recommended, reference |
+| FBDF | 7/8 | 1.1e-10 | 1.2e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, recommended, reference |
+| NordsieckBDF | 8/8 | 1.34e-11 | 4.82e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, recommended, reference |
 | RadauIIA5 | 0/8 | — | — | order_5, adaptive, implicit, ordinarydiffeq, firk, stiff, recommended |
-| Rodas5P | 5/8 | 1.63e-10 | 1.55e-05 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, recommended, reference |
+| Rodas5P | 5/8 | 1.63e-10 | 1.54e-05 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, recommended, reference |
 | Rosenbrock23 | 0/8 | — | — | order_2, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, reference |
-| TRBDF2 | 8/8 | 4.9e-11 | 9.03e-06 | order_2, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, reference |
+| TRBDF2 | 8/8 | 4.9e-11 | 8.37e-06 | order_2, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, reference |
 | CVODE_BDF | 0/8 | — | — | order_5, adaptive, bdf, multistep, sundials, stiff, reference, external |
-| KenCarp4 | 8/8 | 6.92e-11 | 1.78e-05 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff |
-| QNDF | 8/8 | 2.36e-12 | 6.09e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff |
-| Rodas4P | 5/8 | 1.2e-12 | 1.04e-05 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff |
-| ImplicitEulerExtrapolation | 8/8 | 1.81e-10 | 1.6e-05 | adaptive, implicit, ordinarydiffeq, extrapolation, stiff |
-| KenCarp47 | 8/8 | 3.17e-13 | 2.08e-05 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff |
-| Kvaerno5 | 8/8 | 2.35e-11 | 1.98e-05 | order_5, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff |
-| NordsieckBDF | 8/8 | 1.34e-11 | 4.7e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, reference |
-| radau | 3/8 | 8.41e-12 | 5.12e-05 | order_13, adaptive, firk, odeinterface, stiff, external |
-| rodas | 5/8 | 6.03e-12 | 2.24e-05 | order_4, adaptive, rosenbrock, odeinterface, stiff, external |
-| lsoda | 3/8 | 5.68e-13 | 7.63e-05 | order_12, adaptive, multistep, lsoda, nonstiff, stiff, external, accepted_steps_unavailable |
+| KenCarp4 | 8/8 | 6.92e-11 | 1.82e-05 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff |
+| QNDF | 8/8 | 2.36e-12 | 6.22e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff |
+| Rodas4P | 5/8 | 1.2e-12 | 1.05e-05 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff |
+| ImplicitEulerExtrapolation | 8/8 | 1.81e-10 | 1.65e-05 | adaptive, implicit, ordinarydiffeq, extrapolation, stiff |
+| KenCarp47 | 8/8 | 3.17e-13 | 2.06e-05 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff |
+| Kvaerno5 | 8/8 | 2.35e-11 | 2.02e-05 | order_5, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff |
+| radau | 3/8 | 8.41e-12 | 5.13e-05 | order_13, adaptive, firk, odeinterface, stiff, external |
+| rodas | 5/8 | 6.03e-12 | 2.18e-05 | order_4, adaptive, rosenbrock, odeinterface, stiff, external |
+| lsoda | 3/8 | 5.68e-13 | 7.11e-05 | order_12, adaptive, multistep, lsoda, nonstiff, stiff, external, accepted_steps_unavailable |
 
 ## Lane: `:dense_output` (`:L2`)
 
 | Algorithm | Usable points | Best error | Min time (s) | Tags |
 |:--|:--|--:|--:|:--|
-| FBDF | 8/8 | 8.22e-05 | 1.31e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, recommended, reference |
+| FBDF | 8/8 | 3.7e-06 | 1.19e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, recommended, reference |
+| NordsieckBDF | 8/8 | 1.32e-10 | 4.93e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, recommended, reference |
 | RadauIIA5 | 8/8 | 4.51e-13 | 0.000103 | order_5, adaptive, implicit, ordinarydiffeq, firk, stiff, recommended |
 | Rodas5P | 8/8 | 7.82e-13 | 1.64e-05 | order_5, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, recommended, reference |
-| Rosenbrock23 | 8/8 | 4.52e-13 | 6.77e-05 | order_2, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, reference |
-| TRBDF2 | 8/8 | 2.44e-06 | 8.49e-06 | order_2, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, reference |
-| CVODE_BDF | 8/8 | 6.1e-13 | 6.76e-05 | order_5, adaptive, bdf, multistep, sundials, stiff, reference, external |
-| KenCarp4 | 8/8 | 1.64e-05 | 1.82e-05 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff |
-| QNDF | 8/8 | 9.15e-11 | 6.86e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff |
-| Rodas4P | 8/8 | 6.39e-13 | 1.09e-05 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff |
-| ImplicitEulerExtrapolation | 8/8 | 1.51e-09 | 1.71e-05 | adaptive, implicit, ordinarydiffeq, extrapolation, stiff |
+| Rosenbrock23 | 8/8 | 4.52e-13 | 6.79e-05 | order_2, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff, reference |
+| TRBDF2 | 8/8 | 2.44e-06 | 8.79e-06 | order_2, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff, reference |
+| CVODE_BDF | 8/8 | 6.1e-13 | 5.92e-05 | order_5, adaptive, bdf, multistep, sundials, stiff, reference, external |
+| KenCarp4 | 8/8 | 1.64e-05 | 1.8e-05 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff |
+| QNDF | 8/8 | 9.15e-11 | 6.73e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff |
+| Rodas4P | 8/8 | 6.39e-13 | 1.07e-05 | order_4, adaptive, implicit, ordinarydiffeq, rosenbrock, stiff |
+| ImplicitEulerExtrapolation | 8/8 | 1.51e-09 | 1.68e-05 | adaptive, implicit, ordinarydiffeq, extrapolation, stiff |
 | KenCarp47 | 8/8 | 0.000246 | 2.05e-05 | order_4, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, split, stiff |
-| Kvaerno5 | 8/8 | 1.34e-07 | 1.99e-05 | order_5, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff |
-| NordsieckBDF | 8/8 | 1.32e-10 | 4.9e-05 | order_1, adaptive, implicit, ordinarydiffeq, bdf, multistep, stiff, reference |
+| Kvaerno5 | 8/8 | 1.34e-07 | 2.06e-05 | order_5, adaptive, implicit, ordinarydiffeq, sdirk, esdirk, stiff |
 
 ## Measurements Below the Error Floor
 
 | Lane | Algorithm | abstol | reltol | Error | Time (s) | Reason |
 |:--|:--|--:|--:|--:|--:|:--|
-| endpoint | FBDF | 1e-05 | 0.01 | 9.38e-15 | 1.32e-05 | Below error floor (1.0e-13) |
-| endpoint | RadauIIA5 | 0.0001 | 0.1 | 9.41e-15 | 0.000103 | Below error floor (1.0e-13) |
+| endpoint | FBDF | 1e-05 | 0.01 | 9.38e-15 | 1.62e-05 | Below error floor (1.0e-13) |
+| endpoint | RadauIIA5 | 0.0001 | 0.1 | 9.41e-15 | 0.000102 | Below error floor (1.0e-13) |
 | endpoint | RadauIIA5 | 1e-05 | 0.01 | 1.15e-14 | 0.000129 | Below error floor (1.0e-13) |
-| endpoint | RadauIIA5 | 1e-06 | 0.001 | 6.98e-15 | 0.000146 | Below error floor (1.0e-13) |
-| endpoint | RadauIIA5 | 1e-07 | 0.0001 | 1.36e-14 | 0.000172 | Below error floor (1.0e-13) |
-| endpoint | RadauIIA5 | 1e-08 | 1e-05 | 4.08e-15 | 0.000214 | Below error floor (1.0e-13) |
-| endpoint | RadauIIA5 | 1e-09 | 1e-06 | 2.67e-14 | 0.000282 | Below error floor (1.0e-13) |
-| endpoint | RadauIIA5 | 1e-10 | 1e-07 | 1.99e-15 | 0.000372 | Below error floor (1.0e-13) |
-| endpoint | RadauIIA5 | 1e-11 | 1e-08 | 3.81e-15 | 0.000486 | Below error floor (1.0e-13) |
-| endpoint | Rodas5P | 1e-09 | 1e-06 | 6.96e-15 | 0.000294 | Below error floor (1.0e-13) |
-| endpoint | Rodas5P | 1e-10 | 1e-07 | 6.08e-16 | 0.000356 | Below error floor (1.0e-13) |
+| endpoint | RadauIIA5 | 1e-06 | 0.001 | 6.98e-15 | 0.000143 | Below error floor (1.0e-13) |
+| endpoint | RadauIIA5 | 1e-07 | 0.0001 | 1.36e-14 | 0.000171 | Below error floor (1.0e-13) |
+| endpoint | RadauIIA5 | 1e-08 | 1e-05 | 4.08e-15 | 0.00021 | Below error floor (1.0e-13) |
+| endpoint | RadauIIA5 | 1e-09 | 1e-06 | 2.67e-14 | 0.000276 | Below error floor (1.0e-13) |
+| endpoint | RadauIIA5 | 1e-10 | 1e-07 | 1.99e-15 | 0.000365 | Below error floor (1.0e-13) |
+| endpoint | RadauIIA5 | 1e-11 | 1e-08 | 3.81e-15 | 0.000482 | Below error floor (1.0e-13) |
+| endpoint | Rodas5P | 1e-09 | 1e-06 | 6.96e-15 | 0.000292 | Below error floor (1.0e-13) |
+| endpoint | Rodas5P | 1e-10 | 1e-07 | 6.08e-16 | 0.000354 | Below error floor (1.0e-13) |
 | endpoint | Rodas5P | 1e-11 | 1e-08 | 3.01e-16 | 0.000476 | Below error floor (1.0e-13) |
-| endpoint | Rosenbrock23 | 0.0001 | 0.1 | 3.8e-14 | 6.87e-05 | Below error floor (1.0e-13) |
-| endpoint | Rosenbrock23 | 1e-05 | 0.01 | 1.99e-14 | 6.53e-05 | Below error floor (1.0e-13) |
-| endpoint | Rosenbrock23 | 1e-06 | 0.001 | 2.38e-14 | 9.16e-05 | Below error floor (1.0e-13) |
-| endpoint | Rosenbrock23 | 1e-07 | 0.0001 | 1.4e-14 | 0.000145 | Below error floor (1.0e-13) |
-| endpoint | Rosenbrock23 | 1e-08 | 1e-05 | 1.7e-14 | 0.00026 | Below error floor (1.0e-13) |
-| endpoint | Rosenbrock23 | 1e-09 | 1e-06 | 1.86e-14 | 0.000493 | Below error floor (1.0e-13) |
-| endpoint | Rosenbrock23 | 1e-10 | 1e-07 | 5.63e-15 | 0.00103 | Below error floor (1.0e-13) |
-| endpoint | Rosenbrock23 | 1e-11 | 1e-08 | 9.97e-15 | 0.00207 | Below error floor (1.0e-13) |
-| endpoint | CVODE_BDF | 0.0001 | 0.1 | 1.15e-14 | 5.45e-05 | Below error floor (1.0e-13) |
-| endpoint | CVODE_BDF | 1e-05 | 0.01 | 3.37e-14 | 6.58e-05 | Below error floor (1.0e-13) |
-| endpoint | CVODE_BDF | 1e-06 | 0.001 | 2.76e-14 | 8.92e-05 | Below error floor (1.0e-13) |
-| endpoint | CVODE_BDF | 1e-07 | 0.0001 | 7.37e-15 | 0.000131 | Below error floor (1.0e-13) |
-| endpoint | CVODE_BDF | 1e-08 | 1e-05 | 2.57e-14 | 0.000153 | Below error floor (1.0e-13) |
-| endpoint | CVODE_BDF | 1e-09 | 1e-06 | 1.5e-14 | 0.000199 | Below error floor (1.0e-13) |
-| endpoint | CVODE_BDF | 1e-10 | 1e-07 | 1.46e-14 | 0.000215 | Below error floor (1.0e-13) |
-| endpoint | CVODE_BDF | 1e-11 | 1e-08 | 2.41e-15 | 0.000311 | Below error floor (1.0e-13) |
-| endpoint | Rodas4P | 1e-09 | 1e-06 | 1.25e-14 | 0.00038 | Below error floor (1.0e-13) |
-| endpoint | Rodas4P | 1e-10 | 1e-07 | 1.3e-15 | 0.000565 | Below error floor (1.0e-13) |
-| endpoint | Rodas4P | 1e-11 | 1e-08 | 7.9e-15 | 0.00092 | Below error floor (1.0e-13) |
-| endpoint | radau | 1e-07 | 0.0001 | 6.12e-15 | 6.39e-05 | Below error floor (1.0e-13) |
-| endpoint | radau | 1e-08 | 1e-05 | 1.43e-14 | 0.000151 | Below error floor (1.0e-13) |
-| endpoint | radau | 1e-09 | 1e-06 | 1.1e-14 | 0.000155 | Below error floor (1.0e-13) |
-| endpoint | radau | 1e-10 | 1e-07 | 2.33e-14 | 0.000172 | Below error floor (1.0e-13) |
-| endpoint | radau | 1e-11 | 1e-08 | 1.09e-14 | 0.000197 | Below error floor (1.0e-13) |
-| endpoint | rodas | 1e-09 | 1e-06 | 1.11e-14 | 0.000336 | Below error floor (1.0e-13) |
-| endpoint | rodas | 1e-10 | 1e-07 | 2.06e-14 | 0.000499 | Below error floor (1.0e-13) |
-| endpoint | rodas | 1e-11 | 1e-08 | 2.46e-15 | 0.000824 | Below error floor (1.0e-13) |
-| endpoint | lsoda | 1e-07 | 0.0001 | 9.32e-14 | 0.000194 | Below error floor (1.0e-13) |
-| endpoint | lsoda | 1e-08 | 1e-05 | 1.02e-14 | 0.000204 | Below error floor (1.0e-13) |
-| endpoint | lsoda | 1e-09 | 1e-06 | 3.16e-14 | 0.000243 | Below error floor (1.0e-13) |
-| endpoint | lsoda | 1e-10 | 1e-07 | 2.4e-14 | 0.000295 | Below error floor (1.0e-13) |
-| endpoint | lsoda | 1e-11 | 1e-08 | 1.44e-15 | 0.000329 | Below error floor (1.0e-13) |
+| endpoint | Rosenbrock23 | 0.0001 | 0.1 | 3.8e-14 | 6.99e-05 | Below error floor (1.0e-13) |
+| endpoint | Rosenbrock23 | 1e-05 | 0.01 | 1.99e-14 | 6.64e-05 | Below error floor (1.0e-13) |
+| endpoint | Rosenbrock23 | 1e-06 | 0.001 | 2.38e-14 | 9.32e-05 | Below error floor (1.0e-13) |
+| endpoint | Rosenbrock23 | 1e-07 | 0.0001 | 1.4e-14 | 0.000148 | Below error floor (1.0e-13) |
+| endpoint | Rosenbrock23 | 1e-08 | 1e-05 | 1.7e-14 | 0.000263 | Below error floor (1.0e-13) |
+| endpoint | Rosenbrock23 | 1e-09 | 1e-06 | 1.86e-14 | 0.000499 | Below error floor (1.0e-13) |
+| endpoint | Rosenbrock23 | 1e-10 | 1e-07 | 5.63e-15 | 0.00101 | Below error floor (1.0e-13) |
+| endpoint | Rosenbrock23 | 1e-11 | 1e-08 | 9.97e-15 | 0.00211 | Below error floor (1.0e-13) |
+| endpoint | CVODE_BDF | 0.0001 | 0.1 | 1.15e-14 | 5.24e-05 | Below error floor (1.0e-13) |
+| endpoint | CVODE_BDF | 1e-05 | 0.01 | 3.37e-14 | 6.41e-05 | Below error floor (1.0e-13) |
+| endpoint | CVODE_BDF | 1e-06 | 0.001 | 2.76e-14 | 8.58e-05 | Below error floor (1.0e-13) |
+| endpoint | CVODE_BDF | 1e-07 | 0.0001 | 7.37e-15 | 0.000124 | Below error floor (1.0e-13) |
+| endpoint | CVODE_BDF | 1e-08 | 1e-05 | 2.57e-14 | 0.000149 | Below error floor (1.0e-13) |
+| endpoint | CVODE_BDF | 1e-09 | 1e-06 | 1.5e-14 | 0.000197 | Below error floor (1.0e-13) |
+| endpoint | CVODE_BDF | 1e-10 | 1e-07 | 1.46e-14 | 0.000212 | Below error floor (1.0e-13) |
+| endpoint | CVODE_BDF | 1e-11 | 1e-08 | 2.41e-15 | 0.000304 | Below error floor (1.0e-13) |
+| endpoint | Rodas4P | 1e-09 | 1e-06 | 1.25e-14 | 0.000376 | Below error floor (1.0e-13) |
+| endpoint | Rodas4P | 1e-10 | 1e-07 | 1.3e-15 | 0.000567 | Below error floor (1.0e-13) |
+| endpoint | Rodas4P | 1e-11 | 1e-08 | 7.9e-15 | 0.000925 | Below error floor (1.0e-13) |
+| endpoint | radau | 1e-07 | 0.0001 | 6.12e-15 | 6.41e-05 | Below error floor (1.0e-13) |
+| endpoint | radau | 1e-08 | 1e-05 | 1.43e-14 | 0.00015 | Below error floor (1.0e-13) |
+| endpoint | radau | 1e-09 | 1e-06 | 1.1e-14 | 0.000157 | Below error floor (1.0e-13) |
+| endpoint | radau | 1e-10 | 1e-07 | 2.33e-14 | 0.000173 | Below error floor (1.0e-13) |
+| endpoint | radau | 1e-11 | 1e-08 | 1.09e-14 | 0.000201 | Below error floor (1.0e-13) |
+| endpoint | rodas | 1e-09 | 1e-06 | 1.11e-14 | 0.000317 | Below error floor (1.0e-13) |
+| endpoint | rodas | 1e-10 | 1e-07 | 2.06e-14 | 0.000504 | Below error floor (1.0e-13) |
+| endpoint | rodas | 1e-11 | 1e-08 | 2.46e-15 | 0.000834 | Below error floor (1.0e-13) |
+| endpoint | lsoda | 1e-07 | 0.0001 | 9.32e-14 | 0.000179 | Below error floor (1.0e-13) |
+| endpoint | lsoda | 1e-08 | 1e-05 | 1.02e-14 | 0.000206 | Below error floor (1.0e-13) |
+| endpoint | lsoda | 1e-09 | 1e-06 | 3.16e-14 | 0.000245 | Below error floor (1.0e-13) |
+| endpoint | lsoda | 1e-10 | 1e-07 | 2.4e-14 | 0.000299 | Below error floor (1.0e-13) |
+| endpoint | lsoda | 1e-11 | 1e-08 | 1.44e-15 | 0.000333 | Below error floor (1.0e-13) |
 
 ## Failures and Timeouts
 
@@ -481,19 +481,19 @@ Package Information:
 Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/StiffODE/Project.toml`
   [2169fc97] AlgebraicMultigrid v2.0.2
   [6e4b80f9] BenchmarkTools v1.8.0
-  [f3b72e0c] DiffEqDevTools v5.0.0
+⌃ [f3b72e0c] DiffEqDevTools v5.0.0
 ⌅ [5b8099bc] DomainSets v0.7.18
   [d4d017d3] ExponentialUtilities v1.39.1
   [b53ef638] FFTL v0.3.6
 ⌅ [5a33fad7] GeometricIntegratorsDiffEq v1.3.3
   [40713840] IncompleteLU v0.2.1
   [7f56f5a3] LSODA v1.2.0
-⌃ [7ed4a6bd] LinearSolve v5.21.3
+  [7ed4a6bd] LinearSolve v5.26.16
 ⌃ [94925ecb] MethodOfLines v1.9.3
 ⌃ [961ee093] ModelingToolkit v11.48.0
 ⌅ [09606e27] ODEInterfaceDiffEq v4.1.0
 ⌃ [1dea7af3] OrdinaryDiffEq v7.8.2
-⌃ [6ad6398a] OrdinaryDiffEqBDF v2.7.1
+  [6ad6398a] OrdinaryDiffEqBDF v2.8.3
 ⌃ [bbf590c4] OrdinaryDiffEqCore v4.22.1
 ⌃ [e0540318] OrdinaryDiffEqExponentialRK v2.4.0
 ⌃ [becaefa8] OrdinaryDiffEqExtrapolation v2.8.0
@@ -501,7 +501,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [5dd0a6cf] OrdinaryDiffEqPDIRK v2.5.4
 ⌃ [43230ef6] OrdinaryDiffEqRosenbrock v2.8.0
 ⌃ [2d112036] OrdinaryDiffEqSDIRK v2.10.0
-⌃ [358294b1] OrdinaryDiffEqStabilizedRK v2.8.0
+  [358294b1] OrdinaryDiffEqStabilizedRK v2.8.2
 ⌃ [65888b18] ParameterizedFunctions v5.27.2
   [91a5bcdd] Plots v1.41.11
   [f517fe37] Polyester v0.7.19
@@ -512,7 +512,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [a6db7da4] SciMLLogging v2.1.1
 ⌃ [c0aeaf25] SciMLOperators v1.30.5
 ⌃ [90137ffa] StaticArrays v1.9.26
-⌃ [c3572dad] Sundials v6.11.0
+⌃ [c3572dad] Sundials v6.12.11
 ⌃ [0c5d862f] Symbolics v7.53.4
 ⌅ [a759f4b9] TimerOutputs v0.5.29
   [aae0fff6] LSODA_jll v0.1.3+0
@@ -544,7 +544,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [6e4b80f9] BenchmarkTools v1.8.0
   [0e736298] Bessels v0.2.8
   [e2ed5e7c] Bijections v0.2.2
-  [b2a6c25c] BinaryHeaps v1.1.0
+⌃ [b2a6c25c] BinaryHeaps v1.1.0
 ⌃ [caf10ac8] BipartiteGraphs v0.1.15
   [62783981] BitTwiddlingConvenienceFunctions v0.1.6
   [8e7c35d0] BlockArrays v1.11.0
@@ -580,7 +580,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [8bb1440f] DelimitedFiles v1.9.1
 ⌃ [2b5f629d] DiffEqBase v7.23.2
 ⌃ [459566f4] DiffEqCallbacks v4.20.0
-  [f3b72e0c] DiffEqDevTools v5.0.0
+⌃ [f3b72e0c] DiffEqDevTools v5.0.0
 ⌃ [77a26b50] DiffEqNoiseProcess v5.36.6
   [163ba53b] DiffResults v1.1.0
   [b552c78f] DiffRules v1.18.1
@@ -615,7 +615,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [f6369f11] ForwardDiff v1.5.1
   [a85aefff] FunctionMaps v0.1.2
   [069b7b12] FunctionWrappers v1.1.3
-  [77dc65aa] FunctionWrappersWrappers v1.13.1
+⌃ [77dc65aa] FunctionWrappersWrappers v1.13.1
   [46192b85] GPUArraysCore v0.2.2
 ⌃ [28b8d3ca] GR v0.73.30
   [a0844989] Gamma v1.2.2
@@ -657,7 +657,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [ae98c720] Jieko v0.2.1
   [ccbc3e58] JumpProcesses v10.3.0
 ⌃ [ba0b0d4f] Krylov v0.10.13
-⌃ [2faa5264] LHLFactorization v2.2.4
+⌃ [2faa5264] LHLFactorization v2.5.1
   [7f56f5a3] LSODA v1.2.0
   [b964fa9f] LaTeXStrings v1.4.1
 ⌅ [23fbe1c1] Latexify v0.16.18
@@ -667,14 +667,14 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [21706172] LazyJLLWrappers v1.2.7
   [1d6d02ad] LeftChildRightSiblingTrees v0.3.0
 ⌃ [87fe0de2] LineSearch v0.1.21
-⌃ [7ed4a6bd] LinearSolve v5.21.3
+  [7ed4a6bd] LinearSolve v5.26.16
   [2ab3a3ac] LogExpFunctions v1.0.6
   [e6f89c97] LoggingExtras v1.3.0
   [bdcacae8] LoopVectorization v0.12.178
   [1914dd2f] MacroTools v0.5.17
   [d125e4d3] ManualMemory v0.1.8
   [d0879d2d] MarkdownAST v0.1.3
-  [a3da1e36] MatchMaker v1.3.3
+⌃ [a3da1e36] MatchMaker v1.3.3
   [a3b82374] MatrixFactorizations v3.2.1
 ⌃ [bb5d69b7] MaybeInplace v0.1.8
   [442fdcdd] Measures v0.3.3
@@ -682,7 +682,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [e1d29d7a] Missings v1.2.1
 ⌃ [961ee093] ModelingToolkit v11.48.0
 ⌃ [7771a370] ModelingToolkitBase v1.85.1
-  [6bb917b9] ModelingToolkitTearing v1.20.10
+⌃ [6bb917b9] ModelingToolkitTearing v1.20.10
   [2e0e35c7] Moshi v0.3.13
 ⌃ [46d2c3a1] MuladdMacro v0.2.8
   [102ac46a] MultivariatePolynomials v0.6.7
@@ -699,19 +699,19 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [6fe1bfb0] OffsetArrays v1.18.0
 ⌅ [bac558e1] OrderedCollections v1.8.2
 ⌃ [1dea7af3] OrdinaryDiffEq v7.8.2
-⌃ [6ad6398a] OrdinaryDiffEqBDF v2.7.1
+  [6ad6398a] OrdinaryDiffEqBDF v2.8.3
 ⌃ [bbf590c4] OrdinaryDiffEqCore v4.22.1
 ⌃ [50262376] OrdinaryDiffEqDefault v2.6.3
-⌃ [4302a76b] OrdinaryDiffEqDifferentiation v3.15.1
+  [4302a76b] OrdinaryDiffEqDifferentiation v3.16.5
 ⌃ [e0540318] OrdinaryDiffEqExponentialRK v2.4.0
 ⌃ [becaefa8] OrdinaryDiffEqExtrapolation v2.8.0
 ⌃ [5960d6e9] OrdinaryDiffEqFIRK v2.9.0
 ⌃ [127b3ac7] OrdinaryDiffEqNonlinearSolve v2.12.1
 ⌃ [5dd0a6cf] OrdinaryDiffEqPDIRK v2.5.4
 ⌃ [43230ef6] OrdinaryDiffEqRosenbrock v2.8.0
-  [b4bd8bb3] OrdinaryDiffEqRosenbrockTableaus v2.4.2
+⌃ [b4bd8bb3] OrdinaryDiffEqRosenbrockTableaus v2.4.2
 ⌃ [2d112036] OrdinaryDiffEqSDIRK v2.10.0
-⌃ [358294b1] OrdinaryDiffEqStabilizedRK v2.8.0
+  [358294b1] OrdinaryDiffEqStabilizedRK v2.8.2
 ⌃ [b1df2697] OrdinaryDiffEqTsit5 v2.2.0
 ⌃ [79d7bb75] OrdinaryDiffEqVerner v2.5.1
 ⌃ [a7812802] PDEBase v0.1.47
@@ -722,10 +722,10 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [ccf2f8ad] PlotThemes v3.3.0
 ⌅ [995b91a9] PlotUtils v1.5.1
   [91a5bcdd] Plots v1.41.11
-  [e409e4f3] PoissonRandom v0.4.16
+⌃ [e409e4f3] PoissonRandom v0.4.16
   [f517fe37] Polyester v0.7.19
   [1d0040c9] PolyesterWeave v0.2.2
-  [f27b6e38] Polynomials v4.1.6
+⌃ [f27b6e38] Polynomials v4.1.6
   [2dfb63ee] PooledArrays v1.4.3
 ⌃ [d236fae5] PreallocationTools v1.7.2
   [aea7be01] PrecompileTools v1.4.0
@@ -737,7 +737,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [43287f4e] PtrArrays v1.4.0
 ⌃ [78ab2635] PureGebal v1.1.2
 ⌃ [0c0d3e7f] PureKLU v1.7.1
-  [1fd47b50] QuadGK v2.11.3
+⌃ [1fd47b50] QuadGK v2.11.3
 ⌅ [a08977f5] QuadratureRules v0.1.10
 ⌃ [c4ea9172] QuasiArrays v0.13.8
   [c84ed2f1] Ratios v0.4.5
@@ -753,11 +753,11 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [2792f1a3] RegistryInstances v0.1.0
   [05181044] RelocatableFolders v1.0.1
   [ae029012] Requires v1.3.1
-  [ae5879a3] ResettableStacks v1.4.1
+⌃ [ae5879a3] ResettableStacks v1.4.1
   [9fe22ead] RespecializeParams v1.3.1
   [79098fc4] Rmath v0.9.0
 ⌃ [47965b36] RootedTrees v2.27.0
-  [f2b01f46] Roots v3.0.18
+⌃ [f2b01f46] Roots v3.0.18
 ⌅ [fb486d5c] RungeKutta v0.5.23
 ⌃ [7e49a35a] RuntimeGeneratedFunctions v0.5.27
 ⌃ [9dfe8606] SCCNonlinearSolve v1.16.0
@@ -771,7 +771,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [19f34311] SciMLJacobianOperators v0.1.20
 ⌃ [a6db7da4] SciMLLogging v2.1.1
 ⌃ [c0aeaf25] SciMLOperators v1.30.5
-  [431bcebd] SciMLPublic v1.3.1
+⌃ [431bcebd] SciMLPublic v1.3.1
 ⌃ [53ae85a6] SciMLStructures v1.10.6
   [7e506255] ScopedValues v1.6.2
   [6c6a2e73] Scratch v1.3.0
@@ -788,10 +788,10 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [a57abbd0] SparseColumnPivotedQR v2.2.0
   [0a514795] SparseMatrixColorings v0.4.30
   [276daf66] SpecialFunctions v2.9.2
-⌅ [d9f839d0] SpecializedDeepcopy v0.2.2
+⌃ [d9f839d0] SpecializedDeepcopy v0.2.2
   [0c0c59c1] StarAlgebras v0.4.7
-  [64909d44] StateSelection v1.11.1
-  [aedffcd0] Static v1.4.7
+⌃ [64909d44] StateSelection v1.11.1
+⌃ [aedffcd0] Static v1.4.7
   [0d7ed370] StaticArrayInterface v1.10.0
 ⌃ [90137ffa] StaticArrays v1.9.26
   [1e83bf80] StaticArraysCore v1.4.5
@@ -803,7 +803,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [69024149] StringEncodings v0.3.7
   [892a3eda] StringManipulation v0.6.1
   [09ab397b] StructArrays v0.7.5
-⌃ [c3572dad] Sundials v6.11.0
+⌃ [c3572dad] Sundials v6.12.11
 ⌃ [2efcf032] SymbolicIndexingInterface v0.3.57
 ⌃ [19f23fe9] SymbolicLimits v1.3.0
 ⌃ [d1185830] SymbolicUtils v4.57.4
@@ -812,7 +812,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [bd369af6] Tables v1.14.0
   [ed4db957] TaskLocalValues v0.1.3
   [62fd8b95] TensorCore v0.1.1
-  [8ea1fca8] TermInterface v2.0.1
+⌃ [8ea1fca8] TermInterface v2.0.1
   [8290d209] ThreadingUtilities v0.5.8
 ⌅ [a759f4b9] TimerOutputs v0.5.29
   [c751599d] ToeplitzMatrices v0.8.5
