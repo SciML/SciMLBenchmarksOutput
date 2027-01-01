@@ -2603,9 +2603,9 @@ Dict{String, Any} with 9 entries:
   "case"                   => "../../benchmarks/OptimizationFrameworks/opf_
 data…
   "status"                 => "Success"
-  "time_build"             => 0.0364502
-  "time_solve_compilation" => 11.4108
-  "time_solve"             => 0.00642188
+  "time_build"             => 0.0362024
+  "time_solve_compilation" => 10.6342
+  "time_solve"             => 0.00633538
   "feasible"               => true
 ```
 
@@ -2626,9 +2626,9 @@ Dict{String, Any} with 9 entries:
   "case"                   => "../../benchmarks/OptimizationFrameworks/opf_
 data…
   "status"                 => "LOCALLY_SOLVED"
-  "time_build"             => 0.442411
-  "time_solve_compilation" => 4.48264
-  "time_solve"             => 0.00432128
+  "time_build"             => 0.414471
+  "time_solve_compilation" => 4.46902
+  "time_solve"             => 0.00411046
   "feasible"               => true
 ```
 
@@ -2647,9 +2647,9 @@ Dict{String, Any} with 9 entries:
   "case"                   => "../../benchmarks/OptimizationFrameworks/opf_
 data…
   "status"                 => "first_order"
-  "time_build"             => 0.129108
-  "time_solve_compilation" => 2.68341
-  "time_solve"             => 0.0163177
+  "time_build"             => 0.127421
+  "time_solve_compilation" => 2.62401
+  "time_solve"             => 0.0177816
   "feasible"               => true
 ```
 
@@ -2668,9 +2668,9 @@ Dict{String, Any} with 9 entries:
   "case"                   => "../../benchmarks/OptimizationFrameworks/opf_
 data…
   "status"                 => "Solve_Succeeded"
-  "time_build"             => 0.00136661
-  "time_solve_compilation" => 45.927
-  "time_solve"             => 0.207646
+  "time_build"             => 0.00130687
+  "time_solve_compilation" => 49.1714
+  "time_solve"             => 0.220051
   "feasible"               => true
 ```
 
@@ -2688,10 +2688,10 @@ Dict{String, Any} with 9 entries:
   "constraints"            => 53
   "case"                   => "../../benchmarks/OptimizationFrameworks/opf_
 data…
-  "time_build"             => 0.000436758
-  "time_solve_compilation" => 8.32303
+  "time_build"             => 0.000400652
+  "time_solve_compilation" => 9.93264
   "converged"              => true
-  "time_solve"             => 0.573249
+  "time_solve"             => 0.782241
   "feasible"               => false
 ```
 
@@ -2716,9 +2716,9 @@ Dict{String, Any} with 9 entries:
   "case"                   => "../../benchmarks/OptimizationFrameworks/opf_
 data…
   "status"                 => "Success"
-  "time_build"             => 0.00012151
-  "time_solve_compilation" => 5.21376
-  "time_solve"             => 0.00361414
+  "time_build"             => 0.000133033
+  "time_solve_compilation" => 5.69689
+  "time_solve"             => 0.00336469
   "feasible"               => true
 ```
 
@@ -2737,9 +2737,9 @@ Dict{String, Any} with 9 entries:
   "case"                   => "../../benchmarks/OptimizationFrameworks/opf_
 data…
   "status"                 => "LOCALLY_SOLVED"
-  "time_build"             => 0.00129702
-  "time_solve_compilation" => 0.00266493
-  "time_solve"             => 0.00217578
+  "time_build"             => 0.00130407
+  "time_solve_compilation" => 0.00275127
+  "time_solve"             => 0.00245177
   "feasible"               => true
 ```
 
@@ -2758,9 +2758,9 @@ Dict{String, Any} with 9 entries:
   "case"                   => "../../benchmarks/OptimizationFrameworks/opf_
 data…
   "status"                 => "first_order"
-  "time_build"             => 0.00184615
-  "time_solve_compilation" => 0.00751816
-  "time_solve"             => 0.00695248
+  "time_build"             => 0.00184398
+  "time_solve_compilation" => 0.00820661
+  "time_solve"             => 0.00816018
   "feasible"               => true
 ```
 
@@ -2779,9 +2779,9 @@ Dict{String, Any} with 9 entries:
   "case"                   => "../../benchmarks/OptimizationFrameworks/opf_
 data…
   "status"                 => "Solve_Succeeded"
-  "time_build"             => 0.00059088
-  "time_solve_compilation" => 11.6498
-  "time_solve"             => 0.0773332
+  "time_build"             => 0.000517344
+  "time_solve_compilation" => 11.5195
+  "time_solve"             => 0.0760694
   "feasible"               => true
 ```
 
@@ -2799,10 +2799,10 @@ Dict{String, Any} with 9 entries:
   "constraints"            => 28
   "case"                   => "../../benchmarks/OptimizationFrameworks/opf_
 data…
-  "time_build"             => 0.0332863
-  "time_solve_compilation" => 5.72949
+  "time_build"             => 0.0332844
+  "time_solve_compilation" => 6.07053
   "converged"              => true
-  "time_solve"             => 0.0524965
+  "time_solve"             => 0.0548771
   "feasible"               => true
 ```
 
@@ -3049,7 +3049,7 @@ Number of inequality constraint evaluations          = 15
 Number of equality constraint Jacobian evaluations   = 15
 Number of inequality constraint Jacobian evaluations = 15
 Number of Lagrangian Hessian evaluations             = 14
-Total seconds in IPOPT                               = 0.319
+Total seconds in IPOPT                               = 0.344
 
 EXIT: Optimal Solution Found.
 This is Ipopt version 3.14.20, running with linear solver MUMPS 5.9.2.
@@ -3168,7 +3168,7 @@ Number of inequality constraint evaluations          = 28
 Number of equality constraint Jacobian evaluations   = 22
 Number of inequality constraint Jacobian evaluations = 22
 Number of Lagrangian Hessian evaluations             = 21
-Total seconds in IPOPT                               = 0.611
+Total seconds in IPOPT                               = 0.583
 
 EXIT: Optimal Solution Found.
 This is Ipopt version 3.14.20, running with linear solver MUMPS 5.9.2.
@@ -3238,8 +3238,8 @@ EXIT: Optimal Solution Found.
  Row │ case                    vars   cons   optimization  optimization_modelb ⋯
      │ String                  Int64  Int64  Float64       Float64             ⋯
 ─────┼──────────────────────────────────────────────────────────────────────────
-   1 │ pglib_opf_case3_lmbd.m     24     28    0.00327906              0.00012 ⋯
-   2 │ pglib_opf_case5_pjm.m      44     53    0.00594258              9.0461e
+   1 │ pglib_opf_case3_lmbd.m     24     28    0.00337489              0.00015 ⋯
+   2 │ pglib_opf_case5_pjm.m      44     53    0.0135097               0.00010
                                                               31 columns omitted
 ```
 
@@ -3337,35 +3337,35 @@ Text(String(take!(io)))
       <td style = "text-align: right;">pglib_opf_case3_lmbd.m</td>
       <td style = "text-align: right;">24</td>
       <td style = "text-align: right;">28</td>
-      <td style = "text-align: right;">0.00327906</td>
-      <td style = "text-align: right;">0.000124997</td>
-      <td style = "text-align: right;">0.0040203</td>
+      <td style = "text-align: right;">0.00337489</td>
+      <td style = "text-align: right;">0.000154083</td>
+      <td style = "text-align: right;">0.00421667</td>
       <td style = "text-align: right;">5812.64</td>
       <td style = "text-align: right;">Success</td>
-      <td style = "text-align: right;">0.00265291</td>
-      <td style = "text-align: right;">8.42312</td>
-      <td style = "text-align: right;">1.50026</td>
+      <td style = "text-align: right;">0.00254125</td>
+      <td style = "text-align: right;">8.28335</td>
+      <td style = "text-align: right;">1.44947</td>
       <td style = "text-align: right;">5812.64</td>
       <td style = "text-align: right;">Success</td>
-      <td style = "text-align: right;">0.00219554</td>
-      <td style = "text-align: right;">0.00136882</td>
-      <td style = "text-align: right;">0.00279669</td>
+      <td style = "text-align: right;">0.00234231</td>
+      <td style = "text-align: right;">0.00153647</td>
+      <td style = "text-align: right;">0.00279767</td>
       <td style = "text-align: right;">5812.64</td>
       <td style = "text-align: right;">LOCALLY_SOLVED</td>
-      <td style = "text-align: right;">0.00747909</td>
-      <td style = "text-align: right;">0.00198106</td>
-      <td style = "text-align: right;">0.00820996</td>
+      <td style = "text-align: right;">0.0072835</td>
+      <td style = "text-align: right;">0.00181963</td>
+      <td style = "text-align: right;">0.00743731</td>
       <td style = "text-align: right;">5812.64</td>
       <td style = "text-align: right;">first_order</td>
       <td style = "text-align: right;">true</td>
-      <td style = "text-align: right;">0.0801202</td>
-      <td style = "text-align: right;">0.00055902</td>
-      <td style = "text-align: right;">0.0492607</td>
+      <td style = "text-align: right;">0.0716106</td>
+      <td style = "text-align: right;">0.00050007</td>
+      <td style = "text-align: right;">0.0464371</td>
       <td style = "text-align: right;">5812.64</td>
       <td style = "text-align: right;">Solve_Succeeded</td>
-      <td style = "text-align: right;">0.0374179</td>
-      <td style = "text-align: right;">0.000212713</td>
-      <td style = "text-align: right;">0.0416181</td>
+      <td style = "text-align: right;">0.0377792</td>
+      <td style = "text-align: right;">0.000195471</td>
+      <td style = "text-align: right;">0.0404842</td>
       <td style = "text-align: right;">5812.64</td>
       <td style = "text-align: right;">true</td>
       <td style = "text-align: right;">true</td>
@@ -3374,35 +3374,35 @@ Text(String(take!(io)))
       <td style = "text-align: right;">pglib_opf_case5_pjm.m</td>
       <td style = "text-align: right;">44</td>
       <td style = "text-align: right;">53</td>
-      <td style = "text-align: right;">0.00594258</td>
-      <td style = "text-align: right;">9.0461e-5</td>
-      <td style = "text-align: right;">0.00763485</td>
+      <td style = "text-align: right;">0.0135097</td>
+      <td style = "text-align: right;">0.000101082</td>
+      <td style = "text-align: right;">0.00748055</td>
       <td style = "text-align: right;">17551.9</td>
       <td style = "text-align: right;">Success</td>
-      <td style = "text-align: right;">0.00414679</td>
-      <td style = "text-align: right;">0.0549753</td>
-      <td style = "text-align: right;">1.15179</td>
+      <td style = "text-align: right;">0.00408952</td>
+      <td style = "text-align: right;">0.0531703</td>
+      <td style = "text-align: right;">1.13373</td>
       <td style = "text-align: right;">17551.9</td>
       <td style = "text-align: right;">Success</td>
-      <td style = "text-align: right;">0.00367279</td>
-      <td style = "text-align: right;">0.00153602</td>
-      <td style = "text-align: right;">0.00410948</td>
+      <td style = "text-align: right;">0.00394355</td>
+      <td style = "text-align: right;">0.0014329</td>
+      <td style = "text-align: right;">0.00403052</td>
       <td style = "text-align: right;">17551.9</td>
       <td style = "text-align: right;">LOCALLY_SOLVED</td>
-      <td style = "text-align: right;">0.0153069</td>
-      <td style = "text-align: right;">0.00225538</td>
-      <td style = "text-align: right;">0.0154928</td>
+      <td style = "text-align: right;">0.0160311</td>
+      <td style = "text-align: right;">0.00227122</td>
+      <td style = "text-align: right;">0.0162349</td>
       <td style = "text-align: right;">17551.9</td>
       <td style = "text-align: right;">first_order</td>
       <td style = "text-align: right;">true</td>
-      <td style = "text-align: right;">0.186786</td>
-      <td style = "text-align: right;">0.000887583</td>
-      <td style = "text-align: right;">0.207737</td>
+      <td style = "text-align: right;">0.187</td>
+      <td style = "text-align: right;">0.000986044</td>
+      <td style = "text-align: right;">0.210851</td>
       <td style = "text-align: right;">17551.9</td>
       <td style = "text-align: right;">Solve_Succeeded</td>
-      <td style = "text-align: right;">0.537691</td>
-      <td style = "text-align: right;">0.000240636</td>
-      <td style = "text-align: right;">0.53006</td>
+      <td style = "text-align: right;">0.507963</td>
+      <td style = "text-align: right;">0.000249734</td>
+      <td style = "text-align: right;">0.512584</td>
       <td style = "text-align: right;">0.000671335</td>
       <td style = "text-align: right;">true</td>
       <td style = "text-align: right;">false</td>
@@ -3428,26 +3428,26 @@ benchmark_datasets = joinpath.((tmpdir,), benchmarkfiles)
 
 ```
 66-element Vector{String}:
- "/tmp/jl_FJE4YZ/pglib_opf_case10000_goc.m"
- "/tmp/jl_FJE4YZ/pglib_opf_case10192_epigrids.m"
- "/tmp/jl_FJE4YZ/pglib_opf_case10480_goc.m"
- "/tmp/jl_FJE4YZ/pglib_opf_case118_ieee.m"
- "/tmp/jl_FJE4YZ/pglib_opf_case1354_pegase.m"
- "/tmp/jl_FJE4YZ/pglib_opf_case13659_pegase.m"
- "/tmp/jl_FJE4YZ/pglib_opf_case14_ieee.m"
- "/tmp/jl_FJE4YZ/pglib_opf_case162_ieee_dtc.m"
- "/tmp/jl_FJE4YZ/pglib_opf_case179_goc.m"
- "/tmp/jl_FJE4YZ/pglib_opf_case1803_snem.m"
+ "/tmp/jl_wkIrlu/pglib_opf_case10000_goc.m"
+ "/tmp/jl_wkIrlu/pglib_opf_case10192_epigrids.m"
+ "/tmp/jl_wkIrlu/pglib_opf_case10480_goc.m"
+ "/tmp/jl_wkIrlu/pglib_opf_case118_ieee.m"
+ "/tmp/jl_wkIrlu/pglib_opf_case1354_pegase.m"
+ "/tmp/jl_wkIrlu/pglib_opf_case13659_pegase.m"
+ "/tmp/jl_wkIrlu/pglib_opf_case14_ieee.m"
+ "/tmp/jl_wkIrlu/pglib_opf_case162_ieee_dtc.m"
+ "/tmp/jl_wkIrlu/pglib_opf_case179_goc.m"
+ "/tmp/jl_wkIrlu/pglib_opf_case1803_snem.m"
  ⋮
- "/tmp/jl_FJE4YZ/pglib_opf_case6515_rte.m"
- "/tmp/jl_FJE4YZ/pglib_opf_case7336_epigrids.m"
- "/tmp/jl_FJE4YZ/pglib_opf_case73_ieee_rts.m"
- "/tmp/jl_FJE4YZ/pglib_opf_case78484_epigrids.m"
- "/tmp/jl_FJE4YZ/pglib_opf_case793_goc.m"
- "/tmp/jl_FJE4YZ/pglib_opf_case8387_pegase.m"
- "/tmp/jl_FJE4YZ/pglib_opf_case89_pegase.m"
- "/tmp/jl_FJE4YZ/pglib_opf_case9241_pegase.m"
- "/tmp/jl_FJE4YZ/pglib_opf_case9591_goc.m"
+ "/tmp/jl_wkIrlu/pglib_opf_case6515_rte.m"
+ "/tmp/jl_wkIrlu/pglib_opf_case7336_epigrids.m"
+ "/tmp/jl_wkIrlu/pglib_opf_case73_ieee_rts.m"
+ "/tmp/jl_wkIrlu/pglib_opf_case78484_epigrids.m"
+ "/tmp/jl_wkIrlu/pglib_opf_case793_goc.m"
+ "/tmp/jl_wkIrlu/pglib_opf_case8387_pegase.m"
+ "/tmp/jl_wkIrlu/pglib_opf_case89_pegase.m"
+ "/tmp/jl_wkIrlu/pglib_opf_case9241_pegase.m"
+ "/tmp/jl_wkIrlu/pglib_opf_case9591_goc.m"
 ```
 
 
@@ -3457,13 +3457,13 @@ timing_data = multidata_multisolver_benchmark(benchmark_datasets)
 ```
 
 ```
-file = "/tmp/jl_FJE4YZ/pglib_opf_case10000_goc.m"
-file = "/tmp/jl_FJE4YZ/pglib_opf_case10192_epigrids.m"
-file = "/tmp/jl_FJE4YZ/pglib_opf_case10480_goc.m"
-file = "/tmp/jl_FJE4YZ/pglib_opf_case118_ieee.m"
-file = "/tmp/jl_FJE4YZ/pglib_opf_case1354_pegase.m"
-file = "/tmp/jl_FJE4YZ/pglib_opf_case13659_pegase.m"
-file = "/tmp/jl_FJE4YZ/pglib_opf_case14_ieee.m"
+file = "/tmp/jl_wkIrlu/pglib_opf_case10000_goc.m"
+file = "/tmp/jl_wkIrlu/pglib_opf_case10192_epigrids.m"
+file = "/tmp/jl_wkIrlu/pglib_opf_case10480_goc.m"
+file = "/tmp/jl_wkIrlu/pglib_opf_case118_ieee.m"
+file = "/tmp/jl_wkIrlu/pglib_opf_case1354_pegase.m"
+file = "/tmp/jl_wkIrlu/pglib_opf_case13659_pegase.m"
+file = "/tmp/jl_wkIrlu/pglib_opf_case14_ieee.m"
 This is Ipopt version 3.14.20, running with linear solver MUMPS 5.9.2.
 
 Number of nonzeros in equality constraint Jacobian...:      489
@@ -3517,7 +3517,7 @@ Number of inequality constraint evaluations          = 18
 Number of equality constraint Jacobian evaluations   = 16
 Number of inequality constraint Jacobian evaluations = 16
 Number of Lagrangian Hessian evaluations             = 15
-Total seconds in IPOPT                               = 4.146
+Total seconds in IPOPT                               = 4.089
 
 EXIT: Optimal Solution Found.
 This is Ipopt version 3.14.20, running with linear solver MUMPS 5.9.2.
@@ -3576,21 +3576,21 @@ Number of Lagrangian Hessian evaluations             = 15
 Total seconds in IPOPT                               = 0.005
 
 EXIT: Optimal Solution Found.
-file = "/tmp/jl_FJE4YZ/pglib_opf_case162_ieee_dtc.m"
-file = "/tmp/jl_FJE4YZ/pglib_opf_case179_goc.m"
-file = "/tmp/jl_FJE4YZ/pglib_opf_case1803_snem.m"
-file = "/tmp/jl_FJE4YZ/pglib_opf_case1888_rte.m"
-file = "/tmp/jl_FJE4YZ/pglib_opf_case19402_goc.m"
-file = "/tmp/jl_FJE4YZ/pglib_opf_case1951_rte.m"
-file = "/tmp/jl_FJE4YZ/pglib_opf_case197_snem.m"
-file = "/tmp/jl_FJE4YZ/pglib_opf_case2000_goc.m"
-file = "/tmp/jl_FJE4YZ/pglib_opf_case200_activ.m"
-file = "/tmp/jl_FJE4YZ/pglib_opf_case20758_epigrids.m"
-file = "/tmp/jl_FJE4YZ/pglib_opf_case2312_goc.m"
-file = "/tmp/jl_FJE4YZ/pglib_opf_case2383wp_k.m"
-file = "/tmp/jl_FJE4YZ/pglib_opf_case240_pserc.m"
-file = "/tmp/jl_FJE4YZ/pglib_opf_case24464_goc.m"
-file = "/tmp/jl_FJE4YZ/pglib_opf_case24_ieee_rts.m"
+file = "/tmp/jl_wkIrlu/pglib_opf_case162_ieee_dtc.m"
+file = "/tmp/jl_wkIrlu/pglib_opf_case179_goc.m"
+file = "/tmp/jl_wkIrlu/pglib_opf_case1803_snem.m"
+file = "/tmp/jl_wkIrlu/pglib_opf_case1888_rte.m"
+file = "/tmp/jl_wkIrlu/pglib_opf_case19402_goc.m"
+file = "/tmp/jl_wkIrlu/pglib_opf_case1951_rte.m"
+file = "/tmp/jl_wkIrlu/pglib_opf_case197_snem.m"
+file = "/tmp/jl_wkIrlu/pglib_opf_case2000_goc.m"
+file = "/tmp/jl_wkIrlu/pglib_opf_case200_activ.m"
+file = "/tmp/jl_wkIrlu/pglib_opf_case20758_epigrids.m"
+file = "/tmp/jl_wkIrlu/pglib_opf_case2312_goc.m"
+file = "/tmp/jl_wkIrlu/pglib_opf_case2383wp_k.m"
+file = "/tmp/jl_wkIrlu/pglib_opf_case240_pserc.m"
+file = "/tmp/jl_wkIrlu/pglib_opf_case24464_goc.m"
+file = "/tmp/jl_wkIrlu/pglib_opf_case24_ieee_rts.m"
 This is Ipopt version 3.14.20, running with linear solver MUMPS 5.9.2.
 
 Number of nonzeros in equality constraint Jacobian...:      979
@@ -3648,7 +3648,7 @@ Number of inequality constraint evaluations          = 21
 Number of equality constraint Jacobian evaluations   = 20
 Number of inequality constraint Jacobian evaluations = 20
 Number of Lagrangian Hessian evaluations             = 19
-Total seconds in IPOPT                               = 21.496
+Total seconds in IPOPT                               = 21.236
 
 EXIT: Optimal Solution Found.
 This is Ipopt version 3.14.20, running with linear solver MUMPS 5.9.2.
@@ -3711,20 +3711,20 @@ Number of Lagrangian Hessian evaluations             = 19
 Total seconds in IPOPT                               = 0.012
 
 EXIT: Optimal Solution Found.
-file = "/tmp/jl_FJE4YZ/pglib_opf_case2736sp_k.m"
-file = "/tmp/jl_FJE4YZ/pglib_opf_case2737sop_k.m"
-file = "/tmp/jl_FJE4YZ/pglib_opf_case2742_goc.m"
-file = "/tmp/jl_FJE4YZ/pglib_opf_case2746wop_k.m"
-file = "/tmp/jl_FJE4YZ/pglib_opf_case2746wp_k.m"
-file = "/tmp/jl_FJE4YZ/pglib_opf_case2848_rte.m"
-file = "/tmp/jl_FJE4YZ/pglib_opf_case2853_sdet.m"
-file = "/tmp/jl_FJE4YZ/pglib_opf_case2868_rte.m"
-file = "/tmp/jl_FJE4YZ/pglib_opf_case2869_pegase.m"
-file = "/tmp/jl_FJE4YZ/pglib_opf_case30000_goc.m"
-file = "/tmp/jl_FJE4YZ/pglib_opf_case300_ieee.m"
-file = "/tmp/jl_FJE4YZ/pglib_opf_case3012wp_k.m"
-file = "/tmp/jl_FJE4YZ/pglib_opf_case3022_goc.m"
-file = "/tmp/jl_FJE4YZ/pglib_opf_case30_as.m"
+file = "/tmp/jl_wkIrlu/pglib_opf_case2736sp_k.m"
+file = "/tmp/jl_wkIrlu/pglib_opf_case2737sop_k.m"
+file = "/tmp/jl_wkIrlu/pglib_opf_case2742_goc.m"
+file = "/tmp/jl_wkIrlu/pglib_opf_case2746wop_k.m"
+file = "/tmp/jl_wkIrlu/pglib_opf_case2746wp_k.m"
+file = "/tmp/jl_wkIrlu/pglib_opf_case2848_rte.m"
+file = "/tmp/jl_wkIrlu/pglib_opf_case2853_sdet.m"
+file = "/tmp/jl_wkIrlu/pglib_opf_case2868_rte.m"
+file = "/tmp/jl_wkIrlu/pglib_opf_case2869_pegase.m"
+file = "/tmp/jl_wkIrlu/pglib_opf_case30000_goc.m"
+file = "/tmp/jl_wkIrlu/pglib_opf_case300_ieee.m"
+file = "/tmp/jl_wkIrlu/pglib_opf_case3012wp_k.m"
+file = "/tmp/jl_wkIrlu/pglib_opf_case3022_goc.m"
+file = "/tmp/jl_wkIrlu/pglib_opf_case30_as.m"
 This is Ipopt version 3.14.20, running with linear solver MUMPS 5.9.2.
 
 Number of nonzeros in equality constraint Jacobian...:      999
@@ -3774,7 +3774,7 @@ Number of inequality constraint evaluations          = 12
 Number of equality constraint Jacobian evaluations   = 12
 Number of inequality constraint Jacobian evaluations = 12
 Number of Lagrangian Hessian evaluations             = 11
-Total seconds in IPOPT                               = 29.835
+Total seconds in IPOPT                               = 30.759
 
 EXIT: Optimal Solution Found.
 This is Ipopt version 3.14.20, running with linear solver MUMPS 5.9.2.
@@ -3829,7 +3829,7 @@ Number of Lagrangian Hessian evaluations             = 11
 Total seconds in IPOPT                               = 0.007
 
 EXIT: Optimal Solution Found.
-file = "/tmp/jl_FJE4YZ/pglib_opf_case30_ieee.m"
+file = "/tmp/jl_wkIrlu/pglib_opf_case30_ieee.m"
 This is Ipopt version 3.14.20, running with linear solver MUMPS 5.9.2.
 
 Number of nonzeros in equality constraint Jacobian...:      995
@@ -3886,7 +3886,7 @@ Number of inequality constraint evaluations          = 23
 Number of equality constraint Jacobian evaluations   = 19
 Number of inequality constraint Jacobian evaluations = 19
 Number of Lagrangian Hessian evaluations             = 18
-Total seconds in IPOPT                               = 29.282
+Total seconds in IPOPT                               = 29.460
 
 EXIT: Optimal Solution Found.
 This is Ipopt version 3.14.20, running with linear solver MUMPS 5.9.2.
@@ -3945,13 +3945,13 @@ Number of inequality constraint evaluations          = 23
 Number of equality constraint Jacobian evaluations   = 19
 Number of inequality constraint Jacobian evaluations = 19
 Number of Lagrangian Hessian evaluations             = 18
-Total seconds in IPOPT                               = 0.011
+Total seconds in IPOPT                               = 0.013
 
 EXIT: Optimal Solution Found.
-file = "/tmp/jl_FJE4YZ/pglib_opf_case3120sp_k.m"
-file = "/tmp/jl_FJE4YZ/pglib_opf_case3375wp_k.m"
-file = "/tmp/jl_FJE4YZ/pglib_opf_case3970_goc.m"
-file = "/tmp/jl_FJE4YZ/pglib_opf_case39_epri.m"
+file = "/tmp/jl_wkIrlu/pglib_opf_case3120sp_k.m"
+file = "/tmp/jl_wkIrlu/pglib_opf_case3375wp_k.m"
+file = "/tmp/jl_wkIrlu/pglib_opf_case3970_goc.m"
+file = "/tmp/jl_wkIrlu/pglib_opf_case39_epri.m"
 This is Ipopt version 3.14.20, running with linear solver MUMPS 5.9.2.
 
 Number of nonzeros in equality constraint Jacobian...:     1125
@@ -4017,7 +4017,7 @@ Number of inequality constraint evaluations          = 55
 Number of equality constraint Jacobian evaluations   = 27
 Number of inequality constraint Jacobian evaluations = 27
 Number of Lagrangian Hessian evaluations             = 26
-Total seconds in IPOPT                               = 42.601
+Total seconds in IPOPT                               = 41.905
 
 EXIT: Optimal Solution Found.
 This is Ipopt version 3.14.20, running with linear solver MUMPS 5.9.2.
@@ -4085,10 +4085,10 @@ Number of inequality constraint evaluations          = 55
 Number of equality constraint Jacobian evaluations   = 27
 Number of inequality constraint Jacobian evaluations = 27
 Number of Lagrangian Hessian evaluations             = 26
-Total seconds in IPOPT                               = 0.019
+Total seconds in IPOPT                               = 0.020
 
 EXIT: Optimal Solution Found.
-file = "/tmp/jl_FJE4YZ/pglib_opf_case3_lmbd.m"
+file = "/tmp/jl_wkIrlu/pglib_opf_case3_lmbd.m"
 This is Ipopt version 3.14.20, running with linear solver MUMPS 5.9.2.
 
 Number of nonzeros in equality constraint Jacobian...:       78
@@ -4199,15 +4199,15 @@ Number of Lagrangian Hessian evaluations             = 14
 Total seconds in IPOPT                               = 0.002
 
 EXIT: Optimal Solution Found.
-file = "/tmp/jl_FJE4YZ/pglib_opf_case4020_goc.m"
-file = "/tmp/jl_FJE4YZ/pglib_opf_case4601_goc.m"
-file = "/tmp/jl_FJE4YZ/pglib_opf_case4619_goc.m"
-file = "/tmp/jl_FJE4YZ/pglib_opf_case4661_sdet.m"
-file = "/tmp/jl_FJE4YZ/pglib_opf_case4837_goc.m"
-file = "/tmp/jl_FJE4YZ/pglib_opf_case4917_goc.m"
-file = "/tmp/jl_FJE4YZ/pglib_opf_case500_goc.m"
-file = "/tmp/jl_FJE4YZ/pglib_opf_case5658_epigrids.m"
-file = "/tmp/jl_FJE4YZ/pglib_opf_case57_ieee.m"
+file = "/tmp/jl_wkIrlu/pglib_opf_case4020_goc.m"
+file = "/tmp/jl_wkIrlu/pglib_opf_case4601_goc.m"
+file = "/tmp/jl_wkIrlu/pglib_opf_case4619_goc.m"
+file = "/tmp/jl_wkIrlu/pglib_opf_case4661_sdet.m"
+file = "/tmp/jl_wkIrlu/pglib_opf_case4837_goc.m"
+file = "/tmp/jl_wkIrlu/pglib_opf_case4917_goc.m"
+file = "/tmp/jl_wkIrlu/pglib_opf_case500_goc.m"
+file = "/tmp/jl_wkIrlu/pglib_opf_case5658_epigrids.m"
+file = "/tmp/jl_wkIrlu/pglib_opf_case57_ieee.m"
 This is Ipopt version 3.14.20, running with linear solver MUMPS 5.9.2.
 
 Number of nonzeros in equality constraint Jacobian...:     1935
@@ -4261,7 +4261,7 @@ Number of inequality constraint evaluations          = 16
 Number of equality constraint Jacobian evaluations   = 16
 Number of inequality constraint Jacobian evaluations = 16
 Number of Lagrangian Hessian evaluations             = 15
-Total seconds in IPOPT                               = 186.274
+Total seconds in IPOPT                               = 185.477
 
 EXIT: Optimal Solution Found.
 This is Ipopt version 3.14.20, running with linear solver MUMPS 5.9.2.
@@ -4317,74 +4317,11 @@ Number of inequality constraint evaluations          = 16
 Number of equality constraint Jacobian evaluations   = 16
 Number of inequality constraint Jacobian evaluations = 16
 Number of Lagrangian Hessian evaluations             = 15
-Total seconds in IPOPT                               = 0.035
+Total seconds in IPOPT                               = 0.025
 
 EXIT: Optimal Solution Found.
-file = "/tmp/jl_FJE4YZ/pglib_opf_case588_sdet.m"
-file = "/tmp/jl_FJE4YZ/pglib_opf_case5_pjm.m"
-This is Ipopt version 3.14.20, running with linear solver MUMPS 5.9.2.
-
-Number of nonzeros in equality constraint Jacobian...:      155
-Number of nonzeros in inequality constraint Jacobian.:       48
-Number of nonzeros in Lagrangian Hessian.............:      240
-
-Total number of variables............................:       44
-                     variables with only lower bounds:        0
-                variables with lower and upper bounds:       39
-                     variables with only upper bounds:        0
-Total number of equality constraints.................:       35
-Total number of inequality constraints...............:       24
-        inequality constraints with only lower bounds:        0
-   inequality constraints with lower and upper bounds:        0
-        inequality constraints with only upper bounds:       24
-
-iter    objective    inf_pr   inf_du lg(mu)  ||d||  lg(rg) alpha_du alpha_pr  ls
-   0  1.0059989e+02 3.99e+00 2.88e+01  -1.0 0.00e+00    -  0.00e+00 0.00e+00   0
-   1  8.3066305e+03 2.47e+00 1.01e+02  -1.0 2.78e+00    -  4.11e-03 3.82e-01h  1
-   2  6.7181372e+03 2.36e+00 9.62e+01  -1.0 1.60e+01    -  7.37e-02 4.44e-02f  1
-   3  6.6689587e+03 2.30e+00 9.34e+01  -1.0 1.30e+01    -  4.94e-01 2.40e-02f  1
-   4  6.5741805e+03 2.04e+00 8.25e+01  -1.0 1.29e+01    -  3.67e-01 1.12e-01f  2
-   5  6.8264259e+03 1.80e+00 7.10e+01  -1.0 1.23e+01    -  8.72e-01 1.20e-01h  2
-   6  8.8540136e+03 1.08e+00 4.20e+01  -1.0 9.14e+00    -  5.92e-01 4.00e-01h  1
-   7  1.0572806e+04 8.62e-01 3.58e+01  -1.0 2.94e+00    -  4.93e-01 2.00e-01h  1
-   8  1.7308577e+04 3.63e-02 1.46e+01  -1.0 2.41e+00    -  7.65e-01 9.58e-01h  1
-   9  1.7572869e+04 1.33e-02 1.10e+00  -1.0 2.11e+00    -  1.00e+00 1.00e+00h  1
-iter    objective    inf_pr   inf_du lg(mu)  ||d||  lg(rg) alpha_du alpha_pr  ls
-  10  1.7590631e+04 1.68e-03 1.61e-01  -1.0 5.04e-01    -  1.00e+00 1.00e+00h  1
-  11  1.7558724e+04 5.24e-03 5.03e-01  -2.5 6.03e-01    -  8.35e-01 9.36e-01f  1
-  12  1.7553111e+04 3.34e-03 4.12e+00  -2.5 2.84e-01    -  1.00e+00 8.20e-01h  1
-  13  1.7552956e+04 3.24e-05 1.26e-02  -2.5 6.35e-02    -  1.00e+00 1.00e+00h  1
-  14  1.7551990e+04 1.35e-05 1.09e+00  -3.8 2.53e-02    -  1.00e+00 9.25e-01h  1
-  15  1.7551938e+04 4.46e-08 1.22e-02  -3.8 7.00e-03    -  1.00e+00 1.00e+00f  1
-  16  1.7551940e+04 2.35e-10 2.06e-04  -3.8 3.83e-04    -  1.00e+00 1.00e+00h  1
-  17  1.7551893e+04 1.75e-07 2.10e-01  -5.7 2.49e-03    -  1.00e+00 9.68e-01f  1
-  18  1.7551891e+04 6.80e-11 3.09e-05  -5.7 2.38e-04    -  1.00e+00 1.00e+00f  1
-  19  1.7551891e+04 5.68e-14 6.47e-10  -5.7 5.17e-07    -  1.00e+00 1.00e+00h  1
-iter    objective    inf_pr   inf_du lg(mu)  ||d||  lg(rg) alpha_du alpha_pr  ls
-  20  1.7551891e+04 6.26e-12 3.03e-07  -8.6 3.52e-05    -  1.00e+00 1.00e+00f  1
-  21  1.7551891e+04 2.84e-14 1.57e-12  -8.6 3.33e-08    -  1.00e+00 1.00e+00h  1
-
-Number of Iterations....: 21
-
-                                   (scaled)                 (unscaled)
-Objective...............:   4.3879727248486893e+02    1.7551890899394755e+04
-Dual infeasibility......:   1.5738690517177665e-12    6.2954762068710658e-11
-Constraint violation....:   2.8421709430404007e-14    2.8421709430404007e-14
-Variable bound violation:   2.9463905093507492e-08    2.9463905093507492e-08
-Complementarity.........:   2.5059076126553461e-09    1.0023630450621384e-07
-Overall NLP error.......:   2.5059076126553461e-09    1.0023630450621384e-07
-
-
-Number of objective function evaluations             = 28
-Number of objective gradient evaluations             = 22
-Number of equality constraint evaluations            = 28
-Number of inequality constraint evaluations          = 28
-Number of equality constraint Jacobian evaluations   = 22
-Number of inequality constraint Jacobian evaluations = 22
-Number of Lagrangian Hessian evaluations             = 21
-Total seconds in IPOPT                               = 0.005
-
-EXIT: Optimal Solution Found.
+file = "/tmp/jl_wkIrlu/pglib_opf_case588_sdet.m"
+file = "/tmp/jl_wkIrlu/pglib_opf_case5_pjm.m"
 This is Ipopt version 3.14.20, running with linear solver MUMPS 5.9.2.
 
 Number of nonzeros in equality constraint Jacobian...:      155
@@ -4448,7 +4385,70 @@ Number of Lagrangian Hessian evaluations             = 21
 Total seconds in IPOPT                               = 0.004
 
 EXIT: Optimal Solution Found.
-file = "/tmp/jl_FJE4YZ/pglib_opf_case60_c.m"
+This is Ipopt version 3.14.20, running with linear solver MUMPS 5.9.2.
+
+Number of nonzeros in equality constraint Jacobian...:      155
+Number of nonzeros in inequality constraint Jacobian.:       48
+Number of nonzeros in Lagrangian Hessian.............:      240
+
+Total number of variables............................:       44
+                     variables with only lower bounds:        0
+                variables with lower and upper bounds:       39
+                     variables with only upper bounds:        0
+Total number of equality constraints.................:       35
+Total number of inequality constraints...............:       24
+        inequality constraints with only lower bounds:        0
+   inequality constraints with lower and upper bounds:        0
+        inequality constraints with only upper bounds:       24
+
+iter    objective    inf_pr   inf_du lg(mu)  ||d||  lg(rg) alpha_du alpha_pr  ls
+   0  1.0059989e+02 3.99e+00 2.88e+01  -1.0 0.00e+00    -  0.00e+00 0.00e+00   0
+   1  8.3066305e+03 2.47e+00 1.01e+02  -1.0 2.78e+00    -  4.11e-03 3.82e-01h  1
+   2  6.7181372e+03 2.36e+00 9.62e+01  -1.0 1.60e+01    -  7.37e-02 4.44e-02f  1
+   3  6.6689587e+03 2.30e+00 9.34e+01  -1.0 1.30e+01    -  4.94e-01 2.40e-02f  1
+   4  6.5741805e+03 2.04e+00 8.25e+01  -1.0 1.29e+01    -  3.67e-01 1.12e-01f  2
+   5  6.8264259e+03 1.80e+00 7.10e+01  -1.0 1.23e+01    -  8.72e-01 1.20e-01h  2
+   6  8.8540136e+03 1.08e+00 4.20e+01  -1.0 9.14e+00    -  5.92e-01 4.00e-01h  1
+   7  1.0572806e+04 8.62e-01 3.58e+01  -1.0 2.94e+00    -  4.93e-01 2.00e-01h  1
+   8  1.7308577e+04 3.63e-02 1.46e+01  -1.0 2.41e+00    -  7.65e-01 9.58e-01h  1
+   9  1.7572869e+04 1.33e-02 1.10e+00  -1.0 2.11e+00    -  1.00e+00 1.00e+00h  1
+iter    objective    inf_pr   inf_du lg(mu)  ||d||  lg(rg) alpha_du alpha_pr  ls
+  10  1.7590631e+04 1.68e-03 1.61e-01  -1.0 5.04e-01    -  1.00e+00 1.00e+00h  1
+  11  1.7558724e+04 5.24e-03 5.03e-01  -2.5 6.03e-01    -  8.35e-01 9.36e-01f  1
+  12  1.7553111e+04 3.34e-03 4.12e+00  -2.5 2.84e-01    -  1.00e+00 8.20e-01h  1
+  13  1.7552956e+04 3.24e-05 1.26e-02  -2.5 6.35e-02    -  1.00e+00 1.00e+00h  1
+  14  1.7551990e+04 1.35e-05 1.09e+00  -3.8 2.53e-02    -  1.00e+00 9.25e-01h  1
+  15  1.7551938e+04 4.46e-08 1.22e-02  -3.8 7.00e-03    -  1.00e+00 1.00e+00f  1
+  16  1.7551940e+04 2.35e-10 2.06e-04  -3.8 3.83e-04    -  1.00e+00 1.00e+00h  1
+  17  1.7551893e+04 1.75e-07 2.10e-01  -5.7 2.49e-03    -  1.00e+00 9.68e-01f  1
+  18  1.7551891e+04 6.80e-11 3.09e-05  -5.7 2.38e-04    -  1.00e+00 1.00e+00f  1
+  19  1.7551891e+04 5.68e-14 6.47e-10  -5.7 5.17e-07    -  1.00e+00 1.00e+00h  1
+iter    objective    inf_pr   inf_du lg(mu)  ||d||  lg(rg) alpha_du alpha_pr  ls
+  20  1.7551891e+04 6.26e-12 3.03e-07  -8.6 3.52e-05    -  1.00e+00 1.00e+00f  1
+  21  1.7551891e+04 2.84e-14 1.57e-12  -8.6 3.33e-08    -  1.00e+00 1.00e+00h  1
+
+Number of Iterations....: 21
+
+                                   (scaled)                 (unscaled)
+Objective...............:   4.3879727248486893e+02    1.7551890899394755e+04
+Dual infeasibility......:   1.5738690517177665e-12    6.2954762068710658e-11
+Constraint violation....:   2.8421709430404007e-14    2.8421709430404007e-14
+Variable bound violation:   2.9463905093507492e-08    2.9463905093507492e-08
+Complementarity.........:   2.5059076126553461e-09    1.0023630450621384e-07
+Overall NLP error.......:   2.5059076126553461e-09    1.0023630450621384e-07
+
+
+Number of objective function evaluations             = 28
+Number of objective gradient evaluations             = 22
+Number of equality constraint evaluations            = 28
+Number of inequality constraint evaluations          = 28
+Number of equality constraint Jacobian evaluations   = 22
+Number of inequality constraint Jacobian evaluations = 22
+Number of Lagrangian Hessian evaluations             = 21
+Total seconds in IPOPT                               = 0.003
+
+EXIT: Optimal Solution Found.
+file = "/tmp/jl_wkIrlu/pglib_opf_case60_c.m"
 This is Ipopt version 3.14.20, running with linear solver MUMPS 5.9.2.
 
 Number of nonzeros in equality constraint Jacobian...:     2170
@@ -4515,7 +4515,7 @@ Number of inequality constraint evaluations          = 35
 Number of equality constraint Jacobian evaluations   = 28
 Number of inequality constraint Jacobian evaluations = 28
 Number of Lagrangian Hessian evaluations             = 27
-Total seconds in IPOPT                               = 258.465
+Total seconds in IPOPT                               = 259.583
 
 EXIT: Optimal Solution Found.
 This is Ipopt version 3.14.20, running with linear solver MUMPS 5.9.2.
@@ -4584,15 +4584,15 @@ Number of inequality constraint evaluations          = 35
 Number of equality constraint Jacobian evaluations   = 28
 Number of inequality constraint Jacobian evaluations = 28
 Number of Lagrangian Hessian evaluations             = 27
-Total seconds in IPOPT                               = 0.050
+Total seconds in IPOPT                               = 0.049
 
 EXIT: Optimal Solution Found.
-file = "/tmp/jl_FJE4YZ/pglib_opf_case6468_rte.m"
-file = "/tmp/jl_FJE4YZ/pglib_opf_case6470_rte.m"
-file = "/tmp/jl_FJE4YZ/pglib_opf_case6495_rte.m"
-file = "/tmp/jl_FJE4YZ/pglib_opf_case6515_rte.m"
-file = "/tmp/jl_FJE4YZ/pglib_opf_case7336_epigrids.m"
-file = "/tmp/jl_FJE4YZ/pglib_opf_case73_ieee_rts.m"
+file = "/tmp/jl_wkIrlu/pglib_opf_case6468_rte.m"
+file = "/tmp/jl_wkIrlu/pglib_opf_case6470_rte.m"
+file = "/tmp/jl_wkIrlu/pglib_opf_case6495_rte.m"
+file = "/tmp/jl_wkIrlu/pglib_opf_case6515_rte.m"
+file = "/tmp/jl_wkIrlu/pglib_opf_case7336_epigrids.m"
+file = "/tmp/jl_wkIrlu/pglib_opf_case73_ieee_rts.m"
 This is Ipopt version 3.14.20, running with linear solver MUMPS 5.9.2.
 
 Number of nonzeros in equality constraint Jacobian...:     3079
@@ -4656,7 +4656,7 @@ Number of inequality constraint evaluations          = 25
 Number of equality constraint Jacobian evaluations   = 25
 Number of inequality constraint Jacobian evaluations = 25
 Number of Lagrangian Hessian evaluations             = 24
-Total seconds in IPOPT                               = 436.951
+Total seconds in IPOPT                               = 424.073
 
 EXIT: Optimal Solution Found.
 This is Ipopt version 3.14.20, running with linear solver MUMPS 5.9.2.
@@ -4722,29 +4722,29 @@ Number of inequality constraint evaluations          = 25
 Number of equality constraint Jacobian evaluations   = 25
 Number of inequality constraint Jacobian evaluations = 25
 Number of Lagrangian Hessian evaluations             = 24
-Total seconds in IPOPT                               = 0.092
+Total seconds in IPOPT                               = 0.089
 
 EXIT: Optimal Solution Found.
-file = "/tmp/jl_FJE4YZ/pglib_opf_case78484_epigrids.m"
-file = "/tmp/jl_FJE4YZ/pglib_opf_case793_goc.m"
-file = "/tmp/jl_FJE4YZ/pglib_opf_case8387_pegase.m"
-file = "/tmp/jl_FJE4YZ/pglib_opf_case89_pegase.m"
-file = "/tmp/jl_FJE4YZ/pglib_opf_case9241_pegase.m"
-file = "/tmp/jl_FJE4YZ/pglib_opf_case9591_goc.m"
+file = "/tmp/jl_wkIrlu/pglib_opf_case78484_epigrids.m"
+file = "/tmp/jl_wkIrlu/pglib_opf_case793_goc.m"
+file = "/tmp/jl_wkIrlu/pglib_opf_case8387_pegase.m"
+file = "/tmp/jl_wkIrlu/pglib_opf_case89_pegase.m"
+file = "/tmp/jl_wkIrlu/pglib_opf_case9241_pegase.m"
+file = "/tmp/jl_wkIrlu/pglib_opf_case9591_goc.m"
 10×35 DataFrame
  Row │ case                         vars   cons   optimization  optimization_m ⋯
      │ String                       Int64  Int64  Float64       Float64        ⋯
 ─────┼──────────────────────────────────────────────────────────────────────────
-   1 │ pglib_opf_case14_ieee.m        118    169    0.0349259               0. ⋯
-   2 │ pglib_opf_case24_ieee_rts.m    266    315    0.0974759               0.
-   3 │ pglib_opf_case30_as.m          236    348    0.0458334               0.
-   4 │ pglib_opf_case30_ieee.m        236    348    0.0826318               0.
-   5 │ pglib_opf_case39_epri.m        282    401    0.123535                0. ⋯
-   6 │ pglib_opf_case3_lmbd.m          24     28    0.0036134               0.
-   7 │ pglib_opf_case57_ieee.m        448    675    0.318091                0.
-   8 │ pglib_opf_case5_pjm.m           44     53    0.00891469              0.
-   9 │ pglib_opf_case60_c.m           518    737    0.583518                0. ⋯
-  10 │ pglib_opf_case73_ieee_rts.m    824    987    1.09447                 0.
+   1 │ pglib_opf_case14_ieee.m        118    169    0.0160497               0. ⋯
+   2 │ pglib_opf_case24_ieee_rts.m    266    315    0.118852                0.
+   3 │ pglib_opf_case30_as.m          236    348    0.0598174               0.
+   4 │ pglib_opf_case30_ieee.m        236    348    0.0910208               0.
+   5 │ pglib_opf_case39_epri.m        282    401    0.111231                0. ⋯
+   6 │ pglib_opf_case3_lmbd.m          24     28    0.00362653              0.
+   7 │ pglib_opf_case57_ieee.m        448    675    0.312551                0.
+   8 │ pglib_opf_case5_pjm.m           44     53    0.00777164              0.
+   9 │ pglib_opf_case60_c.m           518    737    0.5833                  0. ⋯
+  10 │ pglib_opf_case73_ieee_rts.m    824    987    1.09945                 0.
                                                               31 columns omitted
 ```
 
@@ -4842,35 +4842,35 @@ Text(String(take!(io)))
       <td style = "text-align: right;">pglib_opf_case14_ieee.m</td>
       <td style = "text-align: right;">118</td>
       <td style = "text-align: right;">169</td>
-      <td style = "text-align: right;">0.0349259</td>
-      <td style = "text-align: right;">0.000143753</td>
-      <td style = "text-align: right;">5.93891</td>
+      <td style = "text-align: right;">0.0160497</td>
+      <td style = "text-align: right;">0.000132351</td>
+      <td style = "text-align: right;">6.00904</td>
       <td style = "text-align: right;">2178.08</td>
       <td style = "text-align: right;">Success</td>
-      <td style = "text-align: right;">0.00602737</td>
-      <td style = "text-align: right;">0.329585</td>
-      <td style = "text-align: right;">4.68874</td>
+      <td style = "text-align: right;">0.00591555</td>
+      <td style = "text-align: right;">0.317505</td>
+      <td style = "text-align: right;">4.63098</td>
       <td style = "text-align: right;">2178.08</td>
       <td style = "text-align: right;">Success</td>
-      <td style = "text-align: right;">0.00571621</td>
-      <td style = "text-align: right;">0.133769</td>
-      <td style = "text-align: right;">0.134914</td>
+      <td style = "text-align: right;">0.00563156</td>
+      <td style = "text-align: right;">0.130082</td>
+      <td style = "text-align: right;">0.130147</td>
       <td style = "text-align: right;">2178.08</td>
       <td style = "text-align: right;">LOCALLY_SOLVED</td>
-      <td style = "text-align: right;">0.0335544</td>
-      <td style = "text-align: right;">0.0448861</td>
-      <td style = "text-align: right;">0.0382496</td>
+      <td style = "text-align: right;">0.0360232</td>
+      <td style = "text-align: right;">0.0432665</td>
+      <td style = "text-align: right;">0.032481</td>
       <td style = "text-align: right;">2178.08</td>
       <td style = "text-align: right;">first_order</td>
       <td style = "text-align: right;">true</td>
-      <td style = "text-align: right;">0.832476</td>
-      <td style = "text-align: right;">0.0465961</td>
-      <td style = "text-align: right;">104.628</td>
+      <td style = "text-align: right;">0.812522</td>
+      <td style = "text-align: right;">0.0456064</td>
+      <td style = "text-align: right;">103.249</td>
       <td style = "text-align: right;">2178.08</td>
       <td style = "text-align: right;">Solve_Succeeded</td>
-      <td style = "text-align: right;">2.08757</td>
-      <td style = "text-align: right;">0.0448676</td>
-      <td style = "text-align: right;">1.88603</td>
+      <td style = "text-align: right;">2.24429</td>
+      <td style = "text-align: right;">0.0450778</td>
+      <td style = "text-align: right;">1.9807</td>
       <td style = "text-align: right;">2178.08</td>
       <td style = "text-align: right;">true</td>
       <td style = "text-align: right;">true</td>
@@ -4879,35 +4879,35 @@ Text(String(take!(io)))
       <td style = "text-align: right;">pglib_opf_case24_ieee_rts.m</td>
       <td style = "text-align: right;">266</td>
       <td style = "text-align: right;">315</td>
-      <td style = "text-align: right;">0.0974759</td>
-      <td style = "text-align: right;">0.000153962</td>
-      <td style = "text-align: right;">7.02826</td>
+      <td style = "text-align: right;">0.118852</td>
+      <td style = "text-align: right;">0.000160996</td>
+      <td style = "text-align: right;">6.92099</td>
       <td style = "text-align: right;">63352.2</td>
       <td style = "text-align: right;">Success</td>
-      <td style = "text-align: right;">0.0142928</td>
-      <td style = "text-align: right;">0.371393</td>
-      <td style = "text-align: right;">22.047</td>
+      <td style = "text-align: right;">0.0140605</td>
+      <td style = "text-align: right;">0.331912</td>
+      <td style = "text-align: right;">21.7842</td>
       <td style = "text-align: right;">63352.2</td>
       <td style = "text-align: right;">Success</td>
-      <td style = "text-align: right;">0.013138</td>
-      <td style = "text-align: right;">0.0282327</td>
-      <td style = "text-align: right;">0.0137462</td>
+      <td style = "text-align: right;">0.0126937</td>
+      <td style = "text-align: right;">0.0268972</td>
+      <td style = "text-align: right;">0.0135823</td>
       <td style = "text-align: right;">63352.2</td>
       <td style = "text-align: right;">LOCALLY_SOLVED</td>
-      <td style = "text-align: right;">0.112515</td>
-      <td style = "text-align: right;">0.00710257</td>
-      <td style = "text-align: right;">0.0899625</td>
+      <td style = "text-align: right;">0.0836737</td>
+      <td style = "text-align: right;">0.00685624</td>
+      <td style = "text-align: right;">0.0832344</td>
       <td style = "text-align: right;">63352.2</td>
       <td style = "text-align: right;">first_order</td>
       <td style = "text-align: right;">true</td>
-      <td style = "text-align: right;">3.01124</td>
-      <td style = "text-align: right;">0.0150901</td>
-      <td style = "text-align: right;">267.731</td>
+      <td style = "text-align: right;">3.18237</td>
+      <td style = "text-align: right;">0.0160013</td>
+      <td style = "text-align: right;">264.203</td>
       <td style = "text-align: right;">63352.2</td>
       <td style = "text-align: right;">Solve_Succeeded</td>
-      <td style = "text-align: right;">27.5456</td>
-      <td style = "text-align: right;">0.000587224</td>
-      <td style = "text-align: right;">27.3286</td>
+      <td style = "text-align: right;">26.6016</td>
+      <td style = "text-align: right;">0.000566917</td>
+      <td style = "text-align: right;">26.8916</td>
       <td style = "text-align: right;">55301.3</td>
       <td style = "text-align: right;">true</td>
       <td style = "text-align: right;">false</td>
@@ -4916,35 +4916,35 @@ Text(String(take!(io)))
       <td style = "text-align: right;">pglib_opf_case30_as.m</td>
       <td style = "text-align: right;">236</td>
       <td style = "text-align: right;">348</td>
-      <td style = "text-align: right;">0.0458334</td>
-      <td style = "text-align: right;">0.000201502</td>
-      <td style = "text-align: right;">2.05578</td>
+      <td style = "text-align: right;">0.0598174</td>
+      <td style = "text-align: right;">0.000176115</td>
+      <td style = "text-align: right;">1.88433</td>
       <td style = "text-align: right;">803.127</td>
       <td style = "text-align: right;">Success</td>
-      <td style = "text-align: right;">0.0091522</td>
-      <td style = "text-align: right;">0.353126</td>
-      <td style = "text-align: right;">30.3889</td>
+      <td style = "text-align: right;">0.00927733</td>
+      <td style = "text-align: right;">0.322727</td>
+      <td style = "text-align: right;">31.3137</td>
       <td style = "text-align: right;">803.127</td>
       <td style = "text-align: right;">Success</td>
-      <td style = "text-align: right;">0.00903852</td>
-      <td style = "text-align: right;">0.00270699</td>
-      <td style = "text-align: right;">0.00951813</td>
+      <td style = "text-align: right;">0.00900071</td>
+      <td style = "text-align: right;">0.0026325</td>
+      <td style = "text-align: right;">0.00969095</td>
       <td style = "text-align: right;">803.127</td>
       <td style = "text-align: right;">LOCALLY_SOLVED</td>
-      <td style = "text-align: right;">0.0494295</td>
-      <td style = "text-align: right;">0.00787922</td>
-      <td style = "text-align: right;">0.0591539</td>
+      <td style = "text-align: right;">0.0496936</td>
+      <td style = "text-align: right;">0.00704879</td>
+      <td style = "text-align: right;">0.0886668</td>
       <td style = "text-align: right;">803.127</td>
       <td style = "text-align: right;">first_order</td>
       <td style = "text-align: right;">true</td>
-      <td style = "text-align: right;">2.09411</td>
-      <td style = "text-align: right;">0.0143226</td>
-      <td style = "text-align: right;">302.111</td>
+      <td style = "text-align: right;">2.11096</td>
+      <td style = "text-align: right;">0.0142103</td>
+      <td style = "text-align: right;">301.771</td>
       <td style = "text-align: right;">803.127</td>
       <td style = "text-align: right;">Solve_Succeeded</td>
-      <td style = "text-align: right;">12.5872</td>
-      <td style = "text-align: right;">0.000517251</td>
-      <td style = "text-align: right;">12.6193</td>
+      <td style = "text-align: right;">12.4437</td>
+      <td style = "text-align: right;">0.000671727</td>
+      <td style = "text-align: right;">12.5459</td>
       <td style = "text-align: right;">803.127</td>
       <td style = "text-align: right;">true</td>
       <td style = "text-align: right;">true</td>
@@ -4953,35 +4953,35 @@ Text(String(take!(io)))
       <td style = "text-align: right;">pglib_opf_case30_ieee.m</td>
       <td style = "text-align: right;">236</td>
       <td style = "text-align: right;">348</td>
-      <td style = "text-align: right;">0.0826318</td>
-      <td style = "text-align: right;">0.000159893</td>
-      <td style = "text-align: right;">0.0870674</td>
+      <td style = "text-align: right;">0.0910208</td>
+      <td style = "text-align: right;">0.00693513</td>
+      <td style = "text-align: right;">0.0818395</td>
       <td style = "text-align: right;">8208.52</td>
       <td style = "text-align: right;">Success</td>
-      <td style = "text-align: right;">0.0128425</td>
-      <td style = "text-align: right;">0.343788</td>
-      <td style = "text-align: right;">29.8427</td>
+      <td style = "text-align: right;">0.0155521</td>
+      <td style = "text-align: right;">0.32317</td>
+      <td style = "text-align: right;">30.0075</td>
       <td style = "text-align: right;">8208.52</td>
       <td style = "text-align: right;">Success</td>
-      <td style = "text-align: right;">0.0123384</td>
-      <td style = "text-align: right;">0.00286032</td>
-      <td style = "text-align: right;">0.0135488</td>
+      <td style = "text-align: right;">0.0146343</td>
+      <td style = "text-align: right;">0.00301733</td>
+      <td style = "text-align: right;">0.0142723</td>
       <td style = "text-align: right;">8208.52</td>
       <td style = "text-align: right;">LOCALLY_SOLVED</td>
-      <td style = "text-align: right;">0.166096</td>
-      <td style = "text-align: right;">0.0103807</td>
-      <td style = "text-align: right;">0.0869218</td>
+      <td style = "text-align: right;">0.0818462</td>
+      <td style = "text-align: right;">0.00878949</td>
+      <td style = "text-align: right;">0.0859496</td>
       <td style = "text-align: right;">8208.52</td>
       <td style = "text-align: right;">first_order</td>
       <td style = "text-align: right;">true</td>
-      <td style = "text-align: right;">2.9476</td>
-      <td style = "text-align: right;">0.0144055</td>
-      <td style = "text-align: right;">3.55975</td>
+      <td style = "text-align: right;">3.08118</td>
+      <td style = "text-align: right;">0.0145334</td>
+      <td style = "text-align: right;">3.40536</td>
       <td style = "text-align: right;">8208.52</td>
       <td style = "text-align: right;">Solve_Succeeded</td>
-      <td style = "text-align: right;">5.21079</td>
-      <td style = "text-align: right;">0.000585982</td>
-      <td style = "text-align: right;">5.48476</td>
+      <td style = "text-align: right;">5.17962</td>
+      <td style = "text-align: right;">0.000539376</td>
+      <td style = "text-align: right;">5.24295</td>
       <td style = "text-align: right;">4615.41</td>
       <td style = "text-align: right;">true</td>
       <td style = "text-align: right;">false</td>
@@ -4990,36 +4990,36 @@ Text(String(take!(io)))
       <td style = "text-align: right;">pglib_opf_case39_epri.m</td>
       <td style = "text-align: right;">282</td>
       <td style = "text-align: right;">401</td>
-      <td style = "text-align: right;">0.123535</td>
-      <td style = "text-align: right;">0.00016316</td>
-      <td style = "text-align: right;">0.859243</td>
+      <td style = "text-align: right;">0.111231</td>
+      <td style = "text-align: right;">0.000183168</td>
+      <td style = "text-align: right;">1.06943</td>
       <td style = "text-align: right;">1.38416e5</td>
       <td style = "text-align: right;">Success</td>
-      <td style = "text-align: right;">0.0213601</td>
-      <td style = "text-align: right;">0.413231</td>
-      <td style = "text-align: right;">43.1575</td>
+      <td style = "text-align: right;">0.0219372</td>
+      <td style = "text-align: right;">0.387112</td>
+      <td style = "text-align: right;">42.4608</td>
       <td style = "text-align: right;">1.38416e5</td>
       <td style = "text-align: right;">Success</td>
-      <td style = "text-align: right;">0.0206521</td>
-      <td style = "text-align: right;">0.00276295</td>
-      <td style = "text-align: right;">0.0212141</td>
+      <td style = "text-align: right;">0.0221805</td>
+      <td style = "text-align: right;">0.0029509</td>
+      <td style = "text-align: right;">0.0224103</td>
       <td style = "text-align: right;">1.38416e5</td>
       <td style = "text-align: right;">LOCALLY_SOLVED</td>
-      <td style = "text-align: right;">0.15256</td>
-      <td style = "text-align: right;">0.00861431</td>
-      <td style = "text-align: right;">0.131971</td>
+      <td style = "text-align: right;">0.126519</td>
+      <td style = "text-align: right;">0.0104022</td>
+      <td style = "text-align: right;">0.189722</td>
       <td style = "text-align: right;">1.38416e5</td>
       <td style = "text-align: right;">first_order</td>
       <td style = "text-align: right;">true</td>
-      <td style = "text-align: right;">5.20482</td>
-      <td style = "text-align: right;">0.020593</td>
-      <td style = "text-align: right;">328.808</td>
+      <td style = "text-align: right;">5.47541</td>
+      <td style = "text-align: right;">0.019171</td>
+      <td style = "text-align: right;">327.503</td>
       <td style = "text-align: right;">1.38416e5</td>
       <td style = "text-align: right;">Solve_Succeeded</td>
-      <td style = "text-align: right;">101.982</td>
-      <td style = "text-align: right;">0.000704486</td>
-      <td style = "text-align: right;">101.629</td>
-      <td style = "text-align: right;">1265.34</td>
+      <td style = "text-align: right;">101.741</td>
+      <td style = "text-align: right;">0.000667859</td>
+      <td style = "text-align: right;">101.317</td>
+      <td style = "text-align: right;">1265.48</td>
       <td style = "text-align: right;">false</td>
       <td style = "text-align: right;">false</td>
     </tr>
@@ -5027,35 +5027,35 @@ Text(String(take!(io)))
       <td style = "text-align: right;">pglib_opf_case3_lmbd.m</td>
       <td style = "text-align: right;">24</td>
       <td style = "text-align: right;">28</td>
-      <td style = "text-align: right;">0.0036134</td>
-      <td style = "text-align: right;">0.000124216</td>
-      <td style = "text-align: right;">0.00491725</td>
+      <td style = "text-align: right;">0.00362653</td>
+      <td style = "text-align: right;">0.000118004</td>
+      <td style = "text-align: right;">0.00494545</td>
       <td style = "text-align: right;">5812.64</td>
       <td style = "text-align: right;">Success</td>
-      <td style = "text-align: right;">0.00253647</td>
-      <td style = "text-align: right;">0.0170447</td>
-      <td style = "text-align: right;">0.00318463</td>
+      <td style = "text-align: right;">0.00219099</td>
+      <td style = "text-align: right;">0.0216829</td>
+      <td style = "text-align: right;">0.00273631</td>
       <td style = "text-align: right;">5812.64</td>
       <td style = "text-align: right;">Success</td>
-      <td style = "text-align: right;">0.00246452</td>
-      <td style = "text-align: right;">0.00127635</td>
-      <td style = "text-align: right;">0.00294306</td>
+      <td style = "text-align: right;">0.00250646</td>
+      <td style = "text-align: right;">0.00121188</td>
+      <td style = "text-align: right;">0.00256538</td>
       <td style = "text-align: right;">5812.64</td>
       <td style = "text-align: right;">LOCALLY_SOLVED</td>
-      <td style = "text-align: right;">0.00821985</td>
-      <td style = "text-align: right;">0.00193676</td>
-      <td style = "text-align: right;">0.00895009</td>
+      <td style = "text-align: right;">0.00814951</td>
+      <td style = "text-align: right;">0.00176954</td>
+      <td style = "text-align: right;">0.00863873</td>
       <td style = "text-align: right;">5812.64</td>
       <td style = "text-align: right;">first_order</td>
       <td style = "text-align: right;">true</td>
-      <td style = "text-align: right;">0.0551432</td>
-      <td style = "text-align: right;">0.000611059</td>
-      <td style = "text-align: right;">0.052076</td>
+      <td style = "text-align: right;">0.0845294</td>
+      <td style = "text-align: right;">0.000543914</td>
+      <td style = "text-align: right;">0.0499433</td>
       <td style = "text-align: right;">5812.64</td>
       <td style = "text-align: right;">Solve_Succeeded</td>
-      <td style = "text-align: right;">0.0232112</td>
-      <td style = "text-align: right;">0.000261616</td>
-      <td style = "text-align: right;">0.0569681</td>
+      <td style = "text-align: right;">0.0274342</td>
+      <td style = "text-align: right;">0.000183819</td>
+      <td style = "text-align: right;">0.025826</td>
       <td style = "text-align: right;">5812.64</td>
       <td style = "text-align: right;">true</td>
       <td style = "text-align: right;">true</td>
@@ -5064,24 +5064,24 @@ Text(String(take!(io)))
       <td style = "text-align: right;">pglib_opf_case57_ieee.m</td>
       <td style = "text-align: right;">448</td>
       <td style = "text-align: right;">675</td>
-      <td style = "text-align: right;">0.318091</td>
-      <td style = "text-align: right;">0.000209487</td>
-      <td style = "text-align: right;">5.15723</td>
+      <td style = "text-align: right;">0.312551</td>
+      <td style = "text-align: right;">0.00021551</td>
+      <td style = "text-align: right;">5.07918</td>
       <td style = "text-align: right;">37589.3</td>
       <td style = "text-align: right;">Success</td>
-      <td style = "text-align: right;">0.0387371</td>
-      <td style = "text-align: right;">0.807617</td>
-      <td style = "text-align: right;">186.843</td>
+      <td style = "text-align: right;">0.0284724</td>
+      <td style = "text-align: right;">0.740221</td>
+      <td style = "text-align: right;">186.03</td>
       <td style = "text-align: right;">37589.3</td>
       <td style = "text-align: right;">Success</td>
-      <td style = "text-align: right;">0.0221011</td>
-      <td style = "text-align: right;">0.00426322</td>
-      <td style = "text-align: right;">0.0228275</td>
+      <td style = "text-align: right;">0.019815</td>
+      <td style = "text-align: right;">0.00432642</td>
+      <td style = "text-align: right;">0.0204436</td>
       <td style = "text-align: right;">37589.3</td>
       <td style = "text-align: right;">LOCALLY_SOLVED</td>
-      <td style = "text-align: right;">0.32606</td>
-      <td style = "text-align: right;">0.0190095</td>
-      <td style = "text-align: right;">0.167817</td>
+      <td style = "text-align: right;">0.319806</td>
+      <td style = "text-align: right;">0.0145396</td>
+      <td style = "text-align: right;">0.136247</td>
       <td style = "text-align: right;">37589.3</td>
       <td style = "text-align: right;">first_order</td>
       <td style = "text-align: right;">true</td>
@@ -5101,35 +5101,35 @@ Text(String(take!(io)))
       <td style = "text-align: right;">pglib_opf_case5_pjm.m</td>
       <td style = "text-align: right;">44</td>
       <td style = "text-align: right;">53</td>
-      <td style = "text-align: right;">0.00891469</td>
-      <td style = "text-align: right;">0.000157508</td>
-      <td style = "text-align: right;">0.0104375</td>
+      <td style = "text-align: right;">0.00777164</td>
+      <td style = "text-align: right;">0.000102024</td>
+      <td style = "text-align: right;">0.00887322</td>
       <td style = "text-align: right;">17551.9</td>
       <td style = "text-align: right;">Success</td>
-      <td style = "text-align: right;">0.00449727</td>
-      <td style = "text-align: right;">0.0293907</td>
-      <td style = "text-align: right;">0.00576035</td>
+      <td style = "text-align: right;">0.00378143</td>
+      <td style = "text-align: right;">0.0276393</td>
+      <td style = "text-align: right;">0.0047751</td>
       <td style = "text-align: right;">17551.9</td>
       <td style = "text-align: right;">Success</td>
-      <td style = "text-align: right;">0.00387627</td>
-      <td style = "text-align: right;">0.00142384</td>
-      <td style = "text-align: right;">0.00415866</td>
+      <td style = "text-align: right;">0.00370384</td>
+      <td style = "text-align: right;">0.00125213</td>
+      <td style = "text-align: right;">0.00405888</td>
       <td style = "text-align: right;">17551.9</td>
       <td style = "text-align: right;">LOCALLY_SOLVED</td>
-      <td style = "text-align: right;">0.016037</td>
-      <td style = "text-align: right;">0.00244371</td>
-      <td style = "text-align: right;">0.256753</td>
+      <td style = "text-align: right;">0.0173949</td>
+      <td style = "text-align: right;">0.00217261</td>
+      <td style = "text-align: right;">0.0169084</td>
       <td style = "text-align: right;">17551.9</td>
       <td style = "text-align: right;">first_order</td>
       <td style = "text-align: right;">true</td>
-      <td style = "text-align: right;">0.206929</td>
-      <td style = "text-align: right;">0.000931166</td>
-      <td style = "text-align: right;">0.206882</td>
+      <td style = "text-align: right;">0.210417</td>
+      <td style = "text-align: right;">0.00101886</td>
+      <td style = "text-align: right;">0.414226</td>
       <td style = "text-align: right;">17551.9</td>
       <td style = "text-align: right;">Solve_Succeeded</td>
-      <td style = "text-align: right;">0.845317</td>
-      <td style = "text-align: right;">0.000257247</td>
-      <td style = "text-align: right;">0.611272</td>
+      <td style = "text-align: right;">0.580342</td>
+      <td style = "text-align: right;">0.00025243</td>
+      <td style = "text-align: right;">0.618483</td>
       <td style = "text-align: right;">0.000671335</td>
       <td style = "text-align: right;">true</td>
       <td style = "text-align: right;">false</td>
@@ -5138,24 +5138,24 @@ Text(String(take!(io)))
       <td style = "text-align: right;">pglib_opf_case60_c.m</td>
       <td style = "text-align: right;">518</td>
       <td style = "text-align: right;">737</td>
-      <td style = "text-align: right;">0.583518</td>
-      <td style = "text-align: right;">0.000267798</td>
-      <td style = "text-align: right;">2.69843</td>
+      <td style = "text-align: right;">0.5833</td>
+      <td style = "text-align: right;">0.000241259</td>
+      <td style = "text-align: right;">2.46817</td>
       <td style = "text-align: right;">92693.7</td>
       <td style = "text-align: right;">Success</td>
-      <td style = "text-align: right;">0.0543995</td>
-      <td style = "text-align: right;">1.29006</td>
-      <td style = "text-align: right;">259.031</td>
+      <td style = "text-align: right;">0.0537129</td>
+      <td style = "text-align: right;">1.21928</td>
+      <td style = "text-align: right;">260.178</td>
       <td style = "text-align: right;">92693.7</td>
       <td style = "text-align: right;">Success</td>
-      <td style = "text-align: right;">0.0358424</td>
-      <td style = "text-align: right;">0.0149599</td>
-      <td style = "text-align: right;">0.0356169</td>
+      <td style = "text-align: right;">0.0350119</td>
+      <td style = "text-align: right;">0.014094</td>
+      <td style = "text-align: right;">0.0360772</td>
       <td style = "text-align: right;">92693.7</td>
       <td style = "text-align: right;">LOCALLY_SOLVED</td>
-      <td style = "text-align: right;">0.33133</td>
-      <td style = "text-align: right;">0.0204991</td>
-      <td style = "text-align: right;">0.670324</td>
+      <td style = "text-align: right;">0.547832</td>
+      <td style = "text-align: right;">0.0173716</td>
+      <td style = "text-align: right;">0.390211</td>
       <td style = "text-align: right;">92693.7</td>
       <td style = "text-align: right;">first_order</td>
       <td style = "text-align: right;">true</td>
@@ -5175,24 +5175,24 @@ Text(String(take!(io)))
       <td style = "text-align: right;">pglib_opf_case73_ieee_rts.m</td>
       <td style = "text-align: right;">824</td>
       <td style = "text-align: right;">987</td>
-      <td style = "text-align: right;">1.09447</td>
-      <td style = "text-align: right;">0.000235426</td>
-      <td style = "text-align: right;">1.93547</td>
+      <td style = "text-align: right;">1.09945</td>
+      <td style = "text-align: right;">0.000448994</td>
+      <td style = "text-align: right;">1.89382</td>
       <td style = "text-align: right;">1.89764e5</td>
       <td style = "text-align: right;">Success</td>
-      <td style = "text-align: right;">0.104846</td>
-      <td style = "text-align: right;">2.64883</td>
-      <td style = "text-align: right;">437.576</td>
+      <td style = "text-align: right;">0.0968662</td>
+      <td style = "text-align: right;">2.42056</td>
+      <td style = "text-align: right;">424.647</td>
       <td style = "text-align: right;">1.89764e5</td>
       <td style = "text-align: right;">Success</td>
-      <td style = "text-align: right;">0.0490989</td>
-      <td style = "text-align: right;">0.0143198</td>
-      <td style = "text-align: right;">0.0490514</td>
+      <td style = "text-align: right;">0.0465602</td>
+      <td style = "text-align: right;">0.00754166</td>
+      <td style = "text-align: right;">0.048643</td>
       <td style = "text-align: right;">1.89764e5</td>
       <td style = "text-align: right;">LOCALLY_SOLVED</td>
-      <td style = "text-align: right;">0.478277</td>
-      <td style = "text-align: right;">0.280489</td>
-      <td style = "text-align: right;">0.768041</td>
+      <td style = "text-align: right;">0.432263</td>
+      <td style = "text-align: right;">0.0209985</td>
+      <td style = "text-align: right;">0.881672</td>
       <td style = "text-align: right;">1.89764e5</td>
       <td style = "text-align: right;">first_order</td>
       <td style = "text-align: right;">true</td>
@@ -5267,8 +5267,8 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [bf347577] NonconvexIpopt v0.9.2
   [429524aa] Optim v2.3.2
 ⌃ [7f7a1694] Optimization v5.9.1
-⌃ [bca83a33] OptimizationBase v5.10.3
-⌃ [fd9f6733] OptimizationMOI v1.6.3
+⌃ [bca83a33] OptimizationBase v5.11.5
+  [fd9f6733] OptimizationMOI v1.6.5
   [91a5bcdd] Plots v1.41.11
   [c36e90e8] PowerModels v0.21.7
   [08abe8d2] PrettyTables v3.5.1
@@ -5432,8 +5432,8 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [6fe1bfb0] OffsetArrays v1.18.0
   [429524aa] Optim v2.3.2
 ⌃ [7f7a1694] Optimization v5.9.1
-⌃ [bca83a33] OptimizationBase v5.10.3
-⌃ [fd9f6733] OptimizationMOI v1.6.3
+⌃ [bca83a33] OptimizationBase v5.11.5
+  [fd9f6733] OptimizationMOI v1.6.5
   [bac558e1] OrderedCollections v2.0.3
 ⌃ [bbf590c4] OrdinaryDiffEqCore v4.20.0
   [d96e819e] Parameters v0.13.1
