@@ -181,8 +181,8 @@ u2 = sol.u[end];
 t2 = t1 + sol.t[end];
 println(&quot;Slip onset at $t1 s, end at $t2 s, duration $(sol.t[end]) s.&quot;)
 
-test_sol2 = TestSolution(sol)</code></pre><pre><code class="nohighlight hljs">Phase 1 reference solve: 63.7 s
-Phase 2 reference solve: 87.3 s
+test_sol2 = TestSolution(sol)</code></pre><pre><code class="nohighlight hljs">Phase 1 reference solve: 66.1 s
+Phase 2 reference solve: 92.6 s
 Slip onset at 2.9379543154994905e7 s, end at 2.9379940495922323e7 s, durati
 on 397.3409274196303 s.
 retcode: Success
@@ -276,9 +276,9 @@ plot(wp1, label = reduce(hcat, names), markershape = :auto,
   Runs without a finite error and time (failed, timed out or diverged): none
   Smallest error reached, most accurate first: Rodas5 KLU MTK (0.123) &lt; Rodas5P KLU MTK (0.15) ≈ KenCarp47 KLU MTK (0.164)
   Unbeaten runs by method, as error (time); a run is beaten when another run is at least as accurate (as printed) and more than 1.2x faster:
-    Rodas5 KLU MTK: 1 of 6 usable runs: 0.123 (0.243 s)
-    Rodas5P KLU MTK: 1 of 6 usable runs: 0.15 (0.26 s)
-    KenCarp47 KLU MTK: 1 of 6 usable runs: 0.244 (0.0214 s)</code></pre><h3 id="Phase-2:-slip-event"><a class="docs-heading-anchor" href="#Phase-2:-slip-event">Phase 2: slip event</a><a id="Phase-2:-slip-event-1"></a><a class="docs-heading-anchor-permalink" href="#Phase-2:-slip-event" title="Permalink"></a></h3><p>The slip phase requires at least one usable run. Check the summary for which methods reached the event before comparing errors and times. A single surviving method provides no comparison.</p><pre><code class="language-julia hljs">wp2 = spring_block_wp(prob_mtk2, test_sol2, cb2; require_all = false)
+    Rodas5 KLU MTK: 1 of 6 usable runs: 0.123 (0.247 s)
+    Rodas5P KLU MTK: 1 of 6 usable runs: 0.15 (0.262 s)
+    KenCarp47 KLU MTK: 1 of 6 usable runs: 0.244 (0.022 s)</code></pre><h3 id="Phase-2:-slip-event"><a class="docs-heading-anchor" href="#Phase-2:-slip-event">Phase 2: slip event</a><a id="Phase-2:-slip-event-1"></a><a class="docs-heading-anchor-permalink" href="#Phase-2:-slip-event" title="Permalink"></a></h3><p>The slip phase requires at least one usable run. Check the summary for which methods reached the event before comparing errors and times. A single surviving method provides no comparison.</p><pre><code class="language-julia hljs">wp2 = spring_block_wp(prob_mtk2, test_sol2, cb2; require_all = false)
 plot(wp2, label = reduce(hcat, names), markershape = :auto,
     title = &quot;Spring Block PDE, phase 2 (slip event)&quot;)</code></pre><pre><code class="nohighlight hljs">KenCarp47 KLU MTK at abstol=1.0e-6, reltol=0.01: no valid work-precision po
 int (error = NaN)
@@ -331,7 +331,7 @@ Environment:
   JULIA_NUM_THREADS = auto
 </code></pre><p>Package Information:</p><pre><code class="nohighlight hljs">Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/ComplicatedPDE/Project.toml`
 ⌃ [47edcb42] ADTypes v1.25.0
-  [f3b72e0c] DiffEqDevTools v5.0.0
+⌃ [f3b72e0c] DiffEqDevTools v5.0.0
   [e4b2fa32] GaussianRandomFields v2.2.7
   [7073ff75] IJulia v1.34.5
   [7f56f5a3] LSODA v1.2.0
@@ -347,7 +347,7 @@ Environment:
 ⌃ [1344f307] OrdinaryDiffEqLowOrderRK v2.2.8
 ⌃ [43230ef6] OrdinaryDiffEqRosenbrock v2.7.5
 ⌃ [2d112036] OrdinaryDiffEqSDIRK v2.9.11
-⌃ [358294b1] OrdinaryDiffEqStabilizedRK v2.7.2
+  [358294b1] OrdinaryDiffEqStabilizedRK v2.8.2
   [91a5bcdd] Plots v1.41.11
   [f2c3362d] RecursiveFactorization v0.2.30
 ⌃ [31c91b34] SciMLBenchmarks v0.2.2
@@ -371,7 +371,7 @@ Info Packages marked with ⌃ have new versions available and may be upgradable.
   [4c555306] ArrayLayouts v1.16.2
   [aae01518] BandedMatrices v1.15.0
   [e2ed5e7c] Bijections v0.2.2
-  [b2a6c25c] BinaryHeaps v1.1.0
+⌃ [b2a6c25c] BinaryHeaps v1.1.0
 ⌃ [caf10ac8] BipartiteGraphs v0.1.15
   [62783981] BitTwiddlingConvenienceFunctions v0.1.6
   [8e7c35d0] BlockArrays v1.11.0
@@ -403,7 +403,7 @@ Info Packages marked with ⌃ have new versions available and may be upgradable.
   [8bb1440f] DelimitedFiles v1.9.1
 ⌃ [2b5f629d] DiffEqBase v7.23.2
 ⌃ [459566f4] DiffEqCallbacks v4.20.0
-  [f3b72e0c] DiffEqDevTools v5.0.0
+⌃ [f3b72e0c] DiffEqDevTools v5.0.0
 ⌃ [77a26b50] DiffEqNoiseProcess v5.36.6
   [163ba53b] DiffResults v1.1.0
   [b552c78f] DiffRules v1.18.1
@@ -472,14 +472,14 @@ Info Packages marked with ⌃ have new versions available and may be upgradable.
   [bdcacae8] LoopVectorization v0.12.178
   [1914dd2f] MacroTools v0.5.17
   [d125e4d3] ManualMemory v0.1.8
-  [a3da1e36] MatchMaker v1.3.3
+⌃ [a3da1e36] MatchMaker v1.3.3
   [a3b82374] MatrixFactorizations v3.2.1
 ⌃ [bb5d69b7] MaybeInplace v0.1.8
   [442fdcdd] Measures v0.3.3
   [e1d29d7a] Missings v1.2.1
 ⌃ [961ee093] ModelingToolkit v11.48.0
 ⌃ [7771a370] ModelingToolkitBase v1.84.0
-  [6bb917b9] ModelingToolkitTearing v1.20.10
+⌃ [6bb917b9] ModelingToolkitTearing v1.20.10
   [2e0e35c7] Moshi v0.3.13
 ⌃ [46d2c3a1] MuladdMacro v0.2.7
 ⌃ [102ac46a] MultivariatePolynomials v0.6.6
@@ -506,9 +506,9 @@ Info Packages marked with ⌃ have new versions available and may be upgradable.
 ⌃ [1344f307] OrdinaryDiffEqLowOrderRK v2.2.8
 ⌃ [127b3ac7] OrdinaryDiffEqNonlinearSolve v2.10.0
 ⌃ [43230ef6] OrdinaryDiffEqRosenbrock v2.7.5
-  [b4bd8bb3] OrdinaryDiffEqRosenbrockTableaus v2.4.2
+⌃ [b4bd8bb3] OrdinaryDiffEqRosenbrockTableaus v2.4.2
 ⌃ [2d112036] OrdinaryDiffEqSDIRK v2.9.11
-⌃ [358294b1] OrdinaryDiffEqStabilizedRK v2.7.2
+  [358294b1] OrdinaryDiffEqStabilizedRK v2.8.2
 ⌃ [b1df2697] OrdinaryDiffEqTsit5 v2.1.6
 ⌃ [79d7bb75] OrdinaryDiffEqVerner v2.4.3
   [90014a1f] PDMats v0.11.41
@@ -572,7 +572,7 @@ Info Packages marked with ⌃ have new versions available and may be upgradable.
 ⌅ [d9f839d0] SpecializedDeepcopy v0.2.2
   [860ef19b] StableRNGs v1.1.0
 ⌃ [0c0c59c1] StarAlgebras v0.4.6
-  [64909d44] StateSelection v1.11.1
+⌃ [64909d44] StateSelection v1.11.1
 ⌃ [aedffcd0] Static v1.4.6
   [0d7ed370] StaticArrayInterface v1.10.0
 ⌃ [90137ffa] StaticArrays v1.9.26
@@ -594,7 +594,7 @@ Info Packages marked with ⌃ have new versions available and may be upgradable.
   [bd369af6] Tables v1.14.0
   [ed4db957] TaskLocalValues v0.1.3
   [62fd8b95] TensorCore v0.1.1
-  [8ea1fca8] TermInterface v2.0.1
+⌃ [8ea1fca8] TermInterface v2.0.1
 ⌃ [8290d209] ThreadingUtilities v0.5.7
   [a759f4b9] TimerOutputs v1.2.3
   [d5829a12] TriangularSolve v0.2.6
@@ -749,4 +749,4 @@ Info Packages marked with ⌃ have new versions available and may be upgradable.
   [8e850b90] libblastrampoline_jll v5.15.0+0
   [8e850ede] nghttp2_jll v1.64.0+1
   [3f19e933] p7zip_jll v17.7.0+0
-Info Packages marked with ⌃ and ⌅ have new versions available. Those with ⌃ may be upgradable, but those with ⌅ are restricted by compatibility constraints from upgrading. To see why use `status --outdated -m`</code></pre></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../Filament/">« Filament Work-Precision Diagrams</a><a class="docs-footer-nextpage" href="../../DynamicalODE/Henon-Heiles_energy_conservation_benchmark/">Hénon-Heiles Energy Conservation »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Friday 1 January 2027 04:40">Friday 1 January 2027</span>. Using Julia version 1.13.6.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
+Info Packages marked with ⌃ and ⌅ have new versions available. Those with ⌃ may be upgradable, but those with ⌅ are restricted by compatibility constraints from upgrading. To see why use `status --outdated -m`</code></pre></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../Filament/">« Filament Work-Precision Diagrams</a><a class="docs-footer-nextpage" href="../../DynamicalODE/Henon-Heiles_energy_conservation_benchmark/">Hénon-Heiles Energy Conservation »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Friday 1 January 2027 04:50">Friday 1 January 2027</span>. Using Julia version 1.13.6.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
