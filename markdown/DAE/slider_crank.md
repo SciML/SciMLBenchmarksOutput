@@ -617,7 +617,7 @@ println("MTK reference: retcode = $(mtk_ref.retcode), ",
 
 ```
 Reference solution: retcode = Success, npoints = 11147, t_final = 0.1
-MTK reference: retcode = Success, npoints = 31565, t_final = 0.1
+MTK reference: retcode = Success, npoints = 31564, t_final = 0.1
 ```
 
 
@@ -715,11 +715,11 @@ g, SciMLBase.ReturnCode.T} where {P, IType}}:
 895095276836 382.4589986510299 … -164.00518193329773 -163.79219761516478; -
 4.635937824773128e-9 -0.026958434748704376 … 25.37971669143179 25.298585767
 82705]
- [-2.68938672e-6 -2.4797784941619752e-6 … 0.0011049073562160322 0.001105559
-9719850496; -1.78591076e-6 -6.054169573146113e-6 … 0.000498314903064789 0.0
-004974111661787976; … ; 0.20983366885329638 0.20908491083028094 … 1.0605339
-776401508 1.0039465014707825; -0.0013445415767203137 1.2644137075390702 … 6
-489.7766087492255 6488.737541405699]
+ [-2.68938672e-6 -2.479778494161977e-6 … 0.0011028137118366363 0.0011055599
+719864099; -1.78591076e-6 -6.054169573145859e-6 … 0.0005009853348321198 0.0
+004974111661791303; … ; 0.20983366885304827 0.20908491083014882 … 1.2226164
+510448736 1.0039465013008084; -0.0013445415767203137 1.2644137075390702 … 6
+492.788140575864 6488.737541405503]
  [0.0 0.00014999999999999985 … 14.998402219541305 14.999999999998275; 0.0 -
 7.499576682940684e-5 … -0.33181494246591936 -0.3311734988240578; … ; 382.45
 895095276836 382.4589986510299 … -164.00518193329773 -163.79219761516478; -
@@ -860,7 +860,7 @@ q₄       | -8.363313279112129e-6 |   -8.3633127e-6 |   7.28e-8 |   -8.36331
 λ₁       |    -62.32935833287916 |      -62.329403 |   7.12e-7 |      -62.3
 29359 | 1.52e-8
 λ₂       |    -163.7920993367306 |       -163.7922 |    6.0e-7 |       -163
-.7921 | 3.63e-11
+.7921 | 3.62e-11
 λ₃       |     25.29857947066878 |       25.298586 |   2.49e-7 |       25.2
 98579 | 6.77e-10
 ```
@@ -913,8 +913,8 @@ Package Information:
 
 ```
 Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/DAE/Project.toml`
-⌃ [165a45c3] DASKR v3.2.5
-  [e993076c] DASSL v3.2.4
+  [165a45c3] DASKR v3.2.6
+⌃ [e993076c] DASSL v3.2.4
 ⌃ [f3b72e0c] DiffEqDevTools v5.0.0
 ⌃ [961ee093] ModelingToolkit v11.49.0
 ⌃ [09606e27] ODEInterfaceDiffEq v5.5.1
@@ -930,7 +930,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [a6db7da4] SciMLLogging v2.1.1
 ⌃ [90137ffa] StaticArrays v1.9.26
   [10745b16] Statistics v1.11.5
-⌃ [c3572dad] Sundials v6.12.11
+⌃ [c3572dad] Sundials v6.12.12
 ⌃ [2efcf032] SymbolicIndexingInterface v0.3.58
 ⌃ [0c5d862f] Symbolics v7.53.6
 Info Packages marked with ⌃ have new versions available and may be upgradable.
@@ -976,8 +976,8 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [d38c429a] Contour v0.6.3
   [adafc99b] CpuId v0.3.3
   [a8cc5b0e] Crayons v4.2.0
-⌃ [165a45c3] DASKR v3.2.5
-  [e993076c] DASSL v3.2.4
+  [165a45c3] DASKR v3.2.6
+⌃ [e993076c] DASSL v3.2.4
   [9a962f9c] DataAPI v1.16.0
   [a93c6f00] DataFrames v1.8.3
   [864edb3b] DataStructures v0.19.7
@@ -1042,7 +1042,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [10f19ff3] LayoutPointers v0.1.17
 ⌃ [21706172] LazyJLLWrappers v1.2.7
 ⌃ [87fe0de2] LineSearch v0.1.22
-  [7ed4a6bd] LinearSolve v5.26.16
+⌃ [7ed4a6bd] LinearSolve v5.26.16
   [2ab3a3ac] LogExpFunctions v1.0.6
   [e6f89c97] LoggingExtras v1.3.0
   [da04e1cc] MPI v0.20.29
@@ -1156,7 +1156,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [69024149] StringEncodings v0.3.7
   [892a3eda] StringManipulation v0.6.1
   [09ab397b] StructArrays v0.7.5
-⌃ [c3572dad] Sundials v6.12.11
+⌃ [c3572dad] Sundials v6.12.12
 ⌃ [2efcf032] SymbolicIndexingInterface v0.3.58
 ⌃ [19f23fe9] SymbolicLimits v1.3.3
 ⌃ [d1185830] SymbolicUtils v4.58.1
