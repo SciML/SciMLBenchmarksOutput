@@ -31,7 +31,7 @@ end
 ```
 
 ```
-32.749 ms (0 allocations: 0 bytes)
+32.659 ms (0 allocations: 0 bytes)
 ```
 
 
@@ -73,9 +73,9 @@ end
 ```
 
 ```
-22.443 ms (0 allocations: 0 bytes)
-  57.050 ms (0 allocations: 0 bytes)
-  7.099 ms (0 allocations: 0 bytes)
+22.357 ms (0 allocations: 0 bytes)
+  56.267 ms (0 allocations: 0 bytes)
+  7.082 ms (0 allocations: 0 bytes)
 ```
 
 
@@ -121,8 +121,8 @@ Package Information:
 ```
 Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/IntervalNonlinearProblem/Project.toml`
   [6e4b80f9] BenchmarkTools v1.8.0
-  [70df07ce] BracketingNonlinearSolve v1.17.0
-  [f2b01f46] Roots v3.0.18
+  [70df07ce] BracketingNonlinearSolve v1.17.1
+⌃ [f2b01f46] Roots v3.0.18
 ⌃ [31c91b34] SciMLBenchmarks v0.2.3
 ⌃ [727e6d20] SimpleNonlinearSolve v2.15.2
   [10745b16] Statistics v1.11.5
@@ -140,7 +140,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [79e6a3ab] Adapt v4.8.1
   [4fba245c] ArrayInterface v7.31.0
   [6e4b80f9] BenchmarkTools v1.8.0
-  [70df07ce] BracketingNonlinearSolve v1.17.0
+  [70df07ce] BracketingNonlinearSolve v1.17.1
 ⌃ [38540f10] CommonSolve v0.2.14
   [bbf7d656] CommonSubexpressions v0.3.1
   [34da2185] Compat v4.18.1
@@ -200,7 +200,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [05181044] RelocatableFolders v1.0.1
   [ae029012] Requires v1.3.1
   [9fe22ead] RespecializeParams v1.3.1
-  [f2b01f46] Roots v3.0.18
+⌃ [f2b01f46] Roots v3.0.18
 ⌃ [7e49a35a] RuntimeGeneratedFunctions v0.5.28
 ⌃ [0bca4576] SciMLBase v3.63.5
 ⌃ [31c91b34] SciMLBenchmarks v0.2.3
