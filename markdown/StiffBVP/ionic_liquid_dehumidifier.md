@@ -384,20 +384,21 @@ wp_verdict(wp_set)
 
 ```
 Summary computed from the final errors and times above:
-  Runs without a finite error and time (failed, timed out or diverged): COLNEW at dt 0.01, 0.001, 0.0001
-  Smallest error reached, most accurate first: LobattoIIIa4 (0.000517) ≈ LobattoIIIc4 (0.000517) ≈ LobattoIIIb4 (0.000517) ≈ RadauIIa3 (0.000517) ≈ RadauIIa7 (0.000517) ≈ LobattoIIIa3 (0.000517) ≈ LobattoIIIb3 (0.000517) ≈ LobattoIIIc3 (0.000517) ≈ RadauIIa5 (0.000517) ≈ LobattoIIIc5 (0.000517) ≈ LobattoIIIa5 (0.000517) ≈ LobattoIIIb5 (0.000517)
+  Runs without a finite error and time (failed, timed out or diverged): none
+  Smallest error reached, most accurate first: COLNEW (1.42e-7) < LobattoIIIa4 (0.000517) ≈ LobattoIIIc4 (0.000517) ≈ LobattoIIIb4 (0.000517) ≈ RadauIIa3 (0.000517) ≈ RadauIIa7 (0.000517) ≈ LobattoIIIa3 (0.000517) ≈ LobattoIIIb3 (0.000517) ≈ LobattoIIIc3 (0.000517) ≈ RadauIIa5 (0.000517) ≈ LobattoIIIc5 (0.000517) ≈ LobattoIIIa5 (0.000517) ≈ LobattoIIIb5 (0.000517)
   Unbeaten runs by method, as error (time); a run is beaten when another run is at least as accurate (as printed) and more than 1.2x faster:
-    LobattoIIIa4: 1 of 3 usable runs: 0.000517 (2.55 s)
-    LobattoIIIc4: 1 of 3 usable runs: 0.000517 (2.91 s)
-    LobattoIIIb4: 2 of 3 usable runs: 0.000517 (2.47 s), 0.0122 (0.334 s)
+    COLNEW: 2 of 3 usable runs: 1.42e-7 (0.00244 s), 1.42e-7 (0.00249 s)
     RadauIIa3: none of 3 usable runs (every run is beaten)
     RadauIIa5: none of 3 usable runs (every run is beaten)
     RadauIIa7: none of 3 usable runs (every run is beaten)
     LobattoIIIa3: none of 3 usable runs (every run is beaten)
+    LobattoIIIa4: none of 3 usable runs (every run is beaten)
     LobattoIIIa5: none of 3 usable runs (every run is beaten)
     LobattoIIIb3: none of 3 usable runs (every run is beaten)
+    LobattoIIIb4: none of 3 usable runs (every run is beaten)
     LobattoIIIb5: none of 3 usable runs (every run is beaten)
     LobattoIIIc3: none of 3 usable runs (every run is beaten)
+    LobattoIIIc4: none of 3 usable runs (every run is beaten)
     LobattoIIIc5: none of 3 usable runs (every run is beaten)
 ```
 
@@ -448,10 +449,10 @@ Package Information:
 ```
 Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/StiffBVP/Project.toml`
   [6e4b80f9] BenchmarkTools v1.8.0
-⌃ [764a87c0] BoundaryValueDiffEq v5.25.1
+  [764a87c0] BoundaryValueDiffEq v5.25.4
 ⌃ [70df07ce] BracketingNonlinearSolve v1.15.0
   [13f3f980] CairoMakie v0.15.17
-  [f3b72e0c] DiffEqDevTools v5.0.0
+⌃ [f3b72e0c] DiffEqDevTools v5.0.0
   [a98d9a8b] Interpolations v0.16.3
   [54ca160b] ODEInterface v0.5.2
 ⌃ [31c91b34] SciMLBenchmarks v0.2.2
@@ -483,8 +484,8 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [aae01518] BandedMatrices v1.15.0
   [18cc8868] BaseDirs v1.4.0
   [6e4b80f9] BenchmarkTools v1.8.0
-  [b2a6c25c] BinaryHeaps v1.1.0
-⌃ [764a87c0] BoundaryValueDiffEq v5.25.1
+⌃ [b2a6c25c] BinaryHeaps v1.1.0
+  [764a87c0] BoundaryValueDiffEq v5.25.4
 ⌃ [7227322d] BoundaryValueDiffEqAscher v1.18.3
 ⌃ [56b672f2] BoundaryValueDiffEqCore v2.8.5
 ⌃ [85d9eb09] BoundaryValueDiffEqFIRK v1.20.1
@@ -500,11 +501,11 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [6b39b394] CodecZstd v0.8.7
   [a2cac450] ColorBrewer v0.4.2
   [35d6a980] ColorSchemes v3.32.0
-  [3da002f7] ColorTypes v0.12.5
+⌃ [3da002f7] ColorTypes v0.12.5
   [c3611d14] ColorVectorSpace v0.11.3
-  [5ae59095] Colors v0.13.4
+⌃ [5ae59095] Colors v0.13.4
   [861a8166] Combinatorics v1.1.0
-  [38540f10] CommonSolve v0.2.14
+⌃ [38540f10] CommonSolve v0.2.14
   [bbf7d656] CommonSubexpressions v0.3.1
   [34da2185] Compat v4.18.1
   [a33af91c] CompositionsBase v0.1.2
@@ -521,7 +522,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [927a84f5] DelaunayTriangulation v1.7.0
   [8bb1440f] DelimitedFiles v1.9.1
 ⌃ [2b5f629d] DiffEqBase v7.23.2
-  [f3b72e0c] DiffEqDevTools v5.0.0
+⌃ [f3b72e0c] DiffEqDevTools v5.0.0
 ⌃ [77a26b50] DiffEqNoiseProcess v5.36.6
   [163ba53b] DiffResults v1.1.0
   [b552c78f] DiffRules v1.18.1
@@ -593,7 +594,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌅ [23fbe1c1] Latexify v0.16.18
   [73f95e8e] LatticeRules v0.0.3
   [5078a376] LazyArrays v2.14.14
-  [21706172] LazyJLLWrappers v1.2.7
+⌃ [21706172] LazyJLLWrappers v1.2.7
   [8cdb02fc] LazyModules v0.3.1
 ⌃ [87fe0de2] LineSearch v0.1.21
 ⌃ [7ed4a6bd] LinearSolve v5.21.0
@@ -628,7 +629,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [5432bcbf] PaddedViews v0.5.12
 ⌅ [69de0a69] Parsers v2.8.11
   [eebad327] PkgVersion v0.3.4
-⌃ [995b91a9] PlotUtils v1.5.1
+⌅ [995b91a9] PlotUtils v1.5.1
 ⌃ [e409e4f3] PoissonRandom v0.4.15
   [647866c9] PolygonOps v0.1.2
   [2dfb63ee] PooledArrays v1.4.3
@@ -641,11 +642,11 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [43287f4e] PtrArrays v1.4.0
 ⌃ [0c0d3e7f] PureKLU v1.7.0
   [4b34888f] QOI v1.0.3
-  [1fd47b50] QuadGK v2.11.3
+⌃ [1fd47b50] QuadGK v2.11.3
 ⌃ [8a4e6c94] QuasiMonteCarlo v0.5.1
   [b3c3ace0] RangeArrays v0.3.2
   [c84ed2f1] Ratios v0.4.5
-  [a3311ec8] ReactantCore v0.1.28
+⌃ [a3311ec8] ReactantCore v0.1.28
   [3cdcf5f2] RecipesBase v1.4.0
 ⌃ [731186ca] RecursiveArrayTools v4.6.2
   [189a3867] Reexport v1.2.2
@@ -660,7 +661,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [7e49a35a] RuntimeGeneratedFunctions v0.5.27
   [fdea26ae] SIMD v3.10.1
 ⌃ [0bca4576] SciMLBase v3.61.1
-  [b3e5b1b7] SciMLBenchmarkTools v1.2.0
+⌃ [b3e5b1b7] SciMLBenchmarkTools v1.2.0
 ⌃ [31c91b34] SciMLBenchmarks v0.2.2
 ⌃ [19f34311] SciMLJacobianOperators v0.1.20
 ⌃ [a6db7da4] SciMLLogging v2.1.0
@@ -703,7 +704,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [981d1d27] TriplotBase v0.1.0
   [781d530d] TruncatedStacktraces v1.4.0
   [1cfade01] UnicodeFun v0.4.1
-  [1986cc42] Unitful v1.29.0
+⌃ [1986cc42] Unitful v1.29.0
   [013be700] UnsafeAtomics v0.4.0
   [44d3d7a6] Weave v0.10.12
   [e3aaa7dc] WebP v0.1.3
@@ -716,7 +717,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌅ [5ae413db] EarCut_jll v2.2.4+0
   [2e619515] Expat_jll v2.11.0+0
   [b22a6f82] FFMPEG_jll v9.1.0+0
-  [a3f928ae] Fontconfig_jll v2.18.4+0
+⌃ [a3f928ae] Fontconfig_jll v2.18.4+0
 ⌅ [d7e528f0] FreeType2_jll v2.14.3+1
   [559328eb] FriBidi_jll v1.0.19+0
 ⌅ [b0724c58] GettextRuntime_jll v0.22.4+0
