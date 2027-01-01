@@ -57,7 +57,7 @@ Parsing and adding reactions...done
 ────────────────────────────────────────────────────────────
                           Time              Allocations
                     ─────────────────    ──────────────────
- Tot / % measured:    13.2s / 0.0%         2.37GiB / 0.0%
+ Tot / % measured:    5.98s / 0.0%         0.96GiB / 0.0%
  ─────────────────  ─────────────────    ──────────────────
  Section    ncalls  time  %tot  avg      alloc  %tot  avg
 ────────────────────────────────────────────────────────────
@@ -126,27 +126,27 @@ show(to)
           Allocations
                                       ────────────────────────────────    ─
 ─────────────────────────────────
-          Tot / % measured:                     150s / 78.6%               
-        22.8GiB / 72.7%
+          Tot / % measured:                     138s / 85.7%               
+        18.9GiB / 79.0%
  ───────────────────────────────────  ────────────────────────────────    ─
 ─────────────────────────────────
  Section                      ncalls    time    %tot     avg               
  alloc    %tot      avg
 ───────────────────────────────────────────────────────────────────────────
 ──────────────────────────────────
- Compile jacobian - no CSE         1   70.0s   59.2%   70.0s  ████▊       8
-.81GiB   53.2%  8.81GiB  ████▎
- Compile jacobian - CSE            1   34.5s   29.2%   34.5s  ██▍         2
-.55GiB   15.4%  2.55GiB  █▎
- Calculate symbolic jacobian       1   9.51s    8.0%   9.51s  ▋           3
-.72GiB   22.5%  3.72GiB  █▊
- Build jacobian - no CSE           1   3.96s    3.4%   3.96s  ▎           1
-.36GiB    8.2%  1.36GiB  ▋
- Build jacobian - CSE              1   211ms    0.2%   211ms               
-143MiB    0.8%   143MiB  ▏
- Compute jacobian - no CSE         1   267μs    0.0%   267μs               
+ Compile jacobian - no CSE         1   70.1s   59.4%   70.1s  ████▊       8
+.81GiB   59.2%  8.81GiB  ████▊
+ Compile jacobian - CSE            1   36.3s   30.8%   36.3s  ██▌         2
+.55GiB   17.1%  2.55GiB  █▍
+ Calculate symbolic jacobian       1   8.76s    7.4%   8.76s  ▋           2
+.77GiB   18.6%  2.77GiB  █▌
+ Build jacobian - no CSE           1   2.60s    2.2%   2.60s  ▏            
+665MiB    4.4%   665MiB  ▍
+ Build jacobian - CSE              1   175ms    0.1%   175ms               
+117MiB    0.8%   117MiB
+ Compute jacobian - no CSE         1   122μs    0.0%   122μs               
   176B    0.0%     176B
- Compute jacobian - CSE            1  70.9μs    0.0%  70.9μs               
+ Compute jacobian - CSE            1  68.3μs    0.0%  68.3μs               
   176B    0.0%     176B
 ───────────────────────────────────────────────────────────────────────────
 ──────────────────────────────────
@@ -259,12 +259,12 @@ Markdown.parse(pretty_table(String, tabledata; column_labels = header, backend =
 
 | **N** | **Jacobian time** | **Jacobian allocated memory (B)** | **`build_function` time (no CSE)** | **`build_function` time (CSE)** | **First call time (no CSE)** | **First call time (CSE)** | **Second call time (no CSE)** | **Second call time (CSE)** |
 | -----:| -----------------:| ---------------------------------:| ----------------------------------:| -------------------------------:| ----------------------------:| -------------------------:| -----------------------------:| --------------------------:|
-|  10.0 |           1.00566 |                         4.47808e8 |                         0.00676837 |                       0.0100217 |                      3.20316 |                   2.32249 |                    1.14856e-6 |                 8.29286e-7 |
-|  20.0 |           1.23694 |                         5.80636e8 |                          0.0100948 |                       0.0145765 |                      5.29642 |                   3.15222 |                    2.21115e-6 |                  1.4322e-6 |
-|  40.0 |           1.59755 |                         7.61847e8 |                          0.0163742 |                       0.0206656 |                      9.06611 |                   4.84075 |                      3.843e-6 |                 1.97729e-6 |
-|  80.0 |           2.47191 |                          1.1694e9 |                          0.0305363 |                       0.0337952 |                      17.6475 |                   8.09502 |                     6.8605e-6 |                 3.53175e-6 |
-| 160.0 |           2.92231 |                         1.33729e9 |                          0.0404635 |                       0.0435165 |                      24.3047 |                   11.1837 |                      8.446e-6 |                 4.14643e-6 |
-| 320.0 |           3.33697 |                         1.51495e9 |                          0.0531795 |                       0.0583803 |                      30.7792 |                   15.1105 |                    1.03245e-5 |                  6.0865e-6 |
+|  10.0 |           1.03702 |                         4.47934e8 |                         0.00738591 |                       0.0101737 |                      3.17323 |                   2.35758 |                    1.14896e-6 |                  8.9612e-7 |
+|  20.0 |           1.29552 |                         5.80815e8 |                          0.0108711 |                        0.014665 |                       5.3284 |                   3.21137 |                    2.04743e-6 |                 1.26891e-6 |
+|  40.0 |           1.68137 |                         7.62148e8 |                          0.0176768 |                       0.0207035 |                      9.14959 |                   4.82735 |                     3.6005e-6 |                 2.03457e-6 |
+|  80.0 |           2.58546 |                         1.17001e9 |                           0.032651 |                       0.0340962 |                      19.0549 |                    8.3396 |                     6.8655e-6 |                 3.21156e-6 |
+| 160.0 |           2.99387 |                         1.33805e9 |                          0.0436409 |                       0.0446382 |                      23.7236 |                    11.117 |                    8.42933e-6 |                 4.40167e-6 |
+| 320.0 |           3.45284 |                         1.51579e9 |                          0.0574129 |                       0.0589558 |                      30.6967 |                   15.4145 |                    1.29045e-5 |                  6.0515e-6 |
 
 
 ```julia
@@ -365,7 +365,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [bac558e1] OrderedCollections v2.0.3
   [1dea7af3] OrdinaryDiffEq v7.8.4
   [91a5bcdd] Plots v1.41.11
-  [f27b6e38] Polynomials v4.1.6
+⌃ [f27b6e38] Polynomials v4.1.6
   [08abe8d2] PrettyTables v3.5.1
 ⌃ [6099a3de] PythonCall v0.9.36
 ⌃ [b4db0fb7] ReactionNetworkImporters v1.5.4
@@ -373,7 +373,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [10745b16] Statistics v1.11.5
   [123dc426] SymEngine v0.13.4
 ⌃ [2efcf032] SymbolicIndexingInterface v0.3.59
-⌃ [d1185830] SymbolicUtils v4.58.3
+  [d1185830] SymbolicUtils v4.61.3
 ⌃ [0c5d862f] Symbolics v7.55.1
   [6aa5eb33] TaylorSeries v0.23.6
   [a759f4b9] TimerOutputs v1.2.3
@@ -412,7 +412,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [b2a6c25c] BinaryHeaps v1.1.0
 ⌃ [caf10ac8] BipartiteGraphs v0.1.16
   [8e7c35d0] BlockArrays v1.11.0
-  [70df07ce] BracketingNonlinearSolve v1.17.0
+⌃ [70df07ce] BracketingNonlinearSolve v1.17.0
 ⌅ [fa961155] CEnum v0.5.0
   [96374032] CRlibm v1.2.0
   [159f3aea] Cairo v1.1.1
@@ -546,7 +546,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [e1d29d7a] Missings v1.2.1
 ⌃ [961ee093] ModelingToolkit v11.49.1
 ⌃ [7771a370] ModelingToolkitBase v1.86.0
-  [6bb917b9] ModelingToolkitTearing v1.20.10
+⌃ [6bb917b9] ModelingToolkitTearing v1.20.10
   [e94cdb99] MosaicViews v0.3.4
   [2e0e35c7] Moshi v0.3.13
 ⌃ [46d2c3a1] MuladdMacro v0.2.8
@@ -588,7 +588,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [91a5bcdd] Plots v1.41.11
 ⌃ [e409e4f3] PoissonRandom v0.4.16
   [647866c9] PolygonOps v0.1.2
-  [f27b6e38] Polynomials v4.1.6
+⌃ [f27b6e38] Polynomials v4.1.6
   [2dfb63ee] PooledArrays v1.4.3
 ⌃ [d236fae5] PreallocationTools v1.7.3
   [aea7be01] PrecompileTools v1.4.0
@@ -600,7 +600,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [0c0d3e7f] PureKLU v1.8.0
 ⌃ [6099a3de] PythonCall v0.9.36
   [4b34888f] QOI v1.0.3
-  [1fd47b50] QuadGK v2.11.3
+⌃ [1fd47b50] QuadGK v2.11.3
   [b3c3ace0] RangeArrays v0.3.2
   [c84ed2f1] Ratios v0.4.5
 ⌃ [a3311ec8] ReactantCore v0.1.28
@@ -615,7 +615,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [ae029012] Requires v1.3.1
   [9fe22ead] RespecializeParams v1.3.1
   [79098fc4] Rmath v0.9.0
-  [f2b01f46] Roots v3.0.18
+⌃ [f2b01f46] Roots v3.0.18
   [5eaf0fd0] RoundingEmulator v0.2.2
 ⌃ [7e49a35a] RuntimeGeneratedFunctions v0.5.28
 ⌃ [9dfe8606] SCCNonlinearSolve v1.17.2
@@ -659,7 +659,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [123dc426] SymEngine v0.13.4
 ⌃ [2efcf032] SymbolicIndexingInterface v0.3.59
 ⌃ [19f23fe9] SymbolicLimits v1.3.6
-⌃ [d1185830] SymbolicUtils v4.58.3
+  [d1185830] SymbolicUtils v4.61.3
 ⌃ [0c5d862f] Symbolics v7.55.1
   [3783bdb8] TableTraits v1.0.1
   [bd369af6] Tables v1.14.0

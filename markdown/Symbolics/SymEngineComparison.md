@@ -300,10 +300,10 @@ Markdown.parse(pretty_table(String, hcat(expand_ns, se_expand_t, su_expand_t, sp
 
 | **n** | **SymEngine (s)** | **SymbolicUtils (s)** | **SymPy (s)** |
 | -----:| -----------------:| ---------------------:| -------------:|
-|   8.0 |       0.000100428 |           0.000985149 |     0.0205184 |
-|  16.0 |       0.000808118 |            0.00821381 |      0.168727 |
-|  24.0 |        0.00275297 |             0.0365854 |      0.524939 |
-|  32.0 |        0.00600649 |              0.227063 |       1.19793 |
+|   8.0 |       0.000103768 |           0.000656548 |     0.0129258 |
+|  16.0 |       0.000740808 |            0.00540972 |      0.104487 |
+|  24.0 |        0.00245629 |             0.0228779 |      0.328105 |
+|  32.0 |        0.00594938 |             0.0810601 |      0.761807 |
 
 
 ```julia
@@ -362,7 +362,7 @@ Markdown.parse(pretty_table(String, hcat(["d/dx expand((x^y+y^z+z^x)^50)"], se_d
 
 |                 **benchmark** | **SymEngine (s)** | **SymbolicUtils (s)** | **SymPy (s)** |
 | -----------------------------:| -----------------:| ---------------------:| -------------:|
-| d/dx expand((x^y+y^z+z^x)^50) |        0.00269252 |              0.046969 |       2.82603 |
+| d/dx expand((x^y+y^z+z^x)^50) |        0.00241834 |             0.0275536 |       1.74674 |
 
 
 
@@ -407,10 +407,10 @@ Markdown.parse(pretty_table(String,
 
 |                   **method** | **coefficients** | **time (s)** |
 | ----------------------------:| ----------------:| ------------:|
-|                    SymEngine |         symbolic |  0.000595432 |
-|             Symbolics.taylor |        numerical |   0.00675301 |
-| SymbolicUtils + TaylorSeries |        numerical |  0.000105247 |
-|                        SymPy |         symbolic |     0.580956 |
+|                    SymEngine |         symbolic |  0.000569012 |
+|             Symbolics.taylor |        numerical |   0.00388438 |
+| SymbolicUtils + TaylorSeries |        numerical |    6.0715e-5 |
+|                        SymPy |         symbolic |     0.372974 |
 
 
 
@@ -448,7 +448,7 @@ Markdown.parse(pretty_table(String, hcat(["{a,b,c} -> {1,2,3} in trig product"],
 
 |                       **benchmark** | **SymEngine (s)** | **SymbolicUtils (s)** | **SymPy (s)** |
 | -----------------------------------:| -----------------:| ---------------------:| -------------:|
-| {a,b,c} -\> {1,2,3} in trig product |         4.4182e-6 |             2.2201e-5 |     0.0027202 |
+| {a,b,c} -\> {1,2,3} in trig product |         4.6708e-6 |             1.2514e-5 |    0.00162834 |
 
 
 
@@ -544,8 +544,8 @@ Markdown.parse(pretty_table(String,
 
 | **workload** | **SymEngine subs (s)** | **SU Substituter (s)** | **SU IRSubstituter (s)** | **SymPy subs (s)** |
 | ------------:| ----------------------:| ----------------------:| ------------------------:| ------------------:|
-|   dense rule |            0.000439871 |              0.0017537 |               0.00163909 |           0.921311 |
-|  sparse rule |            0.000424312 |             0.00038568 |              0.000276175 |           0.406242 |
+|   dense rule |            0.000339034 |            0.000907785 |               0.00085247 |           0.609341 |
+|  sparse rule |            0.000326881 |            0.000192596 |              0.000126661 |           0.264634 |
 
 
 ```julia
@@ -668,8 +668,8 @@ Markdown.parse(pretty_table(String,
 
 |   **workload** | **SymEngine free_symbols (s)** | **SU search_variables! (s)** | **SU + IRStructure (s)** | **SymPy free_symbols (s)** |
 | --------------:| ------------------------------:| ----------------------------:| ------------------------:| --------------------------:|
-| common subtree |                    0.000333462 |                  0.000561358 |               0.00026278 |                 0.00489533 |
-|     dissimilar |                    0.000215131 |                  0.000257891 |              0.000115095 |                 0.00165948 |
+| common subtree |                    0.000313486 |                  0.000354214 |              0.000167809 |                 0.00304924 |
+|     dissimilar |                    0.000133304 |                   0.00014229 |                 6.791e-5 |                 0.00104177 |
 
 
 ```julia
@@ -766,7 +766,7 @@ Markdown.parse(pretty_table(String, hcat(["eval_double(10000-deep nest)"], se_ev
 
 |                **benchmark** | **SymEngine (s)** | **SymbolicUtils (s)** | **SymPy (s)** |
 | ----------------------------:| -----------------:| ---------------------:| -------------:|
-| eval_double(10000-deep nest) |        0.00418452 |             0.0489701 |       13.7175 |
+| eval_double(10000-deep nest) |        0.00374192 |              0.028912 |       9.57374 |
 
 
 
@@ -897,10 +897,10 @@ Markdown.parse(pretty_table(String,
 
 | **benchmark** | **SymEngine (s)** | **SymbolicUtils (s)** | **SymPy (s)** |
 | -------------:| -----------------:| ---------------------:| -------------:|
-| init (no CSE) |       0.000628824 |            0.00690618 |     0.0202106 |
-|    init (CSE) |         5.7057e-5 |            0.00163153 |     0.0147787 |
-| call (no CSE) |          5.278e-6 |            9.44355e-7 |     3.5516e-5 |
-|    call (CSE) |         3.4772e-7 |            1.17311e-7 |      2.645e-6 |
+| init (no CSE) |       0.000434856 |            0.00396409 |     0.0127793 |
+|    init (CSE) |         4.0978e-5 |           0.000992397 |    0.00958932 |
+| call (no CSE) |        3.52814e-6 |            6.05937e-7 |     2.9737e-5 |
+|    call (CSE) |        2.27677e-7 |            8.35894e-8 |      2.104e-6 |
 
 
 
@@ -925,16 +925,16 @@ Markdown.parse(pretty_table(String, hcat(names, se_t, su_t, sp_t);
 
 |                                  **benchmark** | **SymEngine (s)** | **SymbolicUtils (s)** | **SymPy (s)** |
 | ----------------------------------------------:| -----------------:| ---------------------:| -------------:|
-|               diff of expand((x^y+y^z+z^x)^50) |        0.00269252 |              0.046969 |       2.82603 |
-|                series(sin(cos(1+x)), 15 terms) |       0.000595432 |            0.00675301 |      0.580956 |
-|                substitute trig product {a,b,c} |         4.4182e-6 |             2.2201e-5 |     0.0027202 |
-|  substitute 10^5-draw random expr (dense rule) |       0.000439871 |            0.00163909 |      0.921311 |
-| substitute 10^5-draw random expr (sparse rule) |       0.000424312 |           0.000276175 |      0.406242 |
-|              variable search (common subtrees) |       0.000333462 |            0.00026278 |    0.00489533 |
-|             variable search (dissimilar exprs) |       0.000215131 |           0.000115095 |    0.00165948 |
-|                 eval_double of 10000-deep expr |        0.00418452 |             0.0489701 |       13.7175 |
-|                          codegen init (no CSE) |       0.000628824 |            0.00690618 |     0.0202106 |
-|                            compiled call (CSE) |         3.4772e-7 |            1.17311e-7 |      2.645e-6 |
+|               diff of expand((x^y+y^z+z^x)^50) |        0.00241834 |             0.0275536 |       1.74674 |
+|                series(sin(cos(1+x)), 15 terms) |       0.000569012 |            0.00388438 |      0.372974 |
+|                substitute trig product {a,b,c} |         4.6708e-6 |             1.2514e-5 |    0.00162834 |
+|  substitute 10^5-draw random expr (dense rule) |       0.000339034 |            0.00085247 |      0.609341 |
+| substitute 10^5-draw random expr (sparse rule) |       0.000326881 |           0.000126661 |      0.264634 |
+|              variable search (common subtrees) |       0.000313486 |           0.000167809 |    0.00304924 |
+|             variable search (dissimilar exprs) |       0.000133304 |              6.791e-5 |    0.00104177 |
+|                 eval_double of 10000-deep expr |        0.00374192 |              0.028912 |       9.57374 |
+|                          codegen init (no CSE) |       0.000434856 |            0.00396409 |     0.0127793 |
+|                            compiled call (CSE) |        2.27677e-7 |            8.35894e-8 |      2.104e-6 |
 
 
 ```julia
@@ -984,11 +984,11 @@ Build Info:
   Official https://julialang.org release
 Platform Info:
   OS: Linux (x86_64-linux-gnu)
-  CPU: 28 × AMD Ryzen 9 5950X 16-Core Processor
+  CPU: 10 × AMD Ryzen 5 9600X 6-Core Processor
   WORD_SIZE: 64
-  LLVM: libLLVM-18.1.7 (ORCJIT, znver3)
+  LLVM: libLLVM-18.1.7 (ORCJIT, znver5)
   GC: Built with stock GC
-Threads: 28 default, 1 interactive, 28 GC (on 28 virtual cores)
+Threads: 10 default, 1 interactive, 10 GC (on 10 virtual cores)
 Environment:
   JULIA_NUM_THREADS = auto
   JULIA_PYTHONCALL_EXE = /home/fleet/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/Symbolics/.CondaPkg/.pixi/envs/default/bin/python
@@ -1010,7 +1010,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [bac558e1] OrderedCollections v2.0.3
   [1dea7af3] OrdinaryDiffEq v7.8.4
   [91a5bcdd] Plots v1.41.11
-  [f27b6e38] Polynomials v4.1.6
+⌃ [f27b6e38] Polynomials v4.1.6
   [08abe8d2] PrettyTables v3.5.1
 ⌃ [6099a3de] PythonCall v0.9.36
 ⌃ [b4db0fb7] ReactionNetworkImporters v1.5.4
@@ -1018,7 +1018,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [10745b16] Statistics v1.11.5
   [123dc426] SymEngine v0.13.4
 ⌃ [2efcf032] SymbolicIndexingInterface v0.3.59
-⌃ [d1185830] SymbolicUtils v4.58.3
+⌃ [d1185830] SymbolicUtils v4.61.3
 ⌃ [0c5d862f] Symbolics v7.55.1
   [6aa5eb33] TaylorSeries v0.23.6
   [a759f4b9] TimerOutputs v1.2.3
@@ -1057,7 +1057,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [b2a6c25c] BinaryHeaps v1.1.0
 ⌃ [caf10ac8] BipartiteGraphs v0.1.16
   [8e7c35d0] BlockArrays v1.11.0
-  [70df07ce] BracketingNonlinearSolve v1.17.0
+⌃ [70df07ce] BracketingNonlinearSolve v1.17.0
 ⌅ [fa961155] CEnum v0.5.0
   [96374032] CRlibm v1.2.0
   [159f3aea] Cairo v1.1.1
@@ -1191,7 +1191,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [e1d29d7a] Missings v1.2.1
 ⌃ [961ee093] ModelingToolkit v11.49.1
 ⌃ [7771a370] ModelingToolkitBase v1.86.0
-  [6bb917b9] ModelingToolkitTearing v1.20.10
+⌃ [6bb917b9] ModelingToolkitTearing v1.20.10
   [e94cdb99] MosaicViews v0.3.4
   [2e0e35c7] Moshi v0.3.13
 ⌃ [46d2c3a1] MuladdMacro v0.2.8
@@ -1233,7 +1233,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [91a5bcdd] Plots v1.41.11
 ⌃ [e409e4f3] PoissonRandom v0.4.16
   [647866c9] PolygonOps v0.1.2
-  [f27b6e38] Polynomials v4.1.6
+⌃ [f27b6e38] Polynomials v4.1.6
   [2dfb63ee] PooledArrays v1.4.3
 ⌃ [d236fae5] PreallocationTools v1.7.3
   [aea7be01] PrecompileTools v1.4.0
@@ -1245,7 +1245,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [0c0d3e7f] PureKLU v1.8.0
 ⌃ [6099a3de] PythonCall v0.9.36
   [4b34888f] QOI v1.0.3
-  [1fd47b50] QuadGK v2.11.3
+⌃ [1fd47b50] QuadGK v2.11.3
   [b3c3ace0] RangeArrays v0.3.2
   [c84ed2f1] Ratios v0.4.5
 ⌃ [a3311ec8] ReactantCore v0.1.28
@@ -1260,7 +1260,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [ae029012] Requires v1.3.1
   [9fe22ead] RespecializeParams v1.3.1
   [79098fc4] Rmath v0.9.0
-  [f2b01f46] Roots v3.0.18
+⌃ [f2b01f46] Roots v3.0.18
   [5eaf0fd0] RoundingEmulator v0.2.2
 ⌃ [7e49a35a] RuntimeGeneratedFunctions v0.5.28
 ⌃ [9dfe8606] SCCNonlinearSolve v1.17.2
@@ -1304,7 +1304,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [123dc426] SymEngine v0.13.4
 ⌃ [2efcf032] SymbolicIndexingInterface v0.3.59
 ⌃ [19f23fe9] SymbolicLimits v1.3.6
-⌃ [d1185830] SymbolicUtils v4.58.3
+⌃ [d1185830] SymbolicUtils v4.61.3
 ⌃ [0c5d862f] Symbolics v7.55.1
   [3783bdb8] TableTraits v1.0.1
   [bd369af6] Tables v1.14.0
