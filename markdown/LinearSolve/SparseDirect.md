@@ -258,12 +258,12 @@ end
 ```
 dim | phase           | fastest at N=max | time (s)
 ----+-----------------+------------------+---------
-  1 | first solve     | PureKLU          | 0.00242
-  1 | cached re-solve | PureKLU          | 0.000327
-  2 | first solve     | Sparspak         | 0.0289
-  2 | cached re-solve | UMFPACK          | 0.00109
-  3 | first solve     | Default          | 0.0506
-  3 | cached re-solve | Pardiso          | 0.00883
+  1 | first solve     | PureKLU          | 0.00253
+  1 | cached re-solve | PureKLU          | 0.000328
+  2 | first solve     | Sparspak         | 0.0287
+  2 | cached re-solve | UMFPACK          | 0.00107
+  3 | first solve     | Default          | 0.0582
+  3 | cached re-solve | SupernodalLU     | 0.0104
 ```
 
 
@@ -342,33 +342,33 @@ Base.Text(report_summary_markdown(sparse_report))
 
 | Algorithm | Usable points | Best error | Min time (s) | Tags |
 |:--|:--|--:|--:|:--|
-| Default | 4/4 | 4.62e-14 | 0.00753 | polyalgorithm, linearsolve, reference, sparse, factorize, linear_solver |
-| KLUFactorization | 4/4 | 7.28e-14 | 0.00904 | sparse_lu, linearsolve, reference, direct, sparse, factorize, linear_solver |
-| QRFactorization | 4/4 | 1.45e-13 | 0.0189 | qr, linearsolve, direct, sparse, factorize, linear_solver |
-| UMFPACKFactorization | 4/4 | 4.82e-14 | 0.0087 | sparse_lu, linearsolve, reference, direct, sparse, factorize, linear_solver |
+| Default | 4/4 | 4.62e-14 | 0.00734 | polyalgorithm, linearsolve, reference, sparse, factorize, linear_solver |
+| KLUFactorization | 4/4 | 7.28e-14 | 0.00915 | sparse_lu, linearsolve, reference, direct, sparse, factorize, linear_solver |
+| QRFactorization | 4/4 | 1.45e-13 | 0.0191 | qr, linearsolve, direct, sparse, factorize, linear_solver |
+| UMFPACKFactorization | 4/4 | 4.82e-14 | 0.00869 | sparse_lu, linearsolve, reference, direct, sparse, factorize, linear_solver |
 | PureKLUFactorization | 4/4 | 6.44e-14 | 0.00906 | sparse_lu, linearsolve, pure_julia, direct, sparse, factorize, linear_solver |
-| PureUMFPACKFactorization | 4/4 | 7.01e-14 | 0.015 | sparse_lu, linearsolve, pure_julia, direct, sparse, factorize, linear_solver |
-| SupernodalLUFactorization | 4/4 | 4.62e-14 | 0.00776 | sparse_lu, linearsolve, pure_julia, direct, sparse, factorize, linear_solver |
-| MKLPardisoFactorize | 4/4 | 3.12e-14 | 0.0114 | sparse_lu, pardiso, external, direct, sparse, factorize, linear_solver |
-| SparspakFactorization | 4/4 | 3.92e-14 | 0.00644 | sparse_lu, sparspak, external, direct, sparse, factorize, linear_solver |
+| PureUMFPACKFactorization | 4/4 | 7.01e-14 | 0.0151 | sparse_lu, linearsolve, pure_julia, direct, sparse, factorize, linear_solver |
+| SupernodalLUFactorization | 4/4 | 4.62e-14 | 0.00758 | sparse_lu, linearsolve, pure_julia, direct, sparse, factorize, linear_solver |
+| MKLPardisoFactorize | 4/4 | 3.12e-14 | 0.0118 | sparse_lu, pardiso, external, direct, sparse, factorize, linear_solver |
+| SparspakFactorization | 4/4 | 3.92e-14 | 0.00657 | sparse_lu, sparspak, external, direct, sparse, factorize, linear_solver |
 | SparseColumnPivotedQRFactorization | 4/4 | 1.04e-13 | 0.579 | sparse_qr, linearsolve, direct, sparse, factorize, linear_solver |
-| SupernodalLUFactorization (threaded) | 4/4 | 4.62e-14 | 0.00786 | sparse_lu, linearsolve, pure_julia, threaded, direct, sparse, factorize, linear_solver |
+| SupernodalLUFactorization (threaded) | 4/4 | 4.62e-14 | 0.00791 | sparse_lu, linearsolve, pure_julia, threaded, direct, sparse, factorize, linear_solver |
 
 ## Lane: `:resolve` (`:relres`)
 
 | Algorithm | Usable points | Best error | Min time (s) | Tags |
 |:--|:--|--:|--:|:--|
-| Default | 4/4 | 3.5e-14 | 0.000268 | polyalgorithm, linearsolve, reference, sparse, resolve, cache_reuse, linear_solver |
+| Default | 4/4 | 3.5e-14 | 0.000263 | polyalgorithm, linearsolve, reference, sparse, resolve, cache_reuse, linear_solver |
 | KLUFactorization | 4/4 | 5.52e-14 | 0.000192 | sparse_lu, linearsolve, reference, direct, sparse, resolve, cache_reuse, linear_solver |
-| QRFactorization | 4/4 | 1.09e-13 | 0.0013 | qr, linearsolve, direct, sparse, resolve, cache_reuse, linear_solver |
-| UMFPACKFactorization | 4/4 | 3.68e-14 | 0.000188 | sparse_lu, linearsolve, reference, direct, sparse, resolve, cache_reuse, linear_solver |
-| PureKLUFactorization | 4/4 | 4.87e-14 | 0.00022 | sparse_lu, linearsolve, pure_julia, direct, sparse, resolve, cache_reuse, linear_solver |
-| PureUMFPACKFactorization | 4/4 | 5.33e-14 | 0.000228 | sparse_lu, linearsolve, pure_julia, direct, sparse, resolve, cache_reuse, linear_solver |
-| SupernodalLUFactorization | 4/4 | 3.5e-14 | 0.000261 | sparse_lu, linearsolve, pure_julia, direct, sparse, resolve, cache_reuse, linear_solver |
-| MKLPardisoFactorize | 4/4 | 2.35e-14 | 0.000601 | sparse_lu, pardiso, external, direct, sparse, resolve, cache_reuse, linear_solver |
-| SparspakFactorization | 4/4 | 2.98e-14 | 0.00108 | sparse_lu, sparspak, external, direct, sparse, resolve, cache_reuse, linear_solver |
-| SparseColumnPivotedQRFactorization | 4/4 | 7.85e-14 | 0.00385 | sparse_qr, linearsolve, direct, sparse, resolve, cache_reuse, linear_solver |
-| SupernodalLUFactorization (threaded) | 4/4 | 3.5e-14 | 0.000301 | sparse_lu, linearsolve, pure_julia, threaded, direct, sparse, resolve, cache_reuse, linear_solver |
+| QRFactorization | 4/4 | 1.09e-13 | 0.00131 | qr, linearsolve, direct, sparse, resolve, cache_reuse, linear_solver |
+| UMFPACKFactorization | 4/4 | 3.68e-14 | 0.000192 | sparse_lu, linearsolve, reference, direct, sparse, resolve, cache_reuse, linear_solver |
+| PureKLUFactorization | 4/4 | 4.87e-14 | 0.000216 | sparse_lu, linearsolve, pure_julia, direct, sparse, resolve, cache_reuse, linear_solver |
+| PureUMFPACKFactorization | 4/4 | 5.33e-14 | 0.000232 | sparse_lu, linearsolve, pure_julia, direct, sparse, resolve, cache_reuse, linear_solver |
+| SupernodalLUFactorization | 4/4 | 3.5e-14 | 0.000265 | sparse_lu, linearsolve, pure_julia, direct, sparse, resolve, cache_reuse, linear_solver |
+| MKLPardisoFactorize | 4/4 | 2.35e-14 | 0.000579 | sparse_lu, pardiso, external, direct, sparse, resolve, cache_reuse, linear_solver |
+| SparspakFactorization | 4/4 | 2.98e-14 | 0.0011 | sparse_lu, sparspak, external, direct, sparse, resolve, cache_reuse, linear_solver |
+| SparseColumnPivotedQRFactorization | 4/4 | 7.85e-14 | 0.00378 | sparse_qr, linearsolve, direct, sparse, resolve, cache_reuse, linear_solver |
+| SupernodalLUFactorization (threaded) | 4/4 | 3.5e-14 | 0.000305 | sparse_lu, linearsolve, pure_julia, threaded, direct, sparse, resolve, cache_reuse, linear_solver |
 
 ## Failures and Timeouts
 
@@ -458,7 +458,7 @@ Package Information:
 Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/LinearSolve/Project.toml`
   [6e4b80f9] BenchmarkTools v1.8.0
   [29a986be] FastLapackInterface v2.1.1
-⌃ [7ed4a6bd] LinearSolve v5.26.2
+  [7ed4a6bd] LinearSolve v5.26.16
   [b51810bb] MatrixDepot v1.1.3
   [46dd5b70] Pardiso v1.1.2
   [91a5bcdd] Plots v1.41.11
@@ -550,7 +550,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌅ [23fbe1c1] Latexify v0.16.18
   [10f19ff3] LayoutPointers v0.1.17
 ⌃ [21706172] LazyJLLWrappers v1.2.7
-⌃ [7ed4a6bd] LinearSolve v5.26.2
+  [7ed4a6bd] LinearSolve v5.26.16
   [2ab3a3ac] LogExpFunctions v1.0.6
   [e6f89c97] LoggingExtras v1.3.0
   [bdcacae8] LoopVectorization v0.12.178
@@ -600,7 +600,6 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [7e506255] ScopedValues v1.6.2
   [6c6a2e73] Scratch v1.3.0
   [91c51154] SentinelArrays v1.4.11
-  [efcf1570] Setfield v1.2.0
   [992d4aef] Showoff v1.1.1
   [a2af1166] SortingAlgorithms v1.2.3
 ⌃ [bd59d7e1] SparseBandedMatrices v1.4.2

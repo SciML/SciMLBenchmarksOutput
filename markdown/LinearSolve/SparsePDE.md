@@ -176,11 +176,11 @@ Package Information:
 Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/LinearSolve/Project.toml`
   [6e4b80f9] BenchmarkTools v1.8.0
   [29a986be] FastLapackInterface v2.1.1
-⌃ [7ed4a6bd] LinearSolve v5.26.2
+  [7ed4a6bd] LinearSolve v5.26.16
   [b51810bb] MatrixDepot v1.1.3
   [46dd5b70] Pardiso v1.1.2
   [91a5bcdd] Plots v1.41.11
-  [b7e1f0a2] PureUMFPACK v1.2.1
+⌃ [b7e1f0a2] PureUMFPACK v1.2.1
   [f2c3362d] RecursiveFactorization v0.2.30
 ⌃ [0bca4576] SciMLBase v3.63.0
 ⌃ [b3e5b1b7] SciMLBenchmarkTools v1.1.0
@@ -201,7 +201,7 @@ And the full manifest:
 
 ```
 Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/LinearSolve/Manifest.toml`
-  [47edcb42] ADTypes v1.25.1
+⌃ [47edcb42] ADTypes v1.25.1
   [14f7f29c] AMD v0.5.4
   [7d9f7c33] Accessors v0.1.46
   [79e6a3ab] Adapt v4.8.1
@@ -244,10 +244,10 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [53c48c17] FixedPointNumbers v0.9.4
   [1fa38f19] Format v1.3.7
   [069b7b12] FunctionWrappers v1.1.3
-  [77dc65aa] FunctionWrappersWrappers v1.13.1
+⌃ [77dc65aa] FunctionWrappersWrappers v1.13.1
   [46192b85] GPUArraysCore v0.2.2
-  [28b8d3ca] GR v0.73.30
-  [f67ccb44] HDF5 v0.17.5
+⌃ [28b8d3ca] GR v0.73.30
+⌅ [f67ccb44] HDF5 v0.17.5
   [0e5da7e1] HDF5DocURLs v1.1.0
   [076d061b] HashArrayMappedTries v0.2.0
 ⌅ [eafb193a] Highlights v0.5.3
@@ -268,7 +268,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌅ [23fbe1c1] Latexify v0.16.18
   [10f19ff3] LayoutPointers v0.1.17
 ⌃ [21706172] LazyJLLWrappers v1.2.7
-⌃ [7ed4a6bd] LinearSolve v5.26.2
+  [7ed4a6bd] LinearSolve v5.26.16
   [2ab3a3ac] LogExpFunctions v1.0.6
   [e6f89c97] LoggingExtras v1.3.0
   [bdcacae8] LoopVectorization v0.12.178
@@ -297,7 +297,7 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
   [08abe8d2] PrettyTables v3.5.1
   [43287f4e] PtrArrays v1.4.0
 ⌃ [0c0d3e7f] PureKLU v1.7.2
-  [b7e1f0a2] PureUMFPACK v1.2.1
+⌃ [b7e1f0a2] PureUMFPACK v1.2.1
   [3cdcf5f2] RecipesBase v1.4.0
   [01d81517] RecipesPipeline v0.6.12
 ⌃ [731186ca] RecursiveArrayTools v4.7.0
@@ -313,16 +313,15 @@ Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/Sci
 ⌃ [31c91b34] SciMLBenchmarks v0.2.3
 ⌃ [a6db7da4] SciMLLogging v2.1.1
 ⌃ [c0aeaf25] SciMLOperators v1.30.7
-  [431bcebd] SciMLPublic v1.3.1
+⌃ [431bcebd] SciMLPublic v1.3.1
   [53ae85a6] SciMLStructures v1.10.7
   [7e506255] ScopedValues v1.6.2
   [6c6a2e73] Scratch v1.3.0
   [91c51154] SentinelArrays v1.4.11
-  [efcf1570] Setfield v1.2.0
   [992d4aef] Showoff v1.1.1
   [a2af1166] SortingAlgorithms v1.2.3
-  [bd59d7e1] SparseBandedMatrices v1.4.2
-  [a57abbd0] SparseColumnPivotedQR v2.2.1
+⌃ [bd59d7e1] SparseBandedMatrices v1.4.2
+⌃ [a57abbd0] SparseColumnPivotedQR v2.2.1
   [e56a9233] Sparspak v0.3.15
 ⌃ [d9f839d0] SpecializedDeepcopy v0.2.2
   [aedffcd0] Static v1.4.7
