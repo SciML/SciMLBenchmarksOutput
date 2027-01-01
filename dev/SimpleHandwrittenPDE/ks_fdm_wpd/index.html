@@ -50,7 +50,7 @@ test_sol = TestSolution(sol);
 
 tslices = LinRange(prob.tspan..., 50)
 ys = mapreduce(sol, hcat, tslices)
-plt = heatmap(xs, tslices, ys&#39;, xlabel=&quot;x&quot;, ylabel=&quot;t&quot;)</code></pre><pre><code class="nohighlight hljs">4.951862 seconds (15.38 M allocations: 871.358 MiB, 2.60% gc time, 86.69%
+plt = heatmap(xs, tslices, ys&#39;, xlabel=&quot;x&quot;, ylabel=&quot;t&quot;)</code></pre><pre><code class="nohighlight hljs">4.383193 seconds (15.39 M allocations: 871.972 MiB, 5.81% gc time, 87.23%
  compilation time)</code></pre><p><img src="../figures/ks_fdm_wpd_3_1.png" alt/></p><h2 id="Work-Precision-Diagrams"><a class="docs-heading-anchor" href="#Work-Precision-Diagrams">Work-Precision Diagrams</a><a id="Work-Precision-Diagrams-1"></a><a class="docs-heading-anchor-permalink" href="#Work-Precision-Diagrams" title="Permalink"></a></h2><h3 id="High-Tolerances"><a class="docs-heading-anchor" href="#High-Tolerances">High Tolerances</a><a id="High-Tolerances-1"></a><a class="docs-heading-anchor-permalink" href="#High-Tolerances" title="Permalink"></a></h3><h4 id="Implicit-Explicit-Methods"><a class="docs-heading-anchor" href="#Implicit-Explicit-Methods">Implicit-Explicit Methods</a><a id="Implicit-Explicit-Methods-1"></a><a class="docs-heading-anchor-permalink" href="#Implicit-Explicit-Methods" title="Permalink"></a></h4><pre><code class="language-julia hljs">abstols = 0.1 .^ (3:6) # all fixed dt methods so these don&#39;t matter much
 reltols = 0.1 .^ (3:6)
 multipliers = 0.3 .^ (0:3)
@@ -74,7 +74,7 @@ plot(wp, label=labels, markershape=:auto, title=&quot;IMEX Methods, High Toleran
 CNAB2
 CNLF2
 SBDF2
- 92.442957 seconds (144.58 M allocations: 23.229 GiB, 4.73% gc time, 23.62%
+ 79.297381 seconds (144.59 M allocations: 23.229 GiB, 2.99% gc time, 24.03%
  compilation time: 2% of which was recompilation)</code></pre><p><img src="../figures/ks_fdm_wpd_4_1.png" alt/></p><h4 id="Exponential-Integrators"><a class="docs-heading-anchor" href="#Exponential-Integrators">Exponential Integrators</a><a id="Exponential-Integrators-1"></a><a class="docs-heading-anchor-permalink" href="#Exponential-Integrators" title="Permalink"></a></h4><pre><code class="language-julia hljs">abstols = 0.1 .^ (3:6) # all fixed dt methods so these don&#39;t matter much
 reltols = 0.1 .^ (3:6)
 multipliers = 0.3 .^ (0:3)
@@ -116,7 +116,7 @@ HochOst4 (caching)
 HochOst4 (m=20)
 Friedli (caching)
 Friedli (m=20)
-260.944389 seconds (248.69 M allocations: 125.599 GiB, 7.11% gc time, 7.13%
+215.985515 seconds (248.75 M allocations: 125.602 GiB, 4.70% gc time, 7.61%
  compilation time)</code></pre><p><img src="../figures/ks_fdm_wpd_5_1.png" alt/></p><h4 id="Stabilized-Integrators"><a class="docs-heading-anchor" href="#Stabilized-Integrators">Stabilized Integrators</a><a id="Stabilized-Integrators-1"></a><a class="docs-heading-anchor-permalink" href="#Stabilized-Integrators" title="Permalink"></a></h4><pre><code class="language-julia hljs">abstols = 0.1 .^ (3:6)
 reltols = 0.1 .^ (3:6)
 
@@ -140,7 +140,7 @@ plot(wp, label=labels, markershape=:auto, title=&quot;Stabilized Methods, High T
 TSRKC3
 RKC
 ROCK2
- 13.087314 seconds (35.45 M allocations: 4.638 GiB, 7.10% gc time, 89.29% c
+ 10.707192 seconds (35.43 M allocations: 4.638 GiB, 4.46% gc time, 91.94% c
 ompilation time)</code></pre><p><img src="../figures/ks_fdm_wpd_6_1.png" alt/></p><h4 id="Multirate-Methods"><a class="docs-heading-anchor" href="#Multirate-Methods">Multirate Methods</a><a id="Multirate-Methods-1"></a><a class="docs-heading-anchor-permalink" href="#Multirate-Methods" title="Permalink"></a></h4><p>The methods from OrdinaryDiffEqMultirate.jl consume the same <code>SplitODEProblem</code>: the first component (the linear term containing the fourth derivative operator) is advanced with <code>m</code> explicit substeps inside every macro step, while the nonlinear convection is evaluated only at the macro rate. Multirate integration is built for problems whose slow component is expensive per evaluation. Here the slow component costs two sparse matrix-vector products, no more than the fast one, so the substeps buy stability on a genuinely stiff operator without saving any slow work, and the comparison against <code>CNAB2</code> and <code>ETDRK2</code> measures what that costs relative to treating the stiff term implicitly or exactly.</p><p>The linear operator has spectral radius about <code>1.4e4</code>. With macro steps up to <code>2e-3</code>, the choice <code>m = 32</code> puts the largest micro step at <code>2e-3 * 1.4e4 / 32</code>, about 0.9, inside the explicit micro stability bound of 2 with a factor of two margin. A scan from <code>m = 32</code> to <code>m = 128</code> left every error essentially unchanged, so the macro error dominates and larger <code>m</code> is pure cost. The methods are run at fixed macro steps, matching the other fixed step methods in this file.</p><p>For cross family context the same six reference methods appear in every multirate figure of this folder: adaptive <code>Tsit5</code>, <code>Rodas5P</code>, <code>FBDF</code>, and <code>NordsieckBDF</code> on the joined right hand side (<code>FBDF</code> cannot consume the split form), <code>KenCarp4</code> on the split problem, and fixed step <code>ETDRK4</code> at the step sizes this file uses for it elsewhere. On this problem <code>KenCarp4</code> gets the Krylov linear solver: its dense default spends minutes per solve even at loose tolerances here, the same cost problem the implicit block below documents. The adaptive sweep runs at <code>1e-4</code> to <code>1e-7</code> rather than this file&#39;s usual <code>1e-3</code> start because the Krylov <code>KenCarp4</code> solve stalls into a singular factorization at <code>1e-3</code> on this problem; the fixed step methods are unaffected by the tolerance values.</p><pre><code class="language-julia hljs">abstols = 0.1 .^ (4:7) # all fixed dt methods so these don&#39;t matter much
 reltols = 0.1 .^ (4:7)
 multipliers = 0.5 .^ (0:3)
@@ -204,7 +204,7 @@ Tsit5
 Rodas5P
 FBDF
 NordsieckBDF
-101.278649 seconds (163.63 M allocations: 42.177 GiB, 6.39% gc time, 39.05%
+ 90.893948 seconds (163.94 M allocations: 42.188 GiB, 4.99% gc time, 39.92%
  compilation time)</code></pre><p><img src="../figures/ks_fdm_wpd_7_1.png" alt/></p><p>Compare the explicit multirate methods with the single-rate references at matched error. The multirate methods use <code>m = 32</code> micro steps, and <code>MRAB</code> freezes the convection term over each macro step.</p><p>The implicit multirate members treat the slow component implicitly, so for them the split is used in the reverse orientation: the stiff linear term becomes the implicitly handled slow part and the nonlinear convection is micro stepped explicitly. In this orientation the methods act as IMEX integrators whose explicit part is subdivided <code>m</code> times per stage; the convection is not fast, the substeps resolve nothing, and <code>m = 2</code> is kept at the smallest useful value. <code>KenCarp3</code> and <code>KenCarp4</code> on the original problem make the same implicit and explicit assignment of the two terms, which makes them the natural single rate references; they are given the Krylov linear solver here because their dense default costs minutes per solve on this problem at the tighter tolerances, as the low tolerance section below also shows. The cross family references from the figure above run here as well over this tolerance range. These methods are adaptive apart from <code>ETDRK4</code>, which keeps its fixed step convention.</p><pre><code class="language-julia hljs">Astiff = convert(AbstractMatrix, prob.f.f1.f)
 p_stiff = (; D1 = prob.p.D1, alpha = prob.p.alpha, A = Astiff)
 stiff_linear!(du, u, p, t) = mul!(du, p.A, u)
@@ -250,8 +250,8 @@ Tsit5
 Rodas5P
 FBDF
 NordsieckBDF
-101.531207 seconds (342.61 M allocations: 155.951 GiB, 24.06% gc time, 20.5
-4% compilation time)</code></pre><p><img src="../figures/ks_fdm_wpd_8_1.png" alt/></p><p>The multirate and Krylov <code>KenCarp</code> methods use the same implicit and explicit term assignment. The single-rate references solve the joined problem. Compare costs at matched error and check which error ranges each sweep reaches.</p><h4 id="Comparisons-Between-Families"><a class="docs-heading-anchor" href="#Comparisons-Between-Families">Comparisons Between Families</a><a id="Comparisons-Between-Families-1"></a><a class="docs-heading-anchor-permalink" href="#Comparisons-Between-Families" title="Permalink"></a></h4><pre><code class="language-julia hljs">abstols = 0.1 .^ (3:6)
+ 83.399216 seconds (377.71 M allocations: 174.255 GiB, 15.57% gc time, 22.3
+7% compilation time)</code></pre><p><img src="../figures/ks_fdm_wpd_8_1.png" alt/></p><p>The multirate and Krylov <code>KenCarp</code> methods use the same implicit and explicit term assignment. The single-rate references solve the joined problem. Compare costs at matched error and check which error ranges each sweep reaches.</p><h4 id="Comparisons-Between-Families"><a class="docs-heading-anchor" href="#Comparisons-Between-Families">Comparisons Between Families</a><a id="Comparisons-Between-Families-1"></a><a class="docs-heading-anchor-permalink" href="#Comparisons-Between-Families" title="Permalink"></a></h4><pre><code class="language-julia hljs">abstols = 0.1 .^ (3:6)
 reltols = 0.1 .^ (3:6)
 multipliers = 0.3 .^ (0:3)
 setups = [
@@ -277,8 +277,8 @@ CNAB2 (Krylov)
 ETDRK2 (caching)
 ROCK4
 TSRKC3
- 25.881313 seconds (33.90 M allocations: 18.551 GiB, 11.31% gc time, 8.72% 
-compilation time)</code></pre><p><img src="../figures/ks_fdm_wpd_9_1.png" alt/></p><h3 id="Low-Tolerances"><a class="docs-heading-anchor" href="#Low-Tolerances">Low Tolerances</a><a id="Low-Tolerances-1"></a><a class="docs-heading-anchor-permalink" href="#Low-Tolerances" title="Permalink"></a></h3><h4 id="Implicit-Explicit-Methods-2"><a class="docs-heading-anchor" href="#Implicit-Explicit-Methods-2">Implicit-Explicit Methods</a><a class="docs-heading-anchor-permalink" href="#Implicit-Explicit-Methods-2" title="Permalink"></a></h4><p>Default and explicit Krylov linear solvers.</p><pre><code class="language-julia hljs">abstols = 0.1 .^ (7:11)
+ 22.773219 seconds (33.90 M allocations: 18.551 GiB, 6.95% gc time, 8.83% c
+ompilation time)</code></pre><p><img src="../figures/ks_fdm_wpd_9_1.png" alt/></p><h3 id="Low-Tolerances"><a class="docs-heading-anchor" href="#Low-Tolerances">Low Tolerances</a><a id="Low-Tolerances-1"></a><a class="docs-heading-anchor-permalink" href="#Low-Tolerances" title="Permalink"></a></h3><h4 id="Implicit-Explicit-Methods-2"><a class="docs-heading-anchor" href="#Implicit-Explicit-Methods-2">Implicit-Explicit Methods</a><a class="docs-heading-anchor-permalink" href="#Implicit-Explicit-Methods-2" title="Permalink"></a></h4><p>Default and explicit Krylov linear solvers.</p><pre><code class="language-julia hljs">abstols = 0.1 .^ (7:11)
 reltols = 0.1 .^ (7:11)
 setups = [
     Dict(:alg =&gt; KenCarp3()),
@@ -315,7 +315,7 @@ KenCarp5 (Krylov)
 ARKODE3 (Krylov)
 ARKODE4 (Krylov)
 ARKODE5 (Krylov)
-141.724372 seconds (543.83 M allocations: 56.051 GiB, 7.54% gc time, 37.10%
+117.953579 seconds (543.84 M allocations: 56.052 GiB, 5.35% gc time, 40.22%
  compilation time: &lt;1% of which was recompilation)</code></pre><p><img src="../figures/ks_fdm_wpd_10_1.png" alt/></p><h4 id="Exponential-Integrators-2"><a class="docs-heading-anchor" href="#Exponential-Integrators-2">Exponential Integrators</a><a class="docs-heading-anchor-permalink" href="#Exponential-Integrators-2" title="Permalink"></a></h4><pre><code class="language-julia hljs">abstols = 0.1 .^ (7:11) # all fixed dt methods so these don&#39;t matter much
 reltols = 0.1 .^ (4:8)
 multipliers = 0.5 .^ (0:4)
@@ -336,7 +336,7 @@ labels = hcat(
 plot(wp, label=labels, markershape=:auto, title=&quot;ExpRK Methods, Low Tolerances&quot;)</code></pre><pre><code class="nohighlight hljs">ETDRK3 (caching)
 ETDRK4 (caching)
 HochOst4 (caching)
- 65.868123 seconds (89.70 M allocations: 74.840 GiB, 15.89% gc time, 4.18% 
+ 56.745679 seconds (89.70 M allocations: 74.840 GiB, 11.71% gc time, 4.32% 
 compilation time)</code></pre><p><img src="../figures/ks_fdm_wpd_11_1.png" alt/></p><h4 id="Comparisons-Between-Families-2"><a class="docs-heading-anchor" href="#Comparisons-Between-Families-2">Comparisons Between Families</a><a class="docs-heading-anchor-permalink" href="#Comparisons-Between-Families-2" title="Permalink"></a></h4><pre><code class="language-julia hljs">abstols = 0.1 .^ (7:11)
 reltols = 0.1 .^ (4:8)
 multipliers = 0.5 .^ (0:4)
@@ -363,30 +363,30 @@ ETDRK3 (caching)
 ETDRK4 (caching)
 ROCK4
 TSRKC3
- 56.213255 seconds (123.70 M allocations: 65.742 GiB, 17.25% gc time)</code></pre><p><img src="../figures/ks_fdm_wpd_12_1.png" alt/></p><h2 id="Appendix"><a class="docs-heading-anchor" href="#Appendix">Appendix</a><a id="Appendix-1"></a><a class="docs-heading-anchor-permalink" href="#Appendix" title="Permalink"></a></h2><p>These benchmarks are a part of the SciMLBenchmarks.jl repository, found at: <a href="https://github.com/SciML/SciMLBenchmarks.jl">https://github.com/SciML/SciMLBenchmarks.jl</a>. For more information on high-performance scientific machine learning, check out the SciML Open Source Software Organization <a href="https://sciml.ai">https://sciml.ai</a>.</p><p>To locally run this benchmark, do the following commands:</p><pre><code class="nohighlight hljs">using SciMLBenchmarks
+ 54.009881 seconds (146.80 M allocations: 79.070 GiB, 12.19% gc time)</code></pre><p><img src="../figures/ks_fdm_wpd_12_1.png" alt/></p><h2 id="Appendix"><a class="docs-heading-anchor" href="#Appendix">Appendix</a><a id="Appendix-1"></a><a class="docs-heading-anchor-permalink" href="#Appendix" title="Permalink"></a></h2><p>These benchmarks are a part of the SciMLBenchmarks.jl repository, found at: <a href="https://github.com/SciML/SciMLBenchmarks.jl">https://github.com/SciML/SciMLBenchmarks.jl</a>. For more information on high-performance scientific machine learning, check out the SciML Open Source Software Organization <a href="https://sciml.ai">https://sciml.ai</a>.</p><p>To locally run this benchmark, do the following commands:</p><pre><code class="nohighlight hljs">using SciMLBenchmarks
 SciMLBenchmarks.weave_file(&quot;benchmarks/SimpleHandwrittenPDE&quot;,&quot;ks_fdm_wpd.jmd&quot;)</code></pre><p>Computer Information:</p><pre><code class="nohighlight hljs">Julia Version 1.12.7
 Commit 6d172b025e4 (2026-08-15 08:05 UTC)
 Build Info:
   Official https://julialang.org release
 Platform Info:
   OS: Linux (x86_64-linux-gnu)
-  CPU: 28 × AMD Ryzen 9 5950X 16-Core Processor
+  CPU: 10 × 12th Gen Intel(R) Core(TM) i5-12600
   WORD_SIZE: 64
-  LLVM: libLLVM-18.1.7 (ORCJIT, znver3)
+  LLVM: libLLVM-18.1.7 (ORCJIT, alderlake)
   GC: Built with stock GC
-Threads: 28 default, 1 interactive, 28 GC (on 28 virtual cores)
+Threads: 10 default, 1 interactive, 10 GC (on 10 virtual cores)
 Environment:
   JULIA_NUM_THREADS = auto
 </code></pre><p>Package Information:</p><pre><code class="nohighlight hljs">Status `~/.local/share/fleet/sciml-benchmark-runner/_work/SciMLBenchmarks.jl/SciMLBenchmarks.jl/benchmarks/SimpleHandwrittenPDE/Project.toml`
 ⌃ [47edcb42] ADTypes v1.25.0
   [2169fc97] AlgebraicMultigrid v2.0.2
   [b30e2e7b] ClassicalOrthogonalPolynomials v0.15.32
-  [f3b72e0c] DiffEqDevTools v5.0.0
+⌃ [f3b72e0c] DiffEqDevTools v5.0.0
   [40713840] IncompleteLU v0.2.1
   [7f56f5a3] LSODA v1.2.0
 ⌃ [7ed4a6bd] LinearSolve v5.21.0
 ⌃ [1dea7af3] OrdinaryDiffEq v7.8.2
-⌃ [6ad6398a] OrdinaryDiffEqBDF v2.7.1
+  [6ad6398a] OrdinaryDiffEqBDF v2.8.3
 ⌃ [bbf590c4] OrdinaryDiffEqCore v4.22.0
 ⌃ [e0540318] OrdinaryDiffEqExponentialRK v2.4.0
 ⌃ [5960d6e9] OrdinaryDiffEqFIRK v2.8.9
@@ -395,7 +395,7 @@ Environment:
 ⌅ [d4b830b4] OrdinaryDiffEqMultirate v2.7.0
 ⌃ [43230ef6] OrdinaryDiffEqRosenbrock v2.7.5
 ⌃ [2d112036] OrdinaryDiffEqSDIRK v2.9.11
-⌃ [358294b1] OrdinaryDiffEqStabilizedRK v2.7.2
+  [358294b1] OrdinaryDiffEqStabilizedRK v2.8.2
   [91a5bcdd] Plots v1.41.11
 ⌃ [31c91b34] SciMLBenchmarks v0.2.2
 ⌃ [c0aeaf25] SciMLOperators v1.30.5
@@ -451,7 +451,7 @@ Info Packages marked with ⌃ and ⌅ have new versions available. Those with �
   [e2d170a0] DataValueInterfaces v1.0.0
   [8bb1440f] DelimitedFiles v1.9.1
 ⌃ [2b5f629d] DiffEqBase v7.23.2
-  [f3b72e0c] DiffEqDevTools v5.0.0
+⌃ [f3b72e0c] DiffEqDevTools v5.0.0
 ⌃ [77a26b50] DiffEqNoiseProcess v5.36.6
   [163ba53b] DiffResults v1.1.0
   [b552c78f] DiffRules v1.18.1
@@ -534,7 +534,7 @@ Info Packages marked with ⌃ and ⌅ have new versions available. Those with �
   [6fe1bfb0] OffsetArrays v1.18.0
 ⌅ [bac558e1] OrderedCollections v1.8.2
 ⌃ [1dea7af3] OrdinaryDiffEq v7.8.2
-⌃ [6ad6398a] OrdinaryDiffEqBDF v2.7.1
+  [6ad6398a] OrdinaryDiffEqBDF v2.8.3
 ⌃ [bbf590c4] OrdinaryDiffEqCore v4.22.0
 ⌃ [50262376] OrdinaryDiffEqDefault v2.6.3
 ⌃ [4302a76b] OrdinaryDiffEqDifferentiation v3.13.1
@@ -548,7 +548,7 @@ Info Packages marked with ⌃ and ⌅ have new versions available. Those with �
 ⌃ [43230ef6] OrdinaryDiffEqRosenbrock v2.7.5
 ⌃ [b4bd8bb3] OrdinaryDiffEqRosenbrockTableaus v2.4.2
 ⌃ [2d112036] OrdinaryDiffEqSDIRK v2.9.11
-⌃ [358294b1] OrdinaryDiffEqStabilizedRK v2.7.2
+  [358294b1] OrdinaryDiffEqStabilizedRK v2.8.2
 ⌃ [b1df2697] OrdinaryDiffEqTsit5 v2.1.6
 ⌃ [79d7bb75] OrdinaryDiffEqVerner v2.4.3
   [90014a1f] PDMats v0.11.41
@@ -561,7 +561,7 @@ Info Packages marked with ⌃ and ⌅ have new versions available. Those with �
   [f517fe37] Polyester v0.7.19
   [1d0040c9] PolyesterWeave v0.2.2
   [c74db56a] PolynomialBases v0.4.28
-  [f27b6e38] Polynomials v4.1.6
+⌃ [f27b6e38] Polynomials v4.1.6
   [2dfb63ee] PooledArrays v1.4.3
 ⌃ [d236fae5] PreallocationTools v1.7.2
   [aea7be01] PrecompileTools v1.4.0
@@ -779,4 +779,4 @@ Info Packages marked with ⌃ and ⌅ have new versions available. Those with �
   [8e850b90] libblastrampoline_jll v5.15.0+0
   [8e850ede] nghttp2_jll v1.64.0+1
   [3f19e933] p7zip_jll v17.7.0+0
-Info Packages marked with ⌃ and ⌅ have new versions available. Those with ⌃ may be upgradable, but those with ⌅ are restricted by compatibility constraints from upgrading. To see why use `status --outdated -m`</code></pre></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../kdv_spectral_wpd/">« Korteweg-de Vries Equation Pseudospectral Methods Work-Precision Diagrams</a><a class="docs-footer-nextpage" href="../ks_spectral_wpd/">Kuramoto-Sivashinsky Pseudospectral Methods Work-Precision Diagrams »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Friday 1 January 2027 02:48">Friday 1 January 2027</span>. Using Julia version 1.13.6.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
+Info Packages marked with ⌃ and ⌅ have new versions available. Those with ⌃ may be upgradable, but those with ⌅ are restricted by compatibility constraints from upgrading. To see why use `status --outdated -m`</code></pre></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../kdv_spectral_wpd/">« Korteweg-de Vries Equation Pseudospectral Methods Work-Precision Diagrams</a><a class="docs-footer-nextpage" href="../ks_spectral_wpd/">Kuramoto-Sivashinsky Pseudospectral Methods Work-Precision Diagrams »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Friday 1 January 2027 03:28">Friday 1 January 2027</span>. Using Julia version 1.13.6.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
