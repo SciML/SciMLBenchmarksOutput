@@ -16,4 +16,6 @@ jobs:
   runic:
     name: "Runic"
     uses: "SciML/.github/.github/workflows/runic.yml@v1"
+    with:
+      exclude: script
     secrets: "inherit"
